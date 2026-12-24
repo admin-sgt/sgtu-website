@@ -1,0 +1,583 @@
+---
+/**
+ * Admissions campaign landing page, top to bottom, following the structure of
+ * admission-open.sgtuniversity.ac.in: hero with the enquiry form, rankings and
+ * accreditation, degree finder (medical / non-medical, with search), about SGT
+ * with figures, international collaborations, placements and recruiters, why
+ * SGT, campus life, alumni, admission process, FAQs, then the closing call.
+ * Built on the v3 brand: Fraunces Light headlines with one italic word, Inter
+ * body, square shapes, SGTU Blue actions, colour from the hue sets.
+ * Content: data/admission-open.ts, plus shared v3 data (faculties, programmes,
+ * partners, recruiters, alumni, approvals).
+ */
+import { Image, Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Landing from "@/layouts/Landing.astro";
+import Icon from "@/components/Icon.astro";
+import Scroller from "@/components/Scroller.astro";
+import { clusters, faculties, facultyProgrammesUrl, site } from "@/data/site";
+import { programmes } from "@/data/programmes";
+import { recruiters } from "@/data/recruiters";
+import { alumni, alumniCount, placementsUrl } from "@/data/admissions";
+import { approvals, internationalUrl, partnerCount, recognitionUrl } from "@/data/home";
+import { about, faqs, npf, placements, rankings, reasons, session, steps, streamOf, streams } from "@/data/admission-open";
+
+import heroImg from "@/media/students-walking.jpg";
+import aerial from "@/media/campus-aerial.jpg";
+import concert from "@/media/concert.jpg";
+import fest from "@/media/fest-cheering.jpg";
+import library from "@/media/library-reading.jpg";
+import football from "@/media/football.jpg";
+import dance from "@/media/dance.jpg";
+import hostel from "@/media/hostel-music.jpg";
+import ncc from "@/media/ncc-parade.jpg";
+import yoga from "@/media/yoga-lawn.jpg";
+
+/* Degree finder: one card per faculty, with its programme counts and the words search matches on. */
+const clusterIcon: Record<string, string> = { health: "heart", science: "flask", business: "building", arts: "sparkles" };
+const clusterHue = Object.fromEntries(clusters.map((c) => [c.id, c.accent]));
+const cards = faculties.map((f) => {
+  const own = programmes.filter((p) => p.school === f.slug);
+  const count = (level: string) => own.filter((p) => p.level === level).length;
+  return {
+    ...f,
+    stream: streamOf(f.slug, f.cluster),
+    total: own.length,
+    levels: [
+      { label: "UG", n: count("ug") },
+      { label: "PG", n: count("pg") },
+      { label: "Ph.D.", n: count("phd") },
+    ].filter((l) => l.n > 0),
+    keywords: [f.name, ...own.flatMap((p) => [p.degree, p.subject])].join(" ").toLowerCase(),
+    href: facultyProgrammesUrl(f.slug),
+    icon: clusterIcon[f.cluster],
+    hue: clusterHue[f.cluster],
+  };
+});
+const streamCount = (id: string) => cards.filter((c) => c.stream === id).length;
+
+/* Partner logos, as on the homepage. */
+const partnerFiles = import.meta.glob<{ default: ImageMetadata }>("../media/partners/*.webp", { eager: true });
+const partnerNames: Record<string, string> = {
+  "university-of-kent": "University of Kent", "keele-university": "Keele University",
+  "the-university-of-queensland": "The University of Queensland", "university-of-plymouth": "University of Plymouth",
+  "the-hebrew-university-of-jerusalem": "The Hebrew University of Jerusalem", "ajman-university": "Ajman University",
+  "universiti-sains-malaysia": "Universiti Sains Malaysia", "universiti-teknologi-mara": "Universiti Teknologi MARA",
+  "vilnius-tech": "Vilnius Tech", "budapest-metropolitan-university": "Budapest Metropolitan University",
+  "polonia-university": "Polonia University", "bhms-business-hotel-management-school": "BHMS Business & Hotel Management School",
+};
+const partners = Object.entries(partnerNames).map(([slug, name]) => {
+  const file = Object.entries(partnerFiles).find(([path]) => path.endsWith(`/${slug}.webp`));
+  if (!file) throw new Error(`Missing partner logo: ${slug}`);
+  return { name, src: file[1].default };
+});
+
+const life = [
+  { src: fest, caption: "Synergy, the annual techno-fest" },
+  { src: library, caption: "Six libraries, 95,000+ books" },
+  { src: concert, caption: "Concerts and cultural nights" },
+  { src: football, caption: "Football, cricket and 20+ sports" },
+  { src: hostel, caption: "Hostel life" },
+  { src: dance, caption: "Dance and music clubs" },
+  { src: ncc, caption: "NCC on campus" },
+  { src: yoga, caption: "Yoga on the lawns" },
+];
+---
+
+<Landing title={`Admissions ${session} open`} description={`Admissions ${session} are open at SGT University, Gurugram: NAAC A+, 19 faculties, 200+ programmes, 275+ recruiters. Enquire for free counselling.`}>
+  <!-- ── Hero: heading and actions, enquiry form on the right ── -->
+  <section id="hero" class="lp-hero" aria-labelledby="lp-title">
+    <Picture src={heroImg} alt="" widths={[960, 1600, 2400]} sizes="100vw" formats={["avif", "webp"]} class="lp-hero-bg" loading="eager" fetchpriority="high" />
+    <div class="lp-shade" aria-hidden="true"></div>
+    <div class="wrap-wide lp-hero-grid">
+      <div class="lp-copy">
+        <p class="lp-year">Admissions {session} open</p>
+        <h1 id="lp-title" class="lp-title">Empowering young minds to make a <em>global</em> impact.</h1>
+        <ul class="lp-proof">
+          <li><Icon name="award" size={18} /> NAAC A+</li>
+          <li><Icon name="graduation-cap" size={18} /> 200+ programmes</li>
+          <li><Icon name="building" size={18} /> 275+ recruiters</li>
+        </ul>
+        <div class="lp-ctas">
+          <a class="lp-cta" href="#programmes">Explore programmes <Icon name="arrow-down" size={18} /></a>
+          <a class="lp-cta lp-cta-quiet" href="/virtual-tour"><Icon name="play" size={18} /> Explore SGT</a>
+        </div>
+      </div>
+
+      <div id="apply" class="enquiry" tabindex="-1">
+        <div class="enquiry-head">
+          <h2>Enquire for {session}</h2>
+          <p>Free counselling on programmes, eligibility, fees and scholarships.</p>
+        </div>
+        <div class="npf_wgts" data-npf data-npf-loader={npf.loader} data-height={npf.height} data-w={npf.widgetId}></div>
+        <p class="enquiry-alt">
+          <a href={site.applyUrl}>Apply on the admission portal <span aria-hidden="true">→</span></a>
+          <a href={site.tollFreeHref}><Icon name="phone" size={16} /> {site.tollFree}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Rankings & accreditation ── -->
+  <section id="rankings" class="band-sm" aria-labelledby="rankings-title">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <h2 id="rankings-title">Rankings and <em>accreditation</em>.</h2>
+        <p><a class="more" href={recognitionUrl}>All accreditations and rankings <span aria-hidden="true">→</span></a></p>
+      </div>
+      <ul class="ranks">
+        {rankings.map((r) => (
+          <li data-hue={r.hue}><strong>{r.value}</strong><span class="rank-label">{r.label}</span><span class="rank-body">{r.body}</span></li>
+        ))}
+      </ul>
+      <h3 class="logos-title">Approved and recognised by</h3>
+      <ul class="approvals">
+        {approvals.map((a) => <li><img src={a.src} alt={a.name} width="56" height="56" loading="lazy" /><span>{a.short}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── Degree finder ── -->
+  <section id="programmes" class="band-sm" data-surface="muted" aria-labelledby="programmes-title">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <h2 id="programmes-title">Discover your <em>degree</em> path.</h2>
+        <p>Pick a stream, or search for a subject or degree, then open a faculty to see every programme.</p>
+      </div>
+
+      <form class="finder-controls" role="search" aria-label="Find a faculty" hidden data-finder-controls>
+        <div class="streams" role="group" aria-label="Stream">
+          {streams.map((s, i) => (
+            <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-stream={s.id}>
+              <span>{s.label}</span><span class="stream-n">{streamCount(s.id)}</span>
+            </button>
+          ))}
+        </div>
+        <label class="finder-search">
+          <span class="visually-hidden">Search faculties or programmes</span>
+          <Icon name="search" size={20} />
+          <input type="search" placeholder="Search faculties or programmes, e.g. B.Tech, nursing, MBA" autocomplete="off" data-finder-search />
+        </label>
+      </form>
+      <p class="visually-hidden" aria-live="polite" data-finder-status></p>
+
+      <ul class="faculty-cards">
+        {cards.map((c) => (
+          <li data-hue={c.hue} data-stream={c.stream} data-keywords={c.keywords}>
+            <a href={c.href}>
+              <span class="fc-icon" aria-hidden="true"><Icon name={c.icon} size={22} /></span>
+              <span class="fc-name">{c.name}</span>
+              {c.total > 0 && (
+                <span class="fc-meta">
+                  {c.total} programmes
+                  {c.levels.map((l) => <span class="fc-chip">{l.label} {l.n}</span>)}
+                </span>
+              )}
+              <Icon name="arrow-right" size={18} class="fc-arrow" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="finder-empty" hidden data-finder-empty>
+        <h3>No matching faculties or programmes</h3>
+        <p>Try another word, or switch stream. <a href="/study">Browse every programme</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── About SGT, with figures ── -->
+  <section id="about" class="band-sm" aria-labelledby="about-title">
+    <div class="wrap-wide about-grid">
+      <div class="about-text">
+        <h2 id="about-title">About SGT University, <em>Gurugram</em>.</h2>
+        {about.paras.map((p) => <p>{p}</p>)}
+      </div>
+      <figure class="about-photo">
+        <Picture src={aerial} alt="Aerial view of the SGT University campus in Gurugram" widths={[480, 800, 1200]} sizes="(min-width: 64rem) 45vw, 100vw" formats={["avif", "webp"]} class="cover" />
+      </figure>
+    </div>
+    <ul class="wrap-wide figures">
+      {about.figures.map((f, i) => <li data-hue={["cyan", "magenta", "mint", "gold", "sky", "purple"][i % 6]}><strong>{f.value}</strong><span>{f.label}</span></li>)}
+    </ul>
+  </section>
+
+  <!-- ── International collaborations ── -->
+  <section id="international" class="band-sm" data-surface="muted" aria-labelledby="intl-title">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <h2 id="intl-title">{partnerCount} international <em>collaborations</em>.</h2>
+        <p>Student exchanges, joint research and global learning with universities in the UK, Europe, Australia and South-East Asia.</p>
+      </div>
+      <ul class="partners">
+        {partners.map((p) => <li><Image src={p.src} alt={p.name} height={56} class="logo-img" /></li>)}
+      </ul>
+      <p class="after-list"><a class="more" href={internationalUrl}>International collaborations <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <!-- ── Placements ── -->
+  <section id="placements" class="band-sm placements" data-surface="deep" aria-labelledby="placements-title">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <h2 id="placements-title"><em>Placements</em>.</h2>
+        <p>Training, internships and placement drives with the Corporate Resource Centre, from your first year.</p>
+      </div>
+      <ul class="place-figures">
+        {placements.map((p) => <li><strong>{p.value}</strong><span>{p.label}</span></li>)}
+      </ul>
+      <h3 class="logos-title">Our students are recruited by</h3>
+      <ul class="logo-wall">
+        {recruiters.map((r) => <li><Image src={r.src} alt={r.name} height={44} class="logo-img" /></li>)}
+      </ul>
+      <p class="after-list"><a class="more" href={placementsUrl}>Placements and internships <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <!-- ── Why SGT ── -->
+  <section id="why-sgt" class="band-sm" aria-labelledby="why-title">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <h2 id="why-title">Why <em>SGT</em>.</h2>
+        <p>Nine reasons students and parents choose SGT University.</p>
+      </div>
+      <ol class="reasons">
+        {reasons.map((r, i) => (
+          <li data-hue={r.hue}>
+            <span class="reason-top"><span class="reason-n">{String(i + 1).padStart(2, "0")}</span><Icon name={r.icon} size={22} /></span>
+            <span class="reason-tag">{r.tag}</span>
+            <h3>{r.title}</h3>
+            <p>{r.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ── Campus life ── -->
+  <section id="campus-life" class="band-sm" data-surface="muted" aria-labelledby="life-title">
+    <div class="wrap-wide">
+      <h2 id="life-title" class="life-title">Life at <em>SGT</em>.</h2>
+      <Scroller label="Campus life">
+        {life.map((l) => (
+          <li class="life-card">
+            <Picture src={l.src} alt="" widths={[400, 640]} sizes="20rem" formats={["avif", "webp"]} class="cover" />
+            <p>{l.caption}</p>
+          </li>
+        ))}
+      </Scroller>
+    </div>
+  </section>
+
+  <!-- ── Alumni ── -->
+  <section id="alumni" class="band-sm" aria-labelledby="alumni-title">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <h2 id="alumni-title">Our alumni, our <em>pride</em>.</h2>
+        <p>{alumniCount} graduates making a difference in India and around the world.</p>
+      </div>
+      <ul class="alumni" aria-label="Some of our alumni">
+        {alumni.map((a) => (
+          <li data-hue={a.hue}>
+            <img class="alum-photo" src={a.photo} alt={a.name} width="512" height="512" loading="lazy" decoding="async" />
+            <p class="alum-org">{a.org}</p>
+            <p class="alum-role">{a.role}</p>
+            <p class="alum-name">{a.name}</p>
+            <p class="alum-meta">{a.school}, {a.batch}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── Admission process ── -->
+  <section id="process" class="band-sm" data-surface="muted" aria-labelledby="process-title">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <h2 id="process-title">Admission <em>process</em>.</h2>
+        <p>Six steps from your first question to your first day.</p>
+      </div>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li><span class="step-n" aria-hidden="true">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ── FAQs ── -->
+  <section id="faq" class="band-sm" aria-labelledby="faq-title">
+    <div class="wrap-wide faq-grid">
+      <h2 id="faq-title">Admission <em>questions</em>, answered.</h2>
+      <div class="faqs">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}<Icon name="chevron-down" size={20} class="faq-chevron" /></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Closing call ── -->
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap-wide closing-grid">
+      <div>
+        <h2 id="closing-title">Your future <em>starts</em> here.</h2>
+        <p>Talk to a counsellor today. Monday to Saturday, 8:30 am to 4:30 pm.</p>
+      </div>
+      <ul class="closing-actions">
+        <li><a class="closing-primary" href="#apply"><Icon name="form" size={20} /> Enquire now</a></li>
+        <li><a href={site.tollFreeHref}><Icon name="phone" size={20} /> {site.tollFree}</a></li>
+        <li><a href={site.whatsapp} rel="noopener"><Icon name="whatsapp" size={20} /> WhatsApp</a></li>
+      </ul>
+    </div>
+  </section>
+</Landing>
+
+<style>
+  h2 { margin: 0; }
+  h2 em { color: var(--color-blue); }
+  figure { margin: 0; }
+  #rankings-title em { color: var(--color-cyan-strong); }
+  #about-title em { color: var(--color-magenta-strong); }
+  #why-title em { color: var(--color-gold-strong); }
+  #alumni-title em { color: var(--color-magenta-strong); }
+  #process-title em { color: var(--color-mint-strong); }
+  #faq-title em { color: var(--color-sky-strong); }
+  .placements h2 em { color: var(--color-cyan); }
+  .after-list { margin: var(--space-6) 0 0; }
+  .logos-title { margin: var(--space-10) 0 var(--space-4); font: var(--weight-semibold) var(--text-caption) / 1.2 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+
+  /* Hero: photo with the copy bottom-left and the enquiry form on the right. */
+  .lp-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--color-ink); color: var(--color-white); }
+  .lp-hero > :global(picture) { position: absolute; inset: 0; z-index: -2; }
+  .lp-hero :global(.lp-hero-bg) { position: absolute; inset: 0; z-index: -2; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 35%; }
+  .lp-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(0 14 22 / 0.82) 0%, rgb(0 14 22 / 0.5) 50%, rgb(0 14 22 / 0.35) 100%), linear-gradient(0deg, rgb(0 14 22 / 0.6) 0%, rgb(0 14 22 / 0) 50%); }
+  .lp-hero-grid { display: grid; gap: var(--space-10); padding-block: var(--space-12); }
+  @media (min-width: 64rem) { .lp-hero-grid { grid-template-columns: minmax(0, 7fr) minmax(22rem, 5fr); align-items: end; gap: var(--space-16); min-block-size: 44rem; padding-block: var(--space-16); } }
+  .lp-copy { max-inline-size: 42rem; }
+  .lp-year { display: inline-block; margin: 0 0 var(--space-5); padding: var(--space-1) var(--space-3); background: var(--color-pesto); color: var(--color-ink); font: var(--weight-semibold) var(--text-sm) / 1.4 var(--font-sans); letter-spacing: 0.02em; font-variant-numeric: lining-nums; }
+  .lp-title { margin: 0 0 var(--space-6); color: var(--color-white); font: var(--weight-light, 300) clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem) / 1.05 var(--font-serif); letter-spacing: -0.01em; text-wrap: balance; }
+  .lp-title em { font-style: italic; color: var(--color-cyan); }
+  .lp-proof { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-8); padding: 0; list-style: none; font-weight: var(--weight-semibold); }
+  .lp-proof li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .lp-proof :global(svg) { color: var(--color-cyan); }
+  .lp-ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .lp-cta { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 3.25rem; padding-inline: var(--space-6); background: var(--color-blue); color: var(--color-white); font-weight: var(--weight-bold); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+  .lp-cta:hover { background: var(--color-blue-strong); color: var(--color-white); }
+  .lp-cta-quiet { background: transparent; border: 2px solid rgb(255 255 255 / 0.6); }
+  .lp-cta-quiet:hover { background: var(--color-white); color: var(--color-ink); }
+  .lp-cta:focus-visible { outline: 3px solid var(--color-white); outline-offset: 3px; }
+
+  /* Enquiry card: white, square, cyan top edge. NoPaperForms fills .npf_wgts with its form. */
+  .enquiry { inline-size: 100%; max-inline-size: 28rem; justify-self: center; background: var(--color-white); color: var(--color-ink); border-block-start: var(--accent-edge) solid var(--color-cyan); box-shadow: var(--shadow-4); }
+  @media (min-width: 64rem) { .enquiry { justify-self: end; } }
+  .enquiry:focus { outline: none; }
+  .enquiry:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 3px; }
+  .enquiry-head { padding: var(--space-6) var(--space-6) var(--space-2); }
+  .enquiry-head h2 { font: var(--weight-regular) var(--text-h4) / 1.15 var(--font-serif); color: var(--color-ink); }
+  .enquiry-head p { margin: var(--space-2) 0 0; font-size: var(--text-sm); color: var(--text-muted); }
+  .npf_wgts { min-block-size: 30rem; }
+  .npf_wgts:empty { display: grid; place-items: center; }
+  .npf_wgts:empty::before { content: "Loading the enquiry form…"; font-size: var(--text-sm); color: var(--text-muted); }
+  .enquiry-alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: 0; padding: var(--space-4) var(--space-6); border-block-start: 1px solid var(--border); font-size: var(--text-sm); }
+  .enquiry-alt a { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-blue); font-weight: var(--weight-semibold); }
+
+  /* Rankings */
+  .ranks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 64rem) { .ranks { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ranks li { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5); background: var(--hue-10); border-block-start: 4px solid var(--hue); }
+  .ranks strong { font: var(--weight-light) var(--text-h3) / 1 var(--font-serif); color: var(--hue-strong); font-variant-numeric: lining-nums; }
+  .rank-label { font-weight: var(--weight-semibold); }
+  .rank-body { margin-block-start: auto; padding-block-start: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
+  .approvals { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding: 0; list-style: none; }
+  .approvals li { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-muted); }
+  .approvals img { inline-size: 2.75rem; block-size: 2.75rem; object-fit: contain; }
+
+  /* Degree finder */
+  .finder-controls { display: grid; gap: var(--space-4); margin-block-end: var(--space-8); }
+  .finder-controls[hidden] { display: none; }
+  @media (min-width: 64rem) { .finder-controls { grid-template-columns: auto minmax(0, 1fr); align-items: center; } }
+  .streams { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .streams button { display: inline-flex; align-items: center; gap: var(--space-3); min-block-size: 3rem; padding-inline: var(--space-5); border: 2px solid var(--color-blue); background: var(--color-white); color: var(--color-blue); font: var(--weight-semibold) var(--text-body) / 1 var(--font-sans); cursor: pointer; }
+  .streams button:hover { background: var(--color-blue-10); }
+  .streams button[aria-pressed="true"] { background: var(--color-blue); color: var(--color-white); }
+  .streams button:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 2px; }
+  .stream-n { display: inline-grid; place-items: center; min-inline-size: 1.75rem; block-size: 1.75rem; padding-inline: var(--space-1); background: var(--color-blue-10); color: var(--color-blue-strong); font-size: var(--text-sm); }
+  .streams button[aria-pressed="true"] .stream-n { background: var(--color-white); }
+  .finder-search { display: flex; align-items: center; gap: var(--space-3); min-block-size: 3rem; padding-inline: var(--space-4); background: var(--color-white); border: 1px solid var(--color-neutral-300); }
+  .finder-search :global(svg) { flex: none; color: var(--text-muted); }
+  .finder-search:focus-within { border-color: var(--color-blue); outline: 3px solid var(--color-cyan); outline-offset: 0; }
+  .finder-search input { flex: 1; min-inline-size: 0; border: 0; background: transparent; font: inherit; color: var(--color-ink); outline: none; }
+
+  .faculty-cards { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .faculty-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .faculty-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .faculty-cards li[hidden] { display: none; }
+  .faculty-cards a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon name arrow" "icon meta arrow"; gap: var(--space-1) var(--space-4); align-items: center; block-size: 100%; padding: var(--space-5); background: var(--color-white); border-inline-start: 5px solid var(--hue); color: var(--color-ink); text-decoration: none; box-shadow: var(--shadow-1); transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+  .faculty-cards a:hover { transform: translateY(-2px); box-shadow: var(--shadow-3); }
+  .faculty-cards a:focus-visible { outline: 3px solid var(--hue-strong); outline-offset: 2px; }
+  .fc-icon { grid-area: icon; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%; background: var(--hue-10); color: var(--hue-strong); }
+  .fc-name { grid-area: name; font: var(--weight-regular) var(--text-h6) / 1.25 var(--font-serif); }
+  .fc-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
+  .fc-chip { padding: 0 var(--space-2); background: var(--hue-10); color: var(--hue-strong); font-size: var(--text-caption); font-weight: var(--weight-semibold); }
+  .faculty-cards :global(.fc-arrow) { grid-area: arrow; color: var(--color-blue); transition: transform var(--duration-fast) var(--ease-standard); }
+  .faculty-cards a:hover :global(.fc-arrow) { transform: translateX(3px); }
+  .finder-empty { padding: var(--space-10) var(--space-6); background: var(--color-white); text-align: center; }
+  .finder-empty[hidden] { display: none; }
+  .finder-empty h3 { margin: 0 0 var(--space-2); font-size: var(--text-h5); }
+  .finder-empty p { margin: 0; color: var(--text-muted); }
+
+  /* About */
+  .about-grid { display: grid; gap: var(--space-8); }
+  @media (min-width: 64rem) { .about-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-16); align-items: center; } }
+  .about-text h2 { margin-block-end: var(--space-6); }
+  .about-text p { margin: 0 0 var(--space-4); color: var(--text-muted); font-size: var(--text-lead); max-inline-size: 40rem; }
+  .about-photo { aspect-ratio: 4 / 3; overflow: hidden; }
+  .figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4); margin-block: var(--space-12) 0; padding-block: 0; list-style: none; }
+  @media (min-width: 48rem) { .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .figures { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .figures li { display: grid; gap: var(--space-1); padding: var(--space-5) var(--space-4) var(--space-5) 0; border-block-start: 4px solid var(--hue); }
+  .figures strong { font: var(--weight-light) var(--text-h3) / 1 var(--font-serif); color: var(--hue-strong); font-variant-numeric: lining-nums; }
+  .figures span { font-size: var(--text-sm); color: var(--text-muted); }
+
+  /* Partners and recruiters: logos on white tiles. */
+  .partners, .logo-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .partners { grid-template-columns: repeat(4, minmax(0, 1fr)); } .logo-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .partners { grid-template-columns: repeat(6, minmax(0, 1fr)); } .logo-wall { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
+  .partners li, .logo-wall li { display: grid; place-items: center; block-size: 5.5rem; padding: var(--space-3); background: var(--color-white); border: 1px solid var(--color-neutral-200); }
+  .logo-wall li { block-size: 4.5rem; }
+  .partners :global(.logo-img) { max-inline-size: 100%; max-block-size: 3.5rem; inline-size: auto; block-size: auto; object-fit: contain; }
+  .logo-wall :global(.logo-img) { max-inline-size: 100%; max-block-size: 2.5rem; inline-size: auto; block-size: auto; object-fit: contain; }
+
+  /* Placements, on deep blue */
+  .placements { background: var(--color-deep-blue); color: var(--color-white); }
+  .placements .section-head p, .placements .logos-title { color: var(--color-blue-10); }
+  .place-figures { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .place-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .place-figures li { display: grid; gap: var(--space-2); padding-block-start: var(--space-5); border-block-start: 4px solid var(--color-cyan); }
+  .place-figures strong { font: var(--weight-light) var(--text-h1) / 1 var(--font-serif); font-variant-numeric: lining-nums; }
+  .place-figures span { color: var(--color-blue-10); }
+  .placements .more { color: var(--color-white); }
+  .placements .logo-wall li { border-color: transparent; }
+
+  /* Why SGT */
+  .reasons { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .reasons { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .reasons li { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6); background: var(--hue-10); border-block-start: 4px solid var(--hue); }
+  .reason-top { display: flex; justify-content: space-between; align-items: center; margin-block-end: var(--space-2); color: var(--hue-strong); }
+  .reason-n { font: var(--weight-light) var(--text-h3) / 1 var(--font-serif); font-variant-numeric: lining-nums; }
+  .reason-tag { font-size: var(--text-caption); font-weight: var(--weight-bold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--hue-strong); }
+  .reasons h3 { margin: 0; font: var(--weight-regular) var(--text-h5) / 1.2 var(--font-serif); }
+  .reasons p { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+
+  /* Campus life */
+  .life-title { margin-block-end: var(--space-6); }
+  .life-title em { color: var(--color-sweet-strong); }
+  .life-card { position: relative; flex: none; inline-size: min(20rem, 80vw); aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-ink); scroll-snap-align: start; }
+  .life-card p { position: absolute; inset: auto 0 0; margin: 0; padding: var(--space-10) var(--space-4) var(--space-4); background: linear-gradient(0deg, rgb(0 14 22 / 0.85), rgb(0 14 22 / 0)); color: var(--color-white); font-weight: var(--weight-semibold); }
+
+  /* Alumni (same cards as /admissions) */
+  .alumni { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(15rem, 1fr); gap: var(--space-3); margin: 0; padding: 0 0 var(--space-3); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; }
+  @media (min-width: 64rem) { .alumni { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; padding: 0; } }
+  .alumni li { display: flex; flex-direction: column; gap: var(--space-1); padding: 0 var(--space-5) var(--space-5); background: var(--hue-10); border-block-start: 4px solid var(--hue); scroll-snap-align: start; overflow: hidden; }
+  .alum-photo { display: block; inline-size: calc(100% + 2 * var(--space-5)); max-inline-size: none; block-size: auto; aspect-ratio: 4 / 3; margin: 0 calc(-1 * var(--space-5)) var(--space-3); object-fit: cover; object-position: center 25%; background: var(--color-neutral-200); }
+  .alumni p { margin: 0; }
+  .alum-org { font: var(--weight-regular) var(--text-h6) / 1.25 var(--font-serif); color: var(--hue-strong); }
+  .alum-role { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .alum-name { margin-block-start: auto !important; padding-block-start: var(--space-3); font-size: var(--text-sm); }
+  .alum-meta { font-size: var(--text-caption); color: var(--text-muted); }
+
+  /* Admission process: numbered steps joined by a rule. */
+  .steps { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; counter-reset: none; }
+  @media (min-width: 48rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .steps { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; } }
+  .steps li { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6) var(--space-5); background: var(--color-white); }
+  @media (min-width: 80rem) { .steps li + li { border-inline-start: 1px solid var(--border); } }
+  .step-n { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; margin-block-end: var(--space-2); border-radius: 50%; background: var(--color-mint-10); color: var(--color-mint-strong); font: var(--weight-regular) var(--text-h5) / 1 var(--font-serif); font-variant-numeric: lining-nums; }
+  .steps h3 { margin: 0; font-size: var(--text-h6); }
+  .steps p { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+
+  /* FAQs (same pattern as /admissions) */
+  .faq-grid { display: grid; gap: var(--space-8); }
+  @media (min-width: 64rem) { .faq-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-16); } }
+  .faqs details { border-block-end: 1px solid var(--border); }
+  .faqs details:first-child { border-block-start: 1px solid var(--border); }
+  .faqs summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding-block: var(--space-5); font-weight: var(--weight-semibold); cursor: pointer; list-style: none; }
+  .faqs summary::-webkit-details-marker { display: none; }
+  .faqs summary:hover { color: var(--color-blue); }
+  .faqs summary:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 2px; }
+  .faqs :global(.faq-chevron) { flex: none; color: var(--color-blue); transition: transform var(--duration-fast) var(--ease-standard); }
+  .faqs details[open] :global(.faq-chevron) { transform: rotate(180deg); }
+  .faqs details p { margin: 0 0 var(--space-5); max-inline-size: 44rem; color: var(--text-muted); }
+
+  /* Closing call: SGTU Blue band, gold primary action. */
+  .closing { padding-block: var(--space-section-sm); background: var(--color-blue); color: var(--color-white); }
+  .closing-grid { display: grid; gap: var(--space-8); align-items: center; }
+  @media (min-width: 64rem) { .closing-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } }
+  .closing h2 { color: var(--color-white); }
+  .closing h2 em { color: var(--color-cyan); }
+  .closing p { margin: var(--space-3) 0 0; color: var(--color-blue-10); }
+  .closing-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 64rem) { .closing-actions { justify-content: flex-end; } }
+  .closing-actions a { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 3.25rem; padding-inline: var(--space-6); border: 2px solid rgb(255 255 255 / 0.6); color: var(--color-white); font-weight: var(--weight-bold); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+  .closing-actions a:hover { background: var(--color-white); color: var(--color-blue); }
+  .closing-actions .closing-primary { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
+  .closing-actions .closing-primary:hover { background: var(--color-white); border-color: var(--color-white); color: var(--color-ink); }
+  .closing-actions a:focus-visible { outline: 3px solid var(--color-white); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faculty-cards a, .faculty-cards :global(.fc-arrow) { transition: none; }
+    .faculty-cards a:hover { transform: none; }
+  }
+</style>
+
+<script>
+  /* Enquiry form: load the NoPaperForms widget (an external script, so no inline code). */
+  const widget = document.querySelector<HTMLElement>("[data-npf]");
+  if (widget?.dataset.npfLoader) {
+    const s = document.createElement("script");
+    s.src = widget.dataset.npfLoader;
+    s.async = true;
+    document.body.append(s);
+  }
+
+  /* Degree finder: stream buttons and search. Every faculty shows until this runs. */
+  const controls = document.querySelector<HTMLFormElement>("[data-finder-controls]");
+  if (controls) {
+    const buttons = [...controls.querySelectorAll<HTMLButtonElement>("[data-stream]")];
+    const input = controls.querySelector<HTMLInputElement>("[data-finder-search]")!;
+    const cards = [...document.querySelectorAll<HTMLElement>(".faculty-cards > li")];
+    const empty = document.querySelector<HTMLElement>("[data-finder-empty]")!;
+    const status = document.querySelector<HTMLElement>("[data-finder-status]")!;
+    let stream = buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.stream ?? "";
+
+    const update = () => {
+      const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      // A search looks across both streams, so a medical subject is found from the non-medical tab too.
+      let shown = 0;
+      for (const c of cards) {
+        const ok = words.length ? words.every((w) => c.dataset.keywords!.includes(w)) : c.dataset.stream === stream;
+        c.hidden = !ok;
+        if (ok) shown++;
+      }
+      empty.hidden = shown > 0;
+      status.textContent = `${shown} ${shown === 1 ? "faculty" : "faculties"} shown`;
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        stream = b.dataset.stream!;
+        buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        input.value = "";
+        update();
+      }),
+    );
+    input.addEventListener("input", update);
+    controls.addEventListener("submit", (e) => e.preventDefault());
+    controls.hidden = false;
+    update();
+  }
+</script>

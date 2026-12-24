@@ -1,0 +1,14 @@
+---
+/**
+ * The SGT University Lion of Learning (brand book p19). For admissions,
+ * campus spaces, student events, merchandise and sport — not for formal
+ * academic or official documents.
+ */
+import { Image } from "astro:assets";
+import lion from "../../assets/brand/mascot-lion.png";
+
+type Props = { size?: number; class?: string };
+const { size = 320, class: className } = Astro.props;
+---
+
+<Image src={lion} alt="The SGT University lion mascot" width={size} height={size} class:list={["mascot", className]} />

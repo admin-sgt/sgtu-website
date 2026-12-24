@@ -1,0 +1,55 @@
+---
+/**
+ * Figure with a cropped photo, optional caption and credit, and the brand
+ * photography treatments (p44):
+ *   tint     5 % SGTU Blue wash for ownability
+ *   overlay  light SGTU Blue overlay behind text
+ *   scrim    bottom gradient so text on the image stays legible
+ */
+import Img from "../primitives/Img.astro";
+import type { AspectRatio, ImageRef } from "../../lib/types.ts";
+
+type Props = {
+  image: ImageRef;
+  ratio?: AspectRatio;
+  treatment?: "none" | "tint" | "overlay" | "scrim";
+  caption?: string;
+  credit?: string;
+  sizes?: string;
+  priority?: boolean;
+  class?: string;
+};
+const { image, ratio = "3:2", treatment = "none", caption, credit, sizes, priority, class: className } = Astro.props;
+---
+
+<figure class:list={["media", className]} data-ratio={ratio} data-treatment={treatment}>
+  <div class="frame">
+    <Img image={image} sizes={sizes} priority={priority} />
+    <slot />
+  </div>
+  {(caption || credit) && (
+    <figcaption>
+      {caption}
+      {credit && <span class="credit">{credit}</span>}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .media { margin: 0; }
+  .frame { position: relative; overflow: hidden; border-radius: var(--radius-media); background: var(--surface-sunken); }
+  .frame :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .media:not([data-ratio="auto"]) .frame :global(img) { aspect-ratio: var(--_ratio); }
+  .media[data-ratio="21:9"] { --_ratio: 21 / 9; }
+  .media[data-ratio="16:9"] { --_ratio: 16 / 9; }
+  .media[data-ratio="3:2"] { --_ratio: 3 / 2; }
+  .media[data-ratio="4:3"] { --_ratio: 4 / 3; }
+  .media[data-ratio="1:1"] { --_ratio: 1 / 1; }
+  .media[data-ratio="4:5"] { --_ratio: 4 / 5; }
+  .frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+  .media[data-treatment="tint"] .frame::after { background: rgb(0 99 168 / 0.05); }
+  .media[data-treatment="overlay"] .frame::after { background: rgb(0 99 168 / 0.35); mix-blend-mode: multiply; }
+  .media[data-treatment="scrim"] .frame::after { background: linear-gradient(to top, rgb(0 14 22 / 0.75), rgb(0 14 22 / 0) 60%); }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-block-start: var(--space-2); font-size: var(--text-caption); color: var(--text-muted); }
+  .credit { font-style: italic; }
+</style>

@@ -1,0 +1,86 @@
+{
+  "collectionName": "components_blocks_leaders",
+  "info": {
+    "displayName": "Leader",
+    "icon": "quote",
+    "description": "The dean's message"
+  },
+  "options": {},
+  "attributes": {
+    "anchor": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$"
+    },
+    "nav": {
+      "type": "string",
+      "required": false
+    },
+    "hidden": {
+      "type": "boolean",
+      "default": false
+    },
+    "hue": {
+      "type": "enumeration",
+      "enum": [
+        "cyan",
+        "magenta",
+        "mint",
+        "purple",
+        "gold",
+        "sky",
+        "sweet",
+        "blue"
+      ],
+      "required": false
+    },
+    "surface": {
+      "type": "enumeration",
+      "enum": [
+        "plain",
+        "muted",
+        "tint"
+      ],
+      "required": false
+    },
+    "kicker": {
+      "type": "string",
+      "required": false
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text",
+      "required": false
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "role": {
+      "type": "string",
+      "required": true
+    },
+    "photo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "site.photo"
+    },
+    "quote": {
+      "type": "text",
+      "required": true
+    },
+    "paragraphs": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "link": {
+      "type": "component",
+      "repeatable": false,
+      "component": "site.link"
+    }
+  }
+}

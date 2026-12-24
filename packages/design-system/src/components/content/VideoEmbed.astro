@@ -1,0 +1,52 @@
+---
+/**
+ * YouTube video behind a click-to-load poster: no third-party requests,
+ * cookies or player JavaScript until the visitor presses play. Uses
+ * youtube-nocookie.com. Allow it in the CSP frame-src.
+ */
+import Img from "../primitives/Img.astro";
+import Icon from "../primitives/Icon.astro";
+import type { ImageRef } from "../../lib/types.ts";
+
+type Props = { id: string; title: string; poster?: ImageRef; caption?: string; class?: string };
+const { id, title, poster, caption, class: className } = Astro.props;
+const posterRef: ImageRef = poster ?? { src: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, alt: "", width: 480, height: 360 };
+---
+
+<figure class:list={["video", className]}>
+  <div class="frame" data-video={id} data-title={title}>
+    <Img image={{ ...posterRef, alt: "" }} sizes="(min-width: 64rem) 60vw, 100vw" />
+    <button type="button" class="play">
+      <Icon name="play" size="xl" />
+      <span class="visually-hidden">Play video: {title}</span>
+    </button>
+    <a class="fallback" href={`https://www.youtube.com/watch?v=${id}`}>Watch “{title}” on YouTube</a>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  for (const frame of document.querySelectorAll<HTMLElement>("[data-video]")) {
+    frame.querySelector(".fallback")?.setAttribute("hidden", "");
+    frame.querySelector("button")?.addEventListener("click", () => {
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${frame.dataset.video}?autoplay=1&rel=0`;
+      iframe.title = frame.dataset.title ?? "Video";
+      iframe.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+      iframe.allowFullscreen = true;
+      frame.replaceChildren(iframe);
+      iframe.focus();
+    });
+  }
+</script>
+
+<style>
+  .video { margin: 0; }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: var(--color-ink); overflow: hidden; }
+  .frame :global(img), .frame :global(iframe) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; border: 0; }
+  .play { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-white); background: rgb(0 14 22 / 0.25); transition: background-color var(--duration-fast) var(--ease-standard); }
+  .play :global(.icon) { inline-size: 4.5rem; block-size: 4.5rem; padding: 1.1rem; background: var(--color-blue); border-inline-end: 4px solid var(--accent); fill: currentColor; }
+  .play:hover { background: rgb(0 14 22 / 0.4); }
+  .fallback { position: absolute; inset-inline-start: var(--space-4); inset-block-end: var(--space-4); color: var(--color-white); }
+  figcaption { margin-block-start: var(--space-2); font-size: var(--text-caption); color: var(--text-muted); }
+</style>

@@ -1,0 +1,33 @@
+---
+/**
+ * Key figures (Strapi `stats` block). Fraunces Light numerals over short
+ * labels. Every figure needs a source the IQAC office can verify.
+ */
+type Stat = { value: string; label: string; note?: string };
+type Props = { items: Stat[]; source?: string; columns?: 2 | 3 | 4; class?: string };
+const { items, source, columns = 4, class: className } = Astro.props;
+---
+
+<div class:list={["stats", className]}>
+  <dl class="grid" data-cols={columns}>
+    {
+      items.map((s) => (
+        <div class="stat">
+          <dt class="label">{s.label}</dt>
+          <dd class="value t-tabular">{s.value}</dd>
+          {s.note && <dd class="note">{s.note}</dd>}
+        </div>
+      ))
+    }
+  </dl>
+  {source && <p class="t-caption source">{source}</p>}
+</div>
+
+<style>
+  .grid { --grid-gap: var(--space-8) var(--space-grid); --grid-min: 12rem; }
+  .stat { display: flex; flex-direction: column; gap: var(--space-2); padding-inline-start: var(--space-5); border-inline-start: var(--keyline-width) solid var(--keyline); }
+  .value { order: -1; margin: 0; font: var(--weight-light) var(--text-h1) / var(--leading-none) var(--font-serif); color: var(--heading-highlight); }
+  .label { font-size: var(--text-body); font-weight: var(--weight-medium); color: var(--heading); }
+  .note { margin: 0; font-size: var(--text-caption); color: var(--text-muted); }
+  .source { margin-block-start: var(--space-8); }
+</style>

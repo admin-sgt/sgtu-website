@@ -1,0 +1,116 @@
+---
+/**
+ * Button or link styled as a button. Renders <a> when `href` is set.
+ *
+ * variant  primary   solid SGTU Blue (white on dark surfaces) — one per view
+ *          secondary outline
+ *          tertiary  text with arrow, for "Discover more" style links
+ * Colours come from the surface, so the same markup works on white, tint,
+ * brand blue and ink. Primary actions stay SGTU Blue on every microsite.
+ */
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+import type { IconName } from "../../icons/index.ts";
+
+type Props = {
+  href?: string;
+  variant?: "primary" | "secondary" | "tertiary";
+  size?: "sm" | "md" | "lg";
+  icon?: IconName;
+  iconPosition?: "start" | "end";
+  /** Opens in a new tab and adds an external-link icon and hidden label. */
+  external?: boolean;
+  type?: "button" | "submit" | "reset";
+  fullWidth?: boolean;
+  class?: string;
+} & Omit<HTMLAttributes<"a"> & HTMLAttributes<"button">, "type">;
+
+const {
+  href,
+  variant = "primary",
+  size = "md",
+  icon,
+  iconPosition = "end",
+  external = false,
+  type = "button",
+  fullWidth = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const endIcon: IconName | undefined = external ? "arrow-up-right" : iconPosition === "end" ? icon ?? (variant === "tertiary" ? "arrow-right" : undefined) : undefined;
+const startIcon = iconPosition === "start" ? icon : undefined;
+const Tag = href ? "a" : "button";
+---
+
+<Tag
+  class:list={["btn", className]}
+  data-variant={variant}
+  data-size={size}
+  data-full={fullWidth ? "" : undefined}
+  href={href}
+  type={href ? undefined : type}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener" : undefined}
+  {...rest}
+>
+  {startIcon && <Icon name={startIcon} size={size === "lg" ? "lg" : "md"} />}
+  <span class="label"><slot /></span>
+  {external && <span class="visually-hidden">(opens in a new tab)</span>}
+  {endIcon && <Icon name={endIcon} size={size === "lg" ? "lg" : "md"} class="end" />}
+</Tag>
+
+<style>
+  .btn {
+    --_h: 2.75rem;
+    --_px: var(--space-5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--_h);
+    padding: var(--space-2) var(--_px);
+    border: var(--border-width-strong) solid transparent;
+    border-radius: var(--radius-control);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    line-height: 1.2;
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+  }
+  .btn[data-size="sm"] { --_h: 2.25rem; --_px: var(--space-4); font-size: var(--text-sm); }
+  .btn[data-size="lg"] { --_h: 3.5rem; --_px: var(--space-8); font-size: var(--text-lead); }
+  .btn[data-full] { display: flex; inline-size: 100%; }
+
+  .btn[data-variant="primary"] { background: var(--action); color: var(--action-ink); }
+  .btn[data-variant="primary"]:hover { background: var(--action-hover); color: var(--action-ink); }
+
+  .btn[data-variant="secondary"] { border-color: var(--action-quiet); color: var(--action-quiet); background: transparent; }
+  .btn[data-variant="secondary"]:hover { background: var(--action-quiet-hover-bg); color: var(--action-quiet); }
+
+  .btn[data-variant="tertiary"] {
+    --_px: 0;
+    min-block-size: auto;
+    padding-block: var(--space-1);
+    color: var(--action-quiet);
+    border: 0;
+    border-radius: 0;
+  }
+  .btn[data-variant="tertiary"] .label {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color var(--duration-fast) var(--ease-standard);
+  }
+  .btn[data-variant="tertiary"]:hover .label { text-decoration-color: currentColor; }
+
+  .end { transition: transform var(--duration-fast) var(--ease-standard); }
+  .btn:hover .end { transform: translateX(3px); }
+  .btn[target="_blank"]:hover .end { transform: translate(2px, -2px); }
+
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+</style>

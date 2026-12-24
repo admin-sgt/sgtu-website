@@ -1,0 +1,93 @@
+---
+import DocLayout from "../layouts/DocLayout.astro";
+import DocSection from "../components/DocSection.astro";
+import Example from "../components/Example.astro";
+import Callout from "@sgtu/design-system/components/primitives/Callout.astro";
+import DataTable from "@sgtu/design-system/components/content/DataTable.astro";
+import Card from "@sgtu/design-system/components/content/Card.astro";
+import { Code } from "astro:components";
+
+const principles = [
+  ["Brand first", "Every value comes from the SGTU Brand Book v1: SGTU Blue leads, Fraunces Light speaks, Inter explains, square colour fields with an accent edge frame the message."],
+  ["One system, many sites", "The University, 19 faculties, centres of excellence, departments, clubs and offices share one header, footer and component set. A microsite changes its name, accent colour and navigation, not the system."],
+  ["Accessible by default", "WCAG 2.2 AA: text pairs at 4.5:1 or better, visible focus on every control, keyboard-operable menus and tabs, 44 px targets, reduced-motion respected. Pairs that fail (white on Cyan) are not offered."],
+  ["Fast by default", "Static HTML, no framework runtime. JavaScript only for the header, tabs and video facade. Fonts self-hosted with metric-matched fallbacks; images resized to AVIF/WebP."],
+  ["CMS-ready", "Block components map one-to-one to the Strapi Dynamic Zone blocks in the platform architecture, so editors compose pages from approved parts."],
+  ["CSP-safe", "No inline scripts, no inline styles, no third-party requests until a visitor asks for one (video)."],
+];
+
+const blocks = [
+  ["hero", "Hero", "blocks/Hero.astro"],
+  ["stats", "StatGroup", "content/StatGroup.astro"],
+  ["cta", "CtaBanner", "blocks/CtaBanner.astro"],
+  ["gallery", "Gallery", "content/Gallery.astro"],
+  ["accordion", "Accordion", "content/Accordion.astro"],
+  ["testimonial", "Quote", "content/Quote.astro"],
+  ["richText", ".prose", "styles/prose.css"],
+  ["imageText", "ImageText", "blocks/ImageText.astro"],
+  ["table", "DataTable", "content/DataTable.astro"],
+];
+
+const usage = `---
+import "@sgtu/design-system/styles.css";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+---
+<Section surface="tint">
+  <SectionHeader eyebrow="Admissions 2027" title="Find your programme" />
+  <Button href="/programmes">Browse programmes</Button>
+</Section>`;
+---
+
+<DocLayout section="Design System" title="Overview" lead="Tokens, styles and Astro components for sgtuniversity.ac.in and every microsite under it: faculties, centres of excellence, departments, clubs and offices.">
+  <DocSection id="principles" title="Principles">
+    <div class="grid" data-cols="3">
+      {principles.map(([t, d]) => <Card title={t} description={d} variant="plain" headingLevel={3} />)}
+    </div>
+  </DocSection>
+
+  <DocSection id="structure" title="How it is built" intro="A pnpm workspace. The design system is a package; the website and this reference are apps that use it.">
+    <DataTable
+      caption="Workspace"
+      columns={["Path", "What", "Contains"]}
+      rows={[
+        ["packages/design-system", "@sgtu/design-system", "Tokens (palette.ts → generated CSS), base styles, 48 Astro components, brand assets, icons"],
+        ["apps/web", "@sgtu/web", "The website: landing page and every microsite, routed from the site registry"],
+        ["apps/styleguide", "@sgtu/styleguide", "This reference"],
+      ]}
+    />
+    <Example title="Using the system in a page" code={usage}>
+      <Callout>Import the stylesheet once in the root layout, then compose pages from <strong>Section</strong>, layout classes and components. Components read only semantic tokens, so they work on every surface and every microsite accent.</Callout>
+    </Example>
+  </DocSection>
+
+  <DocSection id="layers" title="Token layers" intro="Three layers. Components only ever use the third.">
+    <DataTable
+      caption="Layers and sources"
+      columns={["Layer", "Example", "Source"]}
+      rows={[
+        ["1 · Brand primitives", "--color-blue, --color-mint-40, --color-neutral-600", "palette.ts → pnpm tokens → generated/colors.css"],
+        ["2 · Core scales", "--text-h2, --space-8, --radius-control, --duration-fast", "tokens/core.css"],
+        ["3 · Semantic roles", "--surface, --text, --heading-highlight, --action, --accent", "tokens/semantic.css (per surface) and the accent blocks"],
+      ]}
+    />
+  </DocSection>
+
+  <DocSection id="cms" title="Strapi block mapping" intro="The platform architecture (17 Sep 2026) defines shared Dynamic Zone blocks. Each has one component here.">
+    <DataTable caption="Strapi blocks and components" columns={["Strapi block", "Component", "File"]} rows={blocks} />
+  </DocSection>
+
+  <DocSection id="commands" title="Commands">
+    <Code
+      lang="bash"
+      theme="github-light-high-contrast"
+      code={`pnpm install
+pnpm dev               # website            http://localhost:4321
+pnpm dev:styleguide    # this reference     http://localhost:4322
+pnpm tokens            # regenerate colour tokens from palette.ts
+pnpm build             # build both apps
+pnpm check             # astro check (types) in both apps`}
+    />
+  </DocSection>
+</DocLayout>

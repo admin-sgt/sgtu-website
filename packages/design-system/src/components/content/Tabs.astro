@@ -1,0 +1,74 @@
+---
+/**
+ * Tabs (WAI-ARIA tabs pattern). Each tab's content goes in a slot named after
+ * its id:  <Tabs tabs={[{ id: "ug", label: "Undergraduate" }]}><div slot="ug">…</div></Tabs>
+ * Without JavaScript every panel shows, each under its own heading.
+ */
+type Tab = { id: string; label: string };
+type Props = { tabs: Tab[]; label: string; class?: string };
+const { tabs, label, class: className } = Astro.props;
+const uid = `tabs-${Math.random().toString(36).slice(2, 8)}`;
+const panels = await Promise.all(tabs.map(async (t) => ({ ...t, html: await Astro.slots.render(t.id) })));
+---
+
+<div class:list={["tabs", className]} data-tabs>
+  <div class="list" role="tablist" aria-label={label} hidden>
+    {
+      tabs.map((t, i) => (
+        <button role="tab" type="button" id={`${uid}-tab-${t.id}`} aria-controls={`${uid}-panel-${t.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+          {t.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    panels.map((p) => (
+      <section class="panel" role="tabpanel" id={`${uid}-panel-${p.id}`} aria-labelledby={`${uid}-tab-${p.id}`} tabindex="0">
+        <h3 class="nojs-heading t-h4">{p.label}</h3>
+        <Fragment set:html={p.html} />
+      </section>
+    ))
+  }
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
+    const list = root.querySelector<HTMLElement>("[role=tablist]")!;
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")!)!);
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, j) => {
+        const on = i === j;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        panels[j].hidden = !on;
+      });
+      if (focus) tabs[i].focus();
+    };
+    list.hidden = false;
+    root.dataset.enhanced = "";
+    select(0);
+    tabs.forEach((t, i) => t.addEventListener("click", () => select(i)));
+    list.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      if (i < 0) return;
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      select((next + tabs.length) % tabs.length, true);
+    });
+  }
+</script>
+
+<style>
+  .list { display: flex; gap: var(--space-1); overflow-x: auto; border-block-end: var(--border-width) solid var(--border); margin-block-end: var(--space-8); scrollbar-width: thin; }
+  [role="tab"] { flex: none; padding: var(--space-3) var(--space-4); font-weight: var(--weight-medium); color: var(--text-muted); border-block-end: 3px solid transparent; margin-block-end: -1px; }
+  [role="tab"]:hover { color: var(--text); }
+  [role="tab"][aria-selected="true"] { color: var(--heading); border-block-end-color: var(--accent); }
+  [role="tab"]:focus-visible { outline-offset: -3px; }
+  .panel:focus-visible { outline-offset: 4px; }
+  .panel + .panel { margin-block-start: var(--space-10); }
+  [data-enhanced] .panel + .panel { margin-block-start: 0; }
+  [data-enhanced] .nojs-heading { display: none; }
+  .nojs-heading { margin-block-end: var(--space-4); }
+</style>

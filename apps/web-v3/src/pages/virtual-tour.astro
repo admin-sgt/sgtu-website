@@ -1,0 +1,368 @@
+---
+/**
+ * Virtual tour (prototype): a 3D campus with a label on each block. Selecting
+ * a label opens its facilities, and "Step inside" opens a 360° view. A list
+ * view carries the same content for keyboard, screen-reader and low-powered
+ * devices, and is what shows if WebGL is unavailable.
+ */
+import { getImage, Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Base from "@/layouts/Base.astro";
+import Icon from "@/components/Icon.astro";
+import { blocks } from "@/data/campus";
+import type { TourBlock } from "@/scripts/tour-types";
+
+const photos = import.meta.glob<{ default: ImageMetadata }>("../media/*.jpg", { eager: true });
+const photo = (slug: string) => {
+  const hit = photos[`../media/${slug}.jpg`];
+  if (!hit) throw new Error(`Missing tour photo: ${slug}`);
+  return hit.default;
+};
+
+const tourBlocks: TourBlock[] = await Promise.all(
+  blocks.map(async (b) => {
+    const src = photo(b.view.photo);
+    const img = await getImage({ src, width: Math.min(src.width, 2400), format: "webp" });
+    return { ...b, view: { src: img.src, alt: b.view.alt, hfov: b.view.hfov, w: src.width, h: src.height } };
+  }),
+);
+---
+
+<Base title="Virtual campus tour" description="Explore the SGT University campus in Gurugram: every block, its labs and facilities, and a look inside.">
+  <section class="tour" data-tour data-blocks={JSON.stringify(tourBlocks)} aria-labelledby="tour-title">
+    <div class="tour-bar">
+      <div>
+        <a class="tour-home" href="/"><Icon name="arrow-left" size={18} /> Back to home</a>
+        <h1 id="tour-title">Explore the <em>campus</em></h1>
+        <p class="tour-note">
+          <span class="tour-badge">Prototype</span>
+          Building positions are illustrative until the full 3D model is ready.
+        </p>
+      </div>
+      <div class="tour-modes" role="group" aria-label="View">
+        <button type="button" class="mode" data-mode="map" aria-pressed="true" hidden><Icon name="compass" size={18} /> Map</button>
+        <button type="button" class="mode" data-mode="list" aria-pressed="false" hidden><Icon name="menu" size={18} /> List</button>
+      </div>
+    </div>
+
+    <div class="tour-stage" data-stage hidden>
+      <canvas data-canvas aria-label="3D map of the campus. Use the labels or the list view to explore." role="img"></canvas>
+      <div class="tour-labels" data-labels></div>
+      <p class="tour-hint">Drag to turn · scroll or pinch to zoom · select a label</p>
+      <button type="button" class="tour-reset" data-reset><Icon name="rotate-ccw" size={18} /> Whole campus</button>
+
+      <aside class="panel" data-panel hidden aria-live="polite">
+        <button type="button" class="panel-close" data-panel-close aria-label="Close"><Icon name="close" size={20} /></button>
+        <p class="panel-kind" data-p-kind></p>
+        <h2 class="panel-title" data-p-name></h2>
+        <p class="panel-summary" data-p-summary></p>
+        <h3>Labs and facilities</h3>
+        <ul class="panel-list" data-p-list></ul>
+        <div class="panel-actions">
+          <button type="button" class="step-in" data-p-view><Icon name="compass" size={20} /> Step inside (360°)</button>
+          <a class="panel-more" data-p-href>More about it <span aria-hidden="true">→</span></a>
+        </div>
+      </aside>
+    </div>
+
+    <div class="tour-list" data-list>
+      <div class="list-search" role="search">
+        <label for="tour-search" class="visually-hidden">Search buildings, labs and facilities</label>
+        <Icon name="search" size={20} class="list-search-icon" />
+        <input id="tour-search" type="search" placeholder="Search buildings, labs and facilities, e.g. dialysis, library, hostel" autocomplete="off" data-list-search />
+        <p class="list-count" aria-live="polite" data-list-count>{tourBlocks.length} places</p>
+      </div>
+      <p class="list-empty" data-list-empty hidden>Nothing matches that. Try a building, a lab or a facility, such as “radiology” or “football”.</p>
+      <ul>
+        {tourBlocks.map((b) => (
+          <li class="card" data-accent={b.accent} id={`block-${b.id}`} data-search={[b.name, b.kind, b.summary, ...b.facilities].join(" ").toLowerCase()}>
+            <Image src={photo(blocks.find((x) => x.id === b.id)!.view.photo)} alt="" width={480} class="card-img" />
+            <div class="card-body">
+              <p class="panel-kind">{b.kind}</p>
+              <h2>{b.name}</h2>
+              <p>{b.summary}</p>
+              <ul class="panel-list">{b.facilities.map((f) => <li>{f}</li>)}</ul>
+              <div class="panel-actions">
+                <button type="button" class="step-in" data-view={b.id} hidden><Icon name="compass" size={20} /> Step inside (360°)</button>
+                <button type="button" class="panel-more as-link" data-show={b.id} hidden>Show on map <span aria-hidden="true">→</span></button>
+                {b.href && <a class="panel-more" href={b.href}>More about it <span aria-hidden="true">→</span></a>}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <dialog class="pano" data-pano aria-labelledby="pano-title">
+    <div class="pano-stage">
+      <canvas data-pano-canvas tabindex="0" aria-describedby="pano-help"></canvas>
+    </div>
+    <div class="pano-bar">
+      <div>
+        <p class="pano-kicker">Inside</p>
+        <h2 id="pano-title" data-pano-title></h2>
+        <p id="pano-help" class="pano-help">Drag or use the arrow keys to look around; scroll, pinch or +/− to zoom.</p>
+      </div>
+      <span class="pano-badge" data-pano-badge>Preview photo · 360° capture coming</span>
+      <button type="button" class="pano-close" data-pano-close><Icon name="close" size={20} /> Close</button>
+    </div>
+  </dialog>
+</Base>
+
+<style>
+  .tour { --stage-h: calc(100svh - 5.75rem - 6rem); background: var(--color-neutral-100, #f4f6f8); }
+  .tour-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-gutter);
+    background: var(--color-white);
+    border-block-end: 1px solid var(--border);
+  }
+  .tour-bar h1 { margin: 0; font-size: var(--text-h3); }
+  .tour-bar h1 em { color: var(--color-blue); }
+  .tour-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--text-muted); }
+  .tour-badge { padding: 0 var(--space-2); background: var(--color-pesto); color: var(--color-ink); font-weight: var(--weight-semibold); }
+  .tour-modes { display: flex; border: 1px solid var(--color-blue-40); }
+  .mode { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border: 0; background: var(--color-white); color: var(--color-blue); font-weight: var(--weight-semibold); cursor: pointer; }
+  .mode[aria-pressed="true"] { background: var(--color-blue); color: var(--color-white); }
+
+  /* Stage */
+  .tour-stage { position: relative; block-size: max(32rem, var(--stage-h)); overflow: hidden; background: #f5dfc0; }
+  .tour-stage canvas { display: block; inline-size: 100%; block-size: 100%; touch-action: none; cursor: grab; }
+  .tour-labels { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .tour-labels :global(.pin) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    max-inline-size: 12rem;
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    border-inline-start: 4px solid var(--pin, var(--color-blue));
+    background: rgb(255 255 255 / 0.94);
+    color: var(--color-ink);
+    text-align: start;
+    box-shadow: var(--shadow-2);
+    cursor: pointer;
+    pointer-events: auto;
+    translate: -50% calc(-100% - 22px);
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+  .tour-labels :global(.pin)::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 50%;
+    inline-size: 1.5px;
+    block-size: 22px;
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: 0 0 0 0.5px rgb(0 14 22 / 0.25);
+  }
+  .tour-labels :global(.pin:hover), .tour-labels :global(.pin.is-active) { background: var(--color-ink); color: var(--color-white); }
+  .tour-labels :global(.pin:focus-visible) { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+  .tour-labels :global(.pin-name) { font: var(--weight-semibold) var(--text-sm) / 1.2 var(--font-sans); }
+  .tour-labels :global(.pin-kind) { font-size: 0.6875rem; letter-spacing: 0.02em; opacity: 0.7; }
+  .tour-labels :global(.pin[data-accent="mint"]) { --pin: var(--color-mint); }
+  .tour-labels :global(.pin[data-accent="sky"]) { --pin: var(--color-sky); }
+  .tour-labels :global(.pin[data-accent="gold"]) { --pin: var(--color-gold); }
+  .tour-labels :global(.pin[data-accent="magenta"]) { --pin: var(--color-magenta); }
+  .tour-labels :global(.pin[data-accent="cyan"]) { --pin: var(--color-cyan); }
+  .tour-labels :global(.pin[data-accent="pesto"]) { --pin: var(--color-pesto-strong); }
+
+  .tour-hint { position: absolute; z-index: 2; inset-block-end: var(--space-4); inset-inline-start: var(--space-4); margin: 0; padding: var(--space-1) var(--space-3); background: rgb(0 14 22 / 0.7); color: var(--color-white); font-size: var(--text-caption); pointer-events: none; }
+  .tour-reset { position: absolute; z-index: 2; inset-block-start: var(--space-4); inset-inline-start: var(--space-4); display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border: 0; background: var(--color-white); color: var(--color-blue); font-weight: var(--weight-semibold); box-shadow: var(--shadow-2); cursor: pointer; }
+
+  /* Panel */
+  .panel {
+    position: absolute;
+    z-index: 3;
+    inset-block: var(--space-4);
+    inset-inline-end: var(--space-4);
+    inline-size: min(24rem, calc(100% - 2 * var(--space-4)));
+    overflow-y: auto;
+    padding: var(--space-6);
+    background: var(--color-white);
+    border-block-start: var(--accent-edge) solid var(--color-cyan);
+    box-shadow: var(--shadow-4);
+  }
+  @media (max-width: 47.99rem) {
+    .tour-labels :global(.pin) { max-inline-size: 8.5rem; padding: 2px var(--space-2); }
+    .tour-labels :global(.pin-name) { font-size: 0.6875rem; }
+    .tour-labels :global(.pin-kind) { display: none; }
+    .panel { inset-block: auto var(--space-3); inset-inline: var(--space-3); inline-size: auto; max-block-size: 60%; }
+    .tour-hint { display: none; }
+  }
+  .panel-close { position: absolute; inset-block-start: var(--space-3); inset-inline-end: var(--space-3); display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border: 0; background: none; color: var(--color-ink); cursor: pointer; }
+  .panel-kind { margin: 0 0 var(--space-2); font-size: var(--text-caption); font-weight: var(--weight-bold); color: var(--color-cyan-strong); }
+  .panel-title { margin: 0 var(--space-8) var(--space-3) 0; font-size: var(--text-h4); }
+  .panel-summary { margin: 0 0 var(--space-5); color: var(--text-muted); }
+  .panel h3 { margin: 0 0 var(--space-2); font: var(--weight-semibold) var(--text-sm) / 1.3 var(--font-sans); }
+  .panel-list { display: grid; gap: var(--space-1); margin: 0 0 var(--space-6); padding: 0; list-style: none; }
+  .panel-list li { position: relative; padding-inline-start: var(--space-5); }
+  .panel-list li::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: 0.6em; inline-size: 0.5rem; block-size: 0.5rem; background: var(--color-cyan); }
+  .panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+  .step-in { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 3rem; padding-inline: var(--space-5); border: 0; background: var(--color-blue); color: var(--color-white); font-weight: var(--weight-semibold); cursor: pointer; }
+  .step-in:hover { background: var(--color-deep-blue); }
+  .panel-more { color: var(--color-blue); font-weight: var(--weight-semibold); }
+  .as-link { padding: 0; border: 0; background: none; text-decoration: underline; cursor: pointer; font: inherit; font-weight: var(--weight-semibold); }
+
+  /* List */
+  .tour-home { display: inline-flex; align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); color: var(--color-blue); font-size: var(--text-sm); font-weight: var(--weight-semibold); text-decoration: none; }
+  .tour-home:hover { text-decoration: underline; }
+  .list-search { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-block-end: var(--space-8); }
+  .list-search :global(.list-search-icon) { position: absolute; inset-inline-start: var(--space-4); inset-block-start: 1rem; color: var(--color-blue); pointer-events: none; }
+  .list-search input { flex: 1 1 22rem; min-block-size: 3.25rem; padding: 0 var(--space-4) 0 3rem; border: 2px solid var(--color-blue-40); background: var(--color-white); color: var(--color-ink); font: inherit; }
+  .list-search input:focus { outline: none; border-color: var(--color-blue); box-shadow: 0 0 0 3px var(--color-cyan-40); }
+  .list-count { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+  .list-empty { margin: 0 0 var(--space-8); padding: var(--space-6); background: var(--color-white); border-inline-start: var(--accent-edge) solid var(--color-gold); }
+  .tour-list { padding: var(--space-8) var(--space-gutter) var(--space-section-sm); }
+  .tour-list > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--space-grid); margin: 0; padding: 0; list-style: none; }
+  .card { display: flex; flex-direction: column; background: var(--color-white); border-block-end: var(--accent-edge) solid var(--card, var(--color-blue)); }
+  .card[data-accent="mint"] { --card: var(--color-mint); }
+  .card[data-accent="sky"] { --card: var(--color-sky); }
+  .card[data-accent="gold"] { --card: var(--color-gold); }
+  .card[data-accent="magenta"] { --card: var(--color-magenta); }
+  .card[data-accent="cyan"] { --card: var(--color-cyan); }
+  .card[data-accent="pesto"] { --card: var(--color-pesto); }
+  .card :global(.card-img) { inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .card-body { display: flex; flex: 1; flex-direction: column; padding: var(--space-5); }
+  .card h2 { margin: 0 0 var(--space-2); font-size: var(--text-h5); }
+  .card-body > p:not(.panel-kind) { margin: 0 0 var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
+  .card .panel-actions { margin-block-start: auto; }
+
+  /* 360° dialog */
+  .pano { inline-size: 100vw; max-inline-size: 100vw; block-size: 100svh; max-block-size: 100svh; margin: 0; padding: 0; border: 0; background: #0b1720; color: var(--color-white); }
+  .pano::backdrop { background: rgb(0 0 0 / 0.8); }
+  .pano[open] { display: grid; grid-template-rows: 1fr auto; }
+  .pano-stage { position: relative; min-block-size: 0; }
+  .pano-stage canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; touch-action: none; cursor: grab; }
+  .pano-stage canvas:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: -3px; }
+  .pano-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); padding: var(--space-4) var(--space-gutter); background: var(--color-ink); }
+  .pano-kicker { margin: 0; font-size: var(--text-caption); font-weight: var(--weight-bold); color: var(--color-cyan); }
+  .pano-bar h2 { margin: 0; color: var(--color-white); font-size: var(--text-h5); }
+  .pano-help { margin: var(--space-1) 0 0; font-size: var(--text-caption); color: rgb(255 255 255 / 0.7); }
+  .pano-badge { padding: var(--space-1) var(--space-3); background: var(--color-pesto); color: var(--color-ink); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .pano-close { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.75rem; padding-inline: var(--space-5); border: 2px solid rgb(255 255 255 / 0.6); background: none; color: var(--color-white); font-weight: var(--weight-semibold); cursor: pointer; }
+  .pano-close:hover { background: var(--color-white); color: var(--color-ink); }
+</style>
+
+<script>
+  import type { TourBlock } from "@/scripts/tour-types";
+  import type * as PanoModule from "@/scripts/tour-pano";
+
+  const root = document.querySelector<HTMLElement>("[data-tour]");
+  if (root) {
+    const blocks: TourBlock[] = JSON.parse(root.dataset.blocks ?? "[]");
+    const byId = new Map(blocks.map((b) => [b.id, b]));
+    const stage = root.querySelector<HTMLElement>("[data-stage]")!;
+    const list = root.querySelector<HTMLElement>("[data-list]")!;
+    const modes = root.querySelectorAll<HTMLButtonElement>("[data-mode]");
+    const panel = root.querySelector<HTMLElement>("[data-panel]")!;
+    const q = <T extends HTMLElement>(sel: string) => panel.querySelector<T>(sel)!;
+
+    /* ── 360° dialog, loaded on first use ── */
+    const dialog = document.querySelector<HTMLDialogElement>("[data-pano]")!;
+    const panoCanvas = dialog.querySelector<HTMLCanvasElement>("[data-pano-canvas]")!;
+    let pano: ReturnType<typeof PanoModule.createPano> | null = null;
+    let opener: HTMLElement | null = null;
+    const openView = async (id: string, from: HTMLElement) => {
+      const b = byId.get(id);
+      if (!b) return;
+      opener = from;
+      dialog.querySelector("[data-pano-title]")!.textContent = b.name;
+      dialog.querySelector<HTMLElement>("[data-pano-badge]")!.hidden = b.view.hfov >= 360;
+      panoCanvas.setAttribute("aria-label", `Look around: ${b.view.alt}`);
+      dialog.showModal();
+      if (!pano) pano = (await import("@/scripts/tour-pano")).createPano(panoCanvas);
+      await pano.show(b.view.src, b.view.hfov, b.view.w, b.view.h);
+      panoCanvas.focus();
+    };
+    dialog.querySelector("[data-pano-close]")!.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => { pano?.stop(); opener?.focus(); });
+
+    /* ── List search ── */
+    const search = list.querySelector<HTMLInputElement>("[data-list-search]")!;
+    const cards = [...list.querySelectorAll<HTMLElement>("[data-search]")];
+    const count = list.querySelector<HTMLElement>("[data-list-count]")!;
+    const empty = list.querySelector<HTMLElement>("[data-list-empty]")!;
+    search.addEventListener("input", () => {
+      const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const card of cards) {
+        const hit = words.every((w) => card.dataset.search!.includes(w));
+        card.hidden = !hit;
+        if (hit) shown++;
+      }
+      count.textContent = `${shown} ${shown === 1 ? "place" : "places"}`;
+      empty.hidden = shown > 0;
+    });
+
+    for (const btn of list.querySelectorAll<HTMLButtonElement>("[data-view]")) {
+      btn.hidden = false;
+      btn.addEventListener("click", () => openView(btn.dataset.view!, btn));
+    }
+
+    /* ── Map, if this device can draw it ── */
+    const canWebGL = (() => {
+      try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
+    })();
+
+    if (canWebGL) {
+      let scene: { focus: (id: string | null) => void } | null = null;
+      let current: string | null = null;
+
+      const setMode = (mode: "map" | "list") => {
+        stage.hidden = mode !== "map";
+        list.hidden = mode !== "list";
+        modes.forEach((m) => m.setAttribute("aria-pressed", String(m.dataset.mode === mode)));
+      };
+      modes.forEach((m) => { m.hidden = false; m.addEventListener("click", () => setMode(m.dataset.mode as "map" | "list")); });
+
+      const select = (id: string) => {
+        const b = byId.get(id);
+        if (!b) return;
+        current = id;
+        q("[data-p-kind]").textContent = b.kind;
+        q("[data-p-name]").textContent = b.name;
+        q("[data-p-summary]").textContent = b.summary;
+        q("[data-p-list]").replaceChildren(...b.facilities.map((f) => Object.assign(document.createElement("li"), { textContent: f })));
+        const more = q<HTMLAnchorElement>("[data-p-href]");
+        more.hidden = !b.href;
+        if (b.href) more.href = b.href;
+        panel.hidden = false;
+        scene?.focus(id);
+      };
+      const closePanel = () => {
+        panel.hidden = true;
+        current = null;
+        scene?.focus(null);
+      };
+      q("[data-panel-close]").addEventListener("click", closePanel);
+      q("[data-p-view]").addEventListener("click", (e) => current && openView(current, e.currentTarget as HTMLElement));
+      root.querySelector("[data-reset]")!.addEventListener("click", closePanel);
+      addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden && !dialog.open) closePanel(); });
+
+      for (const btn of list.querySelectorAll<HTMLButtonElement>("[data-show]")) {
+        btn.hidden = false;
+        btn.addEventListener("click", () => { setMode("map"); select(btn.dataset.show!); });
+      }
+
+      setMode("map");
+      import("@/scripts/tour-scene").then(({ createScene }) => {
+        scene = createScene({
+          canvas: stage.querySelector("canvas")!,
+          labels: stage.querySelector("[data-labels]")!,
+          blocks,
+          onSelect: select,
+        });
+      });
+    }
+  }
+</script>

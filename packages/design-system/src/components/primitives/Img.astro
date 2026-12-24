@@ -1,0 +1,60 @@
+---
+/**
+ * Image primitive used by every component that shows a photo. Local imports go
+ * through astro:assets (resized, WebP/AVIF, srcset); URLs render as <img> with
+ * the given dimensions. Always pass alt text; use alt="" only for decoration.
+ */
+import { Picture } from "astro:assets";
+import type { ImageRef } from "../../lib/types.ts";
+
+type Props = {
+  image: ImageRef;
+  /** Rendered widths for srcset (local images only). */
+  widths?: number[];
+  sizes?: string;
+  loading?: "lazy" | "eager";
+  priority?: boolean;
+  class?: string;
+};
+
+const {
+  image,
+  widths = [480, 768, 1024, 1440, 1920],
+  sizes = "100vw",
+  loading = "lazy",
+  priority = false,
+  class: className,
+} = Astro.props;
+
+const isLocal = typeof image.src !== "string";
+---
+
+{
+  isLocal ? (
+    <Picture
+      src={image.src as ImageMetadata}
+      alt={image.alt}
+      widths={widths.filter((w) => w <= (image.src as ImageMetadata).width)}
+      sizes={sizes}
+      formats={["avif", "webp"]}
+      loading={priority ? "eager" : loading}
+      fetchpriority={priority ? "high" : undefined}
+      decoding="async"
+      class={className}
+      pictureAttributes={{ class: "img-picture" }}
+      data-position={image.position}
+    />
+  ) : (
+    <img
+      src={image.src as string}
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      loading={priority ? "eager" : loading}
+      fetchpriority={priority ? "high" : undefined}
+      decoding="async"
+      class={className}
+      data-position={image.position}
+    />
+  )
+}

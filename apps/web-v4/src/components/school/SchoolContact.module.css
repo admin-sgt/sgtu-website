@@ -1,0 +1,17 @@
+.s-contact { padding-block: var(--space-section-sm) var(--space-8); background: var(--school-10); border-block-start: 4px solid var(--school-hue); }
+.s-contact-grid { display: grid; gap: var(--space-8); align-items: start; }
+@media (min-width: 64rem) { .s-contact-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-12); } }
+.s-contact h2 { margin: 0 0 var(--space-3); }
+.s-contact-grid > div > p { margin: 0; color: var(--text-muted); max-inline-size: 32rem; }
+.s-contact-apply { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 3.25rem; margin-block-start: var(--space-6); padding-inline: var(--space-6); background: var(--color-blue); color: var(--color-white); font-weight: var(--weight-bold); text-decoration: none; }
+.s-contact-apply:hover { background: var(--color-blue-strong); }
+.s-contact-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 48rem) { .s-contact-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.s-contact-list a { display: flex; align-items: flex-start; gap: var(--space-3); block-size: 100%; padding: var(--space-5); background: var(--color-white); border-block-start: 4px solid var(--hue); color: var(--color-ink); text-decoration: none; transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.s-contact-list a:hover { transform: translateY(-2px); box-shadow: var(--shadow-4); }
+.s-contact-list a:focus-visible { outline: 3px solid var(--hue-strong); outline-offset: 2px; }
+.s-contact-list :global(svg) { flex: none; color: var(--hue-strong); }
+.s-contact-list span { display: grid; gap: var(--space-1); min-inline-size: 0; font-size: var(--text-sm); color: var(--text-muted); overflow-wrap: anywhere; }
+.s-contact-list strong { font-size: var(--text-lead); color: var(--color-ink); }
+.s-contact-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block: var(--space-10) 0; padding-block-start: var(--space-4); border-block-start: 1px solid rgb(0 0 0 / 0.1); font-size: var(--text-caption); color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) { .s-contact-list a, .s-contact-list a:hover { transition: none; transform: none; } }

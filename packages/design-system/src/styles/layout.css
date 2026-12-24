@@ -1,0 +1,76 @@
+/*
+ * Layout primitives. Compose these instead of writing one-off layout CSS.
+ *   .container  centred column with page gutters; data-width="narrow|wide|full"
+ *   .stack      vertical rhythm; --stack sets the gap
+ *   .cluster    wrapping row; --cluster sets the gap
+ *   .grid       responsive columns; data-cols="2|3|4|6" or auto with --grid-min
+ *   .split      two columns that stack below 48rem; data-ratio="1:1|2:1|1:2|5:7|7:5"
+ *   .section    vertical section padding; data-space="sm|none"
+ */
+@layer ds.layout {
+  .container {
+    --_max: var(--container);
+    width: 100%;
+    max-width: calc(var(--_max) + 2 * var(--space-gutter));
+    margin-inline: auto;
+    padding-inline: var(--space-gutter);
+  }
+  .container[data-width="narrow"] { --_max: var(--container-narrow); }
+  .container[data-width="wide"] { --_max: var(--container-wide); }
+  .container[data-width="full"] { --_max: 100%; }
+
+  .stack { display: flex; flex-direction: column; gap: var(--stack, var(--space-4)); }
+  .stack[data-space="xs"] { --stack: var(--space-2); }
+  .stack[data-space="sm"] { --stack: var(--space-3); }
+  .stack[data-space="lg"] { --stack: var(--space-8); }
+  .stack[data-space="xl"] { --stack: var(--space-12); }
+
+  .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cluster, var(--space-3)); }
+  .cluster[data-justify="between"] { justify-content: space-between; }
+  .cluster[data-justify="end"] { justify-content: flex-end; }
+  .cluster[data-align="start"] { align-items: flex-start; }
+  .cluster[data-align="baseline"] { align-items: baseline; }
+
+  .grid {
+    display: grid;
+    gap: var(--grid-gap, var(--space-grid));
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min, 16rem), 100%), 1fr));
+  }
+  @media (min-width: 48rem) {
+    .grid[data-cols="2"], .grid[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid[data-cols="3"], .grid[data-cols="6"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 64rem) {
+    .grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid[data-cols="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 80rem) {
+    .grid[data-cols="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--split-gap, clamp(var(--space-8), 4vw, var(--space-16))); align-items: center; }
+  @media (min-width: 48rem) {
+    .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .split[data-ratio="2:1"] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    .split[data-ratio="1:2"] { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+    .split[data-ratio="5:7"] { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .split[data-ratio="7:5"] { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .split[data-align="start"] { align-items: start; }
+  }
+
+  .section { padding-block: var(--space-section); }
+  .section[data-space="sm"] { padding-block: var(--space-section-sm); }
+  .section[data-space="none"] { padding-block: 0; }
+  /* Two sections in a row on the same background read as one block: the
+     second drops its top padding so the gap is not doubled. */
+  .section:where(:not([data-surface]), [data-surface="light"]) + .section:where(:not([data-surface]), [data-surface="light"]),
+  .section[data-surface="muted"] + .section[data-surface="muted"],
+  .section[data-surface="tint"] + .section[data-surface="tint"],
+  .section[data-surface="brand"] + .section[data-surface="brand"],
+  .section[data-surface="deep"] + .section[data-surface="deep"],
+  .section[data-surface="ink"] + .section[data-surface="ink"] { padding-block-start: 0; }
+
+  .measure { max-width: var(--measure); }
+  .measure-narrow { max-width: var(--measure-narrow); }
+}

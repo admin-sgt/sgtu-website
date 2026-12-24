@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_shared_fees",
+  "info": {
+    "displayName": "Fee",
+    "icon": "priceTag",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "amount": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

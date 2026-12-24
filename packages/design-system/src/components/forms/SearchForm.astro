@@ -1,0 +1,21 @@
+---
+/** Site search box (GET form). The search engine is undecided (architecture doc §10); the form only needs an action URL. */
+import Icon from "../primitives/Icon.astro";
+type Props = { action?: string; name?: string; label?: string; placeholder?: string; size?: "md" | "lg"; id?: string; class?: string };
+const { action = "/search", name = "q", label = "Search SGT University", placeholder = "Programmes, people, news…", size = "md", id = "site-search", class: className } = Astro.props;
+---
+
+<form class:list={["search", className]} action={action} method="get" role="search" aria-label={label} data-size={size}>
+  <label class="visually-hidden" for={id}>{label}</label>
+  <input class="input" type="search" id={id} name={name} placeholder={placeholder} autocomplete="off" enterkeyhint="search" />
+  <button type="submit" class="go"><Icon name="search" /><span class="visually-hidden">Search</span></button>
+</form>
+
+<style>
+  .search { display: flex; inline-size: 100%; }
+  .input { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .search[data-size="lg"] .input { min-block-size: 3.75rem; font-size: var(--text-lead); padding-inline: var(--space-5); }
+  .go { display: grid; place-items: center; inline-size: 3rem; flex: none; background: var(--color-blue); color: var(--color-white); border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+  .search[data-size="lg"] .go { inline-size: 3.75rem; }
+  .go:hover { background: var(--color-deep-blue); }
+</style>

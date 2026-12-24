@@ -1,0 +1,315 @@
+---
+/**
+ * The decision page at the end of the Future Students journey.
+ * Top to bottom: the shortlist side by side (pick one), the four checks to
+ * make before applying (the visitor's priorities first), then one clear
+ * action: Apply Now, with a counsellor as the fallback.
+ *
+ * The shortlist comes from ?p=a,b,c (or what this browser saved), so the
+ * page is built in the browser from data/programmes.ts. Without JavaScript
+ * it shows the checks and the Apply Now band, which still work on their own.
+ */
+import Base from "@/layouts/Base.astro";
+import Icon from "@/components/Icon.astro";
+import "@/styles/journey.css";
+import JourneySteps from "@/components/journey/JourneySteps.astro";
+import ErikaPrompts from "@/components/journey/ErikaPrompts.astro";
+import { site } from "@/data/site";
+import { applicationFee } from "@/data/admissions";
+import { checks, journeyPath, priorities, shortlistMax } from "@/data/journeys/future-students";
+---
+
+<Base title="Future Students: compare and decide" description="Compare your shortlisted SGT University programmes side by side, check eligibility, fees and careers, then apply.">
+  <section class="fj-head" aria-labelledby="dc-title">
+    <div class="wrap">
+      <p class="kicker">Info for · Future Students</p>
+      <h1 id="dc-title">Compare, <em>decide</em>, apply.</h1>
+      <p class="fj-lead">Your shortlist side by side. Pick the one that feels right, tick off the essentials, and apply when you're ready.</p>
+      <JourneySteps current={5} steps={[
+        { label: "Your stage", icon: "graduation-cap", hue: "cyan", href: journeyPath },
+        { label: "Interests", icon: "heart", hue: "magenta", href: journeyPath },
+        { label: "Priority", icon: "award", hue: "gold", href: journeyPath },
+        { label: "Shortlist", icon: "check-circle", hue: "mint", href: journeyPath },
+        { label: "Decide & apply", icon: "form", hue: "sky" },
+      ]} />
+    </div>
+  </section>
+
+  <div data-dc data-max={shortlistMax} data-journey={journeyPath} data-priorities={JSON.stringify(priorities.map((p) => p.id))}>
+    <section class="wrap dc-compare" aria-labelledby="dc-compare-title">
+      <div class="dc-compare-head">
+        <h2 id="dc-compare-title">Your <em>shortlist</em></h2>
+        <a class="dc-back" href={journeyPath} data-dc-back><Icon name="arrow-left" size={18} /> Change answers or shortlist</a>
+      </div>
+      <div class="dc-empty" data-dc-empty>
+        <p><strong>Your shortlist is empty.</strong> Answer three quick questions and pick up to {shortlistMax} programmes to compare.</p>
+        <a class="btn" href={journeyPath}>Find your programme <Icon name="arrow-right" size={18} class="arrow" /></a>
+      </div>
+      <fieldset class="dc-cards" hidden data-dc-cards>
+        <legend class="visually-hidden">Choose the programme you want to apply for</legend>
+      </fieldset>
+    </section>
+
+    <section class="dc-checks-band" data-surface="muted" aria-labelledby="dc-checks-title">
+      <div class="wrap">
+        <div class="dc-checks-head">
+          <div>
+            <p class="kicker">Before you apply</p>
+            <h2 id="dc-checks-title">Four things to <em>check</em></h2>
+          </div>
+          <p class="dc-progress" role="status" data-dc-progress>0 of {checks.length} done</p>
+        </div>
+        <ol class="dc-checks" role="list" data-dc-checks>
+          {checks.map((c) => (
+            <li class="dc-check" data-check={c.id}>
+              <span class="dc-check-ico" aria-hidden="true"><Icon name={c.icon} size={22} /></span>
+              <div>
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+                <p class="dc-check-links">{c.links.map((l) => <a href={l.href}>{l.label} <Icon name="arrow-right" size={14} /></a>)}</p>
+              </div>
+              <label class="dc-tick">
+                <input type="checkbox" data-dc-tick={c.id} />
+                <span>Done</span>
+              </label>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="dc-final" data-surface="deep" aria-labelledby="dc-final-title">
+      <div class="wrap dc-final-inner">
+        <div>
+          <p class="dc-final-kicker">Your decision</p>
+          <h2 id="dc-final-title" data-dc-final>Ready to <em>apply</em>?</h2>
+          <p class="dc-final-text">Apply online on the admissions portal. The application fee is {applicationFee}, and a confirmation comes by SMS and email.</p>
+        </div>
+        <div class="dc-final-actions">
+          <a class="btn dc-apply" href={site.applyUrl} data-dc-apply><Icon name="form" size={20} /> Apply Now</a>
+          <p class="dc-final-or">Not sure yet? Talk it through with a counsellor.</p>
+          <p class="dc-final-help">
+            <a href={site.tollFreeHref}><Icon name="phone" size={18} /> {site.tollFree}</a>
+            <a href={site.whatsapp}><Icon name="whatsapp" size={18} /> WhatsApp</a>
+            <a href="/virtual-tour"><Icon name="map-pin" size={18} /> Virtual tour</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <ErikaPrompts title="Still deciding?" text="Erika is SGT's AI guide. She can compare your shortlist, explain eligibility and fees, and point you to the right page. She answers from the university's own pages." prompts={["Which scholarships could I get at SGT?", "How do I apply to SGT University?"]} />
+</Base>
+
+<style>
+  .dc-compare { padding-block: var(--space-10) var(--space-16); }
+  .dc-compare-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-4); margin-block-end: var(--space-6); }
+  .dc-compare h2, .dc-checks-band h2 { margin: 0; font: var(--weight-light) var(--text-h2) / 1.15 var(--font-serif); }
+  .dc-back { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-blue); font-weight: var(--weight-semibold); text-decoration: none; }
+  .dc-back:hover { text-decoration: underline; }
+  .dc-empty { display: grid; justify-items: start; gap: var(--space-4); padding: var(--space-8); border: var(--border-width) dashed var(--color-neutral-300); }
+  .dc-empty[hidden] { display: none; }
+  .dc-empty p { margin: 0; }
+
+  .dc-cards { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+  .dc-cards[hidden] { display: none; }
+  .dc-cards :global(.dc-card) { display: flex; flex-direction: column; border: var(--border-width) solid var(--color-neutral-200); border-block-start: var(--accent-edge) solid var(--hue); background: var(--color-white); }
+  .dc-cards :global(.dc-card:has(input:checked)) { border-color: var(--color-blue); box-shadow: inset 0 0 0 1px var(--color-blue); border-block-start-color: var(--hue); }
+  .dc-cards :global(.dc-card-top) { padding: var(--space-5) var(--space-5) var(--space-4); }
+  .dc-cards :global(.dc-meta) { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--text-caption); color: var(--text-muted); }
+  .dc-cards :global(.dc-sq) { inline-size: 0.625rem; block-size: 0.625rem; background: var(--hue); flex: none; }
+  .dc-cards :global(h3) { margin: 0; font: var(--weight-regular) var(--text-h5) / 1.25 var(--font-serif); }
+  .dc-cards :global(.dc-pick) { display: flex; align-items: center; gap: var(--space-3); margin-block-start: var(--space-4); padding: var(--space-3); border: var(--border-width-strong) solid var(--color-neutral-200); font-weight: var(--weight-semibold); cursor: pointer; }
+  .dc-cards :global(.dc-pick:has(input:checked)) { border-color: var(--color-blue); background: var(--color-blue); color: var(--color-white); }
+  .dc-cards :global(.dc-pick input) { inline-size: 1.125rem; block-size: 1.125rem; accent-color: var(--color-cyan); margin: 0; }
+  .dc-cards :global(dl) { margin: 0; border-block-start: var(--border-width) solid var(--color-neutral-200); }
+  .dc-cards :global(dl > div) { padding: var(--space-3) var(--space-5); border-block-end: var(--border-width) solid var(--color-neutral-100); }
+  .dc-cards :global(dt) { font-size: var(--text-caption); color: var(--text-muted); }
+  .dc-cards :global(dd) { margin: 0.125rem 0 0; font-size: var(--text-sm); }
+  .dc-cards :global(dd a) { color: var(--color-blue); font-weight: var(--weight-semibold); }
+  .dc-cards :global(.dc-actions) { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-block-start: auto; padding: var(--space-4) var(--space-5); }
+  .dc-cards :global(.dc-actions a), .dc-cards :global(.dc-actions button) { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; border: 0; background: none; color: var(--color-blue); font: var(--weight-semibold) var(--text-sm) / 1.4 var(--font-sans); text-decoration: none; cursor: pointer; }
+  .dc-cards :global(.dc-actions .dc-remove) { color: var(--text-muted); margin-inline-start: auto; }
+  .dc-cards :global(.dc-actions a:hover), .dc-cards :global(.dc-actions button:hover) { text-decoration: underline; }
+  .dc-cards :global(.dc-add) { display: grid; place-content: center; justify-items: center; gap: var(--space-2); min-block-size: 12rem; border: var(--border-width-strong) dashed var(--color-neutral-300); color: var(--color-blue); font-weight: var(--weight-semibold); text-decoration: none; text-align: center; padding: var(--space-6); }
+  .dc-cards :global(.dc-add:hover) { border-color: var(--color-blue); background: var(--color-blue-10); }
+  .dc-cards :global(.dc-add span) { font-weight: var(--weight-regular); font-size: var(--text-sm); color: var(--text-muted); }
+
+  .dc-checks-band { padding-block: var(--space-section-sm); }
+  .dc-checks-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-4); margin-block-end: var(--space-8); }
+  .dc-checks-head .kicker { margin-block-end: var(--space-3); }
+  .dc-progress { margin: 0; font-weight: var(--weight-semibold); color: var(--color-blue); }
+  .dc-checks { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .dc-check { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-5); align-items: start; padding: var(--space-5); background: var(--color-white); border: var(--border-width) solid var(--color-neutral-200); }
+  .dc-check.is-first { border-inline-start: var(--accent-edge) solid var(--color-cyan); }
+  .dc-check:has(input:checked) { background: var(--color-neutral-50); }
+  .dc-check:has(input:checked) h3 { text-decoration: line-through; text-decoration-color: var(--color-cyan); }
+  .dc-check-ico { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; background: var(--color-blue-10); color: var(--color-blue); }
+  .dc-check h3 { margin: 0; font: var(--weight-semibold) var(--text-h6) / 1.3 var(--font-sans); }
+  .dc-check h3 :global(small) { display: inline-block; margin-inline-start: var(--space-2); padding: 0.125rem var(--space-2); background: var(--color-cyan-10); font-size: var(--text-caption); font-weight: var(--weight-semibold); vertical-align: middle; }
+  .dc-check p { margin: var(--space-2) 0 0; color: var(--text-muted); max-inline-size: 65ch; }
+  .dc-check-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+  .dc-check-links a { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-blue); font-weight: var(--weight-semibold); font-size: var(--text-sm); text-decoration: none; }
+  .dc-check-links a:hover { text-decoration: underline; }
+  .dc-tick { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: var(--border-width-strong) solid var(--color-neutral-300); font-size: var(--text-sm); font-weight: var(--weight-semibold); cursor: pointer; white-space: nowrap; }
+  .dc-tick:has(input:checked) { border-color: var(--color-cyan); background: var(--color-cyan-10); }
+  .dc-tick input { inline-size: 1.125rem; block-size: 1.125rem; margin: 0; accent-color: var(--color-blue); }
+
+  .dc-final { padding-block: var(--space-section-sm); }
+  .dc-final-inner { display: grid; gap: var(--space-8); align-items: center; }
+  @media (min-width: 64rem) { .dc-final-inner { grid-template-columns: 7fr 5fr; gap: var(--space-16); } }
+  .dc-final-kicker { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-cyan); }
+  .dc-final h2 { margin: 0; font: var(--weight-light) var(--text-h2) / 1.15 var(--font-serif); }
+  .dc-final-text { margin-block: var(--space-4) 0; font-size: var(--text-lead); opacity: 0.85; max-inline-size: 50ch; }
+  .dc-final-actions { display: grid; gap: var(--space-4); justify-items: start; }
+  .dc-apply { --action: var(--color-cyan); --action-hover: var(--color-white); --action-ink: var(--color-ink); min-block-size: 3.5rem; padding-inline: var(--space-8); font-size: var(--text-lead); }
+  .dc-final-or { margin: 0; opacity: 0.85; }
+  .dc-final-help { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; }
+  .dc-final-help a { display: inline-flex; align-items: center; gap: var(--space-2); color: inherit; font-weight: var(--weight-semibold); text-decoration: none; }
+  .dc-final-help a:hover { text-decoration: underline; }
+
+  @media (max-width: 47.99rem) {
+    .dc-check { grid-template-columns: 1fr; gap: var(--space-3); }
+    .dc-check-ico { display: none; }
+    .dc-tick { justify-self: start; }
+  }
+</style>
+
+<script>
+  import { programmes, levels } from "@/data/programmes";
+  import { clusters, faculties, facultyUrl, live } from "@/data/site";
+  import { entryRoute, feeBySchool } from "@/data/journeys/future-students";
+  import { loadAnswers, loadShortlist, saveShortlist, stateQuery } from "@/scripts/shortlist";
+
+  const root = document.querySelector<HTMLElement>("[data-dc]");
+  if (root) {
+    const max = Number(root.dataset.max);
+    const journey = root.dataset.journey!;
+    const priorityIds = JSON.parse(root.dataset.priorities ?? "[]") as string[];
+    const cardsBox = root.querySelector<HTMLFieldSetElement>("[data-dc-cards]")!;
+    const empty = root.querySelector<HTMLElement>("[data-dc-empty]")!;
+    const back = root.querySelector<HTMLAnchorElement>("[data-dc-back]")!;
+    const finalTitle = root.querySelector<HTMLElement>("[data-dc-final]")!;
+    const checksList = root.querySelector<HTMLElement>("[data-dc-checks]")!;
+    const progress = root.querySelector<HTMLElement>("[data-dc-progress]")!;
+    const ticks = [...root.querySelectorAll<HTMLInputElement>("[data-dc-tick]")];
+
+    const byId = new Map(programmes.map((p) => [p.id, p]));
+    const facultyBySlug = new Map(faculties.map((f) => [f.slug, f]));
+    const accent = new Map(clusters.map((c) => [c.id, c.accent]));
+    const levelLabel = new Map(levels.map((l) => [l.id, l.label]));
+
+    const answers = loadAnswers();
+    let picked = loadShortlist(new Set(byId.keys()), max);
+    const CHOICE = "sgtu-choice";
+    const TICKS = "sgtu-checks";
+    const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } } };
+    let choice = store.get(CHOICE);
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] => {
+      const e = document.createElement(tag);
+      Object.assign(e, props);
+      e.append(...kids);
+      return e;
+    };
+    const row = (term: string, ...value: (Node | string)[]) => el("div", {}, el("dt", { textContent: term }), el("dd", {}, ...value));
+
+    const render = () => {
+      saveShortlist(picked);
+      history.replaceState(null, "", `${location.pathname}${stateQuery({ priority: answers.priority }, picked)}`);
+      back.href = `${journey}${stateQuery(answers, picked)}`;
+      if (!picked.includes(choice ?? "")) choice = picked.length === 1 ? picked[0] : null;
+
+      empty.hidden = picked.length > 0;
+      cardsBox.hidden = picked.length === 0;
+      cardsBox.querySelectorAll(".dc-card, .dc-add").forEach((n) => n.remove());
+
+      for (const id of picked) {
+        const p = byId.get(id)!;
+        const f = facultyBySlug.get(p.school)!;
+        const name = `${p.degree} ${p.subject}`;
+        const radio = el("input", { type: "radio", name: "dc-choice", value: id, checked: choice === id });
+        radio.addEventListener("change", () => { choice = id; store.set(CHOICE, id); updateFinal(); });
+        const remove = el("button", { type: "button", className: "dc-remove", textContent: "Remove" });
+        remove.setAttribute("aria-label", `Remove ${name} from your shortlist`);
+        remove.addEventListener("click", () => { picked = picked.filter((x) => x !== id); render(); });
+
+        const card = el("article", { className: "dc-card" },
+          el("div", { className: "dc-card-top" },
+            el("p", { className: "dc-meta" }, el("span", { className: "dc-sq" }), `${f.name} · ${levelLabel.get(p.level)}`),
+            el("h3", { textContent: name }),
+            el("label", { className: "dc-pick" }, radio, "This is my choice"),
+          ),
+          el("dl", {},
+            row("Full title", p.name),
+            row("Duration", p.duration),
+            row("How you get in", entryRoute(p.level, p.degree)),
+            ...(p.specialisations?.length ? [row("Specialisations", p.specialisations.join(", "))] : []),
+            ...(p.tags?.length ? [row("Highlights", p.tags.join(" · "))] : []),
+            row("Fees", feeBySchool[p.school] ? el("a", { href: feeBySchool[p.school], textContent: `${f.name} fee structure (PDF)` }) : "Ask admissions"),
+            row("Faculty", el("a", { href: facultyUrl(p.school), textContent: f.name })),
+          ),
+          el("p", { className: "dc-actions" },
+            el("a", { href: live(p.href), textContent: "Programme page" }),
+            remove,
+          ),
+        );
+        card.dataset.hue = accent.get(f.cluster) ?? "blue";
+        cardsBox.append(card);
+      }
+      if (picked.length && picked.length < max) {
+        cardsBox.append(el("a", { className: "dc-add", href: `${journey}${stateQuery(answers, picked)}` },
+          `+ Add ${picked.length === max - 1 ? "one more" : "another"} to compare`,
+          el("span", { textContent: `Up to ${max} programmes` })));
+      }
+      updateFinal();
+    };
+
+    const erikaList = document.querySelector<HTMLElement>("[data-erika-prompts]");
+    const updateErika = () => {
+      if (!erikaList) return;
+      const names = picked.map((id) => { const p = byId.get(id)!; return `${p.degree} ${p.subject}`; });
+      const chosen = choice ? byId.get(choice) : null;
+      const qs = [
+        ...(names.length >= 2 ? [`Compare ${names.join(" and ")} at SGT University: what you study, how you get in and where it leads.`] : []),
+        ...(chosen ? [`What do I need to apply for ${chosen.name} at SGT University?`] : []),
+        "Which scholarships could I get at SGT?",
+      ].slice(0, 3);
+      erikaList.replaceChildren(...qs.map((q) => {
+        const b = el("button", { type: "button", textContent: q });
+        b.dataset.aiaAsk = q;
+        return el("li", {}, b);
+      }));
+    };
+
+    const updateFinal = () => {
+      updateErika();
+      const p = choice ? byId.get(choice) : null;
+      finalTitle.replaceChildren(...(p ? ["Apply for ", el("em", { textContent: `${p.degree} ${p.subject}` })] : ["Ready to ", el("em", { textContent: "apply" }), "?"]));
+    };
+
+    // Checks: the visitor's priorities go first, in the order they're listed, and are flagged.
+    const leads = (answers.priority ?? "").split(",").filter((id) => priorityIds.includes(id));
+    for (const id of [...leads].sort((a, b) => priorityIds.indexOf(b) - priorityIds.indexOf(a))) {
+      const first = checksList.querySelector<HTMLElement>(`[data-check="${id}"]`);
+      if (!first) continue;
+      checksList.prepend(first);
+      first.classList.add("is-first");
+      first.querySelector("h3")!.append(" ", el("small", { textContent: "Your priority" }));
+    }
+    let ticked = new Set<string>(JSON.parse(store.get(TICKS) ?? "[]"));
+    const updateTicks = () => {
+      progress.textContent = `${ticked.size} of ${ticks.length} done`;
+      store.set(TICKS, JSON.stringify([...ticked]));
+    };
+    for (const t of ticks) {
+      t.checked = ticked.has(t.dataset.dcTick!);
+      t.addEventListener("change", () => {
+        ticked = new Set(ticks.filter((x) => x.checked).map((x) => x.dataset.dcTick!));
+        updateTicks();
+      });
+    }
+    updateTicks();
+    render();
+  }
+</script>

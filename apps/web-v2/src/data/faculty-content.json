@@ -1,0 +1,1715 @@
+{
+ "faculties": [
+  {
+   "slug": "medical",
+   "dean": {
+    "name": "Dr. Sansar Chand Sharma",
+    "role": "Dean, Faculty of Medicine & Health Sciences",
+    "message": [
+     "Greetings to all, Welcome to the Faculty of Medicine and Health Sciences (FMHS), SGT University, Gurugram. As a part of the NAAC A+ accredited SGT University, FMHS is committed to excellence in medical education, research, and patient care. Our goal is to provide high-quality undergraduate and postgraduate medical training across major disciplines while fostering professional competence, ethical values, and a holistic approach to healthcare. With experienced faculty, a state-of-the-art infrastructure, and a learner-centric environment, we encourage academic excellence, innovation, and lifelong learning. Our students continue to bring distinction to the institution through outstanding achievements and successful placements in reputed organizations across India and abroad. We also promote extracurricular activities and personality development to prepare future healthcare professionals for the evolving demands of modern medicine. Together, we strive to uphold the highest standards of education, research, and compassionate patient care while making a meaningful contribution to society."
+    ],
+    "photo": "/media/faculty/medical/dean.webp"
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "The curriculum at SGT medical college was comprehensive and well-structured. The faculty members were not only knowledgeable but also approachable, always willing to clarify doubts and engage in meaningful discussions.",
+     "who": "Dr. Prem"
+    },
+    {
+     "quote": "The curriculum at SGT medical college was comprehensive and well-structured. It provided a strong foundation in basic sciences, clinical knowledge, and practical skills. The faculty provided us guidance, mentorship, and support.",
+     "who": "Dr. Dikshant Verma"
+    },
+    {
+     "quote": "The Faculty of Medical and Health Sciences at SGT has state-of-the-art infrastructure and teaching fraternity. It offers a beautiful blend of academic and extracurricular activities to nurture budding professionals' talents.",
+     "who": "Dr. Sanjana Mahiwal"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "Top 10 MBBS Colleges in India – NIRF-Ranked Best List",
+     "summary": "",
+     "date": "September 18, 2026",
+     "href": "https://sgtuniversity.ac.in/medical/blogs/top-10-mbbs-colleges-in-india.html"
+    },
+    {
+     "title": "Top 10 Medical Colleges in Haryana 2026: MBBS, BDS, Nursing, Pharmacy & Fees",
+     "summary": "",
+     "date": "May 01, 2026",
+     "href": "https://sgtuniversity.ac.in/medical/blogs/top-10-medical-college-haryana-2026.html"
+    },
+    {
+     "title": "MBBS Admission 2026 in India: Eligibility, Process, Fees & How to Apply",
+     "summary": "",
+     "date": "March 24, 2026",
+     "href": "https://sgtuniversity.ac.in/medical/blogs/mbbs-admission-2026.html"
+    },
+    {
+     "title": "Why Choose a PhD in Medical Microbiology? | Future Research Path",
+     "summary": "",
+     "date": "July 28, 2025",
+     "href": "https://sgtuniversity.ac.in/medical/blogs/why-choose-phd-in-medical-microbiology.html"
+    },
+    {
+     "title": "MS in Orthopaedics: Course Guide: Career Opportunities, Fees, Eligibility, and Duration",
+     "summary": "",
+     "date": "May 13, 2025",
+     "href": "https://sgtuniversity.ac.in/medical/blogs/ms-in-orthopaedics-course-guide-career-opportunities-fees-eligibility-duration.html"
+    },
+    {
+     "title": "What is MBBS and Why Should You Pursue It",
+     "summary": "",
+     "date": "February 12, 2025",
+     "href": "https://sgtuniversity.ac.in/medical/blogs/what-is-mbbs-and-why-should-you-pursue-it.html"
+    }
+   ]
+  },
+  {
+   "slug": "dental",
+   "dean": {
+    "name": "Dr. Sumit Singh Phukela",
+    "role": "Dean, Faculty of Dental Sciences",
+    "message": [
+     "Dr. Sumit Singh Phukela is presently serving as the Dean, Faculty of Dental Sciences at S.G.T. University, Gurugram, with an extensive academic experience of 19 years and 6 months to date. He completed his Master of Dental Surgery (M.D.S.) in Prosthodontics from the College of Dental Surgery, Davangere, affiliated with Rajiv Gandhi University of Health Sciences (RGUHS), Karnataka, and obtained his Bachelor of Dental Surgery (B.D.S.) from the College of Dental Surgery, MAHE University. A prolific academician and researcher, Dr. Phukela has authored over 102 research publications ( 88 Research papers, 08 books, and holds 06 patents ) to his credit. He has conducted more than 20 pre-convention courses and has presented over 30 scientific papers and posters at various national and international conferences. Throughout his academic career, he has also organized more than 100 seminars, workshops, and conferences."
+    ],
+    "photo": "/media/faculty/dental/dean.png"
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "I'm pleased to see how far the organization has come in terms of clinical exposure and research opportunities it offers the next generation of dental professionals. I commend the faculty and administration for developing such a top-notch institution.",
+     "who": "Dr. Agam Bhatnagar"
+    },
+    {
+     "quote": "My career has been greatly influenced by my undergraduate and graduate studies at SGT University's Faculty of Dental Sciences. The campus promoted holistic personality development in addition to academic success.",
+     "who": "Dr. Isha Duggal"
+    },
+    {
+     "quote": "I am pleased to say that I attended SGT Dental College (Batch 2005) as a student. Academics and athletics, which are essential for students' physical and mental development, can be done in a great environment at this college.",
+     "who": "Dr.Ravinder Singh"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "Prosthodontic options for Mucormycosis patient rehabilitation",
+     "summary": "Mucormycosis is an invasive, rapidly progressive fungal infection that involves themaxillofacial structures, such as the nose, maxillary sinuses, orbital region, and other associated structures, leading to a very high mortality rate and disfigurement.",
+     "date": "June 15, 2026",
+     "href": "https://sgtuniversity.ac.in/dental/blogs/prosthodontic-options-for-mucormycosis-patient-rehabilitation.html"
+    },
+    {
+     "title": "ARTIFICIAL INTELLIGENCE IN DENTISTRY: A BOON OR BANE?",
+     "summary": "Artificial intelligence (AI), as first introduced by John McCarthy, refers to machines that can imitate human knowledge and behaviour. The potential can be executed through a course of data.-",
+     "date": "June 15, 2026",
+     "href": "https://sgtuniversity.ac.in/dental/blogs/artificial-intelligence-in-dentistry-boon-or-bane.html"
+    },
+    {
+     "title": "Smartphone applications for oral health promotion in India: Need of the Hour!!",
+     "summary": "Explore how smartphone applications are transforming oral health promotion in India. Learn about the benefits of mobile health apps, preventive dental care, patient awareness, oral hygiene tracking, and the future of digital dentistry.",
+     "date": "June 15, 2026",
+     "href": "https://sgtuniversity.ac.in/dental/blogs/smartphone-applications-for-oral-health-promotion-in-india.html"
+    },
+    {
+     "title": "Faculty of Dental Sciences, SGT University: Shaping the Future of Dental Excellence",
+     "summary": "In the rapidly evolving field of healthcare, dentistry stands at the forefront of innovation, patient care, and research. The Faculty of Dental Sciences at SGT University, Gurugram, has emerged as a leading institution dedicated to nurturing skilled dental professionals while advancing oral healthcare through education, research, and community engagement.",
+     "date": "June 13, 2026",
+     "href": "https://sgtuniversity.ac.in/dental/blogs/dental-courses-clinical-training-research-sgt-university.html"
+    },
+    {
+     "title": "BDS, Bachelor of Dental Surgery: Full Form, Admission 2025, Fees, Syllabus, Entrance Exam, Top Colleges, Career Scope",
+     "summary": "Know all about the BDS (Bachelor of Dental Surgery) course and its scope in India. Get complete details on BDS (Bachelor of Dental Surgery) fees, duration, admission process, career options, reviews, exams, and top colleges in India.",
+     "date": "December 09, 2024",
+     "href": "https://sgtuniversity.ac.in/dental/blogs/bds-full-form-admission-fees-syllabus-entrance-exam-top-colleges-career-scope.html"
+    },
+    {
+     "title": "Novel Endodontic Material for LSTR in Primary Teeth & Regenerative Therapy in Permanent Teeth",
+     "summary": "Discover innovative endodontic materials for Lesion Sterilization and Tissue Repair (LSTR) in primary teeth and their application in regenerative therapy for permanent teeth.",
+     "date": "November 14, 2024",
+     "href": "https://sgtuniversity.ac.in/dental/blogs/novel-endodontic-material-lstr-primary-teeth-regenerative-therapy-permanent-teeth.html"
+    }
+   ]
+  },
+  {
+   "slug": "ahs",
+   "dean": {
+    "name": "Prof. (Dr.) A. Selvapandiyan",
+    "role": "Dean, School of Allied Health Sciences",
+    "message": [
+     "The discipline of Allied health sciences have achieved a significant and pivotal role in the entire health care system in the country and globally .The professionals of the various courses offered in Allied health sciences are contributing significantly by utilizing their skills in prevention, diagnosis and treatment of diseases and illness. They also apply their management and administrative skill to support health care system and apply scientific approach and evidence based ethical practices to assist patients. in recent time there has been tremendous expansion of health care industry bringing huge demand of allied health care professionals in India and abroad."
+    ],
+    "photo": "/media/faculty/ahs/dean.jpg"
+   },
+   "heads": [
+    {
+     "name": "Dr. Vivek Kumar Jha",
+     "role": "Head of Department, School of Allied Health Sciences",
+     "message": [
+      "Welcome to the Department of Audiology and Speech-Language Pathology at SGT University. As the Head of the Department, it is my privilege to lead a team of dedicated faculty members committed to excellence in teaching, research, and clinical training. Our department is focused on developing skilled professionals who are well-equipped to meet the growing needs of individuals with communication and hearing disorders. We offer a rich blend of academic rigor, hands-on clinical experience, and research opportunities. Our students benefit from state-of-the-art labs, a well-established teaching hospital, and collaborations with national and international institutions. We take pride in nurturing compassionate clinicians and researchers who are dedicated to making a meaningful difference in the lives of people with disabilities through our committed services. I invite you to explore our programs, meet our faculty, and learn more about the dynamic work we do. Together, we aim to advance the field of speech and hearing sciences through innovation, integrity, and impact."
+     ],
+     "photo": "/media/faculty/ahs/head-0.png"
+    }
+   ],
+   "testimonials": [
+    {
+     "quote": "I am honored to have studied at SGT University. There are several opportunities available here. Work hard and learn properly, and there will be no looking back. I am honored to work as a Lab Technician with Medanta in Gurugram.",
+     "who": "Mr. Kuldeep"
+    },
+    {
+     "quote": "SGT University for Allied Health Sciences is a great place to learn. It brings me great pleasure to announce with satisfaction that I have completed my study at this university. I am now employed as an Anesthesia Technician at PGI Chandigarh.",
+     "who": "Mr. Atul"
+    },
+    {
+     "quote": "Throughout the training, the staff and lecturers were quite helpful. Thank you to the management and professors for always being there when I needed them. The facilities and campus infrastructure also assisted me in achieving my goals.",
+     "who": "Mr. Anupam Nirula"
+    },
+    {
+     "quote": "I'm working as a Consultant Nutritionist in HealthifyMe. Before this, I had worked as a health consultant under an MNC company in Gurugram. After completing my graduation, I started working, thanks to my SGT University for campus placement. I also can't thank my Nutrition faculty, who always motivated me to work harder & supported me in this journey.",
+     "who": "Neha Jangra"
+    },
+    {
+     "quote": "SGT provided me with strong foundations to begin my professional career as an optometrist. I am grateful for the faculty's guidance and mentorship, which has immensely guided the directions of my career. I will always cherish the time I had spent in SGT.",
+     "who": "Neil Ekal"
+    },
+    {
+     "quote": "Former Assistant professor at Sharda University, Former Assistant professor at Sushant University. Got selected in Northeast Indian Railways recruitment 2018 as Radiographer at Guwahati, maligaon central hospital. SGT… I don't have words to explain my 5 years at SGT University. Thousands of students have grabbed their degrees so far from SGT, and so do I. But for me, not only my bachelor's and master's degree matters but also many lessons for life. Thank you, SGT, for educating me and making me a skilled professional in all aspects.",
+     "who": "Mohit Dahiya"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "MLT Career Path in India: Complete Roadmap from Diploma to Lab Director",
+     "summary": "Plan your MLT career in India with this roadmap: qualifications, salary at every stage, specializations, government jobs and growth up to lab director.",
+     "date": "October 09, 2026",
+     "href": "https://sgtuniversity.ac.in/ahs/blogs/mlt-career-path-in-india.html"
+    },
+    {
+     "title": "Top 10 Paramedical Colleges in India: Fees, Specializations & Eligibility",
+     "summary": "Explore the top 10 paramedical colleges in India. Compare fees, eligibility criteria, specializations, admission process, career opportunities, and key factors to choose the right paramedical institute.",
+     "date": "June 25, 2026",
+     "href": "https://sgtuniversity.ac.in/ahs/blogs/top-10-paramedical-colleges-in-india.html"
+    },
+    {
+     "title": "Why Choose B.Sc OTT After 12th? Career Scope & Jobs",
+     "summary": "Discover why B.Sc. Operation Theatre Technology after 12th is a smart healthcare career. Learn scope, jobs, eligibility, and SGT University benefits.",
+     "date": "December 26, 2025",
+     "href": "https://sgtuniversity.ac.in/ahs/blogs/why-choose-bsc-ott-after-12th.html"
+    },
+    {
+     "title": "Why Choose B.Sc MLT After 12th?",
+     "summary": "Explore why B.Sc MLT after 12th is a smart healthcare career. Learn eligibility, salary, scope, and why SGT University is a top choice.",
+     "date": "December 25, 2025",
+     "href": "https://sgtuniversity.ac.in/ahs/blogs/why-choose-bsc-mlt-after-12th.html"
+    },
+    {
+     "title": "Cataract (Safed Motia) vs Glaucoma (Kala Motia): Key Differences, Symptoms, Causes & Treatment",
+     "summary": "Cataract and glaucoma are the two most common eye diseases that cause vision loss or blindness, especially in the elderly. While both conditions affect eyesight, they differ significantly in their causes, symptoms, and treatment options.",
+     "date": "October 27, 2025",
+     "href": "https://sgtuniversity.ac.in/ahs/blogs/cataract-vs-glaucoma.html"
+    },
+    {
+     "title": "Saving Lives with Cardiac, Perfusion & Renal Dialysis Technology | SGT University",
+     "summary": "Explore how the Department of Cardiac, Perfusion, and Renal Dialysis Technology at SGT University is transforming healthcare. Learn about their vital role in saving lives, cutting-edge technology, and career opportunities in life-saving medical fields.",
+     "date": "October 21, 2025",
+     "href": "https://sgtuniversity.ac.in/ahs/blogs/saving-life-wih-cardiac-perfusion-renal-dialysis-technology.html"
+    }
+   ]
+  },
+  {
+   "slug": "nursing",
+   "dean": {
+    "name": "Dr. Sunil Kumar Dular",
+    "role": "Dean, School of Nursing",
+    "message": [
+     "I am delighted to welcome you to the School of Nursing at SGT University. Nursing is a profession, that requires dedication, compassion a commitment to lifelong learning. It is profession with high scope of employability nationally and internationally.In SGT focus is on activity based learning and learners participate in variety of learning activities which gives an opportunity to learners to explore, think critically and use problem solving. Nurses are now expected to perform an extended and expanded role and work in variety of settings including Nurse practitioners nurse entrepreneurs etc . Our faculty members are experts in their fields, with rich clinical , teaching, and research experience ."
+    ],
+    "photo": "/media/faculty/nursing/dean.webp"
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "I want to express my gratitude and pride in being a student of SGT College of Nursing. I chose SGT College of Nursing due to its excellent reputation, environment, and opportunities. I am grateful for the time instructors have dedicated to training us to think critically and act with compassion.",
+     "who": "Ms. Priyanka"
+    },
+    {
+     "quote": "I am honored to be a student at SGT College of Nursing. The faculty-student interaction is highly friendly, which encourages me to study and excel in my field. The college has highly experienced faculty, dedicated staff, excellent infrastructure and labs, and well-stocked libraries.",
+     "who": "Ms. Ananya Upreti"
+    },
+    {
+     "quote": "SGT University gave me the highest academic education and played an important part in shaping my profession. My academic career at SGT University has been incredible, and all the staff, teachers, and administration have been supportive.",
+     "who": "Mr. Govinda"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "BSc. Nursing vs GNM: Which Course is Better in 2026",
+     "summary": "BSc Nursing vs GNM in 2026: Compare course duration, eligibility, fees, career scope, salary, job opportunities, and higher education options to choose the right nursing course.",
+     "date": "September 12, 2026",
+     "href": "https://sgtuniversity.ac.in/nursing/blogs/bsc-nursing-vs-gnm-which-course-is-better.html"
+    },
+    {
+     "title": "BSc. Nursing Salary in India 2026: Government vs Private Jobs",
+     "summary": "BSc Nursing Salary in India 2026: Explore government and private nursing salaries, Nursing Officer and Staff Nurse pay, career opportunities, benefits, and salary growth.",
+     "date": "September 11, 2026",
+     "href": "https://sgtuniversity.ac.in/nursing/blogs/bsc-nursing-salary-in-india.html"
+    },
+    {
+     "title": "Best Private Nursing College in Gurgaon: 2026 Admission Guide",
+     "summary": "Looking for the best private nursing college in Gurgaon? Explore the 2026 admission guide covering eligibility, courses, fees, admission process, clinical training, placements, and career opportunities.",
+     "date": "June 26, 2026",
+     "href": "https://sgtuniversity.ac.in/nursing/blogs/best-private-nursing-college-in-gurgaon-admission-guide-2026.html"
+    },
+    {
+     "title": "Top 10 Nursing Colleges in Haryana & Delhi NCR: Fees, Admission & Placement Guide",
+     "summary": "Discover the top 10 nursing colleges in Haryana & Delhi NCR with details on fees, admission process, placements, and career scope. Compare the best institutes to choose the right nursing college for your future.",
+     "date": "May 05, 2026",
+     "href": "https://sgtuniversity.ac.in/nursing/blogs/top-10-nursing-colleges-haryana.html"
+    },
+    {
+     "title": "Higher Studies After B.Sc Nursing: M.Sc Nursing & Abroad Options",
+     "summary": "Explore top government jobs after BSc Nursing including AIIMS, Railways, Armed Forces & State PSC roles. Start your nursing career with SGT University.",
+     "date": "April 22, 2026",
+     "href": "https://sgtuniversity.ac.in/nursing/blogs/higher-studies-after-bsc-nursing.html"
+    },
+    {
+     "title": "Top Government Jobs for BSc Nursing Graduates",
+     "summary": "Explore top government jobs after BSc Nursing including AIIMS, Railways, Armed Forces & State PSC roles. Start your nursing career with SGT University.",
+     "date": "February 23, 2026",
+     "href": "https://sgtuniversity.ac.in/nursing/blogs/top-goverment-jobs-for-bsc-nursing-graduates.html"
+    }
+   ]
+  },
+  {
+   "slug": "pharmacy",
+   "dean": {
+    "name": "Prof (Dr.) Vinod Kumar Gauttam",
+    "role": "Dean, Faculty of Pharmacy",
+    "message": [
+     "Dr. Vinod Kumar Gauttam is a Doctorate in Pharmacy from PTU, Kapurthala, Punjab, and a recipient of the Best Principal (CEGR, New Delhi), Eminent Principal (IPA, MP State Branch, Indore), and Best Researcher awards. He has a total of 19 years of experience, out of which around 10 years he worked as an administrator and served as a GM (Operations) at a nutraceutical industry and also as Principal at different institutes of pharmacy, respectively. He has published more than 50 research and review articles in reputed journals, 04 books, and 15 book chapters with international publishers. He also has 08 copyrights and 03 Indian design patent grants to his credit. Besides this, more than 20 PG students have completed their dissertation projects under his supervision. Further, he is a scientific advisor to five food and nutraceutical companies in the country. As far as his industrial research outcomes are concerned, he has developed around 20 nutraceutical category products for the domestic and international markets. He has obtained research grants from AICTE and nutraceutical companies worth more than INR 45 lakh."
+    ],
+    "photo": "/media/faculty/pharmacy/dean.jpg"
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "The relationship between faculty members and students is very friendly, which allowed me to thrive in my field of pharmacy. The four years I've spent here have been fantastic, and they've helped me grow professionally and personally.",
+     "who": "Mr. Vishnu Sehgal"
+    },
+    {
+     "quote": "The professors are really engaging and helpful. They are constantly ready and eager to assist. The environment at SGT University is friendly and diverse, with people from all over the country being here.",
+     "who": "Anamika Panesar"
+    },
+    {
+     "quote": "Learning Pharmaceutics from SGT was a great experience. The knowledgeable faculty and small class sizes allow for personalized attention and valuable interactions. It was a fantastic opportunity to learn and explore the field.",
+     "who": "Himanshi Gupta"
+    },
+    {
+     "quote": "The Faculty of Pharmacy at SGT University introduced me to the fascinating world of pharmacokinetics and pharmacodynamics. Under the tutelage of esteemed professors, I delved into subjects like medicinal chemistry, drug design, and biopharmaceuticals.",
+     "who": "Saurav Goyal"
+    },
+    {
+     "quote": "The dedicated faculty members and state-of-the-art laboratories helped me gain hands-on experience in compounding, dispensing, and drug formulation. This gave me an invaluable understanding of the practical aspects of the profession.",
+     "who": "Shivdhar Dwivedi"
+    },
+    {
+     "quote": "I will forever remember the years I had the privilege of spending at SGT University. The Faculty of Pharmacy at SGT University offered a comprehensive curriculum encompassing diverse areas. The stimulating academic environment fostered my growth and prepared me for a fulfilling career in pharmacy.",
+     "who": "Yamini Bhalla"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "Best Pharmacy College in Gurgaon, Haryana & Delhi NCR 2026",
+     "summary": "Looking for the best pharmacy college in Gurgaon, Haryana & Delhi NCR? See what defines a top B.Pharm college in 2026 and how SGT University measures up.",
+     "date": "July 27, 2026",
+     "href": "https://sgtuniversity.ac.in/pharmacy/blogs/best-pharmacy-college-gurgaon-haryana-delhi-ncr.html"
+    },
+    {
+     "title": "Top 10 Pharmacy Colleges in Haryana & Delhi NCR 2026: Fees, Admission & Placements",
+     "summary": "Looking for the best pharmacy colleges in Haryana & Delhi NCR? Check top 10 colleges, fees, eligibility, admission process, and placements for 2026.",
+     "date": "April 30, 2026",
+     "href": "https://sgtuniversity.ac.in/pharmacy/blogs/top-10-colleges-haryana-pharmacy.html"
+    },
+    {
+     "title": "Top Government & Private Jobs After B.Pharm",
+     "summary": "Explore top government and private jobs after B.Pharm including drug inspector, pharmacist, clinical research, and pharma industry roles. Check salary, scope, and career opportunities.",
+     "date": "April 22, 2026",
+     "href": "https://sgtuniversity.ac.in/pharmacy/blogs/top-government-and-private-jobs-after-b-pharm.html"
+    },
+    {
+     "title": "Career Guidance: Top Career Options After B.Pharm",
+     "summary": "Explore top career options after B.Pharm in India. Jobs, salary, higher studies, government roles & future scope explained in detail.",
+     "date": "February 16, 2026",
+     "href": "https://sgtuniversity.ac.in/pharmacy/blogs/career-options-after-b-pharm.html"
+    },
+    {
+     "title": "Why Choose B.Pharm After 12th? Complete Guide",
+     "summary": "Learn why B.Pharm after 12th is a great career choice. Explore admission process, courses, career opportunities, and scope at SGT University, one of the top pharmacy colleges in India.",
+     "date": "January 12, 2026",
+     "href": "https://sgtuniversity.ac.in/pharmacy/blogs/why-choose-bpharm-after-12th.html"
+    },
+    {
+     "title": "Career Opportunities After D.Pharm in India: Jobs, Salary & Scope",
+     "summary": "Explore the best career opportunities after D.Pharm in India. Learn about job options, salary, higher studies, and future scope in pharmacy.",
+     "date": "December 20, 2025",
+     "href": "https://sgtuniversity.ac.in/pharmacy/blogs/career-opportunities-after-d-pharm-in-india.html"
+    }
+   ]
+  },
+  {
+   "slug": "physiotherapy",
+   "dean": {
+    "name": "Dr. Pooja Anand",
+    "role": "Dean, School of Physiotherapy",
+    "message": [
+     "The faculty prides itself on creating an environment of substantial academic freedom overlaid by rigorous, self-imposed standards of excellence and socially responsive practices. We at the School of Physiotherapy, willingly submit ourselves to a unique, rigorous, open, and continuous process of appraisal and feedback from the students. Our faculty plays a hands-on role in the governance of the teaching methodology and assumes total ownership of collective decisions while keeping themselves abreast of current developments in the related fields of Physiotherapy. The intellectual capital of the Faculty is highly qualified, well-experienced and research-oriented."
+    ],
+    "photo": "/media/faculty/physiotherapy/dean.jpg"
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "I was initially concerned about my SGT experience. But the journey has been fantastic with tremendous research possibilities unparalleled by other universities. Additionally, the extremely encouraging physiotherapy faculty constantly inspires students to pursue new possibilities.",
+     "who": "Muskan Gupta, BPT, Batch 2021"
+    },
+    {
+     "quote": "It is an immense fortune to be part of this university filled with positive, exuberant energy. I came from Assam and my first campus visit left me awestruck. The School of Physiotherapy has limitless self-discovery opportunities.",
+     "who": "Epsitha Kakoti, MPT, Batch 2022"
+    },
+    {
+     "quote": "SGT University provides a ragging-free campus, great learning ambience, well-equipped labs, recreational time-slots, intriguing regular events, celebrity interactions, hospital, hostel and most importantly, dedicated faculty.",
+     "who": "Smridhi Verma, BPT, Batch 2021"
+    },
+    {
+     "quote": "Physiotherapy combines my loves - science, people, and physical activity. I’ve always been fascinated by the human body. SGT was an easy choice after hearing great things about the course. I have really enjoyed passionate professors teaching me the large practice scope and streams of physiotherapy work.",
+     "who": "Hemant Kumar, BPT Batch 2019"
+    },
+    {
+     "quote": "I feel immensely lucky and fortunate to be part of SGT University for growth. The physiotherapy faculty helps enhance academic and interpersonal skills, leaving no stone unturned in shaping our future. The frequently arranged seminars, workshops and Synergy have been great learning opportunities.",
+     "who": "Sukanya, MPT Batch 2023"
+    },
+    {
+     "quote": "At SGT University’s Physiotherapy Faculty, I see the world from a wider perspective. Teachers focus not just on academic but personality growth too. My department’s support and platforms to showcase my best self in competitions or through practical exposure has been invaluable.",
+     "who": "Annu, BPT, Batch 2021"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "PG Diploma in Strength & Conditioning | SGT University",
+     "summary": "Explore SGT University's one-year PG Diploma in Strength & Conditioning — eligibility, & fees, syllabus, career scope & salary. Open to any graduate.",
+     "date": "August 07, 2026",
+     "href": "https://sgtuniversity.ac.in/physiotherapy/blogs/pg-diploma-strength-conditioning.html"
+    },
+    {
+     "title": "MSc in Strength & Conditioning at SGT University: Course, Career Scope, Salary and Eligibility",
+     "summary": "Explore the MSc in Strength & Conditioning at SGT University. Learn about eligibility, course curriculum, career opportunities, salary, admissions, and future scope.",
+     "date": "July 25, 2026",
+     "href": "https://sgtuniversity.ac.in/physiotherapy/blogs/msc-strength-and-conditioning-sgt-university.html"
+    },
+    {
+     "title": "Top 10 Physiotherapy Colleges in Haryana & Delhi NCR: Fees, Admission & Placement Guide",
+     "summary": "Discover the top 10 physiotherapy colleges in Haryana & Delhi NCR. Compare fees, admission process, placements, and career scope to choose the best college for your future.",
+     "date": "May 04, 2026",
+     "href": "https://sgtuniversity.ac.in/physiotherapy/blogs/top-10-physiotherapy-colleges-in-haryana-and-delhi-ncr.html"
+    },
+    {
+     "title": "Career Opportunities After BPT in India",
+     "summary": "Looking for careers after BPT in India? Learn about jobs, salaries, future scope, and higher studies like MPT, PhD & MBA to boost your physiotherapy career.",
+     "date": "Decmeber 31, 2025",
+     "href": "https://sgtuniversity.ac.in/physiotherapy/blogs/career-opportunities-after-bpt-in-india.html"
+    },
+    {
+     "title": "Do You Have What It Takes to Work in a $2.65 Trillion Industry?",
+     "summary": "Imagine a world where every sprint, serve, and slam dunk is optimized by cutting-edge science. Where athletes shave milliseconds off their best times, recover from injury in record time.",
+     "date": "August 28, 2025",
+     "href": "https://sgtuniversity.ac.in/physiotherapy/blogs/do-you-have-what-it-takes-to-work-in-a-2-65-trillion-industry.html"
+    },
+    {
+     "title": "Why Should I Choose a BPT Course After 12th?",
+     "summary": "Discover why you should choose a BPT course after 12th in India. Learn eligibility, syllabus, salary, and top BPT college options in Delhi NCR and Gurgaon.",
+     "date": "July 29, 2025",
+     "href": "https://sgtuniversity.ac.in/physiotherapy/blogs/why-should-i-choose-a-bpt-course-after-12th.html"
+    }
+   ]
+  },
+  {
+   "slug": "ims",
+   "dean": {
+    "name": "Prof. (Dr.) Avnish Pathak",
+    "role": "Dean (Officiating), Faculty of Indian Medical System",
+    "message": [
+     "The Faculty of Indian Medical System is dedicated to developing competent, compassionate, and ethically grounded healthcare professionals. Rooted in the rich heritage of Ayurveda and supported by modern scientific approaches, the faculty provides a dynamic platform for academic excellence, clinical expertise, and innovative research. Our students are trained to develop a holistic understanding of health and disease, emphasizing preventive, and curative aspects of healthcare. Through structured academics and practical clinical exposure, they gain the skills required to meet evolving healthcare needs. With the rapid growth of the healthcare sector, there is an increasing demand for skilled professionals in traditional and integrative medicine. The faculty remains committed to preparing graduates who can contribute effectively to healthcare systems at both national and global levels."
+    ],
+    "photo": "/media/faculty/ims/dean.webp"
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "I am immensely grateful for my enriching educational journey at SGT University, where I pursued my Bachelor's in Ayurveda (BAMS). The dedicated faculty members not only imparted comprehensive knowledge but also instilled in me a deep appreciation for the principles of Ayurveda. SGT University provided a nurturing environment that fostered my academic and personal growth, preparing me for a fulfilling career in the field. I wholeheartedly recommend SGT University for its commitment to excellence in Ayurvedic education.",
+     "who": "Dr Chanchal Soni"
+    },
+    {
+     "quote": "The most best 4 years of life where the years spend in SGT university. I will cherish these years for the rest of my life. Not just helped me becoming wonderful doctor but also helped in self-grooming and developing good interpersonal skills. They have always guided us and helped me reach where i am today not academics but did overall grooming. Special thanks to Placement cell that have guided me to reach this platform. Huge love and respect to our FIMS department and this beautiful university in nurturing futures of many.",
+     "who": "Dr Ashu Chaudhry"
+    },
+    {
+     "quote": "From the moment I stepped onto campus, the vibrant and inclusive community at FIMS, SGT University embraced me. The diverse student body, passionate faculty, and supportive staff create an environment that fosters not only academic growth but personal development as well. I've had the privilege of forming lifelong friendships and engaging in thought-provoking discussions that have expanded my perspectives.",
+     "who": "Dr Mohit Kumar"
+    },
+    {
+     "quote": "What sets Faculty of Indian Medical System, SGT University apart is the commitment to holistic education. Beyond the classroom, there are countless opportunities for extracurricular involvement, community service, and leadership development. The campus facilities at are state-of-the-art, providing an optimal environment for learning and growth. The library, laboratories, and recreational spaces are equipped with the latest technology, creating an inspiring atmosphere for both academic pursuits and personal relaxation. I can confidently say that SGT University not only provided me with a world-class education but has also shaped me into a well-rounded individual ready to face the challenges of the professional world.",
+     "who": "Dr Arti"
+    },
+    {
+     "quote": "Reflecting on my journey at FIMS, SGT University fills me with immense gratitude. The transformative experience equipped me with knowledge, skills, and compassion essential for a career in Ayurveda. The exemplary faculty fostered academic excellence, while diverse courses, clinical training, and research opportunities provided a well-rounded education beyond textbooks. Ethics and community engagement were emphasized, instilling a deep sense of responsibility. Moving forward in my medical career, I carry the values instilled during my time at SGT University. Thank you for providing a platform for growth, learning, and excellence. Sincerely, Dr. Manisha Yadav 2016 Batch Founder, Soham Holistic Ayurveda and Yoga Center",
+     "who": "Dr. Manisha Yadav"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "How to Start a Clinic After BAMS",
+     "summary": "A step-by-step guide to starting your own Ayurvedic clinic after BAMS — eligibility, registration, legal requirements, equipment, investment of ₹1–15 lakhs, and marketing tips.",
+     "date": "September 12, 2026",
+     "href": "https://sgtuniversity.ac.in/ims/blogs/how-to-start-a-clinic-after-bams.html"
+    },
+    {
+     "title": "Top 10 Ayurveda Colleges in Delhi NCR (2026) – Best BAMS Colleges & Universities",
+     "summary": "Discover the top 10 Ayurveda colleges in Delhi NCR for 2026. Compare BAMS courses, fees, admission, and placements. SGT University leads among private Ayurveda colleges in Gurugram.",
+     "date": "September 04, 2026",
+     "href": "https://sgtuniversity.ac.in/ims/blogs/top-10-ayurveda-colleges-delhi-ncr.html"
+    },
+    {
+     "title": "Career Scope & Future Opportunities After BAMS",
+     "summary": "Explore the career scope after BAMS in India including job opportunities, salary, higher studies, and future prospects in Ayurveda, hospitals, research, and government sectors.",
+     "date": "March 14, 2026",
+     "href": "https://sgtuniversity.ac.in/ims/blogs/career-scope-and-future-opportunities-after-bams.html"
+    },
+    {
+     "title": "What is a Bachelor of Ayurvedic Medicine and Surgery (BAMS) and Why Should You Study It?",
+     "summary": "",
+     "date": "January 27, 2025",
+     "href": "https://sgtuniversity.ac.in/ims/blogs/what-is-bachelor-ayurvedic-medicine-surgery-bams-why-should-study-it.html"
+    },
+    {
+     "title": "POSITIVE SIPS - Herbal Tea for Menstrual Cramps",
+     "summary": "",
+     "date": "November 22, 2024",
+     "href": "https://sgtuniversity.ac.in/ims/blogs/positive-sips-herbal-tea-for-menstrual-cramps.html"
+    },
+    {
+     "title": "To Prepare New Formulation - Ashoka Arka (Tincture of Saraca Ashoka) Using Distillation Method",
+     "summary": "",
+     "date": "November 20, 2024",
+     "href": "https://sgtuniversity.ac.in/ims/blogs/to-prepare-new-formaulation-ashoka-arka.html"
+    }
+   ]
+  },
+  {
+   "slug": "fnys",
+   "dean": {
+    "name": "Dr. Sangeeth Somanadhapai",
+    "role": "Dean, School of Naturopathy & Yogic Science",
+    "message": [
+     "The state of modern-day enormous ills' resistance, fitness, and health is getting worse every day. Yoga and Naturopathy educate the public about the benefits of yoga and natural remedies for various ailments, as well as the role that lifestyle changes can play in both prevention and treatment. I'm hoping that the programs and courses provided by the School of naturopathy and yogic sciences at SGT University will be well received and prove to be more effective in getting the message out to the general public."
+    ],
+    "photo": "/media/faculty/fnys/dean.webp"
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "My SGTU experience so far has been excellent and satisfying. The faculty is very supportive and helpful regarding studies. The highly qualified teachers enable us to learn many things beyond just academics. The college encourages extracurriculars and societies, giving students ample opportunities to showcase talents and interests.",
+     "who": "Bindu"
+    },
+    {
+     "quote": "As an SGT College student, I know the knowledgeable and supportive faculty go the extra mile to ensure students receive the best education; their efforts made us excel. SGT College also provides numerous personal and professional growth opportunities, making it an ideal choice to advance one's career.",
+     "who": "Kanishka"
+    },
+    {
+     "quote": "I'm having a great experience at SGT University, a community exposing me to traditional and modern medical systems with high support from experienced teachers for academics and skill testing/enhancement. I also got the chance to attend a national conference and learn many things. I'm highly grateful to be here and for the efforts made so we can grow and develop better skills.",
+     "who": "Parshant Sharma"
+    },
+    {
+     "quote": "The best thing about college life is the new daily experiences. SGT University prepared me for different aspects of life through interesting activities and programs. The time at SGT University perfectly blends joy and learning. I interacted with different cultures and grew as an individual. I understood how to converse with others and judge behavior, gaining essential life skills.",
+     "who": "Sapna Somawat"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "What is a Bachelor of Naturopathy and Yogic Sciences (BNYS) and Why Should You Study It?",
+     "summary": "",
+     "date": "January 27, 2025",
+     "href": "https://sgtuniversity.ac.in/fnys/blogs/what-is-bachelor-naturopathy-yogic-sciences-bnys-why-should-study-it.html"
+    },
+    {
+     "title": "Embracing Holistic Wellness: How Naturopathy and Yogic Sciences Can Transform Your Life",
+     "summary": "",
+     "date": "September 30, 2024",
+     "href": "https://sgtuniversity.ac.in/fnys/blogs/how-naturopathy-and-yogic-sciences-can-transform-your-life.html"
+    },
+    {
+     "title": "The Benefits of Integrating Naturopathy and Yogic Sciences into Your Studies",
+     "summary": "",
+     "date": "August 09, 2024",
+     "href": "https://sgtuniversity.ac.in/fnys/blogs/the-benefits-of-integrating-naturopathy-and-yogic-sciences-into-your-studies.html"
+    },
+    {
+     "title": "Explore the Healing Arts: Why SGT University is the Best BNYS College",
+     "summary": "",
+     "date": "July 24, 2024",
+     "href": "https://sgtuniversity.ac.in/fnys/blogs/explore-healing-arts-sgt-university-best-bnys-college-gurgaon-delhi-ncr.html"
+    },
+    {
+     "title": "Naturopathy and Yogic Science Course in 2024: What You Need to Know",
+     "summary": "",
+     "date": "July 16, 2024",
+     "href": "https://sgtuniversity.ac.in/fnys/blogs/naturopathy-yogic-science-course-sgt-university-2024.html"
+    },
+    {
+     "title": "A Comprehensive Review: The Science of Naturopathy and Yogic Sciences at SGT University",
+     "summary": "",
+     "date": "July 15, 2024",
+     "href": "https://sgtuniversity.ac.in/fnys/blogs/naturopathy-yogic-science-sgt-university-comprehensive-review.html"
+    }
+   ]
+  },
+  {
+   "slug": "science",
+   "dean": {
+    "name": "Prof. (Dr.) Bhoopesh Kumar Sharma",
+    "role": "Dean, School of Forensic and Basic Sciences",
+    "message": [
+     "I am delighted to share the rich history and dynamic presents of the School of Forensic and Basic Sciences at SGT University. Our focus on cutting-edge research activities and high-standards industry oriented educational programs sets us apart.",
+     "The research areas of our faculty span over a wide spectrum, from the nanomaterials (1D, 2D, 3D) for energy storage solutions to quantum technology, drug design to health care, mathematical modeling to computational flow dynamics, document examination to cyber forensic, contaminants removal of water and soil to health risk assessment due to air pollution, and Earth's interior to the farthest reaches of the universe. Our dedicated facilities are driven by a passion for solving the mysteries of the natural world and for making scientific advancements that can improve lives and contribute to employment generating industrial progress.",
+     "We believe in the power of human intuition and interdisciplinary dialogue to unlock new discoveries and solutions to global challenges. Our goal is to educate and empower the next generation of strong character science and technology leaders from India. You are therefore encouraged to explore the SGTU website to discover more about our vibrant community of learners and educators. Together, we can make a difference through science and education."
+    ],
+    "photo": "/media/faculty/science/dean.webp"
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "Studying at SGT was a great, lifelong memory cherishing experience full of learning and grooming. It gave me the opportunity to meet diverse people from India and learn tremendously. I thank all faculty, mentors and the entire Chemistry Department (FABS) for the quality education provided.",
+     "who": "Arpit"
+    },
+    {
+     "quote": "My SGT University experience has been amazing thus far, providing the best possible platform and infrastructure. I’m grateful to be part of the School of Forensic and Basic Sciences with really cooperative and helpful teachers. I wish this institution continued success stories with its quality management leadership.",
+     "who": "Tamanna Punia"
+    },
+    {
+     "quote": "At SGT University’s School of Forensic and Basic Sciences’s Physics Department, I completed my Master’s in Physics in 2022. While exploring career options, my professors and staff have provided great encouragement. Teachers are incredibly helpful and cooperative – they guided my Master’s degree. SGT mentors improved our academic and interpersonal abilities.",
+     "who": "Aakash Verma"
+    },
+    {
+     "quote": "During my SGT Master’s, I had a critical life learning moment. The mentor-mentee relationship not only tackles student issues but also supports skill development like entrepreneurship, personality sessions, Synergy, etc. – contemporary student requirements for good educational outcomes that SGT has delivered well.",
+     "who": "Sneha Dagar"
+    },
+    {
+     "quote": "My time at SGT University was fantastic and unforgettable. SGT mentors helped improve academic and interpersonal abilities. I’m grateful to the Training & Placement Cell (CRC) and faculty coordinators for providing a platform to improve and demonstrate my talents. SGT University provides the best education.",
+     "who": "Karan"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "ESG & Climate Management Careers: Why Green Jobs Are Booming",
+     "summary": "ESG reporting is now mandatory under CSRD, BRSR, GRI and TCFD, driving demand for climate management professionals. Explore green job skills and programs at SGT University.",
+     "date": "July 22, 2026",
+     "href": "https://sgtuniversity.ac.in/science/blogs/esg-climate-management-professionals.html"
+    },
+    {
+     "title": "PG Diploma in Environmental Sustainability & Climate Resilience 2026",
+     "summary": "One-year hybrid PG Diploma in Environmental Sustainability and Climate Resilience at SGT University. Open to science and non-science graduates. Only 20 seats — enquire now.",
+     "date": "May 23, 2026",
+     "href": "https://sgtuniversity.ac.in/science/blogs/pg-diploma-environmental-sustainability-climate-resilience.html"
+    },
+    {
+     "title": "Top 10 Forensic Science Colleges in Delhi NCR 2026: Fees, Placements & Admission",
+     "summary": "Explore the top 10 forensic science colleges in Delhi NCR 2026 including fees, admission process, placements, eligibility, salary, career scope, and best universities like SGT University, NFSU, Amity, and more.",
+     "date": "May 23, 2026",
+     "href": "https://sgtuniversity.ac.in/science/blogs/top-10-forensic-college-delhi.html"
+    },
+    {
+     "title": "Top 10 Colleges in Delhi for Science (2026) – Best B.Sc Colleges for Career Growth",
+     "summary": "Explore the top 10 colleges in Delhi for science in 2026 including DU colleges and private universities offering B.Sc programs with strong academics, research opportunities, and placements.",
+     "date": "March 26, 2026",
+     "href": "https://sgtuniversity.ac.in/science/blogs/top-10-colleges-delhi-for-science.html"
+    },
+    {
+     "title": "Career Opportunities with M.Sc. Digital Forensics and Information Security in India",
+     "summary": "Explore career opportunities after M.Sc. Digital Forensics and Information Security in India, job roles, scope, and why SGT University is a top choice.",
+     "date": "December 25, 2025",
+     "href": "https://sgtuniversity.ac.in/science/blogs/career-opportunities-with-msc-digital-forensics-and-information-security-in-india.html"
+    },
+    {
+     "title": "Digital Forensics: Cybercrime Investigation and Evidence Analysis",
+     "summary": "Pursue Digital Forensics and Cybercrime Investigation at SGT University, Delhi NCR. Explore PhD scope, careers, salary, and advanced forensic labs in India.",
+     "date": "August 22, 2025",
+     "href": "https://sgtuniversity.ac.in/science/blogs/digital-forensics-cybercrime-investigation-and-evidence-analysis.html"
+    }
+   ]
+  },
+  {
+   "slug": "agri",
+   "dean": {
+    "name": "Prof. (Dr.) Jogender Singh Rana",
+    "role": "Dean, Faculty of Agricultural Sciences",
+    "message": [
+     "Dear Students, We welcome you to SGT University, Gurugram. I assure you that we will help you to achieve objectives and goals in your life. SGT University is one of the leading and pioneering interdisciplinary education and research institute in India, where blending of the good governance practices with distinctive pedagogy system prevails with strong infrastructure & facilities. Faculty of Agricultural sciences is one among the strong programmes which offer the Bachlor, Masters and Doctoral degree in the field of agriculture and allied subjects, accredited by Indian Council of Agricultural Research, (ICAR) New Delhi and NAAC A+. We provide not only an education even gives strong hand holding and better platform for placement and self-employment opportunities to the students. Agriculture encompasses various branches viz Horticulture, Plant Protection Management, Crop Improvement, Natural Resources Management, Soil Sciences and Agri-Business Management. All the disciplined are fully equipped with laboratory and learned faculty. The modern agriculture provides ample job opportunities in public and private sectors. SGT teams are starving hard for shaping and grooming students to make them leaders for tomorrow."
+    ],
+    "photo": null
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "The faculty helped me to have holistic growth. Not only were academics taught with great efficiency, but co-curricular development was also taken care of and enhanced.",
+     "who": "Anshul"
+    },
+    {
+     "quote": "The campus offers a range of amenities. I want to thank the entire staff for their encouragement, inspiration, and support. This campus provided me with two incredible years of experience, and I will always miss it.",
+     "who": "Ajay Pal"
+    },
+    {
+     "quote": "The academic activities like Synergy inculcated my interest in research activities, whereas cultural activities like Basant filled us with more energy and creativity.",
+     "who": "Robin"
+    },
+    {
+     "quote": "The research farms of agriculture available for the students provided practical knowledge and a pleasant environment, encouraging us to be in college every day.",
+     "who": "Sandeep Reddy"
+    },
+    {
+     "quote": "All classes are modern and equipped with digital technologies, and fully equipped modern laboratories make us learn by doing. The agriculture books provide a healthy environment for study.",
+     "who": "Surjeet"
+    },
+    {
+     "quote": "I am honored to have studied at SGT University. There are several opportunities available here. Work hard and learn properly, and there will be no looking back. I am honored to work as a Lab Technician with Medanta in Gurugram.",
+     "who": "Mr. Kuldeep"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "Major Diseases of Wheat and Rice: Causes and Management",
+     "summary": "Major diseases of wheat and rice: causal agents, symptoms and management of rusts, Karnal bunt, loose smut, blast, bacterial leaf blight and more.",
+     "date": "October 22, 2026",
+     "href": "https://sgtuniversity.ac.in/agri/blogs/major-diseases-of-wheat-and-rice.html"
+    },
+    {
+     "title": "Types of Farming in India: Meaning, Examples and Differences",
+     "summary": "Types of farming in India explained: subsistence, commercial, plantation, mixed, dry, terrace, organic and natural farming, with examples.",
+     "date": "October 14, 2026",
+     "href": "https://sgtuniversity.ac.in/agri/blogs/types-of-farming-in-india.html"
+    },
+    {
+     "title": "Types of Soil in India: 8 Soil Types, Features and Crops",
+     "summary": "The 8 types of soil in India explained: alluvial, black, red and yellow, laterite, arid, saline, peaty and forest soils, with regions and crops.",
+     "date": "October 13, 2026",
+     "href": "https://sgtuniversity.ac.in/agri/blogs/types-of-soil-in-india.html"
+    },
+    {
+     "title": "Government Jobs After B.Sc Agriculture 2026: Exams & Pay",
+     "summary": "Government jobs after B.Sc Agriculture: IBPS AFO, NABARD Grade A, state agriculture officer, FCI and UPSC IFoS, with eligibility, age limits and salary.",
+     "date": "October 10, 2026",
+     "href": "https://sgtuniversity.ac.in/agri/blogs/government-jobs-after-bsc-agriculture.html"
+    },
+    {
+     "title": "Kharif, Rabi and Zaid Crops in India: List and Seasons",
+     "summary": "Kharif, rabi and zaid crops explained: sowing and harvesting months, crop lists, examples, key differences and the crops covered under MSP .",
+     "date": "October 10, 2026",
+     "href": "https://sgtuniversity.ac.in/agri/blogs/kharif-rabi-and-zaid-crops-in-india.html"
+    },
+    {
+     "title": "How Soil Testing Helps Improve Crop Yield and Farm Productivity",
+     "summary": "Learn how soil testing improves crop yield and farm productivity by identifying nutrient levels, optimizing fertilizer use, enhancing soil health, and supporting sustainable agricultural practices.",
+     "date": "June 30, 2026",
+     "href": "https://sgtuniversity.ac.in/agri/blogs/how-soil-testing-helps-improve-crop-yield-and-farm-productivity.html"
+    }
+   ]
+  },
+  {
+   "slug": "engineering",
+   "dean": {
+    "name": "Dr. Vivek Srivastava",
+    "role": "Dean, School of Engineering & Technology",
+    "message": [
+     "Education is transformation—it ignites potential, shapes dreams, and prepares individuals to create a better world. At the School of Engineering and Technology, we don’t just educate; we inspire, empower, and uplift. With a legacy of nurturing minds and values, we have an environment where knowledge blends with life-changing skills and unshakable ethics. Our commitment to excellence drives us to craft experiences that spark curiosity, ignite creativity, and build resilience. As Guided by Mahatma Gandhi's wise words, “Be the change you wish to see in the world,” we strive to create a future where education empowers generations to thrive."
+    ],
+    "photo": "/media/faculty/engineering/dean.jpeg"
+   },
+   "heads": [
+    {
+     "name": "Dr. Neeraj Saini",
+     "role": "Head of Department, Civil Engineering",
+     "message": [
+      "The field of Civil Engineering is evolving rapidly with the integration of sustainable infrastructure, smart technologies, and digital innovation. At the Department of Civil Engineering, School of Engineering & Technology, SGT University, we are committed to nurturing future-ready engineers through academic excellence, research, innovation, and experiential learning. Our Undergraduate, Postgraduate, and Ph.D. programs emphasize emerging domains such as Smart Infrastructure, Sustainable Construction, Artificial Intelligence in Civil Engineering, Geospatial Technologies, Transportation Systems, and Advanced Construction Materials. The Department is further strengthened by its Centre of Excellence in Advanced Construction Materials, established in collaboration with UltraTech Cement, which provides students and researchers with hands-on exposure to advanced construction practices, material testing, and industry-oriented research. As a Doctorate of IIT Roorkee and a Postdoctoral Fellow from Mahidol University, Bangkok, Thailand, I believe that innovation, ethical leadership, and strong industry collaboration are essential for shaping competent civil engineers. I warmly invite students, researchers, and industry partners to join us in building resilient infrastructure and creating sustainable solutions for a better tomorrow."
+     ],
+     "photo": "/media/faculty/engineering/head-0.webp"
+    },
+    {
+     "name": "Prof. Dinesh Deshwal",
+     "role": "Head of Department, Mechanical Engineering",
+     "message": [
+      "The higher education landscape is evolving rapidly, and so is the demand for skilled, industry-ready engineers. At SGT University’s Department of Mechanical Engineering, we are committed to meeting this need by equipping students with future-focused skills through a robust blend of academic rigor and hands-on learning. In collaboration with industry leaders like Mankind Pharma and Forvia Hella, we’re advancing high-end technologies in Hydrogen Energy and Automotive Components. Our programs—ranging from UG to PhD—focus on cutting-edge domains such as Robotics, Electric Vehicles, Digital Manufacturing, AI, and Green Energy. We invite students, faculty, and industry stakeholders to join us in reimagining the future of technology and shaping engineers who will drive sustainable, global innovation."
+     ],
+     "photo": "/media/faculty/engineering/head-1.jpeg"
+    }
+   ],
+   "testimonials": [
+    {
+     "quote": "Thanks to my SGT campus placement, I started working. I also want to express my gratitude to my engineering professors for always encouraging me to work harder and for their assistance during this journey.",
+     "who": "Vinay Sharma, BCA (Cloud Computing) Student"
+    },
+    {
+     "quote": "One of the most well-known and prestigious institutions, here you can learn from extremely knowledgeable professors who deliver cutting-edge instruction. The students' professional prospects are substantially improved by its proximity to Delhi, which also offers plenty of opportunities for growth.",
+     "who": "Kunal Mudgal, BTech Student"
+    },
+    {
+     "quote": "SGT University has been a wonderful and memorable experience for me. My intellectual and social abilities were much enhanced by the guidance and support of the teachers and mentors.",
+     "who": "Divya Shokeen, BCA (Cloud Computing) Student"
+    },
+    {
+     "quote": "Through seminars, webinars, national and international symposiums, industrial visits, and workshops, SGT University has given me numerous chances to increase my knowledge.",
+     "who": "Sumit Kumar, BCA (Cloud Computing) Student"
+    },
+    {
+     "quote": "I am Deepanshi Vashisht from the School of Engineering and Technology. I am delighted to share my amazing 4-year journey at SGT University with you. SGT University is the best place to enhance your skills and gain confidence. I have completed my B.Tech in Computer Science and I must say these four years were the best years of my life. The University provides every student with exactly what they need for a successful life. I had a great journey with SGT. They gave me countless opportunities to develop and grow faster. Thanks to all my faculty members for creating an encouraging and supportive environment.",
+     "who": "Deepanshi Vashisht, B.Tech (CSE), SGT University"
+    },
+    {
+     "quote": "I am glad to be a part of SGT University. It has been a wonderful journey where the college supports us at every step of our career development. SGT is not only making the students scholars but is also focusing on providing a positive environment where we can learn and grow with practical and real-life knowledge. I really like the teaching process of our university; everyone is working hard so students can easily understand concepts. The dedicated faculty and cooperative seniors are one of the best parts of my experience.",
+     "who": "Vishal Singh, B.Tech (CSE), SGT University"
+    }
+   ],
+   "recruiters": [
+    {
+     "src": "/media/faculty/engineering/recruiter-00.png",
+     "name": "Accenture"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-01.png",
+     "name": "Adobe"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-02.png",
+     "name": "AMD"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-03.png",
+     "name": "American Express"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-04.png",
+     "name": "Ashok Leyland"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-05.png",
+     "name": "Bharat Electronics"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-06.png",
+     "name": "BHEL"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-07.png",
+     "name": "Airtel"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-08.png",
+     "name": "Cognizant"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-09.png",
+     "name": "Godrej"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-10.png",
+     "name": "HCL"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-11.png",
+     "name": "Hero MotoCorp"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-12.png",
+     "name": "IBM"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-13.png",
+     "name": "Indian Oil"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-14.png",
+     "name": "ISRO"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-15.png",
+     "name": "Intel"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-16.png",
+     "name": "Apple iOS"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-17.png",
+     "name": "Mahindra"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-18.png",
+     "name": "Microchip"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-19.png",
+     "name": "Microsoft"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-20.png",
+     "name": "NVIDIA"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-21.png",
+     "name": "ONGC"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-22.png",
+     "name": "Qualcomm"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-23.png",
+     "name": "Bosch"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-24.png",
+     "name": "Samsung"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-25.png",
+     "name": "Siemens"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-26.png",
+     "name": "TCS"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-27.png",
+     "name": "Thermax"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-28.png",
+     "name": "Trimble"
+    },
+    {
+     "src": "/media/faculty/engineering/recruiter-29.png",
+     "name": "Xilinx"
+    }
+   ],
+   "articles": [
+    {
+     "title": "Beyond degrees: why mentorship Is shaping the leaders of tomorrow",
+     "summary": "Discover how mentorship goes beyond academic degrees to develop leadership skills, build confidence, and prepare students for future career success.",
+     "date": "October 27, 2026",
+     "href": "https://sgtuniversity.ac.in/engineering/blogs/beyond-degrees-why-mentorship-is-shaping-future-leaders.html"
+    },
+    {
+     "title": "From Classroom to Cyber Frontlines: Training the Next Generation of Security Professionals",
+     "summary": "India needs a million cybersecurity professionals and has roughly half. How university cyber ranges, ethical hacking labs and B.Tech CSE Cybersecurity programmes are building the talent pipeline.",
+     "date": "September 30, 2026",
+     "href": "https://sgtuniversity.ac.in/engineering/blogs/cybersecurity-education-training-next-generation.html"
+    },
+    {
+     "title": "Geotechnical Engineering: The Civil Engineering Career Beneath Your Feet",
+     "summary": "What geotechnical engineers actually do, the six specialised career paths open to BTech Civil students, where they work in India, and why every structure begins with the ground.",
+     "date": "September 16, 2026",
+     "href": "https://sgtuniversity.ac.in/engineering/blogs/geotechnical-engineering-career-civil-engineering.html"
+    },
+    {
+     "title": "Ego in Academia and Its Ripple Effect on Research Culture | SGT University",
+     "summary": "Intellectual gatekeeping, uneven authorship and performative productivity are reshaping research culture. A civil engineering academic on how ego spreads — and practical steps for scholars, supervisors and institutions.",
+     "date": "September 17, 2026",
+     "href": "https://sgtuniversity.ac.in/engineering/blogs/ego-in-academia-research-culture.html"
+    },
+    {
+     "title": "B.Tech Fee Structure at SGT University, Gurgaon: A Complete Guide for 2026 Admissions",
+     "summary": "Explore the complete B.Tech fee structure at SGT University, Gurgaon for 2026 admissions. Check tuition fees, specialisation-wise costs, scholarships, hostel fees, and payment details.",
+     "date": "July 04, 2026",
+     "href": "https://sgtuniversity.ac.in/engineering/blogs/btech-fee-structure-at-sgt-university-gurgaon-a-complete-guide.html"
+    },
+    {
+     "title": "Digital Sovereignty of India: The Vision Behind the India Semiconductor Mission",
+     "summary": "Explore India's journey towards digital sovereignty through the India Semiconductor Mission. Learn about semiconductor manufacturing, chip ecosystem development, government initiatives, and their impact on technology, innovation, and economic growth.",
+     "date": "June 05, 2026",
+     "href": "https://sgtuniversity.ac.in/engineering/blogs/digital-sovereignty-of-india-semiconductor-mission.html"
+    }
+   ]
+  },
+  {
+   "slug": "cm",
+   "dean": {
+    "name": "Prof. (Dr.) Nikhil Monga",
+    "role": "Dean, School of Commerce & Management",
+    "message": [
+     "Dear Students, It gives me immense pleasure to welcome you to the School of Commerce and Management at SGT University. As future leaders, entrepreneurs, and professionals, you are stepping into a dynamic world where knowledge, innovation, and adaptability are the keys to success. Our vision is not only to impart academic excellence but also to nurture creativity, critical thinking, and ethical leadership. Here, you will find an ecosystem that blends strong theoretical foundations with practical exposure, industry interactions, and opportunities for research and innovation. I encourage you to actively engage in classroom learning, participate in clubs and activities, and make full use of the resources provided to you. Remember, management education is not only about mastering concepts—it is about shaping your personality, developing resilience, and preparing yourself for challenges and opportunities in the real world. Together, let us work towards creating leaders who are not only successful in their careers but also contribute positively to society. Wishing you all a fulfilling and transformative journey ahead."
+    ],
+    "photo": "/media/faculty/cm/dean.webp"
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "The faculty is knowledgeable and supportive, the infrastructure is top-notch, and the exposure we get to industry events and guest lectures is unparalleled. I can confidently say that SGT University is one of the best universities in Gurgaon, Haryana.",
+     "who": "Shivani"
+    },
+    {
+     "quote": "It is a blessing for me to study the best MBA course at the School of Commerce and Management at SGT University, where I have learned skills like time management, teamwork, and leadership. The faculty and mentors helped me cultivate academic and interpersonal skills.",
+     "who": "Sree Chaitra"
+    },
+    {
+     "quote": "I now have a platform to advance my career broadly and spread my wings as far as I can, thanks to SGT University. Building a structure is simple, but without pillars, it is nothing. Our teachers, who have supported us throughout, serve as our pillars.",
+     "who": "Sachin Yadav"
+    },
+    {
+     "quote": "I have my wholehearted gratitude towards the university for nurturing my growth. They guide us at every step so that we ultimately excel in every academic area. The entire faculty and department leave no stone unturned to shape one's future.",
+     "who": "Tanu Saini"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "Top 10 MBA Colleges in Delhi NCR 2027: Ranks & Cut-offs",
+     "summary": "Top 10 MBA colleges in Delhi NCR for 2027: FMS, IIT Delhi, IIFT, IIM Rohtak, DU, DTU, Jamia, GGSIPU and SGT University, with cut-offs, ranks and fees.",
+     "date": "November 21, 2026",
+     "href": "https://sgtuniversity.ac.in/cm/blogs/top-10-mba-colleges-in-delhi-ncr.html"
+    },
+    {
+     "title": "Best College for MBA in Delhi NCR 2027: Top B-Schools",
+     "summary": "Compare the best MBA colleges in Delhi NCR for 2027: FMS, IIT Delhi, IIFT, IIM Rohtak, DTU, GGSIPU and SGT University, with CAT cut-offs and NIRF ranks.",
+     "date": "November 20, 2026",
+     "href": "https://sgtuniversity.ac.in/cm/blogs/best-college-for-mba-in-delhi-ncr.html"
+    },
+    {
+     "title": "GCC Jobs for Commerce and MBA Graduates: How to Get Hired",
+     "summary": "What Global Capability Centres are, the GCC roles open to B.Com, BBA and MBA graduates, the skills they want, top cities and a step-by-step plan to get hired.",
+     "date": "November 06, 2026",
+     "href": "https://sgtuniversity.ac.in/cm/blogs/gcc-jobs-for-commerce-and-management-graduates.html"
+    },
+    {
+     "title": "New Labour Codes: First Salary, PF and Gratuity Explained",
+     "summary": "How India's new labour codes change your first salary: the 50% wage rule, PF and take-home pay, gratuity after one year, salary dates and final settlement.",
+     "date": "November 06, 2026",
+     "href": "https://sgtuniversity.ac.in/cm/blogs/new-labour-codes-salary-pf-gratuity.html"
+    },
+    {
+     "title": "MBA Entrance Exams After CAT 2026: XAT, SNAP, NMAT, CMAT",
+     "summary": "Dates, pattern, fees and colleges for XAT, SNAP, NMAT, CMAT, MAT and MICAT after CAT 2026, and how to choose the right backup exams for MBA 2027.",
+     "date": "November 05, 2026",
+     "href": "https://sgtuniversity.ac.in/cm/blogs/mba-entrance-exams-after-cat.html"
+    },
+    {
+     "title": "CAT 2026 Percentile vs Score: Meaning and Colleges to Target",
+     "summary": "How CAT 2026 scores become percentiles, marks needed for 80 to 99 percentile, minimum IIM cut-offs and the MBA colleges to target at every level.",
+     "date": "November 05, 2026",
+     "href": "https://sgtuniversity.ac.in/cm/blogs/cat-percentile-vs-score.html"
+    }
+   ]
+  },
+  {
+   "slug": "law",
+   "dean": {
+    "name": "Dr. Richa Chaudhary",
+    "role": "Dean, School of Law",
+    "message": [
+     "At SGT University's School of Law, we shape leaders who make a meaningful impact in society. Our distinguished legal community tackles today's most pressing challenges – from safeguarding civil liberties and ensuring market fairness to protecting environmental rights and preserving religious freedoms. What sets us apart? We combine academic excellence with practical expertise, offering specialized programs that prepare students for real-world legal challenges. Our strategic location, cutting-edge curriculum, and commitment to ethical practice provide an unmatched educational experience. We take pride in developing conscientious legal professionals who not only excel in their careers but also serve underserved communities. Join us in our mission to use law as a catalyst for positive social change. Choose SGT University's School of Law – where legal excellence meets social responsibility."
+    ],
+    "photo": "/media/faculty/law/dean.jpg"
+   },
+   "heads": [],
+   "testimonials": [],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "SGT University School of Law: Shaping Future-Ready Legal Professionals",
+     "summary": "Discover how the School of Law at SGT University prepares future-ready legal professionals through experiential learning, moot courts, legal aid clinics, internships, industry interactions, and practice-oriented legal education.",
+     "date": "June 27, 2026",
+     "href": "https://sgtuniversity.ac.in/law/blogs/sgt-university-faculty-of-law-experiential-learning.html"
+    },
+    {
+     "title": "Top 10 Law Colleges in Delhi NCR 2026: Fees, Placements, Courses & Admission",
+     "summary": "Discover the top 10 law colleges in Delhi NCR for 2026 including SGT University, NLU Delhi, DU and more. Compare fees, placements, courses, and admission process.",
+     "date": "May 09, 2026",
+     "href": "https://sgtuniversity.ac.in/law/blogs/top-10-colleges-delhi-law.html"
+    },
+    {
+     "title": "BA LLB Admissions in India 2026: Eligibility, Process, Fees & How to Apply",
+     "summary": "Explore BA LLB admissions in India for 2026 including eligibility criteria, admission process, entrance exams, course fees, and career opportunities. Learn how to apply for the BA LLB program at SGT University and start your journey toward a successful career in law.",
+     "date": "March 10, 2026",
+     "href": "https://sgtuniversity.ac.in/law/blogs/ba-llb-admissions-india.html"
+    },
+    {
+     "title": "Top Law Colleges in North India for Corporate & Judicial Careers",
+     "summary": "Explore top law colleges in North India offering BA LL.B, BBA LL.B, LLB & LLM programs. Compare admissions, eligibility, placements & career scope for 2026.",
+     "date": "February 20, 2026",
+     "href": "https://sgtuniversity.ac.in/law/blogs/top-law-colleges-north-india.html"
+    },
+    {
+     "title": "Top Law Universities in Delhi NCR 2026-27 | Admission, Rankings & Career Options",
+     "summary": "Discover the top law universities in Delhi NCR for 2026-27. Explore admissions, rankings, courses like BA LLB, LLB, LLM & PhD, career options, placements, and why SGT University is among the best law colleges in Delhi NCR.",
+     "date": "September 05, 2025",
+     "href": "https://sgtuniversity.ac.in/law/blogs/top-law-universities-delhi-ncr-2025-26.html"
+    },
+    {
+     "title": "Why Should I Choose a PhD in Law? Legal Research and Academic Career",
+     "summary": "Explore why choosing a PhD in Law at SGT University is ideal for aspiring legal researchers, professors, and policy advisors. Apply now for expert guidance.",
+     "date": "August 07, 2025",
+     "href": "https://sgtuniversity.ac.in/law/blogs/why-should-i-choose-a-phd-in-law.html"
+    }
+   ]
+  },
+  {
+   "slug": "htm",
+   "dean": {
+    "name": "Prof. (Dr.) M.P. Verma",
+    "role": "Dean, School of Hotel and Tourism Management",
+    "message": [
+     "Prof. (Dr.) M. P. Verma is a distinguished hospitality professional, academician, and researcher with over three decades of experience spanning the hospitality industry, higher education, and research. His extensive professional journey reflects a strong commitment to advancing hospitality education through industry expertise, academic leadership, and scholarly contributions."
+    ],
+    "photo": "/media/faculty/htm/dean.jpeg"
+   },
+   "heads": [],
+   "testimonials": [],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "Barista Courses: Foundation vs Intermediate vs Professional – Which is the Right One for You?",
+     "summary": "Compare Foundation, Intermediate, and Professional Barista courses. Learn eligibility, skills, career opportunities, and choose the right barista course for your goals.",
+     "date": "April 01, 2026",
+     "href": "https://sgtuniversity.ac.in/htm/blogs/foundation-vs-intermediate-vs-professional-barista-course.html"
+    },
+    {
+     "title": "Professional Barista Training in India | CBT, SGT University",
+     "summary": "A practical guide to professional barista training in India: the skills you'll learn, who it suits, and how CBT at SGT University builds job-ready baristas.",
+     "date": "April 01, 2026",
+     "href": "https://sgtuniversity.ac.in/htm/blogs/professional-barista-training-india.html"
+    },
+    {
+     "title": "Top 10 Colleges in Delhi for Hotel Management (2026) – Best Hotel Management Institutes with Placements",
+     "summary": "Explore the top 10 colleges in Delhi for hotel management in 2026 including IHM Pusa, IP University, and top private institutes offering practical training, internships, and strong placements.",
+     "date": "April 01, 2026",
+     "href": "https://sgtuniversity.ac.in/htm/blogs/top-10-colleges-delhi-for-hotel-management.html"
+    },
+    {
+     "title": "Bachelor's in Hotel Management after 12th: Course Guide",
+     "summary": "Hotel Management and Tourism are perpetual industries. They will only grow with a growing economy and individuals' spending power. The Indian hotel industry is expected to grow at 14%, reaching USD 541.7 billion by 2030.",
+     "date": "May 13, 2025",
+     "href": "https://sgtuniversity.ac.in/htm/blogs/bachelors-hotel-management-after-12th-guide.html"
+    },
+    {
+     "title": "Why Choose a Bachelor of Hotel Management? Career Scope in India",
+     "summary": "Why Choose a Bachelor of Hotel Management? What is the career scope in India after BHM Courses? Read this blog and know why choose BHM Course?",
+     "date": "April 18, 2025",
+     "href": "https://sgtuniversity.ac.in/htm/blogs/why-choose-bachelor-of-hotel-management.html"
+    },
+    {
+     "title": "Best Hotel Management Course to Become a Chef",
+     "summary": "Learn how to become a chef and which hotel management course is best for becoming a chef.",
+     "date": "February 10, 2025",
+     "href": "https://sgtuniversity.ac.in/htm/blogs/best-hotel-management-course-to-become-chef.html"
+    }
+   ]
+  },
+  {
+   "slug": "masscomm",
+   "dean": {
+    "name": "Dr. Shammi Nagpal",
+    "role": "Dean, School of Emerging Media, Communication and Film Studies",
+    "message": [
+     "Welcome to the School of Emerging Media, Communication and Films at SGT University. Media shapes how we understand the world. As technology evolves and new platforms emerge, the ability to communicate with clarity, creativity and integrity has never been more valuable. Our School combines academic learning with practical experience to prepare students for careers in journalism, filmmaking, digital media, advertising, public relations, content creation and strategic communication. You will learn from experienced faculty, engage with the industry, and develop the confidence to question ideas, solve problems and tell stories that matter. We encourage our students to think critically, communicate ethically and appreciate diverse perspectives. Through hands-on learning, research and creative practice, you will build the skills needed to succeed in a fast-changing media landscape while making a positive contribution to society. My goal as Dean is to create an environment where talent is nurtured, ideas are welcomed and every student is encouraged to grow. I invite you to join us and become part of a community that is shaping the future of media and communication with purpose and responsibility. I look forward to welcoming you to our School.",
+     "Additional Director (Retired), Electronic Media Production Center, IGNOU"
+    ],
+    "photo": "/media/faculty/masscomm/dean.png"
+   },
+   "heads": [],
+   "testimonials": [],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "Future of Mobile Journalism & Podcasting in 2026 | Careers & Skills",
+     "summary": "Explore the future of Mobile Journalism (MoJo) and Podcasting in 2026 — growth drivers, future trends, skills required, career opportunities and how to start with just a smartphone.",
+     "date": "September 11, 2026",
+     "href": "https://sgtuniversity.ac.in/masscomm/blogs/future-of-mobile-journalism-podcasting.html"
+    },
+    {
+     "title": "सोशल मीडिया और डिजिटल कम्युनिकेशन में करियर: स्कोप, कोर्स और अवसर | SGT University",
+     "summary": "सोशल मीडिया और डिजिटल कम्युनिकेशन में करियर कैसे बनाएं? जानिए जॉब प्रोफाइल, जरूरी स्किल्स, क्रिएटर इकॉनमी के अवसर और SGT University के SMCF में उपलब्ध कोर्स।",
+     "date": "August 20, 2026",
+     "href": "https://sgtuniversity.ac.in/masscomm/blogs/social-media-digital-communication-career.html"
+    },
+    {
+     "title": "Drone Operations in Media & Entertainment: Complete Guide 2026 | SGT University",
+     "summary": "How drone operations are transforming film, journalism & the creator economy. Learn drone media production, India's DGCA rules, careers, salary & courses at SGT University.",
+     "date": "August 20, 2026",
+     "href": "https://sgtuniversity.ac.in/masscomm/blogs/drone-operations-in-media-and-entertainment.html"
+    },
+    {
+     "title": "Digital Content Creation: A Complete Guide for Beginners & Professionals",
+     "summary": "Learn digital content creation from basics to advanced strategies. Explore content types, essential skills, tools, SEO tips, and career opportunities.",
+     "date": "July 28, 2026",
+     "href": "https://sgtuniversity.ac.in/masscomm/blogs/how-to-create-digital-content.html"
+    },
+    {
+     "title": "डिजिटल मीडिया के दौर में जनसंपर्क की बदलती भूमिका: करियर, अवसर, कौशल और भविष्य",
+     "summary": "डिजिटल मीडिया के दौर में जनसंपर्क (PR) की बदलती भूमिका, करियर के अवसर, आवश्यक कौशल, नौकरी की संभावनाएं और भविष्य की संभावनाओं के बारे में विस्तार से जानें।",
+     "date": "July 27, 2026",
+     "href": "https://sgtuniversity.ac.in/masscomm/blogs/digital-media-public-relations-career-guide.html"
+    },
+    {
+     "title": "Orange Economy, Creator Economy & the Rise of Solopreneurs",
+     "summary": "How emerging media is fuelling the Orange Economy, the Creator Economy and solopreneurship — and the skills media students need to build careers as creators.",
+     "date": "July 23, 2026",
+     "href": "https://sgtuniversity.ac.in/masscomm/blogs/future-belongs-to-creators-orange-economy.html"
+    }
+   ]
+  },
+  {
+   "slug": "fashion",
+   "dean": {
+    "name": "Dr. Sukhvir Singh",
+    "role": "Dean, School of Design",
+    "message": [
+     "Dear Faculty, Staff, and Students,",
+     "As we stride into a new era of creativity and sustainability in the fashion world, I am thrilled to witness the burgeoning innovations that continue to shape our industry. At SGT University's School of Design, we stand at the forefront of these exciting developments.",
+     "Digital fashion, with its fusion of technology and style, is revolutionizing the way we perceive and interact with clothing. From virtual runway shows to augmented reality dressing rooms, our students are exploring the endless possibilities this realm offers, pushing boundaries and redefining the fashion landscape.",
+     "Moreover, our commitment to sustainability remains unwavering. As guardians of our planet, we recognize the imperative to adopt eco-friendly practices and promote ethical production methods. Through initiatives such as upcycling, zero-waste design, and eco-conscious materials sourcing, we strive to minimize our environmental footprint while maximizing our impact on creating a more sustainable future.",
+     "As we embark on this journey of innovation and sustainability, let us continue to inspire and empower one another, fostering a community of creativity, compassion, and consciousness.",
+     "Together, let's shape the future of fashion."
+    ],
+    "photo": "/media/faculty/fashion/dean.webp"
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "I am deeply indebted to my faculty at SGT University, whose guidance and support throughout the course helped me groom myself for the job I am passionate about.",
+     "who": "Sanjivani Soni, MBA (Fashion Management), SGT University"
+    },
+    {
+     "quote": "SGT University has truly shaped my career journey. The faculty's guidance and the Placement Bootcamp were invaluable in preparing me for the real world. Their unwavering support helped me secure a job in design field, and I couldn’t be more grateful.",
+     "who": "Sweety , B.Design, SGT University"
+    },
+    {
+     "quote": "I am grateful to the School of Design at SGT University for their guidance during my Bachelor of Design, inspiring me to pursue an MBA in Fashion Management. I am also gaining valuable experience as a social media intern in their Digital Marketing department, making this journey truly transformative.",
+     "who": "Kirti Jangra, B.Design, SGT University"
+    },
+    {
+     "quote": "My experience in SGT University was very good. I completed my degree in Fashion Design with a great score and good placement.",
+     "who": "Poorva Saini, B.Design, SGT University"
+    },
+    {
+     "quote": "My experience of the college was very good, I think it was the best college for me, I have learned so many things from here and whatever I am today is because of it.",
+     "who": "Ritika Jaiswal, B.Design, SGT University"
+    },
+    {
+     "quote": "It was a good experience in Fashion department in SGT university, I enhanced my knowledge and learned so many things during my graduation.",
+     "who": "Savita Ruhil, B.Design, SGT University"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "Top 10 Fashion Design Colleges in Delhi NCR (2026) – Best B.Des Colleges with Placements",
+     "summary": "Looking for the best B.Des colleges in Delhi NCR? Explore the top 10 fashion design colleges for 2026 with detailed insights into placements, fees, and eligibility..",
+     "date": "June 03, 2026",
+     "href": "https://sgtuniversity.ac.in/fashion/blogs/top-10-fashion-design-colleges-delhi-ncr.html"
+    },
+    {
+     "title": "B Des Admission in India 2026: Eligibility, Process, Fees & How to Apply",
+     "summary": "Complete guide to B.Des admission in India 2026 including eligibility, entrance exams, admission process, fees, and specializations.",
+     "date": "March 20, 2026",
+     "href": "https://sgtuniversity.ac.in/fashion/blogs/bachelor-of-design-admission-in-india.html"
+    },
+    {
+     "title": "Fashion Meets Business: Why Fashion Management is the Future",
+     "summary": "In this blog, we will discuss the MBA in Fashion Management program in detail, including course fees, scope, and the best college for an MBA in Fashion Management in India.",
+     "date": "May 26, 2025",
+     "href": "https://sgtuniversity.ac.in/fashion/blogs/fashion-management-future-business.html"
+    },
+    {
+     "title": "How to Build a Career in Fashion Design? BDes Course Explained",
+     "summary": "If you want to turn your passion into your profession and do not exactly know the path, understanding how to do this is the key. The BDes Fashion Design course at SGT University",
+     "date": "April 18, 2025",
+     "href": "https://sgtuniversity.ac.in/fashion/blogs/build-career-fashion-design-bdes-course-guide.html"
+    },
+    {
+     "title": "Top Design & Fashion Courses at SGT University for Creative Minds",
+     "summary": "Explore the top Design & Fashion courses at SGT University, offering programs in Fashion Design, Graphic Design, UI/UX, Web Design, and more. Learn from industry experts and gain hands-on experience!",
+     "date": "April 10, 2025",
+     "href": "https://sgtuniversity.ac.in/fashion/blogs/top-design-fashion-courses-sgt-university-creative-minds.html"
+    },
+    {
+     "title": "Animation and VFX Career Options After 12th - How to Build a Career in Animation",
+     "summary": "Get the list of popular Animation and VFX career options after 12th and learn how to build a successful career in animation. Also check Animation and VFX course, top colleges, eligibility criteria, admission process, job roles, salaries, and more.",
+     "date": "February 04, 2025",
+     "href": "https://sgtuniversity.ac.in/fashion/blogs/animation-and-vfx-career-options-after-12th.html"
+    }
+   ]
+  },
+  {
+   "slug": "hsla",
+   "dean": {
+    "name": "Dr. Shammi Nagpal",
+    "role": "Dean, School of Humanities, Social Sciences & Liberal Arts",
+    "message": [
+     "Welcome to the Faculty of Humanities, Social Sciences and Liberal Arts @ SGT University. Our Faculty is dedicated to develop a community of curious, critical and socially responsible thinkers. We believe that the humanities and social sciences are vital for students to understand people, cultures and the world they live in. In line with the vision of NEP 2020, we provide an interactive learning environment which fosters creativity, research, collaboration and meaningful community engagement. Our dedicated faculty prepare students to be confident communicators, ethical leaders and lifelong learners. We invite you to be part of our learning community, where all students are encouraged to grow, learn and make a meaningful difference."
+    ],
+    "photo": "/media/faculty/hsla/dean.png"
+   },
+   "heads": [],
+   "testimonials": [],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "BA in English After Class 12: Careers, Skills and Scope",
+     "summary": "Should you pursue a BA in English after Class 12? Subjects, skills, career options, further study and BA English at SGT University, with FAQs.",
+     "date": "November 20, 2026",
+     "href": "https://sgtuniversity.ac.in/hsla/blogs/ba-in-english-after-class-12.html"
+    },
+    {
+     "title": "Shape the Future with Sociology at SGT University | Career, Research & Admissions",
+     "summary": "Discover the Sociology programme at SGT University. Build critical thinking, research, and analytical skills while preparing for careers in public policy, CSR, social research, education, NGOs, and more. Apply today.",
+     "date": "July 07, 2026",
+     "href": "https://sgtuniversity.ac.in/hsla/blogs/sgt-university-shape-the-future-with-sociology-at-sgt-university.html"
+    },
+    {
+     "title": "Career in History: Delhi Government Fellowships Open New Opportunities | SGT University",
+     "summary": "Explore career opportunities in History through the Delhi Government's new Archives and Archaeology Fellowship programs. Discover how SGT University's History program prepares students for careers in research, archaeology, archives, and heritage conservation.",
+     "date": "July 07, 2026",
+     "href": "https://sgtuniversity.ac.in/hsla/blogs/sgt-history-careers-fellowships.html"
+    },
+    {
+     "title": "BA in History at SGT University | Study History, Careers & Admissions",
+     "summary": "Explore the BA in History program at SGT University, Gurgaon. Learn how history shapes societies, develops critical thinking, and opens diverse career paths in education, civil services, journalism, museums, and more.",
+     "date": "July 07, 2026",
+     "href": "https://sgtuniversity.ac.in/hsla/blogs/ba-history-sgt-university-history-program-careers.html"
+    },
+    {
+     "title": "Revolutionising English Literature at SGT University",
+     "summary": "Explore how the innovative P5BL (Project, Problem, Product, Process, and People-Based Learning) pedagogy is transforming the B.A. (Hons.) English programme at SGT University's Department of English and Humanities. Discover how experiential learning, critical thinking, collaboration, and real-world applications are redefining English literature education for the 21st century.",
+     "date": "June 25, 2026",
+     "href": "https://sgtuniversity.ac.in/hsla/blogs/revolutionising-english-literature.html"
+    },
+    {
+     "title": "Beyond the Classroom: Why Internships are Important",
+     "summary": "Discover why internships are essential for students and young professionals. Learn how internships provide practical experience, industry exposure, skill development, networking opportunities, and a competitive edge in the job market, bridging the gap between academic learning and professional success.",
+     "date": "June 24, 2026",
+     "href": "https://sgtuniversity.ac.in/hsla/blogs/beyond-the-classroom-why-internships-are-important.html"
+    }
+   ]
+  },
+  {
+   "slug": "bhs",
+   "dean": {
+    "name": "Prof. Monika Srivastava",
+    "role": "Dean, School of Behavioural Sciences",
+    "message": [
+     "With a legacy of over a decade, the School of Behavioural Sciences (SBSC) at SGT University is a vibrant centre of excellence in education, training, and research. Guided by the belief that understanding human behaviour is essential to individual well-being and societal progress, SBSC nurtures skilled, ethical, and compassionate professionals. With three departments—Clinical Psychology, Psychology, and Cognitive Sciences—we offer undergraduate, postgraduate, and doctoral programmes combining strong theoretical foundations with experiential learning. We foster academic excellence, interdisciplinary research, innovation, critical thinking, and community engagement. I warmly invite students, researchers, and collaborators to join SBSC in shaping the future of Behavioural Sciences."
+    ],
+    "photo": "/media/faculty/bhs/dean.png"
+   },
+   "heads": [],
+   "testimonials": [
+    {
+     "quote": "I had a name but not a sense of who I was; SGT helped me develop that sense by defining me as a psychologist. After completing both my undergraduate and graduate degrees at SBSC, I not only have a deeper understanding of my field but also a more flexible mindset that helps me adapt to new circumstances with ease.",
+     "who": "Richa Dhingra"
+    },
+    {
+     "quote": "I gained a lot of knowledge throughout my two years at SGT University. I've learned plenty. I felt that I had the best possible learning environment, and I really appreciate the school. I really enjoyed how the professors engaged with the students.",
+     "who": "Vidhi Khanna"
+    }
+   ],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "5 Myths About Studying Psychology in India: Facts to Know",
+     "summary": "Can arts students study psychology? Does a degree make you a clinical psychologist? Five common myths about studying psychology in India, with the facts.",
+     "date": "October 30, 2026",
+     "href": "https://sgtuniversity.ac.in/bhs/blogs/myths-about-studying-psychology-in-india.html"
+    },
+    {
+     "title": "Somewhere in Between Growth and Uncertainty: Vrinda's Journey at SGT University",
+     "summary": "Explore Vrinda’s inspiring journey at SGT University filled with growth, uncertainty, self-discovery, campus experiences, academic learning, and personal development through university life.",
+     "date": "May 16, 2026",
+     "href": "https://sgtuniversity.ac.in/bhs/blogs/somewhere-between-growth-uncertainty-vrindas-journey-sgt-university.html"
+    },
+    {
+     "title": "A Psychology Student's Journey – Neel Setya",
+     "summary": "Discover Neel Setya’s inspiring three-year journey at SGT University as a Behavioral Science (Psychology) student. Explore campus life, academic growth, learning experiences, and personal development at SGT University.",
+     "date": "March 10, 2026",
+     "href": "https://sgtuniversity.ac.in/bhs/blogs/psychology-student-journey-neel-setya-sgt-university.html"
+    },
+    {
+     "title": "Why Choose BA Psychology After 12th?",
+     "summary": "Discover why BA Psychology after 12th is a smart career choice. Learn eligibility, courses, career scope & admissions at SGT University.",
+     "date": "January 12, 2026",
+     "href": "https://sgtuniversity.ac.in/bhs/blogs/why-choose-ba-psychology-after-12th.html"
+    },
+    {
+     "title": "SGT और मैं - सफ़र, सीख और यादें",
+     "summary": "SGT और मैं (Harsh Tripathi) में पढ़ें एक प्रेरणादायक सफ़र की कहानी—जहाँ सीख, अनुभव और यादें जीवन को नई दिशा देती हैं। यह ब्लॉग आत्मचिंतन और प्रेरणा से भरा है।",
+     "date": "December 20, 2025",
+     "href": "https://sgtuniversity.ac.in/bhs/blogs/sgt-aur-main-safar-seekh-aur-yaadein.html"
+    },
+    {
+     "title": "Why Should I Choose a Diploma in Clinical Psychology?",
+     "summary": "Start your journey in mental health with a diploma in clinical psychology at SGT University. Learn practical skills, get real experience, and build your career.",
+     "date": "August 19, 2025",
+     "href": "https://sgtuniversity.ac.in/bhs/blogs/why-should-i-choose-a-diploma-in-clinical-psychology.html"
+    }
+   ]
+  },
+  {
+   "slug": "education",
+   "heads": [],
+   "testimonials": [],
+   "recruiters": [],
+   "articles": [
+    {
+     "title": "Top 10 Colleges in Delhi for Education (2026) – Best B.Ed Colleges with Placements",
+     "summary": "Discover the top 10 colleges in Delhi for education (B.Ed) in 2026 with placements, eligibility, courses, and career scope. Explore best government and private B.Ed colleges in Delhi NCR.",
+     "date": "April 17, 2026",
+     "href": "https://sgtuniversity.ac.in/education/blogs/top-10-colleges-delhi-for-education.html"
+    },
+    {
+     "title": "BSc BEd Integrated Course (ITEP) 2026 – Admission, Syllabus & Jobs",
+     "summary": "Explore BSc BEd (ITEP) course 2026 – eligibility, admission process, fees, syllabus, salary, and career scope under NEP 2020 at SGT University.",
+     "date": "February 17, 2026",
+     "href": "https://sgtuniversity.ac.in/education/blogs/bsc-bed-course-itep.html"
+    },
+    {
+     "title": "ISITEP 2026–27: Special & Inclusive Teacher Education at SGT University",
+     "summary": "Explore ISITEP 2026–27 at SGT University. Eligibility, admission process, specialisations, careers, salary & RCI-approved inclusive teacher education.",
+     "date": "February 09, 2026",
+     "href": "https://sgtuniversity.ac.in/education/blogs/isitep-special-inclusive-teacher-education.html"
+    },
+    {
+     "title": "Top 10 Reasons to Choose a B.Ed Course After 12th in India",
+     "summary": "Discover the top 10 reasons to pursue a B.Ed after 12th in India. Learn career benefits, eligibility, fees, and why SGT University is the best choice.",
+     "date": "December 26, 2025",
+     "href": "https://sgtuniversity.ac.in/education/blogs/top-10-reasons-to-choose-a-bed-course-after-12th-in-india.html"
+    },
+    {
+     "title": "Career Options After M.Ed. in India | Jobs, Scope & Salary",
+     "summary": "Explore the best career options after M.Ed. in India including teaching, administration, government jobs, private sector roles, and salary prospects.",
+     "date": "December 25, 2025",
+     "href": "https://sgtuniversity.ac.in/education/blogs/career-options-after-med-in-india.html"
+    },
+    {
+     "title": "Why Choose SGT University’s Faculty of Education for Special Education?",
+     "summary": "Why SGT University's Faculty of Education is ideal for aspiring teachers and special educators? Accredited by RCI & NCTE, programs offer practical training and blended learning.",
+     "date": "September 20, 2025",
+     "href": "https://sgtuniversity.ac.in/education/blogs/why-choose-sgt-universitys-faculty-of-education-for-special-education.html"
+    }
+   ]
+  }
+ ],
+ "universityFaq": [
+  {
+   "q": "How do you apply to SGT University?",
+   "a": "Applications for the current admission cycle are now open. To apply for medical and non-medical programs, candidates must complete the application form. For Ph.D. programs, we have an entrance exam in two cycles in one academic session, which is notified on the website."
+  },
+  {
+   "q": "Where can I get the admission notification and information bulletin?",
+   "a": "The candidate can refer to the official university website."
+  },
+  {
+   "q": "What documents are required along with the application form?",
+   "a": "<ul><li>10th and 12th Grade Marksheet (Original)</li><li>10th and 12th Pass Certificates (Original)</li><li>Graduation Marksheet and Degree (Original) for PG Programs</li><li>Passport-size photographs (self, mother, and father)</li><li>A copy of the Aadhar card</li><li>Original Character and Migration Certificate</li><li>Copy of the Haryana Domicile</li><li>Caste Certificate or Gap Certificate (if applicable)</li></ul>"
+  },
+  {
+   "q": "Can a student apply to UG or PG programs without having received their 10+2/Graduation final year results?",
+   "a": "Yes, provisional admission will be allowed, subject to the submission of mark sheets before the session starts."
+  },
+  {
+   "q": "Can I get direct admission to SGT University?",
+   "a": "SGT University does accept walk-in and on-the-spot admissions, especially near the end of the enrolment season. For that, you should apply on their website, after which a counselor will contact you and organize a campus visit."
+  },
+  {
+   "q": "What are the timings of the SGT University Admission Office?",
+   "a": "Monday to Saturday, 8:30 a.m. to 4:30 p.m."
+  },
+  {
+   "q": "What are the contact details for the admission office?",
+   "a": "Email: admissions@sgtuniversity.org<br>Toll-free number: 1800 102 5661"
+  },
+  {
+   "q": "What are the modes of fee payment?",
+   "a": "Students should pay their requisite program fee through the ERP portal from their own log-in by using Net Banking, Debit Card, Credit Card, Wallet, UPI, etc. Payments made through ERP do not require students to visit the cash counter for a receipt.<br>Students can also pay their requisite program fee through a demand draft in favor of Shree Guru Gobind Singh Tercentenary University, payable at Gurugram.<br>Payments made through Cheque/Direct NEFT/RTGS will not be entertained. If not using the above methods, students can visit the fee counter at C-Block (Ground Floor) of the university campus."
+  },
+  {
+   "q": "What if one fails to deposit the fee as per the last date mentioned?",
+   "a": "The procedure will be as per the fee notice issued from time to time, which is shown on the ERP Portal as well as displayed on the notice boards of the respective faculties."
+  },
+  {
+   "q": "Does SGT University provide help with obtaining student loans?",
+   "a": "Yes, assistance is provided on how to proceed with a bank loan and contact the bank."
+  },
+  {
+   "q": "Is there any facility for the payment of fees in installments?",
+   "a": "No"
+  },
+  {
+   "q": "How can I get my security deposit refund after completing my program?",
+   "a": "Students have to submit the prescribed forms through their respective student sections and get the “No Dues” form signed by all the concerned departments."
+  },
+  {
+   "q": "How long does it take to receive a refund in the event of a cancellation or other occurrence?",
+   "a": "Within a period of 6 months after submission of the prescribed form, No Dues, and the original ID Card."
+  },
+  {
+   "q": "I need help with the payment of admission or the semester fee. Whom should I contact?",
+   "a": "Contact the accounts department for any fee payment issues."
+  },
+  {
+   "q": "How can I get in touch with the Accounts Department?",
+   "a": "Email: fee@sgtuniversity.org<br>Ext.: 4071"
+  },
+  {
+   "q": "What is the medium of examination?",
+   "a": "Ordinarily, at the university, answers to the exams are written in English. However, Hindi or English may be used as the language for writing answer scripts for university umbrella courses (such as ability enhancement compulsory courses, multidisciplinary general elective courses, and value-added/skill enhancement courses under the New Education Policy 2020)."
+  },
+  {
+   "q": "When will the end-of-term/re-appear examination be held?",
+   "a": "Ordinarily, the end-of-semester/re-appearance exams for odd semesters are held in the months of December and January, and for even semesters, they are held in the months of May and June each year."
+  },
+  {
+   "q": "How can I obtain the end-of-term/re-appear examination schedule?",
+   "a": "The date sheet is posted on the university’s official website, and the concerned student section will send it to the students via WhatsApp."
+  },
+  {
+   "q": "What documents do I have to carry to the examination hall?",
+   "a": "The Admit Card and ID Card are the required documents to be carried to the examination hall."
+  },
+  {
+   "q": "What are the steps to be followed in case of the loss of examination-related documents like an admit card or an identity card?",
+   "a": "The student may obtain a duplicate admit card from their respective ERP."
+  },
+  {
+   "q": "What if I fail to register to reappear in a particular exam session?",
+   "a": "If the examinee fails to fill out the Re-Appear Examination Form within the stipulated time, he/she may not be allowed to appear in the Re-Appear Examination. However, he or she may sign up for the ensuing odd or even semester exam whenever it is scheduled."
+  },
+  {
+   "q": "What are the contact details for the examination cell?",
+   "a": "Email: coe@sgtuniversity.org<br>Extn: 6177"
+  },
+  {
+   "q": "Are hostels or residential facilities available on SGT University Campus?",
+   "a": "Yes, a hostel or residential facility is available within the SGT University campus."
+  },
+  {
+   "q": "Is hostel compulsory at SGT University?",
+   "a": "SGT University has separate girls and boys hostel facilities that are safe, clean, and inclusive. Students can avail themselves of this at affordable rates if they choose to do so. However, there is no compulsion for a hostel; students can travel to the university from any residence of their choice."
+  },
+  {
+   "q": "Are hostel accommodations available for both boys and girls?",
+   "a": "Yes, <a href=\"https://sgtuniversity.ac.in/life-at-sgt/accommodation\">hostel accommodation</a> is available separately for both boys and girls at SGT University."
+  },
+  {
+   "q": "What is the hostel fee of SGT University?",
+   "a": "<ul><li>Twin Sharing: ₹2,00,000</li><li>Three Sharing: ₹1,80,000</li><li>Four Sharing: ₹1,40,000</li></ul>"
+  },
+  {
+   "q": "What additional facilities are available for the hostellers?",
+   "a": "SGT hostellers enjoy spacious rooms equipped with Air Conditioning, common areas for socializing, studying, or recreation, academic resources like libraries, computer labs, and internet connectivity. They also have access to a 24/7 <a href=\"https://sgthospital.org/\">SGT hospital</a>, counseling services, and mental health support resources for emotional well-being and stress management."
+  },
+  {
+   "q": "Is it possible to pay the hostel fees in installments?",
+   "a": "No, the hostel fees can be paid on a yearly basis only."
+  },
+  {
+   "q": "Do the mess charges come with the hostel fee?",
+   "a": "Yes, mess charges are included in the hostel fee."
+  },
+  {
+   "q": "Whom should I contact for a refund of my hostel caution money and other related issues?",
+   "a": "For matters related to the refund of hostel caution money, one has to contact the Student’s Section."
+  },
+  {
+   "q": "How can I get in touch with the hostel wardens?",
+   "a": "All hostels have a dedicated warden. The mobile numbers of the wardens are displayed in the hostel area."
+  },
+  {
+   "q": "Is there a transportation facility available for day scholars?",
+   "a": "Yes, there are transport facilities available for day scholars."
+  },
+  {
+   "q": "Where can I find bus schedules and routes?",
+   "a": "You can refer to the bus routes and schedules on the <a href=\"https://sgtuniversity.ac.in/life-at-sgt/transportation\">transportation page</a> under the admission tab on the SGT University website."
+  },
+  {
+   "q": "What are the transportation charges?",
+   "a": "See here. <a href=\"https://sgtuniversity.ac.in/life-at-sgt/transportation\">https://sgtuniversity.ac.in/life-at-sgt/transportation</a>"
+  },
+  {
+   "q": "How can the transportation service be used?",
+   "a": "After admission, students access the ERP and apply by selecting their pickup point and bus route number. The transport team will approve and issue a bus pass."
+  },
+  {
+   "q": "How long will the student bus pass be valid?",
+   "a": "The bus pass is valid for six months or one year only."
+  },
+  {
+   "q": "Are there any fines and penalties mentioned?",
+   "a": "Yes, as per the Transport Policy. Visit the university website for full details."
+  },
+  {
+   "q": "How can I get in touch with the transport office?",
+   "a": "Mob: +91 9599784653 / +91 7042495698<br>EXTN: 2592 / 2593<br>Email: transport@sgtuniversity.org"
+  },
+  {
+   "q": "Can I get my final grade card and other relevant certificates from the student section?",
+   "a": "Yes, all students can get their final grade cards and relevant certificates from the Student Section at A-Block of the campus, except the Migration Certificate, which can be collected from the Registration Branch after paying the requisite fees."
+  },
+  {
+   "q": "How can I get my degree certificate after the completion of my program?",
+   "a": "The degree certificate will be conferred at the convocation after the program is completed. If a student is unable to attend, the final degree certificate may be collected from the concerned Student Section."
+  },
+  {
+   "q": "How can I apply for duplicate certificates or grade cards if I lose the original ones?",
+   "a": "Duplicate certificates or grade cards may be obtained by submitting the request on the prescribed form to the concerned Student Section, along with the prescribed fees. A copy of the FIR from the police station or an online FIR is required if the originals are lost."
+  },
+  {
+   "q": "What is the mode of payment for paying different fees under the student section?",
+   "a": "Students may pay their fees through ERP using Net Banking, Debit Card, Credit Card, Wallet, Paytm, UPI, etc., or by demand draft in favor of “Shree Guru Gobind Singh Tricentenary University,” payable at Gurugram."
+  },
+  {
+   "q": "When will I receive my student identity card?",
+   "a": "Student ID cards will be issued after registration and submission of all requisite documents."
+  },
+  {
+   "q": "What are the contact details for the Student Section office?",
+   "a": "Phone: 93195 92846<br>Extension: 6139 / 6140"
+  },
+  {
+   "q": "What is the minimum eligibility criteria to be considered for placements?",
+   "a": "Academic Criteria: 60% throughout (10th, 12th, and your UG course). Attendance in the Training Program: 80%."
+  },
+  {
+   "q": "What should I do to avail myself of the opportunity for an internship and placement?",
+   "a": "Attend classes regularly and ensure 80% attendance in both regular and training programs. Also, attend all relevant workshops and seminars organized at the university."
+  },
+  {
+   "q": "I missed the date of registration for a company. Is there any way that I can still register?",
+   "a": "Yes, contact your faculty placement coordinator immediately. Registrations should be completed within 24 hours; extensions are only possible in a few cases."
+  },
+  {
+   "q": "What are the documents required for the recruitment process?",
+   "a": "One folder containing: Resumes, Hardboard, 10th, 12th, and current program mark sheets, additional certificates (such as Coursera, etc.), passport-sized photos, and stationery items (pen, pencil, eraser, etc.)."
+  },
+  {
+   "q": "I wish to apply for off-campus placement. Will I get a recommendation letter for NOC from the placement office?",
+   "a": "Yes, you can get the recommendation letter or NOC from the placement office after presenting the offer letter."
+  },
+  {
+   "q": "Can I apply for off-campus placement after receiving an on-campus offer?",
+   "a": "Yes, you can apply, provided the company has a better brand image and package as well."
+  },
+  {
+   "q": "When does the recruitment process start?",
+   "a": "The university placement process starts in the first week of August."
+  },
+  {
+   "q": "What are the contact details for the training and placement division?",
+   "a": "Ms. Ann Elizabeth Varghese<br>Email: ann.elizabeth@sgtuniversity.org<br>Contact: +91 99710 63887"
+  },
+  {
+   "q": "Does SGT University offer scholarships?",
+   "a": "Yes"
+  },
+  {
+   "q": "What are the criteria for applying for a scholarship?",
+   "a": "SGT University offers scholarships based on CUET, sports scholarships, and merit-cum-means scholarships (MCM). The MCM Scholarship applies only to the first-year tuition fee. Scholarship applications open in July and are awarded to eligible students in August 2023."
+  },
+  {
+   "q": "Can I get a refund on the application if I no longer wish to continue the admission process?",
+   "a": "As per the refund policy."
+  },
+  {
+   "q": "Whom should I contact in case of any grievance/Complaint regarding a scholarship or refund?",
+   "a": "Please contact your respective academic counselor."
+  },
+  {
+   "q": "Which is the best private university for international exposure in Delhi NCR?",
+   "a": "The leading private universities in Delhi NCR offer international exposure through global tie-ups and exchange programs, including O.P. Jindal Global University, Manav Rachna University, and SGT University. SGT University has 30+ international academic collaborations such as University of Kent, Keele University, and Utah Tech University, with some of its programs offering global immersion opportunities."
+  },
+  {
+   "q": "Can I do a PhD at a private university in Haryana?",
+   "a": "Yes, you can pursue a PhD at private universities in Haryana if you have a relevant master’s degree and meet the entrance/interview requirements. Many private universities in Delhi NCR, including SGT University, offer PhD programs with a strong research environment. SGT University, also offers PhD programs with strong research support, experienced faculty, and access to a multispecialty teaching hospital, enabling both academic and applied research opportunities."
+  },
+  {
+   "q": "Which private university is open for admission in 2026, Delhi NCR?",
+   "a": "Many leading private universities in the Delhi NCR region including BML Munjal University, Amity University Gurugram, GD Goenka University, and SGT University are currently accepting applications for the 2026 intake across a wide range of undergraduate, postgraduate, and doctoral programs. Among these, the admission process is designed to be student-friendly, with a fee structure that remains comparatively affordable."
+  },
+  {
+   "q": "Can I do a PhD from a private university in India?",
+   "a": "Yes, students can pursue a PhD at reputed institutions such as Amity University, Christ University, and SGT University, where research programs are offered across both medical and non-medical disciplines under experienced faculty guidance. Additionally, PhD scholars in SGT University have access to clinical research opportunities within the university’s hospital environment, enabling practical exposure alongside academic research."
+  },
+  {
+   "q": "What are the eligibility requirements for private university admission in India?",
+   "a": "Candidates must have passed the required qualifying exam, 10+2 for undergraduate courses or a relevant bachelor's degree for postgraduate programs, from a recognized board / university. Private university such as SGT University, offers various medical and non-medical courses which require around 45-60% minimum qualification marks for the admission process."
+  },
+  {
+   "q": "How to apply to private universities for the 2026 intake?",
+   "a": "Applying to private universities for the 2026 intake involves shortlisting universities, checking eligibility (Class 12 marks or entrance exams), and submitting an online application with required documents. Admissions are either merit-based or entrance-based, followed by counselling and fee payment. Many universities, including SGT University, also offer early application windows and multiple admission rounds for added flexibility."
+  },
+  {
+   "q": "Which private university offers good internships in Delhi NCR?",
+   "a": "Many private universities in Delhi NCR offer strong internship opportunities through industry tie-ups, especially in Gurugram and Noida. Universities like Bennett University and Shiv Nadar University focus on practical exposure via internships and live projects. Institutions such as SGT University also integrate internships into their curriculum, offering clinical training at SGT Hospital and government hospitals for medical students, and opportunities in digital marketing, Unnibuddies, and more for non-medical students."
+  },
+  {
+   "q": "Which private university has industry ties in Gurgaon?",
+   "a": "Several private universities in Gurugram are known for strong industry ties and collaborations with companies for internships and placements. For example, Amity University Gurugram and The NorthCap University have connections with recruiters and focus on industry-oriented training. Many universities in the region, including SGT University, integrate industry tie-ups with top-tier companies, including KPMG, Deloitte, Grant Thornton, S&P Global Market Intelligence, etc."
+  },
+  {
+   "q": "What is the fees for B.Tech in a private university in Gurgaon?",
+   "a": "The fees for B.Tech in private universities in Gurgaon can vary quite a bit depending on the college and facilities. On average, total fees range from around ₹2 lakh to ₹10+ lakh for the full 4-year course, with premium universities going even higher. Many universities in the region, including SGT University, fall within this range and may also offer scholarships or flexible payment options depending on merit."
+  },
+  {
+   "q": "Which university has the best campus facilities in Delhi NCR?",
+   "a": "Several private universities in Delhi NCR, like Shiv Nadar University, Ashoka University, and Amity University, are known for strong campus facilities including modern labs, hostels, and sports infrastructure. Many universities in the region, including SGT University, also offer well-developed campuses that support both academics and student life. (separate hostel , transport , vuibrant 100 acre campus)"
+  },
+  {
+   "q": "Any alumni success stories from private universities in Delhi NCR?",
+   "a": "Yes, many private universities in Delhi NCR have strong alumni success stories. Graduates from Ashoka University and Shiv Nadar University have secured roles in top companies, global organizations, and even built their own startups. Many universities in the region, including SGT University, have also seen impressive outcomes, with alumni achieving high packages and global placements. For instance, a B.Tech (CSE) graduate secured a 42 LPA package at Telus Canada, reflecting the growing industry exposure and career opportunities offered."
+  },
+  {
+   "q": "Which private university has successful alumni in healthcare?",
+   "a": "Many private universities in India, such as Manipal Academy of Higher Education, Amity University, and SRM Institute of Science and Technology, have produced successful alumni in healthcare due to strong academics and clinical exposure. In Delhi NCR, hospital-based training enhances practical learning. SGT University also contributes to developing skilled healthcare professionals, with alumni such as Dr. Dikshant Verma, Resident Doctor at CK Birla Hospital, Gurugram."
+  },
+  {
+   "q": "What scholarship opportunities are provided in private universities in Haryana?",
+   "a": "Private universities in Haryana offer merit-based, need-based, and category-specific scholarships, often based on Class 12 marks or entrance scores. Many also provide domicile, sports, and financial aid schemes. Universities in the state, including SGT University, offer 100% scholarships support for meritorious students."
+  },
+  {
+   "q": "Which is the best private university for nursing faculty in Haryana?",
+   "a": "Some private universities in Haryana are well known for strong nursing faculty, especially those with hospital tie-ups and clinical training. Institutions like Amity University Gurugram and Maharishi Markandeshwar University are often considered among the top options for nursing education. Many universities in the state, including SGT University, stand out for their experienced nursing faculty, with specialized nursing programs, and hands-on clinical exposure through associated hospitals, which helps students build practical skills alongside academics."
+  },
+  {
+   "q": "What are the admission requirements for private universities in Haryana?",
+   "a": "Admission to private universities in Haryana generally requires completion of Class 12 with 45–50% marks (as per course eligibility). Engineering admissions are often through JEE Main or merit-based selection. The process includes online application, document submission, and fee payment. Universities like SGT University offer both merit-based and entrance-based admission options."
+  },
+  {
+   "q": "Which accreditation matters for private universities?",
+   "a": "Key accreditations to check in private universities include NAAC for overall institutional quality and NBA for program-specific quality (especially engineering courses). NABH and NABL are important for healthcare and laboratory standards. UGC recognition is essential for ensuring degree validity. These accreditations indicate academic quality, infrastructure, and credibility. Universities like SGT University hold such recognitions to maintain education standards."
+  },
+  {
+   "q": "Which private university is affordable in Delhi NCR?",
+   "a": "Some private universities in Delhi NCR offer relatively affordable programs, usually ranging between ₹2–6 lakh total fees depending on the course and facilities. Options like Amity University Noida and SRM University Delhi NCR have varied fee structures across programs. In this space, SGT University stands out for balancing affordability with infrastructure, fees are comparatively reasonable, and students also get access to strong facilities, hospital-based training, and scholarship options, which makes it a practical choice for many."
+  },
+  {
+   "q": "How much in fees does a private university charge for MBBS?",
+   "a": "MBBS fees in private universities are generally high, often ranging from ₹7–25 lakh per year, with total course costs going up to ₹1–1.5 crore in many institutions. In comparison, SGT University offers a more structured fee plan along with added value through clinical training, internships in its own SGT Hospital, and placement support. This combination of practical exposure and academic learning enhances the overall return on investment for students."
+  },
+  {
+   "q": "Which private university has experienced medical faculty in Delhi NCR?",
+   "a": "Several private universities in Delhi NCR are known for experienced medical faculty, especially those with strong hospital tie-ups and clinical training. Institutions like Hamdard Institute of Medical Sciences & Research (Jamia Hamdard) and Santosh Medical College are recognized for their qualified faculty and research focus. Many universities in the region, including SGT University, also emphasize experienced faculty supported by a teaching hospital setup and clinical exposure, which helps students gain both academic knowledge and practical skills."
+  }
+ ]
+}

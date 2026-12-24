@@ -1,0 +1,61 @@
+---
+/**
+ * Page shell for the University and every microsite. The site entry decides
+ * the header (logo or unit lockup, navigation), the footer band and the
+ * accent colour (data-accent on <html>).
+ */
+import "@sgtu/design-system/styles.css";
+import BaseHead from "@sgtu/design-system/components/layout/BaseHead.astro";
+import SkipLink from "@sgtu/design-system/components/navigation/SkipLink.astro";
+import SiteHeader from "@sgtu/design-system/components/navigation/SiteHeader.astro";
+import SiteFooter from "@sgtu/design-system/components/navigation/SiteFooter.astro";
+import { identity, siteFooterLinks, siteNav, type Site } from "@/lib/sites";
+import { applyCta, audienceLinks, contact, footerColumns, legalLinks, social, universityNav, utilityLinks } from "@/data/university";
+
+type Props = {
+  site: Site;
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  /** Canonical path when it differs from the URL. */
+  canonical?: string;
+  /** Social sharing image (local import or URL). */
+  ogImage?: { url: string; alt: string };
+};
+
+const { site, title, description = site.data.description, noindex, canonical, ogImage } = Astro.props;
+const id = identity(site);
+const isUniversity = site.data.kind === "university";
+const fullTitle = isUniversity ? title : `${title} | ${site.data.shortName ?? site.data.name} | SGT University`;
+---
+
+<!doctype html>
+<html lang="en-IN" data-accent={id.accent}>
+  <head>
+    <BaseHead title={fullTitle} description={description} noindex={noindex} canonical={canonical} image={ogImage} />
+    <slot name="head" />
+  </head>
+  <body>
+    <SkipLink />
+    <slot name="announcement" />
+    <SiteHeader
+      site={id}
+      nav={isUniversity ? universityNav : siteNav(site)}
+      audience={audienceLinks}
+      utility={utilityLinks}
+      cta={applyCta}
+    />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter
+      site={id}
+      columns={footerColumns}
+      contact={contact}
+      social={social}
+      legal={legalLinks}
+      siteContact={site.data.contact}
+      siteLinks={isUniversity ? [] : siteFooterLinks(site)}
+    />
+  </body>
+</html>

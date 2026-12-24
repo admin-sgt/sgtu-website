@@ -1,0 +1,8 @@
+/*
+ * The global half of this page's print rules (CSS Modules cannot hold bare
+ * element or global selectors): hide the masthead, the footer, the AI
+ * assistant, the page head and Erika's band, so printing gives the family a one-page visit checklist.
+ */
+@media print {
+  header, footer, .aia, #main ~ *, .fj-head, [data-aia-avoid] { display: none !important; }
+}

@@ -1,0 +1,332 @@
+---
+/**
+ * "A word from our guests / industry experts / distinguished personalities":
+ * one section for visiting guests, industry leaders and the university's
+ * distinguished personalities. The last words of the heading roll through the
+ * three groups; below, a row of photo and video cards scrolls itself (pausing
+ * on hover, focus or the pause button, and standing still for reduced motion).
+ * The first card is the message of the week, a video that opens in a dialog.
+ * Content: guests and messageOfWeek in data/home.ts.
+ */
+import { getImage, Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Icon from "./Icon.astro";
+import { guests, guestsUrl, messageOfWeek as motw, type GuestKind } from "@/data/home";
+import posterSrc from "@/media/campus-tower-sunrise.jpg";
+
+const photos = import.meta.glob<{ default: ImageMetadata }>("../media/people/*.{png,jpg,webp}", { eager: true });
+const photoFor = (slug?: string) =>
+  slug ? Object.entries(photos).find(([p]) => p.includes(`/${slug}.`))?.[1].default : undefined;
+const initials = (name: string) =>
+  name.replace(/^(Prof\.|Dr\.|Sh\.|Ms\.|Mr\.|\(Dr\.\))\s*/g, "").replace(/^(Prof\.|Dr\.|\(Dr\.\))\s*/g, "")
+    .split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("");
+
+const tone: Record<GuestKind, string> = { Guest: "magenta", "Industry expert": "gold", "Distinguished personality": "sky" };
+const words = [
+  { text: "Guests", tone: "magenta" },
+  { text: "Industry Experts", tone: "gold" },
+  { text: "Distinguished Personalities", tone: "sky" },
+];
+
+const poster = motw.youtubeId
+  ? `https://i.ytimg.com/vi/${motw.youtubeId}/hqdefault.jpg`
+  : (await getImage({ src: posterSrc, width: 720, format: "webp" })).src;
+// INTERIM: the campus reel stands in until a message of the week is recorded.
+const placeholderVideo = "/media/film/hero-reel-1280.mp4";
+const cards = guests.map((g) => ({ ...g, src: photoFor(g.photo), tone: tone[g.kind] }));
+---
+
+<section class="band-sm guests" data-surface="deep" aria-labelledby="guests-title">
+  <div class="wrap-wide">
+    <div class="guests-head">
+      <h2 id="guests-title">
+        <span class="visually-hidden">A word from our guests, industry experts and distinguished personalities</span>
+        <span aria-hidden="true">A word from our</span>
+        <span class="roll" aria-hidden="true">
+          <span class="roll-track">
+            {words.map((w) => <span data-tone={w.tone}>{w.text}</span>)}
+            <span data-tone={words[0].tone}>{words[0].text}</span>
+          </span>
+        </span>
+      </h2>
+      <p>Leaders from industry, public life and research who visit our campus, and what they tell our students.</p>
+    </div>
+
+    <div class="guests-row" data-guests>
+      <!-- Pinned: the message of the week stays put while the rest scroll. -->
+      <article class="guest guest-video guest-pinned" data-tone="magenta">
+        <button type="button" class="guest-media" data-guest-play data-youtube={motw.youtubeId ?? ""} data-video={motw.youtubeId ? "" : placeholderVideo} data-title="Message of the week">
+          <img src={poster} alt="" loading="lazy" decoding="async" />
+          <span class="guest-play"><Icon name="play" size={28} /></span>
+          <span class="visually-hidden">Play the message of the week</span>
+        </button>
+        <span class="guest-kind">Message of the week</span>
+        <div class="guest-body">
+          {motw.name ? (
+            <>
+              <h3>{motw.name}</h3>
+              {motw.role && <p class="guest-role">{motw.role}</p>}
+              {motw.quote && <p class="guest-caption">“{motw.quote}”</p>}
+            </>
+          ) : (
+            <>
+              <h3>This week's guest</h3>
+              <p class="guest-role">Placeholder video</p>
+              <p class="guest-caption">Each week a visiting leader records a short message for our students.</p>
+            </>
+          )}
+        </div>
+      </article>
+
+      <div class="guests-scroll">
+        <div class="guests-tools">
+          <a class="guests-all" href={guestsUrl}>All expert voices <span aria-hidden="true">→</span></a>
+          <button type="button" class="guests-toggle" data-guests-toggle>
+            <span class="when-on"><Icon name="pause" size={16} /></span><span class="when-off"><Icon name="play" size={16} /></span><span data-label>Pause</span>
+          </button>
+        </div>
+        <div class="guests-viewport">
+          <ul class="guests-track" aria-label="Guests, industry experts and distinguished personalities">
+            {[false, true].map((copy) => cards.map((g) => (
+              <li class="guest" data-tone={g.tone} aria-hidden={copy ? "true" : undefined}>
+                {g.video || g.youtubeId ? (
+                  <button type="button" class="guest-media guest-media-video" data-guest-play data-video={g.video ?? ""} data-youtube={g.youtubeId ?? ""} data-title={`${g.name}, ${g.role}`} tabindex={copy ? -1 : undefined}>
+                    {g.poster ? <img src={g.poster} alt="" loading="lazy" decoding="async" /> : <span class="guest-initials" aria-hidden="true">{initials(g.name)}</span>}
+                    <span class="guest-play guest-play-sm"><Icon name="play" size={22} /></span>
+                    <span class="visually-hidden">Play the video from {g.name}</span>
+                  </button>
+                ) : (
+                  <div class="guest-media">
+                    {g.src ? (
+                      <Image src={g.src} alt={copy ? "" : g.name} width={360} class="guest-photo" />
+                    ) : (
+                      <span class="guest-initials" aria-hidden="true">{initials(g.name)}</span>
+                    )}
+                  </div>
+                )}
+                <span class="guest-kind">{g.video || g.youtubeId ? <><Icon name="play" size={12} /> {g.kind}</> : g.kind}</span>
+                <div class="guest-body">
+                  <h3>{g.name}</h3>
+                  <p class="guest-role">{g.role}</p>
+                  <p class="guest-field">{g.field}</p>
+                  {g.caption && <p class="guest-caption">{g.caption}</p>}
+                </div>
+              </li>
+            )))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="guest-dialog" data-guest-dialog aria-labelledby="guest-dialog-title">
+    <p class="guest-dialog-title" id="guest-dialog-title" data-guest-title></p>
+    <div class="guest-dialog-frame" data-guest-frame></div>
+    <button type="button" class="guest-dialog-close" data-guest-close><Icon name="close" size={20} /> Close</button>
+  </dialog>
+</section>
+
+<style>
+  .guests-head { display: grid; gap: var(--space-4); margin-block-end: var(--space-8); }
+  @media (min-width: 64rem) { .guests-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: var(--space-12); } }
+  .guests h2 { margin: 0; font-size: clamp(1.6rem, 1rem + 2.8vw, 3.25rem); line-height: 1.15; }
+  .guests-head p { margin: 0; color: var(--text-muted); font-size: var(--text-lead); }
+
+  /* The rolling words: one line tall, stepping up through the three groups. */
+  .roll { display: block; block-size: 1.15em; overflow: hidden; }
+  .roll-track { display: grid; animation: roll 9s var(--ease-standard) infinite; }
+  .roll-track span { display: block; block-size: 1.15em; font-style: italic; white-space: nowrap; }
+  .roll-track [data-tone="magenta"] { color: var(--color-magenta-70); }
+  .roll-track [data-tone="gold"] { color: var(--color-gold); }
+  .roll-track [data-tone="sky"] { color: var(--color-sky-70); }
+  @keyframes roll {
+    0%, 28% { transform: translateY(0); }
+    33%, 61% { transform: translateY(-25%); }
+    66%, 94% { transform: translateY(-50%); }
+    100% { transform: translateY(-75%); }
+  }
+
+  /* Pinned message of the week beside the scrolling row */
+  .guests-row { display: grid; gap: var(--space-6); }
+  @media (min-width: 64rem) { .guests-row { grid-template-columns: 22rem minmax(0, 1fr); align-items: stretch; } }
+  .guests-scroll { min-inline-size: 0; }
+  .guest-pinned { inline-size: auto; box-shadow: 0 0 0 1px var(--color-magenta-70); }
+  @media (max-width: 63.99rem) { .guest-pinned { display: grid; grid-template-columns: minmax(0, 1fr); } }
+
+  /* The card row */
+  .guests-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); margin-block-end: var(--space-5); }
+  .guests-all { color: var(--color-white); font-weight: var(--weight-semibold); }
+  .guests-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid rgb(255 255 255 / 0.45);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-white);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+  .guests-toggle:hover { background: rgb(255 255 255 / 0.1); }
+  .guests-toggle span { display: inline-flex; }
+  .when-off, [data-paused] .when-on { display: none !important; }
+  [data-paused] .when-off { display: inline-flex !important; }
+
+  .guests-viewport { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+  .guests-track {
+    display: flex;
+    gap: var(--space-4);
+    inline-size: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    animation: guests-scroll 80s linear infinite;
+  }
+  .guests-row:hover .guests-track, .guests-row:focus-within .guests-track, [data-paused] .guests-track { animation-play-state: paused; }
+  @keyframes guests-scroll { to { transform: translateX(calc(-50% - var(--space-4) / 2)); } }
+  @media (prefers-reduced-motion: reduce) {
+    .roll-track { animation: none; }
+    .roll { block-size: auto; }
+    .roll-track span:not(:first-child) { display: none; }
+    .guests-viewport { overflow-x: auto; mask-image: none; }
+    .guests-track { animation: none; }
+    .guests-track > li[aria-hidden="true"] { display: none; }
+    .guests-toggle { display: none; }
+  }
+
+  .guest { --gt: var(--color-cyan); }
+  .guest[data-tone="magenta"] { --gt: var(--color-magenta-70); }
+  .guest[data-tone="gold"] { --gt: var(--color-gold); }
+  .guest[data-tone="sky"] { --gt: var(--color-sky-70); }
+  .guest {
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    inline-size: min(72vw, 17rem);
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-block-end: var(--accent-edge) solid var(--gt);
+  }
+  .guest-media-video { cursor: pointer; place-items: center; }
+  .guest-media-video img { position: absolute; inset: 0; }
+  .guest-media-video:hover img { transform: scale(1.04); }
+  .guest-media-video img { transition: transform var(--duration-slow) var(--ease-standard); }
+  .guest-media-video:focus-visible { outline: 3px solid var(--color-white); outline-offset: -3px; }
+  .guest-kind :global(svg) { display: inline-block; vertical-align: -1px; }
+  .guest-kind { display: inline-flex; align-items: center; gap: 4px; }
+  .guest-media {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.03));
+  }
+  .guest-video .guest-media { aspect-ratio: 4 / 3; place-items: center; cursor: pointer; }
+  .guest-media img, .guest-media :global(.guest-photo) { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 0; }
+  .guest-video .guest-media img { position: absolute; inset: 0; opacity: 0.75; transition: opacity var(--duration-fast) var(--ease-standard); }
+  .guest-video .guest-media:hover img { opacity: 0.9; }
+  .guest-video .guest-media:focus-visible { outline: 3px solid var(--color-white); outline-offset: -3px; }
+  /* Play button: bottom-left of the photo, inset from the edges. */
+  .guest-play {
+    position: absolute;
+    inset-block-end: var(--space-4);
+    inset-inline-start: var(--space-4);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-white);
+    color: var(--color-blue);
+    box-shadow: var(--shadow-3);
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+  .guest-play-sm { inline-size: 3rem; block-size: 3rem; }
+  .guest-media:hover .guest-play { transform: scale(1.08); }
+  .guest-initials { align-self: center; font: var(--weight-light) 4rem / 1 var(--font-serif); color: var(--gt); }
+  .guest-kind {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--space-3);
+    padding: 2px var(--space-2);
+    background: var(--gt);
+    color: var(--color-ink);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-bold);
+  }
+  .guest-body { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-5); }
+  .guest h3 { margin: 0 0 var(--space-1); font: var(--weight-semibold) var(--text-lead) / 1.3 var(--font-sans); color: var(--color-white); }
+  .guest-role { margin: 0; font-size: var(--text-sm); color: rgb(255 255 255 / 0.85); }
+  .guest-field { margin: 0; font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--gt); }
+  .guest-caption { margin: var(--space-2) 0 0; font: var(--weight-light) var(--text-body) / 1.45 var(--font-serif); color: var(--text-muted); }
+
+  /* Video dialog */
+  .guest-dialog { inline-size: min(64rem, 94vw); padding: 0; border: 0; background: var(--color-ink); color: var(--color-white); }
+  .guest-dialog::backdrop { background: rgb(0 14 22 / 0.8); }
+  .guest-dialog-frame { aspect-ratio: 16 / 9; }
+  .guest-dialog-title { margin: 0; padding: var(--space-3) var(--space-4); font-weight: var(--weight-semibold); }
+  .guest-dialog-frame :global(video), .guest-dialog-frame :global(iframe) { display: block; inline-size: 100%; block-size: 100%; border: 0; }
+  .guest-dialog-close {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid rgb(255 255 255 / 0.45);
+    background: transparent;
+    color: var(--color-white);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  for (const row of document.querySelectorAll<HTMLElement>("[data-guests]")) {
+    const btn = row.querySelector<HTMLButtonElement>("[data-guests-toggle]")!;
+    const label = btn.querySelector<HTMLElement>("[data-label]")!;
+    btn.addEventListener("click", () => {
+      const paused = !row.hasAttribute("data-paused");
+      row.toggleAttribute("data-paused", paused);
+      label.textContent = paused ? "Play" : "Pause";
+    });
+  }
+
+  const dialog = document.querySelector<HTMLDialogElement>("[data-guest-dialog]");
+  if (dialog) {
+    const frame = dialog.querySelector<HTMLElement>("[data-guest-frame]")!;
+    const title = dialog.querySelector<HTMLElement>("[data-guest-title]")!;
+    let opener: HTMLElement | null = null;
+    const open = (from: HTMLButtonElement) => {
+      opener = from;
+      const { youtube = "", video = "", title: name = "" } = from.dataset;
+      title.textContent = name;
+      if (/^[\w-]{11}$/.test(youtube)) {
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&rel=0`;
+        iframe.title = name;
+        iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+        iframe.allowFullscreen = true;
+        frame.replaceChildren(iframe);
+      } else if (video) {
+        const v = document.createElement("video");
+        v.controls = true;
+        v.autoplay = true;
+        v.playsInline = true;
+        v.src = video;
+        v.setAttribute("aria-label", name);
+        frame.replaceChildren(v);
+      } else return;
+      dialog.showModal();
+    };
+    for (const b of document.querySelectorAll<HTMLButtonElement>("[data-guest-play]")) b.addEventListener("click", () => open(b));
+    dialog.querySelector("[data-guest-close]")!.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => { frame.replaceChildren(); opener?.focus(); });
+  }
+</script>

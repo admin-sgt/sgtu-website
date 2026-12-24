@@ -1,0 +1,55 @@
+---
+/** Programme (course) summary for catalogues, school pages and search results. */
+import Icon from "../primitives/Icon.astro";
+import Tag from "../primitives/Tag.astro";
+
+type Props = {
+  title: string;
+  href: string;
+  level: "UG" | "PG" | "PhD" | "Diploma" | "Certificate";
+  school?: string;
+  duration?: string;
+  mode?: string;
+  /** e.g. "₹2,50,000 / year" */
+  fee?: string;
+  /** e.g. "Admissions open" */
+  status?: string;
+  headingLevel?: 2 | 3 | 4;
+  class?: string;
+};
+const { title, href, level, school, duration, mode, fee, status, headingLevel = 3, class: className } = Astro.props;
+const H = `h${headingLevel}` as "h2" | "h3" | "h4";
+const levelLabel = { UG: "Undergraduate", PG: "Postgraduate", PhD: "Doctoral", Diploma: "Diploma", Certificate: "Certificate" }[level];
+---
+
+<article class:list={["prog", className]}>
+  <div class="top cluster">
+    <Tag tone="brand">{levelLabel}</Tag>
+    {status && <Tag tone="success">{status}</Tag>}
+  </div>
+  <H class="t-h5 title"><a href={href}>{title}</a></H>
+  {school && <p class="school">{school}</p>}
+  {(duration || mode || fee) && <dl class="facts">
+    {duration && (<div><dt>Duration</dt><dd>{duration}</dd></div>)}
+    {mode && (<div><dt>Mode</dt><dd>{mode}</dd></div>)}
+    {fee && (<div><dt>Fee</dt><dd>{fee}</dd></div>)}
+  </dl>}
+  <span class="go" aria-hidden="true"><Icon name="arrow-right" /></span>
+</article>
+
+<style>
+  .prog { position: relative; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); background: var(--surface-raised); border: var(--border-width) solid var(--border); border-block-start: 4px solid var(--accent); transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+  .prog:hover { border-color: var(--border-strong); border-block-start-color: var(--accent); box-shadow: var(--shadow-2); }
+  .top { --cluster: var(--space-2); }
+  .title a { color: var(--heading); text-decoration: none; }
+  .title a::after { content: ""; position: absolute; inset: 0; }
+  .title a:focus-visible { outline: none; box-shadow: none; }
+  .prog:has(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .school { font-size: var(--text-sm); color: var(--text-muted); }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); padding-inline-end: var(--space-8); margin-block-start: auto; padding-block-start: var(--space-3); border-block-start: var(--border-width) solid var(--border); font-size: var(--text-sm); }
+  dt { color: var(--text-muted); font-size: var(--text-caption); }
+  dd { margin: 0; font-weight: var(--weight-medium); }
+  .prog { padding-block-end: var(--space-12); }
+  .go { position: absolute; inset-block-end: var(--space-6); inset-inline-end: var(--space-6); color: var(--link); transition: transform var(--duration-fast) var(--ease-standard); }
+  .prog:hover .go { transform: translateX(3px); }
+</style>

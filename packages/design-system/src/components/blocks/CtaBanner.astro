@@ -1,0 +1,39 @@
+---
+/**
+ * Call to action (Strapi `cta` block): a colour field with title, text and
+ * actions, optionally beside a photo.
+ */
+import Img from "../primitives/Img.astro";
+import type { ImageRef } from "../../lib/types.ts";
+
+type Props = {
+  title?: string;
+  text?: string;
+  image?: ImageRef;
+  surface?: "brand" | "deep" | "ink" | "tint";
+  class?: string;
+};
+const { title, text, image, surface = "brand", class: className } = Astro.props;
+const hasTitleSlot = Astro.slots.has("title");
+---
+
+<aside class:list={["cta", className]} data-surface={surface} data-has-image={image ? "" : undefined}>
+  {image && <div class="media"><Img image={image} sizes="(min-width: 64rem) 40vw, 100vw" /></div>}
+  <div class="body">
+    <h2 class="t-h2">{hasTitleSlot ? <slot name="title" /> : title}</h2>
+    {text && <p class="t-lead text">{text}</p>}
+    <div class="cluster actions"><slot name="actions" /></div>
+  </div>
+</aside>
+
+<style>
+  .cta { display: grid; border-inline-end: var(--accent-edge) solid var(--accent); }
+  .body { display: flex; flex-direction: column; gap: var(--space-5); padding: clamp(var(--space-8), 5vw, var(--space-16)); }
+  .text { color: var(--text-muted); max-inline-size: var(--measure-narrow); }
+  .actions { margin-block-start: var(--space-2); }
+  .media :global(img) { inline-size: 100%; block-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  @media (min-width: 64rem) {
+    .cta[data-has-image] { grid-template-columns: 5fr 7fr; }
+    .media :global(img) { aspect-ratio: auto; min-block-size: 100%; }
+  }
+</style>

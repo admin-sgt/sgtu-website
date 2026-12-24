@@ -1,0 +1,293 @@
+---
+/**
+ * Erika, SGT's AI guide: a tab fixed to the bottom-right corner of every page
+ * that opens a small chat box. Each question goes to the ai-search service
+ * (apps/ai-search, PUBLIC_AI_SEARCH_URL), which answers from the university's
+ * own pages with sources. The service answers each question on its own; it
+ * does not remember earlier ones. When the service is not configured or is
+ * down, the box says so and offers a site search instead.
+ *
+ * Beside it, on every page, a button to call the admissions helpline. Both
+ * live in one dock, in the same place on every page, so they hide and
+ * appear together (tucked away while the hero's buttons are on screen).
+ */
+import Icon from "./Icon.astro";
+import { site } from "@/data/site";
+
+const aiUrl = import.meta.env.PUBLIC_AI_SEARCH_URL ?? "";
+const starters = ["How do I apply?", "Are scholarships available?", "Is there a hostel?", "Which programmes are offered?"];
+---
+
+<div class="aia" data-aia data-ai-url={aiUrl}>
+  <section class="aia-box" id="aia-box" role="dialog" aria-labelledby="aia-title" hidden data-aia-box>
+    <header class="aia-head">
+      <span class="aia-orb" aria-hidden="true"><span class="aia-orb-core"></span></span>
+      <div>
+        <h2 id="aia-title">Erika AI</h2>
+        <p>SGT's AI guide, answering from the university's own pages</p>
+      </div>
+      <button type="button" class="aia-close" data-aia-close aria-label="Close Erika AI"><Icon name="close" size={20} /></button>
+    </header>
+
+    <ol class="aia-log" aria-live="polite" data-aia-log>
+      <li class="aia-msg aia-bot">
+        <p>Hi, I'm Erika. Ask me about programmes, admissions, fees, scholarships, hostels or campus life.</p>
+      </li>
+    </ol>
+
+    <ul class="aia-starters" aria-label="Suggested questions" data-aia-starters>
+      {starters.map((s) => <li><button type="button" data-aia-starter>{s}</button></li>)}
+    </ul>
+
+    <form class="aia-form" data-aia-form>
+      <label for="aia-input" class="visually-hidden">Your question</label>
+      <input id="aia-input" type="text" maxlength="300" autocomplete="off" placeholder="Ask a question…" data-aia-input />
+      <button type="submit" class="aia-send" aria-label="Send"><Icon name="send" size={20} /></button>
+    </form>
+    <p class="aia-foot">AI answers can be wrong; check the linked pages.</p>
+  </section>
+
+  <div class="aia-dock" data-aia-dock>
+    <a class="aia-call" href={site.tollFreeHref} aria-label={`Admission assistance: call ${site.tollFree}, toll-free`}>
+      <span class="aia-call-icon" aria-hidden="true"><Icon name="phone" size={18} /></span>
+      <span class="aia-call-label">Admission Assistance</span>
+    </a>
+    <button type="button" class="aia-tab" aria-expanded="false" aria-controls="aia-box" data-aia-open>
+      <span class="aia-orb" aria-hidden="true"><span class="aia-orb-core"></span></span>
+      <span class="aia-tab-label">Ask Erika AI</span>
+    </button>
+  </div>
+</div>
+
+<style>
+  .aia {
+    position: fixed;
+    inset-block-end: var(--space-4);
+    inset-inline-end: var(--space-4);
+    z-index: 50;
+    display: grid;
+    justify-items: end;
+    gap: var(--space-3);
+    pointer-events: none;
+  }
+  .aia > * { pointer-events: auto; }
+  /* Kept out of the way while content it would cover (marked data-aia-avoid,
+     such as the hero's Apply button) is on screen. */
+  .aia-dock { display: flex; align-items: center; gap: var(--space-2); transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard), visibility 0s; }
+  .aia-dock.is-tucked { opacity: 0; transform: translateY(0.75rem); visibility: hidden; transition-delay: 0s, 0s, var(--duration-fast); }
+  .aia-dock.is-open { display: none; }
+
+  /* Admission assistance: a smaller white pill beside the AI tab. */
+  /* Admission help: filled, so it reads as the main action beside the assistant tab. */
+  .aia-call { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 3rem; padding: var(--space-1) var(--space-5) var(--space-1) var(--space-1); border-radius: var(--radius-full); background: var(--color-mint-strong); color: var(--color-white); font: var(--weight-bold) var(--text-sm) / 1.1 var(--font-sans); text-decoration: none; box-shadow: var(--shadow-4), 0 0 0 3px var(--color-white); transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+  .aia-call:hover { background: var(--color-blue); transform: translateY(-2px); }
+  .aia-call:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 4px; }
+  .aia-call-icon { position: relative; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%; background: var(--color-white); color: var(--color-mint-strong); }
+  .aia-call:hover .aia-call-icon { color: var(--color-blue); }
+  /* A soft ring pulses out of the phone a few times, then stops. */
+  .aia-call-icon::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--color-white); opacity: 0; pointer-events: none; }
+  .aia-dock:not(.is-tucked) .aia-call-icon::after { animation: aia-ring 1.8s var(--ease-standard) 0.6s 4 both; }
+  @keyframes aia-ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.7); } }
+  @media (prefers-reduced-motion: reduce) { .aia-dock, .aia-call { transition: none; } .aia-call:hover { transform: none; } .aia-dock:not(.is-tucked) .aia-call-icon::after { animation: none; } }
+
+  /* The orb, as in the search section: brand blue, cyan and pesto, turning. */
+  .aia-orb {
+    --orb: 2rem;
+    position: relative;
+    flex: none;
+    inline-size: var(--orb);
+    block-size: var(--orb);
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--color-blue), var(--color-cyan), var(--color-pesto), var(--color-cyan), var(--color-blue));
+    box-shadow: 0 0 12px rgb(0 174 239 / 0.5);
+    animation: aia-spin 6s linear infinite;
+  }
+  .aia-orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 45%); }
+  .aia-orb-core { position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 70%); animation: aia-breathe 3s ease-in-out infinite; }
+  [data-thinking] .aia-orb { animation-duration: 1.1s; }
+  @keyframes aia-spin { to { transform: rotate(360deg); } }
+  @keyframes aia-breathe { 50% { transform: scale(0.7); opacity: 0.6; } }
+  @media (prefers-reduced-motion: reduce) { .aia-orb, .aia-orb-core { animation: none; } }
+
+  .aia-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: 3.25rem;
+    padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-blue);
+    color: var(--color-white);
+    font: var(--weight-semibold) var(--text-body) / 1 var(--font-sans);
+    box-shadow: var(--shadow-4);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+  }
+  .aia-tab:hover { background: var(--color-blue-strong); transform: translateY(-2px); }
+  .aia-tab:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 3px; }
+  @media (max-width: 47.99rem) { .aia-tab { padding-inline-end: var(--space-2); } .aia-tab-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); } .aia-tab .aia-orb { --orb: 2.25rem; } }
+
+  .aia-box {
+    display: flex;
+    flex-direction: column;
+    inline-size: min(24rem, calc(100vw - 2 * var(--space-4)));
+    block-size: min(36rem, calc(100svh - 2 * var(--space-4)));
+    overflow: hidden;
+    background: var(--color-white);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-4);
+    border-block-start: var(--accent-edge) solid transparent;
+    border-image: linear-gradient(90deg, var(--color-blue), var(--color-cyan), var(--color-pesto)) 1;
+  }
+  .aia-box[hidden] { display: none; }
+  .aia-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5); border-block-end: 1px solid var(--border); }
+  .aia-head div { flex: 1; }
+  .aia-head h2 { margin: 0; font: var(--weight-bold) var(--text-body) / 1.3 var(--font-sans); color: var(--color-blue); }
+  .aia-head p { margin: 0; font-size: var(--text-caption); color: var(--text-muted); }
+  .aia-close { display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border: 0; background: transparent; color: var(--color-ink); cursor: pointer; }
+  .aia-close:hover { background: var(--color-blue-10); }
+
+  .aia-log { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); margin: 0; padding: var(--space-5); overflow-y: auto; list-style: none; background: var(--color-neutral-100, #f4f6f8); }
+  .aia-msg { max-inline-size: 88%; padding: var(--space-3) var(--space-4); font-size: var(--text-sm); line-height: 1.5; }
+  .aia-msg :global(p) { margin: 0; white-space: pre-line; }
+  .aia-bot { align-self: flex-start; background: var(--color-white); border-inline-start: 3px solid var(--color-cyan); }
+  .aia-log :global(.aia-user) { align-self: flex-end; background: var(--color-blue); color: var(--color-white); }
+  .aia-log :global(.aia-sources) { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+  .aia-log :global(.aia-sources a) { display: inline-block; padding: 2px var(--space-2); background: var(--color-blue-10); color: var(--color-blue); font-size: var(--text-caption); font-weight: var(--weight-semibold); text-decoration: none; }
+  .aia-log :global(.aia-sources a:hover) { text-decoration: underline; }
+  .aia-log :global(.aia-dots) { display: inline-flex; gap: 4px; }
+  .aia-log :global(.aia-dots span) { inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--color-blue); animation: aia-dot 1s ease-in-out infinite; }
+  .aia-log :global(.aia-dots span:nth-child(2)) { animation-delay: 0.15s; }
+  .aia-log :global(.aia-dots span:nth-child(3)) { animation-delay: 0.3s; }
+  @keyframes aia-dot { 50% { opacity: 0.25; transform: translateY(-2px); } }
+
+  .aia-starters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4) 0; list-style: none; }
+  .aia-starters[hidden] { display: none; }
+  .aia-starters button { padding: var(--space-1) var(--space-3); border: 1px solid var(--color-blue-40); border-radius: var(--radius-full); background: var(--color-white); color: var(--color-blue); font-size: var(--text-caption); font-weight: var(--weight-semibold); cursor: pointer; }
+  .aia-starters button:hover { background: var(--color-blue-10); }
+
+  .aia-form { display: flex; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); }
+  .aia-form input { flex: 1; min-inline-size: 0; min-block-size: 2.75rem; padding-inline: var(--space-3); border: 1px solid var(--color-neutral-300); font: inherit; color: var(--color-ink); }
+  .aia-form input:focus { outline: none; border-color: var(--color-blue); box-shadow: 0 0 0 2px var(--color-cyan-40); }
+  .aia-send { display: grid; place-items: center; inline-size: 2.75rem; border: 0; background: var(--color-cyan); color: var(--color-white); cursor: pointer; }
+  .aia-send:hover { background: var(--color-cyan-strong); }
+  .aia-foot { margin: 0; padding: 0 var(--space-4) var(--space-3); font-size: var(--text-caption); color: var(--text-muted); }
+</style>
+
+<script>
+  type Answer = { answer: string; sources?: { title: string; url: string }[] };
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-aia]")) {
+    const aiUrl = root.dataset.aiUrl ?? "";
+    const box = root.querySelector<HTMLElement>("[data-aia-box]")!;
+    const tab = root.querySelector<HTMLButtonElement>("[data-aia-open]")!;
+    const log = root.querySelector<HTMLOListElement>("[data-aia-log]")!;
+    const form = root.querySelector<HTMLFormElement>("[data-aia-form]")!;
+    const input = root.querySelector<HTMLInputElement>("[data-aia-input]")!;
+    const starters = root.querySelector<HTMLElement>("[data-aia-starters]")!;
+
+    const dock = root.querySelector<HTMLElement>("[data-aia-dock]")!;
+    const avoid = document.querySelector<HTMLElement>("[data-aia-avoid]");
+    if (avoid) {
+      // Start tucked so the dock doesn't flash up before the observer reports.
+      dock.classList.add("is-tucked");
+      new IntersectionObserver(([entry]) => {
+        dock.classList.toggle("is-tucked", entry.isIntersecting && box.hidden === true);
+      }).observe(avoid);
+    }
+
+    const setOpen = (open: boolean) => {
+      box.hidden = !open;
+      dock.classList.toggle("is-open", open);
+      tab.setAttribute("aria-expanded", String(open));
+      if (open) input.focus(); else tab.focus();
+    };
+    tab.addEventListener("click", () => setOpen(true));
+    root.querySelector("[data-aia-close]")!.addEventListener("click", () => setOpen(false));
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+
+    const say = (who: "user" | "bot", text: string) => {
+      const li = document.createElement("li");
+      li.className = `aia-msg aia-${who}`;
+      const p = document.createElement("p");
+      p.textContent = text;
+      li.append(p);
+      log.append(li);
+      log.scrollTop = log.scrollHeight;
+      return li;
+    };
+    const siteSearch = (q: string) => `https://www.google.com/search?q=${encodeURIComponent(`site:sgtuniversity.ac.in ${q}`)}`;
+
+    let busy = false;
+    const ask = async (q: string) => {
+      if (busy || q.length < 2) return;
+      busy = true;
+      starters.hidden = true;
+      say("user", q);
+      const reply = document.createElement("li");
+      reply.className = "aia-msg aia-bot";
+      reply.innerHTML = '<span class="aia-dots" aria-label="Thinking"><span></span><span></span><span></span></span>';
+      log.append(reply);
+      log.scrollTop = log.scrollHeight;
+      root.toggleAttribute("data-thinking", true);
+      try {
+        if (!aiUrl) throw new Error("Erika AI isn't connected on this site yet.");
+        const res = await fetch(aiUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q }) })
+          .catch(() => { throw new Error("Erika is offline right now."); });
+        const data = (await res.json().catch(() => ({}))) as Answer & { error?: string };
+        if (!res.ok || typeof data.answer !== "string") throw new Error(data.error ?? "");
+        const p = document.createElement("p");
+        p.textContent = data.answer;
+        reply.replaceChildren(p);
+        const links = (data.sources ?? []).filter((s) => /^https:\/\//.test(s.url));
+        if (links.length) {
+          const ul = document.createElement("ul");
+          ul.className = "aia-sources";
+          ul.setAttribute("aria-label", "Sources");
+          for (const s of links) {
+            const a = Object.assign(document.createElement("a"), { href: s.url, textContent: s.title });
+            const li = document.createElement("li");
+            li.append(a);
+            ul.append(li);
+          }
+          reply.append(ul);
+        }
+      } catch (err) {
+        const reason = err instanceof Error && err.message ? ` ${err.message}` : "";
+        const p = document.createElement("p");
+        p.textContent = `Sorry, I couldn't answer that just now.${reason}`;
+        const a = Object.assign(document.createElement("a"), { href: siteSearch(q), textContent: "Search the site instead" });
+        const ul = document.createElement("ul");
+        ul.className = "aia-sources";
+        const li = document.createElement("li");
+        li.append(a);
+        ul.append(li);
+        reply.replaceChildren(p, ul);
+      } finally {
+        root.toggleAttribute("data-thinking", false);
+        log.scrollTop = log.scrollHeight;
+        busy = false;
+      }
+    };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      input.value = "";
+      void ask(q);
+    });
+    // Any button on the page with data-aia-ask opens the assistant with that question,
+    // so a journey can offer "Ask Erika" about the programme in front of the visitor.
+    document.addEventListener("click", (e) => {
+      const t = (e.target as Element).closest<HTMLElement>("[data-aia-ask]");
+      if (!t) return;
+      if (box.hidden) setOpen(true);
+      // An empty data-aia-ask just opens Erika, ready for the visitor's own question.
+      if (t.dataset.aiaAsk) void ask(t.dataset.aiaAsk);
+    });
+    for (const b of root.querySelectorAll<HTMLButtonElement>("[data-aia-starter]")) {
+      b.addEventListener("click", () => void ask(b.textContent ?? ""));
+    }
+  }
+</script>

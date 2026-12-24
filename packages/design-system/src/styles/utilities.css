@@ -1,0 +1,24 @@
+@layer ds.utilities {
+  .visually-hidden:not(:focus):not(:active) {
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+  .flow > * + * { margin-block-start: var(--flow, 1em); }
+  .text-center { text-align: center; }
+  .full-bleed { width: 100%; }
+  .no-scroll { overflow: hidden; }
+
+  /* Scroll reveal: fade and rise as an element enters the viewport. CSS only
+     (scroll-driven animations); no effect where unsupported or when the
+     visitor prefers reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reveal { animation: ds-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+    }
+  }
+  @keyframes ds-reveal { from { opacity: 0; transform: translateY(1.5rem); } }
+}

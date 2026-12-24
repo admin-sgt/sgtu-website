@@ -1,0 +1,28 @@
+---
+/**
+ * Secondary navigation inside a section or microsite area (Overview,
+ * Programmes, Faculty…). Scrolls sideways on small screens; optional sticky.
+ */
+import type { LinkItem } from "../../lib/types.ts";
+type Props = { items: LinkItem[]; label: string; current?: string; sticky?: boolean; class?: string };
+const { items, label, current = Astro.url.pathname, sticky = false, class: className } = Astro.props;
+const norm = (p: string) => p.replace(/\/$/, "") || "/";
+---
+
+<nav class:list={["subnav", className]} aria-label={label} data-sticky={sticky ? "" : undefined}>
+  <div class="container">
+    <ul role="list">
+      {items.map((l) => <li><a href={l.href} aria-current={norm(l.href) === norm(current) ? "page" : undefined}>{l.label}</a></li>)}
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .subnav { background: var(--surface); border-block-end: var(--border-width) solid var(--border); }
+  .subnav[data-sticky] { position: sticky; inset-block-start: var(--sticky-offset); z-index: var(--z-sticky); }
+  ul { display: flex; gap: var(--space-1); overflow-x: auto; padding: 0; list-style: none; scrollbar-width: none; }
+  a { display: block; padding: var(--space-4) var(--space-3); white-space: nowrap; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-muted); text-decoration: none; box-shadow: inset 0 -3px 0 transparent; }
+  a:hover { color: var(--text); box-shadow: inset 0 -3px 0 var(--border-strong); }
+  a[aria-current="page"] { color: var(--heading); box-shadow: inset 0 -3px 0 var(--accent); }
+  a:focus-visible { outline-offset: -3px; }
+</style>

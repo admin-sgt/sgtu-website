@@ -1,0 +1,61 @@
+---
+import type { GetStaticPaths } from "astro";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import Media from "@sgtu/design-system/components/content/Media.astro";
+import Card from "@sgtu/design-system/components/content/Card.astro";
+import MetaList from "@sgtu/design-system/components/primitives/MetaList.astro";
+import Tag from "@sgtu/design-system/components/primitives/Tag.astro";
+import { getUniversity } from "@/lib/sites";
+import { formatDate, news } from "@/data/legacy/news";
+import type { NewsItem } from "@/data/legacy/types";
+import { schools } from "@/data/academics";
+
+export const getStaticPaths = (() => news.map((n) => ({ params: { slug: n.slug }, props: { item: n } }))) satisfies GetStaticPaths;
+
+const { item: n } = Astro.props as { item: NewsItem };
+const university = await getUniversity();
+const school = schools.find((s) => s.slug === n.school);
+const paragraphs = n.body?.length ? n.body.slice(n.body[0] === n.title || n.body.length > 1 ? 1 : 0) : [];
+const body = paragraphs.length ? paragraphs : [n.summary];
+const more = news.filter((x) => x.slug !== n.slug && !x.poster).slice(0, 3);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": n.category === "Event" ? "Event" : "NewsArticle",
+  [n.category === "Event" ? "name" : "headline"]: n.title,
+  ...(n.date ? { [n.category === "Event" ? "startDate" : "datePublished"]: n.date } : {}),
+  ...(n.category === "Event" ? { location: { "@type": "Place", name: "SGT University, Gurugram" } } : { publisher: { "@type": "CollegeOrUniversity", name: "SGT University" } }),
+};
+---
+
+<SiteLayout site={university} title={`${n.title} | SGT University`} description={n.summary.slice(0, 155)}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+  <PageHeader
+    eyebrow={school?.name ?? n.category}
+    title={n.title}
+    breadcrumbs={[{ label: "Home", href: "/" }, { label: "News and events", href: "/news-and-events" }, { label: n.title.length > 40 ? n.title.slice(0, 40) + "…" : n.title, href: `/news-and-events/${n.slug}` }]}
+  >
+    <div class="cluster">
+      <Tag tone="brand">{n.category}</Tag>
+      {n.date && <MetaList items={[{ icon: "calendar", text: formatDate(n.date)!, label: "Published" }]} />}
+    </div>
+  </PageHeader>
+  <Section width="narrow" space="sm">
+    <article class="stack" data-space="lg">
+      <Media image={n.image} ratio={n.poster ? "auto" : "16:9"} priority />
+      <div class="prose">{body.map((p) => <p>{p}</p>)}</div>
+      {n.legacyUrl && <p class="t-caption">Originally published on <a href={n.legacyUrl}>sgtuniversity.ac.in</a>.</p>}
+    </article>
+  </Section>
+  <Section surface="muted" labelledby="more">
+    <h2 id="more" class="t-h3 more-title">More news</h2>
+    <div class="grid" data-cols="3">
+      {more.map((m) => <Card title={m.title} href={`/news-and-events/${m.slug}`} eyebrow={m.category} image={m.image} />)}
+    </div>
+  </Section>
+</SiteLayout>
+
+<style>
+  .more-title { margin-block-end: var(--space-8); }
+</style>

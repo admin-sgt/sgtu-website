@@ -1,0 +1,19 @@
+---
+type Props = { id: string; title: string; intro?: string };
+const { id, title, intro } = Astro.props;
+---
+
+<section id={id} class="ds" aria-labelledby={`${id}-h`}>
+  <h2 id={`${id}-h`} class="t-h2"><a href={`#${id}`}>{title}</a></h2>
+  {intro && <p class="intro">{intro}</p>}
+  <div class="body"><slot /></div>
+</section>
+
+<style>
+  .ds { scroll-margin-top: var(--space-8); }
+  h2 a { color: inherit; text-decoration: none; }
+  h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .intro { margin-block-start: var(--space-4); color: var(--text-muted); max-inline-size: var(--measure); }
+  .body { display: flex; flex-direction: column; gap: var(--space-10); margin-block-start: var(--space-8); }
+  .body :global(h3:not([class])) { font: var(--weight-semibold) var(--text-h6) / var(--leading-snug) var(--font-sans); margin-block-end: var(--space-3); }
+</style>

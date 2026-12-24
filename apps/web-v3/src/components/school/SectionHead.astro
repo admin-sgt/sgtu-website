@@ -1,0 +1,19 @@
+---
+import { titleHtml } from "@/data/schools/format";
+type Props = { id: string; kicker?: string; title: string; text?: string };
+const { id, kicker, title, text } = Astro.props;
+---
+<div class="section-head school-head">
+  <div>
+    {kicker && <p class="kicker">{kicker}</p>}
+    <h2 id={`${id}-title`} set:html={titleHtml(title)} />
+  </div>
+  {text && <p>{text}</p>}
+</div>
+<style>
+  .school-head { margin-block-end: var(--space-10); }
+  .school-head h2 { margin: 0; }
+  .school-head h2 :global(em) { color: var(--school-ink, var(--color-blue)); }
+  .school-head .kicker { color: var(--school-ink, var(--highlight)); }
+  .school-head .kicker::before { background: var(--school-hue, var(--color-cyan)); }
+</style>

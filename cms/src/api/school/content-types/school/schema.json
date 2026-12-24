@@ -1,0 +1,237 @@
+{
+  "kind": "collectionType",
+  "collectionName": "schools",
+  "info": {
+    "singularName": "school",
+    "pluralName": "schools",
+    "displayName": "School",
+    "description": "A faculty or school: its microsite home page content (v2 fields, plus hero, sections and contact for web-v3)"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "slug": {
+      "type": "uid",
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "shortName": {
+      "type": "string",
+      "required": false
+    },
+    "acronym": {
+      "type": "string",
+      "required": false
+    },
+    "cluster": {
+      "type": "enumeration",
+      "enum": [
+        "health",
+        "science",
+        "business",
+        "arts"
+      ]
+    },
+    "hue": {
+      "type": "enumeration",
+      "enum": [
+        "cyan",
+        "magenta",
+        "mint",
+        "purple",
+        "gold",
+        "sky",
+        "sweet",
+        "blue"
+      ]
+    },
+    "tagline": {
+      "type": "string",
+      "required": false
+    },
+    "highlights": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "blurb": {
+      "type": "text",
+      "required": false
+    },
+    "hero": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "heroAlt": {
+      "type": "string",
+      "required": false
+    },
+    "heroTitle": {
+      "type": "string",
+      "required": false
+    },
+    "heroText": {
+      "type": "text",
+      "required": false
+    },
+    "heroBadges": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "introTitle": {
+      "type": "string",
+      "required": false
+    },
+    "intro": {
+      "type": "richtext"
+    },
+    "introImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "about": {
+      "type": "richtext"
+    },
+    "vision": {
+      "type": "text",
+      "required": false
+    },
+    "mission": {
+      "type": "text",
+      "required": false
+    },
+    "outcomes": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "careerPathways": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "whyChoose": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.card"
+    },
+    "accreditations": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.logo"
+    },
+    "recruiters": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.logo"
+    },
+    "dean": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.leader"
+    },
+    "heads": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.leader"
+    },
+    "advisoryBoard": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.profile"
+    },
+    "labs": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.card"
+    },
+    "alumni": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.profile"
+    },
+    "testimonials": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.profile"
+    },
+    "feesPdf": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "files"
+      ]
+    },
+    "brochure": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "files"
+      ]
+    },
+    "programmes": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::programme.programme",
+      "mappedBy": "school"
+    },
+    "people": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::person.person",
+      "mappedBy": "school"
+    },
+    "articles": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::article.article",
+      "mappedBy": "school"
+    },
+    "legacyUrl": {
+      "type": "string",
+      "required": false
+    },
+    "sections": {
+      "type": "dynamiczone",
+      "components": [
+        "blocks.intro",
+        "blocks.programmes",
+        "blocks.chapters",
+        "blocks.cards",
+        "blocks.leader",
+        "blocks.people",
+        "blocks.careers",
+        "blocks.partners",
+        "blocks.news",
+        "blocks.faq"
+      ]
+    },
+    "contact": {
+      "type": "component",
+      "repeatable": false,
+      "component": "site.contact"
+    },
+    "checkedOn": {
+      "type": "date"
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}

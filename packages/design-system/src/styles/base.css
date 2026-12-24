@@ -1,0 +1,109 @@
+@layer ds.base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: var(--leading-normal);
+    scroll-padding-top: calc(var(--sticky-offset) + var(--space-4));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:focus-within { scroll-behavior: smooth; }
+  }
+
+  body {
+    font-size: var(--text-body);
+    font-weight: var(--weight-regular);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  /* Any element with a surface paints it and resets text colour. */
+  [data-surface] { background-color: var(--surface); color: var(--text); }
+
+  /* ── Headings ───────────────────────────────────────────────────── */
+  h1, h2, h3, h4, h5, h6 { color: var(--heading); text-wrap: balance; }
+  h1, .t-h1 { font: var(--weight-light) var(--text-h1) / var(--leading-tight) var(--font-serif); letter-spacing: var(--tracking-normal); }
+  h2, .t-h2 { font: var(--weight-light) var(--text-h2) / var(--leading-tight) var(--font-serif); letter-spacing: var(--tracking-normal); }
+  h3, .t-h3 { font: var(--weight-light) var(--text-h3) / var(--leading-tight) var(--font-serif); letter-spacing: var(--tracking-normal); }
+  h4, .t-h4 { font: var(--weight-regular) var(--text-h4) / var(--leading-snug) var(--font-serif); letter-spacing: var(--tracking-snug); }
+  h5, .t-h5 { font: var(--weight-regular) var(--text-h5) / var(--leading-snug) var(--font-serif); letter-spacing: var(--tracking-snug); }
+  h6, .t-h6 { font: var(--weight-semibold) var(--text-h6) / var(--leading-snug) var(--font-sans); letter-spacing: var(--tracking-snug); }
+  .t-display { font: var(--weight-light) var(--text-display) / var(--leading-tight) var(--font-serif); text-wrap: balance; }
+  .t-statement { font: var(--weight-light) var(--text-statement) / var(--leading-none) var(--font-serif); }
+
+  /* Brand headline pattern (p27): one word set in Fraunces Light Italic —
+     "Learning <em>with</em> Experience." */
+  :is(h1, h2, h3, h4, h5, .t-display, .t-statement, .t-h1, .t-h2, .t-h3, .t-h4, .t-h5) em {
+    font-style: italic;
+    font-weight: inherit;
+  }
+
+  /* ── Text roles ─────────────────────────────────────────────────── */
+  p { text-wrap: pretty; }
+  .t-lead { font-size: var(--text-lead); line-height: var(--leading-normal); font-weight: var(--weight-regular); }
+  .t-body { font-size: var(--text-body); }
+  .t-small { font-size: var(--text-sm); }
+  .t-caption { font-size: var(--text-caption); line-height: var(--leading-normal); color: var(--text-muted); }
+  .t-muted { color: var(--text-muted); }
+  /* Eyebrow: small Inter label above a title, sentence case (the brand book
+     never sets headings in capitals, p29). */
+  .t-eyebrow {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-normal);
+    color: var(--highlight);
+  }
+  /* Oversized body copy (p27): Fraunces Regular in the highlight colour. */
+  .t-oversize {
+    font-family: var(--font-serif);
+    font-size: var(--text-h4);
+    line-height: var(--leading-snug);
+    color: var(--highlight);
+  }
+  .t-serif { font-family: var(--font-serif); }
+  .t-sans { font-family: var(--font-sans); }
+  .t-balance { text-wrap: balance; }
+  .t-tabular { font-variant-numeric: tabular-nums; }
+
+  strong, b { font-weight: var(--weight-semibold); }
+  small { font-size: var(--text-sm); }
+  code, kbd, samp, pre { font-family: var(--font-mono); font-size: 0.9em; }
+
+  /* ── Links ──────────────────────────────────────────────────────── */
+  a {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: color var(--duration-fast) var(--ease-standard), text-decoration-color var(--duration-fast) var(--ease-standard);
+  }
+  a:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
+
+  /* ── Focus ──────────────────────────────────────────────────────── */
+  :focus { outline: none; }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-offset-color);
+  }
+
+  ::selection { background: var(--color-cyan-40); color: var(--color-ink); }
+
+  /* <Img> wraps local images in <picture>; let the <img> lay out as if the
+     wrapper were not there, so components can size images directly. */
+  .img-picture { display: contents; }
+
+  /* Focal points for cropped images (ImageRef.position). */
+  img[data-position="top"] { object-position: 50% 20%; }
+  img[data-position="bottom"] { object-position: 50% 80%; }
+  img[data-position="left"] { object-position: 25% 50%; }
+  img[data-position="right"] { object-position: 75% 50%; }
+
+  hr { border: 0; border-top: var(--border-width) solid var(--border); }
+
+  :target { scroll-margin-top: calc(var(--sticky-offset) + var(--space-6)); }
+}

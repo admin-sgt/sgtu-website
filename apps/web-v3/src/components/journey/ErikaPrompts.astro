@@ -1,0 +1,60 @@
+---
+/**
+ * The "Still confused? Ask Erika AI." band that closes every Info for
+ * journey page. Erika's orb (the same as the floating tab), a line of copy,
+ * a few ready-made questions and a button to ask in your own words.
+ *
+ * Each question is a [data-aia-ask] button, so it opens Erika AI
+ * (components/AiAssistant.astro) and asks it; the main button has an empty
+ * data-aia-ask, which just opens her. `data-erika-prompts` lets a page script
+ * swap the questions as the visitor moves through the journey. The band is
+ * marked data-aia-avoid, so the floating tab steps aside while it's on screen.
+ */
+import ErikaOrb from "./ErikaOrb.astro";
+
+type Props = { title?: string; text: string; prompts: string[] };
+const { title = "Still confused?", text, prompts } = Astro.props;
+---
+
+<section class="erika" aria-labelledby="erika-title" data-aia-avoid>
+  <div class="wrap erika-inner">
+    <ErikaOrb size="lg" class="erika-big-orb" />
+    <div class="erika-body">
+      <h2 id="erika-title">{title} <em>Ask Erika AI.</em></h2>
+      <p class="erika-text" data-erika-text>{text}</p>
+      <p class="erika-try">Try asking:</p>
+      <ul class="erika-prompts" role="list" data-erika-prompts>
+        {prompts.map((p) => <li><button type="button" data-aia-ask={p}>{p}</button></li>)}
+      </ul>
+    </div>
+    <button type="button" class="erika-open" data-aia-ask="">
+      <ErikaOrb size="md" /> Ask Erika AI
+    </button>
+  </div>
+</section>
+
+<style>
+  .erika { padding-block: var(--space-12); background: linear-gradient(120deg, var(--color-cyan-10), var(--color-blue-10)); border-block-start: var(--border-width) solid var(--color-neutral-200); }
+  .erika-inner { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-6) var(--space-8); align-items: center; }
+  .erika-body { min-inline-size: 0; }
+  .erika h2 { margin: 0; font: var(--weight-light) var(--text-h3) / 1.2 var(--font-serif); }
+  .erika-text { margin: var(--space-2) 0 0; max-inline-size: 62ch; color: var(--text-muted); }
+  .erika-try { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-caption); font-weight: var(--weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+  .erika-prompts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .erika-prompts :global(button) { padding: var(--space-2) var(--space-3); border: var(--border-width) solid var(--color-blue-40); background: var(--color-white); color: var(--color-blue); font: var(--weight-medium) var(--text-sm) / 1.3 var(--font-sans); text-align: start; cursor: pointer; }
+  .erika-prompts :global(button:hover) { border-color: var(--color-blue); background: var(--color-blue-10); }
+  /* The same pill as the floating tab, so it reads as the same thing. */
+  .erika-open { display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2); border: 0; border-radius: var(--radius-full); background: var(--color-blue); color: var(--color-white); font: var(--weight-semibold) var(--text-body) / 1 var(--font-sans); white-space: nowrap; cursor: pointer; box-shadow: var(--shadow-2); transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+  .erika-open:hover { background: var(--color-blue-strong); transform: translateY(-2px); }
+  .erika-open:focus-visible, .erika-prompts :global(button:focus-visible) { outline: 3px solid var(--color-cyan); outline-offset: 3px; }
+  @media (max-width: 63.99rem) {
+    .erika-inner { grid-template-columns: auto 1fr; }
+    .erika-open { grid-column: 2; justify-self: start; }
+  }
+  @media (max-width: 47.99rem) {
+    .erika { padding-block: var(--space-10); }
+    .erika-inner { grid-template-columns: 1fr; }
+    .erika-open { grid-column: 1; }
+    .erika-inner > :global(.erika-big-orb) { --orb: 3rem; }
+  }
+</style>

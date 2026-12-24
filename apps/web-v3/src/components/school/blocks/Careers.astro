@@ -1,0 +1,66 @@
+---
+/** Where graduates go: figures, recruiters (logos where we have them, names otherwise), alumni. */
+import { Image } from "astro:assets";
+import SectionHead from "../SectionHead.astro";
+import Photo from "../Photo.astro";
+import { recruiters as logos } from "@/data/recruiters";
+import type { CareersBlock } from "@/data/schools/types";
+
+type Props = { block: CareersBlock };
+const { block: b } = Astro.props;
+const withLogo = (b.recruiters ?? []).map((n) => ({ name: n, logo: logos.find((l) => l.name.toLowerCase() === n.toLowerCase())?.src }));
+const hues = ["cyan", "magenta", "mint", "gold"];
+---
+
+<div class="wrap-wide">
+  <SectionHead id={b.id} kicker={b.kicker} title={b.title} text={b.text} />
+  {b.stats && (
+    <ul class="c-stats">{b.stats.map((s, i) => <li data-hue={hues[i % hues.length]}><strong>{s.value}</strong><span>{s.label}</span>{s.note && <small>{s.note}</small>}</li>)}</ul>
+  )}
+  {b.alumni && (
+    <ul class="c-alumni" aria-label="Some of our alumni">
+      {b.alumni.map((a, i) => (
+        <li data-hue={hues[i % hues.length]}>
+          {a.photo && <Photo photo={a.photo} class="c-alum-photo" sizes="(min-width: 64rem) 22vw, 70vw" />}
+          <p class="c-org">{a.org}</p>
+          <p class="c-role">{a.role}</p>
+          <p class="c-name">{a.name}{a.batch && <span>, {a.batch}</span>}</p>
+        </li>
+      ))}
+    </ul>
+  )}
+  {withLogo.length > 0 && <>
+    <h3 class="c-logos-title">Where our students have been placed or trained</h3>
+    <ul class="c-logos">
+      {withLogo.map((r) => <li>{r.logo ? <Image src={r.logo} alt={r.name} height={40} class="c-logo" /> : <span>{r.name}</span>}</li>)}
+    </ul>
+  </>}
+  {b.links && <ul class="block-links">{b.links.map((l) => <li><a class="more" href={l.href}>{l.label} <span aria-hidden="true">→</span></a></li>)}</ul>}
+</div>
+
+<style>
+  .c-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4); margin: 0 0 var(--space-10); padding: 0; list-style: none; }
+  @media (min-width: 64rem) { .c-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .c-stats li { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-5) var(--space-4) var(--space-4) 0; border-block-start: 4px solid var(--hue); }
+  .c-stats strong { font: var(--weight-light) var(--text-h2) / 1 var(--font-serif); color: var(--hue-strong); }
+  .c-stats span { font-weight: var(--weight-semibold); }
+  .c-stats small { font-size: var(--text-caption); color: var(--text-muted); }
+  .c-alumni { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(14rem, 1fr); gap: var(--space-3); margin: 0 0 var(--space-10); padding: 0 0 var(--space-3); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; }
+  @media (min-width: 64rem) { .c-alumni { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; padding: 0; } }
+  .c-alumni li { display: flex; flex-direction: column; gap: var(--space-1); padding: 0 var(--space-5) var(--space-5); background: var(--hue-10); border-block-start: 4px solid var(--hue); scroll-snap-align: start; overflow: hidden; }
+  .c-alumni li > :global(picture) { display: block; margin: 0 calc(-1 * var(--space-5)) var(--space-3); }
+  .c-alumni :global(.c-alum-photo) { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 25%; background: var(--color-neutral-200); }
+  .c-alumni > li > :global(img.c-alum-photo) { inline-size: calc(100% + 2 * var(--space-5)); max-inline-size: none; margin: 0 calc(-1 * var(--space-5)) var(--space-3); }
+  .c-alumni p { margin: 0; }
+  .c-org { font: var(--weight-regular) var(--text-h6) / 1.25 var(--font-serif); color: var(--hue-strong); }
+  .c-role { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .c-name { margin-block-start: auto !important; padding-block-start: var(--space-3) !important; font-size: var(--text-sm); }
+  .c-name span { color: var(--text-muted); }
+  .c-logos-title { margin: 0 0 var(--space-4); font: var(--weight-semibold) var(--text-caption) / 1.2 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+  .c-logos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .c-logos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .c-logos { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .c-logos li { display: grid; place-items: center; min-block-size: 4.5rem; padding: var(--space-3); background: var(--color-white); border: 1px solid var(--color-neutral-200); text-align: center; }
+  .c-logos span { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-neutral-700, var(--text-muted)); }
+  .c-logos :global(.c-logo) { max-inline-size: 100%; max-block-size: 2.25rem; inline-size: auto; block-size: auto; object-fit: contain; }
+</style>

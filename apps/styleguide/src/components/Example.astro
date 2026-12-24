@@ -1,0 +1,32 @@
+---
+/** Live demo frame with optional source code. */
+import { Code } from "astro:components";
+import type { Surface } from "@sgtu/design-system/tokens";
+
+type Props = { title?: string; surface?: Surface; code?: string; padding?: "none" | "md" | "lg"; accent?: string; note?: string };
+const { title, surface = "light", code, padding = "lg", accent, note } = Astro.props;
+---
+
+<figure class="ex">
+  {title && <figcaption class="ex-title">{title}</figcaption>}
+  <div class="ex-demo" data-surface={surface} data-padding={padding} data-accent={accent}><slot /></div>
+  {note && <p class="ex-note">{note}</p>}
+  {code && (
+    <details class="ex-code">
+      <summary>Code</summary>
+      <Code code={code.trim()} lang="astro" theme="github-light-high-contrast" />
+    </details>
+  )}
+</figure>
+
+<style>
+  .ex { margin: 0; display: flex; flex-direction: column; min-inline-size: 0; }
+  .ex-title { font-size: var(--text-sm); font-weight: var(--weight-semibold); margin-block-end: var(--space-3); }
+  .ex-demo { border: 1px solid var(--color-neutral-200); padding: clamp(var(--space-5), 3vw, var(--space-10)); overflow-x: auto; }
+  .ex-demo[data-padding="md"] { padding: var(--space-5); }
+  .ex-demo[data-padding="none"] { padding: 0; }
+  .ex-note { margin-block-start: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
+  .ex-code { border: 1px solid var(--color-neutral-200); border-block-start: 0; font-size: var(--text-sm); }
+  .ex-code summary { padding: var(--space-2) var(--space-4); cursor: pointer; font-weight: var(--weight-medium); color: var(--link); }
+  .ex-code :global(pre) { padding: var(--space-4); overflow-x: auto; font-size: 0.8125rem; line-height: 1.6; border-block-start: 1px solid var(--color-neutral-200); }
+</style>

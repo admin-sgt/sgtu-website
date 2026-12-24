@@ -1,0 +1,85 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import DocSection from "../../components/DocSection.astro";
+import Example from "../../components/Example.astro";
+import Rules from "../../components/Rules.astro";
+import Logo from "@sgtu/design-system/components/brand/Logo.astro";
+import SiteLockup from "@sgtu/design-system/components/brand/SiteLockup.astro";
+import Mascot from "@sgtu/design-system/components/brand/Mascot.astro";
+import TitlePair from "@sgtu/design-system/components/primitives/TitlePair.astro";
+import Callout from "@sgtu/design-system/components/primitives/Callout.astro";
+import ColourField from "@sgtu/design-system/components/layout/ColourField.astro";
+import Media from "@sgtu/design-system/components/content/Media.astro";
+import { photos } from "../../lib/photos";
+---
+
+<DocLayout section="Foundations" title="Brand elements" lead="The logo, unit lockups, mascot and the graphic devices that make a page recognisably SGT: colour fields with an accent edge, key-lines, title pairs and statement numerals.">
+  <DocSection id="logo" title="Logo" intro="Crest, wordmark and NAAC A+ shield, always together, from the master artwork in the brand book. <Logo> picks the right file; never redraw, recolour, crop or separate it.">
+    <div class="logos">
+      <Example title="Full · positive" padding="lg"><Logo /></Example>
+      <Example title="Full · negative" surface="brand"><Logo tone="negative" /></Example>
+      <Example title="Full · mono"><Logo tone="mono" /></Example>
+      <Example title="Stacked · positive"><Logo variant="stacked" /></Example>
+      <Example title="Stacked · negative" surface="deep"><Logo variant="stacked" tone="negative" /></Example>
+      <Example title="Stacked · mono"><Logo variant="stacked" tone="mono" /></Example>
+    </div>
+    <Example code={`<Logo />                                   <!-- full, positive, 320 px -->\n<Logo variant="stacked" tone="negative" href="/" />\n<Logo size="lg" />                         <!-- sm 320 · md 400 · lg 480 px -->`} padding="md"><p class="t-small">Minimum digital size: full 320 px wide, stacked 160 px (brand book p14). The component will not render smaller. Clear space: half the crest height on every side.</p></Example>
+    <Rules
+      dos={["Use the full logo where it fits; the stacked logo in narrow spaces and in unit lockups.", "Place it top-left or bottom-left; centre only when the composition is centred.", "Use the negative artwork on SGTU Blue, Deep Blue, Almost Black and dark photos."]}
+      donts={["Rotate, skew, crop, add effects or shadows.", "Put the logo in a box or shape, or on busy photos.", "Separate the NAAC A+ shield or add text to the logo (p15)."]}
+    />
+  </DocSection>
+
+  <DocSection id="lockups" title="Unit lockups" intro="Faculties, schools, centres and clubs pair the stacked logo with their name in Fraunces, separated by a key-line (brand book p16). Microsite headers and footers use this automatically.">
+    <Example code={`<SiteLockup name="Faculty of Basic and Applied Sciences" href="/science" />`}>
+      <div class="stack" data-space="lg">
+        <SiteLockup name="Faculty of Basic and Applied Sciences" />
+        <SiteLockup name="Centre of Excellence in Medical Cobotics" size="md" />
+      </div>
+    </Example>
+    <Example surface="brand"><SiteLockup name="Faculty of Engineering and Technology" tone="negative" /></Example>
+  </DocSection>
+
+  <DocSection id="mascot" title="Mascot" intro="The Lion of Learning (p19): courage, composed and confident. For admissions, student events, sport, campus spaces and merchandise; not for formal academic documents.">
+    <Example surface="brand" padding="md"><Mascot size={240} /></Example>
+  </DocSection>
+
+  <DocSection id="motifs" title="Graphic devices">
+    <Example title="Colour field with accent edge (p3, p24, p31–34)" code={`<ColourField surface="brand" edge="end">…</ColourField>`}>
+      <ColourField surface="brand" edge="end">
+        <p class="t-display">Learning starts <em>with</em> Experience.</p>
+      </ColourField>
+    </Example>
+    <Example title="Title pair (p9 onwards)" code={`<TitlePair primary="Admissions" secondary="Scholarships" />`}>
+      <TitlePair primary="Admissions" secondary="Scholarships" as="p" />
+    </Example>
+    <Example title="Key-line statement (p7, p27)">
+      <Callout size="lg"><strong>Nurture individual excellence</strong> and advance knowledge through innovation and ethical research.</Callout>
+    </Example>
+    <Example title="Statement numeral (divider pages)" code={`<SectionHeader index="02" title="Visual identity" />`}>
+      <div class="numeral-demo" data-surface="brand">
+        <p class="t-h2">Visual identity</p>
+        <p class="t-statement">02</p>
+      </div>
+    </Example>
+  </DocSection>
+
+  <DocSection id="photography" title="Photography" intro="Documentary realism: real people, real situations, one clear focal point and room for a headline (p37–45). Media applies the approved treatments.">
+    <div class="grid" data-cols="4">
+      <Example title="none" padding="none"><Media image={photos.studentsWalking} ratio="4:5" /></Example>
+      <Example title="tint · 5 % SGTU Blue" padding="none"><Media image={photos.studentsWalking} ratio="4:5" treatment="tint" /></Example>
+      <Example title="overlay" padding="none"><Media image={photos.studentsWalking} ratio="4:5" treatment="overlay" /></Example>
+      <Example title="scrim (text on image)" padding="none"><Media image={photos.studentsWalking} ratio="4:5" treatment="scrim" /></Example>
+    </div>
+    <Rules
+      dos={["Natural or slightly muted colour; true skin tones.", "Students and staff in their real environment, candid not posed.", "Show the diversity of disciplines, people and campus life.", "Write alt text for every photo; alt=\"\" only for decoration."]}
+      donts={["Illustrations or stock that looks staged (p45).", "Heavy filters, effects or low-resolution images.", "Text over a busy part of a photo without a scrim or colour field."]}
+    />
+  </DocSection>
+</DocLayout>
+
+<style>
+  .logos { display: grid; gap: var(--space-4); }
+  @media (min-width: 80rem) { .logos { grid-template-columns: repeat(2, 1fr); } }
+  .numeral-demo { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-6); padding: var(--space-8); border-inline-end: var(--accent-edge) solid var(--accent); }
+</style>

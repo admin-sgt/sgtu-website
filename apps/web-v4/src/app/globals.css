@@ -1,0 +1,9 @@
+/*
+ * Global styles, in cascade layers: design-system layers first, then the site
+ * layer. Component styles are CSS Modules (unlayered), so they always win over
+ * both, the way Astro's scoped styles did in v3.
+ */
+@layer ds.reset, ds.base, ds.layout, ds.prose, ds.forms, ds.utilities, site;
+
+@import "@sgtu/design-system/styles.css";
+@import "../styles/site.css" layer(site);

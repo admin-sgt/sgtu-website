@@ -1,0 +1,52 @@
+---
+/**
+ * Entry point to a microsite: a school, centre of excellence, club or office.
+ * Carries the site's accent so listings of many sites stay distinguishable.
+ */
+import Img from "../primitives/Img.astro";
+import Icon from "../primitives/Icon.astro";
+import type { Accent, ImageRef } from "../../lib/types.ts";
+
+type Props = {
+  name: string;
+  href: string;
+  /** e.g. "School", "Centre of Excellence", "Club" */
+  kindLabel?: string;
+  description?: string;
+  accent?: Accent;
+  image?: ImageRef;
+  headingLevel?: 2 | 3 | 4;
+  class?: string;
+};
+const { name, href, kindLabel, description, accent, image, headingLevel = 3, class: className } = Astro.props;
+const H = `h${headingLevel}` as "h2" | "h3" | "h4";
+---
+
+<article class:list={["site", className]} data-accent={accent}>
+  {image && <div class="media"><Img image={image} sizes="(min-width: 64rem) 25vw, (min-width: 48rem) 50vw, 100vw" /></div>}
+  <div class="body">
+    {kindLabel && <p class="kind">{kindLabel}</p>}
+    <H class="t-h5 title"><a href={href}>{name}</a></H>
+    {description && <p class="desc">{description}</p>}
+    <span class="go" aria-hidden="true"><Icon name="arrow-right" /></span>
+  </div>
+</article>
+
+<style>
+  .site { position: relative; display: flex; flex-direction: column; background: var(--surface-raised); border-block-start: 6px solid var(--accent); }
+  .media { overflow: hidden; }
+  .media :global(img) { inline-size: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform var(--duration-slow) var(--ease-standard); }
+  .body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5) var(--space-5) var(--space-12); flex: 1; border: var(--border-width) solid var(--border); border-block-start: 0; }
+  .kind { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--accent-text); }
+  .title a { color: var(--heading); text-decoration: none; }
+  .title a::after { content: ""; position: absolute; inset: 0; }
+  .title a:focus-visible { outline: none; box-shadow: none; }
+  .site:has(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .desc { font-size: var(--text-sm); color: var(--text-muted); }
+  .go { position: absolute; inset-block-end: var(--space-5); inset-inline-start: var(--space-5); color: var(--accent-text); transition: transform var(--duration-fast) var(--ease-standard); }
+  .site:hover .go { transform: translateX(4px); }
+  .site:hover .title a { text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (prefers-reduced-motion: no-preference) { .site:hover .media :global(img) { transform: scale(1.03); } }
+  /* Accent text sits on white: keep it on the light card even on dark sections. */
+  .site { --surface-raised: var(--color-white); --heading: var(--color-ink); --text-muted: var(--color-neutral-600); --border: var(--color-neutral-200); color: var(--color-ink); }
+</style>

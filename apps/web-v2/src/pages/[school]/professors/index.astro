@@ -1,0 +1,35 @@
+---
+/** A school's faculty members, from the CMS, in the order the school lists them. */
+import type { GetStaticPaths } from "astro";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import PersonCard from "@sgtu/design-system/components/content/PersonCard.astro";
+import { getSchool } from "@/data/academics";
+import { cmsImage, cmsPeople } from "@/lib/cms";
+import { cmsSchoolPaths, siteFor } from "@/lib/school";
+
+export const getStaticPaths = (() =>
+  cmsSchoolPaths().filter((s) => cmsPeople(s).length).map((school) => ({ params: { school } }))) satisfies GetStaticPaths;
+
+const slug = Astro.params.school!;
+const school = getSchool(slug)!;
+const site = await siteFor(slug);
+const people = cmsPeople(slug);
+---
+
+<SiteLayout site={site} title="Faculty" description={`Faculty members of the ${site.data.name}, SGT University.`}>
+  <PageHeader
+    eyebrow={site.data.name}
+    title="Faculty"
+    lead={`${people.length} faculty members teach and research at the ${site.data.name}.`}
+    breadcrumbs={[{ label: "Home", href: "/" }, { label: school.shortName, href: `/${slug}` }, { label: "Faculty", href: `/${slug}/professors` }]}
+  />
+  <Section space="sm">
+    <div class="grid" data-cols="4">
+      {people.map((p) => (
+        <PersonCard name={p.name} role={p.designation ?? ""} affiliation={p.qualification ?? undefined} href={`/${slug}/professors/${p.slug}`} photo={cmsImage(p.photo, p.name, "small")} headingLevel={2} />
+      ))}
+    </div>
+  </Section>
+</SiteLayout>

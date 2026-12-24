@@ -1,0 +1,5 @@
+.school-head { margin-block-end: var(--space-10); }
+.school-head h2 { margin: 0; }
+.school-head h2 em { color: var(--school-ink, var(--color-blue)); }
+.school-head :global(.kicker) { color: var(--school-ink, var(--highlight)); }
+.school-head :global(.kicker)::before { background: var(--school-hue, var(--color-cyan)); }

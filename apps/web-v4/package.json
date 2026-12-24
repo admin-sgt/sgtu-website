@@ -1,0 +1,26 @@
+{
+  "name": "@sgtu/web-v4",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 4350",
+    "build": "next build",
+    "start": "next start --port 4350",
+    "check": "tsc --noEmit",
+    "media": "node scripts/gen-media.mjs"
+  },
+  "dependencies": {
+    "@sgtu/design-system": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^6.0.3"
+  }
+}

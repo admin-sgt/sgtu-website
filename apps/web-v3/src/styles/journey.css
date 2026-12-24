@@ -1,0 +1,124 @@
+/*
+ * Shared by the Info for journeys (/for/*): the page head, the questions
+ * (asked one at a time, like a conversation) and the step rail on the
+ * decision pages. Each journey page
+ * imports this file and adds its own styles.
+ */
+.fj-head { padding-block: var(--space-10) var(--space-12); background: var(--color-blue-10); border-block-end: var(--border-width) solid var(--color-neutral-200); }
+.fj-head h1 { margin: 0; font: var(--weight-light) var(--text-h1) / 1.1 var(--font-serif); max-inline-size: 18ch; }
+.fj-lead { margin-block: var(--space-3) 0; font-size: var(--text-lead); color: var(--text-muted); max-inline-size: 60ch; }
+
+.fj-body { padding-block: var(--space-10) var(--space-16); }
+
+/* ── The questions: asked one at a time, like a conversation ──────────
+   The open question is a card with the question in a speech line; answered
+   ones fold into the question and the visitor's reply, with Change. */
+.fj-questions { display: grid; gap: var(--space-3); margin-block-start: var(--space-8); }
+.fj-q, .fj-results { scroll-margin-block-start: 8rem; }
+.fj-q { margin: 0; padding: var(--space-6); border: var(--border-width) solid var(--color-neutral-200); background: var(--color-white); box-shadow: var(--shadow-1); }
+.fj-q[data-state="todo"] { display: none; }
+.fj-q legend { float: left; inline-size: 100%; margin-block-end: var(--space-5); padding: 0; }
+.fj-q > :not(legend) { clear: both; }
+.fj-n { display: block; margin-block-end: var(--space-2); font: var(--weight-semibold) var(--text-caption) / 1.3 var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-blue); }
+.fj-say { display: block; font: var(--weight-regular) var(--text-h4) / 1.25 var(--font-serif); color: var(--color-ink); }
+
+/* Answered: the question, small, then the reply as a bubble. */
+/* A legend that isn't floated is drawn on the fieldset's border, so it stays
+   floated here: question on the left, reply on the right, on one line. */
+.fj-q[data-state="done"] { display: flow-root; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5); background: rgb(255 255 255 / 0.6); box-shadow: none; }
+.fj-q[data-state="done"] legend { inline-size: auto; max-inline-size: 60%; margin: 0; padding-block: var(--space-2); }
+.fj-q[data-state="done"] .fj-n { display: none; }
+.fj-q[data-state="done"] .fj-say { font: var(--weight-regular) var(--text-sm) / 1.4 var(--font-sans); color: var(--text-muted); }
+.fj-choices[hidden], .fj-summary[hidden] { display: none !important; }
+.fj-q > .fj-summary { float: right; display: flex; align-items: center; gap: var(--space-2); clear: none; }
+.fj-summary strong { padding: var(--space-2) var(--space-4); border-radius: var(--radius-full) var(--radius-full) 0 var(--radius-full); background: var(--color-blue); color: var(--color-white); font-weight: var(--weight-semibold); font-size: var(--text-sm); }
+.fj-change { padding: var(--space-1) var(--space-2); border: 0; background: none; color: var(--color-blue); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-semibold); text-decoration: underline; cursor: pointer; }
+
+/* "Welcome back" and "Start again". */
+.fj-resume { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding: var(--space-4) var(--space-5); border: var(--border-width) solid var(--color-cyan-40); border-inline-start: var(--accent-edge) solid var(--color-cyan); background: var(--color-white); }
+.fj-resume[hidden], .fj-restart[hidden] { display: none; }
+.fj-resume p { flex: 1 1 20rem; margin: 0; }
+.fj-resume-actions { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; }
+.fj-restart { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) 0; border: 0; background: none; color: var(--text-muted); font: var(--weight-semibold) var(--text-sm) / 1.2 var(--font-sans); text-decoration: underline; cursor: pointer; }
+.fj-restart:hover, .fj-link:hover { color: var(--color-blue); }
+.fj-link { padding: 0; border: 0; background: none; color: var(--color-blue); font: var(--weight-semibold) var(--text-sm) / 1.2 var(--font-sans); text-decoration: underline; cursor: pointer; }
+
+.fj-choices { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.fj-choice { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-4); padding: var(--space-4); border: var(--border-width-strong) solid var(--color-neutral-200); background: var(--color-white); cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.fj-choice:hover { border-color: var(--color-blue); background: var(--color-blue-10); }
+.fj-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.fj-choice:has(input:focus-visible) { outline: 3px solid var(--color-cyan); outline-offset: 2px; }
+.fj-choice:has(input:checked) { border-color: var(--color-blue); background: var(--color-blue-10); }
+.fj-ico { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; background: var(--color-blue-10); color: var(--color-blue); }
+.fj-choice:has(input:checked) .fj-ico, .fj-choice:hover .fj-ico { background: var(--color-blue); color: var(--color-white); }
+/* Multiple choice: a tick box on the right, and a button to move on. */
+.fj-hint { margin: 0 0 var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
+.fj-check { grid-template-columns: auto 1fr auto; }
+.fj-box { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; border: var(--border-width-strong) solid var(--color-neutral-300); color: transparent; }
+.fj-check:has(input:checked) .fj-box { background: var(--color-blue); border-color: var(--color-blue); color: var(--color-white); }
+.fj-next { margin-block-start: var(--space-5); }
+.fj-next:disabled { opacity: 0.5; cursor: not-allowed; }
+.fj-text { display: grid; gap: 0.125rem; }
+.fj-text strong { font-weight: var(--weight-semibold); }
+.fj-text span { font-size: var(--text-sm); color: var(--text-muted); }
+
+
+@media (max-width: 47.99rem) {
+  .fj-head { padding-block: var(--space-8) var(--space-10); }
+  .fj-q { padding: var(--space-5) var(--space-4); }
+  .fj-say { font-size: var(--text-h5); }
+  .fj-q[data-state="done"] legend { max-inline-size: 100%; }
+  .fj-q > .fj-summary { float: none; clear: both; padding-block-start: var(--space-1); }
+  .fj-choices { grid-template-columns: 1fr; }
+}
+
+/* ── Step navigation (components/journey/JourneySteps.astro) ──────────
+   A progress rail across five stops. Each stop takes its own hue; done
+   stops show a tick and the visitor's answer, and can be clicked. */
+.jn { --jn-n: 5; --jn-dot: 2.75rem; margin-block-start: var(--space-8); padding: var(--space-5) var(--space-6) var(--space-4); background: var(--color-white); border: var(--border-width) solid var(--color-neutral-200); box-shadow: var(--shadow-1); }
+.jn[data-current="1"] { --jn-progress: 0; }
+.jn[data-current="2"] { --jn-progress: 0.25; }
+.jn[data-current="3"] { --jn-progress: 0.5; }
+.jn[data-current="4"] { --jn-progress: 0.75; }
+.jn[data-current="5"] { --jn-progress: 1; }
+.jn-count { margin: 0 0 var(--space-3); font-size: var(--text-caption); font-weight: var(--weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.jn-rail { position: relative; display: grid; grid-template-columns: repeat(var(--jn-n), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+/* The track runs between the first and last dot centres; the fill grows with progress. */
+.jn-rail::before, .jn-rail::after { content: ""; position: absolute; inset-block-start: calc(var(--jn-dot) / 2 - 2px); inset-inline-start: calc(100% / var(--jn-n) / 2); block-size: 4px; }
+.jn-rail::before { inset-inline-end: calc(100% / var(--jn-n) / 2); background: var(--color-neutral-200); }
+.jn-rail::after { inline-size: calc((100% - 100% / var(--jn-n)) * var(--jn-progress, 0)); background: linear-gradient(90deg, var(--color-cyan), var(--color-magenta) 50%, var(--color-gold)); transition: inline-size var(--duration-slow) var(--ease-standard); }
+.jn-step { position: relative; z-index: 1; display: flex; justify-content: center; }
+.jn-hit { display: grid; justify-items: center; gap: var(--space-2); max-inline-size: 100%; padding: 0 var(--space-1); border: 0; background: none; color: inherit; font: inherit; text-align: center; text-decoration: none; }
+button.jn-hit:not(:disabled), a.jn-hit { cursor: pointer; }
+.jn-dot { position: relative; display: grid; place-items: center; inline-size: var(--jn-dot); block-size: var(--jn-dot); border: var(--border-width-strong) solid var(--color-neutral-300); background: var(--color-white); color: var(--color-neutral-500); transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.jn-tick { display: none; }
+.jn-text { display: grid; gap: 0.125rem; min-inline-size: 0; }
+.jn-label { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-muted); }
+.jn-answer { overflow: hidden; max-inline-size: 24ch; font-size: var(--text-caption); color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.jn-answer:empty { display: none; }
+
+.jn-step[data-state="done"] .jn-dot { border-color: var(--hue); background: var(--hue-10); color: var(--hue-strong); }
+.jn-step[data-state="done"] .jn-icon { display: none; }
+.jn-step[data-state="done"] .jn-tick { display: grid; }
+.jn-step[data-state="done"] .jn-label { color: var(--color-ink); }
+.jn-step[data-state="current"] .jn-dot { border-color: var(--hue-strong); background: var(--hue-strong); color: var(--color-white); box-shadow: 0 0 0 6px var(--hue-10); }
+.jn-step[data-state="current"] .jn-label { color: var(--color-ink); }
+.jn-step[data-state="current"] .jn-answer { color: var(--hue-strong); }
+.jn-step[data-state="done"] .jn-hit:hover .jn-dot, .jn-step[data-state="done"] .jn-hit:focus-visible .jn-dot { transform: translateY(-2px); background: var(--hue); color: var(--color-ink); }
+.jn-step[data-state="done"] .jn-hit:hover .jn-label { text-decoration: underline; }
+.jn-hit:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .jn-step[data-state="current"] .jn-dot { animation: jn-pulse 2.4s var(--ease-standard) infinite; }
+  @keyframes jn-pulse { 50% { box-shadow: 0 0 0 10px var(--hue-10); } }
+}
+@media (max-width: 47.99rem) {
+  .jn { --jn-dot: 2.25rem; padding: var(--space-4); }
+  .jn-step:not([data-state="current"]) .jn-text { display: none; }
+  .jn-step[data-state="current"] .jn-text { position: absolute; inset-block-start: calc(var(--jn-dot) + var(--space-2)); inline-size: max-content; max-inline-size: 40vw; }
+  .jn-step:first-child[data-state="current"] .jn-text { inset-inline-start: 0; text-align: start; }
+  .jn-step:last-child[data-state="current"] .jn-text { inset-inline-end: 0; text-align: end; }
+  .jn-rail { padding-block-end: var(--space-10); }
+}
+
+/* No empty gap under the questions before there are any results. */
+.fj-body:not(:has(> :not([hidden]))) { display: none; }

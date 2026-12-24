@@ -1,0 +1,441 @@
+---
+/**
+ * Info for → Future Students. A guided journey instead of a long page:
+ * three questions, one at a time, then the programmes that fit. The visitor
+ * shortlists up to three and goes on to the decision page, which ends on
+ * Apply Now.
+ *
+ * Without JavaScript the questions are a plain form that opens the full
+ * programme list on /study at the chosen level. With it, answers collapse
+ * into a summary as they're given, the list filters live, and the state is
+ * kept in the URL (?stage=&interest=&priority=&p=) so it can be shared.
+ * Content: data/journeys/future-students.ts and data/programmes.ts.
+ */
+import Base from "@/layouts/Base.astro";
+import Icon from "@/components/Icon.astro";
+import "@/styles/journey.css";
+import ErikaPrompts from "@/components/journey/ErikaPrompts.astro";
+import { clusters, faculties, facultyProgrammesUrl } from "@/data/site";
+import { levels, programmes } from "@/data/programmes";
+import { decidePath, interests, isAiProgramme, priorities, shortlistMax, stages } from "@/data/journeys/future-students";
+
+const clusterById = Object.fromEntries(clusters.map((c) => [c.id, c]));
+const facultyBySlug = Object.fromEntries(faculties.map((f) => [f.slug, f]));
+const levelLabel = Object.fromEntries(levels.map((l) => [l.id, l.label]));
+const facultyOrder = Object.fromEntries(faculties.map((f, i) => [f.slug, i]));
+const list = [...programmes].sort((a, b) => facultyOrder[a.school] - facultyOrder[b.school]);
+
+const questions = [
+  { id: "stage", n: 1, title: "First, where are you in your studies right now?", choices: stages },
+  { id: "interest", n: 2, title: "What do you enjoy learning about?", choices: interests },
+  { id: "priority", n: 3, title: "Last one. When you choose a university, what matters most to you?", choices: priorities, multi: true,
+    hint: "Choose as many as you like. We'll put these checks first when you compare your shortlist." },
+];
+const interestSchools = Object.fromEntries(interests.map((i) => [i.id, i.schools.join(" ")]));
+const aiInterests = interests.filter((i) => i.ai).map((i) => i.id);
+const aiCount = programmes.filter(isAiProgramme).length;
+/* Erika's suggested questions, step by step. */
+const erika = {
+  stage: ["What's the difference between a B.Tech and a BCA?", "Can I apply before my Class 12 results?", "Which programmes can I join after a bachelor's degree?"],
+  interest: ["Which programmes at SGT teach AI and data science?", "I like biology. What could I study at SGT?", "Which programmes are run with industry partners?"],
+  priority: ["Which scholarships could I get at SGT?", "Where do SGT graduates work?", "What is hostel life like at SGT?"],
+  results: ["Which programme suits me if I love maths and computers?", "Which of SGT's programmes have AI in them?", "How do I apply to SGT University?"],
+};
+---
+
+<Base title="Future Students: find your programme" description="Answer three quick questions to find the SGT University programmes that fit you, shortlist up to three, compare them and apply.">
+  <div data-fj data-schools={JSON.stringify(interestSchools)} data-decide={decidePath} data-max={shortlistMax} data-ai-interests={aiInterests.join(" ")} data-erika={JSON.stringify(erika)}>
+  <section class="fj-head" aria-labelledby="fj-title">
+    <div class="wrap">
+      <p class="kicker">Info for · Future Students</p>
+      <h1 id="fj-title">Let's find your <em>programme</em>.</h1>
+      <p class="fj-lead">Answer three quick questions and we'll narrow {programmes.length} programmes down to the ones that fit you.</p>
+      <form class="fj-questions" action="/study#programmes" method="get" data-fj-form>
+        <div class="fj-resume" hidden data-fj-resume>
+          <p><strong>Welcome back.</strong> Last time you told us: <span data-fj-resume-text></span></p>
+          <div class="fj-resume-actions">
+            <button type="button" class="btn" data-fj-resume-yes>Carry on from there</button>
+            <button type="button" class="fj-link" data-fj-resume-no>Start afresh</button>
+          </div>
+        </div>
+        {questions.map((q) => (
+          <fieldset class="fj-q" data-q={q.id}>
+            <legend><span class="fj-n">Question {q.n} of {questions.length}</span><span class="fj-say">{q.title}</span></legend>
+            <div class="fj-summary" hidden data-q-summary>
+              <Icon name="check" size={18} />
+              <strong data-q-answer></strong>
+              <button type="button" class="fj-change" data-q-change>Change</button>
+            </div>
+            <div data-q-choices>
+              {q.hint && <p class="fj-hint">{q.hint}</p>}
+              <div class={`fj-choices fj-${q.id}`}>
+                {q.choices.map((c) => (
+                  <label class:list={["fj-choice", { "fj-check": q.multi }]}>
+                    <input type={q.multi ? "checkbox" : "radio"} name={q.id === "stage" ? "level" : q.id} value={c.id} data-label={c.label} />
+                    <span class="fj-ico" aria-hidden="true"><Icon name={c.icon} size={22} /></span>
+                    <span class="fj-text"><strong>{c.label}</strong><span>{c.hint}</span></span>
+                    {q.multi && <span class="fj-box" aria-hidden="true"><Icon name="check" size={16} /></span>}
+                  </label>
+                ))}
+              </div>
+              {q.multi && <button type="button" class="btn fj-next" disabled data-fj-next>Show my programmes <Icon name="arrow-right" size={18} class="arrow" /></button>}
+            </div>
+          </fieldset>
+        ))}
+        <button type="button" class="fj-restart" hidden data-fj-restart><Icon name="arrow-left" size={16} /> Start again</button>
+        <noscript><button class="btn" type="submit">See programmes <Icon name="arrow-right" size={18} /></button></noscript>
+      </form>
+    </div>
+  </section>
+
+  <div class="wrap fj-body">
+    <section class="fj-results" aria-labelledby="fj-results-title" hidden data-fj-results>
+      <div class="fj-results-head">
+        <div>
+          <p class="kicker">Your shortlist</p>
+          <h2 id="fj-results-title"><span data-fj-count>0</span> programmes <em>fit</em> you</h2>
+          <p class="fj-muted">Add up to {shortlistMax} to your shortlist. You'll compare them on the next page. <a class="fj-jump" href="#fj-shortlist" hidden data-fj-jump>Compare your <span data-fj-jump-n></span> <Icon name="arrow-down" size={14} /></a></p>
+        </div>
+        <div class="fj-tools">
+        <button type="button" class="fj-aitoggle" aria-pressed="false" data-fj-ai>
+          <Icon name="sparkles" size={16} /> AI &amp; data only <span data-fj-ai-n></span>
+        </button>
+        <label class="fj-filter">
+          <span class="visually-hidden">Narrow these programmes</span>
+          <Icon name="search" size={18} />
+          <input type="search" placeholder="Narrow down: CSE, MBA, nursing…" autocomplete="off" data-fj-filter />
+        </label>
+        </div>
+      </div>
+      <p class="fj-empty" hidden data-fj-empty>Nothing matches yet. Try "I'm not sure yet", or clear the search box.</p>
+      <ul class="fj-list" role="list">
+        {list.map((p) => {
+          const f = facultyBySlug[p.school];
+          return (
+            <li class="fj-card" data-hue={clusterById[f.cluster].accent} data-id={p.id} data-level={p.level} data-school={p.school} data-ai={isAiProgramme(p) ? "1" : undefined} data-search={`${p.degree} ${p.subject} ${p.name} ${f.name}`.toLowerCase()} hidden>
+              <p class="fj-card-meta"><span class="fj-sq" aria-hidden="true"></span>{f.name} · {levelLabel[p.level]}</p>
+              <h3>{p.degree} <span>{p.subject}</span></h3>
+              <p class="fj-card-dur"><Icon name="clock" size={16} /> {p.duration}</p>
+              {(p.tags || isAiProgramme(p)) && (
+                <p class="fj-tags">
+                  {isAiProgramme(p) && <span class="fj-tag-ai"><Icon name="sparkles" size={12} /> AI &amp; data</span>}
+                  {p.tags?.map((t) => <span>{t}</span>)}
+                </p>
+              )}
+              <div class="fj-card-actions">
+                <button type="button" class="fj-add" aria-pressed="false" data-fj-add data-name={`${p.degree} ${p.subject}`}>
+                  <Icon name="plus" size={18} class="fj-add-plus" /><Icon name="check" size={18} class="fj-add-check" />
+                  <span class="fj-add-label">Shortlist</span>
+                </button>
+                <a href={facultyProgrammesUrl(p.school)} class="fj-more">Details<span class="visually-hidden">: {p.name}, on the {f.name} site</span> <Icon name="arrow-right" size={14} /></a>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <aside class="fj-bar" id="fj-shortlist" aria-label="Your shortlist" hidden data-fj-bar>
+        <div class="fj-bar-inner">
+          <p class="fj-bar-count"><strong data-fj-n>0</strong> of {shortlistMax} shortlisted</p>
+          <ul class="fj-bar-list" role="list" data-fj-chips></ul>
+          <a class="btn fj-bar-go" href={decidePath} data-fj-go>Compare &amp; decide <Icon name="arrow-right" size={18} class="arrow" /></a>
+        </div>
+      </aside>
+      <p class="fj-alt">Not finding it? <a href="/study#programmes">Browse every programme</a> or <a href="/admissions#talk-title">talk to a counsellor</a>.</p>
+    </section>
+  </div>
+  </div>
+
+  <ErikaPrompts text={`Erika is SGT's AI guide. Ask her anything about our ${programmes.length} programmes, ${aiCount} of them in AI, data and analytics, in your own words. She answers from the university's own pages.`} prompts={erika.stage} />
+
+</Base>
+
+<style>
+  .fj-results { margin-block-start: var(--space-12); }
+  .fj-results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-6); margin-block-end: var(--space-6); }
+  .fj-results h2 { margin: 0; font: var(--weight-light) var(--text-h2) / 1.15 var(--font-serif); }
+  .fj-muted { margin-block: var(--space-2) 0; color: var(--text-muted); }
+  .fj-filter { display: flex; align-items: center; gap: var(--space-2); min-inline-size: min(100%, 20rem); padding-inline: var(--space-3); border: var(--border-width-strong) solid var(--color-neutral-300); background: var(--color-white); color: var(--text-muted); }
+  .fj-filter:focus-within { border-color: var(--color-blue); }
+  .fj-filter input { flex: 1; min-block-size: 2.75rem; border: 0; background: none; font: inherit; color: var(--color-ink); outline: none; }
+  .fj-empty { padding: var(--space-6); background: var(--color-neutral-50); }
+
+  .fj-list { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); margin: 0; padding: 0; list-style: none; }
+  .fj-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); border: var(--border-width) solid var(--color-neutral-200); border-block-start: var(--accent-edge) solid var(--hue); background: var(--color-white); }
+  .fj-card[hidden] { display: none; }
+  .fj-card.is-picked { border-color: var(--color-blue); box-shadow: inset 0 0 0 1px var(--color-blue); border-block-start-color: var(--hue); }
+  .fj-card-meta { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-caption); color: var(--text-muted); }
+  .fj-sq { inline-size: 0.625rem; block-size: 0.625rem; background: var(--hue); flex: none; }
+  .fj-card h3 { margin: 0; font: var(--weight-semibold) var(--text-h6) / 1.3 var(--font-sans); }
+  .fj-card h3 span { font-weight: var(--weight-regular); }
+  .fj-card-dur { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+  .fj-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; }
+  .fj-tags span { padding: 0.125rem var(--space-2); background: var(--hue-10); font-size: var(--text-caption); }
+  .fj-tags .fj-tag-ai { display: inline-flex; align-items: center; gap: var(--space-1); background: var(--color-blue); color: var(--color-white); font-weight: var(--weight-semibold); }
+  .fj-tools { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .fj-aitoggle { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.75rem; padding-inline: var(--space-4); border: var(--border-width-strong) solid var(--color-blue); background: var(--color-white); color: var(--color-blue); font: var(--weight-semibold) var(--text-sm) / 1 var(--font-sans); cursor: pointer; }
+  .fj-aitoggle:hover { background: var(--color-blue-10); }
+  .fj-aitoggle[aria-pressed="true"] { background: var(--color-blue); color: var(--color-white); }
+  .fj-aitoggle[hidden] { display: none; }
+  .fj-aitoggle span { font-weight: var(--weight-regular); opacity: 0.8; }
+  .fj-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-start: auto; padding-block-start: var(--space-3); }
+  .fj-add { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.5rem; padding-inline: var(--space-3) var(--space-4); border: var(--border-width-strong) solid var(--color-blue); background: var(--color-white); color: var(--color-blue); font: var(--weight-semibold) var(--text-sm) / 1 var(--font-sans); cursor: pointer; }
+  .fj-add:hover { background: var(--color-blue-10); }
+  .fj-add[aria-pressed="true"] { background: var(--color-blue); color: var(--color-white); }
+  .fj-add:disabled { border-color: var(--color-neutral-300); color: var(--color-neutral-500); cursor: not-allowed; background: var(--color-neutral-50); }
+  .fj-add :global(.fj-add-check), .fj-add[aria-pressed="true"] :global(.fj-add-plus) { display: none; }
+  .fj-add[aria-pressed="true"] :global(.fj-add-check) { display: block; }
+  .fj-more { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; border: 0; background: none; color: var(--color-blue); font: var(--weight-semibold) var(--text-sm) / 1 var(--font-sans); text-decoration: none; cursor: pointer; }
+  .fj-more:hover { text-decoration: underline; }
+  .fj-alt { margin-block-start: var(--space-8); color: var(--text-muted); }
+
+  /* The shortlist: right after the programmes, before Erika. */
+  .fj-bar { margin-block-start: var(--space-8); padding-inline: var(--space-5); background: var(--color-deep-blue); color: var(--color-white); scroll-margin-block: 8rem; }
+  .fj-jump { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-2); color: var(--color-blue); font-weight: var(--weight-semibold); }
+  .fj-jump[hidden] { display: none; }
+  .fj-bar[hidden] { display: none; }
+  .fj-bar-inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); padding-block: var(--space-3); }
+  .fj-bar-count { margin: 0; font-size: var(--text-sm); }
+  .fj-bar-list { display: flex; flex-wrap: wrap; gap: var(--space-2); flex: 1; margin: 0; padding: 0; list-style: none; }
+  .fj-bar-list :global(button) { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3); border: var(--border-width) solid rgb(255 255 255 / 0.4); background: rgb(255 255 255 / 0.08); color: var(--color-white); font: var(--text-caption) / 1.3 var(--font-sans); cursor: pointer; }
+  .fj-bar-list :global(button:hover) { background: rgb(255 255 255 / 0.18); }
+  .fj-bar-go { --action: var(--color-cyan); --action-hover: var(--color-white); --action-ink: var(--color-ink); }
+  @media (max-width: 47.99rem) {
+    .fj-bar-list { display: none; }
+    .fj-bar-go { margin-inline-start: auto; }
+  }
+</style>
+
+<script>
+  import { track } from "@/scripts/track";
+  import { loadAnswers, loadShortlist, saveAnswers, saveShortlist, stateQuery, type Answers } from "@/scripts/shortlist";
+
+  const root = document.querySelector<HTMLElement>("[data-fj]");
+  if (root) {
+    const schoolsFor = JSON.parse(root.dataset.schools ?? "{}") as Record<string, string>;
+    const aiInterests = (root.dataset.aiInterests ?? "").split(" ").filter(Boolean);
+    const erika = JSON.parse(root.dataset.erika ?? "{}") as Record<string, string[]>;
+    const erikaList = document.querySelector<HTMLElement>("[data-erika-prompts]");
+    const aiToggle = root.querySelector<HTMLButtonElement>("[data-fj-ai]")!;
+    const aiN = root.querySelector<HTMLElement>("[data-fj-ai-n]")!;
+    let aiOnly = false;
+    let erikaKey = "";
+    // Erika's questions follow the step the visitor is on; with two or more shortlisted, she offers to compare them.
+    const setErika = (key: string, extra: string[] = []) => {
+      const list = [...extra, ...(erika[key] ?? [])].slice(0, 3);
+      const sig = key + list.join("|");
+      if (!erikaList || sig === erikaKey) return;
+      erikaKey = sig;
+      erikaList.replaceChildren(...list.map((q) => {
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.aiaAsk = q;
+        b.textContent = q;
+        li.append(b);
+        return li;
+      }));
+    };
+    const max = Number(root.dataset.max);
+    const decide = root.dataset.decide!;
+    const form = root.querySelector<HTMLFormElement>("[data-fj-form]")!;
+    const qs = [...root.querySelectorAll<HTMLFieldSetElement>("[data-q]")];
+    const results = root.querySelector<HTMLElement>("[data-fj-results]")!;
+    const cards = [...root.querySelectorAll<HTMLElement>(".fj-card")];
+    const count = root.querySelector<HTMLElement>("[data-fj-count]")!;
+    const empty = root.querySelector<HTMLElement>("[data-fj-empty]")!;
+    const filter = root.querySelector<HTMLInputElement>("[data-fj-filter]")!;
+    const bar = document.querySelector<HTMLElement>("[data-fj-bar]")!;
+    const chips = bar.querySelector<HTMLElement>("[data-fj-chips]")!;
+    const barN = bar.querySelector<HTMLElement>("[data-fj-n]")!;
+    const go = bar.querySelector<HTMLAnchorElement>("[data-fj-go]")!;
+    const jump = root.querySelector<HTMLAnchorElement>("[data-fj-jump]")!;
+    const keys = ["stage", "interest", "priority"] as const;
+
+    // A shared or bookmarked link (?stage=…) opens where it left off. A plain
+    // visit starts empty; if this device has earlier answers, we offer them.
+    const valid = new Set(cards.map((c) => c.dataset.id!));
+    const params = new URLSearchParams(location.search);
+    const fromUrl = ["stage", "interest", "priority", "p"].some((k) => params.has(k));
+    const savedAnswers: Answers = loadAnswers();
+    const savedPicked = loadShortlist(valid, max);
+    let answers: Answers = fromUrl ? savedAnswers : {};
+    let picked = fromUrl ? savedPicked : [];
+    let editing: string | null = null;
+    const resume = form.querySelector<HTMLElement>("[data-fj-resume]")!;
+    const restart = form.querySelector<HTMLButtonElement>("[data-fj-restart]")!;
+
+    form.addEventListener("submit", (e) => e.preventDefault());
+
+    // Answers are choice ids; priority can hold several, comma-separated.
+    const inputsOf = (k: string) => [...form.querySelectorAll<HTMLInputElement>(`[data-q="${k}"] input`)];
+    const chosen = (k: (typeof keys)[number], a: Answers = answers) => (a[k] ?? "").split(",").filter(Boolean);
+    const labelOf = (k: (typeof keys)[number], a: Answers = answers) =>
+      inputsOf(k).filter((i) => chosen(k, a).includes(i.value)).map((i) => i.dataset.label).join(", ");
+    // Drop answers that no longer match a choice.
+    for (const a of [answers, savedAnswers]) for (const k of keys) {
+      const ok = chosen(k, a).filter((v) => inputsOf(k).some((i) => i.value === v));
+      if (ok.length) a[k] = ok.join(","); else delete a[k];
+    }
+    const nextBtn = form.querySelector<HTMLButtonElement>("[data-fj-next]")!;
+    const updateNext = () => { nextBtn.disabled = !inputsOf("priority").some((i) => i.checked); };
+
+    const sync = () => {
+      saveAnswers(answers);
+      saveShortlist(picked);
+      history.replaceState(null, "", `${location.pathname}${stateQuery(answers, picked)}${location.hash}`);
+      go.href = `${decide}${stateQuery({ priority: answers.priority }, picked)}`;
+    };
+
+    const renderQuestions = () => {
+      const next = keys.find((k) => !answers[k]);
+      qs.forEach((fs) => {
+        const k = fs.dataset.q as (typeof keys)[number];
+        const open = editing === k || (!editing && k === next);
+        fs.dataset.state = open ? "open" : answers[k] ? "done" : "todo";
+        fs.querySelector<HTMLElement>("[data-q-choices]")!.hidden = !open;
+        const summary = fs.querySelector<HTMLElement>("[data-q-summary]")!;
+        summary.hidden = open || !answers[k];
+        for (const i of inputsOf(k)) i.checked = chosen(k).includes(i.value);
+        summary.querySelector("[data-q-answer]")!.textContent = labelOf(k);
+      });
+      updateNext();
+      const done = keys.filter((k) => answers[k]).length;
+      const allDone = done === keys.length && !editing;
+      restart.hidden = done === 0 || !resume.hidden;
+      results.hidden = !allDone;
+      if (allDone) renderResults();
+      const names = picked.map((id) => cards.find((c) => c.dataset.id === id)?.querySelector<HTMLElement>("[data-fj-add]")?.dataset.name).filter(Boolean);
+      setErika(allDone ? "results" : (editing ?? next ?? "results"), allDone && names.length >= 2 ? [`Compare ${names.join(" and ")} at SGT University.`] : []);
+    };
+
+    const renderResults = () => {
+      const schools = (schoolsFor[answers.interest ?? ""] ?? "").split(" ").filter(Boolean);
+      const words = filter.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const aiInterest = aiInterests.includes(answers.interest ?? "");
+      let n = 0;
+      let ai = 0;
+      for (const c of cards) {
+        const base = c.dataset.level === answers.stage
+          && (!schools.length || schools.includes(c.dataset.school!))
+          && (!aiInterest || c.dataset.ai === "1")
+          && words.every((w) => c.dataset.search!.includes(w));
+        if (base && c.dataset.ai === "1") ai++;
+        const show = base && (!aiOnly || c.dataset.ai === "1");
+        c.hidden = !show;
+        if (show) n++;
+      }
+      aiToggle.hidden = aiInterest || ai === 0;
+      if (aiToggle.hidden && aiOnly) { aiOnly = false; aiToggle.setAttribute("aria-pressed", "false"); renderResults(); return; }
+      aiN.textContent = `(${ai})`;
+      count.textContent = String(n);
+      empty.hidden = n > 0;
+    };
+
+    const renderShortlist = () => {
+      const full = picked.length >= max;
+      for (const c of cards) {
+        const on = picked.includes(c.dataset.id!);
+        const btn = c.querySelector<HTMLButtonElement>("[data-fj-add]")!;
+        c.classList.toggle("is-picked", on);
+        btn.setAttribute("aria-pressed", String(on));
+        btn.disabled = full && !on;
+        btn.querySelector(".fj-add-label")!.textContent = on ? "Shortlisted" : full ? "Shortlist full" : "Shortlist";
+      }
+      chips.replaceChildren(...picked.map((id) => {
+        const card = cards.find((c) => c.dataset.id === id)!;
+        const name = card.querySelector<HTMLElement>("[data-fj-add]")!.dataset.name!;
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = `${name} ✕`;
+        b.setAttribute("aria-label", `Remove ${name} from your shortlist`);
+        b.addEventListener("click", () => toggle(id));
+        li.append(b);
+        return li;
+      }));
+      barN.textContent = String(picked.length);
+      bar.hidden = picked.length === 0;
+      jump.hidden = picked.length === 0;
+      jump.querySelector("[data-fj-jump-n]")!.textContent = picked.length === 1 ? "1 shortlisted programme" : `${picked.length} shortlisted programmes`;
+    };
+
+    const toggle = (id: string) => {
+      if (!picked.includes(id) && picked.length < max) track("journey_shortlist", { journey: "future-students", programme: id });
+      picked = picked.includes(id) ? picked.filter((x) => x !== id) : picked.length < max ? [...picked, id] : picked;
+      renderShortlist();
+      renderQuestions();
+      sync();
+    };
+
+    form.addEventListener("change", (e) => {
+      const input = e.target as HTMLInputElement;
+      const fs = input.closest<HTMLElement>("[data-q]");
+      if (!fs) return;
+      const k = fs.dataset.q as (typeof keys)[number];
+      resume.hidden = true;
+      restart.hidden = false;
+      // Several priorities can be ticked; they're saved with the "Show my programmes" button.
+      if (k === "priority") { updateNext(); return; }
+      answers[k] = input.value;
+      editing = null;
+      track("journey_answer", { journey: "future-students", question: k, answer: input.value });
+      advance();
+    });
+    nextBtn.addEventListener("click", () => {
+      answers.priority = inputsOf("priority").filter((i) => i.checked).map((i) => i.value).join(",");
+      editing = null;
+      // One event per priority, so each can be counted, plus the combination.
+      for (const v of chosen("priority")) track("journey_priority", { journey: "future-students", priority: v });
+      track("journey_answer", { journey: "future-students", question: "priority", answer: answers.priority });
+      advance();
+    });
+    const advance = () => {
+      renderQuestions();
+      sync();
+      const next = qs.find((q) => q.dataset.state === "open");
+      (next?.querySelector<HTMLInputElement>("input:checked, input") ?? (results.hidden ? null : results.querySelector("h2")))
+        ?.closest<HTMLElement>("fieldset, section")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      next?.querySelector<HTMLInputElement>("input:checked, input")?.focus({ preventScroll: true });
+    };
+    for (const fs of qs) {
+      fs.querySelector("[data-q-change]")!.addEventListener("click", () => {
+        editing = fs.dataset.q!;
+        renderQuestions();
+        fs.querySelector<HTMLInputElement>("input:checked, input")?.focus();
+      });
+    }
+    filter.addEventListener("input", renderResults);
+    const startOver = (a: Answers, ids: string[]) => {
+      answers = a;
+      picked = ids;
+      editing = null;
+      resume.hidden = true;
+      renderShortlist();
+      renderQuestions();
+      sync();
+    };
+    form.querySelector("[data-fj-resume-yes]")!.addEventListener("click", () => { track("journey_resume", { journey: "future-students", choice: "carry_on" }); startOver({ ...savedAnswers }, savedPicked); });
+    form.querySelector("[data-fj-resume-no]")!.addEventListener("click", () => { track("journey_resume", { journey: "future-students", choice: "start_afresh" }); startOver({}, []); });
+    restart.addEventListener("click", () => {
+      startOver({}, []);
+      qs[0].querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+      qs[0].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    });
+    aiToggle.addEventListener("click", () => {
+      aiOnly = !aiOnly;
+      aiToggle.setAttribute("aria-pressed", String(aiOnly));
+      renderResults();
+    });
+    for (const c of cards) c.querySelector("[data-fj-add]")!.addEventListener("click", () => toggle(c.dataset.id!));
+
+    const said = keys.map((k) => labelOf(k, savedAnswers)).filter(Boolean);
+    if (!fromUrl && said.length) {
+      resume.querySelector("[data-fj-resume-text]")!.textContent = `${said.join(", ")}${savedPicked.length ? `, with ${savedPicked.length} shortlisted` : ""}.`;
+      resume.hidden = false;
+    }
+    renderShortlist();
+    renderQuestions();
+    // Only a shared link changes what's saved; a plain visit keeps the earlier answers until the visitor chooses.
+    if (fromUrl) sync(); else go.href = decide;
+  }
+</script>

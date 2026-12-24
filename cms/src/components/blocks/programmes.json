@@ -1,0 +1,85 @@
+{
+  "collectionName": "components_blocks_programmes",
+  "info": {
+    "displayName": "Programmes",
+    "icon": "book",
+    "description": "Lists the programmes of the given faculties from the site's programme catalogue"
+  },
+  "options": {},
+  "attributes": {
+    "anchor": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$"
+    },
+    "nav": {
+      "type": "string",
+      "required": false
+    },
+    "hidden": {
+      "type": "boolean",
+      "default": false
+    },
+    "hue": {
+      "type": "enumeration",
+      "enum": [
+        "cyan",
+        "magenta",
+        "mint",
+        "purple",
+        "gold",
+        "sky",
+        "sweet",
+        "blue"
+      ],
+      "required": false
+    },
+    "surface": {
+      "type": "enumeration",
+      "enum": [
+        "plain",
+        "muted",
+        "tint"
+      ],
+      "required": false
+    },
+    "kicker": {
+      "type": "string",
+      "required": false
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text",
+      "required": false
+    },
+    "schools": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "ugNote": {
+      "type": "text",
+      "required": false
+    },
+    "pgNote": {
+      "type": "text",
+      "required": false
+    },
+    "phdNote": {
+      "type": "text",
+      "required": false
+    },
+    "shortNote": {
+      "type": "text",
+      "required": false
+    },
+    "links": {
+      "type": "component",
+      "repeatable": true,
+      "component": "site.link"
+    }
+  }
+}

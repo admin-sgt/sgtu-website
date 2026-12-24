@@ -1,0 +1,136 @@
+---
+/**
+ * Programme catalogue. Every programme is in the HTML (search engines and
+ * no-JS visitors see the full list); a small script filters by text, level
+ * and faculty and keeps the URL in step (?q=&level=&school=).
+ */
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import ProgrammeCard from "@sgtu/design-system/components/content/ProgrammeCard.astro";
+import Notice from "@sgtu/design-system/components/blocks/Notice.astro";
+import Icon from "@sgtu/design-system/components/primitives/Icon.astro";
+import { getUniversity } from "@/lib/sites";
+import { catalogue, clusters, levels, schools, shortDuration } from "@/data/academics";
+import { site } from "@/data/legacy/site";
+
+const university = await getUniversity();
+const schoolName = (slug: string) => schools.find((s) => s.slug === slug)?.name ?? "";
+---
+
+<SiteLayout site={university} title="Find a programme | SGT University" description={`Search ${catalogue.length} diploma, undergraduate, postgraduate and doctoral programmes across the 19 faculties of SGT University.`}>
+  <PageHeader
+    eyebrow="Admissions 2026–27"
+    title="Find a programme"
+    lead={`${catalogue.length} programmes across 19 faculties, on campus and online. Filter by level or faculty, or search by name.`}
+    breadcrumbs={[{ label: "Home", href: "/" }, { label: "Programmes", href: "/programmes" }]}
+    surface="tint"
+  />
+  <Section space="sm">
+    <form class="filters" action="/programmes" method="get" data-filter role="search" aria-label="Filter programmes">
+      <div class="field">
+        <label class="field-label" for="pf-q">Search</label>
+        <div class="search-input">
+          <Icon name="search" size="sm" />
+          <input class="input" type="search" id="pf-q" name="q" placeholder="e.g. MBBS, B.Tech, nursing" autocomplete="off" />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="pf-level">Level</label>
+        <select class="select" id="pf-level" name="level">
+          <option value="">All levels</option>
+          {levels.map((l) => <option value={l.id}>{l.plural}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="pf-school">Faculty</label>
+        <select class="select" id="pf-school" name="school">
+          <option value="">All faculties</option>
+          {clusters.map((c) => (
+            <optgroup label={c.label}>
+              {schools.filter((s) => s.cluster === c.id).map((s) => <option value={s.slug}>{s.name}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </div>
+      <label class="choice online">
+        <input type="checkbox" name="online" value="1" id="pf-online" />
+        <span>Online only</span>
+      </label>
+      <noscript><button class="btn-submit" type="submit">Apply filters</button></noscript>
+    </form>
+
+    <p class="count" aria-live="polite" data-count>Showing all {catalogue.length} programmes</p>
+
+    <ul class="grid results" data-cols="3" role="list">
+      {
+        catalogue.map((p) => (
+          <li data-item data-level={p.level} data-school={p.school} data-online={p.online ? "1" : "0"} data-text={`${p.name} ${schoolName(p.school)} ${p.group}`.toLowerCase()}>
+            <ProgrammeCard title={p.name} href={p.href} level={p.level} school={schoolName(p.school)} duration={shortDuration(p.duration)} mode={p.mode ?? undefined} status={p.online ? "Online" : undefined} headingLevel={2} />
+          </li>
+        ))
+      }
+    </ul>
+    <div class="empty" data-empty hidden>
+      <Notice title="No programmes match">Try another search, or call admissions on {site.tollFree} for advice.</Notice>
+    </div>
+  </Section>
+</SiteLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-filter]");
+  if (form) {
+    const items = [...document.querySelectorAll<HTMLElement>("[data-item]")];
+    const count = document.querySelector<HTMLElement>("[data-count]")!;
+    const empty = document.querySelector<HTMLElement>("[data-empty]")!;
+    const q = form.elements.namedItem("q") as HTMLInputElement;
+    const level = form.elements.namedItem("level") as HTMLSelectElement;
+    const school = form.elements.namedItem("school") as HTMLSelectElement;
+    const online = form.elements.namedItem("online") as HTMLInputElement;
+
+    const params = new URLSearchParams(location.search);
+    q.value = params.get("q") ?? "";
+    level.value = params.get("level") ?? "";
+    school.value = params.get("school") ?? "";
+    online.checked = params.get("online") === "1";
+
+    const apply = () => {
+      const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const el of items) {
+        const ok =
+          (!level.value || el.dataset.level === level.value) &&
+          (!school.value || el.dataset.school === school.value) &&
+          (!online.checked || el.dataset.online === "1") &&
+          words.every((w) => el.dataset.text!.includes(w));
+        el.hidden = !ok;
+        if (ok) shown++;
+      }
+      count.textContent = shown === items.length ? `Showing all ${shown} programmes` : `${shown} of ${items.length} programmes`;
+      empty.hidden = shown > 0;
+      const next = new URLSearchParams();
+      if (q.value) next.set("q", q.value);
+      if (level.value) next.set("level", level.value);
+      if (school.value) next.set("school", school.value);
+      if (online.checked) next.set("online", "1");
+      history.replaceState(null, "", next.size ? `?${next}` : location.pathname);
+    };
+    form.addEventListener("input", apply);
+    form.addEventListener("submit", (e) => { e.preventDefault(); apply(); });
+    apply();
+  }
+</script>
+
+<style>
+  .filters { display: grid; gap: var(--space-4); align-items: end; padding: var(--space-5); background: var(--surface-sunken); border: var(--border-width) solid var(--border); }
+  @media (min-width: 64rem) { .filters { grid-template-columns: 2fr 1fr 1.4fr auto; } }
+  .search-input { position: relative; }
+  .search-input :global(.icon) { position: absolute; inset-inline-start: var(--space-4); inset-block-start: 50%; transform: translateY(-50%); color: var(--color-neutral-600); }
+  .search-input .input { padding-inline-start: var(--space-10); }
+  .online { align-self: center; min-block-size: 3rem; align-items: center; }
+  .count { margin-block: var(--space-6) var(--space-4); font-size: var(--text-sm); color: var(--text-muted); }
+  .results { padding: 0; list-style: none; }
+  .results > li { display: flex; }
+  .results > li > :global(*) { flex: 1; }
+  .results > li[hidden] { display: none; }
+</style>

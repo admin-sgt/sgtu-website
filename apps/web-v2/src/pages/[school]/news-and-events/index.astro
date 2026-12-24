@@ -1,0 +1,11 @@
+---
+import type { GetStaticPaths } from "astro";
+import ArticleList from "@/components/ArticleList.astro";
+import { cmsArticles } from "@/lib/cms";
+import { cmsSchoolPaths } from "@/lib/school";
+
+export const getStaticPaths = (() =>
+  cmsSchoolPaths().filter((s) => cmsArticles(s, ["news", "event"]).length).map((school) => ({ params: { school } }))) satisfies GetStaticPaths;
+---
+
+<ArticleList school={Astro.params.school!} kind="news" />

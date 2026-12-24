@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_shared_key_values",
+  "info": {
+    "displayName": "Key / value",
+    "icon": "layout",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "value": {
+      "type": "text",
+      "required": false
+    }
+  }
+}

@@ -1,0 +1,18 @@
+---
+/**
+ * A school photo: bundled images and CMS images (which carry their size) go
+ * through <Picture>; live-site URLs load as plain <img>.
+ */
+import { Picture } from "astro:assets";
+import type { Photo } from "@/data/schools/types";
+
+type Props = { photo: Photo; sizes?: string; class?: string; eager?: boolean; widths?: number[] };
+const { photo, sizes = "100vw", class: cls, eager = false, widths = [480, 800, 1200] } = Astro.props;
+const { src, alt, width, height } = photo;
+const common = { alt, widths, sizes, formats: ["avif", "webp"] as ("avif" | "webp")[], class: cls, loading: eager ? "eager" as const : "lazy" as const, fetchpriority: eager ? "high" as const : "auto" as const };
+---
+{typeof src !== "string"
+  ? <Picture src={src} {...common} />
+  : width && height
+    ? <Picture src={src} width={width} height={height} {...common} />
+    : <img src={src} alt={alt} class={cls} loading={eager ? "eager" : "lazy"} decoding="async" />}

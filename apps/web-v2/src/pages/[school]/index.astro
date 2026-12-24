@@ -1,0 +1,353 @@
+---
+/**
+ * Faculty home. Order: hero · introduction · why choose · outcomes and career
+ * pathways · placement companies · the Dean and heads of department · vision
+ * and mission · labs · advisory board · latest articles · news · student
+ * testimonials · alumni · accreditations · FAQ.
+ * Content: the CMS for schools that are in it (src/lib/cms.ts), otherwise
+ * src/data/faculty-content.json (from each faculty's pages on
+ * sgtuniversity.ac.in). A section is left out when the faculty has not
+ * published that content; nothing is invented.
+ */
+import type { GetStaticPaths } from "astro";
+import type { ImageRef } from "@sgtu/design-system/lib/types.ts";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import Hero from "@sgtu/design-system/components/blocks/Hero.astro";
+import ImageText from "@sgtu/design-system/components/blocks/ImageText.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import Img from "@sgtu/design-system/components/primitives/Img.astro";
+import LeaderMessage from "@/components/LeaderMessage.astro";
+import Icon from "@sgtu/design-system/components/primitives/Icon.astro";
+import Tag from "@sgtu/design-system/components/primitives/Tag.astro";
+import Accordion from "@sgtu/design-system/components/content/Accordion.astro";
+import Card from "@sgtu/design-system/components/content/Card.astro";
+import Gallery from "@sgtu/design-system/components/content/Gallery.astro";
+import LogoWall from "@sgtu/design-system/components/content/LogoWall.astro";
+import PersonCard from "@sgtu/design-system/components/content/PersonCard.astro";
+import Steps from "@sgtu/design-system/components/content/Steps.astro";
+import { getSchool } from "@/data/academics";
+import { faqHtml, facultyFaqs } from "@/data/faqs";
+import { facultyContent, facultyFaq, splitWho, universityRecruiters } from "@/data/faculty";
+import { formatDate } from "@/data/legacy/news";
+import { absolute, cmsArticles, cmsImage, cmsSchool, paragraphs, texts } from "@/lib/cms";
+import { img } from "@/lib/media";
+import { clusterLabel, schoolPaths, siteFor } from "@/lib/school";
+
+export const getStaticPaths = (() => schoolPaths()) satisfies GetStaticPaths;
+
+const { slug } = Astro.props as { slug: string };
+const school = getSchool(slug)!;
+const site = await siteFor(slug);
+const fullName = site.data.name;
+const cms = cmsSchool(slug);
+const c = facultyContent(slug);
+const ownFaqs = facultyFaqs(slug);
+/** The faculty's own FAQ document when there is one (first eight here, all on /faqs); otherwise programme-page and University questions. */
+const faq = ownFaqs.length ? ownFaqs.slice(0, 8).map((f) => ({ title: f.q, html: faqHtml(f.a) })) : facultyFaq(slug);
+const live = `https://sgtuniversity.ac.in/${slug}`;
+
+const blurb = cms?.blurb ?? school.blurb;
+const hero = cmsImage(cms?.hero) ?? school.hero;
+const feesPdf = cms?.feesPdf ? absolute(cms.feesPdf.url) : school.feesPdf;
+const brochure = cms?.brochure ? absolute(cms.brochure.url) : undefined;
+const shortName = cms?.acronym ?? school.shortName;
+
+const ownRecruiters: ImageRef[] = cms
+  ? cms.recruiters.flatMap((r) => cmsImage(r.image, r.name) ?? [])
+  : c.recruiters.map((r) => img(r.src, r.name));
+const recruiters = ownRecruiters.length ? ownRecruiters : universityRecruiters.map((r) => img(r.file, r.name));
+type Leader = { name: string; role: string; message: string[]; photo: ImageRef | null };
+const leaders: Leader[] = cms
+  ? [cms.dean, ...cms.heads].flatMap((l) => (l && l.message ? [{ name: l.name, role: l.role ?? "", message: paragraphs(l.message), photo: cmsImage(l.photo, l.name, "medium") ?? null }] : []))
+  : ([c.dean, ...c.heads].filter(Boolean) as NonNullable<typeof c.dean>[]).map((l) => ({ ...l, photo: l.photo ? img(l.photo, l.name) : null }));
+const articles = cms
+  ? cmsArticles(slug, ["blog"]).slice(0, 6).map((a) => ({ title: a.title, summary: a.summary ?? "", date: formatDate(a.date) ?? "", href: `/${slug}/blogs/${a.slug}` }))
+  : c.articles;
+const articlesHref = cms ? `/${slug}/blogs` : `${live}/blogs/`;
+const news = cms ? cmsArticles(slug, ["news", "event"]).slice(0, 3) : [];
+const testimonials = cms
+  ? cms.testimonials.flatMap((t) => (t.quote ? [{ quote: t.quote, name: t.name, role: t.role ?? "" }] : []))
+  : c.testimonials.map((t) => ({ quote: t.quote, ...splitWho(t.who) }));
+
+// CMS-only sections
+const introImage = cmsImage(cms?.introImage, cms?.introTitle, "large");
+const highlights = texts(cms?.highlights);
+const outcomes = texts(cms?.outcomes);
+const careers = texts(cms?.careerPathways);
+const labs = (cms?.labs ?? []).flatMap((l) => {
+  const i = cmsImage(l.image, l.title, "medium");
+  return i ? [{ ...i, caption: l.title }] : [];
+});
+const board = cms?.advisoryBoard ?? [];
+const alumni = cms?.alumni ?? [];
+const accreditations = (cms?.accreditations ?? []).flatMap((a) => cmsImage(a.image, a.name) ?? []);
+---
+
+<SiteLayout site={site} title={fullName} description={cms?.seo?.metaDescription ?? blurb}>
+  <!-- Hero -->
+  <Hero variant="field" image={hero} eyebrow={clusterLabel(school.cluster)} title={fullName} lead={blurb}>
+    <Fragment slot="actions">
+      <Button href="/admissions">Apply now</Button>
+      <Button href={`/${slug}/programmes`} variant="secondary">View programmes</Button>
+      {feesPdf && <Button href={feesPdf} variant="tertiary" icon="download">Fee structure (PDF)</Button>}
+      {brochure && <Button href={brochure} variant="tertiary" icon="download">Brochure (PDF)</Button>}
+    </Fragment>
+  </Hero>
+
+  <!-- Introduction -->
+  {
+    cms?.intro && (
+      <Section id="about">
+        {introImage ? (
+          <ImageText image={introImage} eyebrow={cms.tagline ?? undefined} title={cms.introTitle ?? undefined}>
+            {paragraphs(cms.intro).map((t) => <p>{t}</p>)}
+          </ImageText>
+        ) : (
+          <div class="split" data-ratio="5:7" data-align="start">
+            <SectionHeader eyebrow={cms.tagline ?? undefined} title={cms.introTitle ?? undefined} size="h3" />
+            <div class="prose">{paragraphs(cms.intro).map((t) => <p>{t}</p>)}</div>
+          </div>
+        )}
+        {highlights.length > 0 && (
+          <ul class="highlights" role="list" aria-label="Highlights">
+            {highlights.map((h) => <li><Icon name="check" size="sm" /><span>{h}</span></li>)}
+          </ul>
+        )}
+      </Section>
+    )
+  }
+
+  <!-- Why choose -->
+  {
+    cms && cms.whyChoose.length > 0 && (
+      <Section id="why" surface="tint" labelledby="why-h">
+        <SectionHeader id="why-h" eyebrow={shortName} title={`Why choose ${shortName}`} />
+        <Steps items={cms.whyChoose.map((w) => ({ title: w.title, text: w.text ?? undefined }))} />
+      </Section>
+    )
+  }
+
+  <!-- Outcomes and career pathways -->
+  {
+    (outcomes.length > 0 || careers.length > 0) && (
+      <Section id="outcomes" labelledby="out-h">
+        <SectionHeader id="out-h" eyebrow="Outcomes" title="By graduation, students leave with" />
+        <div class="split" data-ratio="1:1" data-align="start">
+          {outcomes.length > 0 && (
+            <ul class="checks" role="list">{outcomes.map((o) => <li><Icon name="check" size="sm" /><span>{o}</span></li>)}</ul>
+          )}
+          {careers.length > 0 && (
+            <div class="stack" data-space="sm">
+              <h3 class="t-h5">Career pathways</h3>
+              <ul class="chips" role="list">{careers.map((t) => <li><Tag tone="accent">{t}</Tag></li>)}</ul>
+            </div>
+          )}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Placement companies -->
+  <Section id="placements" labelledby="place-h" space="sm">
+    <SectionHeader
+      id="place-h"
+      eyebrow="Placements"
+      title="Where our graduates are placed"
+      lead={ownRecruiters.length ? `Organisations that recruit graduates of the ${fullName}.` : "Organisations that recruit SGT University graduates, through the Corporate Resource Centre."}
+      action={{ label: "Training and placement", href: ownRecruiters.length ? `${live}/training-and-placement` : "https://sgtuniversity.ac.in/corporate-resource-center" }}
+    />
+    <ul class="logos" role="list" aria-label={ownRecruiters.length ? `Recruiters of ${fullName} graduates` : "Recruiters of SGT University graduates"}>
+      {recruiters.map((r) => <li><Img image={r} sizes="10rem" /></li>)}
+    </ul>
+  </Section>
+
+  <!-- Dean and heads of department -->
+  {
+    leaders.length > 0 && (
+      <Section id="leadership" surface="tint" labelledby="lead-h">
+        <SectionHeader id="lead-h" eyebrow="Leadership" title={leaders.length > 1 ? "From the Dean and our faculty" : "Message from the Dean"} />
+        <div class="leaders" data-count={leaders.length}>
+          {leaders.map((l, i) => <LeaderMessage {...l} main={i === 0} />)}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Vision and mission -->
+  {
+    (cms?.vision || cms?.mission) && (
+      <Section id="vision" surface="muted" labelledby="vm-h">
+        <h2 id="vm-h" class="visually-hidden">Vision and mission</h2>
+        <div class="split" data-ratio="1:1" data-align="start">
+          {cms.vision && (<div class="vm"><p class="t-eyebrow">Vision</p><p class="vm-text">{cms.vision}</p></div>)}
+          {cms.mission && (<div class="vm"><p class="t-eyebrow">Mission</p><p class="vm-text">{cms.mission}</p></div>)}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Labs -->
+  {
+    labs.length > 0 && (
+      <Section id="labs" labelledby="labs-h">
+        <SectionHeader id="labs-h" eyebrow="Facilities" title="Labs and studios" />
+        <Gallery images={labs} label="Labs and studios" />
+      </Section>
+    )
+  }
+
+  <!-- Industry advisory board -->
+  {
+    board.length > 0 && (
+      <Section id="advisory" surface="tint" labelledby="adv-h">
+        <SectionHeader id="adv-h" eyebrow="Industry connect" title="Industry advisory board" />
+        <div class="grid" data-cols="3">
+          {board.map((b) => <PersonCard name={b.name} role={b.role ?? ""} photo={cmsImage(b.photo, b.name, "small")} variant="compact" headingLevel={3} />)}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Latest articles -->
+  {
+    articles.length > 0 && (
+      <Section id="research" labelledby="art-h">
+        <SectionHeader id="art-h" eyebrow="Research and insights" title="Latest articles" lead={`Writing by faculty and researchers of the ${fullName}.`} action={{ label: "All articles", href: articlesHref }} />
+        <ul class="articles" role="list">
+          {articles.map((a) => (
+            <li>
+              <article class="article">
+                {a.date && <p class="article-date">{a.date}</p>}
+                <h3 class="article-title"><a href={a.href}>{a.title}</a></h3>
+                {a.summary && <p class="article-sum">{a.summary}</p>}
+                <span class="article-go" aria-hidden="true"><Icon name="arrow-right" size="sm" /></span>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
+
+  <!-- News and events -->
+  {
+    news.length > 0 && (
+      <Section id="news" surface="muted" labelledby="news-h">
+        <SectionHeader id="news-h" eyebrow="News and events" title={`Latest from ${shortName}`} action={{ label: "All news and events", href: `/${slug}/news-and-events` }} />
+        <div class="grid" data-cols="3">
+          {news.map((n) => (
+            <Card title={n.title} href={`/${slug}/news-and-events/${n.slug}`} eyebrow={n.kind === "event" ? "Event" : "News"} image={cmsImage(n.image, n.title, "medium")} headingLevel={3} meta={n.date ? [{ icon: "calendar", text: formatDate(n.date)!, label: "Published" }] : undefined} />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Student testimonials -->
+  {
+    testimonials.length > 0 && (
+      <Section id="testimonials" surface="deep" labelledby="test-h" accentEdge="start">
+        <SectionHeader id="test-h" eyebrow={cms ? "Testimonials" : "Student voices"} title={cms ? "In their own words" : "What our students say"} />
+        <ul class="quotes" role="list">
+          {testimonials.slice(0, 6).map((t) => (
+            <li>
+              <figure class="quote">
+                <blockquote><p>{t.quote}</p></blockquote>
+                <figcaption><span class="q-name">{t.name}</span>{t.role && <span class="q-role">{t.role}</span>}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
+
+  <!-- Alumni -->
+  {
+    alumni.length > 0 && (
+      <Section id="alumni" labelledby="alum-h">
+        <SectionHeader id="alum-h" eyebrow="Alumni" title="Where our alumni work" />
+        <div class="grid" data-cols="4">
+          {alumni.map((a) => <PersonCard name={a.name} role={a.role ?? ""} affiliation={a.batch ? `Batch ${a.batch}` : undefined} photo={cmsImage(a.photo, a.name, "small")} variant="compact" headingLevel={3} />)}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Accreditations -->
+  {
+    accreditations.length > 0 && (
+      <Section id="accreditations" surface="muted" space="sm" labelledby="acc-h">
+        <SectionHeader id="acc-h" eyebrow="Recognition" title="Accreditations and approvals" />
+        <LogoWall logos={accreditations} label="Accreditations and approvals" />
+      </Section>
+    )
+  }
+
+  <!-- FAQ -->
+  <Section id="faq" labelledby="faq-h">
+    <div class="split" data-ratio="5:7" data-align="start">
+      <div class="stack faq-intro" data-space="lg">
+        <SectionHeader id="faq-h" eyebrow="FAQ" title="Frequently asked questions" lead="Admissions, scholarships, hostels and placements. For anything else, call the admissions helpline." />
+        <div class="cluster">
+          <Button href="tel:18001025661" icon="phone" iconPosition="start">1800 102 5661</Button>
+          <Button href={ownFaqs.length ? `/faqs#faq-${slug}` : "/faqs"} variant="tertiary">{ownFaqs.length > 8 ? `All ${ownFaqs.length} questions` : "All FAQs"}</Button>
+        </div>
+      </div>
+      <Accordion items={faq} exclusive headingLevel={3} />
+    </div>
+  </Section>
+</SiteLayout>
+
+<style>
+  /* Placement logos */
+  .logos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .logos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .logos { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+  .logos li { display: grid; place-items: center; aspect-ratio: 9 / 4; padding: var(--space-2) var(--space-3); background: var(--color-white); border: var(--border-width) solid var(--color-neutral-200); }
+  .logos :global(img) { inline-size: 100%; block-size: 100%; object-fit: contain; }
+
+  /* Leaders */
+  .leaders { display: grid; gap: var(--space-6); }
+  @media (min-width: 64rem) { .leaders:not([data-count="1"]) { grid-template-columns: 1fr 1fr; } }
+  figcaption { display: flex; flex-direction: column; gap: 2px; padding-block-start: var(--space-4); border-block-start: var(--border-width) solid var(--color-neutral-200); }
+
+  /* Articles */
+  .articles { display: grid; gap: var(--space-grid); grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); padding: 0; list-style: none; }
+  .articles > li { display: flex; }
+  .article { position: relative; flex: 1; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6) var(--space-6) var(--space-12); background: var(--color-white); border: var(--border-width) solid var(--color-neutral-200); border-block-start: 3px solid var(--accent); transition: box-shadow var(--duration-fast) var(--ease-standard); }
+  .article:hover { box-shadow: var(--shadow-2); }
+  .article-date { font-size: var(--text-caption); color: var(--color-neutral-600); }
+  .article-title { font: var(--weight-regular) var(--text-h5) / 1.3 var(--font-serif); }
+  .article-title a { color: var(--color-ink); text-decoration: none; }
+  .article-title a::after { content: ""; position: absolute; inset: 0; }
+  .article-title a:focus-visible { outline: none; box-shadow: none; }
+  .article:has(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .article:hover .article-title a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .article-sum { font-size: var(--text-sm); color: var(--color-neutral-700); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .article-go { position: absolute; inset-inline-start: var(--space-6); inset-block-end: var(--space-5); color: var(--color-blue); }
+
+  /* Testimonials */
+  .quotes { display: grid; gap: var(--space-grid); grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); padding: 0; list-style: none; }
+  .quotes > li { display: flex; }
+  .quote { flex: 1; display: flex; flex-direction: column; gap: var(--space-5); margin: 0; padding: var(--space-6); background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.14); }
+  .quote blockquote { margin: 0; flex: 1; font: var(--weight-light) var(--text-body) / 1.6 var(--font-serif); color: var(--color-white); }
+  .quote blockquote p::before { content: "\201C"; } .quote blockquote p::after { content: "\201D"; }
+  .quote figcaption { border-color: rgb(255 255 255 / 0.2); }
+  .q-name { font-weight: var(--weight-semibold); color: var(--color-white); }
+  .q-role { font-size: var(--text-sm); color: var(--color-blue-10); }
+
+  /* CMS sections */
+  .highlights, .checks { display: grid; gap: var(--space-3); padding: 0; list-style: none; }
+  .highlights { margin-block-start: var(--space-12); grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: var(--space-4) var(--space-grid); }
+  .highlights li, .checks li { display: flex; gap: var(--space-3); align-items: flex-start; }
+  .highlights li { padding-block-start: var(--space-4); border-block-start: var(--keyline-width) solid var(--keyline); }
+  .highlights :global(svg), .checks :global(svg) { flex: none; margin-block-start: 0.2em; color: var(--accent-strong); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; list-style: none; }
+  .vm { display: flex; flex-direction: column; gap: var(--space-4); padding-inline-start: var(--space-6); border-inline-start: var(--accent-edge) solid var(--accent); }
+  .vm-text { font: var(--weight-light) var(--text-h5) / 1.5 var(--font-serif); color: var(--color-ink); }
+
+  @media (min-width: 48rem) { .faq-intro { position: sticky; inset-block-start: calc(var(--sticky-offset) + var(--space-6)); } }
+</style>

@@ -1,0 +1,97 @@
+---
+/**
+ * Horizontal scroller: a scroll-snapping row of cards with previous and next
+ * buttons. Works with touch, trackpad and keyboard (the row is focusable).
+ * Put <li> items in the default slot.
+ */
+import Icon from "./Icon.astro";
+
+type Props = { label: string; tone?: "light" | "dark"; size?: "card" | "tile"; nav?: "top" | "sides" };
+const { label, tone = "light", size = "card", nav = "top" } = Astro.props;
+---
+
+<div class="scroller" data-scroller data-tone={tone} data-size={size} data-nav={nav}>
+  <div class="scroller-nav">
+    <button type="button" data-dir="-1" aria-label={`Previous: ${label}`}><Icon name="arrow-left" size={20} /></button>
+    <button type="button" data-dir="1" aria-label={`Next: ${label}`}><Icon name="arrow-right" size={20} /></button>
+  </div>
+  <ul class="scroller-track" aria-label={label} tabindex="0" data-track>
+    <slot />
+  </ul>
+</div>
+
+<style>
+  .scroller { position: relative; }
+  .scroller-nav { display: flex; justify-content: flex-end; gap: var(--space-2); margin-block-end: var(--space-4); }
+  .scroller-nav button {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: var(--radius-full);
+    background: var(--color-white);
+    color: var(--color-blue);
+    cursor: pointer;
+  }
+  .scroller-nav button:hover:not(:disabled) { background: var(--color-blue); color: var(--color-white); border-color: var(--color-blue); }
+  .scroller-nav button:disabled { opacity: 0.35; cursor: default; }
+  [data-tone="dark"] .scroller-nav button { background: transparent; border-color: rgb(255 255 255 / 0.4); color: var(--color-white); }
+  [data-tone="dark"] .scroller-nav button:hover:not(:disabled) { background: var(--color-white); color: var(--color-ink); }
+
+  .scroller-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(85%, 22rem);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0 0 var(--space-4);
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  /* On dark sections the scrollbar is white, not the browser's default black. */
+  [data-tone="dark"] .scroller-track { scrollbar-color: rgb(255 255 255 / 0.85) rgb(255 255 255 / 0.12); }
+  [data-tone="dark"] .scroller-track::-webkit-scrollbar { block-size: 6px; }
+  [data-tone="dark"] .scroller-track::-webkit-scrollbar-track { background: rgb(255 255 255 / 0.12); }
+  [data-tone="dark"] .scroller-track::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.85); border-radius: 3px; }
+  /* Arrows at the two ends of the row, over the first and last items. */
+  [data-nav="sides"] .scroller-nav {
+    position: absolute;
+    inset: 0 var(--space-2) var(--space-4);
+    z-index: 2;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    pointer-events: none;
+  }
+  [data-nav="sides"] .scroller-nav button { pointer-events: auto; border-color: transparent; box-shadow: var(--shadow-3); transition: opacity var(--duration-fast) var(--ease-standard); }
+  [data-nav="sides"] .scroller-nav button:disabled { opacity: 0; pointer-events: none; }
+  /* Small square tiles: six across on wide screens. */
+  [data-size="tile"] .scroller-track { grid-auto-columns: max(9.5rem, calc((100% - 5 * var(--space-2)) / 6)); gap: var(--space-2); }
+  .scroller-track:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 4px; }
+  .scroller-track > :global(li) { scroll-snap-align: start; }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-scroller]")) {
+    const track = root.querySelector<HTMLElement>("[data-track]")!;
+    const [prev, next] = root.querySelectorAll<HTMLButtonElement>("[data-dir]");
+    const update = () => {
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    };
+    for (const btn of [prev, next]) {
+      btn.addEventListener("click", () => {
+        const step = Math.max(track.clientWidth * 0.8, 240) * Number(btn.dataset.dir);
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        track.scrollBy({ left: step, behavior: reduce ? "auto" : "smooth" });
+      });
+    }
+    track.addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", update);
+    update();
+  }
+</script>

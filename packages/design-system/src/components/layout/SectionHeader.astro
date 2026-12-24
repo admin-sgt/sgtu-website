@@ -1,0 +1,63 @@
+---
+/**
+ * Heading block that opens a section: optional index numeral ("01"), eyebrow,
+ * title, lead and an action link. Put <em> in the title for the brand's
+ * italic emphasis, via the `title` slot.
+ */
+import Button from "../primitives/Button.astro";
+
+type Props = {
+  title?: string;
+  eyebrow?: string;
+  lead?: string;
+  /** Section numeral, e.g. "01" (brand book divider pages). */
+  index?: string;
+  as?: "h1" | "h2" | "h3";
+  size?: "display" | "h1" | "h2" | "h3";
+  align?: "start" | "center";
+  action?: { label: string; href: string };
+  id?: string;
+  class?: string;
+};
+
+const {
+  title,
+  eyebrow,
+  lead,
+  index,
+  as: Heading = "h2",
+  size = "h2",
+  align = "start",
+  action,
+  id,
+  class: className,
+} = Astro.props;
+const hasTitleSlot = Astro.slots.has("title");
+---
+
+<header class:list={["sh", className]} data-align={align}>
+  <div class="text">
+    {index && <p class="index" aria-hidden="true">{index}</p>}
+    {eyebrow && <p class="t-eyebrow eyebrow">{eyebrow}</p>}
+    <Heading id={id} class={`t-${size} title`}>
+      {hasTitleSlot ? <slot name="title" /> : title}
+    </Heading>
+    {lead && <p class="t-lead lead">{lead}</p>}
+    <slot />
+  </div>
+  {action && (
+    <div class="action">
+      <Button href={action.href} variant="tertiary">{action.label}</Button>
+    </div>
+  )}
+</header>
+
+<style>
+  .sh { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-8); margin-block-end: clamp(var(--space-8), 4vw, var(--space-12)); }
+  .text { display: flex; flex-direction: column; gap: var(--space-3); max-inline-size: 52rem; }
+  .sh[data-align="center"] { justify-content: center; text-align: center; }
+  .sh[data-align="center"] .text { align-items: center; margin-inline: auto; }
+  .index { font: var(--weight-light) var(--text-statement) / var(--leading-none) var(--font-serif); color: var(--heading-highlight); margin-block-end: var(--space-2); }
+  .lead { color: var(--text-muted); max-inline-size: var(--measure); }
+  .action { flex: none; }
+</style>

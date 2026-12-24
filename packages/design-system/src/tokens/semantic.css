@@ -1,0 +1,118 @@
+/*
+ * Semantic colour roles. Components read only these.
+ *
+ * Surfaces: put data-surface on any element to switch every role inside it.
+ *   light (default) · muted · tint · brand · deep · ink
+ * Brand rule (p23): SGTU Blue leads, Deep Blue structures, Cyan accents,
+ * Almost Black and White carry text. White on Cyan fails WCAG (2.5:1), so
+ * Cyan is never a background for white text.
+ */
+:root,
+[data-surface="light"],
+[data-surface="muted"],
+[data-surface="tint"] {
+  color-scheme: light;
+  --surface: var(--color-white);
+  --surface-raised: var(--color-white);
+  --surface-sunken: var(--color-neutral-50);
+  --text: var(--color-ink);
+  --text-muted: var(--color-neutral-600);
+  --heading: var(--color-ink);
+  --highlight: var(--color-blue);           /* eyebrows, small highlighted text */
+  --heading-highlight: var(--color-blue);   /* second half of a title pair, large only */
+  --link: var(--color-blue);
+  --link-hover: var(--color-deep-blue);
+  --border: var(--color-neutral-200);
+  --border-strong: var(--color-neutral-300);
+  --border-control: var(--color-neutral-500); /* >= 3:1 for form controls */
+  --keyline: var(--color-blue);
+  --focus: var(--color-blue);
+  --focus-offset-color: var(--color-white);
+  --action: var(--color-blue);
+  --action-hover: var(--color-deep-blue);
+  --action-ink: var(--color-white);
+  --action-quiet: var(--color-blue);         /* outline / text buttons */
+  --action-quiet-hover-bg: var(--color-blue-10);
+  --scrim: rgb(0 14 22 / 0.6);
+}
+
+[data-surface="muted"] {
+  --surface: var(--color-neutral-50);
+  --surface-sunken: var(--color-neutral-100);
+  --border: var(--color-neutral-300);
+}
+
+[data-surface="tint"] {
+  --surface: var(--color-blue-10);
+  --surface-sunken: var(--color-white);
+  --text-muted: var(--color-neutral-700);
+  --border: var(--color-blue-40);
+  --border-strong: var(--color-blue-70);
+  --focus-offset-color: var(--color-blue-10);
+}
+
+[data-surface="brand"],
+[data-surface="deep"],
+[data-surface="ink"] {
+  color-scheme: dark;
+  --text: var(--color-white);
+  --text-muted: var(--color-blue-10);
+  --heading: var(--color-white);
+  --highlight: var(--color-white);
+  --heading-highlight: var(--color-white);
+  --link: var(--color-white);
+  --link-hover: var(--color-cyan-10);
+  --border: rgb(255 255 255 / 0.24);
+  --border-strong: rgb(255 255 255 / 0.48);
+  --border-control: rgb(255 255 255 / 0.72);
+  --keyline: var(--color-cyan);
+  --focus: var(--color-white);
+  --action: var(--color-white);
+  --action-hover: var(--color-blue-10);
+  --action-ink: var(--color-blue);
+  --action-quiet: var(--color-white);
+  --action-quiet-hover-bg: rgb(255 255 255 / 0.12);
+}
+
+[data-surface="brand"] {
+  --surface: var(--color-blue);
+  --surface-raised: var(--color-deep-blue);
+  --surface-sunken: var(--color-deep-blue);
+  --focus-offset-color: var(--color-blue);
+}
+
+[data-surface="deep"] {
+  --surface: var(--color-deep-blue);
+  --surface-raised: var(--color-blue);
+  --surface-sunken: var(--color-ink);
+  --heading-highlight: var(--color-cyan);   /* 3.5:1, headings only */
+  --focus-offset-color: var(--color-deep-blue);
+}
+
+[data-surface="ink"] {
+  --surface: var(--color-ink);
+  --surface-raised: var(--color-neutral-800);
+  --surface-sunken: var(--color-ink);
+  --text-muted: var(--color-neutral-300);
+  --highlight: var(--color-cyan);           /* 7.7:1 */
+  --heading-highlight: var(--color-cyan);
+  --link: var(--color-cyan);
+  --link-hover: var(--color-cyan-40);
+  --focus: var(--color-cyan);
+  --action: var(--color-cyan);
+  --action-hover: var(--color-white);
+  --action-ink: var(--color-ink);
+  --focus-offset-color: var(--color-ink);
+}
+
+/* Status colours: text shades pass 4.5:1 on white and on their tint. */
+:root {
+  --status-info: var(--color-blue-strong);
+  --status-info-bg: var(--color-blue-10);
+  --status-success: var(--color-mint-strong);
+  --status-success-bg: var(--color-mint-10);
+  --status-warning: var(--color-coral-strong);
+  --status-warning-bg: var(--color-coral-10);
+  --status-danger: var(--color-sweet-strong);
+  --status-danger-bg: var(--color-sweet-10);
+}

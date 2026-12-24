@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_site_photos",
+  "info": {
+    "displayName": "Photo",
+    "icon": "picture",
+    "description": "An image with its alt text (leave alt empty for a decorative photo)"
+  },
+  "options": {},
+  "attributes": {
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "alt": {
+      "type": "string",
+      "required": false
+    }
+  }
+}

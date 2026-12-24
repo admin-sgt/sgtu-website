@@ -1,0 +1,360 @@
+---
+/**
+ * v2 home, following the common flow of India's top private universities:
+ * admissions-first immersive hero with recognition figures,
+ * placement companies, discipline explorer, partner universities, programmes,
+ * numbers, placements, research, campus life, news,
+ * alumni, approvals.
+ */
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import ImmersiveHero from "@sgtu/design-system/components/blocks/ImmersiveHero.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import Rail from "@sgtu/design-system/components/layout/Rail.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import Icon from "@sgtu/design-system/components/primitives/Icon.astro";
+import Img from "@sgtu/design-system/components/primitives/Img.astro";
+import ProgrammeCard from "@sgtu/design-system/components/content/ProgrammeCard.astro";
+import Tabs from "@sgtu/design-system/components/content/Tabs.astro";
+import Card from "@sgtu/design-system/components/content/Card.astro";
+import Quote from "@sgtu/design-system/components/content/Quote.astro";
+import LogoWall from "@sgtu/design-system/components/content/LogoWall.astro";
+import Media from "@sgtu/design-system/components/content/Media.astro";
+import PlacementCompanies from "@/components/PlacementCompanies.astro";
+import FigureStrip from "@/components/FigureStrip.astro";
+import SiteCard from "@sgtu/design-system/components/content/SiteCard.astro";
+import { otherPartnerUniversities, partnerUniversities } from "@/data/partners";
+import { getImage } from "astro:assets";
+import { getUniversity } from "@/lib/sites";
+import { asset, img } from "@/lib/media";
+import { clusterAccent } from "@/lib/school";
+import { catalogue, clusters, levels, schools, shortDuration } from "@/data/academics";
+import { approvals, impact, recruiterQuote, stats } from "@/data/legacy/home";
+import { alumni } from "@/data/legacy/people";
+import { formatDate, news } from "@/data/legacy/news";
+import { links, site } from "@/data/legacy/site";
+
+const university = await getUniversity();
+const live = (p: string) => `https://sgtuniversity.ac.in${p}`;
+const schoolName = (slug: string) => schools.find((s) => s.slug === slug)?.name;
+const fig = (i: number) => `${stats[i].value.toLocaleString("en-IN")}${stats[i].suffix ?? ""}`;
+
+const filmPoster = (await getImage({ src: asset("/media/stills/campus-aerial.jpg")!, width: 1600, format: "webp" })).src;
+const poster = img("/media/film/hero-reel-poster.jpg", "Students on the SGT University campus");
+const clusterImage = {
+  health: img("/media/photos/medical-patient-care.jpg", "Medical students attending to a patient", "50% 40%"),
+  science: img("/media/photos/engineering-ai-lab.jpg", "Students in the artificial intelligence lab", "50% 45%"),
+  business: img("/media/stills/lecture-hall.jpg", "A lecture in progress"),
+  arts: img("/media/photos/design-runway.jpg", "Models on the runway at the student fashion show", "50% 30%"),
+};
+
+const showProgrammes = false;
+const tabLevels = levels.filter((l) => catalogue.some((c) => c.level === l.id && !c.online)).slice(0, 4);
+const featured = (level: string) =>
+  catalogue.filter((c) => c.level === level && !c.online).sort((a, b) => Number(Boolean(b.detailed)) - Number(Boolean(a.detailed))).slice(0, 8);
+
+const partnerLogos = partnerUniversities.map((p) => img(p.file, p.name));
+const latest = news.filter((n) => !n.poster).slice(0, 8);
+// Campus events, photos from the SGT Online site's campus gallery (sgtonline.in, Nov 2026).
+const life = [
+  { image: img("/media/events/diwali.jpg", "Students and staff light the ceremonial lamp on stage at the Diwali celebration", "50% 50%"), title: "Diwali celebrations", tag: "Festivals" },
+  { image: img("/media/events/holi.jpg", "A crowd of students celebrating Holi under a shower of colour", "50% 40%"), title: "Holi on campus", tag: "Festivals" },
+  { image: img("/media/events/janmashtami.webp", "Students dressed as Radha and Krishna at the Janmashtami celebration", "50% 35%"), title: "Janmashtami", tag: "Festivals" },
+  { image: img("/media/events/teej-swing.webp", "A student on a marigold-decked swing at the Teej celebration", "60% 40%"), title: "Teej", tag: "Festivals" },
+  { image: img("/media/events/classical-dance.webp", "Dancers in white perform a classical dance on a stage lined with lamps", "50% 55%"), title: "Classical dance evening", tag: "Culture" },
+  { image: img("/media/events/synergy-rocket.jpg", "A student launches a model rocket on the sports ground during Synergy", "50% 60%"), title: "Synergy, the innovation festival", tag: "Innovation" },
+  { image: img("/media/events/i-love-sgt.jpg", "Students beside a floral 'I love SGT' installation on the campus lawn", "50% 60%"), title: "Celebrations on the lawns", tag: "Campus" },
+  { image: img("/media/events/floral-stage.webp", "Guests in front of a marigold-decked stage at a campus ceremony", "50% 50%"), title: "Campus ceremonies", tag: "Traditions" },
+];
+const approvalLogos = approvals.map((a) => ({ src: a.src, alt: a.name, width: 160, height: 80 }));
+---
+
+<SiteLayout site={university} title="SGT University, Gurugram | NAAC A+ Multidisciplinary University" description={site.description}>
+  <ImmersiveHero
+    pauseButton={false}
+    class="home-hero"
+    image={poster}
+    video={[
+      { src: "/media/film/hero-reel-1280.mp4", media: "(min-width: 48rem)" },
+      { src: "/media/film/hero-reel-854.mp4" },
+    ]}
+    eyebrow="Admissions 2026–27"
+  >
+    <Fragment slot="title">Admissions <em>open</em> now.</Fragment>
+    <Fragment slot="lead">
+      Nineteen faculties, a teaching hospital and a campus of more than 70 acres in Gurugram, Delhi NCR.
+      <a class="hero-scholarship" href="/admissions#scholarships"><Icon name="award" size="sm" /><span>Merit scholarships of up to 100&nbsp;%</span><Icon name="arrow-right" size="sm" /></a>
+    </Fragment>
+    <Fragment slot="actions">
+      <Button href="/admissions" size="lg">Apply now</Button>
+    </Fragment>
+    <div slot="bottom" class="hero-bottom">
+      <FigureStrip label="Recognition" class="hero-proof" items={[
+        { value: "NAAC A+", label: "Accredited university" },
+        { value: "61st", label: `in the world for Good Health, THE Impact ${impact.year}` },
+        { value: impact.overall, label: `Overall, THE Impact Rankings ${impact.year}` },
+        { value: "UGC", label: "Recognised; approved by NMC, DCI and INC" },
+        { value: "200+", label: "Programmes across 19 faculties" },
+        { value: "₹42 LPA", label: "Highest placement package" },
+      ]} />
+    </div>
+  </ImmersiveHero>
+
+  <!-- Placement companies -->
+  <PlacementCompanies />
+
+  <!-- Explore by discipline -->
+  <Section labelledby="disc-h">
+    <SectionHeader id="disc-h" eyebrow="Academics" lead="Nineteen faculties in four families. Pick yours." action={{ label: "All faculties", href: "/academics" }}>
+      <Fragment slot="title">Explore <em>by</em> discipline</Fragment>
+    </SectionHeader>
+    <div class="bento reveal">
+      {
+        clusters.map((c, i) => {
+          const list = schools.filter((s) => s.cluster === c.id);
+          return (
+            <article class="bento-tile" data-i={i} data-accent={clusterAccent[c.id]}>
+              <Img image={clusterImage[c.id]} sizes="(min-width: 64rem) 50vw, 100vw" />
+              <div class="bento-body" data-surface="ink">
+                <p class="bento-count">{list.length} faculties</p>
+                <h3 class="t-h3">{c.label}</h3>
+                <ul role="list" class="bento-links">
+                  {list.map((s) => <li><a href={`/${s.slug}`}>{s.name}</a></li>)}
+                </ul>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </Section>
+
+  <!-- Partner universities -->
+  <Section labelledby="partners-h" space="sm" class="partners-sec">
+    <SectionHeader id="partners-h" eyebrow="International partners" lead="Universities abroad that SGT works with on student and faculty exchange, research and short programmes." action={{ label: "International relations", href: live("/office-of-external-affairs") }}>
+      <Fragment slot="title">Our international <em>partner</em> universities</Fragment>
+    </SectionHeader>
+    <ul class="partner-logos" role="list" aria-label="Partner universities">
+      {partnerLogos.map((p) => <li><Img image={p} sizes="11rem" /></li>)}
+    </ul>
+    <p class="t-small partner-more">Also: {otherPartnerUniversities.join(", ")}.</p>
+  </Section>
+
+  <!-- Programmes (hidden for now; set showProgrammes to true to restore) -->
+  {showProgrammes && (
+    <Section surface="muted" labelledby="prog-h">
+      <SectionHeader id="prog-h" eyebrow="Programmes" title="Diploma to doctorate" lead="Popular programmes by level. Every programme page lists eligibility, fees, scholarships and careers." action={{ label: `All ${catalogue.length} programmes`, href: "/programmes" }} />
+      <Tabs label="Programme level" tabs={tabLevels.map((l) => ({ id: l.id, label: l.plural }))}>
+        {
+          tabLevels.map((l) => (
+            <div slot={l.id} class="grid" data-cols="4">
+              {featured(l.id).map((p) => (
+                <ProgrammeCard title={p.name} href={p.href} level={p.level} school={schoolName(p.school)} duration={shortDuration(p.duration)} mode={p.mode ?? undefined} />
+              ))}
+            </div>
+          ))
+        }
+      </Tabs>
+    </Section>
+  )}
+
+  <!-- Research -->
+  <Section labelledby="res-h">
+    <div class="res-head">
+      <SectionHeader id="res-h" eyebrow="Research and innovation">
+        <Fragment slot="title">Built to make, test <em>and</em> launch</Fragment>
+      </SectionHeader>
+      <div class="res-side">
+        <p class="t-lead">Centres of excellence in AI, deep technology and cosmology, a Medical Cobotics Centre with IIT Delhi's I-Hub Foundation and an Atal Community Innovation Centre.</p>
+        <div class="cluster"><Button href="/research">Research at SGT</Button><Button href="/centres" variant="tertiary">Centres of excellence</Button></div>
+      </div>
+    </div>
+    <figure class="res-banner reveal">
+      <Img image={img("/media/photos/research-characterisation.jpg", "Researchers in lab coats examining a sample together in a materials characterisation lab")} sizes="(min-width: 80rem) 75rem, 100vw" />
+      <figcaption class="visually-hidden">Researchers examining a sample together in a materials characterisation lab</figcaption>
+      <FigureStrip label="Research at a glance" class="res-figs" items={[
+        { value: "800+", label: "Patents" },
+        { value: "10,000+", label: "Research publications" },
+        { value: "100+", label: "Start-ups incubated" },
+      ]} />
+    </figure>
+    <ul class="res-centres" role="list" aria-label="Centres of excellence">
+      {[
+        { name: "Artificial Intelligence", kind: "Centre of excellence", href: "/centres" },
+        { name: "Deep Technology", kind: "Centre of excellence", href: "/centres" },
+        { name: "Cosmology", kind: "Centre of excellence", href: "/centres" },
+        { name: "Medical Cobotics", kind: "Centre of excellence", note: "With IIT Delhi's I-Hub Foundation", href: "/centres/medical-cobotics" },
+        { name: "Atal Community Innovation Centre", kind: "Innovation centre", href: "/centres" },
+      ].map((c) => (
+        <li><SiteCard name={c.name} href={c.href} kindLabel={c.kind} description={c.note} accent="purple" headingLevel={3} /></li>
+      ))}
+    </ul>
+  </Section>
+
+  <!-- Numbers -->
+  <Section surface="deep" labelledby="num-h" accentEdge="top">
+    <SectionHeader id="num-h" eyebrow="SGT in numbers">
+      <Fragment slot="title">A university <em>built</em> to practise</Fragment>
+    </SectionHeader>
+    <ul class="numbers reveal" role="list">
+      <li class="n-big" data-surface="brand"><strong>{fig(0)}</strong><span>{stats[0].label}</span><small>{stats[0].note}</small></li>
+      <li><strong>{fig(1)}</strong><span>{stats[1].label}</span></li>
+      <li><strong>{fig(2)}</strong><span>{stats[2].label}</span></li>
+      <li class="n-accent"><strong>{fig(4)}</strong><span>{stats[4].label}</span></li>
+      <li><strong>{fig(3)}</strong><span>{stats[3].label}</span></li>
+      <li class="n-wide"><strong>{fig(5)}</strong><span>{stats[5].label}</span><small>{stats[5].note}</small></li>
+    </ul>
+    <p class="t-caption numbers-source">Figures as published on sgtuniversity.ac.in, November 2026.</p>
+  </Section>
+
+  <!-- Placements -->
+  <Section id="careers" surface="muted" labelledby="car-h">
+    <div class="split" data-ratio="5:7" data-align="start">
+      <div class="stack" data-space="lg">
+        <SectionHeader id="car-h" eyebrow="Placements" lead="The Corporate Resource Centre trains, counsels and places students with recruiters across health, technology, finance and industry.">
+          <Fragment slot="title">From campus <em>to</em> career</Fragment>
+        </SectionHeader>
+        <Quote quote={recruiterQuote.quote} name="Recruiter feedback" role="Corporate Resource Centre" />
+        <div><Button href={live("/corporate-resource-center")} variant="tertiary">Placements and training</Button></div>
+      </div>
+      <Media image={img("/media/stills/convocation.jpg", "Graduates throw their caps at convocation")} ratio="4:3" class="reveal" />
+    </div>
+  </Section>
+
+  <!-- Campus life -->
+  <Section surface="ink" labelledby="life-h">
+    <SectionHeader id="life-h" eyebrow="Campus life" lead="Diwali, Holi, Janmashtami, Teej, cultural evenings and Synergy: a campus that stays busy after the last lecture.">
+      <Fragment slot="title">Life <em>beyond</em> the lecture hall</Fragment>
+    </SectionHeader>
+    <div class="life">
+      <figure class="film">
+        <video controls preload="none" playsinline poster={filmPoster} aria-label="The SGT University campus film">
+          <source src="/media/film/sgt-film-1600.mp4" type="video/mp4" />
+        </video>
+        <figcaption>The campus film</figcaption>
+      </figure>
+      <Rail label="Campus events" item="sm">
+        {life.map((m) => (
+          <li class="moment">
+            <figure>
+              <Img image={m.image} sizes="15rem" />
+              <figcaption><span class="tag">{m.tag}</span>{m.title}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </Rail>
+    </div>
+  </Section>
+
+  <!-- News -->
+  <Section labelledby="news-h">
+    <SectionHeader id="news-h" eyebrow="News and events" title="Happening at SGT" />
+    <Rail label="Latest news" item="md">
+      {latest.map((n) => (
+        <li>
+          <Card title={n.title} href={`/news-and-events/${n.slug}`} eyebrow={n.school ? schoolName(n.school) ?? n.category : n.category} image={n.image} meta={n.date ? [{ icon: "calendar", text: formatDate(n.date)!, label: "Published" }] : undefined} />
+        </li>
+      ))}
+    </Rail>
+    <div class="more"><Button href="/news-and-events" variant="tertiary">All news and events</Button></div>
+  </Section>
+
+  <!-- Alumni -->
+  <Section surface="tint" labelledby="alum-h">
+    <SectionHeader id="alum-h" eyebrow="Alumni" title="In their words" />
+    <Rail label="Alumni stories" item="lg">
+      {alumni.map((a) => <li class="quote-item"><Quote quote={a.quote} name={a.name} role={a.role} /></li>)}
+    </Rail>
+  </Section>
+
+  <Section space="sm" labelledby="appr-h">
+    <h2 id="appr-h" class="t-h4 appr-title">Recognised and approved by</h2>
+    <LogoWall logos={approvalLogos} label="Statutory approvals" />
+  </Section>
+</SiteLayout>
+
+
+<style>
+  /* Finder bar inside the hero */
+
+  .partner-logos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .partner-logos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .partner-logos { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+  .partner-logos li { display: grid; place-items: center; aspect-ratio: 245 / 123; padding: var(--space-2); background: var(--color-white); border: var(--border-width) solid var(--border); }
+  .partner-logos :global(img) { inline-size: 100%; block-size: 100%; object-fit: contain; }
+  .partner-more { margin-block-start: var(--space-4); color: var(--text-muted); }
+
+  /* Recognition figures on the hero film */
+  /* A supporting fact that links on, styled as text so only Apply now is filled. */
+  .hero-scholarship { display: flex; align-items: center; gap: var(--space-2); inline-size: fit-content; margin-block-start: var(--space-4); color: var(--color-white); font-weight: var(--weight-semibold); text-decoration: none; }
+  .hero-scholarship span { text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.5); text-underline-offset: 0.25em; }
+  .hero-scholarship:hover { color: var(--color-white); }
+  .hero-scholarship:hover span { text-decoration-color: var(--color-cyan); text-decoration-thickness: 2px; }
+  .hero-scholarship :global(.icon) { color: var(--color-cyan); flex: none; }
+  /* Keep the recognition strip above the fold on laptop-height screens */
+  @media (min-width: 64rem) and (max-height: 60rem) {
+    :global(.home-hero .ih-content) { padding-block: var(--space-10) var(--space-6); }
+    :global(.home-hero .ih-text) { gap: var(--space-4); }
+    :global(.home-hero .ih-title) { font-size: clamp(3rem, 8.5svh, 6rem); }
+    :global(.hero-proof) { padding-block: var(--space-4); }
+  }
+  .hero-bottom { display: flex; flex-direction: column; gap: var(--space-6); }
+
+
+  /* Discipline bento */
+  .bento { display: grid; gap: var(--space-grid); }
+  @media (min-width: 40rem) { .bento { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64rem) { .bento { grid-template-columns: repeat(4, 1fr); } }
+  .bento-tile { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-block-size: 32rem; overflow: hidden; isolation: isolate; border-block-end: 6px solid var(--accent); }
+  .bento-tile .t-h3 { font-size: var(--text-h4); }
+  @media (min-width: 64rem) { .bento-body { min-block-size: 18rem; } }
+  .bento-tile :global(img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; z-index: -2; transition: transform var(--duration-slow) var(--ease-standard); }
+  .bento-tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(0 14 22 / 0.9) 0%, rgb(0 14 22 / 0.55) 45%, rgb(0 14 22 / 0.05) 100%); }
+  @media (prefers-reduced-motion: no-preference) { .bento-tile:hover :global(img) { transform: scale(1.04); } }
+  .bento-body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); background: transparent; }
+  .bento-count { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-white); }
+  .bento-count::before { content: ""; inline-size: 0.75rem; block-size: 0.75rem; background: var(--accent); }
+  .bento-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding: 0; list-style: none; font-size: var(--text-sm); }
+  .bento-links a { color: var(--color-white); text-decoration: none; border-block-end: 1px solid rgb(255 255 255 / 0.35); }
+  .bento-links a:hover { border-color: var(--accent); }
+
+  /* Numbers bento */
+  .numbers { display: grid; gap: var(--space-grid); grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); padding: 0; list-style: none; }
+  @media (min-width: 64rem) { .numbers { grid-template-columns: repeat(4, 1fr); } .n-big { grid-row: span 2; grid-column: span 2; } .n-wide { grid-column: 1 / -1; } }
+  .numbers li { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-2); min-block-size: 9rem; padding: var(--space-6); background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); }
+  .numbers strong { font: var(--weight-light) var(--text-h1) / 1 var(--font-serif); color: var(--color-white); }
+  .n-big strong { font-size: var(--text-statement); }
+  .numbers span { font-weight: var(--weight-medium); }
+  .numbers small { font-size: var(--text-sm); color: var(--text-muted); }
+  .n-accent { background: var(--color-cyan) !important; border-color: transparent !important; }
+  .n-accent strong, .n-accent span { color: var(--color-ink); }
+  .numbers-source { margin-block-start: var(--space-6); }
+
+  .res-head { display: grid; gap: var(--space-6); align-items: end; margin-block-end: var(--space-10); }
+  @media (min-width: 64rem) { .res-head { grid-template-columns: 7fr 5fr; gap: var(--space-16); } }
+  /* Centres reuse SiteCard, the site's card for microsites, so they read as links. */
+  .res-centres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: var(--space-grid); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+  .res-centres > li { display: flex; }
+  .res-centres > li > :global(*) { flex: 1; }
+  .res-side { display: flex; flex-direction: column; gap: var(--space-5); }
+  /* Research figures: same strip as the hero, over the photo's lower-left on
+     larger screens; under the photo on phones (solid, as there is no photo behind it). */
+  .res-banner :global(.res-figs) { position: absolute; inset-inline-start: 0; inset-block-end: 0; inline-size: min(100%, 44rem); }
+  @media (max-width: 47.99rem) { .res-banner :global(.res-figs) { position: static; inline-size: 100%; background: var(--color-ink); } }
+  .res-banner { position: relative; margin: 0; border-inline-start: var(--accent-edge) solid var(--accent); }
+  .res-banner :global(img) { display: block; inline-size: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 62% 35%; }
+  @media (min-width: 48rem) { .res-banner :global(img) { aspect-ratio: 21 / 9; } }
+
+  .life { display: grid; gap: var(--space-8); }
+  @media (min-width: 64rem) { .life { grid-template-columns: 7fr 5fr; align-items: start; } }
+  .film { margin: 0; }
+  .film video { inline-size: 100%; aspect-ratio: 16 / 9; background: #000; border-inline-start: var(--accent-edge) solid var(--accent); }
+  .film figcaption { margin-block-start: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
+  .moment figure { position: relative; margin: 0; inline-size: 100%; }
+  .moment :global(img) { inline-size: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  .moment figcaption { position: absolute; inset-inline: 0; inset-block-end: 0; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-12) var(--space-4) var(--space-4); font-weight: var(--weight-medium); background: linear-gradient(0deg, rgb(0 14 22 / 0.92) 0%, rgb(0 14 22 / 0.75) 55%, transparent 100%); }
+  .moment .tag { font-size: var(--text-caption); color: var(--color-cyan); }
+  .more { margin-block-start: var(--space-4); }
+  .quote-item { padding: var(--space-8); background: var(--color-white); }
+  .appr-title { margin-block-end: var(--space-6); }
+</style>

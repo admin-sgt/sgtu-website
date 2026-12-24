@@ -1,0 +1,35 @@
+---
+/**
+ * Home for centres of excellence, clubs, departments and offices from the site
+ * registry. Faculties have their own template ([school]/index.astro).
+ * Still a scaffold: these pages get their design in a later step.
+ */
+import type { GetStaticPaths } from "astro";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import Notice from "@sgtu/design-system/components/blocks/Notice.astro";
+import { siteKinds } from "@sgtu/design-system/tokens";
+import { getMicrosites, type Site } from "@/lib/sites";
+
+export const getStaticPaths = (async () => {
+  const sites = (await getMicrosites()).filter((s) => s.data.kind !== "school");
+  return sites.map((site) => ({ params: { site: site.data.path.slice(1) }, props: { site } }));
+}) satisfies GetStaticPaths;
+
+const { site } = Astro.props as { site: Site };
+const parentHref = site.data.kind === "club" ? "/clubs" : "/centres";
+const parentLabel = site.data.kind === "club" ? "Clubs and societies" : "Centres of excellence";
+---
+
+<SiteLayout site={site} title={site.data.name} noindex>
+  <PageHeader
+    eyebrow={siteKinds[site.data.kind].label}
+    title={site.data.name}
+    lead={site.data.description}
+    breadcrumbs={[{ label: "Home", href: "/" }, { label: parentLabel, href: parentHref }, { label: site.data.shortName ?? site.data.name, href: site.data.path }]}
+  />
+  <Section>
+    <Notice title="Page in preparation">This page is being prepared. Its header, lockup, accent and footer come from the site registry (src/content/sites.json).</Notice>
+  </Section>
+</SiteLayout>

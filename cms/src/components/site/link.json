@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_site_links",
+  "info": {
+    "displayName": "Link",
+    "icon": "link",
+    "description": "A labelled link"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "href": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

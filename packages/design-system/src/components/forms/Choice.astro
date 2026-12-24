@@ -1,0 +1,14 @@
+---
+/** One checkbox or radio with its label and optional hint. */
+import type { HTMLAttributes } from "astro/types";
+type Props = { label: string; name: string; type?: "checkbox" | "radio"; value?: string; hint?: string; id?: string } & Omit<
+  HTMLAttributes<"input">,
+  "type" | "name" | "id"
+>;
+const { label, name, type = "checkbox", value, hint, id = `f-${name}-${value ?? "on"}`.replace(/\s+/g, "-"), ...rest } = Astro.props;
+---
+
+<label class="choice" for={id}>
+  <input type={type} id={id} name={name} value={value} {...rest} />
+  <span>{label}{hint && <span class="choice-hint">{hint}</span>}</span>
+</label>

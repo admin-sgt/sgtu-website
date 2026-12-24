@@ -1,0 +1,138 @@
+---
+/**
+ * Research at SGT University: the Research and Development Cell.
+ * hero with key figures · about, vision and mission · research offices and
+ * facilities · Director's message · R&D team · advisory board · summer
+ * internships · committees · policies. Content from src/data/research.ts.
+ */
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import ImmersiveHero from "@sgtu/design-system/components/blocks/ImmersiveHero.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import SubNav from "@sgtu/design-system/components/navigation/SubNav.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import PersonCard from "@sgtu/design-system/components/content/PersonCard.astro";
+import SiteCard from "@sgtu/design-system/components/content/SiteCard.astro";
+import DownloadList from "@/components/DownloadList.astro";
+import FigureStrip from "@/components/FigureStrip.astro";
+import LeaderMessage from "@/components/LeaderMessage.astro";
+import { advisoryBoard, director, explore, figures, internships, intro, mission, otherCommittees, policies, team, ugcCommittees, vision } from "@/data/research";
+import { getUniversity } from "@/lib/sites";
+import { img } from "@/lib/media";
+
+const university = await getUniversity();
+const phd = explore.find((e) => e.name === "Ph.D. Cell")!.href;
+---
+
+<SiteLayout site={university} title="Research and Development | SGT University" description="The Research and Development Cell at SGT University: research figures, facilities, the Director's message, team, advisory board, committees and research policies.">
+  <ImmersiveHero
+    size="medium"
+    image={img("/media/photos/research-synthesis.jpg", "A researcher at work in a chemistry synthesis laboratory")}
+    eyebrow="Research and Development Cell"
+    title="Research at SGT University"
+    lead="Funded projects, publications, patents and start-ups across 18 faculties, supported by shared instrumentation and an innovation centre."
+  >
+    <Fragment slot="actions">
+      <Button href="#explore" size="lg">Explore research</Button>
+      <Button href={phd} size="lg" variant="secondary">Ph.D. admissions</Button>
+    </Fragment>
+    <FigureStrip slot="bottom" label="Research at a glance" items={figures} />
+  </ImmersiveHero>
+
+  <SubNav label="Research" sticky current="" items={[
+    { label: "About", href: "#about" },
+    { label: "Explore", href: "#explore" },
+    { label: "Director", href: "#director" },
+    { label: "Team", href: "#team" },
+    { label: "Advisory board", href: "#advisory" },
+    { label: "Internships", href: "#internships" },
+    { label: "Committees", href: "#committees" },
+    { label: "Policies", href: "#policies" },
+  ]} />
+
+  <!-- About -->
+  <Section id="about" labelledby="about-h">
+    <div class="split" data-ratio="5:7" data-align="start">
+      <SectionHeader id="about-h" eyebrow="About the Cell" title="Research and Development Cell" />
+      <div class="prose about">{intro.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </Section>
+
+  <!-- Vision and mission -->
+  <Section id="vision" surface="muted" labelledby="vm-h">
+    <h2 id="vm-h" class="visually-hidden">Vision and mission</h2>
+    <div class="split" data-ratio="1:1" data-align="start">
+      <div class="vm"><p class="t-eyebrow">Vision</p><p class="vm-text">{vision}</p></div>
+      <div class="vm">
+        <p class="t-eyebrow">Mission</p>
+        <ul class="mission" role="list">{mission.map((m) => <li>{m}</li>)}</ul>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Offices and facilities -->
+  <Section id="explore" labelledby="exp-h">
+    <SectionHeader id="exp-h" eyebrow="Explore" title="Research offices and facilities" lead="Projects, publications, laboratories, intellectual property and doctoral research." />
+    <ul class="explore" role="list">
+      {explore.map((e) => <li><SiteCard name={e.name} href={e.href} kindLabel={e.kind} description={e.text} accent="purple" headingLevel={3} /></li>)}
+    </ul>
+  </Section>
+
+  <!-- Director -->
+  <Section id="director" surface="tint" labelledby="dir-h">
+    <SectionHeader id="dir-h" eyebrow="Leadership" title="Message from the Director" />
+    <LeaderMessage name={director.name} role={director.role} message={director.message} photo={img(director.photo, director.name)} main />
+  </Section>
+
+  <!-- Team -->
+  <Section id="team" labelledby="team-h">
+    <SectionHeader id="team-h" eyebrow="People" title="Research and Development team" />
+    <div class="grid" data-cols="4">
+      {team.map((p) => <PersonCard name={p.name} role={p.role} photo={img(p.photo, p.name)} variant="compact" headingLevel={3} />)}
+    </div>
+  </Section>
+
+  <!-- Advisory board -->
+  <Section id="advisory" surface="muted" labelledby="adv-h">
+    <SectionHeader id="adv-h" eyebrow="Guidance" title="Research Advisory Board" lead="Scientists and research leaders from national institutions and industry who advise the University on its research direction." />
+    <div class="grid" data-cols="4">
+      {advisoryBoard.map((p) => <PersonCard name={p.name} role={p.role} affiliation={p.affiliation} photo={img(p.photo, p.name)} variant="compact" headingLevel={3} />)}
+    </div>
+  </Section>
+
+  <!-- Internships -->
+  <Section id="internships" labelledby="int-h">
+    <SectionHeader id="int-h" eyebrow="Summer 2026" title="Summer internships" lead="Hands-on programmes run by the Research and Development Cell. Download a brochure for eligibility, dates and fees." />
+    <DownloadList label="Summer internship brochures" items={internships} />
+  </Section>
+
+  <!-- Committees -->
+  <Section id="committees" surface="tint" labelledby="com-h">
+    <SectionHeader id="com-h" eyebrow="Governance" title="Research committees" />
+    <div class="stack com">
+      <h3 class="t-h5">Under the UGC Research and Development Cell</h3>
+      <DownloadList label="Committees under the UGC Research and Development Cell" items={ugcCommittees} size="wide" />
+      <h3 class="t-h5">Other research committees</h3>
+      <DownloadList label="Other research committees" items={otherCommittees} size="wide" />
+    </div>
+  </Section>
+
+  <!-- Policies -->
+  <Section id="policies" labelledby="pol-h">
+    <SectionHeader id="pol-h" eyebrow="Policies" title="Research policies and regulations" />
+    <DownloadList label="Research policies" items={policies} />
+  </Section>
+</SiteLayout>
+
+<style>
+  .about { max-inline-size: 44rem; }
+  .vm { display: flex; flex-direction: column; gap: var(--space-4); padding-inline-start: var(--space-6); border-inline-start: var(--accent-edge) solid var(--accent); }
+  .vm-text { font: var(--weight-light) var(--text-h5) / 1.5 var(--font-serif); color: var(--color-ink); }
+  .mission { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .mission li { position: relative; padding-inline-start: var(--space-6); line-height: var(--leading-relaxed); color: var(--color-ink); }
+  .mission li::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: 0.75em; inline-size: var(--space-3); block-size: 2px; background: var(--color-cyan); }
+  .explore { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: var(--space-grid); margin: 0; padding: 0; list-style: none; }
+  .explore > li { display: flex; }
+  .explore > li > :global(*) { flex: 1; }
+  .com h3:not(:first-child) { margin-block-start: var(--space-8); }
+</style>

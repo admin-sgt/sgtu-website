@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from "astro";
+import ArticlePage from "@/components/ArticlePage.astro";
+import { cmsArticles, type CmsArticle } from "@/lib/cms";
+import { cmsSchoolPaths } from "@/lib/school";
+
+export const getStaticPaths = (() =>
+  cmsSchoolPaths().flatMap((school) =>
+    cmsArticles(school, ["news", "event"]).map((article) => ({ params: { school, slug: article.slug }, props: { article } })),
+  )) satisfies GetStaticPaths;
+
+const { article } = Astro.props as { article: CmsArticle };
+---
+
+<ArticlePage school={Astro.params.school!} article={article} />

@@ -1,0 +1,16 @@
+---
+/** Group of radios or checkboxes inside a fieldset with a legend. */
+import Choice from "./Choice.astro";
+import Icon from "../primitives/Icon.astro";
+
+type Option = { value: string; label: string; hint?: string };
+type Props = { legend: string; name: string; options: Option[]; type?: "radio" | "checkbox"; value?: string | string[]; error?: string; required?: boolean; class?: string };
+const { legend, name, options, type = "radio", value, error, required = false, class: className } = Astro.props;
+const values = Array.isArray(value) ? value : value ? [value] : [];
+---
+
+<fieldset class:list={["fieldset field", className]} data-invalid={error ? "" : undefined} aria-describedby={error ? `f-${name}-error` : undefined}>
+  <legend>{legend}{required && <span class="req" aria-hidden="true"> *</span>}</legend>
+  {options.map((o) => <Choice type={type} name={name} value={o.value} label={o.label} hint={o.hint} checked={values.includes(o.value)} required={required && type === "radio"} />)}
+  {error && <p class="field-error" id={`f-${name}-error`}><Icon name="alert-circle" size="sm" />{error}</p>}
+</fieldset>

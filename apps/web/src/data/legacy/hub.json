@@ -1,0 +1,861 @@
+{
+ "catalogue": [
+  {
+   "id": "p1",
+   "level": "diploma",
+   "group": "Agriculture",
+   "name": "Diploma in Agricultural Extension Services for Input Dealers (DAESI)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p2",
+   "level": "diploma",
+   "group": "Pharmacy",
+   "name": "Diploma in Pharmacy (D.Pharm)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p3",
+   "level": "diploma",
+   "group": "Psychology",
+   "name": "Professional Diploma in Clinical Psychology",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p4",
+   "level": "diploma",
+   "group": "Psychology",
+   "name": "PG Diploma in Psychotherapy and Counselling",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p5",
+   "level": "diploma",
+   "group": "Science & Environment",
+   "name": "PG Diploma in Environmental Sustainability and Climate Resilience",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p6",
+   "level": "diploma",
+   "group": "Sports & Physiotherapy",
+   "name": "PG Diploma in Strength & Conditioning",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p7",
+   "level": "undergraduate",
+   "group": "Agriculture",
+   "name": "B.Sc. (Hons.) Agriculture",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p8",
+   "level": "undergraduate",
+   "group": "Business & Commerce",
+   "name": "BBA",
+   "ref": "https://sgtuniversity.ac.in/list-of-programmes",
+   "mode": "campus"
+  },
+  {
+   "id": "p9",
+   "level": "undergraduate",
+   "group": "Business & Commerce",
+   "name": "B.Com",
+   "ref": "@bcom",
+   "mode": "campus"
+  },
+  {
+   "id": "p10",
+   "level": "undergraduate",
+   "group": "Business & Commerce",
+   "name": "BBA in Business Analytics",
+   "ref": "@bba-analytics",
+   "mode": "campus"
+  },
+  {
+   "id": "p11",
+   "level": "undergraduate",
+   "group": "Business & Commerce",
+   "name": "BBA in Entrepreneurship & Family Business Management",
+   "ref": "@bba-founder",
+   "mode": "campus"
+  },
+  {
+   "id": "p12",
+   "level": "undergraduate",
+   "group": "Business & Commerce",
+   "name": "Integrated BBA–MBA",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p13",
+   "level": "undergraduate",
+   "group": "Engineering & Computing",
+   "name": "B.Tech CSE in AI & Machine Learning",
+   "ref": "@btech-ai-ml",
+   "mode": "campus"
+  },
+  {
+   "id": "p14",
+   "level": "undergraduate",
+   "group": "Engineering & Computing",
+   "name": "B.Tech Mechanical Engineering",
+   "ref": "@btech-mechanical",
+   "mode": "campus"
+  },
+  {
+   "id": "p15",
+   "level": "undergraduate",
+   "group": "Engineering & Computing",
+   "name": "B.Tech Civil Engineering",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p16",
+   "level": "undergraduate",
+   "group": "Engineering & Computing",
+   "name": "B.Tech Electronics & Communication Engineering",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p17",
+   "level": "undergraduate",
+   "group": "Engineering & Computing",
+   "name": "BCA",
+   "ref": "@bca",
+   "mode": "campus"
+  },
+  {
+   "id": "p18",
+   "level": "undergraduate",
+   "group": "Health & Allied Sciences",
+   "name": "B.Sc. Medical Laboratory Technology",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p19",
+   "level": "undergraduate",
+   "group": "Health & Allied Sciences",
+   "name": "B.Sc. Radio-Imaging Technology",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p20",
+   "level": "undergraduate",
+   "group": "Health & Allied Sciences",
+   "name": "Bachelor of Optometry",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p21",
+   "level": "undergraduate",
+   "group": "Health & Allied Sciences",
+   "name": "B.Sc. Nutrition & Dietetics",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p22",
+   "level": "undergraduate",
+   "group": "Medicine",
+   "name": "MBBS",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p23",
+   "level": "undergraduate",
+   "group": "Dental",
+   "name": "Bachelor of Dental Surgery (BDS)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p24",
+   "level": "undergraduate",
+   "group": "Nursing",
+   "name": "B.Sc. Nursing (Basic)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p25",
+   "level": "undergraduate",
+   "group": "Nursing",
+   "name": "B.Sc. Post Basic Nursing",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p26",
+   "level": "undergraduate",
+   "group": "Pharmacy",
+   "name": "Bachelor of Pharmacy (B.Pharm)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p27",
+   "level": "undergraduate",
+   "group": "Sports & Physiotherapy",
+   "name": "Bachelor of Physiotherapy (BPT)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p28",
+   "level": "undergraduate",
+   "group": "Sports & Physiotherapy",
+   "name": "B.Sc. Sports & Exercise Sciences",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p29",
+   "level": "undergraduate",
+   "group": "Law",
+   "name": "BA LL.B. (Hons.)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p30",
+   "level": "undergraduate",
+   "group": "Law",
+   "name": "BBA LL.B. (Hons.)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p31",
+   "level": "undergraduate",
+   "group": "Design, Media & Hospitality",
+   "name": "B.Des. Fashion Design",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p32",
+   "level": "undergraduate",
+   "group": "Design, Media & Hospitality",
+   "name": "B.Des. Animation and VFX Design",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p33",
+   "level": "undergraduate",
+   "group": "Design, Media & Hospitality",
+   "name": "BA Journalism & Mass Communication",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p34",
+   "level": "undergraduate",
+   "group": "Design, Media & Hospitality",
+   "name": "Bachelor of Hotel Management",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p35",
+   "level": "undergraduate",
+   "group": "Education & Humanities",
+   "name": "Bachelor of Education (B.Ed.)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p36",
+   "level": "undergraduate",
+   "group": "Education & Humanities",
+   "name": "BA (Hons.) Economics",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p37",
+   "level": "undergraduate",
+   "group": "Psychology",
+   "name": "BA (Hons. with Research) Applied Psychology",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p38",
+   "level": "undergraduate",
+   "group": "Science & Environment",
+   "name": "B.Sc. Statistics & Data Science",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p39",
+   "level": "postgraduate",
+   "group": "Business & Commerce",
+   "name": "MBA",
+   "ref": "!mba",
+   "mode": "campus"
+  },
+  {
+   "id": "p40",
+   "level": "postgraduate",
+   "group": "Business & Commerce",
+   "name": "MBA in Business Analytics",
+   "ref": "!mba-analytics",
+   "mode": "campus"
+  },
+  {
+   "id": "p41",
+   "level": "postgraduate",
+   "group": "Business & Commerce",
+   "name": "MBA in Health Care Management",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p42",
+   "level": "postgraduate",
+   "group": "Business & Commerce",
+   "name": "MBA in Fintech",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p43",
+   "level": "postgraduate",
+   "group": "Agriculture",
+   "name": "MBA in Agri-Business",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p44",
+   "level": "postgraduate",
+   "group": "Agriculture",
+   "name": "M.Sc. Agriculture (Agronomy)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p45",
+   "level": "postgraduate",
+   "group": "Agriculture",
+   "name": "M.Sc. Agriculture (Plant Pathology)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p46",
+   "level": "postgraduate",
+   "group": "Engineering & Computing",
+   "name": "M.Tech Computer Science & Engineering",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p47",
+   "level": "postgraduate",
+   "group": "Engineering & Computing",
+   "name": "M.Tech Mechanical Engineering",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p48",
+   "level": "postgraduate",
+   "group": "Engineering & Computing",
+   "name": "Master of Computer Applications (MCA)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p49",
+   "level": "postgraduate",
+   "group": "Engineering & Computing",
+   "name": "M.Sc. Data Science",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p50",
+   "level": "postgraduate",
+   "group": "Medicine",
+   "name": "MD General Medicine",
+   "ref": "https://sgtuniversity.ac.in/medical/programmes/md-in-general-medicine",
+   "mode": "campus"
+  },
+  {
+   "id": "p51",
+   "level": "postgraduate",
+   "group": "Medicine",
+   "name": "MD Anesthesiology",
+   "ref": "https://sgtuniversity.ac.in/medical/programmes/md-in-anesthesiology",
+   "mode": "campus"
+  },
+  {
+   "id": "p52",
+   "level": "postgraduate",
+   "group": "Medicine",
+   "name": "MD Paediatrics",
+   "ref": "!medical",
+   "mode": "campus"
+  },
+  {
+   "id": "p53",
+   "level": "postgraduate",
+   "group": "Medicine",
+   "name": "MD Radio-Diagnosis",
+   "ref": "!medical",
+   "mode": "campus"
+  },
+  {
+   "id": "p54",
+   "level": "postgraduate",
+   "group": "Medicine",
+   "name": "MS General Surgery",
+   "ref": "!ms",
+   "mode": "campus"
+  },
+  {
+   "id": "p55",
+   "level": "postgraduate",
+   "group": "Medicine",
+   "name": "MS Orthopaedics",
+   "ref": "!medical",
+   "mode": "campus"
+  },
+  {
+   "id": "p56",
+   "level": "postgraduate",
+   "group": "Medicine",
+   "name": "MS Ophthalmology",
+   "ref": "!medical",
+   "mode": "campus"
+  },
+  {
+   "id": "p57",
+   "level": "postgraduate",
+   "group": "Medicine",
+   "name": "Master of Public Health (MPH)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p58",
+   "level": "postgraduate",
+   "group": "Dental",
+   "name": "MDS Oral & Maxillofacial Surgery",
+   "ref": "!medical",
+   "mode": "campus"
+  },
+  {
+   "id": "p59",
+   "level": "postgraduate",
+   "group": "Dental",
+   "name": "MDS Periodontology",
+   "ref": "!medical",
+   "mode": "campus"
+  },
+  {
+   "id": "p60",
+   "level": "postgraduate",
+   "group": "Dental",
+   "name": "MDS Orthodontics & Dentofacial Orthopaedics",
+   "ref": "!medical",
+   "mode": "campus"
+  },
+  {
+   "id": "p61",
+   "level": "postgraduate",
+   "group": "Nursing",
+   "name": "M.Sc. Nursing",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p62",
+   "level": "postgraduate",
+   "group": "Pharmacy",
+   "name": "M.Pharm Pharmaceutics",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p63",
+   "level": "postgraduate",
+   "group": "Pharmacy",
+   "name": "M.Pharm Pharmaceutical Chemistry",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p64",
+   "level": "postgraduate",
+   "group": "Health & Allied Sciences",
+   "name": "M.Sc. Medical Laboratory Technology",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p65",
+   "level": "postgraduate",
+   "group": "Health & Allied Sciences",
+   "name": "M.Sc. Radio-Imaging Technology",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p66",
+   "level": "postgraduate",
+   "group": "Health & Allied Sciences",
+   "name": "M.Sc. Neurosciences & Neurotechnology",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p67",
+   "level": "postgraduate",
+   "group": "Psychology",
+   "name": "M.Sc. Clinical Psychology",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p68",
+   "level": "postgraduate",
+   "group": "Law",
+   "name": "Master of Laws (LL.M.)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p69",
+   "level": "postgraduate",
+   "group": "Design, Media & Hospitality",
+   "name": "Master of Design (M.Des.)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p70",
+   "level": "postgraduate",
+   "group": "Design, Media & Hospitality",
+   "name": "MA Journalism & Mass Communication",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p71",
+   "level": "postgraduate",
+   "group": "Education & Humanities",
+   "name": "Master of Education (M.Ed.)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p72",
+   "level": "postgraduate",
+   "group": "Science & Environment",
+   "name": "M.Sc. Environmental Sustainability",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p73",
+   "level": "postgraduate",
+   "group": "Sports & Physiotherapy",
+   "name": "Master of Physiotherapy (MPT)",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p74",
+   "level": "phd",
+   "group": "Engineering & Computing",
+   "name": "Ph.D. Computer Science & Engineering",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p75",
+   "level": "phd",
+   "group": "Engineering & Computing",
+   "name": "Ph.D. Mechanical Engineering",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p76",
+   "level": "phd",
+   "group": "Agriculture",
+   "name": "Ph.D. Agricultural Sciences (Agronomy)",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p77",
+   "level": "phd",
+   "group": "Agriculture",
+   "name": "Ph.D. Agricultural Sciences (Horticulture)",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p78",
+   "level": "phd",
+   "group": "Science & Environment",
+   "name": "Ph.D. Physics",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p79",
+   "level": "phd",
+   "group": "Science & Environment",
+   "name": "Ph.D. Environmental Science",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p80",
+   "level": "phd",
+   "group": "Medicine",
+   "name": "Ph.D. Medical Microbiology",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p81",
+   "level": "phd",
+   "group": "Medicine",
+   "name": "Ph.D. Medical Pharmacology",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p82",
+   "level": "phd",
+   "group": "Dental",
+   "name": "Ph.D. Public Health Dentistry",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p83",
+   "level": "phd",
+   "group": "Nursing",
+   "name": "Ph.D. Nursing",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p84",
+   "level": "phd",
+   "group": "Pharmacy",
+   "name": "Ph.D. Pharmacy",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p85",
+   "level": "phd",
+   "group": "Law",
+   "name": "Ph.D. Law",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p86",
+   "level": "phd",
+   "group": "Design, Media & Hospitality",
+   "name": "Ph.D. Journalism & Mass Communication",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p87",
+   "level": "phd",
+   "group": "Education & Humanities",
+   "name": "Ph.D. English",
+   "ref": "!phd",
+   "mode": "campus"
+  },
+  {
+   "id": "p88",
+   "level": "certificate",
+   "group": "Health & Allied Sciences",
+   "name": "Certificate Course of Nurse Assistant in Health Care",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p89",
+   "level": "certificate",
+   "group": "Design, Media & Hospitality",
+   "name": "Certificate in Digital Media and Generative AI",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p90",
+   "level": "certificate",
+   "group": "Design, Media & Hospitality",
+   "name": "Certificate in Drone Media Production",
+   "ref": "",
+   "mode": "campus"
+  },
+  {
+   "id": "p91",
+   "level": "undergraduate",
+   "group": "Business & Commerce",
+   "name": "Online BBA",
+   "ref": "https://sgtonline.in/bba",
+   "mode": "online"
+  },
+  {
+   "id": "p92",
+   "level": "undergraduate",
+   "group": "Engineering & Computing",
+   "name": "Online BCA",
+   "ref": "https://sgtonline.in/bca",
+   "mode": "online"
+  },
+  {
+   "id": "p93",
+   "level": "undergraduate",
+   "group": "Business & Commerce",
+   "name": "Online B.Com",
+   "ref": "https://sgtonline.in/bcom",
+   "mode": "online"
+  },
+  {
+   "id": "p94",
+   "level": "postgraduate",
+   "group": "Business & Commerce",
+   "name": "Online MBA",
+   "ref": "https://sgtonline.in/mba",
+   "mode": "online"
+  },
+  {
+   "id": "p95",
+   "level": "postgraduate",
+   "group": "Engineering & Computing",
+   "name": "Online MCA",
+   "ref": "https://sgtonline.in/mca",
+   "mode": "online"
+  }
+ ],
+ "nirf": [
+  {
+   "year": "2026",
+   "name": "Agriculture",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2026/Agricultural-%20Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University%2020260219-.pdf"
+  },
+  {
+   "year": "2026",
+   "name": "Dental",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2026/Dental-%20Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University%2020260219-.pdf"
+  },
+  {
+   "year": "2026",
+   "name": "Innovation",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2026/Innovation-%20Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University20260306-.pdf"
+  },
+  {
+   "year": "2026",
+   "name": "Medical",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2026/Medical-%20Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University%2020260219-.pdf"
+  },
+  {
+   "year": "2026",
+   "name": "Pharmacy",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2026/Pharmacy-%20Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University%2020260219-.pdf"
+  },
+  {
+   "year": "2026",
+   "name": "Sustainable Institutions",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2026/SDG-%20Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University20260406-.pdf"
+  },
+  {
+   "year": "2026",
+   "name": "Overall",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2026/Overall-%20Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University20260227-.pdf"
+  },
+  {
+   "year": "2025",
+   "name": "Agriculture",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2025/Agriculture_NIRF_2025.pdf"
+  },
+  {
+   "year": "2025",
+   "name": "Dental",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2025/Dental_NIRF_2025.pdf"
+  },
+  {
+   "year": "2025",
+   "name": "Innovation",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2025/Innovation_NIRF_2025.pdf"
+  },
+  {
+   "year": "2025",
+   "name": "Medical",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2025/Medical_NIRF_2025.pdf"
+  },
+  {
+   "year": "2025",
+   "name": "Pharmacy",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2025/Pharmacy_NIRF_2025.pdf"
+  },
+  {
+   "year": "2025",
+   "name": "SDG Institution",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2025/SDG_NIRF_2025.pdf"
+  },
+  {
+   "year": "2025",
+   "name": "Overall",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2025/Overall_NIRF_2025.pdf"
+  },
+  {
+   "year": "2024",
+   "name": "Agriculture",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2024/Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University20240130_NIRF_Agriculture_30.01.2024.pdf"
+  },
+  {
+   "year": "2024",
+   "name": "Dental",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2024/Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University20240130_NIRF_Dental_30.01.2024.pdf"
+  },
+  {
+   "year": "2024",
+   "name": "Medical",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2024/Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University20240130_NIRF_Medical_30.01.2024.pdf"
+  },
+  {
+   "year": "2024",
+   "name": "Pharmacy",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2024/Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University20240130_NIRF_Pharmacy_30.01.2024.pdf"
+  },
+  {
+   "year": "2024",
+   "name": "Innovation",
+   "url": "https://iqac1.sgtuniversity.ac.in/assets/files/NIRF/2024/Shree%20Guru%20Gobind%20Singh%20Tricentenary%20University20240130-SGT%20Innovation_30.01.2024.pdf"
+  }
+ ]
+}

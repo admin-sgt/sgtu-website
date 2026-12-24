@@ -1,0 +1,28 @@
+---
+/**
+ * A block of brand colour holding a message (brand book p24, p32–34): SGTU Blue
+ * or Deep Blue with an accent edge. The building block of heroes, CTAs and
+ * feature panels.
+ */
+type Props = {
+  surface?: "brand" | "deep" | "ink" | "tint";
+  edge?: "start" | "end" | "top" | "bottom" | "none";
+  padding?: "md" | "lg";
+  as?: "div" | "section" | "aside";
+  class?: string;
+};
+const { surface = "brand", edge = "end", padding = "lg", as: Tag = "div", class: className } = Astro.props;
+---
+
+<Tag class:list={["field", className]} data-surface={surface} data-edge={edge} data-padding={padding}>
+  <slot />
+</Tag>
+
+<style>
+  .field { padding: clamp(var(--space-6), 4vw, var(--space-12)); }
+  .field[data-padding="md"] { padding: clamp(var(--space-5), 3vw, var(--space-8)); }
+  .field[data-edge="start"] { border-inline-start: var(--accent-edge) solid var(--accent); }
+  .field[data-edge="end"] { border-inline-end: var(--accent-edge) solid var(--accent); }
+  .field[data-edge="top"] { border-block-start: var(--accent-edge) solid var(--accent); }
+  .field[data-edge="bottom"] { border-block-end: var(--accent-edge) solid var(--accent); }
+</style>

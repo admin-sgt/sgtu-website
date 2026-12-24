@@ -1,0 +1,29 @@
+---
+/** Inline message: deadlines, changes, warnings. Not for marketing. */
+import Icon from "../primitives/Icon.astro";
+import type { IconName } from "../../icons/index.ts";
+
+type Props = { tone?: "info" | "success" | "warning" | "danger"; title?: string; class?: string };
+const { tone = "info", title, class: className } = Astro.props;
+const icon: Record<string, IconName> = { info: "info", success: "check-circle", warning: "alert", danger: "alert-circle" };
+---
+
+<div class:list={["notice", className]} data-tone={tone}>
+  <Icon name={icon[tone]} />
+  <div class="body">
+    {title && <p class="title">{title}</p>}
+    <div class="text"><slot /></div>
+  </div>
+</div>
+
+<style>
+  .notice { --_c: var(--status-info); --_bg: var(--status-info-bg); display: flex; gap: var(--space-3); padding: var(--space-4) var(--space-5); background: var(--_bg); border-inline-start: 4px solid var(--_c); color: var(--color-ink); }
+  .notice[data-tone="success"] { --_c: var(--status-success); --_bg: var(--status-success-bg); }
+  .notice[data-tone="warning"] { --_c: var(--status-warning); --_bg: var(--status-warning-bg); }
+  .notice[data-tone="danger"] { --_c: var(--status-danger); --_bg: var(--status-danger-bg); }
+  .notice > :global(.icon) { color: var(--_c); margin-block-start: 0.15em; }
+  .body { display: flex; flex-direction: column; gap: var(--space-1); }
+  .title { font-weight: var(--weight-semibold); }
+  .text { font-size: var(--text-sm); }
+  .text :global(a) { color: var(--color-ink); }
+</style>

@@ -1,0 +1,59 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import DocSection from "../../components/DocSection.astro";
+import Example from "../../components/Example.astro";
+import Rules from "../../components/Rules.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import Tag from "@sgtu/design-system/components/primitives/Tag.astro";
+import MetaList from "@sgtu/design-system/components/primitives/MetaList.astro";
+---
+
+<DocLayout section="Components" title="Actions & labels" lead="Buttons, links, tags and metadata. Colours come from the surface, so the same markup works on white, tint, SGTU Blue and Almost Black.">
+  <DocSection id="button" title="Button" intro="<a> when it has an href, <button> otherwise. Primary is the one thing to do on this view; secondary sits beside it; tertiary is a text link with an arrow.">
+    <Example code={`<Button href="/apply">Apply now</Button>\n<Button href="/visit" variant="secondary">Book a campus visit</Button>\n<Button href="/programmes" variant="tertiary">Browse programmes</Button>\n<Button href="https://…" external>Admission portal</Button>`}>
+      <div class="cluster">
+        <Button href="#button">Apply now</Button>
+        <Button href="#button" variant="secondary">Book a campus visit</Button>
+        <Button href="#button" variant="tertiary">Browse programmes</Button>
+        <Button href="#button" external>Admission portal</Button>
+      </div>
+    </Example>
+    <Example title="Sizes and icons" code={`<Button size="sm">…</Button>  <Button size="lg" icon="download">…</Button>  <Button icon="search" iconPosition="start">…</Button>`}>
+      <div class="cluster">
+        <Button size="sm">Small</Button>
+        <Button>Medium</Button>
+        <Button size="lg" icon="download">Prospectus</Button>
+        <Button variant="secondary" icon="search" iconPosition="start">Search</Button>
+        <Button disabled>Disabled</Button>
+      </div>
+    </Example>
+    <div class="grid" data-cols="3">
+      {(["brand", "deep", "ink"] as const).map((s) => (
+        <Example title={`On ${s}`} surface={s}>
+          <div class="cluster"><Button>Primary</Button><Button variant="secondary">Secondary</Button><Button variant="tertiary">Tertiary</Button></div>
+        </Example>
+      ))}
+    </div>
+    <Rules dos={["Start labels with a verb: Apply, Download, Book, Compare.", "One primary button per view.", "Use links (tertiary) for navigation, buttons for actions."]} donts={["Use the microsite accent for buttons.", "Write vague labels: Click here, Know more, Submit.", "Disable a button without saying why."]} />
+  </DocSection>
+
+  <DocSection id="tag" title="Tag" intro="Categories, programme levels and statuses. accent follows the microsite accent; status tones use text-safe shades.">
+    <Example code={`<Tag>Neutral</Tag> <Tag tone="brand">Undergraduate</Tag> <Tag tone="accent">Engineering</Tag>\n<Tag tone="success">Admissions open</Tag> <Tag variant="outline">Outline</Tag>`}>
+      <div class="cluster">
+        <Tag>Neutral</Tag><Tag tone="brand">Undergraduate</Tag><Tag tone="accent">Engineering</Tag><Tag tone="info">New</Tag><Tag tone="success">Admissions open</Tag><Tag tone="warning">Closing soon</Tag><Tag tone="danger">Closed</Tag><Tag variant="outline">Outline</Tag><Tag href="#tag">Linked tag</Tag>
+      </div>
+    </Example>
+  </DocSection>
+
+  <DocSection id="links" title="Inline links" intro="Underlined, SGTU Blue, thicker underline on hover. External links that open a new tab say so.">
+    <Example>
+      <p class="measure">Read the <a href="#links">admissions policy</a> before you apply, or <a href="#links">contact the admissions office</a> for help.</p>
+    </Example>
+  </DocSection>
+
+  <DocSection id="meta" title="MetaList" intro="Facts with icons: dates, venues, durations. Labels are announced to screen readers.">
+    <Example code={`<MetaList items={[{ icon: "calendar", text: "12 Dec 2026", label: "Date" }, …]} />`}>
+      <MetaList items={[{ icon: "calendar", text: "12 December 2026", label: "Date" }, { icon: "clock", text: "10:00–13:00", label: "Time" }, { icon: "map-pin", text: "Auditorium, Block A", label: "Venue" }]} />
+    </Example>
+  </DocSection>
+</DocLayout>

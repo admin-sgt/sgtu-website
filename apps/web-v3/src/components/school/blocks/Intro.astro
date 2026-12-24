@@ -1,0 +1,55 @@
+---
+/** Who we are: the story in two or three short paragraphs, a photo, and the proof (figures and approvals). */
+import Icon from "@/components/Icon.astro";
+import Photo from "../Photo.astro";
+import { titleHtml } from "@/data/schools/format";
+import type { IntroBlock } from "@/data/schools/types";
+
+type Props = { block: IntroBlock };
+const { block: b } = Astro.props;
+const hues = ["cyan", "magenta", "mint", "gold"];
+---
+
+<div class="wrap-wide intro">
+  <div class="intro-copy">
+    {b.kicker && <p class="kicker">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
+    {b.paragraphs.map((p, i) => <p class:list={{ lead: i === 0 }}>{p}</p>)}
+    {b.badges && (
+      <ul class="intro-badges" aria-label="Approvals and recognition">
+        {b.badges.map((x) => <li><Icon name="check-circle" size={18} />{x}</li>)}
+      </ul>
+    )}
+  </div>
+  {b.photo && <Photo photo={b.photo} class="intro-photo" sizes="(min-width: 64rem) 45vw, 100vw" />}
+</div>
+<ul class="wrap-wide intro-stats">
+  {b.stats.map((s, i) => (
+    <li data-hue={hues[i % hues.length]}>
+      <strong>{s.value}</strong>
+      <span>{s.label}</span>
+      {s.note && <small>{s.note}</small>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .intro { display: grid; gap: var(--space-10); align-items: center; }
+  @media (min-width: 64rem) { .intro { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-16); } }
+  .intro-copy h2 { margin: 0 0 var(--space-6); }
+  .intro-copy h2 :global(em) { color: var(--school-ink); }
+  .intro-copy .kicker { color: var(--school-ink); }
+  .intro-copy .kicker::before { background: var(--school-hue); }
+  .intro-copy p { margin: 0 0 var(--space-4); max-inline-size: var(--measure); color: var(--text-muted); }
+  .intro-copy p.lead { font-size: var(--text-lead); color: var(--color-ink); }
+  .intro-badges { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
+  .intro-badges li { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--school-10); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .intro-badges :global(svg) { color: var(--school-ink); }
+  .intro :global(.intro-photo) { inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; object-fit: cover; border-block-end: var(--accent-edge) solid var(--school-hue); }
+  .intro-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4); margin-block: var(--space-12) 0; padding: 0; list-style: none; }
+  @media (min-width: 64rem) { .intro-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .intro-stats li { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-6) var(--space-4) var(--space-4) 0; border-block-start: 4px solid var(--hue); }
+  .intro-stats strong { font: var(--weight-light) var(--text-h2) / 1 var(--font-serif); color: var(--hue-strong); }
+  .intro-stats span { font-weight: var(--weight-semibold); }
+  .intro-stats small { font-size: var(--text-caption); color: var(--text-muted); }
+</style>

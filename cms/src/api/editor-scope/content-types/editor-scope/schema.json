@@ -1,0 +1,23 @@
+{
+  "kind": "collectionType",
+  "collectionName": "editor_scopes",
+  "info": {
+    "singularName": "editor-scope",
+    "pluralName": "editor-scopes",
+    "displayName": "School access",
+    "description": "Which schools an admin user may edit, and what they may do there. Saving an entry gives the user the \"School editor\" role; deleting it removes the role (src/index.ts). Super admins only."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "user": { "type": "relation", "relation": "oneToOne", "target": "admin::user" },
+    "schools": { "type": "relation", "relation": "manyToMany", "target": "api::school.school" },
+    "schoolPage": { "type": "boolean", "default": true, "required": true },
+    "programmes": { "type": "boolean", "default": true, "required": true },
+    "people": { "type": "boolean", "default": true, "required": true },
+    "articles": { "type": "boolean", "default": true, "required": true },
+    "canPublish": { "type": "boolean", "default": true, "required": true },
+    "email": { "type": "email" },
+    "note": { "type": "text" }
+  }
+}

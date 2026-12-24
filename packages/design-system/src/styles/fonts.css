@@ -1,0 +1,29 @@
+/*
+ * Brand typefaces (brand book p25–26), self-hosted from Fontsource.
+ * Fraunces loads with its optical-size axis so Light display sizes get the
+ * fine hairlines shown in the brand book. Files are only fetched when a
+ * glyph in their unicode-range is used.
+ */
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/fraunces/opsz-italic.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/inter/wght-italic.css";
+
+/* Metric-matched fallbacks: system fonts sized to the brand fonts' metrics so
+   text does not jump when the web fonts arrive. */
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Georgia");
+  size-adjust: 119.15%;
+  ascent-override: 82.08%;
+  descent-override: 21.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 109.38%;
+  ascent-override: 88.57%;
+  descent-override: 22.05%;
+  line-gap-override: 0%;
+}

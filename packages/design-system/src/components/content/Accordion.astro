@@ -1,0 +1,41 @@
+---
+/**
+ * Expandable sections built on <details> (no JavaScript; find-in-page works).
+ * Pass `items` (title + HTML from the CMS) or AccordionItem children.
+ * `exclusive` lets only one item stay open.
+ */
+import Icon from "../primitives/Icon.astro";
+
+type Item = { title: string; html: string; open?: boolean };
+type Props = { items?: Item[]; exclusive?: boolean; headingLevel?: 2 | 3 | 4; class?: string };
+const { items, exclusive = false, headingLevel = 3, class: className } = Astro.props;
+const name = exclusive ? `acc-${Math.random().toString(36).slice(2, 8)}` : undefined;
+const H = `h${headingLevel}` as "h2" | "h3" | "h4";
+---
+
+<div class:list={["accordion", className]}>
+  {
+    items?.map((item) => (
+      <details name={name} open={item.open}>
+        <summary>
+          <H class="q">{item.title}</H>
+          <Icon name="plus" class="mark" />
+        </summary>
+        <div class="a prose" set:html={item.html} />
+      </details>
+    ))
+  }
+  <slot />
+</div>
+
+<style>
+  .accordion { border-block-start: var(--border-width) solid var(--border); }
+  .accordion :global(details) { border-block-end: var(--border-width) solid var(--border); }
+  .accordion :global(summary) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-5); cursor: pointer; list-style: none; }
+  .accordion :global(summary::-webkit-details-marker) { display: none; }
+  .accordion :global(summary .q) { font: var(--weight-regular) var(--text-h5) / var(--leading-snug) var(--font-serif); color: var(--heading); }
+  .accordion :global(summary:hover .q) { color: var(--link); }
+  .accordion :global(.mark) { flex: none; color: var(--highlight); transition: transform var(--duration-base) var(--ease-standard); }
+  .accordion :global(details[open] .mark) { transform: rotate(45deg); }
+  .accordion :global(.a) { padding-block-end: var(--space-6); }
+</style>

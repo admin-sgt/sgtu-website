@@ -1,0 +1,69 @@
+{
+  "collectionName": "components_blocks_news",
+  "info": {
+    "displayName": "News",
+    "icon": "feather",
+    "description": "Latest news and events"
+  },
+  "options": {},
+  "attributes": {
+    "anchor": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$"
+    },
+    "nav": {
+      "type": "string",
+      "required": false
+    },
+    "hidden": {
+      "type": "boolean",
+      "default": false
+    },
+    "hue": {
+      "type": "enumeration",
+      "enum": [
+        "cyan",
+        "magenta",
+        "mint",
+        "purple",
+        "gold",
+        "sky",
+        "sweet",
+        "blue"
+      ],
+      "required": false
+    },
+    "surface": {
+      "type": "enumeration",
+      "enum": [
+        "plain",
+        "muted",
+        "tint"
+      ],
+      "required": false
+    },
+    "kicker": {
+      "type": "string",
+      "required": false
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text",
+      "required": false
+    },
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "site.news-item"
+    },
+    "links": {
+      "type": "component",
+      "repeatable": true,
+      "component": "site.link"
+    }
+  }
+}

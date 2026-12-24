@@ -1,0 +1,74 @@
+{
+  "collectionName": "components_blocks_peoples",
+  "info": {
+    "displayName": "People",
+    "icon": "user",
+    "description": "Faculty to meet and a link to the directory"
+  },
+  "options": {},
+  "attributes": {
+    "anchor": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$"
+    },
+    "nav": {
+      "type": "string",
+      "required": false
+    },
+    "hidden": {
+      "type": "boolean",
+      "default": false
+    },
+    "hue": {
+      "type": "enumeration",
+      "enum": [
+        "cyan",
+        "magenta",
+        "mint",
+        "purple",
+        "gold",
+        "sky",
+        "sweet",
+        "blue"
+      ],
+      "required": false
+    },
+    "surface": {
+      "type": "enumeration",
+      "enum": [
+        "plain",
+        "muted",
+        "tint"
+      ],
+      "required": false
+    },
+    "kicker": {
+      "type": "string",
+      "required": false
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text",
+      "required": false
+    },
+    "people": {
+      "type": "component",
+      "repeatable": true,
+      "component": "site.person"
+    },
+    "stats": {
+      "type": "component",
+      "repeatable": true,
+      "component": "site.stat"
+    },
+    "links": {
+      "type": "component",
+      "repeatable": true,
+      "component": "site.link"
+    }
+  }
+}

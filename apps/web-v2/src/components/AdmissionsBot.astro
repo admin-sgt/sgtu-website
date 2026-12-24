@@ -1,0 +1,684 @@
+---
+/**
+ * Erika: the admissions chat at the bottom right of every page.
+ *
+ *   1. Greeting and name
+ *   2. Find a programme, or ask a question (answered from the faculty FAQs)
+ *   2a. Enquiring as: prospective student · parent or guardian · international applicant
+ *   3. Level of study
+ *   4. Programme: search field with a filtering list (ARIA combobox)
+ *   5. Result card for that visitor, linking to the page that suits them
+ *   6. Anything else: another programme · call back (name pre-filled) · call admissions
+ *
+ * Destinations — student: programme page; parent: its fees and scholarships
+ * (or the faculty page with the fee structure); international applicant:
+ * programme page plus the Office of International Relations. Programmes
+ * without a page here open the programme finder filtered to that programme.
+ *
+ * Built at build time from the programme catalogue; no AI. Questions are
+ * matched by keyword against /faqs.json (docs/fwdfacultywisefaqs, see
+ * src/data/faqs.ts), fetched the first time a visitor asks one.
+ * MOCKUP: the call-back form does not send anything yet. Connect it to the
+ * admissions CRM before launch.
+ */
+import Icon from "@sgtu/design-system/components/primitives/Icon.astro";
+import { catalogue, programmeHref, schools } from "@/data/academics";
+import { site } from "@/data/legacy/site";
+
+const BOT_NAME = "Erika";
+const schoolName = (slug: string) => schools.find((s) => s.slug === slug)?.name ?? "";
+
+/** Standard abbreviations and subject words, matched against programme names only. */
+const aliases: [RegExp, string][] = [
+  [/\bCSE\b|computer science/i, "computer science cse cs"],
+  [/\bAI\b|artificial intelligence/i, "artificial intelligence ai ml"],
+  [/machine learning/i, "ml"],
+  [/data science/i, "data science"],
+  [/\bBCA\b|\bMCA\b|computer applications/i, "computer applications bca mca"],
+  [/\bBBA\b/i, "bba business administration"],
+  [/\bMBA\b/i, "mba business administration management"],
+  [/B\.?Com\b/i, "bcom commerce"],
+  [/LL\.?B/i, "llb law"],
+  [/LL\.?M|Master of Laws/i, "llm law"],
+  [/\bBDS\b|Dental Surgery/i, "bds dental dentistry"],
+  [/\bMDS\b/i, "mds dental dentistry"],
+  [/^MBBS$/i, "mbbs medicine"],
+  [/^MD\b|^MS\b/i, "md ms medicine"],
+  [/Pharm/i, "pharmacy"],
+  [/Physiotherapy|\bBPT\b|\bMPT\b/i, "physiotherapy physio bpt mpt"],
+  [/Journalism/i, "journalism mass communication media jmc"],
+  [/B\.?Des|M\.?Des|Master of Design/i, "design"],
+  [/Hotel Management/i, "hotel management hospitality bhm"],
+  [/B\.?Ed\b|M\.?Ed\b|Education \(/i, "education teaching bed med"],
+  [/B\.?Tech|M\.?Tech/i, "engineering"],
+];
+const keywords = (name: string) => aliases.filter(([re]) => re.test(name)).map(([, k]) => k).join(" ");
+
+const levelOrder: Record<string, number> = { UG: 0, PG: 1, PhD: 2, Diploma: 3, Certificate: 3 };
+const programmes = catalogue.map((p) => ({
+  n: p.name,
+  l: p.level,
+  f: schoolName(p.school),
+  s: p.school,
+  k: keywords(p.name),
+  o: p.online,
+  h: p.detailed ? programmeHref(p.detailed) : p.online ? p.href : null,
+  fee: p.detailed?.fees?.[0] ? `${p.detailed.fees[0].amount} ${p.detailed.fees[0].label.toLowerCase()}` : null,
+  dur: p.detailed?.duration?.split("/")[0].trim() ?? null,
+  el: Boolean(p.detailed?.eligibility?.length),
+  fs: Boolean(p.detailed?.fees?.length || p.detailed?.scholarships?.length),
+}));
+const data = { bot: BOT_NAME, programmes, tollFree: site.tollFree, tollFreeHref: site.tollFreeHref, levelOrder };
+---
+
+<div class="erika" data-bot>
+  <button type="button" class="launch" aria-expanded="false" aria-controls="erika-panel" data-bot-launch>
+    <span class="avatar" aria-hidden="true">{BOT_NAME[0]}</span>
+    <span class="launch-text"><strong>Chat with {BOT_NAME}</strong><span>Admissions 2026–27</span></span>
+  </button>
+
+  <section class="panel" id="erika-panel" aria-labelledby="erika-title" hidden data-bot-panel>
+    <header class="head">
+      <span class="avatar" aria-hidden="true">{BOT_NAME[0]}</span>
+      <div class="head-text">
+        <h2 id="erika-title" class="head-title">{BOT_NAME}</h2>
+        <p class="head-sub">SGT University Admissions</p>
+      </div>
+      <button type="button" class="head-btn" data-bot-restart><Icon name="rotate-ccw" size="sm" /><span class="visually-hidden">Start over</span></button>
+      <button type="button" class="head-btn" data-bot-close><Icon name="close" /><span class="visually-hidden">Close chat</span></button>
+    </header>
+    <div class="log" role="log" aria-live="polite" aria-label={`Conversation with ${BOT_NAME}`} data-bot-log></div>
+    <div class="input" data-bot-input></div>
+    <footer class="foot">
+      <Icon name="phone" size="sm" />
+      <span>Admissions helpline <a href={site.tollFreeHref}>{site.tollFree}</a> (toll free)</span>
+    </footer>
+  </section>
+
+  <script type="application/json" data-bot-data set:html={JSON.stringify(data)} />
+</div>
+
+<script>
+  type P = { n: string; l: string; f: string; s: string; k: string; o: boolean; h: string | null; fee: string | null; dur: string | null; el: boolean; fs: boolean };
+  type Data = { bot: string; programmes: P[]; tollFree: string; tollFreeHref: string; levelOrder: Record<string, number> };
+  type Audience = "student" | "parent" | "international";
+  type Faq = { id: string; s: string; n: string; p?: string; q: string; a: string[] };
+  type Indexed = Faq & { qt: Set<string>; at: Set<string> };
+
+  const root = document.querySelector<HTMLElement>("[data-bot]");
+  if (root) {
+    const data: Data = JSON.parse(root.querySelector("[data-bot-data]")!.textContent!);
+    const launch = root.querySelector<HTMLButtonElement>("[data-bot-launch]")!;
+    const panel = root.querySelector<HTMLElement>("[data-bot-panel]")!;
+    const log = root.querySelector<HTMLElement>("[data-bot-log]")!;
+    const input = root.querySelector<HTMLElement>("[data-bot-input]")!;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const state: { name?: string; audience?: Audience; level?: string; programme?: P } = {};
+    const first = () => (state.name ?? "").split(/\s+/)[0];
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    };
+    const scroll = () => log.scrollTo({ top: log.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+    const say = (text: string) => { log.append(el("p", "msg msg-bot", text)); scroll(); };
+    const reply = (text: string) => { log.append(el("p", "msg msg-me", text)); scroll(); };
+    const clear = () => input.replaceChildren();
+
+    /** Answer buttons. */
+    const options = (opts: { label: string; hint?: string; value: string }[], onPick: (v: string, label: string) => void) => {
+      clear();
+      const group = el("div", "opts");
+      group.setAttribute("role", "group");
+      for (const o of opts) {
+        const b = el("button", "opt");
+        b.type = "button";
+        b.append(el("span", "opt-label", o.label));
+        if (o.hint) b.append(el("span", "opt-hint", o.hint));
+        b.addEventListener("click", () => { clear(); reply(o.label); onPick(o.value, o.label); });
+        group.append(b);
+      }
+      input.append(group);
+      (group.firstElementChild as HTMLElement | null)?.focus();
+    };
+
+    /** One text field with a send button. `name` capitalises each word of what was typed. */
+    const textField = (label: string, placeholder: string, auto: string, onSend: (v: string) => void, name = true) => {
+      clear();
+      const form = el("form", "send");
+      const lab = el("label", "visually-hidden", label);
+      lab.htmlFor = "erika-text";
+      const field = el("input", "field");
+      Object.assign(field, { id: "erika-text", type: "text", placeholder, autocomplete: auto, required: true });
+      const go = el("button", "send-btn");
+      go.type = "submit";
+      go.append(el("span", "visually-hidden", "Send"));
+      go.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>');
+      const err = el("p", "err");
+      err.setAttribute("role", "alert");
+      form.append(lab, field, go, err);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const v = field.value.trim().replace(/\s+/g, " ");
+        if (v.length < (name ? 2 : 3)) { err.textContent = name ? "Please enter your name." : "Please type your question."; field.focus(); return; }
+        const shown = name ? v.replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase()) : v;
+        clear(); reply(shown); onSend(shown);
+      });
+      input.append(form);
+      field.focus();
+    };
+
+    // 1. Greeting and name
+    const greet = () => {
+      say(`Hi, ${data.bot} here! How can I help you?`);
+      say("To begin, may I have your name?");
+      textField("Your name", "Your full name", "name", (v) => {
+        state.name = v;
+        askIntent();
+      });
+    };
+
+    // 2. Programme or question
+    const askIntent = () => {
+      say(`Thank you, ${first()}. What would you like to do?`);
+      options(
+        [
+          { label: "Find a programme", hint: "Fees, duration, eligibility", value: "programme" },
+          { label: "Ask a question", hint: "Scholarships, placements, hostel, labs", value: "question" },
+        ],
+        (v) => (v === "programme" ? askAudience() : askQuestion()),
+      );
+    };
+
+    // 2. Enquiring as
+    const askAudience = () => {
+      say("Are you enquiring as a:");
+      options(
+        [
+          { label: "Prospective student", value: "student" },
+          { label: "Parent or guardian", value: "parent" },
+          { label: "International applicant", value: "international" },
+        ],
+        (v) => { state.audience = v as Audience; askLevel(); },
+      );
+    };
+
+    // 3. Level
+    const askLevel = () => {
+      say(state.audience === "parent" ? "Which level of study is your child interested in?" : "Which level of study are you interested in?");
+      options(
+        [
+          { label: "Undergraduate", hint: "After Class 12", value: "UG" },
+          { label: "Postgraduate", hint: "After a bachelor's degree", value: "PG" },
+          { label: "Doctoral (PhD)", hint: "Research degree", value: "PhD" },
+          { label: "Diploma and certificate", hint: "Short-duration programmes", value: "Diploma" },
+        ],
+        (v) => { state.level = v; askProgramme(); },
+      );
+    };
+
+    // 4. Programme (combobox)
+    const levelName: Record<string, string> = { UG: "undergraduate", PG: "postgraduate", PhD: "doctoral", Diploma: "diploma and certificate" };
+    const askProgramme = () => {
+      say("Please select a programme. You can type the course name or subject.");
+      const levels = state.level === "Diploma" ? ["Diploma", "Certificate"] : [state.level!];
+      const pool = data.programmes.filter((p) => levels.includes(p.l)).sort((a, b) => a.n.localeCompare(b.n));
+      clear();
+
+      const wrap = el("div", "combo");
+      const lab = el("label", "visually-hidden", "Search programmes");
+      lab.htmlFor = "erika-q";
+      const field = el("input", "field");
+      Object.assign(field, { id: "erika-q", type: "text", autocomplete: "off", placeholder: "Search, e.g. B.Tech CSE, MBBS, MBA" });
+      field.setAttribute("role", "combobox");
+      field.setAttribute("aria-autocomplete", "list");
+      field.setAttribute("aria-expanded", "true");
+      field.setAttribute("aria-controls", "erika-list");
+      const list = el("ul", "list");
+      list.id = "erika-list";
+      list.setAttribute("role", "listbox");
+      list.setAttribute("aria-label", "Programmes");
+      const status = el("p", "visually-hidden");
+      status.setAttribute("aria-live", "polite");
+      wrap.append(lab, field, list, status);
+      input.append(wrap);
+
+      const norm = (t: string) => t.toLowerCase().replace(/[.()&,–-]/g, " ").replace(/\s+/g, " ");
+      let matches: P[] = [];
+      let active = -1;
+      const score = (p: P, words: string[]) => {
+        const name = norm(p.n), all = `${name} ${p.k} ${norm(p.f)}`;
+        if (!words.every((w) => all.includes(w))) return -1;
+        let s = 0;
+        for (const w of words) {
+          if (name.startsWith(w)) s += 4;
+          else if (new RegExp(`\\b${w.replace(/[^a-z0-9]/g, "")}`).test(name)) s += 3;
+          else if (p.k.split(" ").includes(w)) s += 2;
+          else s += 1;
+        }
+        return s;
+      };
+      const render = () => {
+        const words = norm(field.value).split(" ").filter(Boolean);
+        matches = words.length
+          ? pool.map((p) => [p, score(p, words)] as const).filter(([, s]) => s >= 0).sort((a, b) => b[1] - a[1] || a[0].n.localeCompare(b[0].n)).map(([p]) => p)
+          : pool;
+        active = matches.length ? 0 : -1;
+        list.replaceChildren();
+        matches.forEach((p, i) => {
+          const li = el("li", "item");
+          li.id = `erika-opt-${i}`;
+          li.setAttribute("role", "option");
+          const meta = [p.f, p.dur, p.o ? "Online" : null].filter(Boolean).join(" · ");
+          li.append(el("span", "item-name", p.n), el("span", "item-meta", meta));
+          li.addEventListener("mousedown", (e) => { e.preventDefault(); pick(p); });
+          list.append(li);
+        });
+        if (!matches.length) {
+          const li = el("li", "empty");
+          li.append(el("span", undefined, "No matching programme. "));
+          const a = el("a", undefined, `View all ${levelName[state.level!]} programmes`);
+          a.href = `/programmes?level=${state.level}`;
+          li.append(a);
+          list.append(li);
+        }
+        mark();
+        status.textContent = matches.length ? `${matches.length} programme${matches.length > 1 ? "s" : ""}` : "No matching programme";
+      };
+      const mark = () => {
+        [...list.querySelectorAll<HTMLElement>("[role=option]")].forEach((o, i) => o.setAttribute("aria-selected", String(i === active)));
+        if (active >= 0) { field.setAttribute("aria-activedescendant", `erika-opt-${active}`); document.getElementById(`erika-opt-${active}`)?.scrollIntoView({ block: "nearest" }); }
+        else field.removeAttribute("aria-activedescendant");
+      };
+      const pick = (p: P) => { clear(); reply(p.n); state.programme = p; result(); };
+      field.addEventListener("input", render);
+      field.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") { e.preventDefault(); if (matches.length) { active = (active + 1) % matches.length; mark(); } }
+        else if (e.key === "ArrowUp") { e.preventDefault(); if (matches.length) { active = (active - 1 + matches.length) % matches.length; mark(); } }
+        else if (e.key === "Enter") { e.preventDefault(); if (active >= 0) pick(matches[active]); }
+        else if (e.key === "Escape" && field.value) { e.stopPropagation(); field.value = ""; render(); }
+      });
+      render();
+      field.focus();
+    };
+
+    // 5. Result for this visitor
+    const result = () => {
+      const p = state.programme!;
+      const a = state.audience!;
+      const finder = `/programmes?q=${encodeURIComponent(p.n)}&level=${p.l}`;
+      const page = p.h ?? finder;
+      type L = { label: string; href: string; external?: boolean };
+      let primary: L;
+      const more: L[] = [];
+      if (a === "parent") {
+        if (p.o) primary = { label: "Fees and admission (SGT Online)", href: page, external: true };
+        else if (p.h && p.fs) primary = { label: "Fees and scholarships", href: `${p.h}#fees` };
+        else primary = { label: "Fee structure", href: `/${p.s}` };
+        if (!p.o) more.push({ label: "View programme", href: page });
+        more.push({ label: "Hostels and student welfare", href: "https://sgtuniversity.ac.in/life-at-sgt/student-welfare-centre", external: true });
+        say(`Here are the details for ${p.n}, ${first()}.`);
+      } else {
+        primary = { label: "View programme", href: page, external: page.startsWith("http") };
+        if (a === "international") more.push({ label: "International admissions office", href: "https://sgtuniversity.ac.in/office-of-external-affairs", external: true });
+        if (a === "student" && p.h && p.el && !p.o) more.push({ label: "Eligibility", href: `${p.h}#eligibility` });
+        more.push({ label: "Apply online", href: "https://admission.sgtuniversity.ac.in/?utm_source=Website&utm_medium=Erika", external: true });
+        say(`Here is the information for ${p.n}, ${first()}.`);
+      }
+
+      const card = el("article", "e-card");
+      card.append(el("h3", "e-card-title", p.n));
+      const facts = el("dl", "e-card-facts");
+      const fact = (k: string, v: string | null) => { if (!v) return; const d = el("div"); d.append(el("dt", undefined, k), el("dd", undefined, v)); facts.append(d); };
+      fact("Faculty", p.f);
+      fact("Duration", p.dur);
+      fact("Fee", p.fee);
+      fact("Mode", p.o ? "Online" : null);
+      card.append(facts);
+      const link = (l: L, cls: string) => {
+        const x = el("a", cls, l.label);
+        x.href = l.href;
+        if (l.external) { x.target = "_blank"; x.rel = "noopener"; x.append(el("span", "visually-hidden", " (opens in a new tab)")); }
+        return x;
+      };
+      const go = link(primary, "e-card-go");
+      card.append(go);
+      if (more.length) { const row = el("div", "e-card-links"); more.forEach((m) => row.append(link(m, "e-card-link"))); card.append(row); }
+      log.append(card);
+      scroll();
+      anythingElse();
+      go.focus();
+    };
+
+    // 6. Anything else
+    const anythingElse = (askAgain = true) => {
+      if (askAgain) say("Is there anything else I can help you with?");
+      options(
+        [
+          ...(askAgain && state.programme ? [{ label: `Questions about ${state.programme.f}`, hint: "Answers from the faculty FAQ", value: "faculty" }] : []),
+          { label: "Ask a question", value: "ask" },
+          { label: "Explore another programme", value: "again" },
+          { label: "Request a call back", value: "call" },
+          ...(askAgain ? [{ label: "Speak to admissions now", hint: `${data.tollFree}, toll free`, value: "phone" }] : []),
+        ],
+        (v) => {
+          if (v === "again") askLevel();
+          else if (v === "ask") askQuestion();
+          else if (v === "faculty") facultyQuestions();
+          else if (v === "call") callBack();
+          else {
+            const m = el("p", "msg msg-bot");
+            const tel = el("a", undefined, data.tollFree);
+            tel.href = data.tollFreeHref;
+            m.append("Please call ", tel, " (toll free). Our admissions team will be glad to help.");
+            log.append(m);
+            scroll();
+            anythingElse(false);
+          }
+        },
+      );
+    };
+
+    // Questions, answered from the faculty FAQs
+    const STOP = new Set("a an the is are was were do does did can could will would should shall may i me my we you your our of in on at to for from and or with about this that it its be as by if so any there their they them what which who whom how when where why please tell sgt university after before get have has had also".split(" "));
+    /** Words a visitor might use for what the FAQs call something else; they count for half a match. */
+    const SYN: Record<string, string[]> = {
+      cost: ["fee"], price: ["fee"], tuition: ["fee"], fee: ["tuition"], job: ["placement", "career"], salary: ["package"], package: ["salary"],
+      hostel: ["accommodation"], accommodation: ["hostel"], bus: ["transport"], transport: ["bus"], eligible: ["eligibility", "criterion"],
+      eligibility: ["eligible", "criterion"], criterion: ["eligibility"], apply: ["admission", "application"], admission: ["apply"],
+      lab: ["laboratory"], laboratory: ["lab"], abroad: ["overseas", "international"], overseas: ["abroad", "international"],
+      ragging: ["bullying"], scholarship: ["discount", "aid"], loan: ["education"],
+    };
+    const fold = (t: string) => t.toLowerCase().replace(/\b([a-z])\.\s*(?=[a-z])/g, "$1").replace(/\./g, "").replace(/[^a-z0-9+]+/g, " ").trim();
+    /** Plurals and endings, so "approved" meets "approval" and "facilities" meets "facility". */
+    const stem = (w: string) => {
+      if (w.endsWith("ies") && w.length > 4) w = `${w.slice(0, -3)}y`;
+      else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
+      return w.length > 5 ? w.replace(/(ing|ed|al)$/, "") : w;
+    };
+    const tokens = (t: string) => fold(t).split(" ").filter((w) => w && !STOP.has(w)).map(stem);
+
+    let faqLoad: Promise<{ items: Indexed[]; idf: Map<string, number> }> | null = null;
+    const loadFaqs = () =>
+      (faqLoad ??= fetch("/faqs.json")
+        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Faq[]>; })
+        .then((all) => {
+          const items = all.map((f) => ({ ...f, qt: new Set(tokens(`${f.q} ${f.p ?? ""} ${f.n}`)), at: new Set(tokens(f.a.join(" "))) }));
+          const df = new Map<string, number>();
+          for (const i of items) for (const t of new Set([...i.qt, ...i.at])) df.set(t, (df.get(t) ?? 0) + 1);
+          const idf = new Map([...df].map(([t, n]) => [t, Math.log(1 + items.length / n)]));
+          return { items, idf };
+        })
+        .catch((e) => { faqLoad = null; throw e; }));
+
+    /** Best matches first. A question word counts three times an answer word; the visitor's own faculty counts a little more. */
+    const search = (index: { items: Indexed[]; idf: Map<string, number> }, query: string, faculty?: string) => {
+      const words = [...new Set(tokens(query))];
+      if (!words.length) return [];
+      const extra = [...new Set(words.flatMap((w) => SYN[w] ?? []).map(stem))].filter((w) => !words.includes(w));
+      const w = (t: string) => index.idf.get(t) ?? 0;
+      const best = words.reduce((n, t) => n + 3 * w(t), 0);
+      const scored = index.items.map((f) => {
+        let score = 0, hits = 0;
+        for (const t of words) {
+          if (f.qt.has(t)) { score += 3 * w(t); hits++; }
+          else if (f.at.has(t)) { score += w(t); hits++; }
+        }
+        for (const t of extra) score += 0.5 * w(t) * (f.qt.has(t) ? 3 : f.at.has(t) ? 1 : 0);
+        score *= 0.6 + (0.4 * hits) / words.length;
+        if (faculty && (f.s === faculty || f.s === "general")) score *= f.s === faculty ? 1.4 : 1.1;
+        return { f, score, hits };
+      });
+      return scored
+        .filter((x) => x.hits > 0 && x.score / best >= 0.3)
+        .sort((a, b) => b.score - a.score || a.f.q.length - b.f.q.length)
+        .map((x) => x.f);
+    };
+
+    const askQuestion = () => {
+      say("Type your question, for example “What is the eligibility for B.Pharm?” or “Is there a hostel?”");
+      textField("Your question", "Type your question", "off", (v) => answer(v), false);
+    };
+
+    const showFaq = (f: Faq) => {
+      const card = el("article", "e-card");
+      card.append(el("h3", "e-card-title", f.q));
+      card.append(el("p", "faq-from", [f.n === "General" ? "SGT University" : f.n, f.p].filter(Boolean).join(" · ")));
+      const body = el("div", "faq-body");
+      let list: HTMLUListElement | null = null;
+      for (const line of f.a) {
+        if (line.startsWith("• ")) {
+          list ??= body.appendChild(el("ul"));
+          list.append(el("li", undefined, line.slice(2)));
+        } else {
+          list = null;
+          body.append(el("p", undefined, line));
+        }
+      }
+      card.append(body);
+      const more = el("a", "e-card-link", f.s === "general" ? "All FAQs" : `More FAQs: ${f.n}`);
+      more.href = f.s === "general" ? "/faqs" : `/faqs#faq-${f.s}`;
+      card.append(more);
+      log.append(card);
+      return card;
+    };
+
+    /** Show an answer from its first line. Call after the buttons below it are in place: they take much of a small screen and shrink the log. */
+    const reveal = (card: HTMLElement) => log.scrollTo({ top: card.offsetTop - log.offsetTop - 8, behavior: reduce ? "auto" : "smooth" });
+
+    /** Another question, or something else, after an answer. */
+    const afterAnswer = (related: Faq[]) => {
+      options(
+        [
+          ...related.map((r) => ({ label: r.q, hint: [r.n === "General" ? null : r.n, r.p].filter(Boolean).join(" · ") || undefined, value: r.id })),
+          { label: "Ask another question", value: "ask" },
+          { label: "Find a programme", value: "programme" },
+          { label: "Request a call back", value: "call" },
+        ],
+        (v, label) => {
+          if (v === "ask") askQuestion();
+          else if (v === "programme") askAudience();
+          else if (v === "call") callBack();
+          else loadFaqs().then(({ items }) => {
+            const f = items.find((i) => i.id === v);
+            if (f) { const card = showFaq(f); afterAnswer(related.filter((r) => r.id !== v)); reveal(card); }
+            else say(label);
+          });
+        },
+      );
+    };
+
+    const answer = async (query: string) => {
+      const wait = el("p", "msg msg-bot", "Looking that up…");
+      log.append(wait);
+      scroll();
+      let index;
+      try { index = await loadFaqs(); }
+      catch {
+        wait.remove();
+        const m = el("p", "msg msg-bot");
+        const tel = el("a", undefined, data.tollFree);
+        tel.href = data.tollFreeHref;
+        m.append("Sorry, I could not load the answers just now. Please call ", tel, " (toll free).");
+        log.append(m);
+        anythingElse(false);
+        return;
+      }
+      wait.remove();
+      const hits = search(index, query, state.programme?.s);
+      if (!hits.length) {
+        const m = el("p", "msg msg-bot");
+        const all = el("a", undefined, "search all FAQs");
+        all.href = `/faqs?q=${encodeURIComponent(query)}`;
+        const tel = el("a", undefined, data.tollFree);
+        tel.href = data.tollFreeHref;
+        m.append(`I could not find an answer to that, ${first()}. You can `, all, " or call ", tel, " (toll free).");
+        log.append(m);
+        scroll();
+        afterAnswer([]);
+        return;
+      }
+      say(`Here is what I found, ${first()}.`);
+      const card = showFaq(hits[0]);
+      afterAnswer(hits.slice(1, 4).filter((h) => h.q !== hits[0].q));
+      reveal(card);
+    };
+
+    /** Questions for the faculty of the programme just shown, closest to that programme first. */
+    const facultyQuestions = async () => {
+      const p = state.programme!;
+      try {
+        const index = await loadFaqs();
+        const own = index.items.filter((i) => i.s === p.s);
+        if (!own.length) { say(`I do not have questions for ${p.f} yet.`); afterAnswer([]); return; }
+        const ranked = search({ ...index, items: own }, p.n);
+        const pick = [...new Set([...ranked, ...own])].slice(0, 5);
+        say(`Here are common questions about ${p.f}. Choose one, or ask your own.`);
+        afterAnswer(pick);
+      } catch {
+        say(`Please see the FAQs for ${p.f}.`);
+        anythingElse(false);
+      }
+    };
+
+    const callBack = () => {
+      say("Please share your details and an admissions counsellor will call you.");
+      clear();
+      const form = el("form", "cb");
+      form.noValidate = true;
+      const row = (name: string, text: string, type: string, auto: string, value = "", attrs: Record<string, string> = {}) => {
+        const id = `erika-${name}`;
+        const lab = el("label", "cb-label", text);
+        lab.htmlFor = id;
+        const i = el("input", "field");
+        Object.assign(i, { id, name, type, autocomplete: auto, required: true, value });
+        for (const [k, v] of Object.entries(attrs)) i.setAttribute(k, v);
+        form.append(lab, i);
+        return i;
+      };
+      const name = row("name", "Full name", "text", "name", state.name ?? "");
+      const phone = row("phone", "Mobile number", "tel", "tel", "", { inputmode: "tel" });
+      const city = row("city", "City", "text", "address-level2");
+      const consent = el("label", "cb-consent");
+      const box = el("input");
+      box.type = "checkbox";
+      consent.append(box, el("span", undefined, "I agree to be contacted by SGT University about admissions by phone, SMS, email or WhatsApp."));
+      const err = el("p", "err");
+      err.setAttribute("role", "alert");
+      const submit = el("button", "cb-submit", "Request call back");
+      submit.type = "submit";
+      form.append(consent, err, submit);
+      input.append(form);
+      phone.focus();
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const digits = phone.value.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+        const bad = !name.value.trim() ? [name, "Please enter your name."] : digits.length !== 10 ? [phone, "Please enter a valid 10-digit mobile number."] : !city.value.trim() ? [city, "Please enter your city."] : !box.checked ? [box, "Please confirm that we may contact you."] : null;
+        if (bad) { err.textContent = bad[1] as string; (bad[0] as HTMLElement).focus(); return; }
+        clear();
+        reply(`${name.value.trim()} · ${digits} · ${city.value.trim()}`);
+        // MOCKUP: post { name, phone, city, audience, level, programme } to the admissions CRM here.
+        say(`Thank you, ${name.value.trim().split(/\s+/)[0]}. An admissions counsellor will call you on ${digits} shortly.`);
+        options([{ label: "Ask a question", value: "ask" }, { label: "Explore another programme", value: "again" }], (v) => (v === "ask" ? askQuestion() : askLevel()));
+      });
+    };
+
+    // Open, close, start over
+    let started = false;
+    const open = () => {
+      panel.hidden = false;
+      launch.setAttribute("aria-expanded", "true");
+      root.setAttribute("data-open", "");
+      if (!started) { started = true; greet(); }
+      else (input.querySelector<HTMLElement>("input, button") ?? panel.querySelector<HTMLElement>("[data-bot-close]"))?.focus();
+    };
+    const close = () => { panel.hidden = true; launch.setAttribute("aria-expanded", "false"); root.removeAttribute("data-open"); launch.focus(); };
+    const restart = () => { log.replaceChildren(); clear(); for (const k of Object.keys(state)) delete (state as Record<string, unknown>)[k]; greet(); };
+    launch.addEventListener("click", () => (panel.hidden ? open() : close()));
+    root.querySelector("[data-bot-close]")!.addEventListener("click", close);
+    root.querySelector("[data-bot-restart]")!.addEventListener("click", restart);
+    panel.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  }
+</script>
+
+<style>
+  .erika { --bottom: var(--space-5); position: fixed; inset-inline-end: var(--space-5); inset-block-end: var(--bottom); z-index: var(--z-overlay); display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-3); }
+  @media (max-width: 63.99rem) { .erika { --bottom: calc(3.5rem + env(safe-area-inset-bottom) + var(--space-3)); inset-inline-end: var(--space-3); } }
+
+  .avatar { display: grid; place-items: center; flex: none; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%; background: var(--color-white); color: var(--color-blue); font: var(--weight-regular) 1.25rem / 1 var(--font-serif); }
+
+  .launch { display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2); background: var(--color-blue); color: var(--color-white); text-align: start; border-inline-end: 4px solid var(--color-cyan); box-shadow: var(--shadow-3); transition: background-color var(--duration-fast) var(--ease-standard); }
+  .launch:hover { background: var(--color-deep-blue); }
+  .launch-text { display: flex; flex-direction: column; line-height: 1.25; }
+  .launch-text strong { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .launch-text span { font-size: var(--text-caption); color: var(--color-blue-10); }
+  /* Hidden visually, not from screen readers: it names the button */
+  .erika[data-open] .launch-text { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .erika[data-open] .launch { padding-inline-end: var(--space-2); }
+  @media (max-width: 29.99rem) { .launch-text { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .launch { padding-inline-end: var(--space-2); } }
+
+  .panel { order: -1; display: flex; flex-direction: column; inline-size: min(24rem, calc(100vw - 1.5rem)); block-size: min(36rem, calc(100dvh - var(--bottom) - var(--header-height) - 5rem)); background: var(--color-white); color: var(--color-ink); box-shadow: var(--shadow-4); }
+  .panel[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) { .panel:not([hidden]) { animation: rise var(--duration-base) var(--ease-enter); } @keyframes rise { from { opacity: 0; transform: translateY(0.75rem); } } }
+
+  .head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); background: var(--color-blue); color: var(--color-white); border-block-end: 4px solid var(--color-cyan); }
+  .head-text { flex: 1; min-inline-size: 0; }
+  .head-title { font: var(--weight-regular) var(--text-h5) / 1.15 var(--font-serif); color: var(--color-white); }
+  .head-sub { font-size: var(--text-caption); color: var(--color-blue-10); }
+  .head-btn { display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; color: var(--color-white); }
+  .head-btn:hover { background: rgb(255 255 255 / 0.14); }
+
+  .log { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); overflow-y: auto; background: var(--color-neutral-50); }
+  .log :global(.msg) { max-inline-size: 86%; padding: var(--space-3) var(--space-4); font-size: var(--text-sm); line-height: var(--leading-normal); }
+  .log :global(.msg-bot) { align-self: flex-start; background: var(--color-white); border: var(--border-width) solid var(--color-neutral-200); }
+  .log :global(.msg-me) { align-self: flex-end; margin-block: var(--space-1); background: var(--color-blue); color: var(--color-white); }
+  @media (prefers-reduced-motion: no-preference) { .log :global(.msg), .log :global(.e-card) { animation: rise var(--duration-base) var(--ease-enter); } }
+
+  .log :global(.e-card) { display: flex; flex-direction: column; gap: var(--space-3); margin-block: var(--space-1); padding: var(--space-4); background: var(--color-white); border: var(--border-width) solid var(--color-neutral-200); border-block-start: 3px solid var(--color-blue); }
+  .log :global(.e-card-title) { font: var(--weight-regular) var(--text-h6) / 1.3 var(--font-serif); }
+  .log :global(.e-card-facts) { display: grid; gap: var(--space-1); margin: 0; font-size: var(--text-caption); }
+  .log :global(.e-card-facts div) { display: grid; grid-template-columns: 5rem 1fr; gap: var(--space-2); }
+  .log :global(.e-card-facts dt) { color: var(--color-neutral-600); }
+  .log :global(.e-card-facts dd) { margin: 0; font-weight: var(--weight-medium); }
+  .log :global(.e-card-go) { display: flex; justify-content: center; align-items: center; min-block-size: 2.75rem; background: var(--color-blue); color: var(--color-white); font-size: var(--text-sm); font-weight: var(--weight-semibold); text-decoration: none; }
+  .log :global(.e-card-go:hover) { background: var(--color-deep-blue); color: var(--color-white); }
+  .log :global(.faq-from) { margin: 0; font-size: var(--text-caption); color: var(--color-neutral-600); }
+  .log :global(.faq-body) { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); line-height: var(--leading-normal); }
+  .log :global(.faq-body p) { margin: 0; }
+  .log :global(.faq-body ul) { margin: 0; padding-inline-start: var(--space-5); }
+  .log :global(.e-card-links) { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-sm); }
+
+  .input { padding: var(--space-3) var(--space-4); border-block-start: var(--border-width) solid var(--color-neutral-200); max-block-size: 45%; overflow-y: auto; }
+  .input:empty { display: none; }
+  .input :global(.opts) { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .input :global(.opt) { max-inline-size: 100%; display: flex; flex-direction: column; align-items: flex-start; padding: var(--space-2) var(--space-4); border: var(--border-width) solid var(--color-blue); color: var(--color-blue); background: var(--color-white); text-align: start; }
+  .input :global(.opt:hover) { background: var(--color-blue); color: var(--color-white); }
+  .input :global(.opt-label) { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .input :global(.opt-hint) { font-size: var(--text-caption); color: var(--color-neutral-600); }
+  .input :global(.opt:hover .opt-hint) { color: var(--color-blue-10); }
+  .input :global(.field) { inline-size: 100%; min-block-size: 2.75rem; padding: var(--space-2) var(--space-3); border: var(--border-width) solid var(--color-neutral-500); background: var(--color-white); font-size: var(--text-body); }
+  .input :global(.field:focus-visible) { outline: 2px solid var(--color-blue); outline-offset: 0; box-shadow: none; }
+  .input :global(.send) { display: grid; grid-template-columns: 1fr auto; gap: 0; }
+  .input :global(.send-btn) { display: grid; place-items: center; inline-size: 2.75rem; background: var(--color-blue); color: var(--color-white); }
+  .input :global(.send-btn:hover) { background: var(--color-deep-blue); }
+  .input :global(.err) { grid-column: 1 / -1; margin-block-start: var(--space-1); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--status-danger); }
+  .input :global(.err:empty) { display: none; }
+  .input :global(.combo) { display: flex; flex-direction: column; gap: var(--space-2); }
+  .input :global(.list) { max-block-size: 11rem; overflow-y: auto; padding: 0; margin: 0; list-style: none; border: var(--border-width) solid var(--color-neutral-200); }
+  .input :global(.item) { display: flex; flex-direction: column; padding: var(--space-2) var(--space-3); cursor: pointer; border-block-end: var(--border-width) solid var(--color-neutral-100); }
+  .input :global(.item:hover), .input :global(.item[aria-selected="true"]) { background: var(--color-blue-10); box-shadow: inset 3px 0 0 var(--color-blue); }
+  .input :global(.item-name) { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+  .input :global(.item-meta) { font-size: var(--text-caption); color: var(--color-neutral-600); }
+  .input :global(.empty) { padding: var(--space-3); font-size: var(--text-sm); color: var(--color-neutral-700); }
+  .input :global(.cb) { display: flex; flex-direction: column; gap: var(--space-2); }
+  .input :global(.cb-label) { font-size: var(--text-caption); font-weight: var(--weight-semibold); }
+  .input :global(.cb-consent) { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-caption); }
+  .input :global(.cb-consent input) { inline-size: 1.25rem; block-size: 1.25rem; flex: none; accent-color: var(--color-blue); }
+  .input :global(.cb-submit) { min-block-size: 2.75rem; background: var(--color-blue); color: var(--color-white); font-weight: var(--weight-semibold); }
+  .input :global(.cb-submit:hover) { background: var(--color-deep-blue); }
+
+  .foot { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); font-size: var(--text-caption); color: var(--color-neutral-700); background: var(--color-neutral-50); border-block-start: var(--border-width) solid var(--color-neutral-200); }
+  .foot a { font-weight: var(--weight-semibold); }
+</style>

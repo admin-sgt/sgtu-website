@@ -1,0 +1,46 @@
+---
+/**
+ * List of downloadable documents (brochures, policies, notifications).
+ * One look for every PDF list on the site: icon, title, optional summary, file note.
+ */
+import Icon from "@sgtu/design-system/components/primitives/Icon.astro";
+
+type Props = {
+  items: { title: string; href: string; meta: string; text?: string }[];
+  label?: string;
+  /** "wide" gives longer entries three columns on desktop instead of four. */
+  size?: "default" | "wide";
+  class?: string;
+};
+const { items, label, size = "default", class: className } = Astro.props;
+---
+
+<ul class:list={["downloads", className]} role="list" aria-label={label} data-size={size}>
+  {
+    items.map((d) => (
+      <li>
+        <a href={d.href}>
+          <Icon name="download" />
+          <span>
+            <strong>{d.title}</strong>
+            {d.text && <span class="text">{d.text}</span>}
+            <small>{d.meta}</small>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .downloads { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); margin: 0; padding: 0; list-style: none; }
+  .downloads[data-size="wide"] { grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); }
+  a { display: flex; align-items: flex-start; gap: var(--space-4); block-size: 100%; padding: var(--space-4) var(--space-5); background: var(--color-white); border: var(--border-width) solid var(--border); color: var(--color-ink); text-decoration: none; transition: border-color var(--duration-fast) var(--ease-standard); }
+  a:hover { border-color: var(--color-blue); }
+  a:hover strong { text-decoration: underline; }
+  a :global(.icon) { flex: none; color: var(--color-blue); margin-block-start: 2px; }
+  a > span { display: flex; flex-direction: column; gap: 2px; }
+  strong { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .text { font-size: var(--text-sm); line-height: var(--leading-snug); color: var(--text-muted); }
+  small { margin-block-start: var(--space-1); font-size: var(--text-caption); color: var(--text-muted); }
+</style>

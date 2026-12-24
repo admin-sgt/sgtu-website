@@ -1,0 +1,54 @@
+.footer {
+  --footer-muted: rgb(255 255 255 / 0.82);
+  padding-block: var(--space-12) var(--space-6);
+  background: var(--color-blue);
+  color: var(--color-white);
+  border-block-start: var(--accent-edge) solid var(--color-cyan);
+}
+.top {
+  display: grid;
+  gap: var(--space-10) var(--space-8);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.brand { grid-column: 1 / -1; }
+@media (min-width: 64rem) {
+  .top { grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); }
+  .brand { grid-column: auto; }
+}
+.brand img { display: block; inline-size: 180px; block-size: auto; }
+:where(.footer) address { display: grid; gap: var(--space-2); margin-block: var(--space-5) var(--space-3); font-style: normal; font-size: var(--text-sm); color: var(--footer-muted); }
+.helpline { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-white); font-size: var(--text-lead); font-weight: var(--weight-semibold); text-decoration: none; }
+.where { display: flex; gap: var(--space-5); margin: 0 0 var(--space-5); font-size: var(--text-sm); }
+.where a { color: var(--color-white); text-underline-offset: 0.25em; }
+.social { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.social a {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: var(--radius-full);
+  color: var(--color-white);
+}
+.social a:hover { background: var(--color-white); color: var(--color-blue); }
+:where(.footer) h2 { margin: 0 0 var(--space-4); color: var(--color-white); font: var(--weight-semibold) var(--text-body) / 1.3 var(--font-sans); }
+:where(.footer) ul { list-style: none; margin: 0; padding: 0; }
+:where(.footer) nav ul { display: grid; gap: var(--space-3); }
+:where(.footer) nav a { color: var(--footer-muted); font-size: var(--text-sm); text-decoration: none; }
+:where(.footer) nav a:hover { color: var(--color-white); text-decoration: underline; }
+:where(.footer) a:focus-visible { outline: 2px solid var(--color-white); outline-offset: 3px; }
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  margin-block-start: var(--space-10);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid rgb(255 255 255 / 0.25);
+  font-size: var(--text-caption);
+  color: var(--footer-muted);
+}
+.bottom p { margin: 0; }
+.bottom ul { display: flex; flex-wrap: wrap; gap: var(--space-5); }
+.bottom a { color: var(--footer-muted); }
+.bottom a:hover { color: var(--color-white); }

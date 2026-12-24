@@ -1,0 +1,137 @@
+---
+/**
+ * "Stay connected with us": a compact social strip above the admissions
+ * callout. The university's profiles as icon buttons, then a row of post
+ * tiles (scrolled with buttons, swipe or the keyboard) that open Instagram,
+ * each showing its caption on hover.
+ * INTERIM: the tiles are campus photos linking to the Instagram profile. To
+ * show real posts, connect a feed (the Instagram Graph API at build time, or a
+ * service such as Juicer or Curator) and map each post to { src, alt, href }.
+ */
+import { Picture } from "astro:assets";
+import Icon from "./Icon.astro";
+import Scroller from "./Scroller.astro";
+import { site } from "@/data/site";
+import holi from "@/media/holi.jpg";
+import concert from "@/media/concert.jpg";
+import fest from "@/media/fest-cheering.jpg";
+import football from "@/media/football.jpg";
+import lohri from "@/media/lohri-bonfire.jpg";
+import evening from "@/media/campus-evening.jpg";
+import dance from "@/media/dance.jpg";
+import ncc from "@/media/ncc-parade.jpg";
+import volleyball from "@/media/volleyball.jpg";
+import convocation from "@/media/convocation.jpg";
+
+const icons: Record<string, string> = { Instagram: "instagram", YouTube: "youtube", LinkedIn: "linkedin", Facebook: "facebook", X: "x" };
+const order = ["Instagram", "YouTube", "LinkedIn", "Facebook", "X"];
+const networks = order.map((l) => site.social.find((s) => s.label === l)!).map((s) => ({ ...s, icon: icons[s.label], brand: s.label.toLowerCase() }));
+const instagram = networks[0].href;
+
+// INTERIM: captions describe each photo until the feed brings in the real
+// Instagram captions (map each post's caption to `caption`).
+const posts = [
+  { src: holi, alt: "Students celebrating Holi with coloured powder", caption: "Holi on campus: colour, music and the whole university out on the lawns." },
+  { src: fest, alt: "Students cheering at a campus fest", caption: "The crowd at this year's fest. Who's ready for the next one?" },
+  { src: football, alt: "A football match on the campus ground", caption: "Match day on the campus ground." },
+  { src: concert, alt: "Students at a concert on campus", caption: "Live music, under the lights." },
+  { src: lohri, alt: "Students around a Lohri bonfire", caption: "Lohri night around the bonfire." },
+  { src: dance, alt: "Students performing a dance on stage", caption: "On stage at the cultural evening." },
+  { src: ncc, alt: "NCC cadets on parade", caption: "Our NCC cadets on parade." },
+  { src: volleyball, alt: "Students playing volleyball", caption: "Evening volleyball by the hostels." },
+  { src: convocation, alt: "Graduates at convocation", caption: "Convocation day. Congratulations, graduates!" },
+  { src: evening, alt: "The campus lit up at night", caption: "The campus after dark." },
+];
+---
+
+<section class="connect" aria-labelledby="connect-title">
+  <div class="wrap-wide">
+    <div class="connect-head">
+      <div>
+        <h2 id="connect-title">Stay <em>connected</em> with us.</h2>
+        <p><a href={instagram} rel="noopener">@sgtuniversity</a> · campus life, as it happens</p>
+      </div>
+      <ul class="connect-networks" aria-label="SGT University on social media">
+        {networks.map((n) => (
+          <li data-brand={n.brand}><a href={n.href} rel="noopener"><Icon name={n.icon} size={20} label={n.label} /></a></li>
+        ))}
+      </ul>
+    </div>
+    <Scroller label="Recent from Instagram" size="tile" nav="sides">
+      {posts.map((p) => (
+        <li class="post">
+          <a href={instagram} rel="noopener">
+            <Picture src={p.src} alt={p.alt} widths={[200, 320]} sizes="(min-width: 64rem) 16vw, 40vw" formats={["avif", "webp"]} class="cover" />
+            <span class="connect-badge" aria-hidden="true"><Icon name="instagram" size={18} /></span>
+            <span class="post-caption">{p.caption}</span>
+          </a>
+        </li>
+      ))}
+    </Scroller>
+  </div>
+</section>
+
+<style>
+  .connect { padding-block: var(--space-12); border-block-start: var(--border-width) solid var(--border); }
+  .connect-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4) var(--space-8); margin-block-end: var(--space-6); }
+  .connect h2 { margin: 0 0 var(--space-1); font-size: var(--text-h3); }
+  .connect h2 em { color: var(--color-blue); }
+  .connect-head p { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+  .connect-head p a { color: var(--color-blue); font-weight: var(--weight-semibold); }
+
+  .connect-networks { display: flex; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  /* Each network in its own brand colour; filled on hover. */
+  .connect-networks [data-brand="instagram"] { --brand: #e1306c; }
+  .connect-networks [data-brand="youtube"] { --brand: #ff0000; }
+  .connect-networks [data-brand="linkedin"] { --brand: #0a66c2; }
+  .connect-networks [data-brand="facebook"] { --brand: #1877f2; }
+  .connect-networks [data-brand="x"] { --brand: #000000; }
+  .connect-networks a {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent);
+    border-radius: var(--radius-full);
+    color: var(--brand);
+    transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+  }
+  .connect-networks a:hover { background: var(--brand); border-color: var(--brand); color: var(--color-white); }
+  .connect-networks [data-brand="instagram"] a:hover { background: linear-gradient(45deg, #f58529, #dd2a7b 50%, #8134af); }
+  .connect-networks a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+  /* Post tiles: the caption slides up on hover or focus (always shown on touch screens). */
+  .post a { position: relative; display: block; aspect-ratio: 1; overflow: hidden; color: var(--color-white); text-decoration: none; }
+  .post :global(img) { transition: transform var(--duration-slow) var(--ease-standard); }
+  .post a:hover :global(img), .post a:focus-visible :global(img) { transform: scale(1.05); }
+  .post a:focus-visible { outline: 3px solid var(--color-blue); outline-offset: -3px; }
+  .post-caption {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    padding: var(--space-4) var(--space-3) var(--space-3);
+    background: linear-gradient(0deg, rgb(0 14 22 / 0.9) 0%, rgb(0 14 22 / 0.55) 55%, rgb(0 14 22 / 0) 100%);
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+  }
+  .post a:hover .post-caption, .post a:focus-visible .post-caption { opacity: 1; transform: none; }
+  @media (hover: none) { .post-caption { opacity: 1; transform: none; background: linear-gradient(0deg, rgb(0 14 22 / 0.85) 0%, rgb(0 14 22 / 0) 60%); } }
+  .connect-badge {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.9);
+    color: var(--color-magenta-strong);
+  }
+</style>

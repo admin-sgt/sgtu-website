@@ -1,0 +1,50 @@
+---
+/**
+ * Page section: surface, vertical rhythm and a centred container in one.
+ * Most pages are a stack of these. `accentEdge` adds the brand's coloured
+ * edge (cyan, or the microsite accent) to one side of a coloured surface.
+ */
+import type { Surface } from "../../tokens/index.ts";
+
+type Props = {
+  surface?: Surface;
+  space?: "default" | "sm" | "none";
+  width?: "narrow" | "default" | "wide" | "full";
+  accentEdge?: "start" | "end" | "top";
+  id?: string;
+  /** id of the heading that names the section (adds aria-labelledby). */
+  labelledby?: string;
+  as?: "section" | "div" | "aside";
+  class?: string;
+};
+
+const {
+  surface,
+  space = "default",
+  width = "default",
+  accentEdge,
+  id,
+  labelledby,
+  as: Tag = "section",
+  class: className,
+} = Astro.props;
+---
+
+<Tag
+  id={id}
+  class:list={["section", className]}
+  data-surface={surface}
+  data-space={space === "default" ? undefined : space}
+  data-edge={accentEdge}
+  aria-labelledby={labelledby}
+>
+  <div class="container" data-width={width === "default" ? undefined : width}>
+    <slot />
+  </div>
+</Tag>
+
+<style>
+  [data-edge="start"] { border-inline-start: var(--accent-edge) solid var(--accent); }
+  [data-edge="end"] { border-inline-end: var(--accent-edge) solid var(--accent); }
+  [data-edge="top"] { border-block-start: var(--accent-edge) solid var(--accent); }
+</style>

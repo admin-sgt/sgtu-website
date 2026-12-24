@@ -1,0 +1,186 @@
+---
+/**
+ * Programme page (template programme-detail in the migration plan): overview,
+ * specialisations, eligibility, fees and scholarships, outcomes, careers,
+ * FAQs, with an apply panel and Course + FAQPage JSON-LD.
+ */
+import type { GetStaticPaths } from "astro";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SubNav from "@sgtu/design-system/components/navigation/SubNav.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import Tag from "@sgtu/design-system/components/primitives/Tag.astro";
+import Accordion from "@sgtu/design-system/components/content/Accordion.astro";
+import DataTable from "@sgtu/design-system/components/content/DataTable.astro";
+import ProgrammeCard from "@sgtu/design-system/components/content/ProgrammeCard.astro";
+import Notice from "@sgtu/design-system/components/blocks/Notice.astro";
+import CtaBanner from "@sgtu/design-system/components/blocks/CtaBanner.astro";
+import { detailedProgrammes, getSchool, levelLabel, programmesOf, shortDuration, type Programme } from "@/data/academics";
+import { site as uni } from "@/data/legacy/site";
+import { applyUrl } from "@/data/university";
+import { siteFor } from "@/lib/school";
+
+export const getStaticPaths = (() =>
+  detailedProgrammes.map((p) => ({ params: { school: p.school, slug: p.slug }, props: { programme: p } }))) satisfies GetStaticPaths;
+
+const { programme: p } = Astro.props as { programme: Programme };
+const school = getSchool(p.school)!;
+const site = await siteFor(p.school);
+const base = `/${p.school}/programmes/${p.slug}`;
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** "Label: text" items become a bold label and the text. */
+const item = (s: string) => {
+  const m = s.match(/^([^:]{2,40}):\s+(.*)$/);
+  return m ? `<strong>${esc(m[1])}:</strong> ${esc(m[2])}` : esc(s);
+};
+
+const sections = [
+  { id: "overview", label: "Overview", show: p.overview.length > 0 },
+  { id: "specialisations", label: "Specialisations", show: Boolean(p.specialisations?.length) },
+  { id: "eligibility", label: "Eligibility", show: Boolean(p.eligibility?.length) },
+  { id: "fees", label: "Fees and scholarships", show: Boolean(p.fees?.length || p.scholarships?.length) },
+  { id: "outcomes", label: "What you will learn", show: Boolean(p.learningOutcomes?.length) },
+  { id: "careers", label: "Careers", show: Boolean(p.careerPathways?.length) },
+  { id: "faqs", label: "FAQs", show: Boolean(p.faqs?.length) },
+].filter((s) => s.show);
+
+const related = programmesOf(p.school).filter((c) => c.detailed?.slug !== p.slug).slice(0, 3);
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: p.title,
+    description: p.overview[0],
+    provider: { "@type": "CollegeOrUniversity", name: "SGT University", sameAs: "https://sgtuniversity.ac.in" },
+    educationalCredentialAwarded: p.shortTitle,
+    hasCourseInstance: { "@type": "CourseInstance", courseMode: p.mode ?? "onsite", location: "SGT University, Gurugram" },
+  },
+  ...(p.faqs?.length
+    ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }]
+    : []),
+];
+---
+
+<SiteLayout site={site} title={p.shortTitle} description={p.overview[0]?.slice(0, 155)}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+  <PageHeader
+    eyebrow={`${levelLabel[p.level]} programme`}
+    title={p.title}
+    breadcrumbs={[
+      { label: "Home", href: "/" },
+      { label: school.shortName, href: `/${p.school}` },
+      { label: "Programmes", href: `/${p.school}/programmes` },
+      { label: p.shortTitle, href: base },
+    ]}
+    image={p.image}
+  >
+    <dl class="facts">
+      {p.duration && (<div><dt>Duration</dt><dd>{p.duration}</dd></div>)}
+      {p.mode && (<div><dt>Mode</dt><dd>{p.mode}</dd></div>)}
+      {p.fees?.[0] && (<div><dt>Fee ({p.fees[0].label.toLowerCase()})</dt><dd>{p.fees[0].amount}</dd></div>)}
+      {p.intake && (<div><dt>Intake</dt><dd>{p.intake}</dd></div>)}
+    </dl>
+    <div class="cluster">
+      <Button href={applyUrl} external>Apply now</Button>
+      <Button href={uni.tollFreeHref} variant="secondary" icon="phone" iconPosition="start">Call admissions</Button>
+    </div>
+  </PageHeader>
+
+  <SubNav label="On this page" sticky items={sections.map((s) => ({ label: s.label, href: `#${s.id}` }))} current="" />
+
+  <Section space="sm">
+    <div class="layout">
+      <div class="content">
+        {sections.some((s) => s.id === "overview") && (
+          <section id="overview" aria-labelledby="h-overview" class="block">
+            <h2 id="h-overview" class="t-h3">Overview</h2>
+            <div class="prose">{p.overview.map((para) => <p>{para}</p>)}</div>
+          </section>
+        )}
+        {p.specialisations?.length ? (
+          <section id="specialisations" aria-labelledby="h-spec" class="block">
+            <h2 id="h-spec" class="t-h3">Specialisations</h2>
+            <ul class="chips" role="list">{p.specialisations.map((s) => <li><Tag tone="accent">{s}</Tag></li>)}</ul>
+          </section>
+        ) : null}
+        {p.eligibility?.length ? (
+          <section id="eligibility" aria-labelledby="h-elig" class="block">
+            <h2 id="h-elig" class="t-h3">Eligibility</h2>
+            <ul class="prose">{p.eligibility.map((e) => <li set:html={item(e)} />)}</ul>
+          </section>
+        ) : null}
+        {(p.fees?.length || p.scholarships?.length) ? (
+          <section id="fees" aria-labelledby="h-fees" class="block">
+            <h2 id="h-fees" class="t-h3">Fees and scholarships</h2>
+            {p.fees?.length ? <DataTable caption={`${p.shortTitle} fees`} columns={["Fee", "Amount"]} rows={p.fees.map((f) => [f.label, f.amount])} numeric={[1]} rowHeaders /> : null}
+            {p.feesNote && <Notice tone="warning" title="Check your session's fee">{p.feesNote}</Notice>}
+            {p.scholarships?.length ? <ul class="prose">{p.scholarships.map((s) => <li set:html={item(s)} />)}</ul> : null}
+          </section>
+        ) : null}
+        {p.learningOutcomes?.length ? (
+          <section id="outcomes" aria-labelledby="h-out" class="block">
+            <h2 id="h-out" class="t-h3">What you will learn</h2>
+            <ol class="prose">{p.learningOutcomes.map((o) => <li set:html={item(o)} />)}</ol>
+          </section>
+        ) : null}
+        {p.careerPathways?.length ? (
+          <section id="careers" aria-labelledby="h-car" class="block">
+            <h2 id="h-car" class="t-h3">Careers</h2>
+            <ul class="prose">{p.careerPathways.map((c) => <li set:html={item(c)} />)}</ul>
+          </section>
+        ) : null}
+        {p.faqs?.length ? (
+          <section id="faqs" aria-labelledby="h-faq" class="block">
+            <h2 id="h-faq" class="t-h3">Frequently asked questions</h2>
+            <Accordion items={p.faqs.map((f) => ({ title: f.q, html: `<p>${esc(f.a)}</p>` }))} />
+          </section>
+        ) : null}
+        <p class="t-caption source">Programme details as published on <a href={p.legacyUrl}>sgtuniversity.ac.in</a>. Confirm fees and eligibility for your session with admissions.</p>
+      </div>
+      <aside class="apply" aria-label="Apply">
+        <div class="apply-box" data-surface="brand">
+          <p class="t-eyebrow">Admissions 2026–27</p>
+          <p class="t-h4">Apply for {p.shortTitle}</p>
+          <Button href={applyUrl} external fullWidth>Apply now</Button>
+          <Button href={uni.tollFreeHref} variant="secondary" fullWidth>Call {uni.tollFree}</Button>
+          {school.feesPdf && <Button href={school.feesPdf} variant="tertiary" icon="download">Fee structure (PDF)</Button>}
+        </div>
+      </aside>
+    </div>
+  </Section>
+
+  {related.length > 0 && (
+    <Section surface="muted" labelledby="related">
+      <h2 id="related" class="t-h3 related-title">More from {school.shortName}</h2>
+      <div class="grid" data-cols="3">
+        {related.map((r) => <ProgrammeCard title={r.name} href={r.href} level={r.level} duration={shortDuration(r.duration)} mode={r.mode ?? undefined} />)}
+      </div>
+    </Section>
+  )}
+
+  <Section>
+    <CtaBanner surface="tint" title="Questions before you apply?" text={`The admissions team answers on ${uni.tollFree}, toll free, Monday to Saturday.`}>
+      <Fragment slot="actions"><Button href={applyUrl} external>Apply now</Button><Button href="/programmes" variant="tertiary">Compare other programmes</Button></Fragment>
+    </CtaBanner>
+  </Section>
+</SiteLayout>
+
+<style>
+  .facts { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); margin-block: var(--space-2); padding-block: var(--space-4); border-block: var(--border-width) solid var(--border); }
+  .facts dt { font-size: var(--text-caption); color: var(--text-muted); }
+  .facts dd { margin: 0; font-weight: var(--weight-semibold); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+  @media (min-width: 64rem) { .layout { grid-template-columns: minmax(0, 1fr) 20rem; } }
+  .content { display: flex; flex-direction: column; gap: var(--space-16); max-inline-size: 48rem; padding-block-start: var(--space-8); }
+  .block { display: flex; flex-direction: column; gap: var(--space-5); scroll-margin-top: calc(var(--sticky-offset) + 4rem); }
+  .content :is(ul, ol).prose { padding-inline-start: 1.4em; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; list-style: none; }
+  .source { border-block-start: var(--border-width) solid var(--border); padding-block-start: var(--space-4); }
+  .apply { padding-block-start: var(--space-8); }
+  .apply-box { position: sticky; inset-block-start: calc(var(--sticky-offset) + 5rem); display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); border-inline-end: var(--accent-edge) solid var(--accent); }
+  .apply-box > :global(.btn[data-variant="tertiary"]) { align-self: flex-start; }
+  .related-title { margin-block-end: var(--space-8); }
+</style>

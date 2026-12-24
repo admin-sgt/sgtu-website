@@ -1,0 +1,43 @@
+---
+/**
+ * A school's news and events, or its blog, from the CMS: the latest item as a
+ * wide card, the rest in a grid.
+ */
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import Card from "@sgtu/design-system/components/content/Card.astro";
+import { formatDate } from "@/data/legacy/news";
+import { getSchool } from "@/data/academics";
+import { cmsArticles, cmsImage } from "@/lib/cms";
+import { siteFor } from "@/lib/school";
+
+type Props = { school: string; kind: "news" | "blog" };
+const { school: slug, kind } = Astro.props;
+const school = getSchool(slug)!;
+const site = await siteFor(slug);
+const isBlog = kind === "blog";
+const title = isBlog ? "Blogs" : "News and events";
+const base = `/${slug}/${isBlog ? "blogs" : "news-and-events"}`;
+const items = cmsArticles(slug, isBlog ? ["blog"] : ["news", "event"]);
+const [lead, ...rest] = items;
+const eyebrow = (k: string) => ({ news: "News", event: "Event", blog: "Blog" })[k];
+const meta = (d: string | null) => (d ? [{ icon: "calendar" as const, text: formatDate(d)!, label: "Published" }] : undefined);
+---
+
+<SiteLayout site={site} title={title} description={`${title} from the ${site.data.name}, SGT University.`}>
+  <PageHeader
+    eyebrow={site.data.name}
+    title={title}
+    lead={isBlog ? `Articles by faculty and students of the ${site.data.name}.` : `Events, workshops, visits and achievements at the ${site.data.name}.`}
+    breadcrumbs={[{ label: "Home", href: "/" }, { label: school.shortName, href: `/${slug}` }, { label: title, href: base }]}
+  />
+  <Section space="sm">
+    <div class="stack" data-space="xl">
+      {lead && <Card variant="horizontal" title={lead.title} href={`${base}/${lead.slug}`} eyebrow={eyebrow(lead.kind)} image={cmsImage(lead.image, lead.title, "large")} description={lead.summary ?? undefined} ratio="16:9" headingLevel={2} meta={meta(lead.date)} />}
+      <div class="grid" data-cols="3">
+        {rest.map((n) => <Card title={n.title} href={`${base}/${n.slug}`} eyebrow={eyebrow(n.kind)} image={cmsImage(n.image, n.title, "medium")} headingLevel={2} meta={meta(n.date)} />)}
+      </div>
+    </div>
+  </Section>
+</SiteLayout>

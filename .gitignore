@@ -1,0 +1,39 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Source documents too large for git hosting (GitHub limit 100 MB per file)
+*.pdf
+!packages/**/*.pdf
+!apps/**/*.pdf
+
+# Strapi CMS: tracked; cms/.gitignore keeps out .env, uploads, build output and databases
+
+# Official-site scrape output and venv
+tools/scrape-official/.venv/
+tools/scrape-official/out/
+
+# Screen recordings and other videos (website films in apps/*/public/media stay tracked)
+docs/recordings/
+*.mp4
+*.webm
+*.mov
+!apps/*/public/media/**/*.mp4
+!apps/*/public/media/**/*.webm
+!apps/*/public/media/**/*.mov
+
+# Source data documents (faculty FAQ .docx; apps/web-v2/scripts/build-faqs.py reads them, faqs.json is tracked)
+docs/fwdfacultywisefaqs/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Next.js (apps/web-v4)
+.next/
+next-env.d.ts

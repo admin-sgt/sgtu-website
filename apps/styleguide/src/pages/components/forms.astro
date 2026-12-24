@@ -1,0 +1,61 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import DocSection from "../../components/DocSection.astro";
+import Example from "../../components/Example.astro";
+import Rules from "../../components/Rules.astro";
+import TextField from "@sgtu/design-system/components/forms/TextField.astro";
+import TextArea from "@sgtu/design-system/components/forms/TextArea.astro";
+import SelectField from "@sgtu/design-system/components/forms/SelectField.astro";
+import ChoiceGroup from "@sgtu/design-system/components/forms/ChoiceGroup.astro";
+import Choice from "@sgtu/design-system/components/forms/Choice.astro";
+import SearchForm from "@sgtu/design-system/components/forms/SearchForm.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+---
+
+<DocLayout section="Components" title="Forms" lead="Enquiry, application, contact and feedback forms. Labels always visible, hints before the control, errors after it and linked with aria-describedby.">
+  <DocSection id="enquiry" title="Example: admissions enquiry">
+    <Example code={`<form class="form">\n  <div class="form-row">\n    <TextField label="Full name" name="name" required autocomplete="name" />\n    <TextField label="Mobile number" name="phone" type="tel" required autocomplete="tel" hint="We'll call from 1800 102 5661" />\n  </div>\n  …\n</form>`}>
+      <form class="form" action="#enquiry">
+        <div class="form-row">
+          <TextField label="Full name" name="name" required autocomplete="name" />
+          <TextField label="Mobile number" name="phone" type="tel" required autocomplete="tel" hint="We will call from 1800 102 5661." inputmode="tel" />
+        </div>
+        <TextField label="Email" name="email" type="email" required autocomplete="email" />
+        <SelectField
+          label="Programme of interest"
+          name="programme"
+          required
+          options={[
+            { group: "Undergraduate", options: [{ value: "btech-cse", label: "B.Tech Computer Science" }, { value: "bds", label: "BDS" }, { value: "bba", label: "BBA" }] },
+            { group: "Postgraduate", options: [{ value: "mba", label: "MBA" }, { value: "mtech", label: "M.Tech" }] },
+          ]}
+        />
+        <ChoiceGroup legend="Best time to call" name="time" options={[{ value: "morning", label: "Morning", hint: "9 am – 12 pm" }, { value: "afternoon", label: "Afternoon", hint: "12 – 4 pm" }, { value: "evening", label: "Evening", hint: "4 – 7 pm" }]} />
+        <TextArea label="Your question" name="message" hint="Optional. Tell us anything that helps us answer." rows={4} />
+        <Choice name="consent" label="I agree to be contacted about my enquiry by phone, SMS, email or WhatsApp." required />
+        <div><Button type="submit">Send enquiry</Button></div>
+      </form>
+    </Example>
+  </DocSection>
+
+  <DocSection id="states" title="States">
+    <Example>
+      <div class="form">
+        <TextField label="Application number" name="app" value="SGT-2027" error="Application numbers have 10 characters, like SGT-2027-0412." required />
+        <TextField label="Date of birth" name="dob" type="date" hint="As on your Class 10 certificate." />
+        <TextField label="Roll number" name="roll" disabled value="Not available yet" />
+      </div>
+    </Example>
+  </DocSection>
+
+  <DocSection id="search" title="SearchForm">
+    <Example code={`<SearchForm size="lg" />`}><SearchForm size="lg" id="demo-search" /></Example>
+  </DocSection>
+
+  <DocSection id="rules" title="Guidance">
+    <Rules
+      dos={["Ask only for what you need now; one column on mobile.", "Use autocomplete and the right input type so phones show the right keyboard.", "Write errors that say how to fix it.", "Mark required fields (*) or optional fields, whichever is fewer."]}
+      donts={["Use placeholders as labels.", "Validate while someone is still typing.", "Pre-tick consent boxes."]}
+    />
+  </DocSection>
+</DocLayout>

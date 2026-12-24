@@ -1,0 +1,110 @@
+---
+/**
+ * Content card for news, stories, research and generic links. The whole card
+ * is clickable through the title link (one link, one tab stop).
+ *
+ * variant  default     image above text
+ *          horizontal  image beside text once the card is 26rem wide
+ *          overlay     text on the image, scrim behind it
+ *          plain       no image, key-line on the left
+ */
+import Img from "../primitives/Img.astro";
+import MetaList from "../primitives/MetaList.astro";
+import Tag from "../primitives/Tag.astro";
+import type { AspectRatio, ImageRef, MetaItem } from "../../lib/types.ts";
+
+type Props = {
+  title: string;
+  href?: string;
+  eyebrow?: string;
+  description?: string;
+  image?: ImageRef;
+  meta?: MetaItem[];
+  tags?: string[];
+  variant?: "default" | "horizontal" | "overlay" | "plain";
+  ratio?: AspectRatio;
+  headingLevel?: 2 | 3 | 4;
+  sizes?: string;
+  class?: string;
+};
+const {
+  title,
+  href,
+  eyebrow,
+  description,
+  image,
+  meta,
+  tags,
+  variant = image ? "default" : "plain",
+  ratio = "3:2",
+  headingLevel = 3,
+  sizes = "(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw",
+  class: className,
+} = Astro.props;
+const H = `h${headingLevel}` as "h2" | "h3" | "h4";
+---
+
+<article class:list={["card", className]} data-variant={variant} data-ratio={ratio} data-link={href ? "" : undefined}>
+  <div class="card-inner">
+  {
+    image && variant !== "plain" && (
+      <div class="card-media">
+        <Img image={image} sizes={sizes} />
+      </div>
+    )
+  }
+  <div class="card-body" data-surface={variant === "overlay" ? "ink" : undefined}>
+    {eyebrow && <p class="t-eyebrow eyebrow">{eyebrow}</p>}
+    <H class="t-h5 card-title">{href ? <a href={href}>{title}</a> : title}</H>
+    {description && <p class="desc">{description}</p>}
+    <slot />
+    {meta && <MetaList items={meta} class="card-meta" />}
+    {tags && <div class="cluster tags">{tags.map((t) => <Tag>{t}</Tag>)}</div>}
+  </div>
+  </div>
+</article>
+
+<style>
+  /* The article is the size container; .card-inner is what changes layout. */
+  .card { container-type: inline-size; position: relative; background: var(--surface-raised); color: var(--text); isolation: isolate; }
+  .card-inner { display: flex; flex-direction: column; block-size: 100%; }
+  .card-media { overflow: hidden; background: var(--surface-sunken); }
+  .card-media :global(img) { inline-size: 100%; aspect-ratio: var(--_ratio, 3 / 2); object-fit: cover; transition: transform var(--duration-slow) var(--ease-standard); }
+  .card[data-ratio="16:9"] { --_ratio: 16 / 9; }
+  .card[data-ratio="4:3"] { --_ratio: 4 / 3; }
+  .card[data-ratio="1:1"] { --_ratio: 1 / 1; }
+  .card[data-ratio="4:5"] { --_ratio: 4 / 5; }
+  .card-body { display: flex; flex-direction: column; gap: var(--space-2); padding-block: var(--space-4) var(--space-2); flex: 1; }
+  .card-title { color: var(--heading); }
+  .card-title a { color: inherit; text-decoration: none; }
+  .card-title a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .card-title a:focus-visible { outline: none; box-shadow: none; }
+  .card[data-link]:has(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .desc { color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-normal); }
+  .card :global(.card-meta) { margin-block-start: auto; padding-block-start: var(--space-2); }
+  .tags { --cluster: var(--space-2); }
+
+  /* Hover: accent bar grows under the image, title underlines. */
+  .card[data-link] .card-media { border-block-end: 0 solid var(--accent); transition: border-width var(--duration-fast) var(--ease-standard); }
+  .card[data-link]:hover .card-media { border-block-end-width: 4px; }
+  .card[data-link]:hover .card-title a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card[data-link]:hover .card-media :global(img) { transform: scale(1.03); }
+  }
+
+  @container (min-width: 26rem) {
+    .card[data-variant="horizontal"] .card-inner { flex-direction: row; gap: var(--space-6); }
+    .card[data-variant="horizontal"] .card-media { flex: 0 0 40%; }
+    .card[data-variant="horizontal"] .card-body { padding-block: 0; }
+  }
+
+  .card[data-variant="overlay"] { min-block-size: 22rem; display: flex; background: var(--color-ink); }
+  .card[data-variant="overlay"] .card-inner { justify-content: flex-end; flex: 1; }
+  .card[data-variant="overlay"] .card-media { position: absolute; inset: 0; z-index: -1; }
+  .card[data-variant="overlay"] .card-media :global(img) { block-size: 100%; aspect-ratio: auto; }
+  .card[data-variant="overlay"] .card-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 14 22 / 0.85), rgb(0 14 22 / 0.1) 70%); }
+  .card[data-variant="overlay"] .card-body { background: transparent; padding: var(--space-6); flex: 0; }
+  .card[data-variant="overlay"][data-link]:hover .card-media { border-block-end-width: 0; }
+
+  .card[data-variant="plain"] .card-body { padding: var(--space-1) 0 var(--space-1) var(--space-5); border-inline-start: var(--keyline-width) solid var(--keyline); }
+</style>

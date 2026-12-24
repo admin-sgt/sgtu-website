@@ -1,0 +1,78 @@
+---
+import "@sgtu/design-system/styles.css";
+import BaseHead from "@sgtu/design-system/components/layout/BaseHead.astro";
+import SkipLink from "@sgtu/design-system/components/navigation/SkipLink.astro";
+import Logo from "@sgtu/design-system/components/brand/Logo.astro";
+import TitlePair from "@sgtu/design-system/components/primitives/TitlePair.astro";
+import { docNav } from "../lib/nav";
+
+type Props = { section: string; title: string; lead?: string; accent?: string };
+const { section, title, lead, accent } = Astro.props;
+const here = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+---
+
+<!doctype html>
+<html lang="en-GB" data-accent={accent}>
+  <head>
+    <BaseHead title={`${title} · SGTU Design System`} noindex />
+  </head>
+  <body>
+    <SkipLink />
+    <div class="doc">
+      <aside class="side">
+        <div class="side-head">
+          <Logo variant="stacked" href="/" />
+          <p class="ver">Web design system · v0.1</p>
+        </div>
+        <details class="side-nav" open>
+          <summary>Contents</summary>
+          <nav aria-label="Design system">
+            {
+              docNav.map((g) => (
+                <div class="g">
+                  <p class="g-title">{g.title}</p>
+                  <ul role="list">
+                    {g.links.map((l) => (
+                      <li><a href={l.href} aria-current={here === l.href ? "page" : undefined}>{l.label}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+          </nav>
+        </details>
+      </aside>
+      <main id="main" tabindex="-1" class="main">
+        <header class="page-head">
+          <TitlePair primary={section} secondary={title} size="h1" />
+          {lead && <p class="t-lead lead">{lead}</p>}
+        </header>
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>
+
+<style>
+  .doc { display: grid; grid-template-columns: minmax(0, 1fr); min-block-size: 100vh; }
+  @media (min-width: 64rem) { .doc { grid-template-columns: 17rem minmax(0, 1fr); } }
+  .main { min-inline-size: 0; }
+  .side { border-block-end: 1px solid var(--border); background: var(--color-white); }
+  @media (min-width: 64rem) {
+    .side { position: sticky; inset-block-start: 0; block-size: 100vh; overflow-y: auto; border-block-end: 0; border-inline-end: 1px solid var(--border); }
+  }
+  .side-head { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6) var(--space-6) var(--space-4); }
+  .ver { font-size: var(--text-caption); color: var(--text-muted); }
+  .side-nav summary { padding: var(--space-2) var(--space-6) var(--space-4); font-size: var(--text-sm); font-weight: var(--weight-semibold); cursor: pointer; }
+  @media (min-width: 64rem) { .side-nav summary { display: none; } }
+  .g { padding: var(--space-2) var(--space-6) var(--space-4); }
+  .g-title { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-muted); margin-block-end: var(--space-2); }
+  .g ul { display: flex; flex-direction: column; padding: 0; list-style: none; }
+  .g a { display: block; padding: var(--space-1) var(--space-3); margin-inline-start: calc(-1 * var(--space-3)); font-size: var(--text-sm); color: var(--text); text-decoration: none; border-inline-start: 2px solid transparent; }
+  .g a:hover { color: var(--link); }
+  .g a[aria-current] { color: var(--link); font-weight: var(--weight-semibold); border-inline-start-color: var(--accent); }
+  .main { padding: var(--space-12) var(--space-gutter) var(--space-24); max-inline-size: 76rem; inline-size: 100%; }
+  .page-head { display: flex; flex-direction: column; gap: var(--space-4); padding-block-end: var(--space-10); margin-block-end: var(--space-12); border-block-end: 1px solid var(--border); }
+  .lead { color: var(--text-muted); max-inline-size: var(--measure); }
+  .main :global(> section + section) { margin-block-start: var(--space-20); }
+</style>

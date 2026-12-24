@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_site_partner_groups",
+  "info": {
+    "displayName": "Partner group",
+    "icon": "apps",
+    "description": "A named group of partners"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "site.partner"
+    }
+  }
+}

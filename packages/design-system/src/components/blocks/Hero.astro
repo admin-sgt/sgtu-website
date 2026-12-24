@@ -1,0 +1,98 @@
+---
+/**
+ * Landing-page hero. No carousels: one message, one image, one primary action.
+ *
+ * variant  field      photo beside an SGTU Blue colour field (brand book p34 banner)
+ *          image      full-width photo with the colour field set into its lower edge (p34 poster)
+ *          statement  type only, for pages without a strong photo (p31)
+ * Title slot accepts <em> for the italic emphasis word.
+ */
+import Img from "../primitives/Img.astro";
+import type { ImageRef } from "../../lib/types.ts";
+
+type Props = {
+  variant?: "field" | "image" | "statement";
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  image?: ImageRef;
+  surface?: "brand" | "deep" | "ink" | "light";
+  /** Side the colour field sits on (field variant). */
+  fieldSide?: "start" | "end";
+  as?: "h1" | "h2";
+  class?: string;
+};
+const {
+  variant = "field",
+  eyebrow,
+  title,
+  lead,
+  image,
+  surface = "brand",
+  fieldSide = "end",
+  as: Heading = "h1",
+  class: className,
+} = Astro.props;
+const hasTitleSlot = Astro.slots.has("title");
+const hasActions = Astro.slots.has("actions");
+---
+
+<section class:list={["hero", className]} data-variant={variant} data-side={fieldSide}>
+  {
+    variant !== "statement" && image && (
+      <div class="hero-media">
+        <Img image={image} sizes={variant === "image" ? "100vw" : "(min-width: 64rem) 60vw, 100vw"} priority />
+      </div>
+    )
+  }
+  <div class="hero-field" data-surface={variant === "statement" ? surface : surface === "light" ? "brand" : surface}>
+    <div class="hero-text">
+      {eyebrow && <p class="t-eyebrow">{eyebrow}</p>}
+      <Heading class="t-display title">{hasTitleSlot ? <slot name="title" /> : title}</Heading>
+      {lead && <p class="t-lead lead">{lead}</p>}
+      {hasActions && <div class="cluster actions"><slot name="actions" /></div>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; display: grid; }
+  .hero-media :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .hero-text { display: flex; flex-direction: column; gap: var(--space-5); max-inline-size: 44rem; }
+  .lead { color: var(--text-muted); max-inline-size: 38rem; }
+  .actions { margin-block-start: var(--space-3); }
+  .hero-field { padding: clamp(var(--space-8), 5vw, var(--space-16)) var(--space-gutter); }
+
+  /* field: photo + colour field side by side, accent edge between them */
+  .hero[data-variant="field"] .hero-media :global(img) { aspect-ratio: 4 / 3; }
+  .hero[data-variant="field"] .hero-field { display: flex; align-items: flex-end; border-block-start: var(--accent-edge) solid var(--accent); }
+  @media (min-width: 64rem) {
+    .hero[data-variant="field"] { grid-template-columns: 7fr 5fr; min-block-size: min(46rem, 80vh); }
+    .hero[data-variant="field"][data-side="start"] { grid-template-columns: 5fr 7fr; }
+    .hero[data-variant="field"][data-side="start"] .hero-field { order: -1; }
+    .hero[data-variant="field"] .hero-media :global(img) { aspect-ratio: auto; position: absolute; inset: 0; }
+    .hero[data-variant="field"] .hero-media { position: relative; }
+    .hero[data-variant="field"] .hero-field { border-block-start: 0; border-inline-start: var(--accent-edge) solid var(--accent); padding: var(--space-16) clamp(var(--space-8), 4vw, var(--space-16)); }
+    .hero[data-variant="field"][data-side="start"] .hero-field { border-inline-start: 0; border-inline-end: var(--accent-edge) solid var(--accent); }
+    .hero[data-variant="field"] .title { font-size: var(--text-h1); }
+  }
+
+  /* image: full-bleed photo, colour field set into its lower edge */
+  .hero[data-variant="image"] .hero-media :global(img) { aspect-ratio: 4 / 3; }
+  .hero[data-variant="image"] .hero-field { border-inline-end: var(--accent-edge) solid var(--accent); }
+  @media (min-width: 48rem) {
+    .hero[data-variant="image"] .hero-media :global(img) { aspect-ratio: 16 / 9; max-block-size: 85vh; }
+    .hero[data-variant="image"] .hero-field {
+      position: relative;
+      inline-size: min(52rem, 70%);
+      margin-block-start: clamp(-12rem, -14vw, -6rem);
+      margin-inline-start: var(--space-gutter);
+      padding: clamp(var(--space-8), 4vw, var(--space-12));
+    }
+  }
+
+  /* statement: type only */
+  .hero[data-variant="statement"] .hero-field { padding-block: clamp(var(--space-16), 10vw, var(--space-32)); }
+  .hero[data-variant="statement"] .hero-text { max-inline-size: var(--container); margin-inline: auto; inline-size: 100%; }
+  .hero[data-variant="statement"] .title { max-inline-size: 18ch; }
+</style>

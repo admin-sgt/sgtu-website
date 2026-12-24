@@ -1,0 +1,46 @@
+---
+/**
+ * A statement set against a key-line (brand book p7 positioning line, p27
+ * call-out). Wrap phrases in <strong> to set them in the highlight colour.
+ *
+ * size  md: Inter Medium call-out · lg: Fraunces statement
+ */
+type Props = {
+  /** Short label set to the left of the key-line, e.g. "This is where we". */
+  label?: string;
+  size?: "md" | "lg";
+  as?: "div" | "blockquote" | "p";
+  class?: string;
+};
+const { label, size = "md", as: Tag = "div", class: className } = Astro.props;
+---
+
+<div class:list={["callout", className]} data-size={size} data-labelled={label ? "" : undefined}>
+  {label && <p class="label">{label}</p>}
+  <Tag class="body"><slot /></Tag>
+</div>
+
+<style>
+  .callout { display: grid; gap: var(--space-4); }
+  @media (min-width: 48rem) {
+    .callout[data-labelled] { grid-template-columns: minmax(8rem, 1fr) 4fr; gap: var(--space-8); align-items: center; }
+  }
+  .label { font-size: var(--text-sm); color: var(--highlight); }
+  .body {
+    border-inline-start: var(--keyline-width) solid var(--keyline);
+    padding-inline-start: var(--space-6);
+    padding-block: var(--space-1);
+    font-weight: var(--weight-medium);
+    color: var(--highlight);
+    max-inline-size: var(--measure);
+  }
+  .callout[data-size="lg"] .body {
+    font-family: var(--font-serif);
+    font-weight: var(--weight-light);
+    font-size: var(--text-h4);
+    line-height: var(--leading-snug);
+    color: var(--heading);
+  }
+  .body :global(strong) { font-weight: inherit; color: var(--highlight); }
+  .callout[data-size="md"] .body :global(strong) { color: var(--heading); }
+</style>

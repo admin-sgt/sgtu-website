@@ -1,0 +1,53 @@
+---
+/**
+ * Horizontal, swipeable row (scroll-snap) for news, stories and programmes.
+ * Previous/next buttons appear with JavaScript; without it the row scrolls.
+ */
+import Icon from "../primitives/Icon.astro";
+type Props = { label: string; item?: "sm" | "md" | "lg"; class?: string };
+const { label, item = "md", class: className } = Astro.props;
+---
+
+<div class:list={["rail", className]} data-item={item} data-rail>
+  <div class="rail-controls" hidden>
+    <button type="button" data-rail-prev><Icon name="arrow-left" /><span class="visually-hidden">Previous</span></button>
+    <button type="button" data-rail-next><Icon name="arrow-right" /><span class="visually-hidden">Next</span></button>
+  </div>
+  <ul class="rail-track" role="list" aria-label={label} tabindex="0">
+    <slot />
+  </ul>
+</div>
+
+<script>
+  for (const rail of document.querySelectorAll<HTMLElement>("[data-rail]")) {
+    const track = rail.querySelector<HTMLElement>(".rail-track")!;
+    const controls = rail.querySelector<HTMLElement>(".rail-controls")!;
+    const prev = rail.querySelector<HTMLButtonElement>("[data-rail-prev]")!;
+    const next = rail.querySelector<HTMLButtonElement>("[data-rail-next]")!;
+    const step = () => (track.firstElementChild as HTMLElement | null)?.getBoundingClientRect().width ?? 300;
+    const update = () => {
+      const overflow = track.scrollWidth > track.clientWidth + 4;
+      controls.hidden = !overflow;
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    };
+    prev.addEventListener("click", () => track.scrollBy({ left: -step() - 24, behavior: "smooth" }));
+    next.addEventListener("click", () => track.scrollBy({ left: step() + 24, behavior: "smooth" }));
+    track.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(track);
+  }
+</script>
+
+<style>
+  .rail { --_w: 20rem; position: relative; }
+  .rail[data-item="sm"] { --_w: 15rem; }
+  .rail[data-item="lg"] { --_w: 26rem; }
+  .rail-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(var(--_w), 82%); gap: var(--space-grid); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 0 0 var(--space-4); margin: 0; list-style: none; scrollbar-width: thin; }
+  .rail-track > :global(*) { scroll-snap-align: start; display: flex; }
+  .rail-track > :global(*) > :global(*) { flex: 1; }
+  .rail-track:focus-visible { outline-offset: 4px; }
+  .rail-controls { position: absolute; inset-block-end: calc(100% + var(--space-6)); inset-inline-end: 0; display: flex; gap: var(--space-2); }
+  .rail-controls button { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: var(--border-width) solid var(--border-strong); color: var(--text); background: var(--surface); }
+  .rail-controls button:hover:not(:disabled) { background: var(--action); color: var(--action-ink); border-color: var(--action); }
+  .rail-controls button:disabled { opacity: 0.35; cursor: default; }
+</style>

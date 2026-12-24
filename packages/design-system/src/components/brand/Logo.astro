@@ -1,0 +1,59 @@
+---
+/**
+ * The SGT University logo: crest, wordmark and NAAC A+ shield, always together
+ * (brand book p9). Artwork is the master vector from the brand book; never
+ * redraw, recolour or separate it.
+ *
+ * variant  full (8.3:1, preferred) | stacked (3.3:1, compact layouts and lockups)
+ * tone     positive (light backgrounds) | negative (dark or blue) | mono (one colour)
+ * size     sm | md | lg. sm is the digital minimum: full 320 px, stacked 160 px (p14).
+ */
+import fullPositive from "../../assets/brand/logo-full.svg?url";
+import fullNegative from "../../assets/brand/logo-full-negative.svg?url";
+import fullMono from "../../assets/brand/logo-full-mono.svg?url";
+import stackedPositive from "../../assets/brand/logo-stacked.svg?url";
+import stackedNegative from "../../assets/brand/logo-stacked-negative.svg?url";
+import stackedMono from "../../assets/brand/logo-stacked-mono.svg?url";
+
+type Props = {
+  variant?: "full" | "stacked";
+  tone?: "positive" | "negative" | "mono";
+  size?: "sm" | "md" | "lg";
+  /** Wraps the logo in a link (usually the home page). */
+  href?: string;
+  class?: string;
+};
+
+const { variant = "full", tone = "positive", size = "sm", href, class: className } = Astro.props;
+
+const files = {
+  full: { positive: fullPositive, negative: fullNegative, mono: fullMono },
+  stacked: { positive: stackedPositive, negative: stackedNegative, mono: stackedMono },
+};
+const ratio = variant === "full" ? { w: 869, h: 105 } : { w: 366, h: 110 };
+const alt = "SGT University, Shree Guru Gobind Singh Tricentenary University, NAAC A+ accredited";
+const Tag = href ? "a" : "span";
+---
+
+<Tag class:list={["logo", className]} href={href} data-variant={variant} data-size={size}>
+  <img src={files[variant][tone]} alt={alt} width={ratio.w} height={ratio.h} decoding="async" />
+</Tag>
+
+<style>
+  .logo {
+    --_w: 20rem;
+    display: inline-block;
+    inline-size: var(--logo-width, var(--_w));
+    line-height: 0;
+    text-decoration: none;
+  }
+  .logo[data-variant="full"][data-size="sm"] { --_w: 20rem; }   /* 320 px: minimum */
+  .logo[data-variant="full"][data-size="md"] { --_w: 25rem; }
+  .logo[data-variant="full"][data-size="lg"] { --_w: 30rem; }
+  .logo[data-variant="stacked"][data-size="sm"] { --_w: 10rem; } /* 160 px: minimum */
+  .logo[data-variant="stacked"][data-size="md"] { --_w: 12.5rem; }
+  .logo[data-variant="stacked"][data-size="lg"] { --_w: 16rem; }
+  .logo[data-variant="full"] { min-inline-size: 20rem; }
+  .logo[data-variant="stacked"] { min-inline-size: 10rem; }
+  img { inline-size: 100%; block-size: auto; }
+</style>

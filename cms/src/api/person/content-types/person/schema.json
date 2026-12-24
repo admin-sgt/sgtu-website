@@ -1,0 +1,84 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people",
+  "info": {
+    "singularName": "person",
+    "pluralName": "people",
+    "displayName": "Person",
+    "description": "A faculty member's profile"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "slug": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9]+(?:[-.&][a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "designation": {
+      "type": "string",
+      "required": false
+    },
+    "school": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::school.school",
+      "inversedBy": "people"
+    },
+    "department": {
+      "type": "string",
+      "required": false
+    },
+    "photo": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "qualification": {
+      "type": "text",
+      "required": false
+    },
+    "experience": {
+      "type": "text",
+      "required": false
+    },
+    "email": {
+      "type": "string",
+      "required": false
+    },
+    "details": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.key-value"
+    },
+    "sections": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-section"
+    },
+    "bio": {
+      "type": "richtext"
+    },
+    "order": {
+      "type": "integer"
+    },
+    "legacyUrl": {
+      "type": "string",
+      "required": false
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}

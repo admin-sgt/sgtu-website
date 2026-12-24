@@ -1,0 +1,149 @@
+{
+  "kind": "collectionType",
+  "collectionName": "programmes",
+  "info": {
+    "singularName": "programme",
+    "pluralName": "programmes",
+    "displayName": "Programme",
+    "description": "A programme (course) and its page"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "slug": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9]+(?:[-.&][a-z0-9]+)*$"
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "shortTitle": {
+      "type": "string",
+      "required": false
+    },
+    "level": {
+      "type": "enumeration",
+      "enum": [
+        "UG",
+        "PG",
+        "PhD",
+        "Diploma",
+        "Certificate"
+      ],
+      "required": true
+    },
+    "school": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::school.school",
+      "inversedBy": "programmes"
+    },
+    "duration": {
+      "type": "string",
+      "required": false
+    },
+    "mode": {
+      "type": "string",
+      "required": false
+    },
+    "intake": {
+      "type": "string",
+      "required": false
+    },
+    "admission": {
+      "type": "string",
+      "required": false
+    },
+    "overview": {
+      "type": "richtext"
+    },
+    "specialisations": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "eligibility": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "fees": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.fee"
+    },
+    "feesNote": {
+      "type": "text",
+      "required": false
+    },
+    "scholarships": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "learningOutcomes": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "careerPathways": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "curriculum": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "whyChoose": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "keyInfo": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.key-value"
+    },
+    "faqs": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.faq"
+    },
+    "body": {
+      "type": "richtext"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "documents": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "files"
+      ]
+    },
+    "order": {
+      "type": "integer"
+    },
+    "legacyUrl": {
+      "type": "string",
+      "required": false
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}

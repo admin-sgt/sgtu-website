@@ -1,0 +1,37 @@
+---
+/** Photo beside text (Strapi `imageText` block). `reverse` puts the photo second. */
+import Media from "../content/Media.astro";
+import type { ImageRef } from "../../lib/types.ts";
+
+type Props = {
+  image: ImageRef;
+  eyebrow?: string;
+  title?: string;
+  reverse?: boolean;
+  ratio?: "4:3" | "3:2" | "1:1" | "4:5";
+  headingLevel?: 2 | 3;
+  class?: string;
+};
+const { image, eyebrow, title, reverse = false, ratio = "4:3", headingLevel = 2, class: className } = Astro.props;
+const H = `h${headingLevel}` as "h2" | "h3";
+const hasTitleSlot = Astro.slots.has("title");
+---
+
+<div class:list={["split it", className]} data-ratio="1:1" data-reverse={reverse ? "" : undefined}>
+  <Media image={image} ratio={ratio} sizes="(min-width: 48rem) 50vw, 100vw" class="it-media" />
+  <div class="stack it-text">
+    {eyebrow && <p class="t-eyebrow">{eyebrow}</p>}
+    {(title || hasTitleSlot) && <H class="t-h2">{hasTitleSlot ? <slot name="title" /> : title}</H>}
+    <div class="prose"><slot /></div>
+    {Astro.slots.has("actions") && <div class="it-actions"><slot name="actions" /></div>}
+  </div>
+</div>
+
+<style>
+  .it :global(.it-media) { border-inline-end: var(--accent-edge) solid var(--accent); }
+  @media (min-width: 48rem) {
+    .it[data-reverse] :global(.it-media) { order: 2; border-inline-end: 0; border-inline-start: var(--accent-edge) solid var(--accent); }
+  }
+  .it-text { --stack: var(--space-5); }
+  .it-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+</style>

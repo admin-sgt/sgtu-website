@@ -1,0 +1,107 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import DocSection from "../../components/DocSection.astro";
+import Example from "../../components/Example.astro";
+import DataTable from "@sgtu/design-system/components/content/DataTable.astro";
+import { spaceScale, breakpoints } from "@sgtu/design-system/tokens";
+---
+
+<DocLayout section="Foundations" title="Layout & spacing" lead="A 4 px spacing scale, fluid section rhythm, three container widths and a handful of layout primitives. Compose these instead of writing one-off layout CSS.">
+  <DocSection id="space" title="Spacing scale">
+    <div class="space">
+      {spaceScale.map((n) => (
+        <div class="sp">
+          <code>--space-{n}</code>
+          <span class="bar" data-n={n}></span>
+          <span class="t-caption">{n * 4} px</span>
+        </div>
+      ))}
+    </div>
+    <DataTable
+      caption="Fluid spacing"
+      columns={["Token", "Use", "390 → 1440 px"]}
+      rows={[
+        ["--space-gutter", "Page side margin", "16 → 40"],
+        ["--space-grid", "Gap between grid columns", "16 → 24"],
+        ["--space-section", "Padding above and below a section", "56 → 128"],
+        ["--space-section-sm", "Compact sections", "40 → 80"],
+      ]}
+    />
+  </DocSection>
+
+  <DocSection id="containers" title="Containers" intro=".container centres content with page gutters. data-width picks the maximum.">
+    <DataTable caption="Container widths" columns={["data-width", "Max width", "Use"]} rows={[["narrow", "736 px", "Articles, policies, forms"], ["(default)", "1280 px", "Most sections"], ["wide", "1536 px", "Full compositions, galleries"], ["full", "100 %", "Edge-to-edge bands"]]} />
+  </DocSection>
+
+  <DocSection id="primitives" title="Layout primitives">
+    <Example title=".grid with data-cols" code={`<div class="grid" data-cols="4">…</div>\n<!-- 1 column → 2 at 48rem → 4 at 64rem -->`}>
+      <div class="grid" data-cols="4">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <div class="box">{n}</div>)}</div>
+    </Example>
+    <Example title=".grid auto-fill with --grid-min" note="Without data-cols the grid fills columns of at least --grid-min (default 16rem).">
+      <div class="grid">{[1, 2, 3, 4, 5].map((n) => <div class="box">{n}</div>)}</div>
+    </Example>
+    <Example title=".split with data-ratio" code={`<div class="split" data-ratio="7:5">…</div>`}>
+      <div class="split" data-ratio="7:5"><div class="box tall">7</div><div class="box tall">5</div></div>
+    </Example>
+    <Example title=".stack and .cluster" code={`<div class="stack" data-space="sm">…</div>\n<div class="cluster">…</div>`}>
+      <div class="split">
+        <div class="stack" data-space="sm">{[1, 2, 3].map((n) => <div class="box">stack {n}</div>)}</div>
+        <div class="cluster">{["UG", "PG", "PhD", "Diploma", "Certificate"].map((n) => <div class="box">{n}</div>)}</div>
+      </div>
+    </Example>
+  </DocSection>
+
+  <DocSection id="breakpoints" title="Breakpoints" intro="Mobile first: styles start at 390 px and add columns upwards. Components use container queries where their own width matters more than the viewport (cards).">
+    <DataTable caption="Breakpoint values" columns={["Name", "rem", "px"]} numeric={[1, 2]} rows={Object.entries(breakpoints).map(([k, v]) => [k, `${v}`, `${v * 16}`])} />
+  </DocSection>
+
+  <DocSection id="shape" title="Shape, elevation, motion">
+    <div class="grid" data-cols="3">
+      <div class="stack">
+        <h3>Radius</h3>
+        <p class="t-small t-muted">The brand is square: colour fields, photos and cards have no rounding. Controls get 2 px so they read as interactive.</p>
+        <div class="cluster">{["0", "1", "2", "3"].map((r) => <span class="rad" data-r={r}>--radius-{r}</span>)}</div>
+      </div>
+      <div class="stack">
+        <h3>Elevation</h3>
+        <p class="t-small t-muted">Only for things that float: sticky header (2), mega panel (3), dialogs (4).</p>
+        <div class="cluster">{["1", "2", "3", "4"].map((r) => <span class="sh" data-s={r}>{r}</span>)}</div>
+      </div>
+      <div class="stack">
+        <h3>Motion</h3>
+        <p class="t-small t-muted">Short and functional. All durations drop to 0 under prefers-reduced-motion.</p>
+        <DataTable caption="Durations" columns={["Token", "ms"]} numeric={[1]} rows={[["--duration-instant", "80"], ["--duration-fast", "150"], ["--duration-base", "240"], ["--duration-slow", "400"]]} />
+      </div>
+    </div>
+  </DocSection>
+</DocLayout>
+
+<style>
+  .space { display: flex; flex-direction: column; gap: var(--space-2); }
+  .sp { display: grid; grid-template-columns: 8rem 1fr 4rem; align-items: center; gap: var(--space-4); font-size: var(--text-sm); }
+  .bar { block-size: 0.75rem; background: var(--color-blue); }
+  .box { padding: var(--space-4); background: var(--color-blue-10); border-inline-start: 3px solid var(--color-blue); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .box.tall { min-block-size: 6rem; }
+  .rad, .sh { display: grid; place-items: center; inline-size: 5.5rem; block-size: 4rem; font-size: var(--text-caption); background: var(--color-white); border: 1px solid var(--color-neutral-300); }
+  .rad[data-r="1"] { border-radius: var(--radius-1); }
+  .rad[data-r="2"] { border-radius: var(--radius-2); }
+  .rad[data-r="3"] { border-radius: var(--radius-3); }
+  .sh { border: 0; inline-size: 3.5rem; }
+  .sh[data-s="1"] { box-shadow: var(--shadow-1); }
+  .sh[data-s="2"] { box-shadow: var(--shadow-2); }
+  .sh[data-s="3"] { box-shadow: var(--shadow-3); }
+  .sh[data-s="4"] { box-shadow: var(--shadow-4); }
+  .bar[data-n="1"] { inline-size: var(--space-1); }
+  .bar[data-n="2"] { inline-size: var(--space-2); }
+  .bar[data-n="3"] { inline-size: var(--space-3); }
+  .bar[data-n="4"] { inline-size: var(--space-4); }
+  .bar[data-n="5"] { inline-size: var(--space-5); }
+  .bar[data-n="6"] { inline-size: var(--space-6); }
+  .bar[data-n="8"] { inline-size: var(--space-8); }
+  .bar[data-n="10"] { inline-size: var(--space-10); }
+  .bar[data-n="12"] { inline-size: var(--space-12); }
+  .bar[data-n="16"] { inline-size: var(--space-16); }
+  .bar[data-n="20"] { inline-size: var(--space-20); }
+  .bar[data-n="24"] { inline-size: var(--space-24); }
+  .bar[data-n="32"] { inline-size: var(--space-32); }
+</style>

@@ -1,0 +1,247 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import DocSection from "../../components/DocSection.astro";
+import Rules from "../../components/Rules.astro";
+import DataTable from "@sgtu/design-system/components/content/DataTable.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import Tag from "@sgtu/design-system/components/primitives/Tag.astro";
+import { primary, secondary, tintSteps, accentTokens, surfaces } from "@sgtu/design-system/tokens";
+import { contrast, shadeFor, tint, mix, wcagLevel } from "@sgtu/design-system/lib/color.ts";
+
+const WHITE = "#ffffff";
+const INK = "#000e16";
+const neutrals = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
+const neutralMix: Record<number, number> = { 50: 0.03, 100: 0.06, 200: 0.12, 300: 0.22, 400: 0.4, 500: 0.52, 600: 0.64, 700: 0.76, 800: 0.88, 900: 1 };
+
+const pairs: [string, string, string][] = [
+  ["Ink on White", INK, WHITE],
+  ["SGTU Blue on White", "#0063a8", WHITE],
+  ["Deep Blue on White", "#004e77", WHITE],
+  ["White on SGTU Blue", WHITE, "#0063a8"],
+  ["White on Deep Blue", WHITE, "#004e77"],
+  ["Ink on Cyan", INK, "#00aeef"],
+  ["Cyan on Ink", "#00aeef", INK],
+  ["Cyan on Deep Blue", "#00aeef", "#004e77"],
+  ["White on Cyan", WHITE, "#00aeef"],
+  ["Cyan on White", "#00aeef", WHITE],
+  ["Neutral 600 on White", mix(WHITE, INK, 0.64), WHITE],
+];
+
+const roles = [
+  ["--surface", "Page or section background"],
+  ["--surface-raised / --surface-sunken", "Cards; wells, table heads, inputs on dark"],
+  ["--text / --text-muted", "Body copy; secondary text, captions"],
+  ["--heading", "Headings"],
+  ["--highlight", "Eyebrows and small highlighted text (passes 4.5:1)"],
+  ["--heading-highlight", "Second half of a title pair, numerals (large text only)"],
+  ["--link / --link-hover", "Inline links"],
+  ["--border / --border-strong / --border-control", "Dividers; emphasised rules; form controls (3:1)"],
+  ["--keyline", "Vertical rules beside statements and stats"],
+  ["--action / --action-hover / --action-ink", "Primary button"],
+  ["--action-quiet", "Secondary and tertiary buttons"],
+  ["--focus", "Focus ring"],
+  ["--accent / --accent-text / --accent-tint / --accent-soft", "Microsite accent: decoration, small text, quiet fills"],
+];
+---
+
+<DocLayout section="Foundations" title="Colour" lead="SGTU Blue leads every composition. Deep Blue structures, Cyan accents, Almost Black and White carry text. The secondary palette identifies schools, centres and clubs and never replaces the blues.">
+  <DocSection id="primary" title="Primary palette" intro="Brand book p21. Values in print and screen are fixed; do not adjust them.">
+    <ul class="swatches" role="list">
+      {primary.map((s) => (
+        <li class="sw">
+          <span class="chip" data-hex={s.hex} data-token={s.token}></span>
+          <span class="sw-name">{s.name}</span>
+          <code>--color-{s.token}</code>
+          <span class="sw-meta">{s.hex}{s.cmyk && ` · CMYK ${s.cmyk}`}{s.pantone && ` · ${s.pantone}`}</span>
+        </li>
+      ))}
+    </ul>
+    <div>
+      <h3>Proportion</h3>
+      <div class="prop" aria-label="Colour proportion: 60% white, 20% SGTU Blue, 10% Cyan, 10% Almost Black">
+        <span class="p-white">60 % White</span><span class="p-blue">20 % SGTU Blue</span><span class="p-cyan">10 %</span><span class="p-ink">10 %</span>
+      </div>
+      <p class="t-caption">Light compositions: mostly white, SGTU Blue for structure, Cyan and Almost Black as accents. Reverse compositions swap White and SGTU Blue (brand book p23).</p>
+    </div>
+  </DocSection>
+
+  <DocSection id="secondary" title="Secondary palette" intro="Brand book p22, with the brand's tint steps (90, 70, 40, 10 % strength). Use for microsite accents, data visualisation, illustration and campaign material.">
+    <div class="sec">
+      {secondary.map((s) => (
+        <div class="sec-col">
+          <span class="sec-chip" data-token={s.token}></span>
+          {tintSteps.map((t) => <span class="sec-tint" data-token={s.token} data-step={t}></span>)}
+          <span class="sec-name">{s.name}</span>
+          <span class="sec-meta">{s.hex}<br />{s.pantone}</span>
+          <span class="sec-strong" data-token={s.token} title="Text-safe shade">{shadeFor(s.hex, [WHITE, tint(s.hex, 10)])}</span>
+        </div>
+      ))}
+    </div>
+    <p class="t-caption">Bottom row: the <code>--color-*-strong</code> shade, generated to pass 4.5:1 as text on white and on the colour's own 10 % tint. Use it whenever a secondary colour carries text or icons.</p>
+  </DocSection>
+
+  <DocSection id="neutrals" title="Neutrals" intro="Not in the brand book: mixed from Almost Black into White for borders, muted text and backgrounds, so greys stay in the brand's blue-black family.">
+    <div class="neutrals">
+      {neutrals.map((n) => (
+        <div class="n">
+          <span class="n-chip" data-step={n}></span>
+          <code>{n}</code>
+          <span class="t-caption">{mix(WHITE, INK, neutralMix[n])}</span>
+        </div>
+      ))}
+    </div>
+  </DocSection>
+
+  <DocSection id="surfaces" title="Surfaces" intro="Set data-surface on any element. Every semantic role inside it switches, so the same components work on all six.">
+    <div class="surfaces">
+      {surfaces.map((s) => (
+        <div class="surf" data-surface={s}>
+          <p class="t-eyebrow">data-surface="{s}"</p>
+          <p class="t-h4">Learning <em>with</em> Experience.</p>
+          <p class="t-small">Body text and a <a href="#surfaces">text link</a>.</p>
+          <div class="cluster"><Button size="sm">Primary</Button><Button size="sm" variant="secondary">Secondary</Button></div>
+        </div>
+      ))}
+    </div>
+  </DocSection>
+
+  <DocSection id="roles" title="Semantic roles" intro="Components use these names only. Never use a palette token directly in a component.">
+    <DataTable caption="Semantic colour roles" columns={["Token", "Use"]} rows={roles} />
+  </DocSection>
+
+  <DocSection id="accents" title="Microsite accents" intro="data-accent on <html> (or any wrapper) sets the accent used for edges, key-lines, tags, active navigation and card bars. Primary actions and links stay SGTU Blue on every site.">
+    <div class="accents">
+      {accentTokens.map((a) => (
+        <div class="acc" data-accent={a}>
+          <span class="acc-bar"></span>
+          <code>{a}</code>
+          <Tag tone="accent">Tag</Tag>
+          <span class="acc-text">Accent text</span>
+        </div>
+      ))}
+    </div>
+  </DocSection>
+
+  <DocSection id="contrast" title="Contrast" intro="Ratios computed from the token values at build time. AA needs 4.5:1 for body text and 3:1 for large text (24 px, or 19 px bold) and UI parts.">
+    <DataTable
+      caption="Key colour pairs"
+      columns={["Pair", "Ratio", "WCAG"]}
+      numeric={[1]}
+      rows={pairs.map(([label, fg, bg]) => {
+        const r = contrast(fg, bg);
+        return [label, `${r.toFixed(2)} : 1`, wcagLevel(r)];
+      })}
+    />
+    <Rules
+      dos={["Set body text in Almost Black on White, or White on SGTU Blue / Deep Blue.", "Use Cyan as an edge, line, marker or fill behind Almost Black text.", "Use the -strong shade when a secondary colour carries text.", "Keep one primary button per view, in SGTU Blue."]}
+      donts={["Put white text on Cyan (2.5:1). The brand book's p23 example marks it acceptable; it fails WCAG.", "Set text in Cyan, Gold, Pesto, Pink or Marine on white.", "Recolour the logo with an accent.", "Use secondary colours for large background areas on University pages."]}
+    />
+  </DocSection>
+</DocLayout>
+
+<style>
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--space-4); padding: 0; list-style: none; }
+  .sw { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); }
+  .chip { block-size: 7rem; border: 1px solid var(--border); margin-block-end: var(--space-2); }
+  .chip[data-token="blue"] { background: var(--color-blue); }
+  .chip[data-token="deep-blue"] { background: var(--color-deep-blue); }
+  .chip[data-token="cyan"] { background: var(--color-cyan); }
+  .chip[data-token="ink"] { background: var(--color-ink); }
+  .chip[data-token="white"] { background: var(--color-white); }
+  .sw-name { font-weight: var(--weight-semibold); }
+  .sw-meta { color: var(--text-muted); font-size: var(--text-caption); }
+  .prop { display: grid; grid-template-columns: 6fr 2fr 1fr 1fr; block-size: 3rem; border: 1px solid var(--border); margin-block-end: var(--space-2); font-size: var(--text-caption); font-weight: var(--weight-semibold); }
+  .prop span { display: flex; align-items: center; padding-inline: var(--space-3); }
+  .p-blue { background: var(--color-blue); color: var(--color-white); }
+  .p-cyan { background: var(--color-cyan); color: var(--color-ink); }
+  .p-ink { background: var(--color-ink); color: var(--color-white); }
+
+  .sec { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-4) 2px; }
+  @media (min-width: 64rem) { .sec { grid-template-columns: repeat(10, 1fr); } }
+  .sec-col { display: flex; flex-direction: column; font-size: var(--text-caption); }
+  .sec-chip { block-size: 5rem; }
+  .sec-tint { block-size: 1.5rem; }
+  .sec-name { font-weight: var(--weight-semibold); margin-block-start: var(--space-2); }
+  .sec-meta { color: var(--text-muted); }
+  .sec-strong { margin-block-start: var(--space-2); padding: var(--space-1) var(--space-2); color: var(--color-white); font-family: var(--font-mono); font-size: 0.6875rem; }
+  .neutrals { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-3); }
+  @media (min-width: 64rem) { .neutrals { grid-template-columns: repeat(10, 1fr); } }
+  .n { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-caption); }
+  .n-chip { block-size: 3.5rem; border: 1px solid var(--color-neutral-200); }
+  .surfaces { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: var(--space-4); }
+  .surf { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); border: 1px solid var(--color-neutral-200); }
+  .accents { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-4); }
+  .acc { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); font-size: var(--text-sm); }
+  .acc-bar { inline-size: 100%; block-size: 0.75rem; background: var(--accent); }
+  .acc-text { color: var(--accent-text); font-weight: var(--weight-semibold); }
+  .sec-chip[data-token="mint"] { background: var(--color-mint); }
+  .sec-tint[data-token="mint"][data-step="90"] { background: var(--color-mint-90); }
+  .sec-tint[data-token="mint"][data-step="70"] { background: var(--color-mint-70); }
+  .sec-tint[data-token="mint"][data-step="40"] { background: var(--color-mint-40); }
+  .sec-tint[data-token="mint"][data-step="10"] { background: var(--color-mint-10); }
+  .sec-strong[data-token="mint"] { background: var(--color-mint-strong); }
+  .sec-chip[data-token="pesto"] { background: var(--color-pesto); }
+  .sec-tint[data-token="pesto"][data-step="90"] { background: var(--color-pesto-90); }
+  .sec-tint[data-token="pesto"][data-step="70"] { background: var(--color-pesto-70); }
+  .sec-tint[data-token="pesto"][data-step="40"] { background: var(--color-pesto-40); }
+  .sec-tint[data-token="pesto"][data-step="10"] { background: var(--color-pesto-10); }
+  .sec-strong[data-token="pesto"] { background: var(--color-pesto-strong); }
+  .sec-chip[data-token="gold"] { background: var(--color-gold); }
+  .sec-tint[data-token="gold"][data-step="90"] { background: var(--color-gold-90); }
+  .sec-tint[data-token="gold"][data-step="70"] { background: var(--color-gold-70); }
+  .sec-tint[data-token="gold"][data-step="40"] { background: var(--color-gold-40); }
+  .sec-tint[data-token="gold"][data-step="10"] { background: var(--color-gold-10); }
+  .sec-strong[data-token="gold"] { background: var(--color-gold-strong); }
+  .sec-chip[data-token="coral"] { background: var(--color-coral); }
+  .sec-tint[data-token="coral"][data-step="90"] { background: var(--color-coral-90); }
+  .sec-tint[data-token="coral"][data-step="70"] { background: var(--color-coral-70); }
+  .sec-tint[data-token="coral"][data-step="40"] { background: var(--color-coral-40); }
+  .sec-tint[data-token="coral"][data-step="10"] { background: var(--color-coral-10); }
+  .sec-strong[data-token="coral"] { background: var(--color-coral-strong); }
+  .sec-chip[data-token="sweet"] { background: var(--color-sweet); }
+  .sec-tint[data-token="sweet"][data-step="90"] { background: var(--color-sweet-90); }
+  .sec-tint[data-token="sweet"][data-step="70"] { background: var(--color-sweet-70); }
+  .sec-tint[data-token="sweet"][data-step="40"] { background: var(--color-sweet-40); }
+  .sec-tint[data-token="sweet"][data-step="10"] { background: var(--color-sweet-10); }
+  .sec-strong[data-token="sweet"] { background: var(--color-sweet-strong); }
+  .sec-chip[data-token="pink"] { background: var(--color-pink); }
+  .sec-tint[data-token="pink"][data-step="90"] { background: var(--color-pink-90); }
+  .sec-tint[data-token="pink"][data-step="70"] { background: var(--color-pink-70); }
+  .sec-tint[data-token="pink"][data-step="40"] { background: var(--color-pink-40); }
+  .sec-tint[data-token="pink"][data-step="10"] { background: var(--color-pink-10); }
+  .sec-strong[data-token="pink"] { background: var(--color-pink-strong); }
+  .sec-chip[data-token="magenta"] { background: var(--color-magenta); }
+  .sec-tint[data-token="magenta"][data-step="90"] { background: var(--color-magenta-90); }
+  .sec-tint[data-token="magenta"][data-step="70"] { background: var(--color-magenta-70); }
+  .sec-tint[data-token="magenta"][data-step="40"] { background: var(--color-magenta-40); }
+  .sec-tint[data-token="magenta"][data-step="10"] { background: var(--color-magenta-10); }
+  .sec-strong[data-token="magenta"] { background: var(--color-magenta-strong); }
+  .sec-chip[data-token="purple"] { background: var(--color-purple); }
+  .sec-tint[data-token="purple"][data-step="90"] { background: var(--color-purple-90); }
+  .sec-tint[data-token="purple"][data-step="70"] { background: var(--color-purple-70); }
+  .sec-tint[data-token="purple"][data-step="40"] { background: var(--color-purple-40); }
+  .sec-tint[data-token="purple"][data-step="10"] { background: var(--color-purple-10); }
+  .sec-strong[data-token="purple"] { background: var(--color-purple-strong); }
+  .sec-chip[data-token="sky"] { background: var(--color-sky); }
+  .sec-tint[data-token="sky"][data-step="90"] { background: var(--color-sky-90); }
+  .sec-tint[data-token="sky"][data-step="70"] { background: var(--color-sky-70); }
+  .sec-tint[data-token="sky"][data-step="40"] { background: var(--color-sky-40); }
+  .sec-tint[data-token="sky"][data-step="10"] { background: var(--color-sky-10); }
+  .sec-strong[data-token="sky"] { background: var(--color-sky-strong); }
+  .sec-chip[data-token="marine"] { background: var(--color-marine); }
+  .sec-tint[data-token="marine"][data-step="90"] { background: var(--color-marine-90); }
+  .sec-tint[data-token="marine"][data-step="70"] { background: var(--color-marine-70); }
+  .sec-tint[data-token="marine"][data-step="40"] { background: var(--color-marine-40); }
+  .sec-tint[data-token="marine"][data-step="10"] { background: var(--color-marine-10); }
+  .sec-strong[data-token="marine"] { background: var(--color-marine-strong); }
+  .n-chip[data-step="50"] { background: var(--color-neutral-50); }
+  .n-chip[data-step="100"] { background: var(--color-neutral-100); }
+  .n-chip[data-step="200"] { background: var(--color-neutral-200); }
+  .n-chip[data-step="300"] { background: var(--color-neutral-300); }
+  .n-chip[data-step="400"] { background: var(--color-neutral-400); }
+  .n-chip[data-step="500"] { background: var(--color-neutral-500); }
+  .n-chip[data-step="600"] { background: var(--color-neutral-600); }
+  .n-chip[data-step="700"] { background: var(--color-neutral-700); }
+  .n-chip[data-step="800"] { background: var(--color-neutral-800); }
+  .n-chip[data-step="900"] { background: var(--color-neutral-900); }
+</style>

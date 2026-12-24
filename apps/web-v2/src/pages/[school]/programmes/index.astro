@@ -1,0 +1,44 @@
+---
+import type { GetStaticPaths } from "astro";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import ProgrammeCard from "@sgtu/design-system/components/content/ProgrammeCard.astro";
+import Notice from "@sgtu/design-system/components/blocks/Notice.astro";
+import { getSchool, levels, programmesOf, shortDuration } from "@/data/academics";
+import { schoolPaths, siteFor } from "@/lib/school";
+
+export const getStaticPaths = (() => schoolPaths()) satisfies GetStaticPaths;
+
+const { slug } = Astro.props as { slug: string };
+const school = getSchool(slug)!;
+const site = await siteFor(slug);
+const progs = programmesOf(slug);
+---
+
+<SiteLayout site={site} title="Programmes" description={`Programmes offered by the ${site.data.name}, SGT University.`}>
+  <PageHeader
+    eyebrow={site.data.name}
+    title="Programmes"
+    lead={`${progs.length} programme${progs.length === 1 ? "" : "s"} in ${school.shortName.toLowerCase()}. Choose one for eligibility, fees, scholarships and careers.`}
+    breadcrumbs={[{ label: "Home", href: "/" }, { label: school.shortName, href: `/${slug}` }, { label: "Programmes", href: `/${slug}/programmes` }]}
+  />
+  {
+    levels
+      .filter((l) => progs.some((p) => p.level === l.id))
+      .map((l, i) => (
+        <Section space="sm" surface={i % 2 ? "muted" : undefined} labelledby={`lv-${l.id}`}>
+          <SectionHeader id={`lv-${l.id}`} title={l.plural} size="h3" />
+          <div class="grid" data-cols="3">
+            {progs.filter((p) => p.level === l.id).map((p) => (
+              <ProgrammeCard title={p.name} href={p.href} level={p.level} duration={shortDuration(p.duration)} mode={p.mode ?? undefined} status={p.online ? "Online" : undefined} />
+            ))}
+          </div>
+        </Section>
+      ))
+  }
+  {progs.length === 0 && (
+    <Section><Notice title="Being updated">See the <a href={school.legacyUrl}>current faculty page</a> for programmes.</Notice></Section>
+  )}
+</SiteLayout>

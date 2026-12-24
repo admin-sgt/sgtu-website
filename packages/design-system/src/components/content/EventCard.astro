@@ -1,0 +1,59 @@
+---
+/** Event listing: date block, title, time, venue, optional category. */
+import MetaList from "../primitives/MetaList.astro";
+import Tag from "../primitives/Tag.astro";
+import type { MetaItem } from "../../lib/types.ts";
+
+type Props = {
+  title: string;
+  href?: string;
+  /** ISO date (YYYY-MM-DD) of the first day. */
+  start: string;
+  end?: string;
+  time?: string;
+  venue?: string;
+  category?: string;
+  headingLevel?: 2 | 3 | 4;
+  class?: string;
+};
+const { title, href, start, end, time, venue, category, headingLevel = 3, class: className } = Astro.props;
+const H = `h${headingLevel}` as "h2" | "h3" | "h4";
+
+const d = new Date(`${start}T00:00:00+05:30`);
+const fmt = (o: Intl.DateTimeFormatOptions, date = d) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", ...o }).format(date);
+const day = fmt({ day: "numeric" });
+const month = fmt({ month: "short" });
+const full = end
+  ? `${fmt({ day: "numeric", month: "long" })} to ${fmt({ day: "numeric", month: "long", year: "numeric" }, new Date(`${end}T00:00:00+05:30`))}`
+  : fmt({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const meta: MetaItem[] = [
+  ...(time ? [{ icon: "clock" as const, text: time, label: "Time" }] : []),
+  ...(venue ? [{ icon: "map-pin" as const, text: venue, label: "Venue" }] : []),
+];
+---
+
+<article class:list={["event", className]} data-link={href ? "" : undefined}>
+  <time class="date" datetime={start} aria-label={full}>
+    <span class="day">{day}</span>
+    <span class="month">{month}</span>
+  </time>
+  <div class="body">
+    {category && <Tag tone="accent">{category}</Tag>}
+    <H class="t-h5 title">{href ? <a href={href}>{title}</a> : title}</H>
+    <p class="visually-hidden">{full}</p>
+    {meta.length > 0 && <MetaList items={meta} />}
+  </div>
+</article>
+
+<style>
+  .event { position: relative; display: grid; grid-template-columns: auto 1fr; gap: var(--space-5); padding-block: var(--space-5); border-block-end: var(--border-width) solid var(--border); }
+  .date { display: flex; flex-direction: column; align-items: center; justify-content: center; inline-size: 4.5rem; block-size: 4.5rem; background: var(--color-blue); color: var(--color-white); border-block-end: 4px solid var(--accent); }
+  .day { font: var(--weight-light) 2rem / 1 var(--font-serif); }
+  .month { font-size: var(--text-caption); font-weight: var(--weight-semibold); }
+  .body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+  .title a { color: var(--heading); text-decoration: none; }
+  .title a::after { content: ""; position: absolute; inset: 0; }
+  .title a:focus-visible { outline: none; box-shadow: none; }
+  .event:has(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .event[data-link]:hover .title a { text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

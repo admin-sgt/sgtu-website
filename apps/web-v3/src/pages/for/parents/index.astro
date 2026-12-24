@@ -1,0 +1,410 @@
+---
+/**
+ * Info for → Parents & Guardians. Three questions (the child's stage, what
+ * they enjoy, the family's concerns), then a family plan: where the child
+ * could study with each faculty's fee structure, and the facts that answer
+ * each concern. It ends by handing on to the decision page (cost planner,
+ * visit checklist, Book a Campus Visit) and lets the parent send the
+ * Future Students journey to their child, already filled in.
+ *
+ * Without JavaScript every question and every concern card shows, and the
+ * buttons are plain links. With it, the questions go one at a time and the
+ * state is kept in the URL (?stage=&interest=&concerns=a,b).
+ * Content: data/journeys/parents.ts.
+ */
+import Base from "@/layouts/Base.astro";
+import Icon from "@/components/Icon.astro";
+import "@/styles/journey.css";
+import ErikaOrb from "@/components/journey/ErikaOrb.astro";
+import ErikaPrompts from "@/components/journey/ErikaPrompts.astro";
+import { clusters, faculties, facultyUrl } from "@/data/site";
+import { programmes } from "@/data/programmes";
+import { feeBySchool, isAiProgramme, journeyPath } from "@/data/journeys/future-students";
+import { childInterests, childStages, concerns, parentsDecidePath } from "@/data/journeys/parents";
+
+const accent = Object.fromEntries(clusters.map((c) => [c.id, c.accent]));
+const counts = (slug: string) =>
+  Object.fromEntries(["ug", "pg", "phd", "short"].flatMap((l) => {
+    const at = programmes.filter((p) => p.school === slug && p.level === l);
+    return [[`data-n-${l}`, at.length], [`data-a-${l}`, at.filter(isAiProgramme).length]];
+  }));
+const aiInterests = childInterests.filter((i) => i.ai).map((i) => i.id);
+const interestSchools = Object.fromEntries(childInterests.map((i) => [i.id, i.schools.join(" ")]));
+const radioQs = [
+  { id: "stage", n: 1, title: "First, where is your child in their studies right now?", choices: childStages },
+  { id: "interest", n: 2, title: "What does your child enjoy, or want to study?", choices: childInterests },
+];
+---
+
+<Base title="Parents & Guardians: your family plan" description="Answer three quick questions to get a family plan for SGT University: fees and scholarships, safety, hostels, transport and admission, then plan the cost and book a campus visit.">
+  <div data-pj data-schools={JSON.stringify(interestSchools)} data-decide={parentsDecidePath} data-student={journeyPath} data-ai-interests={aiInterests.join(" ")}>
+  <section class="fj-head" aria-labelledby="pj-title">
+    <div class="wrap">
+      <p class="kicker">Info for · Parents &amp; Guardians</p>
+      <h1 id="pj-title">Let's help your child <em>decide</em>.</h1>
+      <p class="fj-lead">Answer three quick questions and we'll put together a plan with what families ask about most: cost, safety, where your child will live, and admission.</p>
+      <form class="fj-questions" data-fj-form>
+        <div class="fj-resume" hidden data-fj-resume>
+          <p><strong>Welcome back.</strong> Last time you told us: <span data-fj-resume-text></span></p>
+          <div class="fj-resume-actions">
+            <button type="button" class="btn" data-fj-resume-yes>Carry on from there</button>
+            <button type="button" class="fj-link" data-fj-resume-no>Start afresh</button>
+          </div>
+        </div>
+        {radioQs.map((q) => (
+          <fieldset class="fj-q" data-q={q.id}>
+            <legend><span class="fj-n">Question {q.n} of 3</span><span class="fj-say">{q.title}</span></legend>
+            <div class="fj-summary" hidden data-q-summary>
+              <Icon name="check" size={18} /><strong data-q-answer></strong>
+              <button type="button" class="fj-change" data-q-change>Change</button>
+            </div>
+            <div class="fj-choices" data-q-choices>
+              {q.choices.map((c) => (
+                <label class="fj-choice">
+                  <input type="radio" name={q.id} value={c.id} data-label={c.label} />
+                  <span class="fj-ico" aria-hidden="true"><Icon name={c.icon} size={22} /></span>
+                  <span class="fj-text"><strong>{c.label}</strong><span>{c.hint}</span></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <fieldset class="fj-q" data-q="concerns">
+          <legend><span class="fj-n">Question 3 of 3</span><span class="fj-say">Last one. What would you most like to be sure about?</span></legend>
+          <div class="fj-summary" hidden data-q-summary>
+            <Icon name="check" size={18} /><strong data-q-answer></strong>
+            <button type="button" class="fj-change" data-q-change>Change</button>
+          </div>
+          <div data-q-choices class="pj-multi">
+            <p class="pj-hint">Choose as many as you like.</p>
+            <div class="fj-choices">
+              {concerns.map((c) => (
+                <label class="fj-choice pj-check">
+                  <input type="checkbox" name="concerns" value={c.id} data-label={c.label} />
+                  <span class="fj-ico" aria-hidden="true"><Icon name={c.icon} size={22} /></span>
+                  <span class="fj-text"><strong>{c.label}</strong><span>{c.hint}</span></span>
+                  <span class="pj-box" aria-hidden="true"><Icon name="check" size={16} /></span>
+                </label>
+              ))}
+            </div>
+            <button type="button" class="btn pj-show" data-pj-show>Show our family plan <Icon name="arrow-right" size={18} class="arrow" /></button>
+          </div>
+        </fieldset>
+        <button type="button" class="fj-restart" hidden data-fj-restart><Icon name="arrow-left" size={16} /> Start again</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="wrap fj-body">
+    <section class="pj-plan" aria-labelledby="pj-plan-title" data-pj-plan>
+      <div class="pj-plan-head">
+        <p class="kicker">Your family plan</p>
+        <h2 id="pj-plan-title">Your family <em>plan</em></h2>
+        <p class="fj-muted" data-pj-summary>Everything families ask about most, in one place.</p>
+      </div>
+
+      <div class="pj-where" data-pj-where>
+        <h3>Where your child could study</h3>
+        <ul class="pj-faculties" role="list">
+          {faculties.map((f) => (
+            <li class="pj-faculty" data-hue={accent[f.cluster]} data-school={f.slug} {...counts(f.slug)}>
+              <p class="pj-fac-name"><span class="fj-sq" aria-hidden="true"></span>{f.name}</p>
+              <p class="pj-fac-n" data-pj-n></p>
+              <p class="pj-fac-links">
+                {feeBySchool[f.slug] && <a href={feeBySchool[f.slug]}>Fee structure (PDF)</a>}
+                <a href={facultyUrl(f.slug)}>About the faculty</a>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="pj-concerns" data-pj-mine>
+        {concerns.map((c) => (
+          <article class="pj-concern" data-concern={c.id}>
+            <header>
+              <span class="fj-ico" aria-hidden="true"><Icon name={c.icon} size={22} /></span>
+              <div><p class="pj-concern-label">{c.label}</p><h3>{c.title}</h3></div>
+            </header>
+            <ul>{c.facts.map((f) => <li>{f}</li>)}</ul>
+            <p class="pj-links">
+              {c.links.map((l) => <a href={l.href}>{l.label} <Icon name="arrow-right" size={14} /></a>)}
+              <button type="button" class="pj-ask" data-aia-ask={c.ask}><ErikaOrb /> Ask Erika</button>
+            </p>
+          </article>
+        ))}
+      </div>
+      <details class="pj-more" hidden data-pj-more>
+        <summary>Other things families ask about</summary>
+        <div class="pj-concerns" data-pj-others></div>
+      </details>
+
+      <div class="pj-next">
+        <div class="pj-next-main" data-surface="deep">
+          <p class="kicker">Next: cost &amp; visit</p>
+          <h3>Work out the cost, then come and see us.</h3>
+          <p>Add up a year at SGT with your own figures, get a checklist of questions for your visit, and book it.</p>
+          <a class="btn" href={parentsDecidePath} data-pj-go>Plan the cost &amp; visit <Icon name="arrow-right" size={18} class="arrow" /></a>
+        </div>
+        <div class="pj-next-share">
+          <h3>Bring your child in</h3>
+          <p>Send them the Future Students journey, already set to their stage and interest, so they can shortlist programmes.</p>
+          <button type="button" class="btn btn-quiet" data-pj-share><Icon name="send" size={18} /> Send to my child</button>
+          <p class="pj-status" role="status" data-pj-status></p>
+        </div>
+      </div>
+    </section>
+  </div>
+  </div>
+
+  <ErikaPrompts text="Erika is SGT's AI guide. Ask her anything about fees, hostels, safety or admission, in your own words, any time of day. She answers from the university's own pages." prompts={["How safe are the hostels at SGT?", "Which scholarships could my child get?", "How do we book a campus visit?"]} />
+</Base>
+
+<style>
+  .fj-muted { margin-block: var(--space-2) 0; color: var(--text-muted); }
+  .pj-hint { margin: 0 0 var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
+  .pj-check { grid-template-columns: auto 1fr auto; }
+  .pj-box { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; border: var(--border-width-strong) solid var(--color-neutral-300); color: transparent; }
+  .pj-check:has(input:checked) .pj-box { background: var(--color-blue); border-color: var(--color-blue); color: var(--color-white); }
+  .pj-show { margin-block-start: var(--space-5); }
+
+  .pj-plan { margin-block-start: var(--space-12); scroll-margin-block-start: 8rem; }
+  .pj-plan[hidden], .pj-where[hidden], .pj-faculty[hidden], .pj-concern[hidden], .pj-more[hidden] { display: none; }
+  .pj-plan-head { margin-block-end: var(--space-8); }
+  .pj-plan h2:focus { outline: none; }
+  .pj-plan h2 { margin: 0; font: var(--weight-light) var(--text-h2) / 1.15 var(--font-serif); }
+  .pj-plan h3 { margin: 0; font: var(--weight-semibold) var(--text-h6) / 1.3 var(--font-sans); }
+
+  .pj-where { margin-block-end: var(--space-8); padding: var(--space-6); background: var(--color-neutral-50); }
+  .pj-where > h3 { margin-block-end: var(--space-4); }
+  .pj-faculties { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); margin: 0; padding: 0; list-style: none; }
+  .pj-faculty { padding: var(--space-4); background: var(--color-white); border-block-start: var(--accent-edge) solid var(--hue); }
+  .pj-faculty p { margin: 0; }
+  .pj-fac-name { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-semibold); }
+  .fj-sq { inline-size: 0.625rem; block-size: 0.625rem; background: var(--hue); flex: none; }
+  .pj-fac-n { margin-block: var(--space-1) var(--space-3) !important; font-size: var(--text-sm); color: var(--text-muted); }
+  .pj-fac-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--text-sm); }
+  .pj-fac-links a, .pj-links a, .pj-ask { color: var(--color-blue); font-weight: var(--weight-semibold); text-decoration: none; }
+  .pj-fac-links a:hover, .pj-links a:hover, .pj-ask:hover { text-decoration: underline; }
+
+  .pj-concerns { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); }
+  .pj-concern { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); border: var(--border-width) solid var(--color-neutral-200); border-inline-start: var(--accent-edge) solid var(--color-cyan); background: var(--color-white); }
+  .pj-concern header { display: flex; gap: var(--space-4); align-items: center; }
+  .pj-concern-label { margin: 0; font-size: var(--text-caption); color: var(--text-muted); }
+  .pj-concern ul { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-5); }
+  .pj-concern li::marker { color: var(--color-cyan-strong); }
+  .pj-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin: auto 0 0; font-size: var(--text-sm); }
+  .pj-links a, .pj-ask { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .pj-ask { padding: 0; border: 0; background: none; font: inherit; font-weight: var(--weight-semibold); cursor: pointer; }
+
+  .pj-more { margin-block-start: var(--space-6); }
+  .pj-more summary { padding: var(--space-4) var(--space-5); border: var(--border-width) solid var(--color-neutral-200); font-weight: var(--weight-semibold); color: var(--color-blue); cursor: pointer; }
+  .pj-more[open] summary { margin-block-end: var(--space-4); }
+
+  .pj-next { display: grid; gap: var(--space-4); margin-block-start: var(--space-12); }
+  @media (min-width: 64rem) { .pj-next { grid-template-columns: 3fr 2fr; } }
+  .pj-next > div { display: grid; align-content: start; justify-items: start; gap: var(--space-3); padding: var(--space-8); }
+  .pj-next p { margin: 0; }
+  .pj-next .kicker { margin: 0; }
+  .pj-next-main { background: var(--color-deep-blue); color: var(--color-white); }
+  .pj-next-main .kicker { color: var(--color-cyan); }
+  .pj-next-main h3 { font: var(--weight-light) var(--text-h3) / 1.2 var(--font-serif); }
+  .pj-next-main p { opacity: 0.85; }
+  .pj-next-main .btn { --action: var(--color-cyan); --action-hover: var(--color-white); --action-ink: var(--color-ink); margin-block-start: var(--space-2); }
+  .pj-next-share { border: var(--border-width) solid var(--color-neutral-200); }
+  .pj-next-share p { color: var(--text-muted); }
+  .pj-status { font-size: var(--text-sm); color: var(--color-mint-strong) !important; font-weight: var(--weight-semibold); }
+  @media (max-width: 47.99rem) {
+    .pj-concerns { grid-template-columns: 1fr; }
+    .pj-concern, .pj-where, .pj-next > div { padding: var(--space-5); }
+  }
+</style>
+
+<script>
+  import { track } from "@/scripts/track";
+  const root = document.querySelector<HTMLElement>("[data-pj]");
+  if (root) {
+    const KEY = "sgtu-parents";
+    const schoolsFor = JSON.parse(root.dataset.schools ?? "{}") as Record<string, string>;
+    const form = root.querySelector<HTMLFormElement>("[data-fj-form]")!;
+    const qs = [...root.querySelectorAll<HTMLFieldSetElement>("[data-q]")];
+    const plan = root.querySelector<HTMLElement>("[data-pj-plan]")!;
+    const where = root.querySelector<HTMLElement>("[data-pj-where]")!;
+    const facs = [...root.querySelectorAll<HTMLElement>(".pj-faculty")];
+    const mine = root.querySelector<HTMLElement>("[data-pj-mine]")!;
+    const more = root.querySelector<HTMLDetailsElement>("[data-pj-more]")!;
+    const others = root.querySelector<HTMLElement>("[data-pj-others]")!;
+    const cards = [...root.querySelectorAll<HTMLElement>(".pj-concern")];
+    const summary = root.querySelector<HTMLElement>("[data-pj-summary]")!;
+    const go = root.querySelector<HTMLAnchorElement>("[data-pj-go]")!;
+    const status = root.querySelector<HTMLElement>("[data-pj-status]")!;
+    const levelWord: Record<string, string> = { ug: "undergraduate", pg: "postgraduate", phd: "doctoral", short: "short" };
+    const keys = ["stage", "interest", "concerns"] as const;
+    type K = (typeof keys)[number];
+
+    type State = { stage?: string; interest?: string; concerns?: string[]; done?: boolean };
+    const q = new URLSearchParams(location.search);
+    let saved: State = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { /* ignore */ }
+    // A shared link (?stage=…) opens where it left off. A plain visit starts
+    // empty; if this device has earlier answers, we offer them.
+    const fromUrl = q.has("stage") || q.has("interest") || q.has("concerns");
+    let state: State = fromUrl
+      ? { stage: q.get("stage") ?? undefined, interest: q.get("interest") ?? undefined, concerns: q.get("concerns")?.split(",").filter(Boolean), done: q.has("concerns") }
+      : { concerns: [] };
+    const resume = form.querySelector<HTMLElement>("[data-fj-resume]")!;
+    const restart = form.querySelector<HTMLButtonElement>("[data-fj-restart]")!;
+    let editing: K | null = null;
+
+    const inputs = (k: K) => [...form.querySelectorAll<HTMLInputElement>(`[data-q="${k}"] input`)];
+    const ok = (k: "stage" | "interest", v?: string) => !!v && inputs(k).some((i) => i.value === v);
+    const clean = (st: State) => {
+      if (!ok("stage", st.stage)) delete st.stage;
+      if (!ok("interest", st.interest)) delete st.interest;
+      st.concerns = (st.concerns ?? []).filter((c) => inputs("concerns").some((i) => i.value === c));
+    };
+    clean(state);
+    clean(saved);
+    const answered = (k: K) => (k === "concerns" ? !!state.done : !!state[k]);
+
+    const query = () => {
+      const p = new URLSearchParams();
+      if (state.stage) p.set("stage", state.stage);
+      if (state.interest) p.set("interest", state.interest);
+      if (state.done) p.set("concerns", (state.concerns ?? []).join(","));
+      const s = p.toString();
+      return s ? `?${s}` : "";
+    };
+    const sync = () => {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+      history.replaceState(null, "", `${location.pathname}${query()}`);
+      go.href = `${root.dataset.decide}${query()}`;
+    };
+
+    const render = () => {
+      const next = keys.find((k) => !answered(k));
+      for (const fs of qs) {
+        const k = fs.dataset.q as K;
+        const open = editing === k || (!editing && k === next);
+        fs.dataset.state = open ? "open" : answered(k) ? "done" : "todo";
+        fs.querySelector<HTMLElement>("[data-q-choices]")!.hidden = !open;
+        const sum = fs.querySelector<HTMLElement>("[data-q-summary]")!;
+        sum.hidden = open || !answered(k);
+        for (const i of inputs(k)) i.checked = k === "concerns" ? state.concerns!.includes(i.value) : state[k] === i.value;
+        const labels = inputs(k).filter((i) => i.checked).map((i) => i.dataset.label);
+        sum.querySelector("[data-q-answer]")!.textContent = k === "concerns" && !labels.length ? "Show me everything" : labels.join(", ");
+      }
+      const done = keys.filter(answered).length;
+      const all = done === keys.length && !editing;
+      restart.hidden = done === 0 || !resume.hidden;
+      plan.hidden = !all;
+      if (all) renderPlan();
+    };
+
+    const renderPlan = () => {
+      const schools = (schoolsFor[state.interest ?? ""] ?? "").split(" ").filter(Boolean);
+      let shown = 0;
+      for (const f of facs) {
+        const ai = (root.dataset.aiInterests ?? "").split(" ").includes(state.interest ?? "");
+        const n = Number(f.dataset[`${ai ? "a" : "n"}${(state.stage ?? "ug").replace(/^./, (c) => c.toUpperCase())}` as keyof DOMStringMap] ?? 0);
+        const show = n > 0 && (!schools.length || schools.includes(f.dataset.school!));
+        f.hidden = !show;
+        if (show) {
+          shown++;
+          f.querySelector("[data-pj-n]")!.textContent = `${n} ${levelWord[state.stage ?? "ug"]} ${ai ? "AI and data " : ""}programme${n === 1 ? "" : "s"}`;
+        }
+      }
+      where.hidden = shown === 0;
+      const picked = state.concerns ?? [];
+      const all = picked.length === 0;
+      for (const c of cards) (all || picked.includes(c.dataset.concern!) ? mine : others).append(c);
+      // Keep the family's concerns in the order they appear in the question.
+      const order = inputs("concerns").map((i) => i.value);
+      for (const box of [mine, others]) [...box.children].sort((a, b) => order.indexOf((a as HTMLElement).dataset.concern!) - order.indexOf((b as HTMLElement).dataset.concern!)).forEach((c) => box.append(c));
+      more.hidden = others.children.length === 0;
+      summary.textContent = all
+        ? "Everything families ask about most, in one place."
+        : `Answers to what matters to you first: ${inputs("concerns").filter((i) => i.checked).map((i) => i.dataset.label!.toLowerCase()).join(", ")}.`;
+    };
+
+    const scrollTo = (el: Element) => el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+
+    form.addEventListener("change", (e) => {
+      const input = e.target as HTMLInputElement;
+      const k = input.closest<HTMLElement>("[data-q]")!.dataset.q as K;
+      resume.hidden = true;
+      if (k === "concerns") { state.concerns = inputs("concerns").filter((i) => i.checked).map((i) => i.value); sync(); return; }
+      state[k] = input.value;
+      editing = null;
+      track("journey_answer", { journey: "parents", question: k, answer: input.value });
+      resume.hidden = true;
+      render();
+      sync();
+      const open = qs.find((f) => f.dataset.state === "open");
+      if (open) { scrollTo(open); open.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true }); }
+      else scrollTo(plan);
+    });
+    root.querySelector("[data-pj-show]")!.addEventListener("click", () => {
+      state.done = true;
+      for (const c of state.concerns ?? []) track("journey_priority", { journey: "parents", priority: c });
+      track("journey_answer", { journey: "parents", question: "concerns", answer: (state.concerns ?? []).join(",") || "everything" });
+      editing = null;
+      render();
+      sync();
+      scrollTo(plan);
+      plan.querySelector("h2")!.setAttribute("tabindex", "-1");
+      plan.querySelector<HTMLElement>("h2")!.focus({ preventScroll: true });
+    });
+    for (const fs of qs) {
+      fs.querySelector("[data-q-change]")!.addEventListener("click", () => {
+        editing = fs.dataset.q as K;
+        render();
+        fs.querySelector<HTMLInputElement>("input")?.focus();
+      });
+    }
+
+    // Hand the journey to the child, already set to their stage and interest.
+    root.querySelector("[data-pj-share]")!.addEventListener("click", async () => {
+      const p = new URLSearchParams();
+      if (state.stage) p.set("stage", state.stage);
+      if (state.interest) p.set("interest", state.interest);
+      const url = `${location.origin}${root.dataset.student}${p.toString() ? `?${p}` : ""}`;
+      const text = "Have a look at these SGT University programmes and shortlist the ones you like.";
+      try {
+        if (navigator.share) { await navigator.share({ title: "Find your programme at SGT University", text, url }); status.textContent = "Shared."; }
+        else { await navigator.clipboard.writeText(`${text} ${url}`); status.textContent = "Link copied. Paste it into a message to your child."; }
+      } catch {
+        status.textContent = "";
+      }
+    });
+
+    const startOver = (st: State) => {
+      state = st;
+      editing = null;
+      resume.hidden = true;
+      render();
+      sync();
+    };
+    form.querySelector("[data-fj-resume-yes]")!.addEventListener("click", () => track("journey_resume", { journey: "parents", choice: "carry_on" }));
+    form.querySelector("[data-fj-resume-yes]")!.addEventListener("click", () => startOver({ ...saved, concerns: [...(saved.concerns ?? [])] }));
+    form.querySelector("[data-fj-resume-no]")!.addEventListener("click", () => track("journey_resume", { journey: "parents", choice: "start_afresh" }));
+    form.querySelector("[data-fj-resume-no]")!.addEventListener("click", () => startOver({ concerns: [] }));
+    restart.addEventListener("click", () => {
+      startOver({ concerns: [] });
+      qs[0].querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+      qs[0].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    });
+
+    const said = [
+      inputs("stage").find((i) => i.value === saved.stage)?.dataset.label,
+      inputs("interest").find((i) => i.value === saved.interest)?.dataset.label,
+    ].filter(Boolean);
+    if (!fromUrl && said.length) {
+      resume.querySelector("[data-fj-resume-text]")!.textContent = `${said.join(", ")}.`;
+      resume.hidden = false;
+    }
+    render();
+    // Only a shared link changes what's saved; a plain visit keeps the earlier answers until the parent chooses.
+    if (fromUrl) sync();
+  }
+</script>

@@ -1,0 +1,89 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import DocSection from "../../components/DocSection.astro";
+import Example from "../../components/Example.astro";
+import StatGroup from "@sgtu/design-system/components/content/StatGroup.astro";
+import Quote from "@sgtu/design-system/components/content/Quote.astro";
+import Steps from "@sgtu/design-system/components/content/Steps.astro";
+import Accordion from "@sgtu/design-system/components/content/Accordion.astro";
+import Tabs from "@sgtu/design-system/components/content/Tabs.astro";
+import DataTable from "@sgtu/design-system/components/content/DataTable.astro";
+import Media from "@sgtu/design-system/components/content/Media.astro";
+import Gallery from "@sgtu/design-system/components/content/Gallery.astro";
+import VideoEmbed from "@sgtu/design-system/components/content/VideoEmbed.astro";
+import LogoWall from "@sgtu/design-system/components/content/LogoWall.astro";
+import ProgrammeCard from "@sgtu/design-system/components/content/ProgrammeCard.astro";
+import { photos } from "../../lib/photos";
+import crest from "@sgtu/design-system/assets/brand/crest.svg";
+import naac from "@sgtu/design-system/assets/brand/naac-a-plus.svg";
+
+const faqs = [
+  { title: "When do admissions for 2027 open?", html: "<p>Applications open on 1 December 2026 for most programmes. Medical and dental admissions follow NEET counselling.</p>" },
+  { title: "Is hostel accommodation available?", html: "<p>Yes. Separate hostels for men and women on campus, with single, double and triple rooms.</p>" },
+  { title: "Which scholarships can I apply for?", html: "<p>Merit, sports and need-based scholarships. See <a href='#accordion'>fees and scholarships</a>.</p>" },
+];
+---
+
+<DocLayout section="Components" title="Content" lead="Blocks for telling the story inside a section: figures, quotes, processes, FAQs, tabs, tables and media.">
+  <DocSection id="stats" title="StatGroup" intro="Strapi stats block. Every figure needs a source that IQAC can verify; say what and when.">
+    <Example code={`<StatGroup items={[{ value: "19", label: "Faculties" }, …]} source="Source: IQAC, 2026" />`}>
+      <StatGroup items={[{ value: "19", label: "Faculties" }, { value: "200+", label: "Programmes" }, { value: "A+", label: "NAAC grade", note: "Second cycle" }, { value: "70", label: "Acre campus" }]} source="Placeholder figures. Source line goes here, e.g. IQAC, November 2026." />
+    </Example>
+    <Example surface="brand"><StatGroup columns={3} items={[{ value: "1,000+", label: "Hospital beds" }, { value: "40+", label: "Clubs and societies" }, { value: "25", label: "Years of academic excellence" }]} /></Example>
+  </DocSection>
+
+  <DocSection id="quote" title="Quote" intro="Strapi testimonial block.">
+    <div class="grid" data-cols="2">
+      <Example><Quote quote="The clinical exposure from the second year changed how I learn. You see the textbook happen in front of you." name="Student name" role="BDS, final year" photo={photos.cultural} /></Example>
+      <Example surface="tint"><Quote size="lg" quote="Learning reaches beyond the individual." name="SGT University" role="Positioning statement" /></Example>
+    </div>
+  </DocSection>
+
+  <DocSection id="steps" title="Steps" intro="Numbered processes: how to apply, how to register.">
+    <Example code={`<Steps items={[{ title: "Choose a programme", text: "…" }, …]} />`}>
+      <Steps items={[{ title: "Choose a programme", text: "Compare 200+ programmes by faculty, level and fees." }, { title: "Apply online", text: "Fill in the form and pay the application fee." }, { title: "Entrance and interview", text: "Sit the SGTU entrance test or submit your national score." }, { title: "Confirm your seat", text: "Pay the first instalment and upload documents." }]} />
+    </Example>
+  </DocSection>
+
+  <DocSection id="accordion" title="Accordion" intro="Strapi accordion block and FAQs. Native <details>: no JavaScript, works with find-in-page. exclusive keeps one item open.">
+    <Example code={`<Accordion items={faqs} exclusive />`}><Accordion items={faqs} exclusive /></Example>
+  </DocSection>
+
+  <DocSection id="tabs" title="Tabs" intro="For parallel content the reader picks one of: levels, campuses, years. Arrow keys move between tabs. Without JavaScript all panels show in order.">
+    <Example code={`<Tabs label="Programme level" tabs={[{ id: "ug", label: "Undergraduate" }, …]}>\n  <div slot="ug">…</div>\n</Tabs>`}>
+      <Tabs label="Programme level" tabs={[{ id: "ug", label: "Undergraduate" }, { id: "pg", label: "Postgraduate" }, { id: "phd", label: "Doctoral" }]}>
+        <div slot="ug" class="grid" data-cols="2">
+          <ProgrammeCard title="B.Tech Computer Science and Engineering" level="UG" duration="4 years" mode="Full time" href="#tabs" />
+          <ProgrammeCard title="B.Tech Mechanical Engineering" level="UG" duration="4 years" mode="Full time" href="#tabs" />
+        </div>
+        <div slot="pg" class="grid" data-cols="2">
+          <ProgrammeCard title="M.Tech Artificial Intelligence" level="PG" duration="2 years" mode="Full time" href="#tabs" />
+        </div>
+        <div slot="phd"><p>Doctoral research in all departments. Admission twice a year.</p></div>
+      </Tabs>
+    </Example>
+  </DocSection>
+
+  <DocSection id="table" title="DataTable" intro="Strapi table block: fees, eligibility, timetables. Scrolls sideways on small screens inside a labelled, focusable region.">
+    <Example code={`<DataTable caption="…" columns={[…]} rows={[…]} rowHeaders numeric={[2, 3]} />`}>
+      <DataTable caption="B.Tech fees per year (placeholder figures)" rowHeaders numeric={[1, 2, 3]} columns={["Year", "Tuition (₹)", "Other fees (₹)", "Total (₹)"]} rows={[["Year 1", "1,50,000", "25,000", "1,75,000"], ["Year 2", "1,50,000", "15,000", "1,65,000"], ["Year 3", "1,50,000", "15,000", "1,65,000"], ["Year 4", "1,50,000", "15,000", "1,65,000"]]} />
+    </Example>
+  </DocSection>
+
+  <DocSection id="media" title="Media, Gallery, VideoEmbed">
+    <Example title="Media with caption" code={`<Media image={photo} ratio="16:9" caption="…" credit="…" />`}>
+      <Media image={photos.lectureHall} ratio="21:9" caption="A first-year lecture in the medical college." credit="Photo: SGT University" />
+    </Example>
+    <Example title='Gallery layout="mosaic"'>
+      <Gallery layout="mosaic" label="Campus life" images={[photos.dance, photos.football, photos.library, photos.labPractical, photos.campusQuad]} />
+    </Example>
+    <Example title="VideoEmbed" note="Nothing loads from YouTube until play is pressed; then youtube-nocookie.com. Allow it in the CSP frame-src." code={`<VideoEmbed id="VIDEO_ID" title="Campus tour" poster={photo} />`}>
+      <VideoEmbed id="M7lc1UVf-VE" title="Sample video (YouTube API demo)" poster={photos.campusTower} />
+    </Example>
+  </DocSection>
+  <DocSection id="logos" title="LogoWall" intro="Accreditations, rankings, recruiters and partners. Partner artwork is shown as supplied (brand book p17). Sample logos below.">
+    <Example code={`<LogoWall label="Accreditations" logos={[{ src: naac, alt: "NAAC A+" }, …]} />`}>
+      <LogoWall label="Accreditations (sample)" logos={[{ src: naac, alt: "NAAC A+" }, { src: crest, alt: "SGT University crest" }, { src: naac, alt: "NAAC A+" }, { src: crest, alt: "SGT University crest" }]} />
+    </Example>
+  </DocSection>
+</DocLayout>

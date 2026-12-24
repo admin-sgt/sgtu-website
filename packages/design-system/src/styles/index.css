@@ -1,0 +1,18 @@
+/*
+ * @sgtu/design-system — import once per app, in the root layout:
+ *   import "@sgtu/design-system/styles.css";
+ * Component styles ship with each component (scoped, unlayered), so they
+ * always win over these layered base styles.
+ */
+@layer ds.reset, ds.base, ds.layout, ds.prose, ds.forms, ds.utilities;
+
+@import "./fonts.css";
+@import "../tokens/generated/colors.css";
+@import "../tokens/core.css";
+@import "../tokens/semantic.css";
+@import "./reset.css";
+@import "./base.css";
+@import "./layout.css";
+@import "./prose.css";
+@import "./forms.css";
+@import "./utilities.css";

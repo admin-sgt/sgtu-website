@@ -1,0 +1,30 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import Card from "@sgtu/design-system/components/content/Card.astro";
+import { getUniversity } from "@/lib/sites";
+import { formatDate, news } from "@/data/legacy/news";
+import { schools } from "@/data/academics";
+
+const university = await getUniversity();
+const schoolName = (slug?: string | null) => schools.find((s) => s.slug === slug)?.name;
+const [lead, ...rest] = news.filter((n) => !n.poster);
+const posters = news.filter((n) => n.poster);
+---
+
+<SiteLayout site={university} title="News and events | SGT University" description="News, events and achievements from the 19 faculties of SGT University, Gurugram.">
+  <PageHeader eyebrow="SGT University" title="News and events" lead="Achievements, events and stories from across the 19 faculties." breadcrumbs={[{ label: "Home", href: "/" }, { label: "News and events", href: "/news-and-events" }]} />
+  <Section space="sm">
+    <div class="stack" data-space="xl">
+      {lead && (
+        <Card variant="horizontal" title={lead.title} href={`/news-and-events/${lead.slug}`} eyebrow={schoolName(lead.school) ?? lead.category} image={lead.image} description={lead.summary} ratio="16:9" headingLevel={2} meta={lead.date ? [{ icon: "calendar", text: formatDate(lead.date)!, label: "Published" }] : undefined} />
+      )}
+      <div class="grid" data-cols="3">
+        {[...rest, ...posters].map((n) => (
+          <Card title={n.title} href={`/news-and-events/${n.slug}`} eyebrow={schoolName(n.school) ?? n.category} image={n.image} headingLevel={2} meta={n.date ? [{ icon: "calendar", text: formatDate(n.date)!, label: "Published" }] : undefined} />
+        ))}
+      </div>
+    </div>
+  </Section>
+</SiteLayout>

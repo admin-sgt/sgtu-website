@@ -1,0 +1,131 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  min-block-size: 36rem;
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+/* 16:9 on wide screens, never taller than the screen below the header. */
+@media (min-width: 64rem) {
+  .hero { block-size: max(40rem, min(56.25vw, calc(100svh - 5.75rem))); }
+}
+.hero-film {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(0 14 22 / 0.78) 0%, rgb(0 14 22 / 0.45) 45%, rgb(0 14 22 / 0) 75%),
+    linear-gradient(0deg, rgb(0 14 22 / 0.6) 0%, rgb(0 14 22 / 0) 50%);
+}
+.hero-inner { padding-block: var(--space-section-sm); }
+.hero-copy { max-inline-size: 44rem; }
+
+.hero-year {
+  display: inline-block;
+  margin: 0 0 var(--space-5);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-pesto);
+  color: var(--color-ink);
+  font: var(--weight-semibold) var(--text-sm) / 1.4 var(--font-sans);
+  letter-spacing: 0.02em;
+  font-variant-numeric: lining-nums;
+}
+.hero-title {
+  margin: 0 0 var(--space-5);
+  color: var(--color-white);
+  font: var(--weight-light, 300) clamp(2.5rem, 1.5rem + 4vw, 4.75rem) / 1.05 var(--font-serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.hero-title em { font-style: italic; color: var(--color-white); }
+.hero-body {
+  margin: 0 0 var(--space-6);
+  max-inline-size: 32rem;
+  font: var(--weight-regular, 400) var(--text-lead) / 1.5 var(--font-sans);
+  color: rgb(255 255 255 / 0.92);
+}
+/* The scholarship line fades in 1.5 s after the page loads. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-scholarship { animation: hero-fade 0.8s var(--ease-standard) 1.5s both; }
+}
+@keyframes hero-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.hero-scholarship {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  color: var(--color-cyan);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-decoration-color: var(--color-cyan);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+  .hero-scholarship :global(.arrow) { transition: transform var(--duration-fast) var(--ease-standard); }
+.hero-scholarship:hover :global(.arrow) { transform: translateX(3px); }
+
+.hero-apply {
+  display: flex;
+  inline-size: fit-content;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 3.25rem;
+  margin-block-start: var(--space-8);
+  padding-inline: var(--space-8);
+  background: var(--color-cyan);
+  color: var(--color-white);
+  font: var(--weight-bold) var(--text-lead) / 1 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.hero-apply:hover { background: var(--color-cyan-strong); }
+.hero-apply:focus-visible, .hero-scholarship:focus-visible {
+  outline: 3px solid var(--color-white);
+  outline-offset: 3px;
+}
+
+.hero-inner { grid-area: 1 / 1; padding-block-end: calc(var(--space-section-sm) + 3.5rem); }
+.hero-social-row { grid-area: 1 / 1; align-self: end; padding-block-end: var(--space-6); }
+.hero-social {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hero-social a {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: var(--radius-full);
+  color: var(--color-white);
+  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+}
+.hero-social a:hover { background: var(--color-white); border-color: var(--color-white); color: var(--color-ink); }
+.hero-social a:focus-visible { outline: 3px solid var(--color-white); outline-offset: 3px; }
+
+/* From tablet up the message sits at the bottom left, its last line level
+   with the social icons at the bottom right. */
+@media (min-width: 48rem) {
+  .hero-inner { padding-block-end: var(--space-6); }
+}
+@media (max-width: 47.99rem) {
+  .hero-shade { background: linear-gradient(0deg, rgb(0 14 22 / 0.85) 0%, rgb(0 14 22 / 0.55) 55%, rgb(0 14 22 / 0.2) 100%); }
+  .hero-social { justify-content: flex-start; }
+}

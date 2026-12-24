@@ -1,0 +1,40 @@
+---
+/** Testimonial or pull quote (Strapi `testimonial` block). */
+import Img from "../primitives/Img.astro";
+import type { ImageRef } from "../../lib/types.ts";
+
+type Props = {
+  quote: string;
+  name: string;
+  role?: string;
+  photo?: ImageRef;
+  size?: "md" | "lg";
+  class?: string;
+};
+const { quote, name, role, photo, size = "md", class: className } = Astro.props;
+---
+
+<figure class:list={["quote", className]} data-size={size}>
+  <blockquote><p>{quote}</p></blockquote>
+  <figcaption>
+    {photo && <span class="avatar"><Img image={photo} sizes="4rem" /></span>}
+    <span class="who">
+      <span class="name">{name}</span>
+      {role && <span class="role">{role}</span>}
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .quote { margin: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+  blockquote { position: relative; padding-block-start: var(--space-8); font: var(--weight-light) var(--text-h4) / var(--leading-snug) var(--font-serif); color: var(--heading); }
+  .quote[data-size="lg"] blockquote { font-size: var(--text-h3); line-height: var(--leading-tight); }
+  blockquote::before { content: "\201C"; position: absolute; inset-block-start: -0.1em; inset-inline-start: 0; font-size: 4rem; line-height: 1; color: var(--accent); }
+  blockquote p::after { content: "\201D"; }
+  figcaption { display: flex; align-items: center; gap: var(--space-4); }
+  .avatar { inline-size: 3.5rem; block-size: 3.5rem; overflow: hidden; flex: none; }
+  .avatar :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .who { display: flex; flex-direction: column; }
+  .name { font-weight: var(--weight-semibold); }
+  .role { font-size: var(--text-sm); color: var(--text-muted); }
+</style>

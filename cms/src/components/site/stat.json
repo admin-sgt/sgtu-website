@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_site_stats",
+  "info": {
+    "displayName": "Figure",
+    "icon": "chartBubble",
+    "description": "A number with its label; put the year or source in the note"
+  },
+  "options": {},
+  "attributes": {
+    "value": {
+      "type": "string",
+      "required": true
+    },
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "note": {
+      "type": "string",
+      "required": false
+    }
+  }
+}

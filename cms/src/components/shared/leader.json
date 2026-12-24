@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_shared_leaders",
+  "info": {
+    "displayName": "Leader",
+    "icon": "crown",
+    "description": "Dean or head: message for the school home, bio for their own page"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "role": {
+      "type": "string",
+      "required": false
+    },
+    "email": {
+      "type": "string",
+      "required": false
+    },
+    "photo": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "message": {
+      "type": "richtext"
+    },
+    "bio": {
+      "type": "richtext"
+    }
+  }
+}

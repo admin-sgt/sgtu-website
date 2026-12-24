@@ -1,0 +1,23 @@
+---
+/**
+ * The brand book's page-title pattern (p9 onwards): "Visual Identity | Logo".
+ * The first part names the area, the second the page, in the highlight colour.
+ */
+type Props = {
+  primary: string;
+  secondary: string;
+  as?: "h1" | "h2" | "h3" | "p";
+  size?: "h1" | "h2" | "h3";
+  class?: string;
+};
+const { primary, secondary, as: Tag = "h1", size = "h2", class: className } = Astro.props;
+---
+
+<Tag class:list={["pair", `t-${size}`, className]}>
+  <span>{primary}</span><span class="sep" aria-hidden="true"> | </span><span class="visually-hidden">: </span><span class="second">{secondary}</span>
+</Tag>
+
+<style>
+  .sep { font-weight: var(--weight-light); color: var(--heading); opacity: 0.8; }
+  .second { color: var(--heading-highlight); }
+</style>

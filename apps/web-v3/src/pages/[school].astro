@@ -1,0 +1,65 @@
+---
+/**
+ * A school microsite home: /law, /engineering, /business (later
+ * law.sgtuniversity.ac.in and so on). The page is the school's content file in
+ * data/schools/ rendered block by block, in the order the file lists them.
+ * To change the page, edit that file; the template stays the same for every school.
+ */
+import Base from "@/layouts/Base.astro";
+import SchoolHero from "@/components/school/SchoolHero.astro";
+import SchoolNav from "@/components/school/SchoolNav.astro";
+import SchoolContact from "@/components/school/SchoolContact.astro";
+import Intro from "@/components/school/blocks/Intro.astro";
+import Programmes from "@/components/school/blocks/Programmes.astro";
+import Chapters from "@/components/school/blocks/Chapters.astro";
+import Cards from "@/components/school/blocks/Cards.astro";
+import Leader from "@/components/school/blocks/Leader.astro";
+import People from "@/components/school/blocks/People.astro";
+import Careers from "@/components/school/blocks/Careers.astro";
+import Partners from "@/components/school/blocks/Partners.astro";
+import News from "@/components/school/blocks/News.astro";
+import Faq from "@/components/school/blocks/Faq.astro";
+import { schools } from "@/data/schools";
+import type { Block, School } from "@/data/schools/types";
+
+export function getStaticPaths() {
+  return schools.map((school) => ({ params: { school: school.slug }, props: { school } }));
+}
+
+const { school } = Astro.props as { school: School };
+const blocks = school.sections.filter((s) => !s.hidden);
+const studyId = blocks.find((s) => s.kind === "programmes")?.id;
+
+/** Default backgrounds, so neighbouring blocks don't run together. A block's own `surface` wins. */
+const defaultSurface: Record<Block["kind"], "plain" | "muted" | "tint"> = {
+  intro: "plain", programmes: "muted", chapters: "plain", cards: "muted", leader: "tint",
+  people: "plain", careers: "muted", partners: "plain", news: "plain", faq: "muted",
+};
+const components = { intro: Intro, programmes: Programmes, chapters: Chapters, cards: Cards, leader: Leader, people: People, careers: Careers, partners: Partners, news: News, faq: Faq };
+---
+
+<Base title={school.seo.title} description={school.seo.description}>
+  <div class="school" data-hue={school.hue} id="top">
+    <SchoolHero school={school} studyId={studyId} />
+    <SchoolNav school={school} />
+    {blocks.map((b) => {
+      const C = components[b.kind] as any;
+      return (
+        <section id={b.id} class="s-block band-sm" data-kind={b.kind} data-surface-s={b.surface ?? defaultSurface[b.kind]} data-hue={b.hue} aria-labelledby={`${b.id}-title`}>
+          <C block={b} />
+        </section>
+      );
+    })}
+    <SchoolContact school={school} />
+  </div>
+</Base>
+
+<style>
+  /* The school's colour, available to every block as --school-*. */
+  .school { --school-hue: var(--hue); --school-ink: var(--hue-strong); --school-10: var(--hue-10); }
+  .s-block { scroll-margin-block-start: calc(var(--header-height, 5.75rem) + 3.5rem); }
+  .s-block[data-surface-s="muted"] { background: var(--color-neutral-50, #f6f7f8); }
+  .s-block[data-surface-s="tint"] { background: var(--school-10); }
+  .school :global(.block-links) { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-8); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+  #contact { scroll-margin-block-start: calc(var(--header-height, 5.75rem) + 3.5rem); }
+</style>

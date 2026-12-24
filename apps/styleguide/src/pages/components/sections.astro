@@ -1,0 +1,89 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import DocSection from "../../components/DocSection.astro";
+import Example from "../../components/Example.astro";
+import Hero from "@sgtu/design-system/components/blocks/Hero.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import CtaBanner from "@sgtu/design-system/components/blocks/CtaBanner.astro";
+import ImageText from "@sgtu/design-system/components/blocks/ImageText.astro";
+import Notice from "@sgtu/design-system/components/blocks/Notice.astro";
+import AnnouncementBar from "@sgtu/design-system/components/blocks/AnnouncementBar.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import { photos } from "../../lib/photos";
+---
+
+<DocLayout section="Components" title="Page sections" lead="The large pieces a page is assembled from. Most map to a Strapi Dynamic Zone block.">
+  <DocSection id="hero" title="Hero" intro="One message, one photo, one primary action. No carousels: rotating slides hide content and fail WCAG 2.2.2 unless paused.">
+    <Example title='variant="field" (brand book p34 banner)' padding="none" code={`<Hero variant="field" image={photo} eyebrow="Admissions 2027">\n  <Fragment slot="title">Learning starts <em>with</em> Experience.</Fragment>\n  <Fragment slot="actions"><Button>Apply now</Button></Fragment>\n</Hero>`}>
+      <Hero variant="field" image={photos.labChemistry} eyebrow="Admissions 2027" lead="Multidisciplinary education for individual excellence, across 19 faculties in Gurugram." as="h2">
+        <Fragment slot="title">Learning starts <em>with</em> Experience.</Fragment>
+        <Fragment slot="actions"><Button href="#hero">Apply now</Button><Button href="#hero" variant="secondary">Explore programmes</Button></Fragment>
+      </Hero>
+    </Example>
+    <Example title='variant="image" (p34 poster)' padding="none">
+      <Hero variant="image" image={photos.campusAerial} eyebrow="SGT University, Gurugram" surface="deep" as="h2">
+        <Fragment slot="title">A place to learn <em>and</em> grow.</Fragment>
+        <Fragment slot="actions"><Button href="#hero">Visit the campus</Button></Fragment>
+      </Hero>
+    </Example>
+    <Example title='variant="statement" (p31)' padding="none">
+      <Hero variant="statement" eyebrow="Research" lead="Medical, computing and materials research with impact beyond the campus." as="h2">
+        <Fragment slot="title">Knowledge <em>that</em> serves society.</Fragment>
+      </Hero>
+    </Example>
+  </DocSection>
+
+  <DocSection id="page-header" title="PageHeader" intro="For every page below a landing page: breadcrumbs, title, lead, optional photo.">
+    <Example padding="none" code={`<PageHeader title="B.Tech Computer Science" eyebrow="Undergraduate" breadcrumbs={[…]} image={photo} />`}>
+      <PageHeader eyebrow="Undergraduate programme" title="B.Tech Computer Science and Engineering" lead="Four years, on campus. Specialise in AI and machine learning, cyber security or cloud computing." breadcrumbs={[{ label: "Home", href: "#" }, { label: "Engineering", href: "#" }, { label: "Programmes", href: "#" }, { label: "B.Tech CSE", href: "#" }]} image={photos.computerLab} />
+    </Example>
+    <Example padding="none" title='surface="tint", no image'>
+      <PageHeader surface="tint" title="Fees and scholarships" lead="What each programme costs, and how to reduce it." breadcrumbs={[{ label: "Home", href: "#" }, { label: "Admissions", href: "#" }, { label: "Fees", href: "#" }]} />
+    </Example>
+  </DocSection>
+
+  <DocSection id="section-header" title="SectionHeader" intro="Opens a section: optional numeral, eyebrow, title (with italic emphasis), lead and a link to more.">
+    <Example code={`<SectionHeader eyebrow="News" title="From the campus" action={{ label: "All news", href: "/news" }} />`}>
+      <SectionHeader eyebrow="News and events" title="From the campus" lead="What students and staff are doing this month." action={{ label: "All news", href: "#section-header" }} />
+    </Example>
+    <Example surface="brand">
+      <SectionHeader index="01" title="Brand narrative" align="start" />
+    </Example>
+  </DocSection>
+
+  <DocSection id="cta" title="CtaBanner" intro="Strapi cta block. A colour field with an accent edge; optional photo.">
+    <Example padding="none" code={`<CtaBanner title="Ready to apply?" text="…" image={photo}>\n  <Fragment slot="actions"><Button>Apply now</Button></Fragment>\n</CtaBanner>`}>
+      <CtaBanner text="Applications for the 2027 intake are open. Most programmes close on 31 May." image={photos.convocation}>
+        <Fragment slot="title">Ready to <em>apply</em>?</Fragment>
+        <Fragment slot="actions"><Button href="#cta">Apply now</Button><Button href="#cta" variant="tertiary">Talk to admissions</Button></Fragment>
+      </CtaBanner>
+    </Example>
+    <Example padding="none" title='surface="tint", no image'>
+      <CtaBanner surface="tint" title="Download the 2027 prospectus" text="Every programme, fee and scholarship in one PDF.">
+        <Fragment slot="actions"><Button href="#cta" icon="download">Download (PDF, 8 MB)</Button></Fragment>
+      </CtaBanner>
+    </Example>
+  </DocSection>
+
+  <DocSection id="image-text" title="ImageText" intro="Strapi imageText block. The accent edge sits on the photo's inner side.">
+    <Example code={`<ImageText image={photo} eyebrow="Campus life" title="…">\n  <p>…</p>\n</ImageText>`}>
+      <ImageText image={photos.dance} eyebrow="Campus life" title="Seventy acres of things to do">
+        <p>More than 40 clubs and societies, an annual cultural festival, a sports complex and NCC: life at SGT continues after the last lecture.</p>
+        <Button slot="actions" href="#image-text" variant="tertiary">Explore campus life</Button>
+      </ImageText>
+    </Example>
+  </DocSection>
+
+  <DocSection id="notice" title="Notice and AnnouncementBar">
+    <div class="stack">
+      <Notice title="Admissions helpline">Call 1800 102 5661, 9 am to 6 pm, Monday to Saturday.</Notice>
+      <Notice tone="success" title="Results published">Odd semester results are available on the student portal.</Notice>
+      <Notice tone="warning" title="Last date approaching">Fee payment for semester 2 closes on 15 January.</Notice>
+      <Notice tone="danger" title="Fraud alert">SGT University never asks for fees by personal bank transfer.</Notice>
+    </div>
+    <Example padding="none" title="AnnouncementBar (above the header)">
+      <AnnouncementBar text="Admissions 2027 are open for 200+ programmes." href="#notice" linkLabel="Apply now" />
+    </Example>
+  </DocSection>
+</DocLayout>

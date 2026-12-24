@@ -1,0 +1,98 @@
+---
+/**
+ * What you can study: the school's programmes from data/programmes.ts, one tab
+ * per level. Adding a programme there adds it here; nothing to edit twice.
+ */
+import Icon from "@/components/Icon.astro";
+import SectionHead from "../SectionHead.astro";
+import { levels, programmes } from "@/data/programmes";
+import { live } from "@/data/site";
+import type { ProgrammesBlock } from "@/data/schools/types";
+
+type Props = { block: ProgrammesBlock };
+const { block: b } = Astro.props;
+const mine = programmes.filter((p) => b.schools.includes(p.school));
+const groups = levels.map((l) => ({ ...l, items: mine.filter((p) => p.level === l.id) })).filter((g) => g.items.length);
+/** Where several programmes share a subject ("Law"), the full title tells them apart. */
+const key = (p: (typeof mine)[number]) => `${p.level}|${p.subject}`;
+const shared = new Set(mine.map(key).filter((k, i, a) => a.indexOf(k) !== i));
+const heading = (p: (typeof mine)[number]) => (shared.has(key(p)) ? p.name : p.subject);
+const href = (p: string) => (p.startsWith("http") ? p : live(p));
+---
+
+<div class="wrap-wide">
+  <SectionHead id={b.id} kicker={b.kicker} title={b.title} text={b.text} />
+  <div class="prog">
+    <div class="prog-tabs" role="tablist" aria-label="Level of study" hidden data-prog-tabs>
+      {groups.map((g, i) => (
+        <button type="button" role="tab" id={`${b.id}-tab-${g.id}`} aria-controls={`${b.id}-${g.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-hue={g.hue}>
+          {g.label}<span class="count">{g.items.length}</span>
+        </button>
+      ))}
+    </div>
+    {groups.map((g) => (
+      <section class="prog-panel" id={`${b.id}-${g.id}`} role="tabpanel" aria-labelledby={`${b.id}-tab-${g.id}`} data-hue={g.hue}>
+        <div class="prog-panel-head">
+          <h3>{g.plural}</h3>
+          <p>{b.levelNotes?.[g.id] ?? g.entry}</p>
+        </div>
+        <ul class="prog-list">
+          {g.items.map((p) => (
+            <li>
+              <a href={href(p.href)}>
+                <span class="prog-degree">{p.degree}</span>
+                <strong>{heading(p)}</strong>
+                {p.specialisations && <span class="prog-spec">{p.specialisations.join(" · ")}</span>}
+                <span class="prog-meta"><Icon name="clock" size={16} />{p.duration}</span>
+                {p.tags && <span class="prog-tags">{p.tags.map((t) => <em>{t}</em>)}</span>}
+                <Icon name="arrow-right" size={18} class="prog-arrow" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  {b.links && (
+    <ul class="block-links">{b.links.map((l) => <li><a class="more" href={l.href}>{l.label} <span aria-hidden="true">→</span></a></li>)}</ul>
+  )}
+</div>
+
+<style>
+  .prog-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-6); }
+  .prog-tabs[hidden] { display: none; }
+  .prog-tabs button { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5); border: 2px solid var(--hue-40); border-radius: var(--radius-full); background: var(--color-white); color: var(--hue-strong); font: var(--weight-semibold) var(--text-body) / 1 var(--font-sans); cursor: pointer; }
+  .prog-tabs button:hover { background: var(--hue-10); }
+  .prog-tabs button[aria-selected="true"] { background: var(--hue-strong); border-color: var(--hue-strong); color: var(--color-white); }
+  .prog-tabs button:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+  .count { display: inline-grid; place-items: center; min-inline-size: 1.5rem; block-size: 1.5rem; padding-inline: var(--space-1); border-radius: var(--radius-full); background: var(--hue-10); color: var(--hue-strong); font-size: var(--text-caption); }
+  .prog-tabs button[aria-selected="true"] .count { background: rgb(255 255 255 / 0.2); color: var(--color-white); }
+  .prog-panel { display: grid; gap: var(--space-6); }
+  .prog-panel + .prog-panel { margin-block-start: var(--space-10); }
+  :global([data-js]) .prog-panel + .prog-panel { margin-block-start: 0; }
+  .prog-panel[hidden] { display: none; }
+  .prog-panel-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-6); padding-inline-start: var(--space-4); border-inline-start: 4px solid var(--hue); }
+  .prog-panel-head h3 { margin: 0; font-size: var(--text-h5); }
+  .prog-panel-head p { margin: 0; color: var(--text-muted); }
+  .prog-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .prog-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .prog-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .prog-list a { position: relative; display: flex; flex-direction: column; gap: var(--space-2); block-size: 100%; padding: var(--space-5) var(--space-12) var(--space-5) var(--space-5); background: var(--color-white); border: 1px solid var(--color-neutral-200); border-block-start: 3px solid var(--hue); color: var(--color-ink); text-decoration: none; transition: box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+  .prog-list a:hover { box-shadow: var(--shadow-4); transform: translateY(-2px); }
+  .prog-list a:focus-visible { outline: 3px solid var(--hue-strong); outline-offset: 2px; }
+  .prog-degree { font-size: var(--text-caption); font-weight: var(--weight-bold); letter-spacing: 0.04em; color: var(--hue-strong); }
+  .prog-list strong { font: var(--weight-regular) var(--text-h6) / 1.25 var(--font-serif); }
+  .prog-spec { font-size: var(--text-sm); color: var(--text-muted); }
+  .prog-meta { display: inline-flex; align-items: center; gap: var(--space-1); margin-block-start: auto; padding-block-start: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
+  .prog-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .prog-tags em { padding: 0.125rem var(--space-2); background: var(--hue-10); color: var(--hue-strong); font-size: var(--text-caption); font-style: normal; font-weight: var(--weight-semibold); }
+  .prog-list :global(.prog-arrow) { position: absolute; inset-block-start: var(--space-5); inset-inline-end: var(--space-5); color: var(--hue-strong); transition: transform var(--duration-fast) var(--ease-standard); }
+  .prog-list a:hover :global(.prog-arrow) { transform: translateX(3px); }
+  @media (prefers-reduced-motion: reduce) { .prog-list a, .prog-list a:hover { transition: none; transform: none; } }
+</style>
+
+<script>
+  import { initTabs } from "@/scripts/tabs";
+  document.documentElement.toggleAttribute("data-js", true);
+  for (const list of document.querySelectorAll<HTMLElement>("[data-prog-tabs]")) initTabs(list);
+</script>

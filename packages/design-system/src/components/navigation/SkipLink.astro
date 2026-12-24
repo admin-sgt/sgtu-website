@@ -1,0 +1,11 @@
+---
+type Props = { href?: string; label?: string };
+const { href = "#main", label = "Skip to main content" } = Astro.props;
+---
+
+<a class="skip" href={href}>{label}</a>
+
+<style>
+  .skip { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); z-index: var(--z-toast); padding: var(--space-3) var(--space-5); background: var(--color-ink); color: var(--color-white); font-weight: var(--weight-semibold); transform: translateY(-200%); }
+  .skip:focus { transform: none; }
+</style>

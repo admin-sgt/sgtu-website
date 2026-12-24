@@ -1,0 +1,132 @@
+---
+/** Faculty home: the microsite landing for each of the 19 faculties. */
+import type { GetStaticPaths } from "astro";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import Hero from "@sgtu/design-system/components/blocks/Hero.astro";
+import ImageText from "@sgtu/design-system/components/blocks/ImageText.astro";
+import CtaBanner from "@sgtu/design-system/components/blocks/CtaBanner.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import Callout from "@sgtu/design-system/components/primitives/Callout.astro";
+import StatGroup from "@sgtu/design-system/components/content/StatGroup.astro";
+import Tabs from "@sgtu/design-system/components/content/Tabs.astro";
+import ProgrammeCard from "@sgtu/design-system/components/content/ProgrammeCard.astro";
+import Card from "@sgtu/design-system/components/content/Card.astro";
+import SiteCard from "@sgtu/design-system/components/content/SiteCard.astro";
+import MetaList from "@sgtu/design-system/components/primitives/MetaList.astro";
+import { getSchool, levels, programmesOf, schools, shortDuration } from "@/data/academics";
+import { formatDate, news } from "@/data/legacy/news";
+import { site as uni } from "@/data/legacy/site";
+import { applyUrl } from "@/data/university";
+import { clusterAccent, clusterLabel, schoolPaths, siteFor } from "@/lib/school";
+
+export const getStaticPaths = (() => schoolPaths()) satisfies GetStaticPaths;
+
+const { slug } = Astro.props as { slug: string };
+const school = getSchool(slug)!;
+const site = await siteFor(slug);
+const fullName = site.data.name;
+const progs = programmesOf(slug);
+const tabLevels = levels.filter((l) => progs.some((p) => p.level === l.id));
+const schoolNews = news.filter((n) => n.school === slug).slice(0, 3);
+const otherNews = schoolNews.length ? [] : news.filter((n) => !n.poster && n.date).slice(0, 3);
+const siblings = schools.filter((s) => s.cluster === school.cluster && s.slug !== slug);
+const stats = [
+  { value: String(progs.length), label: "Programmes" },
+  ...tabLevels.slice(0, 3).map((l) => ({ value: String(progs.filter((p) => p.level === l.id).length), label: `${l.label} programmes` })),
+];
+---
+
+<SiteLayout site={site} title={fullName} description={school.blurb}>
+  <Hero variant="field" image={school.hero} eyebrow={clusterLabel(school.cluster)} title={fullName} lead={school.blurb}>
+    <Fragment slot="actions">
+      <Button href={applyUrl} external>Apply now</Button>
+      <Button href={`/${slug}/programmes`} variant="secondary">Programmes</Button>
+    </Fragment>
+  </Hero>
+
+  <Section surface="tint" space="sm" labelledby="facts">
+    <h2 id="facts" class="visually-hidden">{school.shortName} at a glance</h2>
+    <StatGroup items={stats} columns={4} />
+  </Section>
+
+  <Section id="programmes" labelledby="prog-h">
+    <SectionHeader id="prog-h" eyebrow="Programmes" title={`Study ${school.shortName}`} action={{ label: "All programmes in this faculty", href: `/${slug}/programmes` }} />
+    {
+      tabLevels.length > 1 ? (
+        <Tabs label="Programme level" tabs={tabLevels.map((l) => ({ id: l.id, label: l.plural }))}>
+          {tabLevels.map((l) => (
+            <div slot={l.id} class="grid" data-cols="3">
+              {progs.filter((p) => p.level === l.id).map((p) => (
+                <ProgrammeCard title={p.name} href={p.href} level={p.level} duration={shortDuration(p.duration)} mode={p.mode ?? undefined} status={p.online ? "Online" : undefined} />
+              ))}
+            </div>
+          ))}
+        </Tabs>
+      ) : (
+        <div class="grid" data-cols="3">
+          {progs.map((p) => (
+            <ProgrammeCard title={p.name} href={p.href} level={p.level} duration={shortDuration(p.duration)} mode={p.mode ?? undefined} />
+          ))}
+        </div>
+      )
+    }
+    {progs.length === 0 && <p>The programme list for this faculty is being updated. See the <a href={school.legacyUrl}>current faculty page</a>.</p>}
+  </Section>
+
+  <Section id="why" surface="muted">
+    <ImageText image={school.thumb} eyebrow="Why study here" headingLevel={2}>
+      <Fragment slot="title">{school.shortName} <em>at</em> SGT</Fragment>
+      <p>{school.blurb}</p>
+      <p>Teaching, labs and clinical or field work on the 70-acre campus in Gurugram, with mentoring, placements support from the Corporate Resource Centre and scholarships of up to 100 % on merit.</p>
+      <div slot="actions" class="cluster">
+        {school.feesPdf && <Button href={school.feesPdf} variant="secondary" icon="download" size="sm">Fee structure (PDF)</Button>}
+        <Button href={school.legacyUrl} variant="tertiary">Faculty, research and facilities</Button>
+      </div>
+    </ImageText>
+  </Section>
+
+  <Section id="news" labelledby="news-h">
+    <SectionHeader id="news-h" eyebrow="News and events" title={schoolNews.length ? `From ${school.shortName}` : "Across the University"} action={{ label: "All news and events", href: "/news-and-events" }} />
+    <div class="grid" data-cols="3">
+      {
+        [...schoolNews, ...otherNews].map((n) => (
+          <Card title={n.title} href={`/news-and-events/${n.slug}`} eyebrow={n.category} image={n.image} meta={n.date ? [{ icon: "calendar", text: formatDate(n.date)!, label: "Published" }] : undefined} />
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section id="contact" surface="brand" labelledby="contact-h" accentEdge="start">
+    <div class="split" data-ratio="7:5">
+      <div class="stack" data-space="lg">
+        <SectionHeader id="contact-h" eyebrow="Contact" title="Talk to admissions" lead={`Questions about ${school.shortName.toLowerCase()} programmes, eligibility, fees or scholarships.`} />
+        <MetaList
+          direction="column"
+          items={[
+            { icon: "phone", text: `${uni.tollFree} (toll free)`, label: "Phone" },
+            { icon: "map-pin", text: `${uni.address.line1}, ${uni.address.city}, ${uni.address.region} ${uni.address.postcode}`, label: "Address" },
+          ]}
+        />
+      </div>
+      <div class="stack">
+        <Button href={applyUrl} external size="lg">Apply now</Button>
+        <Button href={uni.tollFreeHref} variant="secondary" icon="phone" iconPosition="start" size="lg">Call {uni.tollFree}</Button>
+      </div>
+    </div>
+  </Section>
+
+  {
+    siblings.length > 0 && (
+      <Section labelledby="related-h">
+        <SectionHeader id="related-h" eyebrow={clusterLabel(school.cluster)} title="Related faculties" size="h3" />
+        <div class="grid" data-cols="4">
+          {siblings.slice(0, 4).map((s) => (
+            <SiteCard name={s.name} href={`/${s.slug}`} accent={clusterAccent[s.cluster]} image={s.thumb} kindLabel="Faculty" />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+</SiteLayout>

@@ -1,0 +1,47 @@
+---
+/**
+ * A large, whole-surface link for task routing: "I want to apply", "Am I
+ * eligible?", "Fees and scholarships". One link, one tab stop.
+ */
+import Icon from "./Icon.astro";
+import type { IconName } from "../../icons/index.ts";
+
+type Props = {
+  href: string;
+  title: string;
+  text?: string;
+  icon?: IconName;
+  tone?: "light" | "tint" | "brand" | "deep" | "accent";
+  external?: boolean;
+  headingLevel?: 2 | 3 | 4;
+  class?: string;
+};
+const { href, title, text, icon, tone = "light", external = false, headingLevel = 3, class: className } = Astro.props;
+const H = `h${headingLevel}` as "h2" | "h3" | "h4";
+const surface = tone === "brand" || tone === "deep" || tone === "tint" ? tone : undefined;
+---
+
+<a class:list={["tile", className]} href={href} data-tone={tone} data-surface={surface} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined}>
+  {icon && <span class="tile-icon"><Icon name={icon} size="lg" /></span>}
+  <H class="tile-title">{title}{external && <span class="visually-hidden"> (opens in a new tab)</span>}</H>
+  {text && <p class="tile-text">{text}</p>}
+  <span class="tile-go" aria-hidden="true"><Icon name={external ? "arrow-up-right" : "arrow-right"} /></span>
+</a>
+
+<style>
+  .tile { position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-block-size: 11rem; padding: var(--space-6); text-decoration: none; color: var(--text); background: var(--surface-raised); border: var(--border-width) solid var(--border); transition: border-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+  .tile[data-tone="light"] { background: var(--color-white); color: var(--color-ink); border-color: var(--color-neutral-200); }
+  .tile[data-tone="tint"] { border-color: transparent; }
+  .tile[data-tone="brand"], .tile[data-tone="deep"] { border-color: transparent; }
+  .tile[data-tone="accent"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .tile:hover { box-shadow: var(--shadow-3); color: inherit; }
+  .tile[data-tone="light"]:hover { border-color: var(--color-blue); color: var(--color-ink); }
+  @media (prefers-reduced-motion: no-preference) { .tile:hover { transform: translateY(-2px); } }
+  .tile-icon { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; margin-block-end: var(--space-2); background: var(--accent-tint); color: var(--accent-text); }
+  .tile[data-tone="brand"] .tile-icon, .tile[data-tone="deep"] .tile-icon { background: rgb(255 255 255 / 0.12); color: var(--color-white); }
+  .tile[data-tone="accent"] .tile-icon { background: rgb(0 14 22 / 0.08); color: inherit; }
+  .tile-title { font: var(--weight-regular) var(--text-h5) / var(--leading-snug) var(--font-serif); color: inherit; }
+  .tile-text { font-size: var(--text-sm); opacity: 0.85; padding-inline-end: var(--space-8); }
+  .tile-go { position: absolute; inset-block-end: var(--space-5); inset-inline-end: var(--space-5); transition: transform var(--duration-fast) var(--ease-standard); }
+  .tile:hover .tile-go { transform: translateX(4px); }
+</style>

@@ -1,0 +1,21 @@
+{
+  "name": "sgtu-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @sgtu/web dev",
+    "dev:all": "scripts/dev.sh",
+    "dev:styleguide": "pnpm --filter @sgtu/styleguide dev",
+    "build": "pnpm -r --workspace-concurrency=1 --filter \"./apps/*\" run build",
+    "check": "pnpm -r --workspace-concurrency=1 --filter \"./apps/*\" run check",
+    "tokens": "pnpm --filter @sgtu/design-system tokens",
+    "dev:v2": "pnpm --filter @sgtu/web-v2 dev",
+    "dev:v3": "pnpm --filter @sgtu/web-v3 dev",
+    "dev:v4": "pnpm --filter @sgtu/web-v4 dev",
+    "dev:ai": "pnpm --filter @sgtu/ai-search dev"
+  }
+}

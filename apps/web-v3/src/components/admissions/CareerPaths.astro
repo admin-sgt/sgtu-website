@@ -1,0 +1,189 @@
+---
+/**
+ * Career paths by programme: pick a programme, then a career, to see what
+ * graduates earn, how openings have moved, who recruits and the typical
+ * roles. INTERIM: a placeholder for an embedded careers-outcomes tool; the
+ * figures are samples and the section says so (data/admissions-explore.ts).
+ */
+import { Picture } from "astro:assets";
+import Icon from "../Icon.astro";
+import { programmes, trendRange, type Career } from "@/data/admissions-explore";
+
+// Openings chart: a small area chart drawn on the server.
+const W = 300, H = 110;
+const chart = (c: Career) => {
+  const max = 100;
+  const pts = c.trend.map((v, i) => [(i / (c.trend.length - 1)) * W, H - (v / max) * H] as const);
+  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  const change = Math.round(((c.trend.at(-1)! - c.trend[0]) / c.trend[0]) * 100);
+  return { line, area: `${line} L${W} ${H} L0 ${H} Z`, change };
+};
+---
+
+<section id="careers" class="band-sm cx" aria-labelledby="cx-title">
+  <div class="wrap-wide">
+    <div class="section-head">
+      <div>
+        <p class="preview-tag"><Icon name="info" size={14} /> Preview with sample figures</p>
+        <h2 id="cx-title">Where your degree can <em>take you</em>.</h2>
+      </div>
+      <p>Pick a programme to see the careers it leads to, what graduates earn and who recruits them.</p>
+    </div>
+
+    <div class="cx-programmes" role="group" aria-label="Programme" hidden data-cx-programmes>
+      {programmes.map((p, i) => (
+        <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-programme={p.id} data-hue={p.tone}>{p.short}</button>
+      ))}
+    </div>
+
+    {programmes.map((p) => (
+      <div class="cx-group" data-cx-group={p.id} data-hue={p.tone}>
+        <div class="cx-list">
+          <h3>{p.label} graduates become…</h3>
+          <div role="tablist" aria-orientation="vertical" aria-label={`Careers after ${p.label}`} data-cx-tabs>
+            {p.careers.map((c, i) => (
+              <button type="button" role="tab" id={`cx-tab-${c.id}`} aria-controls={`cx-${c.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+                <span class="cx-n">{i + 1}.</span>{c.title}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {p.careers.map((c) => {
+          const g = chart(c);
+          return (
+            <article class="cx-panel" id={`cx-${c.id}`} role="tabpanel" aria-labelledby={`cx-tab-${c.id}`} tabindex="0">
+              <h4>{c.title}</h4>
+              <div class="cx-top">
+                <Picture src={c.image} alt={c.alt} widths={[400, 640]} sizes="(min-width: 64rem) 25vw, 100vw" formats={["avif", "webp"]} class="cx-img" />
+                <div class="cx-stats">
+                  <div class="cx-salary">
+                    <p>Graduates typically start on</p>
+                    <strong>{c.salary}<span> a year</span></strong>
+                    <p>a year after graduating</p>
+                  </div>
+                  <figure class="cx-chart">
+                    <figcaption>
+                      Job openings
+                      <span class="cx-change" title="Change since January 2023">{g.change > 0 ? "+" : ""}{g.change}%</span>
+                    </figcaption>
+                    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Openings ${g.change >= 0 ? "up" : "down"} ${Math.abs(g.change)}% from ${trendRange[0]} to ${trendRange[1]}`}>
+                      {[0.25, 0.5, 0.75].map((f) => <line x1="0" x2={W} y1={H * f} y2={H * f} class="cx-grid" />)}
+                      <path d={g.area} class="cx-area" />
+                      <path d={g.line} class="cx-line" />
+                    </svg>
+                    <div class="cx-axis"><span>{trendRange[0]}</span><span>{trendRange[1]}</span></div>
+                  </figure>
+                </div>
+              </div>
+
+              <p class="cx-label">Recruiters at SGTU placements include</p>
+              <ul class="cx-chips">{c.recruiters.map((r) => <li>{r}</li>)}</ul>
+
+              <p class="cx-label">Typical roles</p>
+              <div class="cx-roles">
+                {c.roles.map((r) => (
+                  <details>
+                    <summary>
+                      <span><strong>{r.title}</strong><span>Salary: {r.salary} a year</span></span>
+                      <Icon name="chevron-down" size={22} class="cx-chev" />
+                    </summary>
+                    <p>{r.text}</p>
+                  </details>
+                ))}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    ))}
+
+    <p class="cx-note">Sample figures for illustration. Real salaries, trends and recruiters for each programme will appear here when the careers data is connected.</p>
+  </div>
+</section>
+
+<style>
+  .cx { background: var(--color-neutral-50, #f7f8f9); }
+  .cx h2 em { color: var(--color-purple-strong); }
+  .section-head .preview-tag { max-inline-size: none; }
+
+  .cx-programmes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-6); }
+  .cx-programmes[hidden] { display: none; }
+  .cx-programmes button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.75rem; padding-inline: var(--space-5); border: 2px solid var(--hue-40); border-radius: var(--radius-full); background: var(--color-white); color: var(--hue-strong); font-weight: var(--weight-semibold); cursor: pointer; }
+  .cx-programmes button::before { content: ""; inline-size: 0.625rem; block-size: 0.625rem; border-radius: 50%; background: var(--hue); }
+  .cx-programmes button:hover { background: var(--hue-10); }
+  .cx-programmes button[aria-pressed="true"] { border-color: var(--hue-strong); background: var(--hue-strong); color: var(--color-white); }
+  .cx-programmes button[aria-pressed="true"]::before { background: var(--color-white); }
+  .cx-programmes button:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+
+  .cx-group { display: grid; box-shadow: var(--shadow-3); }
+  .cx-group + .cx-group { margin-block-start: var(--space-8); }
+  .cx-group[hidden] { display: none; }
+  @media (min-width: 64rem) { .cx-group { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } }
+
+  .cx-list { background: var(--color-white); }
+  .cx-list h3 { margin: 0; padding: var(--space-6) var(--space-6) var(--space-4); font-size: var(--text-h5); }
+  .cx-list [role="tab"] { display: flex; gap: var(--space-3); inline-size: 100%; padding: var(--space-4) var(--space-6); border: 0; border-block-start: 1px solid var(--border); background: transparent; color: var(--color-ink); font: var(--weight-medium, 500) var(--text-body) / 1.35 var(--font-sans); text-align: start; cursor: pointer; }
+  .cx-list [role="tab"]:hover { background: var(--hue-10); }
+  .cx-list [role="tab"][aria-selected="true"] { background: var(--hue-strong); color: var(--color-white); box-shadow: inset 4px 0 0 var(--color-gold); }
+  .cx-list [role="tab"]:focus-visible { outline: 3px solid var(--color-gold); outline-offset: -3px; }
+  .cx-n { flex: none; inline-size: 1.5rem; font-weight: var(--weight-bold); }
+
+  .cx-panel { padding: var(--space-6); background: var(--hue-strong); color: var(--color-white); }
+  @media (min-width: 64rem) { .cx-panel { padding: var(--space-8); } }
+  .cx-panel + .cx-panel { border-block-start: 1px solid rgb(255 255 255 / 0.25); }
+  .cx-panel[hidden] { display: none; }
+  .cx-panel:focus-visible { outline: 3px solid var(--color-gold); outline-offset: -3px; }
+  .cx-panel h4 { margin: 0 0 var(--space-5); color: var(--color-white); font-size: var(--text-h4); }
+  .cx-top { display: grid; gap: var(--space-6); margin-block-end: var(--space-6); }
+  @media (min-width: 48rem) { .cx-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .cx-top :global(.cx-img) { inline-size: 100%; block-size: 100%; min-block-size: 14rem; object-fit: cover; }
+  .cx-stats { display: grid; align-content: start; gap: var(--space-5); }
+  .cx-salary { padding-block: var(--space-4); border-block: 1px solid rgb(255 255 255 / 0.3); }
+  .cx-salary p { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .cx-salary strong { display: block; margin-block: var(--space-2); font: var(--weight-bold) clamp(2rem, 1.5rem + 1.6vw, 2.75rem) / 1 var(--font-sans); letter-spacing: -0.02em; }
+  .cx-salary strong span { font-size: var(--text-body); font-weight: var(--weight-semibold); letter-spacing: 0; }
+  .cx-chart { margin: 0; }
+  .cx-chart figcaption { display: flex; align-items: center; justify-content: space-between; margin-block-end: var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .cx-change { display: grid; place-items: center; min-inline-size: 3rem; block-size: 3rem; padding-inline: var(--space-1); border-radius: 50%; background: var(--color-ink); color: var(--color-white); font-size: var(--text-caption); font-weight: var(--weight-bold); }
+  .cx-chart svg { display: block; inline-size: 100%; block-size: 6.5rem; overflow: visible; }
+  .cx-grid { stroke: rgb(255 255 255 / 0.2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .cx-area { fill: rgb(255 255 255 / 0.22); }
+  .cx-line { fill: none; stroke: var(--color-white); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .cx-axis { display: flex; justify-content: space-between; margin-block-start: var(--space-2); font-size: var(--text-caption); font-weight: var(--weight-semibold); }
+
+  .cx-label { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .cx-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-6); padding: 0; list-style: none; }
+  .cx-chips li { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm, 4px); background: var(--color-white); color: var(--color-ink); font-size: var(--text-sm); }
+  .cx-roles { display: grid; gap: var(--space-3); }
+  .cx-roles details { background: var(--hue-10); color: var(--color-ink); }
+  .cx-roles summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); cursor: pointer; list-style: none; }
+  .cx-roles summary::-webkit-details-marker { display: none; }
+  .cx-roles summary > span { display: grid; gap: var(--space-1); }
+  .cx-roles summary strong { font-size: var(--text-lead); }
+  .cx-roles summary span span { font-size: var(--text-sm); }
+  .cx-roles summary:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+  .cx-roles :global(.cx-chev) { flex: none; transition: transform var(--duration-fast) var(--ease-standard); }
+  .cx-roles details[open] :global(.cx-chev) { transform: rotate(180deg); }
+  .cx-roles details p { margin: 0; padding: 0 var(--space-5) var(--space-5); color: var(--color-ink); }
+
+  .cx-note { margin: var(--space-5) 0 0; font-size: var(--text-caption); color: var(--text-muted); }
+</style>
+
+<script>
+  import { initTabs } from "@/scripts/tabs";
+
+  for (const list of document.querySelectorAll<HTMLElement>("[data-cx-tabs]")) initTabs(list);
+
+  const picker = document.querySelector<HTMLElement>("[data-cx-programmes]");
+  if (picker) {
+    const buttons = [...picker.querySelectorAll<HTMLButtonElement>("[data-programme]")];
+    const show = (id: string) => {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.programme === id)));
+      for (const g of document.querySelectorAll<HTMLElement>("[data-cx-group]")) g.hidden = g.dataset.cxGroup !== id;
+    };
+    picker.hidden = false;
+    show(buttons[0].dataset.programme!);
+    buttons.forEach((b) => b.addEventListener("click", () => show(b.dataset.programme!)));
+  }
+</script>

@@ -1,0 +1,15 @@
+---
+/** One item for <Accordion> when the answer is markup rather than CMS HTML. */
+import Icon from "../primitives/Icon.astro";
+type Props = { title: string; open?: boolean; name?: string; headingLevel?: 2 | 3 | 4 };
+const { title, open, name, headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as "h2" | "h3" | "h4";
+---
+
+<details open={open} name={name}>
+  <summary>
+    <H class="q">{title}</H>
+    <Icon name="plus" class="mark" />
+  </summary>
+  <div class="a prose"><slot /></div>
+</details>

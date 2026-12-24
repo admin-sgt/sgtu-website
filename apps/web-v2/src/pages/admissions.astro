@@ -1,0 +1,491 @@
+---
+/**
+ * Admissions hub, structured on the admission pages of India's top private
+ * universities (BITS, VIT, Amrita, SRM, KIIT, CU, JSS; analysed Nov 2026):
+ * hero with enquiry form · placement companies · official-channels notice · routes by level, each
+ * with its own process and resources · how to apply · eligibility ·
+ * scholarships · fees and hostel · brochures · documents and Haryana seats ·
+ * FAQ · contact.
+ * Policy content and sources: src/data/admissions.ts.
+ */
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import SubNav from "@sgtu/design-system/components/navigation/SubNav.astro";
+import Breadcrumbs from "@sgtu/design-system/components/navigation/Breadcrumbs.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import Icon from "@sgtu/design-system/components/primitives/Icon.astro";
+import DownloadList from "@/components/DownloadList.astro";
+import Steps from "@sgtu/design-system/components/content/Steps.astro";
+import DataTable from "@sgtu/design-system/components/content/DataTable.astro";
+import Notice from "@sgtu/design-system/components/blocks/Notice.astro";
+import StatGroup from "@sgtu/design-system/components/content/StatGroup.astro";
+import Tabs from "@sgtu/design-system/components/content/Tabs.astro";
+import Accordion from "@sgtu/design-system/components/content/Accordion.astro";
+import TextField from "@sgtu/design-system/components/forms/TextField.astro";
+import SelectField from "@sgtu/design-system/components/forms/SelectField.astro";
+import Choice from "@sgtu/design-system/components/forms/Choice.astro";
+import { getUniversity } from "@/lib/sites";
+import { applyUrl } from "@/data/university";
+import { catalogue, detailedProgrammes, levels, programmeHref, schools, shortDuration } from "@/data/academics";
+import { site } from "@/data/legacy/site";
+import PlacementCompanies from "@/components/PlacementCompanies.astro";
+import {
+  admissionBasis, admissionFaq, brochures, documents, feePayment, fraudNotice, haryana, hostelFees, hostelNote, moreFaq,
+  offlineSteps, office, onlineSteps, provisionalNote, registrationFee, research, scholarships as policy, sources,
+} from "@/data/admissions";
+
+const university = await getUniversity();
+const live = (p: string) => `https://sgtuniversity.ac.in${p}`;
+const schoolName = (slug: string) => schools.find((s) => s.slug === slug)?.name ?? "";
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const count = (...lv: string[]) => catalogue.filter((c) => lv.includes(c.level) && !c.online).length;
+
+const progs = [...detailedProgrammes].sort((a, b) => a.shortTitle.localeCompare(b.shortTitle));
+const feeRows = progs.filter((p) => p.fees?.length).map((p) => [p.shortTitle, schoolName(p.school), p.fees![0].amount, p.fees![0].label]);
+const feeNote = detailedProgrammes.find((p) => p.feesNote)?.feesNote;
+// Figures as published on admission.sgtuniversity.ac.in (Nov 2026).
+const heroFigures = [
+  { value: "200+", label: "Programmes" },
+  { value: "19", label: "Faculties" },
+  { value: "₹42 LPA", label: "Highest package" },
+  { value: "275+", label: "Campus recruiters" },
+];
+
+/** A few programmes for each route, those with full pages first. */
+const popular = (lv: string) =>
+  catalogue.filter((c) => c.level === lv && !c.online).sort((a, b) => Number(Boolean(b.detailed)) - Number(Boolean(a.detailed)) || a.name.localeCompare(b.name)).slice(0, 6);
+
+type Res = { label: string; href: string; icon: "check-circle" | "award" | "file" | "download" | "calendar" | "globe" | "search"; external?: boolean };
+type Route = { id: string; label: string; title: string; text: string; points: string[]; resources: Res[]; level?: string; cta: { label: string; href: string } };
+const routes: Route[] = [
+  {
+    id: "ug",
+    label: "Undergraduate",
+    title: "Undergraduate programmes, after Class 12",
+    text: `${count("UG")} programmes across 19 faculties, from engineering and law to design, pharmacy and agriculture.`,
+    points: [
+      admissionBasis,
+      "Merit scholarships of 25% to 100% of tuition on Class 12 or CUET marks.",
+      `Apply online or on campus: registration fee ${registrationFee}, then a personal interview.`,
+    ],
+    resources: [
+      { label: "Check eligibility", href: "#eligibility", icon: "check-circle" },
+      { label: "Undergraduate scholarships", href: "#scholarships", icon: "award" },
+      { label: "Fees and hostel", href: "#fees", icon: "file" },
+      { label: "Faculty brochures", href: "#brochures", icon: "download" },
+      { label: "All undergraduate programmes", href: "/programmes?level=UG", icon: "search" },
+    ],
+    level: "UG",
+    cta: { label: "Apply for undergraduate", href: applyUrl },
+  },
+  {
+    id: "pg",
+    label: "Postgraduate",
+    title: "Postgraduate programmes, after a bachelor's degree",
+    text: `${count("PG")} programmes, including MBA, M.Tech, M.Sc., MA, LL.M., M.Pharm and MPT.`,
+    points: [
+      "Admission on the merit of your qualifying degree, or the criteria set by the regulator.",
+      "Scholarships of 25% to 100% on your degree marks; MBA scholarships of 10% to 50% on CAT or MAT percentile.",
+      "SGT graduates get an additional alumni scholarship in the first year.",
+    ],
+    resources: [
+      { label: "Postgraduate scholarships", href: "#scholarships", icon: "award" },
+      { label: "Fees and hostel", href: "#fees", icon: "file" },
+      { label: "Faculty brochures", href: "#brochures", icon: "download" },
+      { label: "All postgraduate programmes", href: "/programmes?level=PG", icon: "search" },
+    ],
+    level: "PG",
+    cta: { label: "Apply for postgraduate", href: applyUrl },
+  },
+  {
+    id: "phd",
+    label: "PhD",
+    title: "Doctoral (PhD) programmes",
+    text: `${count("PhD")} research programmes across the faculties.`,
+    points: [research.phd, "Shortlisted candidates are called for counselling in order of merit, with original documents and the prescribed fee."],
+    resources: [
+      { label: "PhD admissions and notifications", href: sources.phd, icon: "calendar", external: true },
+      { label: "All PhD programmes", href: "/programmes?level=PhD", icon: "search" },
+    ],
+    level: "PhD",
+    cta: { label: "PhD admissions", href: sources.phd },
+  },
+  {
+    id: "medical",
+    label: "Medical and dental",
+    title: "MBBS, BDS, MD, MS and MDS",
+    text: "Medical and dental seats are allotted through NEET counselling.",
+    points: [research.medicalPg, "University merit scholarships do not apply to MBBS, BDS, MD, MS or MDS."],
+    resources: [
+      { label: "MD, MS and MDS counselling notices", href: sources.medicalPg, icon: "calendar", external: true },
+      { label: "MBBS programme", href: "/medical/programmes/mbbs", icon: "file" },
+      { label: "BDS programme", href: "/dental/programmes/bds-bachelor-of-dental-surgery", icon: "file" },
+    ],
+    cta: { label: "Medical PG admissions", href: sources.medicalPg },
+  },
+  {
+    id: "international",
+    label: "International",
+    title: "International applicants",
+    text: "The Office of International Relations supports students applying from outside India, with an International Student Cell on campus.",
+    points: ["Registrations are also accepted through the Government of India's Study in India programme.", "The office runs student and faculty exchanges with partner universities abroad."],
+    resources: [{ label: "Office of International Relations", href: live("/office-of-external-affairs"), icon: "globe", external: true }],
+    cta: { label: "Contact the international office", href: live("/office-of-external-affairs") },
+  },
+  {
+    id: "online",
+    label: "Online",
+    title: "Online degrees through SGT Online",
+    text: `${catalogue.filter((c) => c.online).length} online programmes, including BBA, BCA, B.Com, MBA and MCA.`,
+    points: ["Applications, fees and admission for online degrees are handled on the SGT Online website."],
+    resources: [{ label: "SGT Online", href: "https://sgtonline.in/", icon: "globe", external: true }],
+    cta: { label: "Go to SGT Online", href: "https://sgtonline.in/" },
+  },
+];
+
+const scholarshipTabs = [
+  { id: "s-ug", label: "Undergraduate", t: policy.ug },
+  { id: "s-ug-schools", label: "UG: selected schools", t: policy.ugSchools },
+  { id: "s-pg", label: "Postgraduate", t: policy.pg },
+  { id: "s-mba", label: "Business school", t: policy.business },
+  { id: "s-alumni", label: "SGT alumni", t: policy.alumni },
+  { id: "s-special", label: "Sports and special", t: policy.special },
+];
+const faqItems = [...admissionFaq, ...moreFaq].map((f) => ({ title: f.q, html: `<p>${esc(f.a)}</p>` }));
+const brochureList = schools.filter((s) => brochures[s.slug]).map((s) => ({ title: s.name, href: brochures[s.slug], meta: "Brochure 2026 (PDF)" }));
+---
+
+<SiteLayout site={university} applyHref={applyUrl} title="Admissions 2026–27 | SGT University" description="How to apply to SGT University: admission routes, procedure, eligibility, scholarships, fees, brochures, documents and admissions counselling.">
+  <header class="ah" data-surface="deep">
+    <div class="container">
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Admissions", href: "/admissions" }]} class="ah-crumbs" />
+      <div class="ah-grid">
+        <div class="ah-text">
+          <p class="t-eyebrow">Admissions 2026–27 · now open</p>
+          <h1 class="t-display">Your next chapter <em>starts</em> here.</h1>
+          <p class="t-lead ah-lead">Diploma, undergraduate, postgraduate and doctoral programmes across 19 faculties, with merit scholarships of up to 100 %.</p>
+          <div class="cluster">
+            <Button href={applyUrl} external size="lg">Apply now</Button>
+            <Button href="#brochures" variant="secondary" size="lg" icon="download" iconPosition="start">Download brochure</Button>
+          </div>
+          <p class="ah-login">Already applied? <a href={applyUrl}>Log in to the admission portal</a> · <a href={site.tollFreeHref}>{site.tollFree}</a> (toll free)</p>
+        </div>
+        <section class="help" id="enquire" aria-labelledby="help-title" data-surface="light">
+          <p class="help-kicker">Talk to admissions</p>
+          <h2 id="help-title" class="t-h4">Get a call back</h2>
+          <form class="form help-form" data-demo-form>
+            <TextField label="Full name" name="name" id="qe-name" required autocomplete="name" />
+            <TextField label="Mobile number" name="phone" id="qe-phone" type="tel" required autocomplete="tel" inputmode="tel" />
+            <TextField label="Email" name="email" id="qe-email" type="email" required autocomplete="email" />
+            <SelectField label="Level" name="level" id="qe-level" required options={levels.map((l) => ({ value: l.id, label: l.plural }))} />
+            <Choice name="consent" id="qe-consent" label="I agree to be contacted about my enquiry by phone, SMS, email or WhatsApp." required />
+            <Button type="submit" class="help-submit">Request a call back</Button>
+            <p class="t-small form-msg" data-form-msg role="status"></p>
+          </form>
+        </section>
+      </div>
+      <StatGroup items={heroFigures} class="ah-figures" />
+    </div>
+  </header>
+
+  <PlacementCompanies />
+
+  <div class="official">
+    <div class="container official-inner">
+      <Icon name="alert" />
+      <p><strong>Apply only through official channels.</strong> {fraudNotice}</p>
+    </div>
+  </div>
+
+  <SubNav label="Admissions" sticky current="" items={[
+    { label: "Placements", href: "#placed" },
+    { label: "Routes", href: "#routes" },
+    { label: "How to apply", href: "#how" },
+    { label: "Eligibility", href: "#eligibility" },
+    { label: "Scholarships", href: "#scholarships" },
+    { label: "Fees and hostel", href: "#fees" },
+    { label: "Brochures", href: "#brochures" },
+    { label: "Documents", href: "#documents" },
+    { label: "FAQ", href: "#faq" },
+    { label: "Contact", href: "#contact" },
+  ]} />
+
+  <!-- Routes, each with its own process and resources -->
+  <Section id="routes" labelledby="routes-h">
+    <SectionHeader id="routes-h" eyebrow="Find your way in" title="Choose your admission route" lead="Each route has its own process, scholarships and resources." />
+    <Tabs label="Admission route" tabs={routes.map((r) => ({ id: r.id, label: r.label }))}>
+      {routes.map((r) => (
+        <div slot={r.id} class="route">
+          <div class="route-main">
+            <h3 class="t-h3">{r.title}</h3>
+            <p class="t-lead route-text">{r.text}</p>
+            <ul class="route-points">{r.points.map((p) => <li><Icon name="check" size="sm" /><span>{p}</span></li>)}</ul>
+            {r.level && (
+              <div class="route-progs">
+                <h4 class="t-h6">Popular programmes</h4>
+                <ul role="list">
+                  {popular(r.level).map((p) => (
+                    <li><a href={p.href}>{p.name}</a>{shortDuration(p.duration) && <span> · {shortDuration(p.duration)}</span>}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+          <aside class="route-res" aria-label={`${r.label} resources`}>
+            <h4 class="t-h6">Resources</h4>
+            <ul role="list">
+              {r.resources.map((x) => (
+                <li><a href={x.href} target={x.external ? "_blank" : undefined} rel={x.external ? "noopener" : undefined}><Icon name={x.icon} size="sm" /><span>{x.label}</span>{x.external && <span class="visually-hidden"> (opens in a new tab)</span>}</a></li>
+              ))}
+            </ul>
+            <Button href={r.cta.href} external={r.cta.href.startsWith("http")} fullWidth>{r.cta.label}</Button>
+          </aside>
+        </div>
+      ))}
+    </Tabs>
+  </Section>
+
+  <!-- How to apply -->
+  <Section id="how" surface="tint" labelledby="how-h">
+    <SectionHeader id="how-h" eyebrow="How to apply" title="Apply online or on campus" lead={admissionBasis} />
+    <div class="apply-modes">
+      <div class="mode">
+        <h3 class="t-h4 mode-title"><Icon name="globe" />Online</h3>
+        <Steps items={onlineSteps} direction="column" headingLevel={4} />
+        <Button href={applyUrl} external>Start your application</Button>
+      </div>
+      <div class="mode">
+        <h3 class="t-h4 mode-title"><Icon name="building" />On campus</h3>
+        <Steps items={offlineSteps} direction="column" headingLevel={4} />
+        <Button href={live("/contact-us")} variant="secondary">Directions to the Admission Cell</Button>
+      </div>
+    </div>
+    <Notice title="Results not declared yet?">{provisionalNote}</Notice>
+    <p class="t-small source">Source: <a href={sources.procedure}>Admission procedure, sgtuniversity.ac.in</a></p>
+  </Section>
+
+  <!-- Eligibility -->
+  <Section id="eligibility" labelledby="elig-h">
+    <div class="split" data-ratio="5:7" data-align="start">
+      <div class="stack sticky-col">
+        <SectionHeader id="elig-h" eyebrow="Eligibility" title="Am I eligible?" lead="Choose a programme to see its entry requirements, as published by the University." />
+        <label class="field-label" for="elig-pick">Programme</label>
+        <select id="elig-pick" class="select" data-elig-pick>
+          <option value="">Select a programme…</option>
+          {progs.map((p) => <option value={p.slug}>{p.shortTitle}</option>)}
+        </select>
+        <p class="t-small t-muted">Not listed? Requirements for every programme are on its page in the <a href="/programmes">programme finder</a>, or ask admissions.</p>
+      </div>
+      <div class="elig-list">
+        {progs.map((p) => (
+          <details id={`elig-${p.slug}`} name="elig" class="elig">
+            <summary><span><strong>{p.shortTitle}</strong><small>{schoolName(p.school)}</small></span><Icon name="plus" class="mark" /></summary>
+            <ul class="prose">{(p.eligibility ?? ["See the programme page."]).map((e) => <li set:html={esc(e)} />)}</ul>
+            <a href={programmeHref(p)} class="elig-link">Full programme details <Icon name="arrow-right" size="sm" /></a>
+          </details>
+        ))}
+      </div>
+    </div>
+  </Section>
+
+  <!-- Scholarships -->
+  <Section id="scholarships" surface="muted" labelledby="schol-h">
+    <SectionHeader id="schol-h" eyebrow="Scholarships 2026–27" title="Merit scholarships of up to 100 %" lead="Tuition fee waivers under the University's Scholarship Policy 2026–27, by your marks, entrance percentile or achievement." action={{ label: "Scholarship policy (PDF, 13 MB)", href: sources.scholarshipPolicy }} />
+    <Tabs label="Scholarship type" tabs={scholarshipTabs.map((t) => ({ id: t.id, label: t.label }))}>
+      {scholarshipTabs.map((t) => (
+        <div slot={t.id} class="schol-panel">
+          <DataTable caption={t.t.title} columns={t.t.columns} rows={t.t.rows} rowHeaders />
+          {t.t.notes.length > 0 && <ul class="schol-notes">{t.t.notes.map((n) => <li>{n}</li>)}</ul>}
+        </div>
+      ))}
+    </Tabs>
+    <div class="schol-foot">
+      <div class="box box-brand" data-surface="brand">
+        <h3 class="t-h5">{policy.continuing.title}</h3>
+        <p>{policy.continuing.text}</p>
+      </div>
+      <div class="box">
+        <h3 class="t-h5">Good to know</h3>
+        <ul>{policy.rules.map((r) => <li>{r}</li>)}</ul>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Fees and hostel -->
+  <Section id="fees" labelledby="fees-h">
+    <SectionHeader id="fees-h" eyebrow="Fees and hostel" title="What it costs" />
+    <div class="split" data-ratio="7:5" data-align="start">
+      <div class="stack" data-space="lg">
+        <DataTable caption="Published tuition fees for selected programmes" columns={["Programme", "Faculty", "Fee", "Per"]} rows={feeRows} rowHeaders numeric={[2]} />
+        {feeNote && <Notice tone="warning" title="Confirm your session's fee">{feeNote}</Notice>}
+        <div>
+          <h3 class="t-h6 pdf-title">Fee structures by faculty (PDF)</h3>
+          <ul class="pdfs" role="list">
+            {schools.filter((s) => s.feesPdf).map((s) => <li><a href={s.feesPdf}><Icon name="download" size="sm" />{s.name}</a></li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="stack" data-space="lg">
+        <div class="box">
+          <DataTable caption="Hostel fee per year" columns={["Room", "Fee"]} rows={hostelFees} rowHeaders numeric={[1]} />
+          <p class="t-small">{hostelNote} The hostel is optional. <a href={sources.accommodation}>Accommodation</a></p>
+        </div>
+        <div class="box">
+          <h3 class="t-h6">Paying your fee</h3>
+          <p class="t-small">{feePayment}</p>
+          <p class="t-small">{office.loans}</p>
+          <p class="t-small"><a href={sources.refundPolicy}>Withdrawal, cancellation and fee refund policy (PDF)</a></p>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Brochures -->
+  <Section id="brochures" surface="tint" labelledby="bro-h">
+    <SectionHeader id="bro-h" eyebrow="Brochures 2026" title="Download a faculty brochure" lead="Programmes, facilities and admission details for each faculty, as PDF." />
+    <DownloadList label="Faculty brochures" items={brochureList} />
+  </Section>
+
+  <!-- Documents and Haryana -->
+  <Section id="documents" labelledby="docs-h">
+    <div class="split" data-ratio="1:1" data-align="start">
+      <div>
+        <SectionHeader id="docs-h" eyebrow="Documents" title="What to bring" lead="Originals are verified at counselling, along with the prescribed fee." />
+        <ul class="docs" role="list">{documents.map((d) => <li><Icon name="file" size="sm" /><span>{d}</span></li>)}</ul>
+      </div>
+      <div>
+        <SectionHeader eyebrow="Haryana students" title="Reserved seats and fee concession" lead={haryana.reservation} />
+        <DataTable caption={haryana.basis} columns={["Haryana-domicile students", "Fee concession"]} rows={haryana.concession} rowHeaders />
+        <p class="t-small source">Haryana Private Universities Act, 2006, sections 35 and 36.</p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- FAQ -->
+  <Section id="faq" labelledby="faq-h">
+    <div class="split" data-ratio="5:7" data-align="start">
+      <SectionHeader id="faq-h" eyebrow="FAQ" title="Admission questions" lead="Answers from the University's published FAQ and policies." action={{ label: "All FAQs", href: sources.faq }} />
+      <Accordion items={faqItems} exclusive headingLevel={3} />
+    </div>
+  </Section>
+
+  <!-- Contact -->
+  <Section id="contact" surface="brand" labelledby="contact-h" accentEdge="start">
+    <SectionHeader id="contact-h" eyebrow="Admissions office" title="Talk to us" />
+    <ul class="contact" role="list">
+      <li><Icon name="phone" /><span><strong>Toll free</strong><a href={site.tollFreeHref}>{site.tollFree}</a></span></li>
+      <li><Icon name="mail" /><span><strong>Email</strong><a href={`mailto:${office.email}`}>{office.email}</a></span></li>
+      <li><Icon name="clock" /><span><strong>Office hours</strong>{office.hours}</span></li>
+      <li><Icon name="map-pin" /><span><strong>Admission Cell</strong>{site.address.line1}, {site.address.city}, {site.address.region} {site.address.postcode} · <a href={live("/contact-us")}>Directions</a></span></li>
+    </ul>
+    <div class="cluster contact-actions">
+      <Button href={applyUrl} external>Apply now</Button>
+      <Button href="#help-title" variant="secondary">Request a call back</Button>
+    </div>
+  </Section>
+</SiteLayout>
+
+<script>
+  const pick = document.querySelector<HTMLSelectElement>("[data-elig-pick]");
+  pick?.addEventListener("change", () => {
+    const d = document.getElementById(`elig-${pick.value}`) as HTMLDetailsElement | null;
+    if (!d) return;
+    d.open = true;
+    d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
+  for (const form of document.querySelectorAll<HTMLFormElement>("[data-demo-form]")) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      // MOCKUP: post to the admissions CRM here.
+      const msg = form.querySelector<HTMLElement>("[data-form-msg]")!;
+      msg.textContent = "Thank you. An admissions counsellor will call you shortly.";
+    });
+  }
+</script>
+
+<style>
+  .ah { padding-block: var(--space-8) var(--space-12); }
+  .ah :global(.ah-crumbs) { margin-block-end: var(--space-10); }
+  .ah :global(.ah-crumbs a) { color: var(--text-muted); }
+  .ah :global(.ah-crumbs a[aria-current]) { color: var(--text); }
+  .ah-grid { display: grid; gap: var(--space-10); align-items: center; }
+  @media (min-width: 64rem) { .ah-grid { grid-template-columns: 7fr 5fr; } }
+  .ah-text { display: flex; flex-direction: column; gap: var(--space-5); }
+  .ah-lead { color: var(--text-muted); max-inline-size: 36rem; }
+  .ah-login { font-size: var(--text-sm); color: var(--text-muted); }
+  .help { padding: var(--space-6); box-shadow: var(--shadow-4); border-block-start: 4px solid var(--accent); }
+  .help-kicker { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--accent-text); margin-block-end: var(--space-1); }
+  .help-form { margin-block-start: var(--space-5); gap: var(--space-4); }
+  .help-form :global(.help-submit) { inline-size: 100%; justify-content: center; }
+  .ah :global(.ah-figures) { margin-block-start: var(--space-12); padding-block-start: var(--space-8); border-block-start: var(--border-width) solid rgb(255 255 255 / 0.2); }
+  .ah :global(.ah-figures .grid) { --grid-min: 9rem; }
+  .ah :global(.ah-figures .value) { font-size: var(--text-h2); }
+
+  .official { background: var(--status-warning-bg); border-block-end: var(--border-width) solid var(--color-coral-40); }
+  .official-inner { display: flex; gap: var(--space-3); align-items: flex-start; padding-block: var(--space-4); font-size: var(--text-sm); color: var(--color-ink); }
+  .official-inner :global(.icon) { flex: none; color: var(--status-warning); margin-block-start: 0.15em; }
+
+  .route { display: grid; gap: var(--space-8); }
+  @media (min-width: 64rem) { .route { grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); } }
+  .route-main { display: flex; flex-direction: column; gap: var(--space-5); }
+  .route-text { color: var(--text-muted); }
+  .route-points { display: flex; flex-direction: column; gap: var(--space-3); padding: 0; list-style: none; }
+  .route-points li { display: flex; gap: var(--space-3); }
+  .route-points :global(.icon) { flex: none; margin-block-start: 0.25em; color: var(--color-blue); }
+  .route-progs { padding-block-start: var(--space-5); border-block-start: var(--border-width) solid var(--border); }
+  .route-progs ul { display: grid; gap: var(--space-2) var(--space-6); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); padding: 0; margin-block-start: var(--space-3); list-style: none; font-size: var(--text-sm); }
+  .route-progs span { color: var(--text-muted); }
+  .route-res { display: flex; flex-direction: column; gap: var(--space-4); align-self: start; padding: var(--space-6); background: var(--surface-sunken); border-block-start: 4px solid var(--color-blue); }
+  .route-res ul { display: flex; flex-direction: column; padding: 0; list-style: none; }
+  .route-res li + li { border-block-start: var(--border-width) solid var(--border); }
+  .route-res a { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-medium); text-decoration: none; }
+  .route-res a:hover span { text-decoration: underline; }
+
+  .apply-modes { display: grid; gap: var(--space-grid); margin-block-end: var(--space-8); }
+  @media (min-width: 64rem) { .apply-modes { grid-template-columns: 1fr 1fr; } }
+  .mode { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-6); padding: var(--space-8); background: var(--color-white); border-block-start: 4px solid var(--color-blue); }
+  .mode-title { display: flex; align-items: center; gap: var(--space-3); }
+  .mode-title :global(.icon) { color: var(--color-blue); }
+  .mode :global(.steps) { inline-size: 100%; }
+  .source { margin-block-start: var(--space-4); color: var(--text-muted); }
+
+  @media (min-width: 64rem) { .sticky-col { position: sticky; inset-block-start: calc(var(--sticky-offset) + 5rem); } }
+  .elig-list { border-block-start: var(--border-width) solid var(--border); }
+  .elig { border-block-end: var(--border-width) solid var(--border); scroll-margin-top: calc(var(--sticky-offset) + 5rem); }
+  .elig summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-4); cursor: pointer; list-style: none; }
+  .elig summary::-webkit-details-marker { display: none; }
+  .elig summary span { display: flex; flex-direction: column; }
+  .elig summary strong { font: var(--weight-regular) var(--text-h5) / 1.3 var(--font-serif); }
+  .elig summary small { font-size: var(--text-sm); color: var(--text-muted); }
+  .elig :global(.mark) { color: var(--highlight); transition: transform var(--duration-base) var(--ease-standard); }
+  .elig[open] :global(.mark) { transform: rotate(45deg); }
+  .elig ul { padding-inline-start: 1.4em; margin-block-end: var(--space-4); }
+  .elig-link { display: inline-flex; align-items: center; gap: var(--space-1); margin-block-end: var(--space-5); font-weight: var(--weight-semibold); }
+
+  .schol-panel { display: flex; flex-direction: column; gap: var(--space-5); max-inline-size: 52rem; }
+  .schol-notes { display: flex; flex-direction: column; gap: var(--space-2); padding-inline-start: 1.2em; font-size: var(--text-sm); color: var(--text-muted); }
+  .schol-foot { display: grid; gap: var(--space-grid); margin-block-start: var(--space-10); }
+  @media (min-width: 64rem) { .schol-foot { grid-template-columns: 1fr 1fr; } }
+  .box { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); background: var(--color-white); border: var(--border-width) solid var(--border); }
+  .box-brand { background: var(--color-blue); border-color: transparent; border-inline-end: var(--accent-edge) solid var(--accent); }
+  .box ul { display: flex; flex-direction: column; gap: var(--space-2); padding-inline-start: 1.2em; font-size: var(--text-sm); }
+  .box :global(.table-wrap table), .schol-panel :global(.table-wrap table) { min-inline-size: 0; }
+
+  .pdf-title { margin-block-end: var(--space-3); }
+  .pdfs { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--space-2) var(--space-6); padding: 0; list-style: none; font-size: var(--text-sm); }
+  .pdfs a { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+
+  .docs { display: grid; gap: var(--space-3); padding: 0; list-style: none; }
+  .docs li { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); background: var(--color-white); border: var(--border-width) solid var(--border); font-size: var(--text-sm); }
+  .docs :global(.icon) { flex: none; margin-block-start: 0.15em; color: var(--color-blue); }
+
+  .contact { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); padding: 0; list-style: none; }
+  .contact li { display: flex; gap: var(--space-3); }
+  .contact :global(.icon) { flex: none; color: var(--color-cyan); margin-block-start: 0.2em; }
+  .contact span { display: flex; flex-direction: column; gap: var(--space-1); color: var(--text-muted); font-size: var(--text-sm); }
+  .contact strong { color: var(--text); font-size: var(--text-body); }
+  .contact-actions { margin-block-start: var(--space-10); }
+  .form-msg { color: var(--status-success); font-weight: var(--weight-semibold); }
+</style>

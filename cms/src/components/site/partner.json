@@ -1,0 +1,27 @@
+{
+  "collectionName": "components_site_partners",
+  "info": {
+    "displayName": "Partner",
+    "icon": "handHeart",
+    "description": "A partner, approval or membership"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "logo": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "note": {
+      "type": "string",
+      "required": false
+    }
+  }
+}

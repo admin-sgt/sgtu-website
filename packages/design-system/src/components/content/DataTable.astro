@@ -1,0 +1,53 @@
+---
+/**
+ * Table for fees, eligibility, rankings and timetables (Strapi `table` block).
+ * Scrolls sideways on narrow screens inside a focusable, labelled region.
+ * Pass columns + rows, or put a <table> in the slot.
+ */
+type Props = {
+  caption: string;
+  columns?: string[];
+  rows?: (string | number)[][];
+  /** First column holds row headers. */
+  rowHeaders?: boolean;
+  numeric?: number[];
+  class?: string;
+};
+const { caption, columns, rows, rowHeaders = false, numeric = [], class: className } = Astro.props;
+---
+
+<div class:list={["table-wrap", className]} role="region" aria-label={caption} tabindex="0">
+  {
+    columns && rows ? (
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>{columns.map((c, i) => <th scope="col" data-num={numeric.includes(i) ? "" : undefined}>{c}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              {r.map((cell, i) =>
+                i === 0 && rowHeaders ? <th scope="row">{cell}</th> : <td data-num={numeric.includes(i) ? "" : undefined}>{cell}</td>,
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <slot />
+    )
+  }
+</div>
+
+<style>
+  .table-wrap { overflow-x: auto; max-inline-size: 100%; }
+  .table-wrap:focus-visible { outline-offset: 2px; }
+  .table-wrap :global(table) { inline-size: 100%; min-inline-size: 36rem; font-size: var(--text-sm); }
+  .table-wrap :global(caption) { text-align: start; padding-block-end: var(--space-3); font-weight: var(--weight-semibold); color: var(--heading); }
+  .table-wrap :global(:is(th, td)) { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; border-block-end: var(--border-width) solid var(--border); }
+  .table-wrap :global(thead th) { font-weight: var(--weight-semibold); background: var(--surface-sunken); border-block-end: var(--border-width-strong) solid var(--keyline); }
+  .table-wrap :global(tbody th) { font-weight: var(--weight-medium); }
+  .table-wrap :global([data-num]) { text-align: end; font-variant-numeric: tabular-nums; }
+  .table-wrap :global(tbody tr:hover) { background: var(--surface-sunken); }
+</style>

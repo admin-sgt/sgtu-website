@@ -1,0 +1,43 @@
+---
+/** Page numbers for listings. `href(n)` builds each page URL. */
+import Icon from "../primitives/Icon.astro";
+
+type Props = { current: number; total: number; href: (page: number) => string; label?: string; class?: string };
+const { current, total, href, label = "Pagination", class: className } = Astro.props;
+
+const pages: (number | "…")[] = [];
+for (let p = 1; p <= total; p++) {
+  if (p === 1 || p === total || Math.abs(p - current) <= 1) pages.push(p);
+  else if (pages[pages.length - 1] !== "…") pages.push("…");
+}
+---
+
+<nav class:list={["pager", className]} aria-label={label}>
+  <ul role="list">
+    <li>
+      {current > 1 ? <a class="step" href={href(current - 1)} rel="prev"><Icon name="arrow-left" size="sm" /><span>Previous</span></a> : <span class="step" aria-disabled="true"><Icon name="arrow-left" size="sm" /><span>Previous</span></span>}
+    </li>
+    {
+      pages.map((p) => (
+        <li class="num">
+          {p === "…" ? <span class="gap">…</span> : p === current ? <a href={href(p)} aria-current="page">{p}</a> : <a href={href(p)}><span class="visually-hidden">Page </span>{p}</a>}
+        </li>
+      ))
+    }
+    <li>
+      {current < total ? <a class="step" href={href(current + 1)} rel="next"><span>Next</span><Icon name="arrow-right" size="sm" /></a> : <span class="step" aria-disabled="true"><span>Next</span><Icon name="arrow-right" size="sm" /></span>}
+    </li>
+  </ul>
+</nav>
+
+<style>
+  ul { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: 0; list-style: none; }
+  a, .gap, .step { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-inline-size: 2.75rem; min-block-size: 2.75rem; padding-inline: var(--space-3); font-weight: var(--weight-medium); color: var(--link); text-decoration: none; border-radius: var(--radius-control); }
+  a:hover { background: var(--action-quiet-hover-bg); }
+  a[aria-current="page"] { background: var(--action); color: var(--action-ink); }
+  .step[aria-disabled] { color: var(--text-muted); opacity: 0.6; }
+  @media (max-width: 29.99rem) {
+    .num:not(:has([aria-current])) { display: none; }
+    .step span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+</style>

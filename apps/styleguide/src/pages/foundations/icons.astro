@@ -1,0 +1,27 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import DocSection from "../../components/DocSection.astro";
+import Example from "../../components/Example.astro";
+import Icon from "@sgtu/design-system/components/primitives/Icon.astro";
+import { iconNames } from "@sgtu/design-system/icons";
+---
+
+<DocLayout section="Foundations" title="Icons" lead="Interface icons for actions, navigation and contact details: 24 × 24 grid, 2 px stroke, round caps. Subject icons (labs, libraries, sport) will come from the approved SGTU icon set (brand book p46) once the SVGs are supplied.">
+  <DocSection id="set" title="UI icon set">
+    <ul class="icons" role="list">
+      {iconNames.map((n) => <li><Icon name={n} size="lg" /><code>{n}</code></li>)}
+    </ul>
+  </DocSection>
+  <DocSection id="usage" title="Usage">
+    <Example code={`<Icon name="calendar" />              <!-- decorative: hidden from screen readers -->\n<Icon name="search" label="Search" /> <!-- the only content of a control -->\n<Icon name="phone" size="sm" />       <!-- sm 16 · md 20 · lg 24 · xl 32 -->`}>
+      <div class="cluster"><Icon name="calendar" size="sm" /><Icon name="calendar" /><Icon name="calendar" size="lg" /><Icon name="calendar" size="xl" /></div>
+    </Example>
+    <p class="t-small t-muted">Icons inherit the text colour. Pair them with a visible label wherever space allows; an icon alone needs a <code>label</code>.</p>
+  </DocSection>
+</DocLayout>
+
+<style>
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 1px; padding: 0; list-style: none; background: var(--border); border: 1px solid var(--border); }
+  li { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-5) var(--space-2); background: var(--color-white); color: var(--color-blue); }
+  code { font-size: var(--text-caption); color: var(--text-muted); }
+</style>

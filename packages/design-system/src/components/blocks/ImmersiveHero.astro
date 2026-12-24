@@ -1,0 +1,102 @@
+---
+/**
+ * Full-bleed hero with a muted background film or photo, a legibility scrim,
+ * and an optional bottom slot (e.g. a programme finder bar). The film never
+ * autoplays for visitors who prefer reduced motion or have Save-Data on, and a
+ * pause button is always available (WCAG 2.2.2).
+ */
+import { getImage } from "astro:assets";
+import Img from "../primitives/Img.astro";
+import Icon from "../primitives/Icon.astro";
+import type { ImageRef } from "../../lib/types.ts";
+
+type Props = {
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  image: ImageRef;
+  /** Background film sources, smallest first; each may carry a media query. */
+  video?: { src: string; type?: string; media?: string }[];
+  as?: "h1" | "h2";
+  size?: "tall" | "medium";
+  /** Show the pause/play button for the film. Turning it off needs another way to stop the motion (WCAG 2.2.2). */
+  pauseButton?: boolean;
+  class?: string;
+};
+const { eyebrow, title, lead, image, video, as: Heading = "h1", size = "tall", pauseButton = true, class: className } = Astro.props;
+const poster = typeof image.src === "string" ? image.src : (await getImage({ src: image.src, width: 1920, format: "webp" })).src;
+const hasTitleSlot = Astro.slots.has("title");
+---
+
+<section class:list={["ih", className]} data-size={size} data-surface="ink">
+  <div class="ih-media">
+    {
+      video ? (
+        <video class="ih-video" muted loop playsinline preload="none" poster={poster} aria-hidden="true" data-ih-video>
+          {video.map((v) => <source data-src={v.src} type={v.type ?? "video/mp4"} media={v.media} />)}
+        </video>
+      ) : (
+        <Img image={image} sizes="100vw" priority />
+      )
+    }
+  </div>
+  <div class="container ih-content">
+    <div class="ih-text">
+      {eyebrow && <p class="ih-eyebrow">{eyebrow}</p>}
+      <Heading class="t-display ih-title">{hasTitleSlot ? <slot name="title" /> : title}</Heading>
+      {Astro.slots.has("lead") ? <p class="t-lead ih-lead"><slot name="lead" /></p> : lead && <p class="t-lead ih-lead">{lead}</p>}
+      {Astro.slots.has("actions") && <div class="cluster ih-actions"><slot name="actions" /></div>}
+    </div>
+    {
+      video && pauseButton && (
+        <button type="button" class="ih-toggle" data-ih-toggle aria-pressed="false" hidden>
+          <span class="ih-pause"><Icon name="minus" size="sm" /><span>Pause film</span></span>
+          <span class="ih-play"><Icon name="play" size="sm" /><span>Play film</span></span>
+        </button>
+      )
+    }
+  </div>
+  {Astro.slots.has("bottom") && <div class="container ih-bottom"><slot name="bottom" /></div>}
+</section>
+
+<script>
+  for (const video of document.querySelectorAll<HTMLVideoElement>("[data-ih-video]")) {
+    const toggle = video.closest(".ih")?.querySelector<HTMLButtonElement>("[data-ih-toggle]");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (reduce || saveData) continue;
+    video.querySelectorAll<HTMLSourceElement>("source").forEach((s) => (s.src = s.dataset.src!));
+    video.load();
+    video.play().then(() => { if (toggle) toggle.hidden = false; }).catch(() => {});
+    toggle?.addEventListener("click", () => {
+      const paused = toggle.getAttribute("aria-pressed") === "true";
+      if (paused) { video.play(); toggle.setAttribute("aria-pressed", "false"); }
+      else { video.pause(); toggle.setAttribute("aria-pressed", "true"); }
+    });
+  }
+</script>
+
+<style>
+  .ih { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-block-size: min(80svh, 46rem); color: var(--color-white); background: var(--color-ink); }
+  .ih[data-size="medium"] { min-block-size: min(60svh, 34rem); }
+  .ih-media { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .ih-media :global(img), .ih-video { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .ih-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 14 22 / 0.78) 0%, rgb(0 14 22 / 0.45) 50%, rgb(0 14 22 / 0.1) 100%), linear-gradient(0deg, rgb(0 14 22 / 0.7) 0%, rgb(0 14 22 / 0) 45%); }
+  .ih-content { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); padding-block: var(--space-20) var(--space-12); }
+  .ih-text { display: flex; flex-direction: column; gap: var(--space-5); max-inline-size: 46rem; }
+  /* The label is text, not a box, so it can't be mistaken for a button. */
+  .ih-eyebrow { display: inline-flex; align-items: center; gap: var(--space-3); align-self: flex-start; color: var(--color-white); text-shadow: 0 1px 8px rgb(0 14 22 / 0.6); font-size: var(--text-sm); font-weight: var(--weight-semibold); letter-spacing: 0.01em; }
+  .ih-eyebrow::before { content: ""; inline-size: 1.5rem; block-size: 2px; background: var(--color-cyan); }
+  /* Primary action matches the header's Apply now: SGTU Blue with white text,
+     plus a white edge so it holds up against any frame of the film. */
+  .ih { --action: var(--color-blue); --action-hover: var(--color-deep-blue); --action-ink: var(--color-white); }
+  .ih-actions :global(.btn[data-variant="primary"]) { border-color: var(--color-white); }
+  .ih-title { color: var(--color-white); }
+  .ih-lead { color: rgb(255 255 255 / 0.88); max-inline-size: 38rem; }
+  .ih-actions { margin-block-start: var(--space-2); }
+  .ih-toggle { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.75rem; padding-inline: var(--space-3); color: var(--color-white); font-size: var(--text-caption); font-weight: var(--weight-semibold); border: 1px solid rgb(255 255 255 / 0.5); background: rgb(0 14 22 / 0.4); }
+  .ih-toggle > span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .ih-toggle[aria-pressed="false"] .ih-play, .ih-toggle[aria-pressed="true"] .ih-pause { display: none; }
+  .ih-bottom { position: relative; padding-block-end: var(--space-8); }
+  @media (max-width: 47.99rem) { .ih-toggle { position: absolute; inset-block-start: var(--space-4); inset-inline-end: var(--space-gutter); } }
+</style>

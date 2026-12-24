@@ -1,0 +1,35 @@
+---
+/** The dean's message as a quote, with a photo and the gist in two short paragraphs. */
+import Icon from "@/components/Icon.astro";
+import Photo from "../Photo.astro";
+import type { LeaderBlock } from "@/data/schools/types";
+
+type Props = { block: LeaderBlock };
+const { block: b } = Astro.props;
+---
+
+<div class="wrap-wide leader">
+  {b.photo && <Photo photo={b.photo} class="leader-photo" sizes="(min-width: 64rem) 25vw, 60vw" />}
+  <figure>
+    <h2 id={`${b.id}-title`} class="visually-hidden">{b.title}</h2>
+    <Icon name="quote" size={40} class="leader-mark" />
+    <blockquote><p>{b.quote}</p></blockquote>
+    {b.paragraphs?.map((p) => <p class="leader-more">{p}</p>)}
+    <figcaption><strong>{b.name}</strong><span>{b.role}</span></figcaption>
+    {b.link && <a class="more" href={b.link.href}>{b.link.label} <span aria-hidden="true">→</span></a>}
+  </figure>
+</div>
+
+<style>
+  .leader { display: grid; gap: var(--space-8); align-items: center; }
+  @media (min-width: 64rem) { .leader { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-16); } }
+  .leader > :global(picture) { display: block; max-inline-size: 22rem; }
+  .leader :global(.leader-photo) { display: block; inline-size: 100%; max-inline-size: 22rem; block-size: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 20%; background: var(--school-10); border-block-end: var(--accent-edge) solid var(--school-hue); }
+  figure { margin: 0; }
+  figure :global(.leader-mark) { color: var(--school-hue); }
+  blockquote { margin: var(--space-3) 0 var(--space-6); }
+  blockquote p { margin: 0; font: var(--weight-light) clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem) / 1.3 var(--font-serif); text-wrap: pretty; }
+  .leader-more { margin: 0 0 var(--space-4); max-inline-size: var(--measure); color: var(--text-muted); }
+  figcaption { display: grid; gap: var(--space-1); margin-block: var(--space-6) var(--space-4); padding-inline-start: var(--space-4); border-inline-start: 4px solid var(--school-hue); }
+  figcaption span { font-size: var(--text-sm); color: var(--text-muted); }
+</style>

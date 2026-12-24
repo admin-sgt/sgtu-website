@@ -1,0 +1,2 @@
+.missing h1 { max-inline-size: 18ch; margin-block-end: var(--space-6); }
+.missing :global(.t-lead) { color: var(--text-muted); margin-block-end: var(--space-8); }

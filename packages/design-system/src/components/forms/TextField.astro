@@ -1,0 +1,30 @@
+---
+/** Single-line input with label, hint and error. Extra attributes pass to <input>. */
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../primitives/Icon.astro";
+
+type Props = {
+  label: string;
+  name: string;
+  type?: "text" | "email" | "tel" | "number" | "date" | "url" | "search" | "password";
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  /** Mark optional fields instead of required ones (use when most are required). */
+  showOptional?: boolean;
+  id?: string;
+  class?: string;
+} & Omit<HTMLAttributes<"input">, "type" | "name" | "id" | "required" | "class">;
+
+const { label, name, type = "text", hint, error, required = false, showOptional = false, id = `f-${name}`, class: className, ...rest } = Astro.props;
+const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+---
+
+<div class:list={["field", className]} data-invalid={error ? "" : undefined}>
+  <label class="field-label" for={id}>
+    {label}{required && !showOptional && <span class="req" aria-hidden="true">*</span>}{!required && showOptional && <span class="opt"> (optional)</span>}
+  </label>
+  {hint && <p class="field-hint" id={`${id}-hint`}>{hint}</p>}
+  <input class="input" id={id} name={name} type={type} required={required} aria-invalid={error ? "true" : undefined} aria-describedby={describedBy} {...rest} />
+  {error && <p class="field-error" id={`${id}-error`}><Icon name="alert-circle" size="sm" />{error}</p>}
+</div>

@@ -1,0 +1,85 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import DocSection from "../../components/DocSection.astro";
+import Example from "../../components/Example.astro";
+import Card from "@sgtu/design-system/components/content/Card.astro";
+import EventCard from "@sgtu/design-system/components/content/EventCard.astro";
+import ProgrammeCard from "@sgtu/design-system/components/content/ProgrammeCard.astro";
+import PersonCard from "@sgtu/design-system/components/content/PersonCard.astro";
+import SiteCard from "@sgtu/design-system/components/content/SiteCard.astro";
+import { photos } from "../../lib/photos";
+---
+
+<DocLayout section="Components" title="Cards" lead="Each card is one link: the title, stretched over the whole card, so keyboard and screen-reader users get one tab stop and one clear name.">
+  <DocSection id="card" title="Card" intro="News, stories, research highlights and generic links.">
+    <Example code={`<Card title="…" href="/news/…" eyebrow="News" image={photo} meta={[{ icon: "calendar", text: "18 Nov 2026" }]} />`}>
+      <div class="grid" data-cols="3">
+        <Card title="Engineering students win the national robotics challenge" href="#card" eyebrow="News" image={photos.computerLab} meta={[{ icon: "calendar", text: "18 November 2026", label: "Published" }]} />
+        <Card title="New chemistry research lab opens in Block C" href="#card" eyebrow="Research" image={photos.labChemistry} description="The lab adds spectroscopy and analysis equipment for postgraduate research." />
+        <Card title="Convocation 2026: 3,200 graduates" href="#card" eyebrow="Event" image={photos.convocation} tags={["Convocation", "Alumni"]} />
+      </div>
+    </Example>
+    <Example title='variant="horizontal" and "plain"' note="horizontal switches layout from the card's own width (container query), not the viewport.">
+      <div class="split">
+        <div class="stack">
+          <Card variant="horizontal" title="Library extends exam-season hours" href="#card" eyebrow="Notice" image={photos.library} ratio="1:1" />
+          <Card variant="horizontal" title="Inter-faculty football final on Friday" href="#card" eyebrow="Sport" image={photos.football} ratio="1:1" />
+        </div>
+        <div class="stack">
+          <Card title="Anti-ragging committee" href="#card" description="Contacts and how to report, 24 hours a day." />
+          <Card title="Mandatory disclosures" href="#card" description="UGC, NAAC and statutory information." />
+        </div>
+      </div>
+    </Example>
+    <Example title='variant="overlay"' note="Text on the photo behind a scrim. Use sparingly: only where the photo carries the story.">
+      <div class="grid" data-cols="2">
+        <Card variant="overlay" title="A day in the life of an MBBS student" href="#card" eyebrow="Student stories" image={photos.studentEvening} />
+        <Card variant="overlay" title="Inside the cultural festival" href="#card" eyebrow="Campus life" image={photos.dance} />
+      </div>
+    </Example>
+  </DocSection>
+
+  <DocSection id="event" title="EventCard">
+    <Example code={`<EventCard title="…" start="2026-12-12" time="10:00–13:00" venue="Auditorium" category="Conference" href="…" />`}>
+      <div>
+        <EventCard title="International Conference on Medical Cobotics" href="#event" start="2026-12-12" end="2026-12-14" venue="Auditorium, Block A" category="Conference" />
+        <EventCard title="Open day for parents and applicants" href="#event" start="2027-01-18" time="10:00–16:00" venue="Main campus" category="Admissions" />
+      </div>
+    </Example>
+  </DocSection>
+
+  <DocSection id="programme" title="ProgrammeCard" intro="For catalogues, faculty pages and search. The top bar takes the faculty's accent.">
+    <Example code={`<ProgrammeCard title="B.Tech CSE" level="UG" school="…" duration="4 years" mode="Full time" href="…" />`}>
+      <div class="grid" data-cols="3">
+        <ProgrammeCard title="B.Tech Computer Science and Engineering" level="UG" school="Faculty of Engineering and Technology" duration="4 years" mode="Full time" status="Admissions open" href="#programme" />
+        <ProgrammeCard title="MBA Healthcare Management" level="PG" school="Faculty of Commerce & Management" duration="2 years" mode="Full time" href="#programme" />
+        <ProgrammeCard title="PhD in Pharmaceutical Sciences" level="PhD" school="Faculty of Pharmacy" duration="3–6 years" mode="Full or part time" href="#programme" />
+      </div>
+    </Example>
+  </DocSection>
+
+  <DocSection id="person" title="PersonCard" intro="Faculty, leadership and alumni. Square photos; a placeholder when none exists. Names below are placeholders.">
+    <Example code={`<PersonCard name="…" role="Professor and Dean" affiliation="…" photo={photo} href="…" />`}>
+      <div class="grid" data-cols="4">
+        <PersonCard name="Faculty member name" role="Professor and Dean" affiliation="Faculty of Engineering and Technology" href="#person" />
+        <PersonCard name="Faculty member name" role="Associate Professor" affiliation="Department of Computer Science" href="#person" />
+        <PersonCard name="Faculty member name" role="Assistant Professor" affiliation="Department of Physics" href="#person" />
+        <div class="stack">
+          <PersonCard variant="compact" name="Name" role="Head of Department" href="#person" />
+          <PersonCard variant="compact" name="Name" role="Programme coordinator" href="#person" />
+        </div>
+      </div>
+    </Example>
+  </DocSection>
+
+  <DocSection id="site" title="SiteCard" intro="The way into a microsite. Each card carries its site's accent, so a directory of 19 faculties or 40 clubs stays scannable.">
+    <Example surface="muted" code={`<SiteCard name="Faculty of Nursing" kindLabel="Faculty" accent="mint" href="/nursing" />`}>
+      <div class="grid" data-cols="4">
+        <SiteCard name="Faculty of Nursing" kindLabel="Health & Medical Sciences" accent="mint" href="#site" image={photos.labPractical} description="B.Sc, M.Sc and post-basic nursing." />
+        <SiteCard name="Faculty of Engineering and Technology" kindLabel="Science & Technology" accent="sky" href="#site" image={photos.computerLab} description="B.Tech, M.Tech and PhD across seven departments." />
+        <SiteCard name="Centre of Excellence in Medical Cobotics" kindLabel="Centre of Excellence" accent="purple" href="#site" description="Collaborative robotics for healthcare." />
+        <SiteCard name="Music Club" kindLabel="Club" accent="coral" href="#site" image={photos.dance} />
+      </div>
+    </Example>
+  </DocSection>
+</DocLayout>

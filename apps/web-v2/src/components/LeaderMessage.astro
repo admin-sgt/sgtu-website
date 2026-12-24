@@ -1,0 +1,70 @@
+---
+/**
+ * A leader's message: the Dean on a faculty page, the Director on the
+ * research page. `main` is the large card with a tall photo and the first
+ * paragraph as the visible quote; the others show the first two sentences.
+ * The rest of the message sits behind "Read more".
+ */
+import type { ImageRef } from "@sgtu/design-system/lib/types.ts";
+import Img from "@sgtu/design-system/components/primitives/Img.astro";
+
+type Props = { name: string; role: string; message: string[]; photo?: ImageRef | null; main?: boolean };
+const { name, role, message, photo, main = false } = Astro.props;
+
+const initials = name.replace(/^(Prof|Dr|Mr|Ms|Mrs)\.?\s*(\(Dr\.\)\s*)?/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("");
+/** First two sentences as the visible quote; the rest behind "Read more". */
+const excerpt = (paras: string[]) => {
+  const all = paras.join(" ");
+  const sentences = all.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [all];
+  const lead = sentences.slice(0, 2).join("").trim();
+  return { lead, rest: [all.slice(lead.length).trim()].filter(Boolean) };
+};
+const e = main ? { lead: message[0], rest: message.slice(1) } : excerpt(message);
+---
+
+<figure class="leader" data-main={main ? "" : undefined}>
+  <div class="leader-photo">{photo ? <Img image={photo} sizes={main ? "20rem" : "6rem"} /> : <span class="initials" aria-hidden="true">{initials}</span>}</div>
+  <div class="leader-body">
+    <blockquote class="leader-quote">
+      <p>{e.lead}</p>
+      {
+        e.rest.length > 0 && (
+          <details class="more">
+            <summary>{main ? "Read the full message" : "Read more"}</summary>
+            {e.rest.map((p) => <p>{p}</p>)}
+          </details>
+        )
+      }
+    </blockquote>
+    <figcaption>
+      <span class="leader-name">{name}</span>
+      <span class="leader-role">{role}</span>
+    </figcaption>
+  </div>
+</figure>
+
+<style>
+  .leader { display: grid; gap: var(--space-6); margin: 0; padding: var(--space-8); background: var(--color-white); border-inline-start: var(--accent-edge) solid var(--accent); }
+  .leader[data-main] { padding: 0; border-inline-start: 0; border-inline-end: var(--accent-edge) solid var(--accent); }
+  @media (min-width: 64rem) { .leader[data-main] { grid-column: 1 / -1; } }
+  @media (min-width: 48rem) {
+    .leader { grid-template-columns: 6rem 1fr; align-items: start; }
+    .leader[data-main] { grid-template-columns: minmax(14rem, 22rem) 1fr; align-items: stretch; }
+  }
+  .leader-photo { aspect-ratio: 1; overflow: hidden; background: var(--color-blue-10); }
+  .leader[data-main] .leader-photo { aspect-ratio: 4 / 5; }
+  @media (min-width: 48rem) { .leader[data-main] .leader-photo { aspect-ratio: auto; } }
+  .leader-photo :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 20%; }
+  .initials { display: grid; place-items: center; block-size: 100%; font: var(--weight-light) var(--text-h3) / 1 var(--font-serif); color: var(--color-blue); }
+  .leader-body { display: flex; flex-direction: column; gap: var(--space-5); }
+  .leader[data-main] .leader-body { padding: var(--space-8) var(--space-8) var(--space-8) 0; }
+  @media (max-width: 47.99rem) { .leader[data-main] .leader-body { padding: 0 var(--space-6) var(--space-8); } }
+  .leader-quote { margin: 0; display: flex; flex-direction: column; gap: var(--space-4); font-size: var(--text-body); line-height: var(--leading-relaxed); color: var(--color-ink); }
+  .leader[data-main] .leader-quote > p:first-child { font: var(--weight-light) var(--text-h5) / 1.5 var(--font-serif); }
+  .more summary { cursor: pointer; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-blue); }
+  .more[open] summary { margin-block-end: var(--space-3); }
+  .more p + p { margin-block-start: var(--space-3); }
+  figcaption { display: flex; flex-direction: column; gap: 2px; padding-block-start: var(--space-4); border-block-start: var(--border-width) solid var(--color-neutral-200); }
+  .leader-name { font: var(--weight-regular) var(--text-h6) / 1.3 var(--font-serif); color: var(--color-ink); }
+  .leader-role { font-size: var(--text-sm); color: var(--color-blue); }
+</style>

@@ -1,0 +1,39 @@
+{
+  "collectionName": "components_site_news_items",
+  "info": {
+    "displayName": "News item",
+    "icon": "feather",
+    "description": "One news story or event"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "date": {
+      "type": "date",
+      "required": true
+    },
+    "tag": {
+      "type": "enumeration",
+      "enum": [
+        "News",
+        "Event",
+        "Achievement",
+        "Research"
+      ],
+      "required": true,
+      "default": "News"
+    },
+    "href": {
+      "type": "string",
+      "required": true
+    },
+    "photo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "site.photo"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+---
+/** Faculty to meet: photo, name, role and area; the full directory one click away. */
+import SectionHead from "../SectionHead.astro";
+import Photo from "../Photo.astro";
+import type { PeopleBlock } from "@/data/schools/types";
+
+type Props = { block: PeopleBlock };
+const { block: b } = Astro.props;
+const initials = (n: string) => n.replace(/^(Prof\.|Dr\.|Mr\.|Ms\.|Mrs\.)\s*/g, "").replace(/^(Dr\.)\s*/, "").split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
+const hues = ["cyan", "magenta", "mint", "gold", "purple", "sky"];
+---
+
+<div class="wrap-wide">
+  <SectionHead id={b.id} kicker={b.kicker} title={b.title} text={b.text} />
+  {b.stats && (
+    <ul class="people-stats">{b.stats.map((s) => <li><strong>{s.value}</strong><span>{s.label}</span></li>)}</ul>
+  )}
+  <ul class="people">
+    {b.people.map((p, i) => (
+      <li data-hue={hues[i % hues.length]}>
+        {p.photo ? <Photo photo={p.photo} class="person-photo" sizes="(min-width: 64rem) 20vw, 45vw" /> : <span class="person-initials" aria-hidden="true">{initials(p.name)}</span>}
+        <p class="person-name">{p.href ? <a href={p.href}>{p.name}</a> : p.name}</p>
+        <p class="person-role">{p.role}</p>
+        {p.area && <p class="person-area">{p.area}</p>}
+      </li>
+    ))}
+  </ul>
+  {b.links && <ul class="block-links">{b.links.map((l) => <li><a class="more" href={l.href}>{l.label} <span aria-hidden="true">→</span></a></li>)}</ul>}
+</div>
+
+<style>
+  .people-stats { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-10); margin: 0 0 var(--space-8); padding: 0; list-style: none; }
+  .people-stats li { display: flex; align-items: baseline; gap: var(--space-2); }
+  .people-stats strong { font: var(--weight-light) var(--text-h3) / 1 var(--font-serif); color: var(--school-ink); }
+  .people-stats span { color: var(--text-muted); }
+  .people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .people { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .people { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .people li { display: flex; flex-direction: column; gap: var(--space-1); }
+  .people li > :global(picture) { display: block; }
+  .people :global(.person-photo), .person-initials { display: grid; place-items: center; inline-size: 100%; block-size: auto; aspect-ratio: 1; margin-block-end: var(--space-3); object-fit: cover; object-position: center 20%; background: var(--hue-10); border-block-end: 4px solid var(--hue); }
+  .person-initials { font: var(--weight-light) var(--text-h2) / 1 var(--font-serif); color: var(--hue-strong); }
+  .people p { margin: 0; }
+  .person-name { font: var(--weight-regular) var(--text-h6) / 1.25 var(--font-serif); }
+  .person-name a { color: inherit; }
+  .person-role { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .person-area { font-size: var(--text-sm); color: var(--text-muted); }
+</style>

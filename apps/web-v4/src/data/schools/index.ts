@@ -1,0 +1,20 @@
+/**
+ * The school microsites, in menu order. Add a school: write its file beside
+ * these (copy one as a template), then list it here, or create it in the CMS.
+ *
+ * With STRAPI_URL set (src/lib/cms.ts), a school published in the CMS replaces
+ * the file with the same slug; CMS schools with no file here follow at the end.
+ */
+import type { School } from "./types";
+import { businessSchool } from "./business";
+import { engineeringSchool } from "./engineering";
+import { lawSchool } from "./law";
+import { cmsSchools } from "@/lib/cms";
+
+const local: School[] = [businessSchool, engineeringSchool, lawSchool];
+const fromCms = new Map(cmsSchools.map((s) => [s.slug, s]));
+
+export const schools: School[] = [
+  ...local.map((s) => fromCms.get(s.slug) ?? s),
+  ...cmsSchools.filter((s) => !local.some((l) => l.slug === s.slug)),
+];

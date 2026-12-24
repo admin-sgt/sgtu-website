@@ -1,0 +1,38 @@
+---
+/**
+ * Fixed bottom bar on small screens with the two or three things a visitor
+ * most wants to do (call, enquire, apply). Hidden from 64rem, where the
+ * sticky header carries them.
+ */
+import Icon from "../primitives/Icon.astro";
+import type { IconName } from "../../icons/index.ts";
+type Action = { label: string; href: string; icon: IconName; primary?: boolean; external?: boolean };
+type Props = { actions: Action[] };
+const { actions } = Astro.props;
+---
+
+<nav class="mab" aria-label="Quick actions">
+  <ul role="list">
+    {
+      actions.map((a) => (
+        <li>
+          <a href={a.href} data-primary={a.primary ? "" : undefined} target={a.external ? "_blank" : undefined} rel={a.external ? "noopener" : undefined}>
+            <Icon name={a.icon} />
+            <span>{a.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .mab { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: var(--z-sticky); background: var(--color-white); border-block-start: var(--border-width) solid var(--color-neutral-200); box-shadow: 0 -4px 16px rgb(0 14 22 / 0.08); padding-block-end: env(safe-area-inset-bottom); }
+  ul { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 0; margin: 0; list-style: none; }
+  a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-block-size: 3.5rem; font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-ink); text-decoration: none; }
+  a[data-primary] { background: var(--color-blue); color: var(--color-white); }
+  a:focus-visible { outline-offset: -3px; }
+  @media (min-width: 64rem) { .mab { display: none; } }
+  :global(body:has(.mab)) { padding-block-end: 3.5rem; }
+  @media (min-width: 64rem) { :global(body:has(.mab)) { padding-block-end: 0; } }
+</style>

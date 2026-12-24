@@ -1,0 +1,56 @@
+---
+/** A grid of cards: centres, labs, clubs, research themes. Icon or photo, title, two lines, optional link. */
+import Icon from "@/components/Icon.astro";
+import Photo from "../Photo.astro";
+import SectionHead from "../SectionHead.astro";
+import type { CardsBlock } from "@/data/schools/types";
+
+type Props = { block: CardsBlock };
+const { block: b } = Astro.props;
+const hues = ["cyan", "magenta", "mint", "gold", "purple", "sky"] as const;
+---
+
+<div class="wrap-wide">
+  <SectionHead id={b.id} kicker={b.kicker} title={b.title} text={b.text} />
+  <ul class:list={["cards", b.layout === "compact" && "compact"]}>
+    {b.items.map((c, i) => {
+      const Tag = c.href ? "a" : "div";
+      return (
+        <li data-hue={c.hue ?? hues[i % hues.length]}>
+          <Tag class="card" href={c.href}>
+            {c.photo ? <Photo photo={c.photo} class="card-photo" sizes="(min-width: 64rem) 30vw, 100vw" /> : c.icon && <span class="card-icon" aria-hidden="true"><Icon name={c.icon} size={22} /></span>}
+            <span class="card-body">
+              {c.meta && <span class="card-meta">{c.meta}</span>}
+              <strong>{c.title}</strong>
+              <span class="card-text">{c.text}</span>
+              {c.href && <Icon name="arrow-right" size={18} class="card-arrow" />}
+            </span>
+          </Tag>
+        </li>
+      );
+    })}
+  </ul>
+  {b.links && <ul class="block-links">{b.links.map((l) => <li><a class="more" href={l.href}>{l.label} <span aria-hidden="true">→</span></a></li>)}</ul>}
+</div>
+
+<style>
+  .cards { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .cards.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .card { display: flex; flex-direction: column; block-size: 100%; background: var(--color-white); border-block-start: 4px solid var(--hue); box-shadow: var(--shadow-2); color: var(--color-ink); text-decoration: none; overflow: hidden; }
+  a.card { transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+  a.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-4); }
+  a.card:focus-visible { outline: 3px solid var(--hue-strong); outline-offset: 2px; }
+  .card > :global(picture) { display: block; }
+  .card :global(.card-photo) { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .card-icon { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; margin: var(--space-5) var(--space-5) 0; border-radius: 50%; background: var(--hue-10); color: var(--hue-strong); }
+  .card-body { position: relative; display: flex; flex: 1; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5) var(--space-5); }
+  .card-meta { font-size: var(--text-caption); font-weight: var(--weight-bold); color: var(--hue-strong); }
+  .card strong { padding-inline-end: var(--space-6); font: var(--weight-regular) var(--text-h6) / 1.25 var(--font-serif); }
+  .card-text { font-size: var(--text-sm); color: var(--text-muted); }
+  .card :global(.card-arrow) { position: absolute; inset-block-start: var(--space-4); inset-inline-end: var(--space-5); color: var(--hue-strong); }
+  .compact .card-icon { margin: var(--space-4) var(--space-4) 0; inline-size: 2.5rem; block-size: 2.5rem; }
+  .compact .card-body { padding: var(--space-3) var(--space-4) var(--space-4); }
+  @media (prefers-reduced-motion: reduce) { a.card, a.card:hover { transition: none; transform: none; } }
+</style>

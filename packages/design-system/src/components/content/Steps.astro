@@ -1,0 +1,27 @@
+---
+/** Numbered process: admission steps, application timeline, how-to. */
+type Step = { title: string; text?: string };
+type Props = { items: Step[]; headingLevel?: 3 | 4; direction?: "row" | "column"; class?: string };
+const { items, headingLevel = 3, direction = "row", class: className } = Astro.props;
+const H = `h${headingLevel}` as "h3" | "h4";
+---
+
+<ol class:list={["steps", className]} data-direction={direction} role="list">
+  {
+    items.map((s, i) => (
+      <li class="step">
+        <span class="num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+        <H class="t-h5">{s.title}</H>
+        {s.text && <p class="text">{s.text}</p>}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps { display: grid; gap: var(--space-8) var(--space-grid); padding: 0; list-style: none; }
+  @media (min-width: 64rem) { .steps[data-direction="row"] { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); } }
+  .step { display: flex; flex-direction: column; gap: var(--space-2); padding-block-start: var(--space-4); border-block-start: var(--keyline-width) solid var(--keyline); }
+  .num { font: var(--weight-light) var(--text-h2) / 1 var(--font-serif); color: var(--heading-highlight); margin-block-end: var(--space-2); }
+  .text { font-size: var(--text-sm); color: var(--text-muted); }
+</style>

@@ -1,0 +1,33 @@
+---
+/** Do / don't list. */
+import Icon from "@sgtu/design-system/components/primitives/Icon.astro";
+type Props = { dos?: string[]; donts?: string[] };
+const { dos = [], donts = [] } = Astro.props;
+---
+
+<div class="rules">
+  {dos.length > 0 && (
+    <div class="col do">
+      <p class="h"><Icon name="check-circle" /> Do</p>
+      <ul>{dos.map((d) => <li>{d}</li>)}</ul>
+    </div>
+  )}
+  {donts.length > 0 && (
+    <div class="col dont">
+      <p class="h"><Icon name="alert-circle" /> Don't</p>
+      <ul>{donts.map((d) => <li>{d}</li>)}</ul>
+    </div>
+  )}
+</div>
+
+<style>
+  .rules { display: grid; gap: var(--space-6); }
+  @media (min-width: 48rem) { .rules { grid-template-columns: 1fr 1fr; } }
+  .col { padding: var(--space-5) var(--space-6); border-block-start: 4px solid; background: var(--color-neutral-50); }
+  .do { border-color: var(--status-success); }
+  .dont { border-color: var(--status-danger); }
+  .h { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-semibold); margin-block-end: var(--space-3); }
+  .do .h { color: var(--status-success); }
+  .dont .h { color: var(--status-danger); }
+  ul { display: flex; flex-direction: column; gap: var(--space-2); padding-inline-start: 1.2em; font-size: var(--text-sm); }
+</style>

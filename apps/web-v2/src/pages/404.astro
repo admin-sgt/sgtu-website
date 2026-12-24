@@ -1,0 +1,20 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import SearchForm from "@sgtu/design-system/components/forms/SearchForm.astro";
+import { getUniversity } from "@/lib/sites";
+
+const university = await getUniversity();
+---
+
+<SiteLayout site={university} title="Page not found | SGT University" noindex>
+  <Section width="narrow">
+    <SectionHeader as="h1" size="h1" index="404" title="We couldn't find that page" lead="It may have moved when the website was rebuilt. Search for it, or start from the home page." />
+    <div class="stack" data-space="lg">
+      <SearchForm size="lg" id="q404" label="Search for the page you wanted" />
+      <div class="cluster"><Button href="/">Go to the home page</Button><Button href="/contact" variant="secondary">Contact us</Button></div>
+    </div>
+  </Section>
+</SiteLayout>

@@ -1,0 +1,31 @@
+.prog-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-6); }
+.prog-tabs[hidden] { display: none; }
+.prog-tabs button { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5); border: 2px solid var(--hue-40); border-radius: var(--radius-full); background: var(--color-white); color: var(--hue-strong); font: var(--weight-semibold) var(--text-body) / 1 var(--font-sans); cursor: pointer; }
+.prog-tabs button:hover { background: var(--hue-10); }
+.prog-tabs button[aria-selected="true"] { background: var(--hue-strong); border-color: var(--hue-strong); color: var(--color-white); }
+.prog-tabs button:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+.count { display: inline-grid; place-items: center; min-inline-size: 1.5rem; block-size: 1.5rem; padding-inline: var(--space-1); border-radius: var(--radius-full); background: var(--hue-10); color: var(--hue-strong); font-size: var(--text-caption); }
+.prog-tabs button[aria-selected="true"] .count { background: rgb(255 255 255 / 0.2); color: var(--color-white); }
+.prog-panel { display: grid; gap: var(--space-6); }
+.prog-panel + .prog-panel { margin-block-start: var(--space-10); }
+/* Once the tabs work (ProgrammeTabs sets data-js), one panel shows at a time. */
+.prog[data-js] .prog-panel + .prog-panel { margin-block-start: 0; }
+.prog-panel[hidden] { display: none; }
+.prog-panel-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-6); padding-inline-start: var(--space-4); border-inline-start: 4px solid var(--hue); }
+.prog-panel-head h3 { margin: 0; font-size: var(--text-h5); }
+.prog-panel-head p { margin: 0; color: var(--text-muted); }
+.prog-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 48rem) { .prog-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 80rem) { .prog-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.prog-list a { position: relative; display: flex; flex-direction: column; gap: var(--space-2); block-size: 100%; padding: var(--space-5) var(--space-12) var(--space-5) var(--space-5); background: var(--color-white); border: 1px solid var(--color-neutral-200); border-block-start: 3px solid var(--hue); color: var(--color-ink); text-decoration: none; transition: box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+.prog-list a:hover { box-shadow: var(--shadow-4); transform: translateY(-2px); }
+.prog-list a:focus-visible { outline: 3px solid var(--hue-strong); outline-offset: 2px; }
+.prog-degree { font-size: var(--text-caption); font-weight: var(--weight-bold); letter-spacing: 0.04em; color: var(--hue-strong); }
+.prog-list strong { font: var(--weight-regular) var(--text-h6) / 1.25 var(--font-serif); }
+.prog-spec { font-size: var(--text-sm); color: var(--text-muted); }
+.prog-meta { display: inline-flex; align-items: center; gap: var(--space-1); margin-block-start: auto; padding-block-start: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
+.prog-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.prog-tags em { padding: 0.125rem var(--space-2); background: var(--hue-10); color: var(--hue-strong); font-size: var(--text-caption); font-style: normal; font-weight: var(--weight-semibold); }
+.prog-list :global(.prog-arrow) { position: absolute; inset-block-start: var(--space-5); inset-inline-end: var(--space-5); color: var(--hue-strong); transition: transform var(--duration-fast) var(--ease-standard); }
+.prog-list a:hover :global(.prog-arrow) { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .prog-list a, .prog-list a:hover { transition: none; transform: none; } }

@@ -1,0 +1,19 @@
+---
+import Base from "@/layouts/Base.astro";
+---
+
+<Base title="Page not found">
+  <section class="band">
+    <div class="wrap">
+      <p class="kicker">Error 404</p>
+      <h1>This page has <em>moved</em> or does not exist.</h1>
+      <p class="t-lead">Try the home page, or call the free helpline and we will point you in the right direction.</p>
+      <p><a class="btn" href="/">Go to the home page</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 { max-inline-size: 18ch; margin-block-end: var(--space-6); }
+  .t-lead { color: var(--text-muted); margin-block-end: var(--space-8); }
+</style>

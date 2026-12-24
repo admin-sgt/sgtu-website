@@ -1,0 +1,7 @@
+/* The school's colour, available to every block as --school-*. */
+.school { --school-hue: var(--hue); --school-ink: var(--hue-strong); --school-10: var(--hue-10); }
+.s-block { scroll-margin-block-start: calc(var(--header-height, 5.75rem) + 3.5rem); }
+.s-block[data-surface-s="muted"] { background: var(--color-neutral-50, #f6f7f8); }
+.s-block[data-surface-s="tint"] { background: var(--school-10); }
+.school :global(.block-links) { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-8); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+.school :global(#contact) { scroll-margin-block-start: calc(var(--header-height, 5.75rem) + 3.5rem); }

@@ -1,0 +1,669 @@
+---
+/**
+ * "Menu & Search": a full-screen modal <dialog> with three columns.
+ *   1. Story cards (News / Events / Today / Stories), hidden on small screens
+ *   2. A rail of four tabs: Main menu, Search, Tools & resources, A-Z index
+ *   3. The open tab's panel
+ * Opened by any [data-menu-open="main|search|tools|az"] button.
+ */
+import { Image, Picture } from "astro:assets";
+import lion from "@sgtu/design-system/assets/brand/mascot-lion.png";
+import Icon from "./Icon.astro";
+import SearchBox from "./SearchBox.astro";
+import {
+  athletics, azIndex, importantLinks, mainMenu, popularSearches, storySections, toneOf, tools,
+} from "@/data/menu";
+
+const tabs = [
+  { id: "main", label: "Main menu", short: "Menu", icon: "menu" },
+  { id: "search", label: "Search", short: "Search", icon: "search" },
+  { id: "tools", label: "Tools & resources", short: "Tools", icon: "tools" },
+  { id: "az", label: "A-Z index", short: "A-Z", icon: "index" },
+];
+const az = azIndex();
+const azCount = az.reduce((n, g) => n + g.links.length, 0);
+---
+
+<dialog id="site-menu" class="site-menu" aria-label="Menu and search" data-active="main">
+  <div class="layout">
+    <!-- 1. Story cards -->
+    <section class="stories" data-surface="deep" aria-label="News, events and stories">
+      <div class="stories-inner">
+        {storySections.map((s, i) => (
+          <div class="story-panel" id={`story-${s.id}`} role="tabpanel" aria-labelledby={`story-tab-${s.id}`} hidden={i !== 0}>
+            <ul class="cards">
+              {s.cards.map((c) => (
+                <li class="card">
+                  <a href={c.href}>
+                    <Picture src={c.image} alt={c.alt} widths={[400, 640]} sizes="(min-width: 90rem) 18vw, 24vw" formats={["avif", "webp"]} class="card-img" />
+                    <span class="card-text">
+                      <span class="card-tag" data-tone={toneOf(c.tag)}>{c.tag}</span>
+                      <span class="card-title">{c.title}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="story-more"><a href={s.more.href}>{s.more.label} <span aria-hidden="true">→</span></a></p>
+          </div>
+        ))}
+        <div class="story-tabs" role="tablist" aria-label="Story type" data-tablist="stories">
+          {storySections.map((s, i) => (
+            <button type="button" role="tab" id={`story-tab-${s.id}`} data-tab={s.id} aria-controls={`story-${s.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Tab rail -->
+    <div class="rail" role="tablist" aria-label="Menu sections" aria-orientation="vertical" data-tablist="menu">
+      {tabs.map((t, i) => (
+        <button type="button" role="tab" id={`menu-tab-${t.id}`} data-tab={t.id} aria-controls={`menu-${t.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+          <span class="rail-label"><span class="long">{t.label}</span><span class="short" aria-hidden="true">{t.short}</span></span>
+          <Icon name={t.icon} size={28} />
+        </button>
+      ))}
+    </div>
+
+    <!-- 3. Panels -->
+    <div class="panels">
+      <button type="button" class="close" data-menu-close aria-label="Close menu">
+        <Icon name="close" size={32} />
+      </button>
+
+      <!-- Main menu -->
+      <div class="panel" id="menu-main" role="tabpanel" aria-labelledby="menu-tab-main" tabindex="-1">
+        <h2 class="panel-title">Main menu</h2>
+        <SearchBox id="menu-search-main" label="Search the university website" />
+        <ul class="sections">
+          {mainMenu.map((s) => (
+            <li>
+              {s.links || s.groups ? (
+                <details>
+                  <summary>
+                    <span>{s.label}</span>
+                    <span class="chev-box"><Icon name="chevron-down" size={20} /></span>
+                  </summary>
+                  {s.links && (
+                    <ul class="sub">
+                      {s.links.map((l) => <li data-hue={l.hue}><a href={l.href} class:list={{ "has-hue": l.hue }}>{l.label}</a></li>)}
+                    </ul>
+                  )}
+                  {s.groups?.map((g) => (
+                    <div class="sub-group" data-hue={g.hue}>
+                      <p class="sub-group-title">{g.label}</p>
+                      <ul class="sub">
+                        {g.links.map((l) => <li><a href={l.href} class:list={{ "has-hue": l.hue }}>{l.label}</a></li>)}
+                      </ul>
+                    </div>
+                  ))}
+                </details>
+              ) : (
+                <a class="section-link" href={s.href}>
+                  <span>{s.label}</span>
+                  <span class="chev-box"><Icon name="arrow-up-right" size={20} /></span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+        <a class="athletics" href={athletics.href}>
+          <Image src={lion} alt="" width={64} height={64} class="lion" />
+          <span>SGTU <em>Athletics</em></span>
+        </a>
+        <ul class="plain-links">
+          {importantLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+
+      <!-- Search -->
+      <div class="panel" id="menu-search" role="tabpanel" aria-labelledby="menu-tab-search" tabindex="-1" hidden>
+        <h2 class="panel-title">Search</h2>
+        <h3 class="t-h3 search-heading">Search for <em>anything</em></h3>
+        <SearchBox id="menu-search-full" label="What are you looking for?" placeholder="What are you looking for?" size="lg" />
+        <h3 class="sub-heading">Popular search terms</h3>
+        <ul class="plain-links">
+          {popularSearches.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+
+      <!-- Tools & resources -->
+      <div class="panel" id="menu-tools" role="tabpanel" aria-labelledby="menu-tab-tools" tabindex="-1" hidden>
+        <h2 class="panel-title">Tools &amp; resources</h2>
+        <ul class="tools">
+          {tools.map((t) => (
+            <li>
+              <a href={t.href}>
+                <Icon name={t.icon} size={40} />
+                <span>{t.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- A-Z index -->
+      <div class="panel" id="menu-az" role="tabpanel" aria-labelledby="menu-tab-az" tabindex="-1" hidden>
+        <h2 class="panel-title">A-Z index</h2>
+        <div class="az-filter">
+          <label class="visually-hidden" for="az-filter">Filter the A-Z index</label>
+          <input id="az-filter" type="search" placeholder="Type to filter" autocomplete="off" data-az-filter />
+          <span class="az-filter-icon" aria-hidden="true"><Icon name="filter" size={22} /></span>
+        </div>
+        <p class="az-status" role="status" data-az-status>{azCount} links</p>
+        <div class="az-list">
+          {az.map((g) => (
+            <section class="az-group" data-az-group>
+              <h3>{g.letter}</h3>
+              <ul class="plain-links">
+                {g.links.map((l) => <li data-az-item={l.label.toLowerCase()}><a href={l.href}>{l.label}</a></li>)}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  /* ── Dialog shell ─────────────────────────────────────────────── */
+  .site-menu {
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    overflow: hidden;
+  }
+  .site-menu::backdrop { background: rgb(0 14 22 / 0.55); }
+  :global(html.menu-open) { overflow: hidden; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(22rem, 30rem);
+    block-size: 100%;
+  }
+
+  /* ── 1. Story cards ───────────────────────────────────────────── */
+  .stories {
+    position: relative;
+    overflow: hidden auto;
+    isolation: isolate;
+  }
+  .stories::before {
+    content: "";
+    position: absolute;
+    inset: auto auto 0 0;
+    inline-size: 38%;
+    block-size: 45%;
+    background: var(--color-blue);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+    z-index: -1;
+  }
+  .stories-inner {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100%;
+    padding: var(--space-12) clamp(var(--space-6), 4vw, var(--space-16)) var(--space-10);
+  }
+  .story-panel { flex: 1; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .card a {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    color: var(--color-white);
+    text-decoration: none;
+    box-shadow: var(--shadow-3);
+  }
+  .card a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 14 22 / 0.9) 0%, rgb(0 14 22 / 0.55) 35%, rgb(0 14 22 / 0) 65%);
+  }
+  .card :global(.card-img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-standard);
+  }
+  .card :global(picture) { display: contents; }
+  .card a:hover :global(.card-img) { transform: scale(1.05); }
+  .card-text {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 1;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+    padding: var(--space-5);
+  }
+  .card-tag[data-tone="cyan"] { --tag: var(--color-cyan-70); }
+  .card-tag[data-tone="gold"] { --tag: var(--color-gold); }
+  .card-tag[data-tone="magenta"] { --tag: var(--color-magenta-70); }
+  .card-tag[data-tone="mint"] { --tag: var(--color-mint-70); }
+  .card-tag[data-tone="sky"] { --tag: var(--color-sky-70); }
+  .card-tag[data-tone="pesto"] { --tag: var(--color-pesto); }
+  .card-tag[data-tone="blue"] { --tag: var(--color-blue-40); }
+  .card-tag {
+    padding: 2px var(--space-2);
+    background: var(--tag, var(--color-cyan));
+    color: var(--color-ink);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-bold);
+  }
+  .card-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font: var(--weight-semibold) 1.0625rem / 1.3 var(--font-sans);
+    text-wrap: balance;
+  }
+  .card a:hover .card-title { text-decoration: underline; text-underline-offset: 0.2em; }
+  .story-more { margin-block: var(--space-6) 0; }
+  .story-more a { color: var(--color-white); font-weight: var(--weight-semibold); }
+
+  .story-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) 1.25em;
+    font-size: var(--text-h3);
+    margin-block-start: var(--space-12);
+    padding-block-start: var(--space-8);
+    border-block-start: var(--border-width) solid rgb(255 255 255 / 0.24);
+  }
+  .story-tabs button {
+    position: relative;
+    padding: 0 0 var(--space-2);
+    border: 0;
+    border-block-end: 3px solid transparent;
+    background: none;
+    color: var(--color-deep-blue-40);
+    font: var(--weight-light) 1em / 1.1 var(--font-serif);
+    cursor: pointer;
+  }
+  .story-tabs button + button::before {
+    content: "\\";
+    position: absolute;
+    inset-inline-start: -0.85em;
+    color: var(--color-cyan);
+    font-weight: var(--weight-light);
+  }
+  .story-tabs button:hover { color: var(--color-white); }
+  .story-tabs button[aria-selected="true"] { color: var(--color-white); border-block-end-color: var(--color-cyan); }
+
+  /* ── 2. Rail ──────────────────────────────────────────────────── */
+  /* The rail keeps one width in the grid. When a tab other than Main menu
+     is open it widens to show labels, sliding over the story cards. */
+  .rail {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    inline-size: 5.5rem;
+    background: var(--color-neutral-50);
+    border-inline-start: var(--border-width) solid var(--color-neutral-200);
+    transition: inline-size var(--duration-base) var(--ease-standard), margin var(--duration-base) var(--ease-standard);
+  }
+  .site-menu:not([data-active="main"]) .rail {
+    inline-size: 17rem;
+    margin-inline-start: -11.5rem;
+    box-shadow: var(--shadow-4);
+  }
+  .rail button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-block-size: 6rem;
+    padding-inline: var(--space-6) 1.75rem;
+    border: 0;
+    border-inline-start: 4px solid transparent;
+    border-block-end: var(--border-width) solid var(--color-neutral-200);
+    background: none;
+    color: var(--color-blue);
+    font: var(--weight-semibold) var(--text-sm) / 1.2 var(--font-sans);
+    text-align: start;
+    cursor: pointer;
+  }
+  .rail-label { color: var(--color-ink); white-space: nowrap; }
+  .rail-label .short { display: none; }
+  .rail button { justify-content: flex-end; }
+  .rail button:hover { background: var(--color-white); }
+  .rail button[aria-selected="true"] { background: var(--color-white); border-inline-start-color: var(--color-cyan); }
+  /* Like the reference: on Main menu the rail shrinks to icons. */
+  .site-menu[data-active="main"] .rail-label { display: none; }
+
+  /* ── 3. Panels ────────────────────────────────────────────────── */
+  .panels {
+    position: relative;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    background: var(--color-white);
+    box-shadow: var(--shadow-4);
+  }
+  .site-menu[open] .panels { animation: slide-in var(--duration-slow) var(--ease-enter); }
+  @keyframes slide-in { from { transform: translateX(2rem); opacity: 0; } }
+
+  .close {
+    position: absolute;
+    inset-block-start: var(--space-8);
+    inset-inline-end: var(--space-6);
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border: 0;
+    background: none;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .close:hover { color: var(--color-blue); }
+
+  .panel { padding: var(--space-10) var(--space-8) var(--space-16); }
+  .panel:focus { outline: none; }
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: 3rem;
+    margin-block-end: var(--space-8);
+    font: var(--weight-semibold) var(--text-sm) / 1 var(--font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+  /* Three cyan squares: the brand is square, so diamonds become squares. */
+  .panel-title::after {
+    content: "";
+    inline-size: 2.75rem;
+    block-size: 0.5rem;
+    background: linear-gradient(var(--color-cyan), var(--color-cyan)) 0 0 / 0.5rem 0.5rem no-repeat,
+      linear-gradient(var(--color-cyan), var(--color-cyan)) 1.125rem 0 / 0.5rem 0.5rem no-repeat,
+      linear-gradient(var(--color-cyan), var(--color-cyan)) 2.25rem 0 / 0.5rem 0.5rem no-repeat;
+  }
+
+  /* Main menu sections */
+  .sections { list-style: none; margin: var(--space-8) 0 0; padding: 0; }
+  .sections > li { border-block-end: var(--border-width) solid var(--color-neutral-200); }
+  summary, .section-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    color: var(--color-ink);
+    font: var(--weight-regular) var(--text-h4) / 1.2 var(--font-serif);
+    text-decoration: none;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover, .section-link:hover { color: var(--color-blue); }
+  .chev-box {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    flex: none;
+    background: var(--color-neutral-50);
+    color: var(--color-blue);
+    transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+  }
+  summary:hover .chev-box, .section-link:hover .chev-box { background: var(--color-blue-10); }
+  details[open] > summary .chev-box { transform: rotate(180deg); background: var(--color-blue); color: var(--color-white); }
+  .sub {
+    list-style: none;
+    margin: 0 0 var(--space-4);
+    padding: var(--space-1) 0 0 var(--space-4);
+    border-inline-start: var(--keyline-width) solid var(--color-cyan);
+  }
+  .sub a {
+    display: block;
+    padding-block: var(--space-2);
+    color: var(--color-neutral-700);
+    text-decoration: none;
+  }
+  .sub a:hover { color: var(--color-blue); text-decoration: underline; }
+  /* Faculty links: a square in the family's colour, as on the home page. */
+  .sub a.has-hue { display: flex; align-items: center; gap: var(--space-3); }
+  .sub a.has-hue::before { content: ""; flex: none; inline-size: 0.625rem; block-size: 0.625rem; background: var(--hue); }
+  .sub a.has-hue:hover { color: var(--hue-strong); }
+  /* Families of faculties: a heading and a rule in the family's colour. */
+  .sub-group { margin-block-end: var(--space-4); }
+  .sub-group-title { margin: 0; padding: var(--space-2) var(--space-3); background: var(--hue-10); border-inline-start: var(--keyline-width) solid var(--hue); color: var(--hue-strong); font: var(--weight-regular) var(--text-body) / 1.3 var(--font-serif); }
+  .sub-group .sub { margin-block-end: 0; border-inline-start-color: var(--hue); }
+
+  .athletics {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin: var(--space-10) calc(-1 * var(--space-8)) var(--space-6);
+    padding: var(--space-5) var(--space-8);
+    background: var(--color-neutral-50);
+    border-block: var(--border-width) solid var(--color-neutral-200);
+    color: var(--color-blue);
+    font: var(--weight-semibold) var(--text-h5) / 1 var(--font-sans);
+    text-decoration: none;
+  }
+  .athletics em { font-family: var(--font-serif); font-weight: var(--weight-regular); }
+  .athletics :global(.lion) { inline-size: 3rem; block-size: 3rem; }
+  .athletics:hover { background: var(--color-blue-10); }
+
+  .plain-links { list-style: none; margin: 0; padding: 0; }
+  .plain-links li { border-block-end: var(--border-width) solid var(--color-neutral-200); }
+  .plain-links a {
+    display: block;
+    padding-block: var(--space-3);
+    color: var(--color-blue);
+    text-decoration: none;
+  }
+  .plain-links a:hover { text-decoration: underline; }
+
+  /* Search */
+  .search-heading { margin-block-end: var(--space-6); }
+  .search-heading em { color: var(--color-blue); }
+  .sub-heading {
+    margin-block: var(--space-10) var(--space-3);
+    font: var(--weight-semibold) var(--text-sm) / 1 var(--font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  /* Tools */
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tools a {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--space-4);
+    min-block-size: 9rem;
+    padding: var(--space-5) var(--space-3);
+    background: var(--color-white);
+    border: var(--border-width) solid var(--color-neutral-200);
+    box-shadow: var(--shadow-1);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-align: center;
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  .tools a :global(svg) { color: var(--color-blue); }
+  .tools a:hover { border-color: var(--color-cyan); box-shadow: var(--shadow-2); color: var(--color-blue); }
+
+  /* A-Z */
+  .az-filter {
+    position: relative;
+    display: flex;
+  }
+  .az-filter input {
+    flex: 1;
+    padding: var(--space-3) 4rem var(--space-3) var(--space-5);
+    border: var(--border-width-strong) solid var(--color-neutral-300);
+    border-radius: var(--radius-full);
+    font: var(--text-body) / 1.3 var(--font-sans);
+  }
+  .az-filter input:focus-visible { border-color: var(--color-blue); outline: none; box-shadow: none; }
+  .az-filter-icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    border-radius: 0 var(--radius-full) var(--radius-full) 0;
+    background: var(--color-blue);
+    color: var(--color-white);
+    pointer-events: none;
+  }
+  .az-status { margin-block: var(--space-3) var(--space-4); font-size: var(--text-sm); color: var(--color-neutral-600); }
+  .az-group { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--space-2); padding-block-start: var(--space-3); }
+  .az-group h3 { font: var(--weight-light) var(--text-h4) / 1.6 var(--font-serif); color: var(--color-cyan-strong); }
+  .az-group[hidden], [data-az-item][hidden] { display: none; }
+
+  /* ── Responsive ───────────────────────────────────────────────── */
+  @media (max-width: 79.99rem) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 63.99rem) {
+    .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .stories { display: none; }
+    .rail, .site-menu:not([data-active="main"]) .rail {
+      inline-size: auto;
+      margin: 0;
+      flex-direction: row;
+      align-self: stretch;
+      overflow-x: auto;
+      box-shadow: none;
+      border-block-end: var(--border-width) solid var(--color-neutral-200);
+      padding-inline-end: 4rem; /* room for the close button */
+    }
+    .rail button {
+      flex: 1;
+      flex-direction: column-reverse;
+      justify-content: center;
+      gap: var(--space-2);
+      min-block-size: 5rem;
+      padding-inline: var(--space-3);
+      border-inline-start: 0;
+      border-block-end: 3px solid transparent;
+      font-size: var(--text-caption);
+      text-align: center;
+    }
+    .rail-label, .site-menu[data-active="main"] .rail-label { display: block; min-inline-size: 0; }
+    /* Long label stays for screen readers; the short one is what fits. */
+    .rail-label .long { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .rail-label .short { display: inline; }
+    .rail button[aria-selected="true"] { border-block-end-color: var(--color-cyan); }
+    .panels { box-shadow: none; }
+    .close { position: fixed; inset-block-start: var(--space-4); inset-inline-end: var(--space-2); z-index: 3; background: var(--color-neutral-50); }
+    .panel { padding: var(--space-6) var(--space-gutter) var(--space-12); }
+    .athletics { margin-inline: calc(-1 * var(--space-gutter)); padding-inline: var(--space-gutter); }
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById("site-menu") as HTMLDialogElement | null;
+
+  /** Accessible tabs: click, arrow keys, Home/End. Returns a select(id) function. */
+  function tablist(root: HTMLElement, onSelect?: (id: string) => void) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (id: string, focus = false) => {
+      for (const t of tabs) {
+        const on = t.dataset.tab === id;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls")!);
+        if (panel) panel.hidden = !on;
+        if (on && focus) t.focus();
+      }
+      onSelect?.(id);
+    };
+    root.addEventListener("click", (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
+      if (t) select(t.dataset.tab!);
+    });
+    root.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      if (i < 0) return;
+      const next = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      select(tabs[(next + tabs.length) % tabs.length].dataset.tab!, true);
+    });
+    return select;
+  }
+
+  if (dialog) {
+    const menuTabs = tablist(dialog.querySelector('[data-tablist="menu"]')!, (id) => {
+      dialog.dataset.active = id;
+    });
+    tablist(dialog.querySelector('[data-tablist="stories"]')!);
+
+    const open = (tab: string) => {
+      menuTabs(tab);
+      dialog.showModal();
+      document.documentElement.classList.add("menu-open");
+      // Search goes straight to the search box; other tabs focus their tab.
+      const target = tab === "search"
+        ? dialog.querySelector<HTMLInputElement>("#menu-search-full")
+        : dialog.querySelector<HTMLElement>(`#menu-tab-${tab}`);
+      target?.focus();
+    };
+    for (const btn of document.querySelectorAll<HTMLElement>("[data-menu-open]")) {
+      btn.addEventListener("click", () => open(btn.dataset.menuOpen || "main"));
+    }
+    dialog.querySelector("[data-menu-close]")?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => document.documentElement.classList.remove("menu-open"));
+    // A click on the backdrop area (outside the layout) closes the menu.
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+
+    // A-Z filter
+    const filter = dialog.querySelector<HTMLInputElement>("[data-az-filter]");
+    const status = dialog.querySelector<HTMLElement>("[data-az-status]");
+    const groups = [...dialog.querySelectorAll<HTMLElement>("[data-az-group]")];
+    filter?.addEventListener("input", () => {
+      const q = filter.value.trim().toLowerCase();
+      let shown = 0;
+      for (const g of groups) {
+        let any = false;
+        for (const li of g.querySelectorAll<HTMLElement>("[data-az-item]")) {
+          const match = !q || li.dataset.azItem!.includes(q);
+          li.hidden = !match;
+          if (match) { any = true; shown++; }
+        }
+        g.hidden = !any;
+      }
+      if (status) status.textContent = shown === 1 ? "1 link" : shown ? `${shown} links` : "No links match. Try the Search tab.";
+    });
+  }
+</script>

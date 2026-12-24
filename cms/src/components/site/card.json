@@ -1,0 +1,50 @@
+{
+  "collectionName": "components_site_cards",
+  "info": {
+    "displayName": "Card item",
+    "icon": "dashboard",
+    "description": "A centre, lab, club or theme"
+  },
+  "options": {},
+  "attributes": {
+    "icon": {
+      "type": "string",
+      "required": false
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text",
+      "required": true
+    },
+    "meta": {
+      "type": "string",
+      "required": false
+    },
+    "href": {
+      "type": "string",
+      "required": false
+    },
+    "hue": {
+      "type": "enumeration",
+      "enum": [
+        "cyan",
+        "magenta",
+        "mint",
+        "purple",
+        "gold",
+        "sky",
+        "sweet",
+        "blue"
+      ],
+      "required": false
+    },
+    "photo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "site.photo"
+    }
+  }
+}

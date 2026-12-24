@@ -1,0 +1,20 @@
+.erika-orb {
+  --orb: 1.25rem;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: var(--orb);
+  block-size: var(--orb);
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--color-blue), var(--color-cyan), var(--color-pesto), var(--color-cyan), var(--color-blue));
+  box-shadow: 0 0 calc(var(--orb) * 0.35) rgb(0 174 239 / 0.5);
+  vertical-align: middle;
+  animation: erika-spin 6s linear infinite;
+}
+.erika-orb-md { --orb: 2rem; }
+.erika-orb-lg { --orb: 4rem; }
+.erika-orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 45%); }
+.erika-orb-core { position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 70%); animation: erika-breathe 3s ease-in-out infinite; }
+@keyframes erika-spin { to { transform: rotate(360deg); } }
+@keyframes erika-breathe { 50% { transform: scale(0.7); opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .erika-orb, .erika-orb-core { animation: none; } }

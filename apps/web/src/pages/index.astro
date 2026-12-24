@@ -1,0 +1,237 @@
+---
+/**
+ * University home. Admissions first (the highest-traffic task), then the
+ * breadth of the University: faculties, programmes, the three crest values,
+ * impact, news, campus life, people, outcomes and approvals.
+ */
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import AnnouncementBar from "@sgtu/design-system/components/blocks/AnnouncementBar.astro";
+import Hero from "@sgtu/design-system/components/blocks/Hero.astro";
+import ImageText from "@sgtu/design-system/components/blocks/ImageText.astro";
+import CtaBanner from "@sgtu/design-system/components/blocks/CtaBanner.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import StatGroup from "@sgtu/design-system/components/content/StatGroup.astro";
+import SiteCard from "@sgtu/design-system/components/content/SiteCard.astro";
+import ProgrammeCard from "@sgtu/design-system/components/content/ProgrammeCard.astro";
+import Tabs from "@sgtu/design-system/components/content/Tabs.astro";
+import Card from "@sgtu/design-system/components/content/Card.astro";
+import Gallery from "@sgtu/design-system/components/content/Gallery.astro";
+import PersonCard from "@sgtu/design-system/components/content/PersonCard.astro";
+import Quote from "@sgtu/design-system/components/content/Quote.astro";
+import LogoWall from "@sgtu/design-system/components/content/LogoWall.astro";
+import SearchForm from "@sgtu/design-system/components/forms/SearchForm.astro";
+import { getUniversity } from "@/lib/sites";
+import { asset, img } from "@/lib/media";
+import { applyUrl } from "@/data/university";
+import { catalogue, clusters, levelLabel, levels, schools, shortDuration } from "@/data/academics";
+import { approvals, faculties, hero, impact, lifeMoments, pillars, recruiterQuote, recruiters, stats } from "@/data/legacy/home";
+import { alumni, distinguished } from "@/data/legacy/people";
+import { formatDate, news } from "@/data/legacy/news";
+import { links, site } from "@/data/legacy/site";
+
+const university = await getUniversity();
+const accent = { health: "mint", science: "sky", business: "gold", arts: "magenta" } as const;
+const schoolName = (slug: string) => schools.find((s) => s.slug === slug)?.name;
+
+const figure = (s: (typeof stats)[number]) => `${s.value.toLocaleString("en-IN")}${s.suffix ?? ""}`;
+const homeStats = stats.map((s) => ({ value: figure(s), label: s.label, note: s.note }));
+
+const tabLevels = levels.filter((l) => catalogue.some((c) => c.level === l.id && !c.online)).slice(0, 4);
+const featured = (level: string) =>
+  catalogue
+    .filter((c) => c.level === level && !c.online)
+    .sort((a, b) => Number(Boolean(b.detailed)) - Number(Boolean(a.detailed)))
+    .slice(0, 6);
+
+const pillarLinks = [
+  "https://sgtuniversity.ac.in/life-at-sgt/student-welfare-centre",
+  "https://sgtuniversity.ac.in/research/introduction",
+  links.impact,
+];
+
+const latest = news.filter((n) => !n.poster && n.date).slice(0, 3);
+
+const life = lifeMoments.slice(0, 5).map((m) => ({ ...m.image, caption: m.title }));
+const recruiterLogos = recruiters.map((r) => (asset(r.src) ? img(r.src, r.name) : { src: r.src, alt: r.name, width: r.w, height: r.h }));
+const approvalLogos = approvals.map((a) => ({ src: a.src, alt: a.name, width: 160, height: 80 }));
+const heroImage = img("/media/stills/campus-tower-sunrise.jpg", "The SGT University campus at sunrise");
+---
+
+<SiteLayout site={university} title="SGT University, Gurugram | NAAC A+ Multidisciplinary University" description={site.description}>
+  <AnnouncementBar slot="announcement" text="Admissions 2026–27 are open for diploma, undergraduate, postgraduate and doctoral programmes." href={applyUrl} linkLabel="Apply now" />
+
+  <Hero variant="field" image={heroImage} eyebrow={hero.kicker} lead="Nineteen faculties, a teaching hospital and a 70-acre campus in Gurugram, where learning connects with practice.">
+    <Fragment slot="title">Learning starts <em>with</em> Experience.</Fragment>
+    <Fragment slot="actions">
+      <Button href={applyUrl} external>Apply now</Button>
+      <Button href="/programmes" variant="secondary">Find a programme</Button>
+    </Fragment>
+  </Hero>
+
+  <!-- Programme finder -->
+  <section class="finder" data-surface="tint" aria-labelledby="finder-title">
+    <div class="container finder-inner">
+      <h2 id="finder-title" class="t-h4">Find your programme</h2>
+      <SearchForm action="/programmes" id="home-q" label="Search programmes" placeholder="Try MBBS, B.Tech, MBA, nursing…" class="finder-search" />
+      <ul class="levels" role="list" aria-label="Browse by level">
+        {levels.map((l) => <li><a href={`/programmes?level=${l.id}`}>{l.plural}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <Section surface="brand" space="sm" labelledby="numbers" accentEdge="top">
+    <h2 id="numbers" class="visually-hidden">SGT University in numbers</h2>
+    <StatGroup columns={3} items={homeStats} source="Figures as published on sgtuniversity.ac.in, November 2026." />
+  </Section>
+
+  <!-- Faculties -->
+  <Section id="faculties" labelledby="faculties-title">
+    <SectionHeader id="faculties-title" eyebrow="Academics" lead={faculties.intro} action={{ label: "All faculties", href: "/academics" }}>
+      <Fragment slot="title">Multiple disciplines, <em>infinite</em> possibilities</Fragment>
+    </SectionHeader>
+    <div class="stack" data-space="xl">
+      {
+        clusters.map((c) => (
+          <div class="cluster-block">
+            <h3 class="t-h6 cluster-title">{c.label}</h3>
+            <div class="grid" data-cols="4">
+              {schools
+                .filter((s) => s.cluster === c.id)
+                .map((s) => (
+                  <SiteCard name={s.name} href={`/${s.slug}`} accent={accent[s.cluster]} image={s.thumb} kindLabel="Faculty" headingLevel={4} />
+                ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </Section>
+
+  <!-- Programmes -->
+  <Section surface="muted" labelledby="programmes-title">
+    <SectionHeader id="programmes-title" eyebrow="Programmes" title="Diploma to doctorate" lead="Undergraduate, postgraduate, doctoral and diploma programmes, on campus and online." action={{ label: `Browse all ${catalogue.length} programmes`, href: "/programmes" }} />
+    <Tabs label="Programme level" tabs={tabLevels.map((l) => ({ id: l.id, label: l.plural }))}>
+      {
+        tabLevels.map((l) => (
+          <div slot={l.id} class="grid" data-cols="3">
+            {featured(l.id).map((p) => (
+              <ProgrammeCard title={p.name} href={p.href} level={p.level} school={schoolName(p.school)} duration={shortDuration(p.duration)} mode={p.mode ?? undefined} />
+            ))}
+          </div>
+        ))
+      }
+    </Tabs>
+  </Section>
+
+  <!-- Leadership, Innovation, Ethics -->
+  <Section labelledby="values-title">
+    <SectionHeader id="values-title" eyebrow="Our values" align="center" lead="The three words on the University crest, and what they mean on campus.">
+      <Fragment slot="title">Leadership, Innovation, <em>Ethics</em></Fragment>
+    </SectionHeader>
+    <div class="stack values" data-space="xl">
+      {
+        pillars.map((p, i) => (
+          <ImageText image={p.image} eyebrow={p.word} title={p.title} reverse={i % 2 === 1} headingLevel={3}>
+            <p>{p.body}</p>
+            <Button slot="actions" href={pillarLinks[i]} variant="tertiary">{p.link.label}</Button>
+          </ImageText>
+        ))
+      }
+    </div>
+  </Section>
+
+  <!-- Impact -->
+  <Section surface="deep" labelledby="impact-title" accentEdge="start">
+    <SectionHeader id="impact-title" eyebrow={`Times Higher Education Impact Rankings ${impact.year}`} action={{ label: "About the rankings", href: links.impact }}>
+      <Fragment slot="title">Measured by the <em>good</em> it does</Fragment>
+    </SectionHeader>
+    <StatGroup
+      columns={3}
+      items={[
+        { value: impact.overall, label: "Overall, worldwide" },
+        ...impact.sdgs.slice(0, 2).map((s) => ({ value: s.rank, label: s.name, note: `SDG ${s.sdg}` })),
+      ]}
+      source={`Source: THE Impact Rankings ${impact.year}.`}
+    />
+  </Section>
+
+  <!-- News -->
+  <Section labelledby="news-title">
+    <SectionHeader id="news-title" eyebrow="News and events" title="From the campus" action={{ label: "All news and events", href: "/news-and-events" }} />
+    <div class="grid" data-cols="3">
+      {
+        latest.map((n) => (
+          <Card
+            title={n.title}
+            href={`/news-and-events/${n.slug}`}
+            eyebrow={n.school ? schoolName(n.school) ?? n.category : n.category}
+            image={n.image}
+            meta={n.date ? [{ icon: "calendar", text: formatDate(n.date)!, label: "Published" }] : undefined}
+          />
+        ))
+      }
+    </div>
+  </Section>
+
+  <!-- Campus life -->
+  <Section surface="muted" labelledby="life-title">
+    <SectionHeader id="life-title" eyebrow="Campus life" lead="Clubs, festivals, sport, NCC and hostels on a 70-acre campus." action={{ label: "Clubs and societies", href: "/clubs" }}>
+      <Fragment slot="title">Life <em>beyond</em> the lecture hall</Fragment>
+    </SectionHeader>
+    <Gallery layout="mosaic" images={life} label="Campus life at SGT University" />
+  </Section>
+
+  <!-- People -->
+  <Section labelledby="people-title">
+    <SectionHeader id="people-title" eyebrow="Distinguished personalities" title="Guided by experience" lead="Members of the board, advisors and centre directors." />
+    <div class="grid" data-cols="3">
+      {distinguished.slice(0, 6).map((p) => <PersonCard name={p.name} role={p.title} photo={p.image} variant="compact" />)}
+    </div>
+  </Section>
+
+  <Section surface="tint" labelledby="alumni-title">
+    <SectionHeader id="alumni-title" eyebrow="Alumni" title="In their words" />
+    <div class="grid" data-cols="2">
+      {alumni.slice(0, 4).map((a) => <Quote quote={a.quote} name={a.name} role={a.role} />)}
+    </div>
+  </Section>
+
+  <!-- Placements and approvals -->
+  <Section labelledby="careers-title">
+    <div class="split" data-ratio="5:7" data-align="start">
+      <div class="stack" data-space="lg">
+        <SectionHeader id="careers-title" eyebrow="Careers" title="Where graduates go" lead="The Corporate Resource Centre grooms, counsels and places students with recruiters across health, technology, finance and industry." />
+        <Quote quote={recruiterQuote.quote} name="Recruiter feedback" role="Corporate Resource Centre" />
+      </div>
+      <LogoWall logos={recruiterLogos} label="Recruiters" />
+    </div>
+  </Section>
+
+  <Section surface="muted" space="sm" labelledby="approvals-title">
+    <h2 id="approvals-title" class="t-h4 approvals-title">Recognised and approved by</h2>
+    <LogoWall logos={approvalLogos} label="Statutory approvals" />
+  </Section>
+
+  <Section>
+    <CtaBanner text={`Talk to the admissions team on ${site.tollFree} (toll free), or apply online today.`} image={img("/media/stills/convocation.jpg", "Graduates throw their caps at convocation")}>
+      <Fragment slot="title">Ready to <em>apply</em>?</Fragment>
+      <Fragment slot="actions">
+        <Button href={applyUrl} external>Apply now</Button>
+        <Button href={site.tollFreeHref} variant="secondary" icon="phone" iconPosition="start">Call {site.tollFree}</Button>
+      </Fragment>
+    </CtaBanner>
+  </Section>
+</SiteLayout>
+
+<style>
+  .finder { padding-block: var(--space-8); border-block-end: var(--border-width) solid var(--border); }
+  .finder-inner { display: grid; gap: var(--space-4) var(--space-8); align-items: center; }
+  @media (min-width: 64rem) { .finder-inner { grid-template-columns: auto minmax(20rem, 28rem) 1fr; } }
+  .levels { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; list-style: none; }
+  .levels a { display: inline-flex; align-items: center; min-block-size: 2.5rem; padding-inline: var(--space-4); border: var(--border-width) solid var(--border-strong); background: var(--color-white); color: var(--color-blue); font-size: var(--text-sm); font-weight: var(--weight-semibold); text-decoration: none; border-radius: var(--radius-control); }
+  .levels a:hover { border-color: var(--color-blue); background: var(--color-blue); color: var(--color-white); }
+  .cluster-title { padding-block-end: var(--space-3); margin-block-end: var(--space-5); border-block-end: var(--border-width) solid var(--border); color: var(--text-muted); }
+  .approvals-title { margin-block-end: var(--space-6); }
+</style>

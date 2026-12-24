@@ -1,0 +1,85 @@
+---
+import DocLayout from "../layouts/DocLayout.astro";
+import DocSection from "../components/DocSection.astro";
+import Example from "../components/Example.astro";
+import Rules from "../components/Rules.astro";
+import DataTable from "@sgtu/design-system/components/content/DataTable.astro";
+import SiteHeader from "@sgtu/design-system/components/navigation/SiteHeader.astro";
+import SiteFooter from "@sgtu/design-system/components/navigation/SiteFooter.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import SiteCard from "@sgtu/design-system/components/content/SiteCard.astro";
+import { siteKinds } from "@sgtu/design-system/tokens";
+import type { SiteIdentity } from "@sgtu/design-system/lib/types.ts";
+import { demoContact, demoFooterColumns, demoSchoolNav, demoUtility } from "../data/demo-nav";
+import { photos } from "../lib/photos";
+
+const examples: { site: SiteIdentity; nav: { label: string; href: string }[]; image: (typeof photos)[keyof typeof photos] }[] = [
+  { site: { kind: "school", name: "Faculty of Engineering and Technology", shortName: "Engineering", href: "#", accent: "sky" }, nav: demoSchoolNav as never, image: photos.computerLab },
+  { site: { kind: "centre", name: "Centre of Excellence in Medical Cobotics", shortName: "Medical Cobotics", href: "#", accent: "purple" }, nav: [{ label: "About", href: "#" }, { label: "Research", href: "#" }, { label: "Facilities", href: "#" }, { label: "People", href: "#" }, { label: "Contact", href: "#" }], image: photos.labChemistry },
+  { site: { kind: "club", name: "Music Club", shortName: "Music Club", href: "#", accent: "coral" }, nav: [{ label: "About", href: "#" }, { label: "Events", href: "#" }, { label: "Gallery", href: "#" }, { label: "Join", href: "#" }], image: photos.dance },
+];
+
+const registry = `// apps/web/src/content/sites.json
+{
+  "id": "engineering",
+  "kind": "school",
+  "name": "Faculty of Engineering and Technology",
+  "shortName": "Engineering",
+  "path": "/engineering",
+  "accent": "sky",
+  "parent": "university",
+  "cluster": "science",
+  "description": "Programmes, departments, faculty and research…",
+  "nav": []          // empty = the default navigation for a school
+}`;
+---
+
+<DocLayout section="Design System" title="Microsites" lead="One platform, one domain, many sites. Faculties, centres of excellence, departments, clubs and offices each get their own home, navigation and accent, inside the University's header, footer and components.">
+  <DocSection id="model" title="The model" intro="Every site is one entry in the site registry (apps/web/src/content/sites.json, later a Strapi collection). The entry decides the URL, the lockup, the navigation and the accent. Pages never hard-code which site they belong to.">
+    <DataTable
+      caption="Site kinds"
+      columns={["Kind", "Lockup", "Default accent", "URL pattern"]}
+      rows={Object.entries(siteKinds).map(([k, v]) => [
+        v.label,
+        v.lockup === "logo" ? "University logo" : "Stacked logo + unit name",
+        v.defaultAccent,
+        { university: "/", school: "/{school} (today's URLs)", centre: "/centres/{slug}", department: "/{school}/departments/{slug}", club: "/clubs/{slug}", office: "/{slug}" }[k] ?? "",
+      ])}
+    />
+    <Example title="Registry entry" padding="md" code={registry}><p class="t-small">Add a microsite by adding an entry; the build creates its home page, header, footer band and sitemap entry.</p></Example>
+  </DocSection>
+
+  <DocSection id="accents" title="Accent assignment" intro="Faculties share an accent by cluster, so related faculties read as a family; centres default to Purple and clubs to Coral, and can pick any secondary colour. The accent is the only colour a microsite changes.">
+    <div class="grid" data-cols="4">
+      <SiteCard name="Health & Medical Sciences" kindLabel="8 faculties" accent="mint" href="#accents" />
+      <SiteCard name="Science, Technology & Agriculture" kindLabel="3 faculties" accent="sky" href="#accents" />
+      <SiteCard name="Business, Law & Hospitality" kindLabel="3 faculties" accent="gold" href="#accents" />
+      <SiteCard name="Arts, Media, Design & Education" kindLabel="5 faculties" accent="magenta" href="#accents" />
+    </div>
+    <Rules
+      dos={["Change: name, accent, navigation, photography, content.", "Use the accent for edges, key-lines, tags, the active navigation bar and card bars.", "Link back to the University in every header and footer (automatic)."]}
+      donts={["Change: logo, typefaces, header, footer, buttons, link colour.", "Make a separate logo, mascot or colour scheme for a unit.", "Use the accent as a large background or for body text."]}
+    />
+  </DocSection>
+
+  <DocSection id="headers" title="Microsite chrome" intro="Utility bar links back to the University. At 64rem and up the masthead shows the unit lockup; below that, the stacked logo plus a name bar with the accent edge.">
+    {
+      examples.map(({ site, nav, image }, i) => (
+        <Example padding="none" title={`${siteKinds[site.kind].label}: ${site.name}`} accent={site.accent}>
+          <SiteHeader site={site} nav={nav} utility={demoUtility} cta={{ label: "Apply now", href: "#" }} uid={`ms${i}`} currentPath="/x" universityHref="#" />
+          <PageHeader eyebrow={siteKinds[site.kind].label} title={site.name} lead="Page content goes here." breadcrumbs={[{ label: "Home", href: "#" }, { label: site.shortName ?? site.name, href: "#" }]} image={image} />
+        </Example>
+      ))
+    }
+    <Example padding="none" title="Microsite footer: unit band above the University footer" accent="sky">
+      <SiteFooter
+        site={examples[0].site}
+        columns={demoFooterColumns}
+        contact={demoContact}
+        siteContact={{ address: ["Block B, SGT University"], phone: { label: "+91 124 000 0000", href: "#" }, email: { label: "engineering@sgtuniversity.org", href: "#" } }}
+        siteLinks={[{ label: "Programmes", href: "#" }, { label: "Departments", href: "#" }, { label: "Faculty", href: "#" }, { label: "Contact", href: "#" }]}
+        universityHref="#"
+      />
+    </Example>
+  </DocSection>
+</DocLayout>

@@ -1,0 +1,123 @@
+/*
+ * Site styles (v3 design, loaded into the `site` cascade layer by app/globals.css). Colour, type and spacing come from the shared design-system
+ * tokens (imported before this file); everything below is new to v3.
+ * Brand rules kept: square shapes, Fraunces Light headlines with one italic
+ * word, Inter body, SGTU Blue for actions, Cyan only as edges and fills.
+ */
+
+/* ── Layout ────────────────────────────────────────────────────────── */
+.wrap {
+  width: min(100% - 2 * var(--space-gutter), var(--container));
+  margin-inline: auto;
+}
+.wrap-wide {
+  width: min(100% - 2 * var(--space-gutter), var(--container-wide));
+  margin-inline: auto;
+}
+.band { padding-block: var(--space-section); }
+.band-sm { padding-block: var(--space-section-sm); }
+
+/* Section heading: eyebrow with a cyan rule, then a title. */
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--highlight);
+  margin-block-end: var(--space-5);
+}
+.kicker::before {
+  content: "";
+  inline-size: var(--space-8);
+  block-size: var(--keyline-width);
+  background: var(--color-cyan);
+}
+
+.section-head {
+  display: grid;
+  gap: var(--space-6);
+  margin-block-end: var(--space-12);
+}
+@media (min-width: 64rem) {
+  .section-head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: var(--space-16);
+  }
+}
+.section-head p { color: var(--text-muted); font-size: var(--text-lead); max-inline-size: var(--measure-narrow); }
+
+/* ── Actions ───────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 3rem;
+  padding: var(--space-3) var(--space-6);
+  border: var(--border-width-strong) solid var(--action);
+  border-radius: var(--radius-control);
+  background: var(--action);
+  color: var(--action-ink);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-body);
+  white-space: nowrap;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.btn:hover { background: var(--action-hover); border-color: var(--action-hover); color: var(--action-ink); text-decoration: none; }
+.btn-quiet { background: transparent; color: var(--action-quiet); }
+.btn-quiet:hover { background: var(--action-quiet-hover-bg); border-color: var(--action-quiet); color: var(--action-quiet); }
+.btn .arrow { transition: transform var(--duration-fast) var(--ease-standard); }
+.btn:hover .arrow { transform: translateX(3px); }
+
+/* Text link with an arrow. */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  border-block-end: var(--border-width-strong) solid currentColor;
+  padding-block-end: 2px;
+}
+.more:hover { text-decoration: none; }
+
+/* ── Media ─────────────────────────────────────────────────────────── */
+.cover { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+.visually-hidden {
+  position: absolute !important;
+  inline-size: 1px; block-size: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  inset-block-start: -10rem;
+  z-index: var(--z-toast);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-blue);
+  color: var(--color-white);
+}
+.skip:focus { inset-block-start: var(--space-4); }
+
+/* Hue sets: data-hue="cyan|magenta|mint|purple|gold|sky|sweet|blue" gives a
+   block its colour as --hue (base), --hue-strong (text and fills that carry
+   white text, AA), --hue-10 and --hue-40 (tints). */
+[data-hue="cyan"] { --hue: var(--color-cyan); --hue-strong: var(--color-cyan-strong); --hue-10: var(--color-cyan-10); --hue-40: var(--color-cyan-40); }
+[data-hue="magenta"] { --hue: var(--color-magenta); --hue-strong: var(--color-magenta-strong); --hue-10: var(--color-magenta-10); --hue-40: var(--color-magenta-40); }
+[data-hue="mint"] { --hue: var(--color-mint); --hue-strong: var(--color-mint-strong); --hue-10: var(--color-mint-10); --hue-40: var(--color-mint-40); }
+[data-hue="purple"] { --hue: var(--color-purple); --hue-strong: var(--color-purple-strong); --hue-10: var(--color-purple-10); --hue-40: var(--color-purple-40); }
+[data-hue="gold"] { --hue: var(--color-gold); --hue-strong: var(--color-gold-strong); --hue-10: var(--color-gold-10); --hue-40: var(--color-gold-40); }
+[data-hue="sky"] { --hue: var(--color-sky); --hue-strong: var(--color-sky-strong); --hue-10: var(--color-sky-10); --hue-40: var(--color-sky-40); }
+[data-hue="sweet"] { --hue: var(--color-sweet); --hue-strong: var(--color-sweet-strong); --hue-10: var(--color-sweet-10); --hue-40: var(--color-sweet-40); }
+[data-hue="blue"] { --hue: var(--color-blue); --hue-strong: var(--color-blue-strong); --hue-10: var(--color-blue-10); --hue-40: var(--color-blue-40); }
+
+/* "Preview" label for sections that hold placeholder content. */
+.preview-tag { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); padding: var(--space-1) var(--space-3); border: 1px dashed currentColor; border-radius: var(--radius-full); color: var(--text-muted); font-size: var(--text-caption); font-weight: var(--weight-semibold); }
+
+/* Icons (components/Icon.tsx). */
+.v3-icon { display: block; flex: none; }

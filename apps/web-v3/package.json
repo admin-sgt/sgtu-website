@@ -1,0 +1,22 @@
+{
+  "name": "@sgtu/web-v3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4330",
+    "build": "astro build",
+    "preview": "astro preview --port 4330",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@sgtu/design-system": "workspace:*",
+    "astro": "^7.4.13",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.187.0",
+    "typescript": "^6.0.3"
+  }
+}

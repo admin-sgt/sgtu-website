@@ -1,0 +1,56 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import DocSection from "../../components/DocSection.astro";
+import Example from "../../components/Example.astro";
+import Rules from "../../components/Rules.astro";
+import SiteHeader from "@sgtu/design-system/components/navigation/SiteHeader.astro";
+import SiteFooter from "@sgtu/design-system/components/navigation/SiteFooter.astro";
+import Breadcrumbs from "@sgtu/design-system/components/navigation/Breadcrumbs.astro";
+import Pagination from "@sgtu/design-system/components/navigation/Pagination.astro";
+import SubNav from "@sgtu/design-system/components/navigation/SubNav.astro";
+import { demoAudience, demoContact, demoFooterColumns, demoNav, demoSocial, demoUtility } from "../../data/demo-nav";
+
+const university = { kind: "university" as const, name: "SGT University", href: "#", accent: "cyan" as const };
+---
+
+<DocLayout section="Components" title="Navigation" lead="Header, footer and wayfinding. The same header serves the University and every microsite; the site registry decides which logo or lockup, which navigation and which accent.">
+  <DocSection id="header" title="SiteHeader" intro="Utility bar (scrolls away) and sticky masthead. Mega panels open on click, not hover, close on Escape or click outside, and use the disclosure pattern so screen readers hear 'button, collapsed'. Below 64rem a menu button opens a modal drawer.">
+    <Example padding="none" title="University" note="Open About or Academics. Narrow the window to see the drawer and stacked logo." code={`<SiteHeader site={site} nav={nav} audience={audience} utility={utility} cta={{ label: "Apply now", href: applyUrl, external: true }} />`}>
+      <div class="frame">
+        <SiteHeader site={university} nav={demoNav} audience={demoAudience} utility={demoUtility} cta={{ label: "Apply now", href: "#" }} currentPath="/x" uid="uni" />
+        <div class="filler"></div>
+      </div>
+    </Example>
+    <p class="t-small t-muted">Microsite headers are on the <a href="/microsites">Microsites</a> page.</p>
+    <Rules dos={["Keep top-level items to six or fewer, named for what visitors look for.", "Give every panel an overview link.", "Keep Apply now as the only button in the header."]} donts={["Open panels on hover.", "Nest panels more than one level.", "Put campaign banners inside the header; use AnnouncementBar above it."]} />
+  </DocSection>
+
+  <DocSection id="footer" title="SiteFooter" intro="Deep Blue, then an Almost Black legal bar. Microsites add their own band on top (see Microsites).">
+    <Example padding="none">
+      <SiteFooter site={university} columns={demoFooterColumns} contact={demoContact} social={demoSocial} legal={[{ label: "Privacy", href: "#" }, { label: "Terms", href: "#" }, { label: "Accessibility", href: "#" }]} universityHref="#" />
+    </Example>
+  </DocSection>
+
+  <DocSection id="breadcrumbs" title="Breadcrumbs" intro="Derived from the site / department / programme relation. Emits BreadcrumbList JSON-LD.">
+    <Example code={`<Breadcrumbs items={[{ label: "Home", href: "/" }, …]} />`}>
+      <Breadcrumbs schema={false} items={[{ label: "Home", href: "#" }, { label: "Engineering", href: "#" }, { label: "Programmes", href: "#" }, { label: "B.Tech Computer Science and Engineering", href: "#" }]} />
+    </Example>
+  </DocSection>
+
+  <DocSection id="subnav" title="SubNav" intro="Sections within an area or microsite. Scrolls sideways on small screens; can stick under the masthead.">
+    <Example padding="none" code={`<SubNav label="Programme" items={[…]} current="/engineering/programmes/btech-cse/fees" sticky />`}>
+      <SubNav label="Programme" current="#fees" items={[{ label: "Overview", href: "#overview" }, { label: "Curriculum", href: "#curriculum" }, { label: "Eligibility", href: "#eligibility" }, { label: "Fees", href: "#fees" }, { label: "Careers", href: "#careers" }, { label: "FAQs", href: "#faqs" }]} />
+    </Example>
+  </DocSection>
+
+  <DocSection id="pagination" title="Pagination">
+    <Example code={`<Pagination current={4} total={12} href={(n) => \`/news?page=\${n}\`} />`}>
+      <Pagination current={4} total={12} href={(n) => `#page-${n}`} />
+    </Example>
+  </DocSection>
+</DocLayout>
+
+<style>
+  .frame { position: relative; }
+  .filler { block-size: 22rem; background: repeating-linear-gradient(135deg, var(--color-neutral-50) 0 12px, var(--color-white) 12px 24px); }
+</style>

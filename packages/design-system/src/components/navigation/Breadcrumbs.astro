@@ -1,0 +1,45 @@
+---
+/**
+ * Breadcrumb trail. The last item is the current page. Emits schema.org
+ * BreadcrumbList JSON-LD unless `schema={false}`.
+ */
+import Icon from "../primitives/Icon.astro";
+import type { LinkItem } from "../../lib/types.ts";
+
+type Props = { items: Pick<LinkItem, "label" | "href">[]; schema?: boolean; class?: string };
+const { items, schema = true, class: className } = Astro.props;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map((item, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: item.label,
+    item: new URL(item.href, Astro.site ?? Astro.url).href,
+  })),
+};
+---
+
+<nav aria-label="Breadcrumb" class:list={["crumbs", className]}>
+  <ol role="list">
+    {
+      items.map((item, i) => (
+        <li>
+          {i > 0 && <Icon name="chevron-right" size="sm" class="sep" />}
+          {i === items.length - 1 ? <a href={item.href} aria-current="page">{item.label}</a> : <a href={item.href}>{item.label}</a>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+{schema && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+<style>
+  ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); padding: 0; list-style: none; font-size: var(--text-sm); }
+  li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  a { color: var(--text-muted); text-decoration: none; }
+  a:hover { color: var(--link); text-decoration: underline; }
+  a[aria-current="page"] { color: var(--text); font-weight: var(--weight-medium); }
+  .sep { color: var(--text-muted); opacity: 0.7; }
+</style>

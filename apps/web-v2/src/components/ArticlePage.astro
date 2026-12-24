@@ -1,0 +1,80 @@
+---
+/**
+ * One news item, event or blog post of a school, from the CMS. Used by
+ * [school]/news-and-events/[slug] and [school]/blogs/[slug].
+ */
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import Media from "@sgtu/design-system/components/content/Media.astro";
+import Gallery from "@sgtu/design-system/components/content/Gallery.astro";
+import Card from "@sgtu/design-system/components/content/Card.astro";
+import MetaList from "@sgtu/design-system/components/primitives/MetaList.astro";
+import Tag from "@sgtu/design-system/components/primitives/Tag.astro";
+import { formatDate } from "@/data/legacy/news";
+import { getSchool } from "@/data/academics";
+import { cmsArticles, cmsImage, markdown, type CmsArticle } from "@/lib/cms";
+import { siteFor } from "@/lib/school";
+
+type Props = { school: string; article: CmsArticle };
+const { school: slug, article: a } = Astro.props;
+const school = getSchool(slug)!;
+const site = await siteFor(slug);
+const isBlog = a.kind === "blog";
+const section = isBlog ? { label: "Blogs", path: "blogs" } : { label: "News and events", path: "news-and-events" };
+const base = `/${slug}/${section.path}`;
+const label = { news: "News", event: "Event", blog: "Blog" }[a.kind];
+const image = cmsImage(a.image, a.title, "large");
+const gallery = (a.gallery ?? []).flatMap((g) => cmsImage(g, a.title, "medium") ?? []);
+const more = cmsArticles(slug, isBlog ? ["blog"] : ["news", "event"]).filter((x) => x.slug !== a.slug).slice(0, 3);
+const description = a.seo?.metaDescription ?? a.summary ?? undefined;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": a.kind === "event" ? "Event" : isBlog ? "BlogPosting" : "NewsArticle",
+  [a.kind === "event" ? "name" : "headline"]: a.title,
+  ...(a.date ? { [a.kind === "event" ? "startDate" : "datePublished"]: a.date } : {}),
+  ...(image ? { image: image.src } : {}),
+  ...(a.kind === "event"
+    ? { location: { "@type": "Place", name: "SGT University, Gurugram" } }
+    : { publisher: { "@type": "CollegeOrUniversity", name: "SGT University" } }),
+};
+---
+
+<SiteLayout site={site} title={a.title} description={description?.slice(0, 160)} ogImage={image ? { url: image.src as string, alt: image.alt } : undefined}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+  <PageHeader
+    eyebrow={school.shortName}
+    title={a.title}
+    breadcrumbs={[
+      { label: "Home", href: "/" },
+      { label: school.shortName, href: `/${slug}` },
+      { label: section.label, href: base },
+      { label: a.title.length > 40 ? a.title.slice(0, 40) + "…" : a.title, href: `${base}/${a.slug}` },
+    ]}
+  >
+    <div class="cluster">
+      <Tag tone="brand">{label}</Tag>
+      {a.date && <MetaList items={[{ icon: "calendar", text: formatDate(a.date)!, label: "Published" }]} />}
+    </div>
+  </PageHeader>
+  <Section width="narrow" space="sm">
+    <article class="stack" data-space="lg">
+      {image && <Media image={image} ratio="16:9" priority />}
+      <div class="prose" set:html={markdown(a.body) || (a.summary ? `<p>${a.summary}</p>` : "")} />
+      {gallery.length > 0 && <Gallery images={gallery} label="Photographs" />}
+      {a.legacyUrl && <p class="t-caption">Originally published on <a href={a.legacyUrl}>sgtuniversity.ac.in</a>.</p>}
+    </article>
+  </Section>
+  {more.length > 0 && (
+    <Section surface="muted" labelledby="more">
+      <h2 id="more" class="t-h3 more-title">More {isBlog ? "articles" : "news"} from {school.shortName}</h2>
+      <div class="grid" data-cols="3">
+        {more.map((m) => <Card title={m.title} href={`${base}/${m.slug}`} eyebrow={{ news: "News", event: "Event", blog: "Blog" }[m.kind]} image={cmsImage(m.image, m.title, "medium")} headingLevel={3} meta={m.date ? [{ icon: "calendar", text: formatDate(m.date)!, label: "Published" }] : undefined} />)}
+      </div>
+    </Section>
+  )}
+</SiteLayout>
+
+<style>
+  .more-title { margin-block-end: var(--space-8); }
+</style>

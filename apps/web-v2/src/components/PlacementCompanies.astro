@@ -1,0 +1,57 @@
+---
+/**
+ * "Where our graduates are placed": the 98 recruiter logos published by the
+ * Corporate Resource Centre, in two rows scrolling in opposite directions.
+ * Pauses on hover or focus, and becomes a static,
+ * scrollable row for visitors who prefer reduced motion.
+ * Used on the home page and the admissions page.
+ */
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import Img from "@sgtu/design-system/components/primitives/Img.astro";
+import { recruiterCompanies } from "@/data/recruiters";
+import { img } from "@/lib/media";
+
+type Props = { id?: string; surface?: "light" | "muted" | "tint" };
+const { id = "placed", surface } = Astro.props;
+
+const logos = recruiterCompanies.map((c) => img(c.file, c.name));
+const half = Math.ceil(logos.length / 2);
+const rows = [logos.slice(0, half), logos.slice(half)];
+---
+
+<Section id={id} labelledby={`${id}-h`} space="sm" surface={surface} class="placed">
+  <SectionHeader id={`${id}-h`} eyebrow="Placements" lead="Recruiters who have hired SGT University graduates, from technology and finance to hospitals, hospitality and media." action={{ label: "Corporate Resource Centre", href: "https://sgtuniversity.ac.in/corporate-resource-center" }}>
+    <Fragment slot="title">Where our graduates <em>are</em> placed</Fragment>
+  </SectionHeader>
+  <div class="marquee" data-marquee>
+    {
+      rows.map((row, r) => (
+        <div class="marquee-row" data-dir={r ? "right" : "left"}>
+          <ul class="marquee-track" role="list" aria-label={r ? "Recruiters, continued" : "Recruiters"}>
+            {row.map((c) => <li><Img image={c} sizes="10rem" /></li>)}
+          </ul>
+          <ul class="marquee-track" role="list" aria-hidden="true">
+            {row.map((c) => <li><Img image={c} sizes="10rem" /></li>)}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</Section>
+
+<style>
+  .marquee { display: flex; flex-direction: column; gap: var(--space-3); }
+  .marquee-row { display: flex; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .marquee-track { display: flex; flex: none; gap: var(--space-3); margin: 0; padding: 0 var(--space-3) 0 0; list-style: none; animation: marquee 150s linear infinite; }
+  .marquee-row[data-dir="right"] .marquee-track { animation-direction: reverse; }
+  .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+  @keyframes marquee { to { transform: translateX(-100%); } }
+  .marquee-track li { display: grid; place-items: center; flex: none; inline-size: 11rem; aspect-ratio: 9 / 4; padding: var(--space-2) var(--space-3); background: var(--color-white); border: var(--border-width) solid var(--color-neutral-200); }
+  .marquee-track :global(img) { inline-size: 100%; block-size: 100%; object-fit: contain; }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; }
+    .marquee-row { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    .marquee-track[aria-hidden] { display: none; }
+  }
+</style>

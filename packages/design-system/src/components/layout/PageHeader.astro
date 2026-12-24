@@ -1,0 +1,54 @@
+---
+/**
+ * Header for inner pages: breadcrumbs, eyebrow, title, lead, optional image.
+ * Use Hero for landing pages, PageHeader for everything below them.
+ */
+import Breadcrumbs from "../navigation/Breadcrumbs.astro";
+import Img from "../primitives/Img.astro";
+import type { ImageRef, LinkItem } from "../../lib/types.ts";
+
+type Props = {
+  title?: string;
+  eyebrow?: string;
+  lead?: string;
+  breadcrumbs?: Pick<LinkItem, "label" | "href">[];
+  image?: ImageRef;
+  surface?: "light" | "tint" | "brand" | "deep";
+  class?: string;
+};
+const { title, eyebrow, lead, breadcrumbs, image, surface = "light", class: className } = Astro.props;
+const hasTitleSlot = Astro.slots.has("title");
+---
+
+<header class:list={["ph", className]} data-surface={surface} data-has-image={image ? "" : undefined}>
+  <div class="container">
+    {breadcrumbs && <Breadcrumbs items={breadcrumbs} class="crumbs" />}
+    <div class="ph-grid">
+      <div class="text">
+        {eyebrow && <p class="t-eyebrow">{eyebrow}</p>}
+        <h1 class="t-h1">{hasTitleSlot ? <slot name="title" /> : title}</h1>
+        {lead && <p class="t-lead lead">{lead}</p>}
+        <slot />
+      </div>
+      {image && (
+        <div class="media">
+          <Img image={image} sizes="(min-width: 64rem) 40vw, 100vw" priority />
+        </div>
+      )}
+    </div>
+  </div>
+</header>
+
+<style>
+  .ph { padding-block: clamp(var(--space-8), 5vw, var(--space-16)) clamp(var(--space-10), 6vw, var(--space-20)); }
+  .ph[data-surface="light"] { border-block-end: var(--border-width) solid var(--border); }
+  .ph :global(.crumbs) { margin-block-end: clamp(var(--space-6), 4vw, var(--space-12)); }
+  .ph-grid { display: grid; gap: var(--space-10); align-items: end; }
+  .text { display: flex; flex-direction: column; gap: var(--space-4); max-inline-size: 52rem; }
+  .lead { color: var(--text-muted); max-inline-size: var(--measure); }
+  .media { border-inline-end: var(--accent-edge) solid var(--accent); }
+  .media :global(img) { inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (min-width: 64rem) {
+    .ph[data-has-image] .ph-grid { grid-template-columns: 7fr 5fr; }
+  }
+</style>

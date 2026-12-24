@@ -1,0 +1,56 @@
+---
+/**
+ * Site search box. Until v3 has its own search, the query goes to Google,
+ * limited to the university's domain (searchAction in data/menu.ts).
+ */
+import Icon from "./Icon.astro";
+import { searchAction } from "@/data/menu";
+
+type Props = { id: string; label: string; placeholder?: string; size?: "md" | "lg" };
+const { id, label, placeholder = "Search", size = "md" } = Astro.props;
+---
+
+<form class="search-box" data-size={size} role="search" action={searchAction.url} method="get">
+  <label class="visually-hidden" for={id}>{label}</label>
+  <input id={id} type="search" name="q" placeholder={placeholder} autocomplete="off" enterkeyhint="search" />
+  <input type="hidden" name="as_sitesearch" value={searchAction.site} />
+  <button type="submit" aria-label="Search">
+    <Icon name="search" size={size === "lg" ? 26 : 22} />
+  </button>
+</form>
+
+<style>
+  .search-box {
+    display: flex;
+    align-items: stretch;
+    border: var(--border-width-strong) solid var(--color-neutral-300);
+    border-radius: var(--radius-full);
+    background: var(--color-white);
+    overflow: hidden;
+    transition: border-color var(--duration-fast) var(--ease-standard);
+  }
+  .search-box:focus-within { border-color: var(--color-blue); }
+  input[type="search"] {
+    flex: 1;
+    min-inline-size: 0;
+    padding: var(--space-3) var(--space-5);
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font: var(--text-body) / 1.3 var(--font-sans);
+  }
+  input[type="search"]:focus-visible { outline: none; box-shadow: none; }
+  input::placeholder { color: var(--color-neutral-600); }
+  button {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    border: 0;
+    background: var(--color-blue);
+    color: var(--color-white);
+    cursor: pointer;
+  }
+  button:hover { background: var(--color-deep-blue); }
+  [data-size="lg"] input[type="search"] { padding-block: var(--space-4); font-size: var(--text-lead); }
+  [data-size="lg"] button { inline-size: 4.25rem; }
+</style>

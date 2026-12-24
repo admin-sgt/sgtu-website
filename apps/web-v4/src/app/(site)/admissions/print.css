@@ -1,0 +1,4 @@
+/* Printing the documents checklist (admissions page): only that section goes on paper. */
+@media print {
+  html.print-docs body > :not(main), html.print-docs main > :not(#documents) { display: none !important; }
+}

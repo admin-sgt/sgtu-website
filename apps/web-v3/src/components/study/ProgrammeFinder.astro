@@ -1,0 +1,393 @@
+---
+/**
+ * Every programme, grouped by faculty, with search and filters.
+ *
+ * Without JavaScript this is the full list, grouped by faculty. With it, the
+ * filter panel appears: search, level, subject area and faculty. The counts on
+ * each filter show how many programmes it would leave, and the state is kept
+ * in the URL (?q=&level=&area=&school=) so a filtered view can be shared.
+ * Any link on the page with data-pf-level / data-pf-area / data-pf-school sets
+ * the filters instead of reloading the page.
+ */
+import Icon from "@/components/Icon.astro";
+import { clusters, faculties, live, site } from "@/data/site";
+import { levels, programmes, type LevelId } from "@/data/programmes";
+import { searchText } from "@/scripts/programme-search";
+
+const fee = (file: string) => live(`/assets/docs/fees/${file}.pdf`);
+const fees: Record<string, string> = {
+  agri: fee("agricultural-science"), ahs: fee("allied-health-science"), bhs: fee("behavioural-science"),
+  cm: fee("commerce-and-management-2025"), dental: fee("dental-science"), education: fee("faculty-of-education"),
+  engineering: fee("engineering"), fashion: fee("fashion-design"), htm: fee("hotel-and-tourism-management"),
+  ims: fee("indian-medical-system"), law: fee("law"), masscomm: fee("mass-communication"),
+  medical: fee("medicine-and-health-sciences"), fnys: fee("naturopathy"), nursing: fee("nursing"),
+  pharmacy: fee("pharmacy"), physiotherapy: fee("physiotherapy"), science: fee("faculty-of-science"),
+};
+
+const levelById = Object.fromEntries(levels.map((l) => [l.id, l])) as Record<LevelId, (typeof levels)[number]>;
+const order: Record<LevelId, number> = { ug: 0, pg: 1, phd: 2, short: 3 };
+const clusterById = Object.fromEntries(clusters.map((c) => [c.id, c]));
+const facultyBySlug = Object.fromEntries(faculties.map((f) => [f.slug, f]));
+
+const groups = faculties.map((f) => ({
+  ...f,
+  hue: clusterById[f.cluster].accent,
+  items: programmes
+    .filter((p) => p.school === f.slug)
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => order[a.p.level] - order[b.p.level] || a.i - b.i)
+    .map(({ p }) => p),
+}));
+
+const total = programmes.length;
+const plural = (n: number) => `${n} programme${n === 1 ? "" : "s"}`;
+---
+
+<section id="programmes" class="band-sm pf" aria-labelledby="pf-title" data-pf data-total={total}>
+  <div class="wrap-wide">
+    <div class="section-head">
+      <h2 id="pf-title">All <em>programmes</em>.</h2>
+      <p>Every course we teach, faculty by faculty. Search for one, or narrow the list by level, subject area or faculty.</p>
+    </div>
+
+    <div class="pf-layout">
+      <form class="pf-controls" role="search" aria-label="Filter programmes" hidden data-pf-controls>
+        <div class="pf-field">
+          <label for="pf-q">Search</label>
+          <div class="pf-search">
+            <Icon name="search" size={20} />
+            <input id="pf-q" type="search" name="q" placeholder="B.Tech, nursing, MBA…" autocomplete="off" spellcheck="false" enterkeyhint="search" data-pf-q />
+          </div>
+        </div>
+
+        <fieldset class="pf-field">
+          <legend>Level</legend>
+          <div class="pf-chips" data-pf-group="level">
+            <button type="button" aria-pressed="true" data-value="">All levels <span data-count></span></button>
+            {levels.map((l) => (
+              <button type="button" aria-pressed="false" data-value={l.id} data-hue={l.hue}>{l.label} <span data-count></span></button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="pf-field">
+          <legend>Subject area</legend>
+          <div class="pf-chips" data-pf-group="area">
+            <button type="button" aria-pressed="true" data-value="">All areas <span data-count></span></button>
+            {clusters.map((c) => (
+              <button type="button" aria-pressed="false" data-value={c.id} data-hue={c.accent}>{c.label} <span data-count></span></button>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="pf-field">
+          <label for="pf-school">Faculty</label>
+          <select id="pf-school" name="school" data-pf-select>
+            <option value="">All faculties</option>
+            {clusters.map((c) => (
+              <optgroup label={c.label}>
+                {faculties.filter((f) => f.cluster === c.id).map((f) => <option value={f.slug}>{f.name}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+      </form>
+
+      <div class="pf-results">
+        <div class="pf-status">
+          <p aria-live="polite" data-pf-status>{plural(total)} in {faculties.length} faculties</p>
+          <button type="button" class="pf-clear" hidden data-pf-clear><Icon name="close" size={16} /> Clear filters</button>
+        </div>
+
+        <div class="pf-empty" hidden data-pf-empty>
+          <h3>No programmes match.</h3>
+          <p>Try fewer or shorter words, or clear the filters. Can't find what you want? Ask admissions on <a href={site.tollFreeHref}>{site.tollFree}</a> (toll-free) or <a href={site.whatsapp} rel="noopener">WhatsApp</a>.</p>
+        </div>
+
+        {groups.map((g) => (
+          <section class="pf-group" id={`school-${g.slug}`} data-hue={g.hue} data-school={g.slug} aria-labelledby={`school-${g.slug}-title`}>
+            <header class="pf-group-head">
+              <div>
+                <p class="pf-group-area">{clusterById[g.cluster].label}</p>
+                <h3 id={`school-${g.slug}-title`}>{g.name}</h3>
+              </div>
+              <p class="pf-group-meta">
+                <span data-pf-group-count>{plural(g.items.length)}</span>
+                <a href={live(`/${g.slug}`)}>Faculty site <Icon name="arrow-up-right" size={16} /></a>
+                {fees[g.slug] && <a href={fees[g.slug]}>Fees <span class="pf-pdf">PDF</span></a>}
+              </p>
+            </header>
+            <ul class="pf-list">
+              {g.items.map((p) => {
+                const level = levelById[p.level];
+                const extra = [facultyBySlug[p.school].name, level.label, ...(p.specialisations ?? []), ...(p.tags ?? [])];
+                return (
+                  <li class="pf-row" data-level={p.level} data-area={g.cluster} data-school={p.school} data-search={searchText({ degree: p.degree, subject: p.subject, name: p.name, extra })}>
+                    <a href={live(p.href)} title={p.name}>
+                      <span class="pf-degree" data-hue={level.hue}>{p.degree}</span>
+                      <span class="pf-main">
+                        <span class="pf-subject">{p.subject}</span>
+                        {p.specialisations && <span class="pf-specs">Specialisations: {p.specialisations.join(" · ")}</span>}
+                        {p.tags && <span class="pf-tags">{p.tags.map((t) => <span>{t}</span>)}</span>}
+                      </span>
+                      <span class="pf-meta">
+                        {p.level !== "short" && <span class="pf-level" data-hue={level.hue}>{level.label}</span>}
+                        <span class="pf-duration"><Icon name="clock" size={16} /> {p.duration}</span>
+                      </span>
+                      <Icon name="arrow-right" size={20} class="pf-arrow" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+
+        <p class="pf-source">Programme names and durations as published by each faculty. Durations for Ph.D. programmes follow UGC or ICAR norms. Check eligibility, intake and fees on the programme page before you apply.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pf h2 em { color: var(--color-cyan-strong); }
+  .pf-layout { display: grid; gap: var(--space-8); }
+  @media (min-width: 64rem) {
+    .pf-layout:has(.pf-controls:not([hidden])) { grid-template-columns: 19rem minmax(0, 1fr); gap: var(--space-12); align-items: start; }
+    .pf-controls { position: sticky; inset-block-start: calc(var(--header-height, 5.75rem) + var(--space-4)); max-block-size: calc(100dvh - var(--header-height, 5.75rem) - var(--space-8)); overflow: hidden auto; overscroll-behavior: contain; }
+  }
+
+  /* Filters */
+  .pf-controls { display: grid; gap: var(--space-6); align-content: start; padding: var(--space-6); background: var(--surface-muted, var(--color-blue-10)); }
+  .pf-field { display: grid; gap: var(--space-2); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+  .pf-field > label, .pf-field > legend { padding: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .pf-field > legend { margin-block-end: var(--space-2); }
+  .pf-search { display: flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-3); background: var(--color-white); border: var(--border-width-strong) solid var(--color-ink); }
+  .pf-search:focus-within { outline: 3px solid var(--color-cyan); outline-offset: 2px; }
+  .pf-search :global(svg) { flex: none; color: var(--text-muted); }
+  .pf-search input { flex: 1; min-inline-size: 0; min-block-size: 3rem; border: 0; background: none; font: inherit; color: var(--color-ink); }
+  .pf-search input:focus { outline: none; }
+  .pf-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  /* Phones and tablets: one swipeable row per filter, so results start sooner. */
+  @media (max-width: 63.99rem) {
+    .pf-controls { gap: var(--space-4); padding: var(--space-4); }
+    .pf-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--space-4) * -1); padding: 2px var(--space-4) var(--space-2); scrollbar-width: thin; }
+    .pf-chips button { flex: none; white-space: nowrap; }
+  }
+  .pf-chips button { --hue: var(--color-ink); --hue-strong: var(--color-ink); --hue-10: var(--color-white); display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.5rem; padding-inline: var(--space-3); border: var(--border-width) solid var(--border-strong, rgb(0 0 0 / 0.25)); border-inline-start: 4px solid var(--hue); border-radius: var(--radius-control, 0); background: var(--color-white); color: var(--color-ink); font: var(--weight-semibold) var(--text-sm) / 1.2 var(--font-sans); text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
+  .pf-chips button:hover { background: var(--hue-10); }
+  .pf-chips button[aria-pressed="true"] { background: var(--hue-strong); border-color: var(--hue-strong); color: var(--color-white); }
+  .pf-chips button:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 2px; }
+  .pf-chips button span { font-weight: var(--weight-regular, 400); opacity: 0.75; font-variant-numeric: tabular-nums; }
+  .pf-chips button:disabled { opacity: 0.45; cursor: default; }
+  .pf-field select { inline-size: 100%; min-inline-size: 0; text-overflow: ellipsis; min-block-size: 3rem; padding-inline: var(--space-3); border: var(--border-width-strong) solid var(--color-ink); border-radius: 0; background: var(--color-white); font: inherit; color: var(--color-ink); }
+  .pf-field select:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 2px; }
+
+  /* Status */
+  .pf-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block-end: var(--space-6); padding-block-end: var(--space-4); border-block-end: var(--border-width) solid var(--border); }
+  .pf-status p { margin: 0; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+  .pf-clear { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.5rem; padding-inline: var(--space-3); border: var(--border-width) solid currentColor; background: none; color: var(--color-blue); font: var(--weight-semibold) var(--text-sm) / 1 var(--font-sans); cursor: pointer; }
+  .pf-clear:hover { background: var(--color-blue-10); }
+  .pf-empty { padding: var(--space-8); background: var(--color-gold-10); border-inline-start: 4px solid var(--color-gold); }
+  .pf-empty h3 { margin: 0 0 var(--space-2); }
+  .pf-empty p { margin: 0; max-inline-size: var(--measure-narrow); }
+
+  /* Faculty groups */
+  .pf-group { scroll-margin-block-start: calc(var(--header-height, 5.75rem) + var(--space-4)); }
+  .pf-group + .pf-group { margin-block-start: var(--space-12); }
+  .pf-group-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2) var(--space-6); padding: var(--space-4) var(--space-5); background: var(--hue-10); border-block-start: 4px solid var(--hue); }
+  .pf-group-area { margin: 0 0 var(--space-1); color: var(--hue-strong); font-size: var(--text-caption); font-weight: var(--weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; }
+  .pf-group h3 { margin: 0; font: var(--weight-regular, 400) var(--text-h4) / 1.2 var(--font-serif); }
+  .pf-group-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin: 0; font-size: var(--text-sm); }
+  .pf-group-meta span[data-pf-group-count] { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .pf-group-meta a { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--hue-strong); font-weight: var(--weight-semibold); }
+  .pf-pdf { padding: 0 var(--space-1); border: 1px solid currentColor; font-size: 0.7rem; line-height: 1.4; }
+
+  /* Programme rows */
+  .pf-list { margin: 0; padding: 0; list-style: none; }
+  .pf-row { border-block-end: var(--border-width) solid var(--border); }
+  .pf-row a { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; grid-template-areas: "degree main arrow" "degree meta arrow"; gap: var(--space-1) var(--space-4); align-items: start; padding: var(--space-3) var(--space-2) var(--space-3) 0; color: var(--color-ink); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-standard); }
+  @media (min-width: 48rem) {
+    .pf-row a { grid-template-columns: 7.5rem minmax(0, 1fr) 16rem auto; grid-template-areas: "degree main meta arrow"; align-items: center; padding-inline-end: var(--space-4); }
+  }
+  .pf-row a:hover { background: var(--color-blue-10); }
+  .pf-row a:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: -3px; }
+  .pf-degree { grid-area: degree; justify-self: start; padding: var(--space-1) var(--space-2); background: var(--hue-10); border-inline-start: 3px solid var(--hue); color: var(--hue-strong); font: var(--weight-bold) var(--text-sm) / 1.3 var(--font-sans); }
+  .pf-main { grid-area: main; display: grid; gap: var(--space-1); }
+  .pf-subject { font: var(--weight-semibold) var(--text-body, 1rem) / 1.35 var(--font-sans); }
+  .pf-row a:hover .pf-subject { color: var(--color-blue); text-decoration: underline; text-underline-offset: 3px; }
+  .pf-specs { color: var(--text-muted); font-size: var(--text-sm); line-height: 1.45; }
+  .pf-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .pf-tags span { padding: 0 var(--space-2); border: 1px solid var(--border-strong, rgb(0 0 0 / 0.25)); border-radius: var(--radius-full); color: var(--text-muted); font-size: var(--text-caption); line-height: 1.6; }
+  .pf-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
+  .pf-level { color: var(--hue-strong); font-weight: var(--weight-semibold); }
+  .pf-duration { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .pf-row :global(.pf-arrow) { grid-area: arrow; align-self: center; color: var(--color-blue); transition: transform var(--duration-fast) var(--ease-standard); }
+  .pf-row a:hover :global(.pf-arrow) { transform: translateX(3px); }
+
+  .pf-source { margin: var(--space-10, 2.5rem) 0 0; max-inline-size: var(--measure-narrow); color: var(--text-muted); font-size: var(--text-sm); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pf-row :global(.pf-arrow), .pf-chips button, .pf-row a { transition: none; }
+  }
+</style>
+
+<script>
+  import { normalise } from "@/scripts/programme-search";
+
+  type Key = "level" | "area" | "school";
+  const root = document.querySelector<HTMLElement>("[data-pf]");
+
+  if (root) {
+    const controls = root.querySelector<HTMLFormElement>("[data-pf-controls]")!;
+    const input = root.querySelector<HTMLInputElement>("[data-pf-q]")!;
+    const schoolSelect = root.querySelector<HTMLSelectElement>("[data-pf-select]")!;
+    const status = root.querySelector<HTMLElement>("[data-pf-status]")!;
+    const clear = root.querySelector<HTMLButtonElement>("[data-pf-clear]")!;
+    const empty = root.querySelector<HTMLElement>("[data-pf-empty]")!;
+    const groups = [...root.querySelectorAll<HTMLElement>(".pf-group")];
+    const chipGroups = {
+      level: root.querySelector<HTMLElement>('[data-pf-group="level"]')!,
+      area: root.querySelector<HTMLElement>('[data-pf-group="area"]')!,
+    };
+    const total = Number(root.dataset.total);
+    const rows = [...root.querySelectorAll<HTMLElement>(".pf-row")].map((el) => ({
+      el,
+      level: el.dataset.level!,
+      area: el.dataset.area!,
+      school: el.dataset.school!,
+      text: ` ${el.dataset.search} `,
+    }));
+    const areaOfSchool = Object.fromEntries(rows.map((r) => [r.school, r.area]));
+    const validSchools = new Set(groups.map((g) => g.dataset.school));
+    const validLevels = new Set([...chipGroups.level.querySelectorAll("button")].map((b) => b.dataset.value));
+    const validAreas = new Set([...chipGroups.area.querySelectorAll("button")].map((b) => b.dataset.value));
+
+    const state = { q: "", level: "", area: "", school: "" };
+
+    const params = new URLSearchParams(location.search);
+    state.q = (params.get("q") ?? "").slice(0, 80);
+    const fromUrl = (key: Key, valid: Set<string | undefined>) => { const v = params.get(key) ?? ""; return valid.has(v) ? v : ""; };
+    state.level = fromUrl("level", validLevels);
+    state.area = fromUrl("area", validAreas);
+    state.school = fromUrl("school", validSchools as Set<string | undefined>);
+    if (state.school) state.area = areaOfSchool[state.school] ?? "";
+
+    // Degrees typed with dots split into lone letters: "b tech", "m sc", "ph d",
+    // "ll b". Join a lone letter to a short word before it, or else to the next.
+    function tokens() {
+      const out: string[] = [];
+      let carry = "";
+      for (const w of normalise(state.q).split(" ").filter(Boolean)) {
+        if (w.length === 1 && !carry && out.length && out[out.length - 1].length <= 2) out[out.length - 1] += w;
+        else if (w.length === 1) carry += w;
+        else { out.push(carry + w); carry = ""; }
+      }
+      if (carry) out.push(carry);
+      return out;
+    }
+    const matches = (r: (typeof rows)[number], t: string[], ...skip: Key[]) =>
+      (skip.includes("level") || !state.level || r.level === state.level) &&
+      (skip.includes("area") || !state.area || r.area === state.area) &&
+      (skip.includes("school") || !state.school || r.school === state.school) &&
+      t.every((w) => r.text.includes(` ${w}`));
+
+    const plural = (n: number) => `${n} programme${n === 1 ? "" : "s"}`;
+
+    function writeUrl() {
+      const p = new URLSearchParams();
+      for (const k of ["q", "level", "area", "school"] as const) if (state[k]) p.set(k, state[k]);
+      const qs = p.toString();
+      history.replaceState(null, "", `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`);
+    }
+
+    function render() {
+      const t = tokens();
+      let shown = 0;
+      for (const r of rows) {
+        const ok = matches(r, t);
+        r.el.hidden = !ok;
+        if (ok) shown++;
+      }
+      for (const g of groups) {
+        const n = g.querySelectorAll(".pf-row:not([hidden])").length;
+        g.hidden = n === 0;
+        const count = g.querySelector("[data-pf-group-count]");
+        if (count) count.textContent = n === rows.filter((r) => r.school === g.dataset.school).length ? plural(n) : `${n} of ${plural(rows.filter((r) => r.school === g.dataset.school).length)}`;
+      }
+
+      // Faceted counts: what each choice would leave, given the other filters.
+      // Area and faculty ignore each other, since choosing one resets the other.
+      for (const key of ["level", "area"] as const) {
+        const skip: Key[] = key === "area" ? ["area", "school"] : ["level"];
+        for (const b of chipGroups[key].querySelectorAll<HTMLButtonElement>("button")) {
+          const v = b.dataset.value ?? "";
+          const n = rows.filter((r) => matches(r, t, ...skip) && (!v || r[key] === v)).length;
+          b.querySelector("[data-count]")!.textContent = String(n);
+          b.setAttribute("aria-pressed", String(state[key] === v));
+          b.disabled = n === 0 && state[key] !== v;
+        }
+      }
+      for (const opt of schoolSelect.options) {
+        if (!opt.value) continue;
+        const n = rows.filter((r) => matches(r, t, "school", "area") && r.school === opt.value).length;
+        opt.textContent = `${opt.textContent!.replace(/ \(\d+\)$/, "")} (${n})`;
+        opt.disabled = n === 0 && state.school !== opt.value;
+      }
+      schoolSelect.value = state.school;
+      if (input.value !== state.q) input.value = state.q;
+
+      const filtered = !!(state.q || state.level || state.area || state.school);
+      status.textContent = filtered ? (shown ? `Showing ${plural(shown)} of ${total}` : `No programmes match`) : `${plural(total)} in ${groups.length} faculties`;
+      clear.hidden = !filtered;
+      empty.hidden = shown > 0;
+      writeUrl();
+    }
+
+    function set(next: Partial<typeof state>) {
+      Object.assign(state, next);
+      if ("school" in next && state.school) state.area = areaOfSchool[state.school] ?? state.area;
+      if ("area" in next && state.school && areaOfSchool[state.school] !== state.area) state.school = "";
+      render();
+    }
+
+    controls.hidden = false;
+    controls.addEventListener("submit", (e) => { e.preventDefault(); input.blur(); });
+
+    let timer = 0;
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => set({ q: input.value.slice(0, 80) }), 120);
+    });
+    for (const key of ["level", "area"] as const) {
+      chipGroups[key].addEventListener("click", (e) => {
+        const b = (e.target as Element).closest<HTMLButtonElement>("button");
+        if (b) set({ [key]: b.dataset.value ?? "" });
+      });
+    }
+    schoolSelect.addEventListener("change", () => set({ school: schoolSelect.value }));
+    clear.addEventListener("click", () => { set({ q: "", level: "", area: "", school: "" }); input.focus(); });
+
+    // Links elsewhere on the page that open the finder with a filter set.
+    document.addEventListener("click", (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>("a[data-pf-level], a[data-pf-area], a[data-pf-school]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      set({ q: "", level: a.dataset.pfLevel ?? "", area: a.dataset.pfArea ?? "", school: a.dataset.pfSchool ?? "" });
+      root.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+
+    // A search form elsewhere on the page (the hero) searches here instead.
+    document.querySelectorAll<HTMLFormElement>("form[data-pf-search]").forEach((form) => {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = new FormData(form).get("q");
+        set({ q: typeof q === "string" ? q.slice(0, 80) : "", level: "", area: "", school: "" });
+        root.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        input.focus({ preventScroll: true });
+      });
+    });
+
+    render();
+  }
+</script>

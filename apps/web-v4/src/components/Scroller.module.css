@@ -1,0 +1,52 @@
+.scroller { position: relative; }
+.scroller-nav { display: flex; justify-content: flex-end; gap: var(--space-2); margin-block-end: var(--space-4); }
+.scroller-nav button {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  color: var(--color-blue);
+  cursor: pointer;
+}
+.scroller-nav button:hover:not(:disabled) { background: var(--color-blue); color: var(--color-white); border-color: var(--color-blue); }
+.scroller-nav button:disabled { opacity: 0.35; cursor: default; }
+.scroller[data-tone="dark"] .scroller-nav button { background: transparent; border-color: rgb(255 255 255 / 0.4); color: var(--color-white); }
+.scroller[data-tone="dark"] .scroller-nav button:hover:not(:disabled) { background: var(--color-white); color: var(--color-ink); }
+
+.scroller-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(85%, 22rem);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+/* On dark sections the scrollbar is white, not the browser's default black. */
+.scroller[data-tone="dark"] .scroller-track { scrollbar-color: rgb(255 255 255 / 0.85) rgb(255 255 255 / 0.12); }
+.scroller[data-tone="dark"] .scroller-track::-webkit-scrollbar { block-size: 6px; }
+.scroller[data-tone="dark"] .scroller-track::-webkit-scrollbar-track { background: rgb(255 255 255 / 0.12); }
+.scroller[data-tone="dark"] .scroller-track::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.85); border-radius: 3px; }
+/* Arrows at the two ends of the row, over the first and last items. */
+.scroller[data-nav="sides"] .scroller-nav {
+  position: absolute;
+  inset: 0 var(--space-2) var(--space-4);
+  z-index: 2;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  pointer-events: none;
+}
+.scroller[data-nav="sides"] .scroller-nav button { pointer-events: auto; border-color: transparent; box-shadow: var(--shadow-3); transition: opacity var(--duration-fast) var(--ease-standard); }
+.scroller[data-nav="sides"] .scroller-nav button:disabled { opacity: 0; pointer-events: none; }
+/* Small square tiles: six across on wide screens. */
+.scroller[data-size="tile"] .scroller-track { grid-auto-columns: max(9.5rem, calc((100% - 5 * var(--space-2)) / 6)); gap: var(--space-2); }
+.scroller-track:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 4px; }
+.scroller-track > :global(li) { scroll-snap-align: start; }

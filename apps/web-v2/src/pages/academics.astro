@@ -1,0 +1,45 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import SiteCard from "@sgtu/design-system/components/content/SiteCard.astro";
+import SubNav from "@sgtu/design-system/components/navigation/SubNav.astro";
+import CtaBanner from "@sgtu/design-system/components/blocks/CtaBanner.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import { getUniversity } from "@/lib/sites";
+import { clusterAccent } from "@/lib/school";
+import { catalogue, clusters, schools } from "@/data/academics";
+
+const university = await getUniversity();
+const count = (slug: string) => catalogue.filter((c) => c.school === slug).length;
+---
+
+<SiteLayout site={university} title="Faculties and schools | SGT University" description="The 19 faculties of SGT University, Gurugram: health and medical sciences; science, technology and agriculture; business, law and hospitality; arts, media, design and education.">
+  <PageHeader
+    eyebrow="Academics"
+    title="Nineteen faculties, one university"
+    lead="From medicine and dentistry to engineering, law, design and film. Choose a faculty to see its programmes, people and news."
+    breadcrumbs={[{ label: "Home", href: "/" }, { label: "Academics", href: "/academics" }]}
+  />
+  <SubNav label="Faculty groups" sticky items={clusters.map((c) => ({ label: c.label, href: `#${c.id}` }))} current="" />
+  {
+    clusters.map((c, i) => (
+      <Section id={c.id} surface={i % 2 ? "muted" : undefined} labelledby={`${c.id}-h`}>
+        <SectionHeader id={`${c.id}-h`} title={c.label} size="h3" index={String(i + 1).padStart(2, "0")} />
+        <div class="grid" data-cols="4">
+          {schools
+            .filter((s) => s.cluster === c.id)
+            .map((s) => (
+              <SiteCard name={s.name} href={`/${s.slug}`} accent={clusterAccent[s.cluster]} image={s.thumb} kindLabel={`${count(s.slug)} programmes`} description={s.blurb.length > 140 ? s.blurb.slice(0, s.blurb.lastIndexOf(" ", 140)) + "…" : s.blurb} />
+            ))}
+        </div>
+      </Section>
+    ))
+  }
+  <Section>
+    <CtaBanner surface="tint" title="Not sure where you fit?" text="Search every programme by name, level and faculty.">
+      <Fragment slot="actions"><Button href="/programmes">Find a programme</Button></Fragment>
+    </CtaBanner>
+  </Section>
+</SiteLayout>

@@ -1,0 +1,19 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SiteCard from "@sgtu/design-system/components/content/SiteCard.astro";
+import { getMicrosites, getUniversity, identity } from "@/lib/sites";
+
+const university = await getUniversity();
+const sites = (await getMicrosites()).filter((s) => s.data.kind === "centre");
+---
+
+<SiteLayout site={university} title="Centres of excellence | SGT University" description="Research centres, innovation hubs and specialised facilities across the University.">
+  <PageHeader title="Centres of excellence" lead="Research centres, innovation hubs and specialised facilities across the University." breadcrumbs={[{ label: "Home", href: "/" }, { label: "Centres of excellence", href: "/centres" }]} />
+  <Section>
+    <div class="grid" data-cols="3">
+      {sites.map((s) => <SiteCard name={s.data.name} href={s.data.path} accent={identity(s).accent} description={s.data.description} headingLevel={2} />)}
+    </div>
+  </Section>
+</SiteLayout>

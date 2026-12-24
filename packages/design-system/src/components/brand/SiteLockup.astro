@@ -1,0 +1,55 @@
+---
+/**
+ * Faculty, school, centre and club lockup (brand book p16): the stacked logo,
+ * a vertical key-line, and the unit's name in Fraunces on two lines aligned to
+ * the logo's height. Use the approved unit name; never add text to the logo
+ * itself.
+ */
+import Logo from "./Logo.astro";
+
+type Props = {
+  name: string;
+  /** Link for the unit name (the microsite home). */
+  href?: string;
+  /** Link for the logo (the University home). */
+  logoHref?: string;
+  tone?: "positive" | "negative" | "mono";
+  size?: "sm" | "md" | "lg";
+  class?: string;
+};
+
+const { name, href, logoHref = "/", tone = "positive", size = "sm", class: className } = Astro.props;
+const NameTag = href ? "a" : "span";
+---
+
+<div class:list={["lockup", className]} data-size={size} data-tone={tone}>
+  <Logo variant="stacked" tone={tone} size={size} href={logoHref} />
+  <span class="rule" aria-hidden="true"></span>
+  <NameTag class="name" href={href}>{name}</NameTag>
+</div>
+
+<style>
+  .lockup {
+    --_logo-h: 3rem; /* stacked logo height at size sm (160 × 48) */
+    display: inline-flex;
+    align-items: stretch;
+    gap: calc(var(--_logo-h) * 0.33);
+  }
+  .lockup[data-size="md"] { --_logo-h: 3.75rem; }
+  .lockup[data-size="lg"] { --_logo-h: 4.8rem; }
+  .rule { inline-size: 1px; background: currentColor; opacity: 0.5; }
+  .lockup[data-tone="positive"] .rule { background: var(--color-ink); }
+  .name {
+    display: flex;
+    align-items: center;
+    max-inline-size: 14em;
+    font-family: var(--font-serif);
+    font-weight: var(--weight-regular);
+    font-size: calc(var(--_logo-h) * 0.36);
+    line-height: 1.15;
+    color: var(--heading);
+    text-decoration: none;
+    text-wrap: balance;
+  }
+  a.name:hover { color: var(--link); }
+</style>

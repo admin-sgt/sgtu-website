@@ -1,0 +1,9 @@
+.p-groups { display: grid; gap: var(--space-8); }
+@media (min-width: 64rem) { .p-groups { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--space-10); } }
+.p-group h3 { margin: 0 0 var(--space-4); padding-block-end: var(--space-3); border-block-end: 3px solid var(--school-hue); font-size: var(--text-h6); }
+.p-group ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.p-group li { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
+.p-group :global(.p-logo) { flex: none; inline-size: 3rem; block-size: 2.5rem; object-fit: contain; }
+.p-group span { display: grid; gap: 0.125rem; }
+.p-group strong { font-weight: var(--weight-semibold); }
+.p-group small { font-size: var(--text-sm); color: var(--text-muted); }

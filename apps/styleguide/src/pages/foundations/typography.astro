@@ -1,0 +1,113 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import DocSection from "../../components/DocSection.astro";
+import Example from "../../components/Example.astro";
+import Rules from "../../components/Rules.astro";
+import Callout from "@sgtu/design-system/components/primitives/Callout.astro";
+import DataTable from "@sgtu/design-system/components/content/DataTable.astro";
+import { typeScale } from "@sgtu/design-system/tokens";
+
+const samples: [string, string, string][] = [
+  ["t-statement", "01", "Statement numeral"],
+  ["t-display", "Learning <em>with</em> Experience.", "Display / hero"],
+  ["t-h1", "Multidisciplinary <em>by</em> design", "H1 · page title"],
+  ["t-h2", "Research that serves society", "H2 · section"],
+  ["t-h3", "Faculty of Engineering and Technology", "H3 · sub-section"],
+  ["t-h4", "Admissions for 2027 are open", "H4 · block heading"],
+  ["t-h5", "B.Tech Computer Science and Engineering", "H5 · card title"],
+  ["t-h6", "Eligibility and selection", "H6 · small heading"],
+  ["t-lead", "SGT University brings together a diverse community across disciplines and professions.", "Lead"],
+  ["t-body", "Here, learning connects with practice, and individual growth is grounded in a responsibility to contribute to society.", "Body"],
+  ["t-small", "Applications close on 31 May 2027.", "Small"],
+  ["t-caption", "Photo: SGT University campus, Gurugram.", "Caption"],
+];
+---
+
+<DocLayout section="Foundations" title="Typography" lead="Fraunces brings an expressive, contemporary voice to headlines. Inter gives subheadings and body copy a clear, readable one. Brand book p25–29.">
+  <DocSection id="families" title="Typefaces">
+    <div class="families">
+      <div class="fam">
+        <p class="spec serif">Aa</p>
+        <p class="t-h4">Fraunces</p>
+        <p class="t-small t-muted">Headlines, statements, oversized body copy, quotes. Light (300) and Light Italic for headlines; Regular (400) for card titles. Variable, with the optical-size axis so large sizes get finer hairlines.</p>
+        <code>--font-serif</code>
+      </div>
+      <div class="fam">
+        <p class="spec sans">Aa</p>
+        <p class="t-h4 t-sans">Inter</p>
+        <p class="t-small t-muted">Body copy, UI, labels, eyebrows, buttons, tables. Regular (400) for body, Medium (500) for call-outs and navigation, Semibold (600) for labels and buttons.</p>
+        <code>--font-sans</code>
+      </div>
+    </div>
+    <p class="t-small t-muted">Both are self-hosted from Fontsource (OFL), with Georgia and Arial fallbacks adjusted to the same metrics so text does not shift while the fonts load.</p>
+  </DocSection>
+
+  <DocSection id="scale" title="Type scale" intro="Fluid between 390 px and 1440 px viewports. Desktop sizes follow the brand book scale (p28). Classes t-* apply the same styles to any element; h1–h6 get them by default.">
+    <div class="samples">
+      {samples.map(([cls, text, label]) => (
+        <div class="sample">
+          <span class="s-label">{label}<code>.{cls}</code></span>
+          <p class={cls} set:html={text} />
+        </div>
+      ))}
+    </div>
+    <DataTable
+      caption="Scale tokens"
+      columns={["Token", "Role", "Face", "390 px", "1440 px"]}
+      numeric={[3, 4]}
+      rows={typeScale.map((t) => [t.token, t.role, t.family, `${t.min}`, `${t.max}`])}
+    />
+    <p class="t-small t-muted">Leading: 1.05 for H1–H3 and display (the brand book sets 36 pt and up at 100 %), 1.2 for H4–H6, 1.5 for body, 1.65 for long-form prose. Tracking 0 at display sizes, −0.01 em for H4–H6.</p>
+  </DocSection>
+
+  <DocSection id="emphasis" title="Headline emphasis" intro="The brand's signature: one word of a Fraunces headline set in Light Italic. Mark it with <em>.">
+    <Example code={`<h2>Learning <em>with</em> Experience.</h2>`}>
+      <h2 class="t-display">Learning <em>with</em> Experience.</h2>
+    </Example>
+    <Rules dos={["Italicise one short word, usually a connective: with, by, for, beyond.", "Keep headlines in sentence case."]} donts={["Italicise whole headlines or more than one phrase.", "Set headings in capitals, outline, shadow, gradient or 3D (p29).", "Mix in other typefaces."]} />
+  </DocSection>
+
+  <DocSection id="roles" title="Text roles">
+    <Example title="Eyebrow, title, lead" code={`<p class="t-eyebrow">Admissions 2027</p>\n<h2>Find your programme</h2>\n<p class="t-lead">200+ programmes across 19 faculties.</p>`}>
+      <div class="stack" data-space="sm">
+        <p class="t-eyebrow">Admissions 2027</p>
+        <h2>Find your programme</h2>
+        <p class="t-lead t-muted">200+ programmes across 19 faculties, from medicine to design.</p>
+      </div>
+    </Example>
+    <Example title="Oversized body copy (p27)" code={`<p class="t-oversize">…</p>`}>
+      <p class="t-oversize measure">Nurture individual excellence. Connect contemporary and advanced methods with ethical values.</p>
+    </Example>
+    <Example title="Call-out with key-line" code={`<Callout label="This is where we">\n  <strong>Nurture individual excellence</strong> | Connect contemporary …\n</Callout>`}>
+      <Callout label="This is where we" size="lg">
+        <strong>Nurture individual excellence</strong> | Connect contemporary and advanced methods with ethical values | <strong>Advance knowledge through innovation and ethical research</strong> | Develop skills and lifelong learning abilities.
+      </Callout>
+    </Example>
+  </DocSection>
+
+  <DocSection id="prose" title="Long-form text" intro="Wrap CMS rich text in .prose. It styles plain HTML elements, so editors never add classes.">
+    <Example code={`<div class="prose" set:html={entry.body} />`}>
+      <div class="prose">
+        <h2>Eligibility</h2>
+        <p>Candidates must have passed 10+2 with Physics, Chemistry and Mathematics, with at least 50 % aggregate marks. <a href="#prose">See the full criteria</a>.</p>
+        <ul><li>Valid JEE Main or SGTU entrance score</li><li>Personal interview for shortlisted candidates</li></ul>
+        <blockquote>Learning reaches beyond the individual.</blockquote>
+        <h3>Fees and scholarships</h3>
+        <p>Merit scholarships of up to 100 % of tuition are available in the first year.</p>
+      </div>
+    </Example>
+  </DocSection>
+</DocLayout>
+
+<style>
+  .families { display: grid; gap: var(--space-6); }
+  @media (min-width: 48rem) { .families { grid-template-columns: 1fr 1fr; } }
+  .fam { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-8); border: 1px solid var(--border); }
+  .spec { font-size: 6rem; line-height: 1; color: var(--color-blue); }
+  .spec.serif { font-family: var(--font-serif); font-weight: 300; }
+  .spec.sans { font-family: var(--font-sans); font-weight: 400; }
+  .samples { display: flex; flex-direction: column; }
+  .sample { display: grid; gap: var(--space-2); padding-block: var(--space-5); border-block-end: 1px solid var(--border); }
+  @media (min-width: 64rem) { .sample { grid-template-columns: 12rem 1fr; align-items: baseline; } }
+  .s-label { display: flex; flex-direction: column; font-size: var(--text-caption); color: var(--text-muted); }
+</style>

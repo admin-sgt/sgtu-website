@@ -1,0 +1,86 @@
+---
+/** A faculty member's profile, from the CMS, with Person JSON-LD. */
+import type { GetStaticPaths } from "astro";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import Media from "@sgtu/design-system/components/content/Media.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import { getSchool } from "@/data/academics";
+import { cmsImage, cmsPeople, markdown, type CmsPerson } from "@/lib/cms";
+import { cmsSchoolPaths, siteFor } from "@/lib/school";
+
+export const getStaticPaths = (() =>
+  cmsSchoolPaths().flatMap((school) => cmsPeople(school).map((person) => ({ params: { school, slug: person.slug }, props: { person } })))) satisfies GetStaticPaths;
+
+const { person: p } = Astro.props as { person: CmsPerson };
+const slug = Astro.params.school!;
+const school = getSchool(slug)!;
+const site = await siteFor(slug);
+const photo = cmsImage(p.photo, p.name, "medium");
+const facts = [
+  ["Qualification", p.qualification],
+  ["Experience", p.experience],
+  ["Department", p.department],
+  ...p.details.map((d) => [d.label, d.value]),
+].filter((f): f is [string, string] => Boolean(f[1]));
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: p.name,
+  ...(p.designation ? { jobTitle: p.designation } : {}),
+  worksFor: { "@type": "CollegeOrUniversity", name: "SGT University", department: site.data.name },
+  ...(photo ? { image: photo.src } : {}),
+};
+---
+
+<SiteLayout site={site} title={p.name} description={p.seo?.metaDescription ?? `${p.name}, ${p.designation ?? "faculty"}, ${site.data.name}.`}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+  <PageHeader
+    eyebrow={p.designation ?? "Faculty"}
+    title={p.name}
+    breadcrumbs={[
+      { label: "Home", href: "/" },
+      { label: school.shortName, href: `/${slug}` },
+      { label: "Faculty", href: `/${slug}/professors` },
+      { label: p.name, href: `/${slug}/professors/${p.slug}` },
+    ]}
+  />
+  <Section space="sm">
+    <div class="profile">
+      <div class="side">
+        {photo && <Media image={photo} ratio="4:5" priority sizes="20rem" class="photo" />}
+        {p.email && <Button href={`mailto:${p.email}`} variant="secondary" icon="mail" iconPosition="start" fullWidth>Email</Button>}
+      </div>
+      <div class="stack main" data-space="lg">
+        {facts.length > 0 && (
+          <dl class="facts">
+            {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        )}
+        {p.bio && <div class="prose" set:html={markdown(p.bio)} />}
+        {p.sections.map((s) => (
+          <section class="stack" data-space="sm">
+            <h2 class="t-h4">{s.title}</h2>
+            <ul class="prose list">{s.items.map((i) => <li>{i.text}</li>)}</ul>
+          </section>
+        ))}
+        {p.legacyUrl && <p class="t-caption source">Profile as published on <a href={p.legacyUrl}>sgtuniversity.ac.in</a>.</p>}
+      </div>
+    </div>
+  </Section>
+</SiteLayout>
+
+<style>
+  .profile { display: grid; gap: var(--space-10); padding-block-start: var(--space-8); }
+  @media (min-width: 48rem) { .profile { grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr); align-items: start; } }
+  .side { display: flex; flex-direction: column; gap: var(--space-4); }
+  .side :global(.photo) { border-inline-end: var(--accent-edge) solid var(--accent); }
+  .main { max-inline-size: 48rem; }
+  .facts { display: grid; gap: var(--space-5) var(--space-grid); grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); margin: 0; }
+  .facts div { padding-block-start: var(--space-3); border-block-start: var(--keyline-width) solid var(--keyline); }
+  .facts dt { font-size: var(--text-caption); color: var(--text-muted); }
+  .facts dd { margin: 0; font-weight: var(--weight-medium); }
+  .list { padding-inline-start: 1.4em; }
+  .source { border-block-start: var(--border-width) solid var(--border); padding-block-start: var(--space-4); }
+</style>

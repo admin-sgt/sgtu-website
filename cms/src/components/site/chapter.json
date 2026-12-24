@@ -1,0 +1,53 @@
+{
+  "collectionName": "components_site_chapters",
+  "info": {
+    "displayName": "Chapter",
+    "icon": "layer",
+    "description": "Photo beside text, one chapter of the story"
+  },
+  "options": {},
+  "attributes": {
+    "kicker": {
+      "type": "string",
+      "required": false
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text",
+      "required": true
+    },
+    "points": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.list-item"
+    },
+    "photo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "site.photo",
+      "required": true
+    },
+    "link": {
+      "type": "component",
+      "repeatable": false,
+      "component": "site.link"
+    },
+    "hue": {
+      "type": "enumeration",
+      "enum": [
+        "cyan",
+        "magenta",
+        "mint",
+        "purple",
+        "gold",
+        "sky",
+        "sweet",
+        "blue"
+      ],
+      "required": false
+    }
+  }
+}

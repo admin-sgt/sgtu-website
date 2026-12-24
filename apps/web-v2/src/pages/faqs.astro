@@ -1,0 +1,122 @@
+---
+/**
+ * All FAQs, by faculty, with a search box. Content: docs/fwdfacultywisefaqs
+ * through src/data/faqs.ts. Every question is in the HTML; the script only
+ * hides the ones that do not match what the visitor typed.
+ */
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import PageHeader from "@sgtu/design-system/components/layout/PageHeader.astro";
+import Section from "@sgtu/design-system/components/layout/Section.astro";
+import SectionHeader from "@sgtu/design-system/components/layout/SectionHeader.astro";
+import SubNav from "@sgtu/design-system/components/navigation/SubNav.astro";
+import Accordion from "@sgtu/design-system/components/content/Accordion.astro";
+import Button from "@sgtu/design-system/components/primitives/Button.astro";
+import Icon from "@sgtu/design-system/components/primitives/Icon.astro";
+import { getUniversity } from "@/lib/sites";
+import { byProgramme, faqCount, faqGroups, faqHtml } from "@/data/faqs";
+import { site } from "@/data/legacy/site";
+
+const university = await getUniversity();
+const anchor = (slug: string) => `faq-${slug}`;
+---
+
+<SiteLayout site={university} title="Frequently asked questions | SGT University" description={`${faqCount} answers about programmes, eligibility, fees, scholarships, placements and campus life at SGT University, by faculty.`}>
+  <PageHeader
+    eyebrow="Help"
+    title="Frequently asked questions"
+    lead="Answers about programmes, eligibility, scholarships, placements and campus life, by faculty."
+    breadcrumbs={[{ label: "Home", href: "/" }, { label: "FAQs", href: "/faqs" }]}
+  />
+
+  <SubNav label="Faculties" sticky current="" items={faqGroups.map((g) => ({ label: g.slug === "general" ? "University" : g.shortName, href: `#${anchor(g.slug)}` }))} />
+
+  <Section space="sm">
+    <form class="find" role="search" aria-label="Search the FAQs" data-faq-search>
+      <label class="visually-hidden" for="faq-q">Search the FAQs</label>
+      <Icon name="search" />
+      <input class="input" type="search" id="faq-q" placeholder="Search, e.g. eligibility, scholarship, hostel, NEET" autocomplete="off" />
+    </form>
+    <p class="count" role="status" data-faq-status>{faqCount} questions</p>
+    <p class="none" data-faq-none hidden>
+      No question matches. Call the admissions helpline on <a href={site.tollFreeHref}>{site.tollFree}</a> (toll free), or <a href="/admissions#enquire">send an enquiry</a>.
+    </p>
+  </Section>
+
+  {
+    faqGroups.map((g, n) => (
+      <Section id={anchor(g.slug)} labelledby={`${anchor(g.slug)}-h`} surface={n % 2 ? "tint" : undefined} space="sm" class="faq-section">
+        <SectionHeader
+          id={`${anchor(g.slug)}-h`}
+          eyebrow={g.slug === "general" ? "All faculties" : "Faculty"}
+          title={g.slug === "general" ? "About the University" : g.name}
+          lead={`${g.items.length} questions`}
+          action={g.slug === "general" ? undefined : { label: "Faculty page", href: `/${g.slug}` }}
+        />
+        <div class="stack" data-space="lg">
+          {byProgramme(g.items).map((b) => (
+            <div class="bucket" data-faq-group>
+              {b.programme && <h3 class="t-h5 bucket-title">{b.programme}</h3>}
+              <Accordion items={b.items.map((i) => ({ title: i.q, html: faqHtml(i.a) }))} headingLevel={b.programme ? 4 : 3} />
+            </div>
+          ))}
+        </div>
+      </Section>
+    ))
+  }
+
+  <Section surface="deep" width="narrow" space="sm">
+    <div class="help">
+      <p class="t-h4">Not answered here?</p>
+      <p>Ask Erika, our admissions assistant, or speak to the admissions team.</p>
+      <div class="cluster">
+        <Button href={site.tollFreeHref} icon="phone" iconPosition="start">{site.tollFree}</Button>
+        <Button href="/admissions#enquire" variant="secondary">Send an enquiry</Button>
+      </div>
+    </div>
+  </Section>
+</SiteLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-faq-search]");
+  if (form) {
+    const input = form.querySelector("input")!;
+    const status = document.querySelector<HTMLElement>("[data-faq-status]")!;
+    const none = document.querySelector<HTMLElement>("[data-faq-none]")!;
+    const sections = [...document.querySelectorAll<HTMLElement>(".faq-section")];
+    const items = sections.flatMap((s) => [...s.querySelectorAll<HTMLDetailsElement>("details")].map((d) => ({ d, text: (d.textContent ?? "").toLowerCase() })));
+    const total = items.length;
+    const run = () => {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const { d, text } of items) {
+        const hit = words.every((w) => text.includes(w));
+        d.hidden = !hit;
+        if (hit) shown++;
+        if (!words.length) d.open = false;
+      }
+      if (words.length && shown <= 8) for (const { d } of items) if (!d.hidden) d.open = true;
+      for (const s of sections) {
+        for (const g of s.querySelectorAll<HTMLElement>("[data-faq-group]")) g.hidden = !g.querySelector("details:not([hidden])");
+        s.hidden = !s.querySelector("details:not([hidden])");
+      }
+      none.hidden = shown > 0;
+      status.textContent = words.length ? `${shown} of ${total} questions` : `${total} questions`;
+    };
+    input.addEventListener("input", run);
+    form.addEventListener("submit", (e) => e.preventDefault());
+    // Arrive from a link such as /faqs?q=scholarship
+    const q = new URLSearchParams(location.search).get("q");
+    if (q) { input.value = q; run(); }
+  }
+</script>
+
+<style>
+  .find { position: relative; display: flex; align-items: center; max-inline-size: 40rem; }
+  .find :global(svg) { position: absolute; inset-inline-start: var(--space-4); color: var(--color-neutral-600); pointer-events: none; }
+  .find .input { inline-size: 100%; min-block-size: 3.25rem; padding-inline-start: calc(var(--space-4) + 2rem); font-size: var(--text-body); }
+  .count { margin-block-start: var(--space-3); font-size: var(--text-sm); color: var(--color-neutral-700); }
+  .none { margin-block-start: var(--space-3); padding: var(--space-4); background: var(--color-blue-10); border-inline-start: 4px solid var(--color-blue); }
+  :global(.faq-section) { scroll-margin-block-start: calc(var(--header-height) + 3.5rem); }
+  .bucket-title { margin-block-end: var(--space-3); color: var(--color-blue); }
+  .help { display: flex; flex-direction: column; gap: var(--space-3); }
+</style>
