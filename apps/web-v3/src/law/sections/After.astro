@@ -1,0 +1,65 @@
+---
+/** After the degree: the paths set as one running sentence, and the people who have taken them. */
+import { Picture } from "astro:assets";
+import { law, pathways, voices } from "../content";
+import alumni from "../media/alumni.jpg";
+---
+<section id="after" class="after on-ledger" aria-labelledby="after-title">
+  <div class="lead screen">
+  <h2 id="after-title" class="lede">A law degree from here prepares you to work among</h2>
+  <p class="paths rise">{pathways.map((p, i) => <><span class={p.includes("-") ? "whole" : undefined}>{p}</span>{i < pathways.length - 2 ? ", " : i === pathways.length - 2 ? " and " : "."}</>)}</p>
+  <figure class="photo"><Picture src={alumni} formats={["avif", "webp"]} widths={[480, 1000]} sizes="(min-width: 60rem) 40vw, 100vw" alt="Five law alumni taking a photograph together at the school’s alumni meet" /></figure>
+  </div>
+
+  <div class="help screen">
+    <div class="cell">
+      <p>The Internship and Placement Cell arranges internships and clerkships, runs mock interviews and brings employers to campus. VIDHIGYA, its placement and internship drive, ran over two days in May 2024.</p>
+      <p>The Alumni Club brings graduates back to run mock trials, drafting sessions and career talks.</p>
+      <ul>
+        <li><a class="link" href={law("cells/internship-and-placement-cell.html")}>Internship and Placement Cell</a></li>
+        <li><a class="link" href={law("cells/alumni-club.html")}>Alumni Club</a></li>
+      </ul>
+    </div>
+    <div class="voices swipe" tabindex="0" role="group" aria-label="What students say">
+      {voices.map((v) => (
+        <figure><blockquote>“{v.quote}”</blockquote><figcaption>{v.name}, <span class="soft">{v.course}</span></figcaption></figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  h2 { font-weight: 400; }
+  .paths { font-weight: 400; line-height: 1.12; letter-spacing: -0.015em; }
+  .whole { white-space: nowrap; }
+  .paths span:nth-child(even) { font-weight: 700; }
+  .photo { position: relative; }
+  .photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 45%; }
+  .cell { display: grid; gap: calc(0.75 * var(--u)); align-content: start; }
+  .cell ul { display: flex; flex-wrap: wrap; gap: calc(0.5 * var(--u)); }
+  .voices { display: grid; gap: calc(1 * var(--u)); align-content: start; }
+  .voices blockquote { font-size: calc(1.1875 * var(--u)); line-height: 1.35; }
+  .voices figcaption { margin-top: calc(0.2 * var(--u)); }
+
+  @media (max-width: 47.99rem) {
+    .lead { display: grid; gap: calc(1 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter) 0; }
+    .help { display: grid; gap: calc(1.5 * var(--u)); padding: calc(1.25 * var(--u)) var(--gutter) calc(2.25 * var(--u)); }
+    .paths { font-size: calc(1.65 * var(--u)); }
+    .photo { height: calc(13 * var(--u)); margin-inline: calc(-1 * var(--gutter)); }
+    .voices figure { width: calc(17 * var(--u)); }
+  }
+  @media (min-width: 48rem) {
+    .after { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto minmax(calc(13 * var(--u)), 1fr) auto; gap: calc(1.1 * var(--u)) var(--gap); min-height: var(--page); padding: calc(2.25 * var(--u)) var(--gutter); }
+    .lead, .help { display: contents; }
+    h2, .paths { grid-column: 1 / -1; }
+    .paths { font-size: calc(2.5 * var(--u)); }
+    .photo { grid-column: 1 / -1; }
+    .voices { gap: calc(1.1 * var(--u)); }
+    .cell { order: 1; }
+  }
+  @media (min-width: 60rem) {
+    .after { grid-template-columns: 4.6fr 3.7fr 3.7fr; grid-template-rows: auto auto minmax(calc(16 * var(--u)), 1fr); gap: calc(0.75 * var(--u)) calc(2.5 * var(--u)); }
+    .paths { margin-bottom: calc(0.5 * var(--u)); font-size: calc(2.9 * var(--u)); }
+    .photo { grid-column: 1; }
+  }
+</style>

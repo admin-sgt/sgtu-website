@@ -1,0 +1,72 @@
+---
+/**
+ * The way in, on the backsheet of a brief: the folded green sheet that names the
+ * matter, tied with red tape. Questions applicants ask sit beside it.
+ */
+import type { FaqBlock, School } from "@/data/schools/types";
+import { site } from "@/data/site";
+import { law } from "../content";
+
+type Props = { school: School; faq?: FaqBlock };
+const { school, faq } = Astro.props;
+---
+<section id="admission" class="admission on-leather" aria-labelledby="admission-title">
+  <div class="brief screen">
+    <div class="sheet on-ledger">
+      <p class="matter">In the matter of</p>
+      <h2 id="admission-title">Your admission to the {school.name}</h2>
+      <p class="session">Session 2027–28</p>
+      <p class="tape" aria-hidden="true"></p>
+      <a class="button" href={site.applyUrl}>Apply now</a>
+      <dl>
+        <div><dt>Admissions helpline, toll-free</dt><dd><a href={site.tollFreeHref}>{site.tollFree}</a></dd></div>
+        <div><dt>Chat with a counsellor</dt><dd><a href={site.whatsapp}>WhatsApp</a></dd></div>
+        <div><dt>Visit</dt><dd><a href={site.directionsUrl}>{school.contact.place}</a></dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="questions screen">
+    <h3 class="title">Before you apply</h3>
+    {faq?.items.map((f) => <details name="law-faq"><summary>{f.q}<span class="sign" aria-hidden="true"></span></summary><p>{f.a}</p></details>)}
+    <ul>
+      <li><a class="link" href={law("docs/Prospectus-new-1.pdf")}>Prospectus (PDF)</a></li>
+      <li><a class="link" href="/admissions">How admission works at SGT</a></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .admission { overflow: clip; }
+  .brief, .questions { display: grid; align-content: center; min-width: 0; padding-inline: var(--gutter); }
+  .sheet { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: calc(0.9 * var(--u)); padding: calc(2 * var(--u)) calc(1.25 * var(--u)); text-align: center; background: linear-gradient(90deg, #4c0f1b1f, #4c0f1b1f) 25% 0 / 1px 100% no-repeat, linear-gradient(90deg, #4c0f1b1f, #4c0f1b1f) 75% 0 / 1px 100% no-repeat, var(--ledger); }
+  .matter { font-size: calc(1.25 * var(--u)); }
+  .sheet h2 { max-width: 10.5em; font-weight: 600; font-size: min(calc(2.5 * var(--u)), 11vw); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+  .session { font-size: calc(1.25 * var(--u)); }
+  .tape { --lap: calc(0.75 * var(--u)); position: relative; width: calc(100% + calc(2.5 * var(--u)) + 2 * var(--lap)); height: calc(1.4 * var(--u)); margin-block: calc(0.5 * var(--u)); justify-self: center; background: var(--tape); }
+  .tape::before { content: ""; position: absolute; left: 50%; top: calc(-0.6 * var(--u)); width: calc(2.6 * var(--u)); height: calc(2.6 * var(--u)); margin-left: calc(-1.3 * var(--u)); background: #951932; transform: rotate(45deg) scale(0.72); }
+  .button { min-width: min(100%, calc(16 * var(--u))); }
+  dl { display: grid; gap: calc(0.6 * var(--u)); }
+  dt { font-size: calc(1 * var(--u)); color: var(--soft); }
+  dd { font-size: calc(1.1875 * var(--u)); }
+  dd a { font-weight: 700; text-decoration-thickness: 2px; }
+
+  .questions .title { margin-bottom: calc(1.1 * var(--u)); }
+  .questions details { border-top: 1px solid var(--rule); }
+  .questions summary { padding: calc(0.95 * var(--u)) calc(2.5 * var(--u)) calc(0.9 * var(--u)) 0; font-size: calc(1.25 * var(--u)); font-weight: 700; line-height: 1.35; cursor: pointer; list-style: none; position: relative; }
+  .questions summary::-webkit-details-marker { display: none; }
+  .questions .sign { position: absolute; right: 0; top: 50%; margin-top: calc(-0.95 * var(--u)); }
+  .questions summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .questions details p { max-width: calc(38 * var(--u)); padding-bottom: calc(1.1 * var(--u)); color: var(--soft); }
+  .questions ul { display: flex; flex-wrap: wrap; gap: calc(0.5 * var(--u)); padding-top: calc(1 * var(--u)); border-top: 1px solid var(--rule); }
+  @media (max-width: 47.99rem) { .tape { --lap: var(--gutter); } .questions { padding-top: 0; } }
+  @media (min-width: 48rem) and (max-width: 59.99rem) { .brief, .questions { min-height: 0; padding-block: calc(1.25 * var(--u)); } .admission { display: grid; align-content: center; min-height: var(--page); } }
+  @media (min-width: 60rem) {
+    .admission { display: grid; grid-template-columns: 6fr 5fr; }
+    .sheet { gap: calc(1.1 * var(--u)); padding: calc(2.75 * var(--u)) calc(2 * var(--u)) calc(2.25 * var(--u)); }
+    .sheet h2 { font-size: calc(3.9 * var(--u)); }
+    .tape { width: calc(100% + calc(4 * var(--u)) + 2 * var(--lap)); }
+    dl { grid-auto-flow: column; gap: calc(2.25 * var(--u)); margin-top: calc(0.75 * var(--u)); }
+    .questions .title { font-size: calc(2.4 * var(--u)); }
+    .questions { padding-left: calc(2.5 * var(--u)); }
+  }
+</style>

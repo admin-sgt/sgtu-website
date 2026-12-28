@@ -1,0 +1,47 @@
+---
+import Photo from "../school/Photo.astro";
+import type { CardsBlock, PeopleBlock, PartnersBlock } from "@/data/schools/types";
+import Stats from "./Stats.astro";
+type Props = { block: CardsBlock | PeopleBlock | PartnersBlock };
+const { block } = Astro.props;
+---
+{block.kind === "cards" && (
+  <div class="entries">
+    {block.items.map(item => {
+      const Entry = item.href ? "a" : "div";
+      return <Entry class:list={["entry", { journal: item.href?.endsWith("/journal.html") }]} href={item.href}>
+        {item.photo && <Photo photo={item.photo} sizes="25vw" />}
+        <h3>{item.title}</h3>
+        <p>{item.text}{item.meta && <small>{item.meta}</small>}</p>
+        {item.href && <span class="arrow" aria-hidden="true">↗</span>}
+      </Entry>;
+    })}
+  </div>
+)}
+{block.kind === "people" && (
+  <>
+    {block.stats && <Stats stats={block.stats} />}
+    <div class="faculty">
+      {block.people.map(person => {
+        const Entry = person.href ? "a" : "div";
+        return <Entry class="member" href={person.href}>
+          {person.photo && <div class="frame"><Photo photo={person.photo} sizes="(min-width: 900px) 32vw, 90vw" /></div>}
+          <h3>{person.name}{person.href && <span aria-hidden="true"> ↗</span>}</h3>
+          <p>{person.role}{person.area && <small>{person.area}</small>}</p>
+        </Entry>;
+      })}
+    </div>
+  </>
+)}
+{block.kind === "partners" && block.groups.map(group => (
+  <div class="register">
+    <h3>{group.title}</h3>
+    <ul>{group.items.map(item => (
+      <li>
+        {item.logo && <img src={typeof item.logo === "string" ? item.logo : item.logo.src} alt="" loading="lazy" />}
+        <strong>{item.name}</strong>
+        {item.note && <small>{item.note}</small>}
+      </li>
+    ))}</ul>
+  </div>
+))}

@@ -1,0 +1,59 @@
+---
+/**
+ * The school's own menu, directly under the university masthead: its name, the
+ * page's sections and Apply. It stays in view, and marks the section being read.
+ */
+import { site } from "@/data/site";
+import { contents } from "./content";
+
+type Props = { name: string };
+const { name } = Astro.props;
+---
+<nav class="sub on-leather" aria-label={`${name} sections`} data-sub>
+  <div class="wrap-wide bar">
+    <a class="name" href="#main">{name}</a>
+    <ul>
+      {contents.map((c) => <li><a href={`#${c.id}`}>{c.label}</a></li>)}
+    </ul>
+    <a class="apply" href={site.applyUrl}>Apply</a>
+  </div>
+</nav>
+
+<style>
+  /* Sized in rem, like the masthead it belongs to, so it does not scale with the page. */
+  .sub { position: sticky; z-index: calc(var(--z-header) - 1); top: var(--masthead); height: var(--bar); border-bottom: 1px solid var(--rule); color: #fff; font-family: var(--text); font-weight: 700; font-size: 1.125rem; line-height: 1; }
+  .bar { display: flex; align-items: center; gap: 1rem; height: 100%; }
+  .name { display: none; flex: none; font-size: 1.3125rem; text-decoration: none; white-space: nowrap; }
+  ul { display: flex; flex: 1; min-width: 0; height: 100%; margin-left: -0.625rem; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 1rem), transparent); }
+  ul::-webkit-scrollbar { display: none; }
+  ul a { display: flex; align-items: center; height: 100%; padding-inline: 0.625rem; text-decoration: none; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  ul a:hover { background: var(--leather-2); color: #fff; }
+  ul a[aria-current] { background: var(--cloth); color: var(--leather); }
+  .apply { flex: none; display: flex; align-items: center; height: calc(100% - 0.75rem); padding-inline: 1.125rem; background: var(--tape); color: #fff; text-decoration: none; }
+  .apply:hover { background: #fff; color: var(--leather); }
+  a:focus-visible { outline-offset: -3px; }
+  .apply:focus-visible { outline-offset: 2px; }
+  @media (min-width: 48rem) and (max-width: 87.5rem) { .sub { font-size: 1rem; } ul a { padding-inline: 0.5rem; } }
+  @media (min-width: 48rem) and (max-width: 82rem) { ul a { padding-inline: 0.375rem; } }
+  @media (min-width: 48rem) {
+    .bar { padding-right: 12.75rem; } /* the masthead's Menu button hangs down over this end */
+    .name { display: block; margin-right: 0.25rem; }
+  }
+</style>
+
+<script>
+  const list = document.querySelector<HTMLElement>("[data-sub] ul")!;
+  const routes = new Map([...list.querySelectorAll<HTMLAnchorElement>("a")].map((a) => [a.hash.slice(1), a]));
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const reading = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const a = routes.get(e.target.id)!;
+      if (!e.isIntersecting) { a.removeAttribute("aria-current"); continue; }
+      a.setAttribute("aria-current", "location");
+      // Only the row moves; the page's own scroll is left alone.
+      const left = a.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
+      list.scrollTo({ left: left - (list.clientWidth - a.offsetWidth) / 2, behavior: still.matches ? "auto" : "smooth" });
+    }
+  }, { rootMargin: "-45% 0px -54% 0px" });
+  for (const id of routes.keys()) { const s = document.getElementById(id); if (s) reading.observe(s); }
+</script>

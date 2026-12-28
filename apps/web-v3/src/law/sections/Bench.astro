@@ -1,0 +1,81 @@
+---
+/** The bench: the school's Honorary Professor, then the judges who have visited, seated in a row. */
+import { Image, Picture } from "astro:assets";
+import { honorary, law, luminaries } from "../content";
+import bindal from "../media/bindal.jpg";
+const count = luminaries.reduce((n, c) => n + c.judges.length, 0);
+---
+<section id="bench" class="bench on-leather" aria-labelledby="bench-title">
+  <div class="honorary screen">
+    <figure><Picture src={bindal} formats={["avif", "webp"]} widths={[640, 1000, 1600]} sizes="(min-width: 60rem) 58vw, 100vw" alt="Justice Rajesh Bindal speaking from the podium at SGT University’s convocation" /></figure>
+    <div class="who">
+      <h2 id="bench-title" class="display rise">From the bench</h2>
+      <p class="lede">{honorary.text}</p>
+      <a class="link" href={honorary.href}>{honorary.linkLabel}</a>
+    </div>
+    <ol class="career">{honorary.career.map((c) => <li><span class="year">{c.year}</span><span>{c.text}</span></li>)}</ol>
+  </div>
+
+  <div class="gallery screen">
+  <div class="visits">
+    <h3 class="title">{count === 20 ? "Twenty" : count} judges who have visited the school</h3>
+    <a class="link" href={law("legal-luminaries.html")}>Beacons of Bar and Bench</a>
+  </div>
+  {luminaries.map((c) => (
+    <div class="court">
+      <h4>{c.court}</h4>
+      {/* Focusable because the row scrolls sideways on small screens. */}
+      <ul tabindex="0" aria-label={`${c.court}: visiting judges`}>
+        {c.judges.map((j) => (
+          <li>
+            <span class="seat"><Image src={j.photo} alt="" width={251} height={251} /></span>
+            <span class="name">{j.name}</span>
+            <span class="office">{j.office}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  </div>
+</section>
+
+<style>
+  .honorary { display: flex; flex-direction: column; gap: calc(1 * var(--u)); padding-top: 0; }
+  figure { position: relative; flex: 1; min-height: calc(11 * var(--u)); }
+  figure :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 92% 25%; }
+  .who { display: grid; gap: calc(0.6 * var(--u)); justify-items: start; padding-inline: var(--gutter); }
+  .career { padding-inline: var(--gutter); }
+  .career li { display: grid; grid-template-columns: calc(4 * var(--u)) 1fr; align-items: baseline; gap: calc(0.75 * var(--u)); padding: calc(0.35 * var(--u)) 0; border-top: 1px solid var(--rule); line-height: 1.3; }
+  .year { font-weight: 700; font-size: calc(1.1 * var(--u)); line-height: 1.2; }
+  @media (max-width: 47.99rem) { .honorary { gap: calc(0.8 * var(--u)); padding-bottom: calc(0.5 * var(--u)); } figure { flex: none; height: calc(15 * var(--u)); } .who .lede { font-size: calc(1.0625 * var(--u)); line-height: 1.4; } }
+  @media (min-width: 48rem) { .who { gap: calc(1.25 * var(--u)); } .career li { grid-template-columns: calc(5.5 * var(--u)) 1fr; padding: calc(0.45 * var(--u)) 0; } .year { font-size: calc(1.35 * var(--u)); } }
+  @media (min-width: 60rem) {
+    .honorary { display: grid; grid-template-columns: 7fr 5fr; grid-template-rows: auto auto; align-content: stretch; gap: calc(1.1 * var(--u)) calc(2.5 * var(--u)); padding-block: 0; }
+    figure { grid-row: 1 / 3; }
+    figure :global(img) { object-position: 88% 50%; }
+    .who { align-self: end; padding: calc(2 * var(--u)) var(--gutter) 0 0; }
+    .who h2 { font-size: calc(4.3 * var(--u)); white-space: nowrap; }
+    .who .lede { font-size: calc(1.3 * var(--u)); }
+    .career { align-self: start; padding: 0 var(--gutter) var(--dock) 0; }
+  }
+  @media (min-width: 60rem) and (max-height: 48rem) { .who { padding-top: calc(1 * var(--u)); } }
+
+  .gallery { display: grid; align-content: center; gap: calc(0.9 * var(--u)); }
+  .visits { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: calc(0.25 * var(--u)) calc(2 * var(--u)); padding-inline: var(--gutter); }
+  .court h4 { padding: 0 var(--gutter) calc(0.4 * var(--u)); font-weight: 600; font-size: calc(1.125 * var(--u)); }
+  .court ul { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); padding-inline: var(--gutter); scrollbar-width: none; }
+  .court li { flex: 0 0 calc(7.6 * var(--u)); scroll-snap-align: start; padding-right: calc(0.75 * var(--u)); }
+  .seat { display: block; margin-right: calc(-0.75 * var(--u)); margin-bottom: calc(0.6 * var(--u)); background: var(--leather-2); overflow: hidden; }
+  .seat :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 0; filter: grayscale(1) contrast(1.05); mix-blend-mode: luminosity; opacity: 0.92; transition: opacity 0.3s; }
+  .name { display: block; font-weight: 700; font-size: calc(1.05 * var(--u)); line-height: 1.15; text-wrap: balance; }
+  .office { display: block; margin-top: calc(0.3 * var(--u)); font-size: calc(0.9375 * var(--u)); line-height: 1.25; color: var(--soft); }
+  .court li:hover :global(img) { mix-blend-mode: normal; filter: none; opacity: 1; }
+  @media (min-width: 48rem) and (max-width: 59.99rem) { .gallery { gap: calc(2.5 * var(--u)); } .court li { flex-basis: calc(11 * var(--u)); } .seat :global(img) { aspect-ratio: 4 / 5; } }
+  @media (min-width: 60rem) {
+    .gallery { padding-bottom: var(--dock); }
+    .seat :global(img) { aspect-ratio: auto; height: min(calc(8.4 * var(--u)), calc((var(--page) - var(--dock) - 23 * var(--u)) / 2)); }
+    .court ul { overflow: visible; }
+    .court li { flex: 1 1 0; min-width: 0; }
+    .office { font-size: calc(1 * var(--u)); }
+  }
+</style>

@@ -11,7 +11,9 @@
 import type { School } from "./types";
 import { asset } from "./format";
 import { live } from "@/data/site";
-import hero from "@/media/law-students-steps.jpg";
+// SGT University /assets/images/faculty/law/cells-clubs/Picture8.webp and home/law-content.webp
+import hero from "@/media/law-moot.webp";
+import study from "@/media/law-study.webp";
 
 const law = (p: string) => live(`/law/${p}`);
 const img = (p: string) => asset(`/assets/images/faculty/law/${p}`);
@@ -25,7 +27,7 @@ export const lawSchool: School = {
   hero: {
     title: "Argue, advise, *defend*.",
     text: "Law degrees in Gurugram, taught alongside judges and senior advocates, with a moot court that hosts national and international competitions.",
-    photo: { src: hero, alt: "Law students on the steps of the academic block" },
+    photo: { src: hero, alt: "A student presenting an argument at the lectern in a moot court competition" },
     badges: ["Bar Council of India approved", "Since 2014", "NAAC A+ university"],
   },
   sections: [
@@ -46,7 +48,7 @@ export const lawSchool: School = {
         { value: "7", label: "Centres and cells", note: "From climate law to forensic science" },
         { value: "50+", label: "Teams", note: "At our 2026 international trial-advocacy competition" },
       ],
-      photo: { src: img("home/law-content.webp"), alt: "The School of Law on SGT University's campus" },
+      photo: { src: study, alt: "Two law students in advocacy attire working together at SGT University" },
     },
     {
       kind: "programmes",
@@ -80,7 +82,7 @@ export const lawSchool: School = {
           title: "Stand up in court before you graduate",
           text: "The Moot Court Society runs internal moots and hosts national and international competitions. The first SGTU International Moot Court Competition, in 2024, brought 56 teams to campus; LOKMANTRA, the tenth edition, followed in 2026.",
           points: ["Internal, national and international moots", "Green Justice International Moot Court Competition, 2025", "About 20 Supreme Court and High Court judges have visited the school"],
-          photo: { src: img("cells-clubs/Picture6.webp"), alt: "A moot court session of the Moot Court Society" },
+          photo: { src: img("cells-clubs/Picture6.webp"), alt: "Moot court participants receiving a trophy" },
           link: { label: "Moot Court Society", href: law("cells/moot-court-society.html") },
           hue: "gold",
         },
@@ -89,7 +91,7 @@ export const lawSchool: School = {
           title: "Run a trial, settle a dispute",
           text: "In the SGTU-Ranka Trial Advocacy Competition, teams take a case from opening statement to verdict; the third, international edition in March 2026 drew more than 50 teams. The SGT University ADR Centre trains mediators and hosts the Dr. Lalit Bhasin International Mediation Competition.",
           points: ["Client counselling and mediation workshops", "Global ADR Conversations with Indonesia, 2026"],
-          photo: { src: img("news-and-events/2-sgtu-ranka.webp"), alt: "The SGTU-Ranka International Trial Advocacy Competition, 2025" },
+          photo: { src: img("news-and-events/2-sgtu-ranka.webp"), alt: "Poster for the SGTU-Ranka International Trial Advocacy Competition, 2025" },
           link: { label: "SGT University ADR Centre", href: law("cells/sdarc.html") },
           hue: "magenta",
         },
@@ -224,6 +226,9 @@ export const lawSchool: School = {
       kicker: "News and events",
       title: "Lately at the *school*.",
       items: [
+        { title: "LOKMANTRA, the 10th SGTU Moot Court Competition, on constitutional governance and digital rights", date: "2026-10-22", tag: "Event", href: law("docs/moot-court.pdf") },
+        { title: "The Living Constitution: a digital museum of the Constitution of India opens at SGT", date: "2026-04-22", tag: "News", href: law("cells/centre-for-constitutional-governance-and-human-rights-ccghr.html") },
+        { title: "3rd SGTU-Ranka International Trial Advocacy Competition brings over 50 teams to campus", date: "2026-03-13", tag: "Event", href: law("news-and-events/3rd-sgtu-ranka-international-trial-advocacy-competition-2026-successfully-concluded.html") },
         { title: "Dr. Lalit Bhasin 1st International Mediation Competition", date: "2026-01-29", tag: "Event", href: law("news-and-events/dr-lalit-bhasin-1st-international-mediation-competition.html"), photo: { src: img("news-and-events/dr-lalit-bhasin-1st-international-mediation-competition.jpeg"), alt: "" } },
         { title: "Green Justice: International Moot Court Competition", date: "2025-09-16", tag: "Event", href: law("news-and-events/green-justice.html"), photo: { src: img("news-and-events/green-justice1.jpg"), alt: "" } },
         { title: "An MoU with the UK-India Legal Partnership", date: "2025-08-02", tag: "News", href: law("news-and-events/mou-with-ukilp.html"), photo: { src: img("news-and-events/mou-ukilp.webp"), alt: "" } },
@@ -252,7 +257,7 @@ export const lawSchool: School = {
   },
   updated: "9 Dec 2026",
   seo: {
-    title: "School of Law",
-    description: "BA LL.B., BBA LL.B., LL.B., LL.M. and Ph.D. at SGT University's School of Law, Gurugram: BCI approved, with moot court, trial advocacy, legal aid and seven centres.",
+    title: "School of Law in Gurugram, Delhi NCR",
+    description: "Study BA LL.B., BBA LL.B., LL.B., LL.M. or a Ph.D. in law at SGT University, Gurugram. BCI approved, with moot courts, legal aid and scholarships.",
   },
 };

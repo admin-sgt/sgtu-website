@@ -1,0 +1,50 @@
+---
+import { levels, programmes } from "@/data/programmes";
+import { live } from "@/data/site";
+import type { ProgrammesBlock } from "@/data/schools/types";
+type Props = { block: ProgrammesBlock };
+const { block } = Astro.props;
+const groups = levels.map(level => ({
+  ...level,
+  courses: programmes.filter(p => block.schools.includes(p.school) && p.level === level.id)
+})).filter(level => level.courses.length);
+---
+<div class="degrees">
+  <div role="tablist" aria-label="Level of study" hidden>
+    {groups.map((g, i) => (
+      <button type="button" role="tab" aria-selected={i === 0} id={`${block.id}-tab-${g.id}`} aria-controls={`${block.id}-${g.id}`}>
+        {g.label}<sup>{g.courses.length}</sup>
+      </button>
+    ))}
+  </div>
+  {groups.map(g => (
+    <section role="tabpanel" id={`${block.id}-${g.id}`} aria-labelledby={`${block.id}-tab-${g.id}`}>
+      <h3>{g.plural}</h3>
+      <p>{block.levelNotes?.[g.id] ?? g.entry}</p>
+      {g.courses.map(course => (
+        <a href={course.href.startsWith("http") ? course.href : live(course.href)}>
+          <strong>{course.degree}</strong>
+          <span>{course.name}
+            {course.specialisations && <small>{course.specialisations.join(" · ")}</small>}
+            {course.tags && <small>{course.tags.join(" · ")}</small>}
+          </span>
+          <span>{course.duration}</span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </section>
+  ))}
+</div>
+<script>
+  import { initTabs } from "@/scripts/tabs";
+  for (const list of document.querySelectorAll<HTMLElement>('.law-home .degrees [role="tablist"]')) {
+    const select = initTabs(list);
+    const tabs = [...list.querySelectorAll("button")];
+    const fromHash = () => {
+      const index = tabs.findIndex(tab => tab.getAttribute("aria-controls") === location.hash.slice(1));
+      if (index >= 0) select(index);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+  }
+</script>

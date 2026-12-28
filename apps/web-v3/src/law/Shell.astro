@@ -1,0 +1,35 @@
+---
+/**
+ * The School of Law page inside the university's own layout: Base.astro brings the
+ * masthead, footer and assistant every page shares; .law holds the school's subheader and this page's design.
+ */
+import Base from "@/layouts/Base.astro";
+import Subheader from "./Subheader.astro";
+import "./law.css";
+
+type Props = { title: string; description: string; name: string; path: string };
+const { title, description, name, path } = Astro.props;
+---
+<Base title={title} description={description} path={path} noindex={false}>
+  <slot name="head" slot="head" />
+  <div class="law">
+    <Subheader name={name} />
+    <slot />
+  </div>
+</Base>
+
+<script>
+  // Headlines rise once when reached. Without JavaScript they are simply there.
+  // The parent is observed: a headline still clipped by its own mask never counts as visible.
+  document.documentElement.classList.add("js");
+  const rising = new Map<Element, Element[]>();
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { for (const el of rising.get(e.target)!) el.classList.add("is-in"); seen.unobserve(e.target); }
+  }, { rootMargin: "0px 0px -22% 0px" });
+  for (const el of document.querySelectorAll(".rise")) {
+    let box = el.parentElement!;
+    while (getComputedStyle(box).display === "contents") box = box.parentElement!;
+    rising.set(box, [...(rising.get(box) ?? []), el]);
+    seen.observe(box);
+  }
+</script>

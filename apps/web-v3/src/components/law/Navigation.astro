@@ -1,0 +1,83 @@
+---
+import type { Block } from "@/data/schools/types";
+import { site } from "@/data/site";
+type Props = { blocks: Block[]; name: string };
+const { blocks, name } = Astro.props;
+const labels: Record<string, string> = { study: "Programmes", learning: "Legal practice", people: "Faculty", dean: "Dean’s message", faq: "FAQs" };
+const links = blocks.filter(b => b.nav || b.id in labels).map(b => ({ id: b.id, label: labels[b.id] || b.nav }));
+links.push({ id: "contact", label: "Enquiries" });
+const groups = [
+  { title: "About", ids: ["about", "dean", "partners"] },
+  { title: "Admissions", ids: ["faq", "contact"] },
+];
+const direct = links.filter(link => !groups.some(g => g.ids.includes(link.id)));
+---
+<nav class="law-nav" aria-label={`${name} sections`}>
+  <div class="law-wrap">
+    <a class="lockup" href="#top">
+      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true">
+        <path d="M2 11 18 3l16 8v2H2zM5 16h26M5 29h26M2 32h32M7 16v13m2-13v13m5-13v13m2-13v13m5-13v13m2-13v13m5-13v13m2-13v13"/>
+        <circle cx="18" cy="9" r="1"/>
+      </svg>
+      {name}
+    </a>
+    <div class="wide-menu">
+      {groups.map((group, i) => {
+        const entries = group.ids.flatMap(id => links.filter(l => l.id === id));
+        return <>
+          {i === 1 && direct.map(l => <a href={`#${l.id}`}>{l.label}</a>)}
+          {entries.length > 0 && <details>
+            <summary>{group.title}</summary>
+            <div>{entries.map(l => <a href={`#${l.id}`}>{l.label}</a>)}</div>
+          </details>}
+        </>;
+      })}
+    </div>
+    <details class="compact-menu">
+      <summary>Sections</summary>
+      <div>{links.map(l => <a href={`#${l.id}`}>{l.label}</a>)}</div>
+    </details>
+    <a class="apply" href={site.applyUrl}>Apply <span aria-hidden="true">↗</span></a>
+  </div>
+</nav>
+
+<script>
+  const nav = document.querySelector<HTMLElement>(".law-nav");
+  if (nav) {
+    const menus = [...nav.querySelectorAll("details")];
+    function closeMenus(except?: Element | null) {
+      for (const menu of menus) if (menu !== except) menu.open = false;
+    }
+    document.addEventListener("click", event => {
+      const target = event.target as Element;
+      closeMenus(target.closest("summary")?.parentElement);
+    });
+    document.addEventListener("focusin", e => closeMenus((e.target as Element).closest("details")));
+    nav.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        menus.find(menu => menu.open)?.querySelector("summary")?.focus();
+        closeMenus();
+      }
+    });
+
+    const sections = [...document.querySelectorAll<HTMLElement>(".law-home > section[id]")];
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+    let active: string | undefined;
+    function track() {
+      const line = parseFloat(getComputedStyle(nav!).top) + nav!.offsetHeight + 24;
+      const current = sections.find(section => {
+        const bounds = section.getBoundingClientRect();
+        return bounds.top <= line && bounds.bottom > line;
+      })?.id;
+      if (active === current) return;
+      active = current;
+      for (const link of links) {
+        if (link.hash === "#" + current) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+    window.addEventListener("scroll", track, { passive: true });
+    window.addEventListener("resize", track);
+    track();
+  }
+</script>
