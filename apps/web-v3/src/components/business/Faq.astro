@@ -1,0 +1,15 @@
+---
+/** Questions, already answered: nothing to open. */
+import { titleHtml } from "@/data/schools/format";
+import type { FaqBlock } from "@/data/schools/types";
+type Props = { block: FaqBlock };
+const { block: b } = Astro.props;
+---
+<div class="in faq">
+  <header>
+    {b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
+    {b.text && <p class="lead">{b.text}</p>}
+  </header>
+  <dl>{b.items.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>
+</div>

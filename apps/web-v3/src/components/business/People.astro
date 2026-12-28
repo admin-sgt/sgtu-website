@@ -1,0 +1,44 @@
+---
+/**
+ * The faculty as a seating chart: one long table, a chair and a name at every
+ * place. The chairs and the table are pictures of the same furniture, from
+ * above; the chart grows with the list. On a phone the table stands on end.
+ */
+import { titleHtml } from "@/data/schools/format";
+import type { PeopleBlock } from "@/data/schools/types";
+import chairFar from "@/media/schools/business/room/chair-far.webp";
+import chairLeft from "@/media/schools/business/room/chair-left.webp";
+import chairNear from "@/media/schools/business/room/chair-near.webp";
+import chairRight from "@/media/schools/business/room/chair-right.webp";
+import woodAcross from "@/media/schools/business/room/wood-across.webp";
+import woodDown from "@/media/schools/business/room/wood-down.webp";
+import Go from "./Go.astro";
+import Shot from "./Shot.astro";
+import Still from "./Still.astro";
+type Props = { block: PeopleBlock };
+const { block: b } = Astro.props;
+const half = Math.ceil(b.people.length / 2);
+---
+<div class="in people">
+  <header>
+    {b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
+    {b.text && <p class="lead">{b.text}</p>}
+    {b.links && <ul class="goes">{b.links.map((l) => <li><Go {...l} /></li>)}</ul>}
+  </header>
+  {b.stats && <dl class="account">{b.stats.map((s) => <div><dt>{s.label}</dt><dd class="account-sum">{s.value}</dd></div>)}</dl>}
+  <div class="chart" data-places={half}>
+    <div class="chart-table"><Still wide={woodAcross} narrow={woodDown} from="64rem" sizes={["(min-width: 100rem) 96rem, 96vw", "4rem"]} widths={[[1488, 2976], [198]]} /></div>
+    <ul role="list">
+    {b.people.map((p, i) => (
+      <li class={i < half ? "far" : "near"}>
+        <Still wide={i < half ? chairFar : chairNear} narrow={i < half ? chairLeft : chairRight} from="64rem" sizes={["20vw", "6rem"]} widths={[[300, 600], [150, 300]]} />
+        {p.photo && <span class="chart-photo"><Shot photo={p.photo} sizes="(min-width: 64rem) 20rem, 15rem" widths={[320, 640, 960]} /></span>}
+        <p class="chart-name">{p.href ? <a href={p.href}>{p.name}</a> : p.name}</p>
+        <p class="chart-role">{p.role}</p>
+        {p.area && <p class="chart-area">{p.area}</p>}
+      </li>
+    ))}
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,22 @@
+---
+/** The dean at his desk, and his message in his own words. */
+import type { LeaderBlock } from "@/data/schools/types";
+import Go from "./Go.astro";
+import Shot from "./Shot.astro";
+type Props = { block: LeaderBlock };
+const { block: b } = Astro.props;
+---
+<div class="in dean">
+  {b.photo && <Shot photo={b.photo} class="dean-photo" sizes="(min-width: 64rem) 42vw, 100vw" />}
+  <div class="dean-copy">
+    <h2 id={`${b.id}-title`} class="kick">{b.title}</h2>
+    <figure>
+      <blockquote><p>{b.quote}</p></blockquote>
+      <figcaption><strong>{b.name}</strong><span>{b.role}</span></figcaption>
+    </figure>
+    <div class="dean-more">
+      {b.paragraphs?.map((p) => <p>{p}</p>)}
+      {b.link && <Go {...b.link} />}
+    </div>
+  </div>
+</div>

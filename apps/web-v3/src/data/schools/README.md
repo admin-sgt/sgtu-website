@@ -9,9 +9,14 @@ Each school's microsite home is one content file here:
 | `law.ts` | `/law` | law.sgtuniversity.ac.in |
 | `design.ts` | `/design` | design.sgtuniversity.ac.in |
 
-`/design` is the one school with its own layout: `src/pages/design.astro`, `src/components/design/` and
+`/design` has its own layout: `src/pages/design.astro`, `src/components/design/` and
 `src/styles/school-design.css`. Its content is still `design.ts`, edited like any other school's; the asterisks in
 titles are ignored there, because that page sets its headings by weight instead of italics.
+
+`/business` has its own layout too: `src/pages/business.astro`, `src/components/business/` and
+`src/styles/school-business.css`. Its content is still `business.ts` and `data/programmes.ts`, edited as before.
+Every programme gets a chair in the room by itself, so adding or removing one needs no design work, except that the
+still pictures in `src/media/schools/business/room/` show 11 undergraduate, 4 postgraduate and 1 doctoral place.
 
 The page template (`src/pages/[school].astro`) is the same for every school. Coordinators change
 content, never layout.

@@ -1,0 +1,54 @@
+---
+/**
+ * SGT Global Business School, /business. The content is the school's file in
+ * data/schools (or the CMS), as for every school; only the layout is its own.
+ *
+ * The idea is a table. Commerce is tables of figures and management is people
+ * around one, so the page is furnished: a chair for every programme, first in
+ * rows as a class, then around one board table, then as a seating plan beside
+ * the programmes, and at the end one chair drawn back at its head. One blue
+ * means one thing throughout: the chair that is yours, and Apply.
+ *
+ * Styles are all under .biz in styles/school-business.css. One bar shows at a
+ * time: the masthead scrolls away and the school's bar stays, as on /design.
+ */
+import Base from "@/layouts/Base.astro";
+import "@/styles/school-business.css";
+import Hero from "@/components/business/Hero.astro";
+import Bar from "@/components/business/Bar.astro";
+import About from "@/components/business/About.astro";
+import Study from "@/components/business/Study.astro";
+import Learning from "@/components/business/Learning.astro";
+import Partners from "@/components/business/Partners.astro";
+import Careers from "@/components/business/Careers.astro";
+import Dean from "@/components/business/Dean.astro";
+import People from "@/components/business/People.astro";
+import Life from "@/components/business/Life.astro";
+import News from "@/components/business/News.astro";
+import Faq from "@/components/business/Faq.astro";
+import Closing from "@/components/business/Closing.astro";
+import { taught } from "@/components/business/content";
+import { schools } from "@/data/schools";
+import type { Block, ProgrammesBlock } from "@/data/schools/types";
+
+const school = schools.find((s) => s.slug === "business")!;
+/** The running order. A block the content file hides, or does not have, is left out. */
+const order: { kind: Block["kind"]; C: any }[] = [
+  { kind: "intro", C: About }, { kind: "programmes", C: Study }, { kind: "chapters", C: Learning }, { kind: "partners", C: Partners },
+  { kind: "careers", C: Careers }, { kind: "leader", C: Dean }, { kind: "people", C: People }, { kind: "cards", C: Life }, { kind: "news", C: News }, { kind: "faq", C: Faq },
+];
+const blocks = order.flatMap((o) => school.sections.filter((s) => s.kind === o.kind && !s.hidden).map((block) => ({ ...o, block })));
+const study = blocks.find((b) => b.kind === "programmes")?.block as ProgrammesBlock | undefined;
+const groups = taught(study?.schools ?? ["cm"]);
+---
+<Base title={school.seo.title} description={school.seo.description}>
+  <div class="biz" id="top">
+    <Hero school={school} studyId={study?.id ?? "study"} seats={groups.flatMap((g) => g.items)} />
+    <Bar school={school} blocks={blocks.map((b) => b.block)} />
+    {blocks.map(({ C, kind, block }) => (
+      <section id={block.id} class={`part p-${kind}`} aria-labelledby={`${block.id}-title`}><C block={block} {...(kind === "programmes" && { groups })} /></section>
+    ))}
+    <Closing school={school} />
+  </div>
+</Base>
+<script>import "@/components/business/page";</script>

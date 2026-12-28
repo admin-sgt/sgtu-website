@@ -1,0 +1,20 @@
+---
+/**
+ * A still of the room, drawn beforehand by the same engine (room.ts). It holds
+ * the place until the live room is ready, and stands in for it where there is
+ * no WebGL, no script, or a wish to save data.
+ */
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+type Props = { wide: ImageMetadata; narrow: ImageMetadata; state?: string; eager?: boolean; sizes?: [wide: string, narrow: string]; widths?: [number[], number[]]; /** From this width of screen, the wide one. */ from?: string };
+const { wide, narrow, state, eager = false, sizes = ["100vw", "100vw"], widths = [[1024, 1440, 1920, 2880], [480, 780, 1170]], from = "48rem" } = Astro.props;
+const make = (src: ImageMetadata, format: "avif" | "webp", w: number[]) => getImage({ src, format, widths: w, sizes: "100vw" });
+const [wa, ww, na, nw] = await Promise.all([make(wide, "avif", widths[0]), make(wide, "webp", widths[0]), make(narrow, "avif", widths[1]), make(narrow, "webp", widths[1])]);
+---
+<picture class="still" data-state={state}>
+  <source media={`(min-width: ${from})`} type="image/avif" srcset={wa.srcSet.attribute} sizes={sizes[0]} />
+  <source media={`(min-width: ${from})`} type="image/webp" srcset={ww.srcSet.attribute} sizes={sizes[0]} />
+  <source type="image/avif" srcset={na.srcSet.attribute} sizes={sizes[1]} />
+  <source type="image/webp" srcset={nw.srcSet.attribute} sizes={sizes[1]} />
+  <img src={ww.src} alt="" width={wide.width} height={wide.height} loading={eager ? "eager" : "lazy"} decoding="async" />
+</picture>

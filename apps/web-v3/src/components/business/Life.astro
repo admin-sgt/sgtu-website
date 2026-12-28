@@ -1,0 +1,47 @@
+---
+/** Student life as a picture essay: one large picture, three smaller ones and two notes. */
+import { titleHtml } from "@/data/schools/format";
+import type { CardsBlock } from "@/data/schools/types";
+import Go from "./Go.astro";
+import Shot from "./Shot.astro";
+import Title from "./Title.astro";
+type Props = { block: CardsBlock };
+const { block: b } = Astro.props;
+const pictures = b.items.filter((c) => c.photo), notes = b.items.filter((c) => !c.photo);
+const sizes = ["(min-width: 64rem) 41vw, 100vw", "(min-width: 64rem) 41vw, 100vw", "(min-width: 64rem) 57vw, 100vw", "(min-width: 64rem) 24vw, 70vw"];
+---
+<div class="in life">
+  <header>
+    {b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
+    {b.text && <p class="lead">{b.text}</p>}
+  </header>
+  <ul class="essay">
+    {pictures.map((c, i) => {
+      const Tag = c.href ? "a" : "div";
+      return (
+        <li class={`plate plate-${(i % 4) + 1}`}>
+          <Tag href={c.href}>
+            <Shot photo={c.photo!} sizes={sizes[i % 4]} />
+            <span class="plate-copy">
+              {c.meta && <span class="plate-meta">{c.meta}</span>}
+              <strong><Title text={c.title} arrow={!!c.href} /></strong>
+              <span>{c.text}</span>
+            </span>
+          </Tag>
+        </li>
+      );
+    })}
+    {notes.length > 0 && (
+      <li class="notes">
+        <ul>
+          {notes.map((c) => {
+            const Tag = c.href ? "a" : "div";
+            return <li><Tag href={c.href}>{c.meta && <span class="plate-meta">{c.meta}</span>}<strong><Title text={c.title} arrow={!!c.href} /></strong><span>{c.text}</span></Tag></li>;
+          })}
+        </ul>
+      </li>
+    )}
+  </ul>
+  {b.links && <ul class="goes">{b.links.map((l) => <li><Go {...l} /></li>)}</ul>}
+</div>

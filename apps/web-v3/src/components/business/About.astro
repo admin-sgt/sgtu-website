@@ -1,0 +1,31 @@
+---
+/** The school in three paragraphs, and its figures set out as a statement of account. */
+import { titleHtml } from "@/data/schools/format";
+import type { IntroBlock } from "@/data/schools/types";
+import { keep } from "./content";
+import Shot from "./Shot.astro";
+type Props = { block: IntroBlock };
+const { block: b } = Astro.props;
+const [opening, ...rest] = b.paragraphs;
+---
+<div class="in about">
+  <header>
+    {b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
+  </header>
+  {b.photo && <Shot photo={b.photo} class="about-photo" sizes="(min-width: 64rem) 41vw, 100vw" widths={[400, 709]} />}
+  <div class="about-copy">
+    <p class="about-opening" set:html={keep(opening)} />
+    <div class="about-more">{rest.map((p) => <p set:html={keep(p)} />)}</div>
+  </div>
+  <dl class="account">
+    {b.stats.map((s) => (
+      <div>
+        <dt>{s.label}</dt>
+        {s.note && <dd class="account-note">{s.note}</dd>}
+        <dd class="account-sum">{s.value}</dd>
+      </div>
+    ))}
+  </dl>
+  {b.badges && <ul class="about-badges" aria-label="Approvals and recognition">{b.badges.map((x) => <li>{x}</li>)}</ul>}
+</div>

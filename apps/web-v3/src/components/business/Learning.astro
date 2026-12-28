@@ -1,0 +1,31 @@
+---
+/** Three chapters, three compositions: a table seen from its foot, a panel seen from the hall, and a trip that leads on to the partners. */
+import { titleHtml } from "@/data/schools/format";
+import type { ChaptersBlock } from "@/data/schools/types";
+import Go from "./Go.astro";
+import Shot from "./Shot.astro";
+type Props = { block: ChaptersBlock };
+const { block: b } = Astro.props;
+const sizes = ["100vw", "(min-width: 64rem) 66vw, 100vw", "(min-width: 64rem) 50vw, 100vw"];
+---
+<header class="in learn-head">
+  {b.kicker && <p class="kick">{b.kicker}</p>}
+  <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
+  {b.text && <p class="lead">{b.text}</p>}
+</header>
+<ol class="chapters">
+  {b.items.map((c, i) => (
+    <li class={`chapter chapter-${i < 3 ? i + 1 : 2}`}>
+      <Shot photo={c.photo} class="chapter-photo" sizes={sizes[i] ?? sizes[1]} />
+      <div class="chapter-copy">
+        <p class="chapter-no"><span>{String(i + 1).padStart(2, "0")}</span>{c.kicker}</p>
+        <h3>{c.title}</h3>
+        <div class="chapter-text">
+          <p>{c.text}</p>
+          {c.link && <Go {...c.link} />}
+        </div>
+        {c.points && <ul>{c.points.map((p) => <li>{p}</li>)}</ul>}
+      </div>
+    </li>
+  ))}
+</ol>

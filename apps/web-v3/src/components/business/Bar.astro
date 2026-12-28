@@ -1,0 +1,20 @@
+---
+/**
+ * The school's own menu, set along the edge of a table: every section has a
+ * seat, and the one you are reading is pulled out. The masthead scrolls away on
+ * this page, so this is the only bar on screen; once alone it carries the site menu too.
+ */
+import Icon from "@/components/Icon.astro";
+import type { Block, School } from "@/data/schools/types";
+import { site } from "@/data/site";
+type Props = { school: School; blocks: Block[] };
+const { school, blocks } = Astro.props;
+---
+<nav class="bar" aria-label={`${school.shortName} sections`} data-bar>
+  <div class="in">
+    <a class="bar-name" href="#top">{school.shortName}</a>
+    <ul>{blocks.filter((b) => b.nav).map((b) => <li><a href={`#${b.id}`}>{b.nav}</a></li>)}</ul>
+    <a class="bar-apply" href={site.applyUrl}>Apply</a>
+    <button class="bar-menu" type="button" data-menu-open="main" aria-haspopup="dialog" aria-controls="site-menu" aria-label="SGT University menu and search"><Icon name="menu" size={24} /></button>
+  </div>
+</nav>

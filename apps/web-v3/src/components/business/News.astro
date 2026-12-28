@@ -1,0 +1,33 @@
+---
+/** News as a front page: one large story, and the others in a ruled column beside it, newest first. */
+import { titleHtml } from "@/data/schools/format";
+import type { NewsBlock } from "@/data/schools/types";
+import Go from "./Go.astro";
+import Shot from "./Shot.astro";
+type Props = { block: NewsBlock };
+const { block: b } = Astro.props;
+const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const items = [...b.items].sort((x, y) => y.date.localeCompare(x.date)).slice(0, 4);
+const sizes = (i: number) => (i === 1 ? "(min-width: 64rem) 57vw, 100vw" : "(min-width: 64rem) 16vw, 40vw");
+---
+<div class="in news">
+  <header>
+    {b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
+    {b.text && <p class="lead">{b.text}</p>}
+    {b.links && <ul class="goes">{b.links.map((l) => <li><Go {...l} /></li>)}</ul>}
+  </header>
+  <ul class="front">
+    {items.map((n, i) => (
+      <li class={`story story-${i + 1}`}>
+        <a href={n.href}>
+          {n.photo && <Shot photo={n.photo} sizes={sizes(i)} />}
+          <span class="story-copy">
+            <span class="story-meta">{n.tag}<time datetime={n.date}>{day(n.date)}</time></span>
+            <strong>{n.title}</strong>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
