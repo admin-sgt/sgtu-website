@@ -1,0 +1,1706 @@
+---
+/**
+ * School of Emerging Media, Communication & Film Studies (SMCF): a showcase
+ * page designed around the school's own craft. The page is cut like a film:
+ * a countdown leader, a 3D film strip of the school's photos behind the
+ * school's name, a sticky edit timeline as the page's navigation, the
+ * programmes laid out as clips on an editing timeline (clip length =
+ * programme length), roles as film posters, the studios on a 3D wall that
+ * turns as you scroll, the dean on a teleprompter, careers as a call sheet,
+ * news as a contact sheet, and end credits that finish on "Starring: you".
+ *
+ * Palette and the display face (Big Shoulders Display) are this page's own,
+ * not the SGTU brand book: Brand Communication to approve before launch.
+ * Content and photos are the school's own, word for word where it is text:
+ * sgtuniversity.ac.in/masscomm (home page, programme pages, recruiters, alumni,
+ * the dean's message), the school's FAQ document and data/programmes.ts, read
+ * 28 Dec 2026. Nothing is invented. The recruiters are as the school lists them;
+ * the school to confirm the list and the alumni's consent before launch.
+ *
+ * Motion: the hero's 3D strip (scripts/film-ribbon.ts, three.js, loaded on
+ * demand), CSS 3D for the posters and the studio wall, CSS scroll-driven
+ * animation with an IntersectionObserver fallback, and one bundled script.
+ * Everything reads without the script; prefers-reduced-motion stills it all.
+ */
+import "@/styles/display-font.css";
+import { getImage, Image, Picture } from "astro:assets";
+import Base from "@/layouts/Base.astro";
+import Icon from "@/components/Icon.astro";
+import { live, site } from "@/data/site";
+import { programmes } from "@/data/programmes";
+
+import anchor from "@/media/masscomm/anchor-green-screen.jpg";
+import controlRoom from "@/media/media-control-room.jpg";
+import audioConsole from "@/media/masscomm/audio-console.jpg";
+import mediaLab from "@/media/masscomm/media-lab.jpg";
+import dean from "@/media/masscomm/dean.png";
+import jagran from "@/media/masscomm/jagran-film-festival.jpg";
+import pressDay from "@/media/masscomm/press-day-2026.jpeg";
+import airVisit from "@/media/menu/air-visit.jpg";
+import museo from "@/media/menu/museo-camera.jpg";
+import aerial from "@/media/campus-aerial.jpg";
+import dance from "@/media/dance.jpg";
+import computerLab from "@/media/computer-lab-wide.jpg";
+import library from "@/media/library-reading.jpg";
+import type { ImageMetadata } from "astro";
+import alumLokbhadra from "@/media/masscomm/alumni/lokbhardra-singh.webp";
+import alumMohit from "@/media/masscomm/alumni/Rao-Mohit.jpg";
+import alumSwati from "@/media/masscomm/alumni/swati-thakur.webp";
+import alumDikto from "@/media/masscomm/alumni/dikto.webp";
+import alumMayank from "@/media/masscomm/alumni/mayank.webp";
+import boardHariom from "@/media/masscomm/board/hariom-kaushik.webp";
+import boardVikas from "@/media/masscomm/board/vikas-berwa.webp";
+import boardAnushi from "@/media/masscomm/board/anushi-gupta.webp";
+import boardSunil from "@/media/masscomm/board/sunil-kumar-das.webp";
+import boardKiran from "@/media/masscomm/board/kiran-bala.webp";
+import boardDhruv from "@/media/masscomm/board/dhruv-kandpal.webp";
+
+const mc = (p: string) => live(`/masscomm/${p}`);
+const href = (p: string) => (p.startsWith("http") ? p : live(p));
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** The photos that run on the hero's 3D strip and turn on the studio wall. */
+const reel = [
+  { src: anchor, alt: "A student at the anchor desk in the green-screen studio", label: "Present", where: "TV studio and chroma key" },
+  { src: controlRoom, alt: "Students directing from the production control room", label: "Direct", where: "Production control room" },
+  { src: audioConsole, alt: "Two students mixing sound at the audio console", label: "Mix", where: "Audio console" },
+  { src: mediaLab, alt: "Students researching a story in the media lab", label: "Research", where: "Media lab" },
+  { src: airVisit, alt: "SMCF students on a visit to All India Radio, New Delhi", label: "Broadcast", where: "Field: All India Radio, New Delhi" },
+  { src: museo, alt: "SMCF students at Museo Camera, Centre for the Photographic Arts", label: "Frame", where: "Field: Museo Camera, Gurugram" },
+];
+// smaller copies for the WebGL texture (the 3D strip never needs the full-size photos)
+const ribbonFrames = await Promise.all(
+  reel.map(async (f) => ({ src: (await getImage({ src: f.src, width: 720, format: "webp" })).src, label: f.label })),
+);
+
+const sections = [
+  { id: "programmes", label: "Programmes" },
+  { id: "roles", label: "Paths" },
+  { id: "dean", label: "Dean" },
+  { id: "studios", label: "Studios" },
+  { id: "about", label: "About" },
+  { id: "industry", label: "Industry" },
+  { id: "careers", label: "Careers" },
+  { id: "news", label: "News" },
+  { id: "alumni", label: "Alumni" },
+  { id: "credits", label: "At a glance" },
+];
+
+/**
+ * Recruiters and alumni: only what is specific to SMCF, from the school's own page
+ * (sgtuniversity.ac.in/masscomm, "Our Recruiters" and "Alumni Testimonials", read
+ * 28 Dec 2026). Logos and photos are the school's, downloaded into media/masscomm.
+ * Quotes are the alumni's own words, shortened to one sentence.
+ */
+const logoFiles = import.meta.glob<{ default: ImageMetadata }>("../media/masscomm/recruiters/*.{webp,svg}", { eager: true });
+const logo = (file: string) => {
+  const hit = Object.entries(logoFiles).find(([path]) => path.endsWith(`/${file}`));
+  if (!hit) throw new Error(`Missing recruiter logo: ${file}`);
+  return hit[1].default;
+};
+const schoolRecruiters = [
+  { name: "Aaj Tak", file: "aajtak.webp" },
+  { name: "BBC", file: "bbc_logo.svg" },
+  { name: "India News", file: "news_india.webp" },
+  { name: "Dainik Bhaskar", file: "dainik_bhaskar.svg" },
+  { name: "Janta TV", file: "janata_tv.webp" },
+  { name: "Navbharat Times", file: "navbharat_times.webp" },
+  { name: "Dainik Jagran", file: "dainik_jagran.webp" },
+  { name: "Haryana News", file: "haryana_news.webp" },
+  { name: "Republic Bharat", file: "r-bharat.webp" },
+  { name: "Sansad TV", file: "sansad_tv.webp" },
+  { name: "The Tribune", file: "the_tribune.webp" },
+  { name: "PTC Punjabi", file: "ptc_punjabi.webp" },
+  { name: "Vigyan Prasar", file: "vigyaan_prassar.webp" },
+  { name: "Sudarshan News", file: "sudrshan_news.webp" },
+  { name: "NS Films", file: "ns_film.webp" },
+].map((r) => ({ ...r, src: logo(r.file) }));
+
+const alumni = [
+  { name: "Lokbhadra Singh", role: "Sub Editor", org: "Aaj Tak", photo: alumLokbhadra, quote: "My journey from classroom projects to real-time editing suites began here." },
+  { name: "Mohit Yadav", role: "DoP", org: "National Geographic", photo: alumMohit, quote: "The supportive environment at SMCF turned my interest in photography into a career." },
+  { name: "Swati Thakur", role: "Senior Manager Digital", org: "Republic Media Network", photo: alumSwati, quote: "It gave me the right mix of theory and practice to step confidently into the media industry." },
+  { name: "Dikto Kare", role: "Filmmaker", org: "", photo: alumDikto, quote: "SMCF was the place where I discovered my voice." },
+  { name: "Mayank Upadhyay", role: "Senior Analyst", org: "Wipro Digital", photo: alumMayank, quote: "Even in the corporate tech world, my communication skills give me a strong edge." },
+];
+
+/* About the school: the official home page's own words. */
+const logline = "Build the future of media, content and storytelling.";
+const aboutLead = "The School of Emerging Media, Communication and Film Studies (SMCF) at SGT University prepares the next generation of storytellers, creators, communicators and media innovators for a rapidly evolving digital world.";
+const aboutMore = "At SMCF, students learn beyond traditional classrooms. They learn by doing through immersive, Project Based Learning (PBL) educational pedagogy that combines creativity, technology and industry engagement.";
+const aboutStudios = "Students gain hands-on experience through professional media studios, podcast facilities, digital newsrooms, new media labs, film production environments, interdisciplinary and industry collaborations that mirror real-world media ecosystems.";
+const aboutAi = "Future Media Starts with AI. Students learn to use Generative AI for Content Creation, Ideation, Scriptwriting, Storyboarding, Film, Editing and much more.";
+const outcomes = ["A professional portfolio", "AI media projects", "Published stories", "Industry internships", "Podcasts", "Creator profile", "Short films", "Professional network", "Brand campaigns"];
+const labs = ["Drone Media Production Lab", "News Room with Chroma Setup", "Media Museum", "Editing Bay", "Photo Editing Lab", "Production Control Room"];
+/* The kinetic band between Studios and About: what students make here, from the programme list. */
+const tapeA = ["Journalism", "Film making", "Podcasts", "Animation", "Drone media", "Acting & theatre"];
+const tapeB = ["Generative AI", "Advertising", "Public relations", "Data journalism", "OTT", "Digital media"];
+
+const careerPathways = ["Digital Content Creation", "Social Media", "Digital Marketing", "Podcasting", "OTT", "Film", "Drone Operations", "Advertising", "Public Relations (PR)", "Digital Journalism", "Emerging Media"];
+
+/**
+ * Programmes: names on the left, and for the one chosen, an animation of the
+ * work it teaches on the right, with one plain sentence. Names, durations and
+ * specialisations come from data/programmes.ts; the sentence and the scene are
+ * keyed by programme id, and a programme without one falls back to the film scene.
+ */
+type Scene = "news" | "data" | "research" | "drone" | "animate" | "stage" | "ai" | "film";
+type About = { scene: Scene; plain: string; photo: ImageMetadata; photoAlt: string };
+const about: Record<string, About> = {
+  "masscomm-ba-in-journalism-and-mass-communication-bjmc": { scene: "news", plain: "The Bachelor of Arts in Journalism and Mass Communication (Hons. with Research) offers the choice of a 3-year or a 4-year honors degree with research. This program provides a strong foundation for aspiring media professionals.", photo: anchor, photoAlt: "A student presenting at the anchor desk in the SMCF studio" },
+  "masscomm-mjmc-master-in-arts-journalism-and-mass-communication": { scene: "data", plain: "A dynamic two-year postgraduate program designed to build future media professionals, content strategists, and research scholars.", photo: controlRoom, photoAlt: "Students in the production control room" },
+  "masscomm-phd-in-jmc-journalism-and-mass-communication": { scene: "research", plain: "Designed to develop scholars and researchers with advanced expertise in media, journalism, and communication studies.", photo: library, photoAlt: "Students reading in the SGT University library" },
+  "masscomm-professional-certificate-drone-media-production": { scene: "drone", plain: "Introduces learners to the creative and technical aspects of drone-based media production: drone operations, aerial photography, videography, safety regulations, and storytelling techniques.", photo: aerial, photoAlt: "An aerial view of the SGT University campus" },
+  "masscomm-professional-certificate-graphics-animation": { scene: "animate", plain: "A strong foundation in graphic design and animation principles. Learners explore visual communication, digital illustration, motion graphics, and 2D/3D animation tools.", photo: mediaLab, photoAlt: "Students at work in the media lab" },
+  "masscomm-professional-certificate-acting-theatre-arts": { scene: "stage", plain: "Develops acting skills and stage performance techniques: voice modulation, body language, character development, improvisation, and theatre production basics.", photo: dance, photoAlt: "Students performing on the campus stage" },
+  "masscomm-professional-certificate-digital-media-generative-ai": { scene: "ai", plain: "Explores the intersection of digital media and emerging generative AI technologies: content creation, AI-assisted writing, image and video generation, social media production, and ethical considerations.", photo: computerLab, photoAlt: "Students at work in a computer lab" },
+  "masscomm-professional-certificate-film-production-techniques": { scene: "film", plain: "Comprehensive training in the fundamentals of film production: pre-production planning, script development, camera techniques, lighting, sound recording, and post-production editing.", photo: museo, photoAlt: "SMCF students among the cameras at Museo Camera, Gurugram" },
+};
+const levelName = { ug: "Bachelor's degree", pg: "Master's degree", phd: "Doctorate", short: "Short certificate" } as const;
+const ours = programmes.filter((p) => p.school === "masscomm");
+const fallback: About = { scene: "film", plain: "", photo: anchor, photoAlt: "A student in the SMCF studio" };
+/*
+ * Eligibility, fees and three things each programme teaches, from its own page on
+ * sgtuniversity.ac.in/masscomm/programmes (Eligibility, Fees & Scholarships,
+ * Key Information, and Learning Outcomes or Subjects).
+ */
+type Facts = { facts: [string, string][]; learn: string[] };
+const certFacts = (learn: string[]): Facts => ({
+  facts: [["Eligibility", "10+2, any stream"], ["Fees", "₹35,000 for 3 months, ₹60,000 for 6 months"]],
+  learn,
+});
+const keyFacts: Record<string, Facts> = {
+  "masscomm-ba-in-journalism-and-mass-communication-bjmc": {
+    facts: [["Eligibility", "10+2 with English, 55%"], ["Fees", "₹75,000 per semester"]],
+    learn: ["Writing, reporting, editing and production", "Storytelling for TV, radio, web and podcasts", "An independent media research project"],
+  },
+  "masscomm-mjmc-master-in-arts-journalism-and-mass-communication": {
+    facts: [["Eligibility", "Bachelor's in JMC or related, 50%"], ["Fees", "₹60,000 per semester"]],
+    learn: ["Advanced news reporting and editing", "Digital journalism and AI in media", "Data-driven storytelling and analytics"],
+  },
+  "masscomm-phd-in-jmc-journalism-and-mass-communication": {
+    facts: [["Eligibility", "Postgraduate in the subject, 55%"], ["Fees", "₹1,50,000 per year"]],
+    learn: ["Original research in journalism and media", "Publishing in peer-reviewed journals", "Presenting at national and global forums"],
+  },
+  "masscomm-professional-certificate-drone-media-production": certFacts(
+    ["Aerial photography and videography", "Drone regulations and ethical usage", "Hands-on drone operation"]),
+  "masscomm-professional-certificate-graphics-animation": certFacts(
+    ["Typography, colour and layout", "2D animation techniques", "Motion graphics for digital platforms"]),
+  "masscomm-professional-certificate-acting-theatre-arts": certFacts(
+    ["Voice modulation and dialogue delivery", "Improvisation and theatre exercises", "Camera acting fundamentals"]),
+  "masscomm-professional-certificate-digital-media-generative-ai": certFacts(
+    ["AI image, video and text generation", "Prompt writing for AI content", "Ethical use of AI in media"]),
+  "masscomm-professional-certificate-film-production-techniques": certFacts(
+    ["Cinematography and camera operation", "Sound recording and lighting", "Editing and post-production"]),
+};
+
+const progList = ours.map((p) => ({ ...p, ...(about[p.id] ?? { ...fallback, plain: p.name }), ...(keyFacts[p.id] ?? { facts: [], learn: [] }) }));
+const degrees = progList.filter((p) => p.level !== "short");
+const certificates = progList.filter((p) => p.level === "short");
+
+/** Roles, as film posters. Billing blocks list the school's real programmes and specialisations. */
+const roles = [
+  {
+    title: ["Film &", "TV Production"], tag: "Film, Podcast & Creator Studios for Hands-On Learning", photo: anchor, alt: "A student presenting in the green-screen studio",
+    billing: ["BA: Film Making", "MA: Film Production", "Film Production Techniques certificate", "Drone Media Production certificate", "Acting & Theatre Arts certificate"],
+  },
+  {
+    title: ["Journalism &", "Mass Communication"], tag: "Learn from Media Professionals, Creators & Industry Experts", photo: controlRoom, alt: "Students directing from the broadcast control room",
+    billing: ["BA Journalism & Mass Communication", "MA: Data Journalism & Visualisation", "MA Journalism & Mass Communication", "Ph.D. in Journalism & Mass Communication"],
+  },
+  {
+    title: ["Animation &", "Digital Media"], tag: "AVGC-XR, Virtual Production, Immersive Storytelling, Interactive Media", photo: mediaLab, alt: "Students at work in the media lab",
+    billing: ["BA: Graphics & Animation", "BA: AI & Emerging Media", "MA: Computational Media", "Digital Media & Generative AI certificate", "Creator Economy specialisations"],
+  },
+];
+
+// the dean's message on the official page, two sentences of it, word for word
+const quote = "Media shapes how we understand the world. We encourage our students to think critically, communicate ethically and appreciate diverse perspectives.";
+
+/* Close to the industry: the official page's Industry Advisory Board (names and roles as shown there),
+   and the industry visits from the school's news, each note in the article's own words. */
+const advisoryBoard = [
+  { name: "Hariom Kaushik", role: "Director, Om Kaushik Films", photo: boardHariom },
+  { name: "Vikas Berwa", role: "CEO, Om Kaushik Films", photo: boardVikas },
+  { name: "Anushi Gupta", role: "MultiMedia Producer, NDTV", photo: boardAnushi },
+  { name: "Dr. Sunil Kumar Das", role: "Additional Director (Retired), Electronic Media Production Center, IGNOU", photo: boardSunil },
+  { name: "Dr. Kiran Bala", role: "CEO & Founder, AIDA Story", photo: boardKiran },
+  { name: "Dhruv Kandpal", role: "Head of Operations, Exnililo Creations", photo: boardDhruv },
+];
+const visits = [
+  { name: "All India Radio, New Delhi", date: "24 Sep 2026", note: "The visit gave students an opportunity to experience the working environment of a professional radio station.", href: mc("news-and-events/smcf-students-explore-professional-broadcasting-all-india-radio") },
+  { name: "Museo Camera, Gurugram", date: "14 Sep 2026", note: "A glimpse into the world of photography, visual storytelling and camera evolution.", href: mc("news-and-events/experiential-learning-smcf-students-museo-camera-aditya-arya") },
+  { name: "Jagran Film Festival 2026", date: "29 Aug 2026", note: "Media students are taught the basics in their classes. However, true knowledge of the field is taught outside of the classroom.", href: mc("news-and-events/jagran-film-festival-2026") },
+];
+
+/* The four latest stories on sgtuniversity.ac.in/masscomm/news-and-events (read 28 Dec 2026), titles as published. */
+const news = [
+  { title: "SMCF Celebrates National Press Day 2026 with MEDIA NOVA 2026", date: "16 Nov 2026", photo: pressDay, href: mc("news-and-events/celebrates-national-press-day-2026-with-media-nova.html") },
+  { title: "SMCF Students Explore the World of Professional Broadcasting at All India Radio", date: "24 Sep 2026", photo: airVisit, href: mc("news-and-events/smcf-students-explore-professional-broadcasting-all-india-radio.html") },
+  { title: "Experiential Learning in Action: SMCF Students Interact with Museo Camera Founder Aditya Arya", date: "14 Sep 2026", photo: museo, href: mc("news-and-events/experiential-learning-smcf-students-museo-camera-aditya-arya.html") },
+  { title: "SGT Students Learn From On-Site Experiences at the Jagran Film Festival", date: "29 Aug 2026", photo: jagran, href: mc("news-and-events/jagran-film-festival-2026.html") },
+];
+
+// the FAQs on the school's programme pages (sgtuniversity.ac.in/masscomm/programmes/…), word for word
+const faqs = [
+  { q: "What is mass communication all about?", a: "A journalism and mass communication course teaches students how to gather, transmit, and share information with large audiences. It also covers the latest media technologies and techniques.", from: "BA JMC" },
+  { q: "Who is eligible for mass communication?", a: "Anyone who has passed 10+2 education or equivalent in any stream with a minimum score of 55% marks with English as one of the subjects can apply for BAJMC at SGT University.", from: "BA JMC" },
+  { q: "What is the scope of BAJMC?", a: "The scope of BAJMC is wide and diverse, as journalism covers a wide range of topics, issues, and fields.", from: "BA JMC" },
+  { q: "What are the eligibility criteria for admission?", a: "To be eligible, candidates must have completed a bachelor's degree in journalism, mass communication, or a related field with a minimum of 50 percent aggregated marks.", from: "MA JMC" },
+  { q: "Does the university provide placement support?", a: "Yes, SGT University has a dedicated placement cell, the 'Centre for Career Advancement,' that connects students with top media houses, communication agencies, and corporate firms.", from: "MA JMC" },
+  { q: "Will practical drone training be provided?", a: "Yes, the program includes hands-on training in drone handling, aerial photography, and videography.", from: "Drone Media Production" },
+];
+
+/** End credits: every line is a fact from the sources above. */
+const credits = [
+  { role: "SGT University presents", names: [] },
+  { role: "A production of", names: ["The School of Emerging Media, Communication & Film Studies"] },
+  { role: "Dean", names: ["Dr. Shammi Nagpal"] },
+  { role: "Degrees", names: ["BA Journalism & Mass Communication", "MA Journalism & Mass Communication", "Ph.D. Journalism & Mass Communication"] },
+  { role: "Certificates", names: certificates.map((p) => p.subject) },
+  { role: "Labs", names: labs },
+  { role: "Industry visits", names: visits.map((v) => v.name) },
+  { role: "Industry Advisory Board", names: advisoryBoard.map((m) => m.name) },
+  { role: "Filmed at", names: ["SGT University, Budhera, Gurugram"] },
+];
+---
+
+<Base
+  title="School of Emerging Media, Communication & Film Studies"
+  description="BA, MA and Ph.D. in Journalism & Mass Communication and media certificates at SGT University, Gurugram: two TV studios, a shooting floor, community TV, English or Hindi."
+>
+  <div class="mc">
+    <!-- Film countdown leader, once, as the page opens. -->
+    <div class="leader" aria-hidden="true">
+      <div class="leader-ring"><span class="leader-sweep"></span></div>
+      <span class="leader-n n3">3</span><span class="leader-n n2">2</span><span class="leader-n n1">1</span>
+      <p class="leader-slate tc">SMCF · SGT UNIVERSITY · REEL 01</p>
+    </div>
+
+    <!-- ── Hero: the school's name in front of a 3D film strip ────────── -->
+    <section class="hero" aria-labelledby="hero-title">
+      <Picture src={anchor} alt="" widths={[960, 1600]} sizes="100vw" formats={["avif", "webp"]} loading="eager" class="hero-poster" />
+      <canvas class="ribbon" data-frames={JSON.stringify(ribbonFrames)} aria-hidden="true"></canvas>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="frame-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+      <div class="wrap-wide hero-inner">
+        <p class="slug tc"><span class="rec"><i></i>REC</span> SGT University · Gurugram <span class="slug-tc tc-live">00:00:00:00</span></p>
+        <h1 id="hero-title">
+          <span class="hl"><span>School of</span></span>
+          <span class="hl"><span>Emerging Media,</span></span>
+          <span class="hl"><span>Communication</span></span>
+          <span class="hl"><span>&amp; <em>Film</em> Studies</span></span>
+        </h1>
+        <div class="hero-foot" data-aia-avoid>
+          <p class="hero-tag">Don't just study media. <em>Create. Influence. Innovate!</em></p>
+          <p class="hero-text">SMCF at SGT University prepares the next generation of storytellers, creators, communicators and media innovators for a rapidly evolving digital world.</p>
+          <div class="cta-row">
+            <a class="cue" href="#programmes">Explore programmes <Icon name="arrow-down" size={18} /></a>
+            <a class="cue cue-ghost" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={18} /></a>
+          </div>
+        </div>
+      </div>
+      <p class="hero-meta tc" aria-hidden="true"><span>SCN 01</span><span>TAKE 01</span><span>1.85 : 1</span></p>
+    </section>
+
+    <!-- ── Where students go next: the school's recruiters on a 3D wall of monitors, then its alumni ── -->
+    <section class="sec paper white hire" id="recruiters" aria-labelledby="hire-title">
+      <div class="wrap-wide">
+        <header class="sh" data-reveal>
+          <p class="sh-label">Recruiters</p>
+          <h2 id="hire-title">Our <em>recruiters.</em></h2>
+          <p class="sh-text">For Emerging Media, Communication and Film Studies (SMCF).</p>
+        </header>
+
+        <div class="tv-wall">
+          {[schoolRecruiters.slice(0, 8), schoolRecruiters.slice(8)].map((row, r) => (
+            <div class:list={["tv-row", r === 1 && "reverse"]}>
+              <div class="tv-track">
+                {[false, true].map((copy) => (
+                  <ul class="tv-set" aria-hidden={copy ? "true" : undefined}>
+                    {row.map((c) => (
+                      <li class="mon">
+                        <span class="mon-screen"><Image src={c.src} alt={copy ? "" : c.name} height={160} loading="eager" class="mon-logo" /></span>
+                        <span class="mon-name">{c.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p class="hire-source tc">Source: SMCF, sgtuniversity.ac.in/masscomm ("Our Recruiters")</p>
+      </div>
+    </section>
+
+    <!-- ── Sticky edit timeline: the page's navigation ────────────────── -->
+    <nav class="scrub" aria-label="On this page">
+      <div class="wrap-wide scrub-inner">
+        <span class="scrub-brand" aria-hidden="true">SMCF</span>
+        <ol class="scrub-list">
+          {sections.map((s) => <li><a href={`#${s.id}`} data-scrub={s.id}>{s.label}</a></li>)}
+        </ol>
+        <a class="scrub-apply" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={16} /></a>
+      </div>
+      <span class="scrub-bar" aria-hidden="true"><span class="scrub-fill"></span></span>
+    </nav>
+
+    <!-- ── 01 Programmes: pick one on the left, see it animate on the right ── -->
+    <section class="sec paper" id="programmes" aria-labelledby="programmes-title">
+      <div class="wrap-wide">
+        <header class="sh" data-reveal>
+          <p class="sh-label">Programmes</p>
+          <h2 id="programmes-title">Pick a <em>programme.</em></h2>
+          <p class="sh-text">Choose a programme to see what you will do in it.</p>
+        </header>
+
+        <div class="progs">
+          <div class="prog-list" role="tablist" aria-label="Programmes" aria-orientation="vertical">
+            {progList.map((p, i) => (
+              <button
+                class:list={["prog-tab", i === degrees.length && "first-cert"]}
+                type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`}
+                aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}
+              >
+                <span class="prog-level tc">{levelName[p.level]} · {p.duration}</span>
+                <strong>{p.level === "short" ? p.subject : `${p.degree} ${p.subject}`}</strong>
+              </button>
+            ))}
+          </div>
+
+          <div class="prog-panels">
+            {progList.map((p, i) => (
+              <div class="prog-panel" role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} data-scene={p.scene}>
+                <div class="tv3d" aria-hidden="true">
+                  <div class="tv3d-box">
+                    <div class="tv3d-flip">
+                      <span class="tv3d-side"></span>
+                      <span class="tv3d-bottom"></span>
+                <div class="scene" data-scene={p.scene}>
+                  <Picture src={p.photo} alt="" widths={[600, 900, 1200]} sizes="(min-width: 80rem) 34vw, (min-width: 64rem) 60vw, 92vw" formats={["avif", "webp"]} class="scene-photo" />
+                  <svg viewBox="0 0 400 250" class="scene-svg" preserveAspectRatio="xMidYMid slice">
+                    {p.scene === "news" && (<>
+                      <g class="nw-live"><rect x="16" y="16" width="58" height="22" rx="3" /><text x="28" y="32">LIVE</text></g>
+                      <g class="nw-lower">
+                        <rect x="0" y="170" width="292" height="28" /><text x="12" y="190">BREAKING NEWS</text>
+                        <rect class="nw-name" x="0" y="198" width="220" height="20" /><text class="nw-name-t" x="12" y="212">SMCF NEWSROOM</text>
+                      </g>
+                      <rect class="nw-tickbar" x="0" y="226" width="400" height="24" />
+                      <text class="nw-tick" x="400" y="242">Students go on air from the SMCF studio · Reporting · Anchoring · Editing ·</text>
+                    </>)}
+                    {p.scene === "data" && (<>
+                      <g class="dt-card">
+                        <rect class="dt-panel" x="210" y="62" width="176" height="160" rx="8" />
+                        <text class="dt-title" x="224" y="84">TELL IT WITH DATA</text>
+                        <path class="dt-axis" d="M224 96 V204 H374" />
+                        <rect class="dt-bar b1" x="232" y="174" width="20" height="30" />
+                        <rect class="dt-bar b2" x="260" y="154" width="20" height="50" />
+                        <rect class="dt-bar b3" x="288" y="164" width="20" height="40" />
+                        <rect class="dt-bar b4" x="316" y="134" width="20" height="70" />
+                        <rect class="dt-bar b5" x="344" y="109" width="20" height="95" />
+                        <path class="dt-line" pathLength="1" d="M242 168 L270 148 L298 158 L326 128 L354 103" />
+                      </g>
+                    </>)}
+                    {p.scene === "research" && (<>
+                      <rect class="rs-band" x="0" y="0" width="400" height="22" />
+                      <g class="rs-glass"><circle cx="0" cy="0" r="30" /><path d="M21 21 L46 46" /></g>
+                      <g class="chip"><rect x="16" y="16" width="92" height="22" rx="11" /><text x="30" y="31">RESEARCH</text></g>
+                    </>)}
+                    {p.scene === "drone" && (<>
+                      <path class="hud" d="M24 24 h26 M24 24 v26 M376 24 h-26 M376 24 v26 M24 226 h26 M24 226 v-26 M376 226 h-26 M376 226 v-26 M200 112 v26 M187 125 h26" />
+                      <path class="hud-thirds" d="M133 0 V250 M267 0 V250 M0 83 H400 M0 167 H400" />
+                      <g class="svg-rec"><circle cx="40" cy="38" r="5" /><text x="50" y="42">REC · DRONE CAM</text></g>
+                      <g class="dr-drone">
+                        <rect x="-20" y="-6" width="40" height="13" rx="5" />
+                        <path d="M-42 -9 H-18 M18 -9 H42" />
+                        <ellipse class="rotor" cx="-42" cy="-12" rx="17" ry="2.5" /><ellipse class="rotor" cx="42" cy="-12" rx="17" ry="2.5" />
+                      </g>
+                    </>)}
+                    {p.scene === "animate" && (<>
+                      <rect class="an-floor" x="0" y="150" width="400" height="100" />
+                      <path class="an-ground" d="M20 228 H380" />
+                      {[[60, 160], [105, 190], [150, 214], [195, 190], [240, 168], [285, 190], [330, 214]].map(([x, y]) => <circle class="an-ghost" cx={x} cy={y} r="11" />)}
+                      <g class="an-ball"><ellipse cx="0" cy="0" rx="12" ry="12" /></g>
+                      <g class="chip"><rect x="16" y="16" width="128" height="22" rx="11" /><text x="30" y="31">FRAME BY FRAME</text></g>
+                    </>)}
+                    {p.scene === "stage" && (<>
+                      <path class="st-spot" d="M200 -10 L110 250 L290 250 Z" />
+                      <g class="st-curtain left"><rect x="0" y="0" width="205" height="250" /><path d="M40 0 V250 M80 0 V250 M120 0 V250 M160 0 V250" /></g>
+                      <g class="st-curtain right"><rect x="195" y="0" width="205" height="250" /><path d="M240 0 V250 M280 0 V250 M320 0 V250 M360 0 V250" /></g>
+                      <rect class="st-valance" x="0" y="0" width="400" height="20" />
+                    </>)}
+                    {p.scene === "ai" && (<>
+                      <rect class="ai-box" x="30" y="20" width="340" height="38" rx="19" />
+                      <text class="ai-prompt" x="52" y="45">make a poster for our film festival</text>
+                      <rect class="ai-cover" x="48" y="26" width="300" height="26" />
+                      <rect class="ai-caret" x="350" y="29" width="2" height="20" />
+                      {[0, 1, 2].map((i) => (
+                        <g class={`ai-tile t${i}`}>
+                          <rect x={226 + i * 0} y={74 + i * 54} width="150" height="46" rx="6" />
+                          <circle cx={248} cy={97 + i * 54} r="11" />
+                          <rect class="ai-line" x="268" y={88 + i * 54} width="90" height="6" rx="3" />
+                          <rect class="ai-line" x="268" y={100 + i * 54} width={60 - i * 10} height="6" rx="3" />
+                        </g>
+                      ))}
+                    </>)}
+                    {p.scene === "film" && (<>
+                      <g class="perf top"><rect x="0" y="0" width="800" height="18" />{Array.from({ length: 24 }, (_, k) => <rect class="hole" x={8 + k * 34} y="4" width="16" height="10" rx="2" />)}</g>
+                      <g class="perf bottom"><rect x="0" y="232" width="800" height="18" />{Array.from({ length: 24 }, (_, k) => <rect class="hole" x={8 + k * 34} y="236" width="16" height="10" rx="2" />)}</g>
+                      <g class="svg-rec"><circle cx="34" cy="36" r="5" /><text x="44" y="40">REC</text></g>
+                      <g class="fm-board">
+                        <rect x="24" y="150" width="140" height="70" rx="4" />
+                        <text x="36" y="176">SCENE 01</text><text x="36" y="200">TAKE 01 · SMCF</text>
+                      </g>
+                      <g class="fm-stick"><rect x="24" y="134" width="140" height="15" rx="3" /><path d="M38 134 L50 149 M66 134 L78 149 M94 134 L106 149 M122 134 L134 149 M150 134 L162 149" /></g>
+                    </>)}
+                    <text class="osd" x="384" y="32" text-anchor="end">CH {pad(i + 1)}</text>
+                  </svg>
+                </div>
+                    </div>
+                  </div>
+                  <span class="tv3d-shadow"></span>
+                </div>
+                <div class="prog-info">
+                  <p class="prog-meta tc">{levelName[p.level]} · {p.duration}</p>
+                  <h3>{p.name}</h3>
+                  <ul class="prog-points">
+                    {p.facts.map(([k, v]) => <li><span><strong>{k}:</strong> {v}</span></li>)}
+                    {p.learn.map((l) => <li>{l}</li>)}
+                  </ul>
+                  <p class="prog-actions">
+                    <a class="cue" href={site.applyUrl}>Apply for this programme <Icon name="arrow-right" size={18} /></a>
+                    <a class="link-arrow on-ink" href={href(p.href)}>Full programme details <span aria-hidden="true">→</span></a>
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <p class="cta-row">
+          <a class="cue cue-light" href={live("/assets/docs/fees/mass-communication.pdf")}>Fees (PDF) <Icon name="arrow-right" size={18} /></a>
+          <a class="link-arrow on-ink" href="/admissions#money-title">Scholarships and how to apply <span aria-hidden="true">→</span></a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ── 02 Roles: film posters ─────────────────────────────────────── -->
+    <section class="sec paper white" id="roles" aria-labelledby="roles-title">
+      <div class="wrap-wide">
+        <header class="sh" data-reveal>
+          <p class="sh-label">Choose your path</p>
+          <h2 id="roles-title">Which path is <em>yours?</em></h2>
+          <p class="sh-text">Whether your goal is to become a content creator, filmmaker, new wave journalist, communication strategist, media entrepreneur or an AI storyteller, SMCF provides the skills, mentorship and opportunities required to thrive in today's media and creative industry.</p>
+        </header>
+        <ul class="posters">
+          {roles.map((r) => (
+            <li class="poster" data-reveal>
+              <div class="poster-art">
+                <Picture src={r.photo} alt={r.alt} widths={[500, 800, 1100]} sizes="(min-width: 64rem) 30vw, 90vw" formats={["avif", "webp"]} class="poster-photo" />
+                <span class="poster-shine" aria-hidden="true"></span>
+                <p class="poster-top tc">SMCF presents</p>
+                <div class="poster-bottom">
+                  <h3>{r.title.map((t) => <span>{t}</span>)}</h3>
+                  <p class="poster-tag">{r.tag}</p>
+                  <p class="billing">{r.billing.join("  ·  ")}</p>
+                  <p class="poster-date tc">Apply for 2027-28</p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- ── 03 Dean: teleprompter ──────────────────────────────────────── -->
+    <section class="sec paper" id="dean" aria-labelledby="dean-title">
+      <div class="wrap-wide">
+        <header class="sh" data-reveal>
+          <p class="sh-label">A message from the dean</p>
+          <h2 id="dean-title" class="visually-hidden">A message from the dean</h2>
+        </header>
+        <div class="prompter">
+          <figure class="dean" data-reveal>
+            <span class="dean-frame"><Picture src={dean} alt="Dr. Shammi Nagpal" widths={[320, 512]} sizes="(min-width: 64rem) 24rem, 80vw" formats={["avif", "webp"]} class="dean-photo" /></span>
+            <figcaption><strong>Dr. Shammi Nagpal</strong>Dean, School of Emerging Media, Communication &amp; Film Studies</figcaption>
+          </figure>
+          <div class="glass">
+            <blockquote class="tp lit-words"><p>{quote.split(" ").map((w) => <span class="lw">{w} </span>)}</p></blockquote>
+            <p class="glass-note">Our School combines academic learning with practical experience to prepare students for careers in journalism, filmmaking, digital media, advertising, public relations, content creation and strategic communication.</p>
+            <a class="link-arrow on-ink" href={mc("meet-the-dean.html")}>Meet the dean <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 04 Studios: all six sets in view, each flipping in on a 3D wall ── -->
+    <section class="sec paper white" id="studios" aria-labelledby="studios-title">
+      <div class="wrap-wide">
+        <header class="sh" data-reveal>
+          <p class="sh-label">Our studios</p>
+          <h2 id="studios-title">Step <em>inside.</em></h2>
+          <p class="sh-text">Studios for practical applications and production sessions like film studios, TV studios and radio studios.</p>
+          <ul class="labs">{labs.map((l) => <li>{l}</li>)}</ul>
+        </header>
+        <ul class="sets">
+          {reel.map((f) => (
+            <li class="set" data-reveal="flip">
+              <figure class="set-card">
+                <Picture src={f.src} alt={f.alt} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 92vw" formats={["avif", "webp"]} class="set-photo" />
+                <figcaption>{f.where}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Interlude: two tapes of what students make here, crossing and running with the scroll -->
+    <div class="kin" aria-hidden="true">
+      {[tapeA, tapeB].map((words, t) => (
+        <div class:list={["kin-tape", t === 0 ? "kin-a" : "kin-b"]}>
+          <div class="kin-run">
+            {[0, 1].map(() => <span class="kin-set">{words.map((w) => <span>{w}<i>●</i></span>)}</span>)}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- ── 05 About ─────────────────────────────────────────────────── -->
+    <section class="sec paper" id="about" aria-labelledby="about-title">
+      <div class="wrap-wide">
+        <header class="sh" data-reveal>
+          <p class="sh-label">About the school</p>
+          <h2 id="about-title" class="visually-hidden">About the school</h2>
+        </header>
+        <p class="logline lit-words">{logline.split(" ").map((w) => <span class="lw">{w} </span>)}</p>
+        <div class="about-grid">
+          <figure class="fig" data-reveal>
+            <Picture src={controlRoom} alt="Students at work in the production control room" widths={[600, 900, 1300]} sizes="(min-width: 64rem) 50vw, 100vw" formats={["avif", "webp"]} class="fig-photo" />
+            <figcaption class="tc">Production Control Room</figcaption>
+          </figure>
+          <div class="about-copy" data-reveal>
+            <p class="lead">{aboutLead}</p>
+            <p>{aboutMore}</p>
+            <p>{aboutStudios}</p>
+            <p class="about-ai">{aboutAi}</p>
+          </div>
+        </div>
+        <div class="outcomes">
+          <h3 class="outcomes-title" data-reveal>By graduation, students leave with</h3>
+          <ol class="outcome-list">
+            {outcomes.map((o) => <li class="outcome" data-reveal="pop">{o}</li>)}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 06 Close to the industry: the advisory board, then the visits ── -->
+    <section class="sec paper white" id="industry" aria-labelledby="industry-title">
+      <div class="wrap-wide">
+        <header class="sh" data-reveal>
+          <p class="sh-label">Industry</p>
+          <h2 id="industry-title">Close to the <em>industry.</em></h2>
+          <p class="sh-text">Mentorship by senior journalists, filmmakers, media entrepreneurs &amp; global communication experts.</p>
+        </header>
+        <h3 class="ind-sub">Industry Advisory Board</h3>
+        <ul class="board">
+          {advisoryBoard.map((m) => (
+            <li class="member" data-reveal="pop">
+              <Picture src={m.photo} alt={m.name} widths={[160, 320]} sizes="7rem" formats={["avif", "webp"]} class="member-photo" />
+              <span class="member-text"><strong>{m.name}</strong><span>{m.role}</span></span>
+            </li>
+          ))}
+        </ul>
+        <h3 class="ind-sub">Industry visits</h3>
+        <ol class="visits">
+          {visits.map((v) => (
+            <li data-reveal="pop">
+              <a href={v.href}>
+                <span class="visit-num">{v.date}</span>
+                <strong>{v.name}</strong>
+                <span class="visit-note">{v.note}</span>
+                <span class="visit-more tc">Read the story <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- ── 07 Careers: call sheet ─────────────────────────────────────── -->
+    <section class="sec paper" id="careers" aria-labelledby="careers-title">
+      <div class="wrap-wide">
+        <header class="sh" data-reveal>
+          <p class="sh-label">Careers</p>
+          <h2 id="careers-title">Where you can <em>work.</em></h2>
+          <p class="sh-text">Intern with leading news channels, PR firms, ad agencies, and film production houses.</p>
+        </header>
+        <div class="sheet" data-reveal>
+          <ol class="paths">
+            {careerPathways.map((c) => <li data-reveal="pop">{c}</li>)}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 08 News: contact sheet ─────────────────────────────────────── -->
+    <section class="sec paper white" id="news" aria-labelledby="news-title">
+      <div class="wrap-wide">
+        <header class="sh" data-reveal>
+          <p class="sh-label">News and events</p>
+          <h2 id="news-title">Latest <em>news.</em></h2>
+        </header>
+        <ol class="contact">
+          {news.map((n) => (
+            <li class="shot" data-reveal="pop">
+              <a href={n.href}>
+                <span class="shot-img">
+                  <Picture src={n.photo} alt="" widths={[400, 700]} sizes="(min-width: 64rem) 24vw, (min-width: 48rem) 48vw, 92vw" formats={["avif", "webp"]} class="shot-photo" />
+                </span>
+                <span class="shot-date tc">{n.date}</span>
+                <strong>{n.title}</strong>
+                <span class="shot-read tc">Read story <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <p class="cta-row">
+          <a class="link-arrow on-ink" href={mc("news-and-events/index.html")}>All news and events <span aria-hidden="true">→</span></a>
+          <a class="link-arrow on-ink" href={mc("blogs/index.html")}>The SMCF blog <span aria-hidden="true">→</span></a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ── 09 Alumni testimonials ───────────────────────────────────────── -->
+    <section class="sec paper" id="alumni" aria-labelledby="alumni-title">
+      <div class="wrap-wide">
+        <header class="sh" data-reveal>
+          <p class="sh-label">Alumni</p>
+          <h2 id="alumni-title">Alumni <em>testimonials.</em></h2>
+          <p class="sh-text">Authentic voices, real journeys.</p>
+        </header>
+        <ul class="alumni">
+          {alumni.map((a) => (
+            <li class="alum" data-reveal>
+              <figure>
+                <Picture src={a.photo} alt={a.name} widths={[320, 560]} sizes="(min-width: 80rem) 17vw, (min-width: 48rem) 30vw, 70vw" formats={["avif", "webp"]} class="alum-photo" />
+                <figcaption>
+                  <strong>{a.name}</strong>
+                  <span class="alum-role">{a.role}{a.org && <> · <b>{a.org}</b></>}</span>
+                </figcaption>
+              </figure>
+              <blockquote><p>“{a.quote}”</p></blockquote>
+            </li>
+          ))}
+        </ul>
+        <p class="cta-row alumni-cta">
+          <a class="cue cue-dark" href={site.applyUrl}>Start your story at SMCF <Icon name="arrow-right" size={18} /></a>
+          <a class="link-arrow" href={live("/masscomm/star-alumni.html")}>Star alumni <span aria-hidden="true">→</span></a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ── Questions ──────────────────────────────────────────────────── -->
+    <section class="sec paper white faq-sec" aria-labelledby="faq-title">
+      <div class="wrap-wide faq-grid">
+        <header class="sh" data-reveal>
+          <p class="sh-label">Questions</p>
+          <h2 id="faq-title">Before you <em>apply.</em></h2>
+        </header>
+        <div class="faq-list">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary>{f.q}<span class="faq-x" aria-hidden="true"></span></summary>
+              <p>{f.a} <span class="faq-from tc">{f.from}</span></p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 10 End credits ─────────────────────────────────────────────── -->
+    <section class="credits paper" id="credits" aria-labelledby="credits-title">
+      <h2 id="credits-title" class="visually-hidden">The school at a glance, and how to apply</h2>
+      <p class="credits-label tc">The school at a glance</p>
+      <div class="roll" role="region" aria-label="End credits">
+        <div class="roll-track">
+          {[false, true].map((copy) => (
+            <div class="roll-set" aria-hidden={copy ? "true" : undefined}>
+              {credits.map((c) => (
+                <div class="credit">
+                  <p class="credit-role tc">{c.role}</p>
+                  {c.names.map((n) => <p class="credit-name">{n}</p>)}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="wrap-wide starring">
+        <p class="starring-label tc">Starring</p>
+        <p class="starring-you">You<em>.</em></p>
+        <p class="starring-text">We're here to help you shape the future.</p>
+        <p class="cta-row">
+          <a class="cue" href={site.applyUrl}><Icon name="form" size={18} /> Start your application</a>
+          <a class="link-arrow on-ink" href={site.tollFreeHref}><Icon name="phone" size={18} /> {site.tollFree}</a>
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .mc {
+    --ink: #0c0a1d;
+    --ink-2: #13102b;
+    --ink-3: #1d1940;
+    --paper: #f2efe7;
+    --paper-2: #e6e0d2;
+    --marigold: #ffb62e;
+    --amber: #8a4b05; /* marigold's text shade for light backgrounds */
+    --red: #ff4d3d;
+    --muted: #5b5670;
+    --line-ink: rgb(242 239 231 / 0.14);
+    --line-paper: rgb(12 10 29 / 0.14);
+    --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --head: 5.75rem; /* the real header height, set by the script */
+    --scrub-h: 3.9rem;
+    --gap: clamp(3.5rem, 2.5rem + 3vw, 6rem); /* the space at the top and bottom of every section */
+    --intro: 1.9s; /* the countdown leader's length; the hero waits for it */
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    overflow-x: clip; /* clip, not hidden, so sticky parts keep working */
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* ── Type ── */
+  .mc h1, .mc h2, .mc h3 { color: inherit; font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.005em; }
+  .mc h2 { margin: 0; font-size: clamp(2.75rem, 1.4rem + 4.2vw, 5.5rem); line-height: 0.9; text-wrap: balance; }
+  /* The accent word: Fraunces italic in lower case, the designer's counterpoint to condensed caps. */
+  .mc h1 em, .mc h2 em { font-style: normal; color: var(--marigold); }
+  .paper h2 em { color: var(--amber); }
+  /* The key word in each heading, struck through with a highlighter: ink on marigold */
+  .mc .sec h2 em { padding-inline: 0.1em; margin-inline: -0.05em; color: var(--ink); background: linear-gradient(var(--marigold), var(--marigold)) 0 60% / 100% 78% no-repeat; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+  /* ── Kinetic band: two tapes crossing between Studios and About ── */
+  .kin { position: relative; display: grid; padding-block: clamp(2.5rem, 5vw, 4.5rem); overflow: hidden; background: linear-gradient(#fff 50%, var(--paper) 50%); }
+  .kin-tape { grid-area: 1 / 1; overflow: hidden; margin-inline: -6vw; padding-block: 0.9rem; transform: rotate(var(--rot)) translateX(var(--shift, 0px)); }
+  .kin-a { --rot: -3deg; z-index: 2; background: var(--marigold); color: var(--ink); box-shadow: 0 0.75rem 1.75rem rgb(12 10 29 / 0.18); }
+  .kin-b { --rot: 2.5deg; background: var(--ink); color: var(--paper); }
+  .kin-run { display: flex; inline-size: max-content; animation: tv-run 38s linear infinite; }
+  .kin-b .kin-run { animation-direction: reverse; animation-duration: 44s; }
+  .kin-set { display: flex; flex: none; }
+  .kin-set > span { display: inline-flex; align-items: center; gap: 1.6rem; padding-inline-end: 1.6rem; font: 800 clamp(2rem, 1.2rem + 3vw, 4rem) / 1 var(--display); text-transform: uppercase; white-space: nowrap; }
+  .kin-set i { font-size: 0.35em; font-style: normal; }
+  .kin-a i { color: var(--red); }
+  .kin-b i { color: var(--marigold); }
+  .tc { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  .sec { padding-block: var(--gap); }
+  /* jump links land below the header and the sticky timeline */
+  .mc [id] { scroll-margin-block-start: calc(var(--head) + var(--scrub-h) - 1px); }
+  .paper { background: var(--paper); color: var(--ink); }
+  .ink { background: var(--ink); color: var(--paper); }
+  .ink-2 { background: var(--ink-2); color: var(--paper); }
+  .white { background: #fff; }
+
+  /* Section header: a numbered label column, like a script's scene heading. */
+  .sh { display: grid; grid-template-columns: 1fr; gap: var(--space-2) var(--space-5); align-items: baseline; margin-block-end: var(--space-10); }
+  .sh-label { margin: 0; color: var(--amber); font-size: 1rem; font-weight: var(--weight-semibold); }
+  .sh h2 { grid-column: 1 / -1; margin-block-start: var(--space-2); }
+  .sh-text { grid-column: 1 / -1; max-inline-size: 40rem; margin: var(--space-4) 0 0; font-size: var(--text-lead); opacity: 0.8; }
+  /* Wide screens: the title on the left, its introduction beside it on the right, so neither side sits empty */
+  @media (min-width: 64rem) {
+    .sh { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: var(--space-10); }
+    .sh-label { grid-column: 1 / -1; }
+    .sh h2 { grid-column: 1; grid-row: 2; }
+    .sh-text { grid-column: 2; grid-row: 2; align-self: end; margin: 0; padding-block-end: 0.4rem; }
+    .faq-grid .sh { grid-template-columns: 1fr; }
+    .faq-grid .sh h2, .faq-grid .sh-text { grid-column: 1 / -1; grid-row: auto; }
+  }
+  .paper .sh-text { color: var(--muted); opacity: 1; }
+
+  /* Buttons: square, with a hard offset shadow; links with an underline that grows. */
+  .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin: var(--space-10) 0 0; }
+  .cue { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 3.25rem; padding-inline: var(--space-6); border: 2px solid var(--ink); background: var(--marigold); color: var(--ink); font: var(--weight-semibold) var(--text-body) / 1 var(--font-sans); text-decoration: none; box-shadow: 4px 4px 0 var(--ink); transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), translate 0.35s var(--spring); translate: var(--mx, 0px) var(--my, 0px); }
+  .cue:hover { transform: translate(-3px, -3px); box-shadow: 7px 7px 0 var(--ink); }
+  .cue:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .hero .cue:not(.cue-ghost) { box-shadow: 4px 4px 0 var(--paper); }
+  .hero .cue:not(.cue-ghost):hover { box-shadow: 7px 7px 0 var(--paper); }
+  .cue:focus-visible { outline: 3px solid var(--marigold); outline-offset: 4px; }
+  .cue-light { background: #fff; }
+  .cue-ghost { background: transparent; color: var(--paper); border-color: var(--paper); box-shadow: 4px 4px 0 var(--marigold); }
+  .cue-ghost:hover { box-shadow: 7px 7px 0 var(--marigold); }
+  .cue-ghost:active { box-shadow: 2px 2px 0 var(--marigold); }
+  .link-arrow { display: inline-flex; align-items: center; gap: var(--space-2); padding-block: var(--space-1); color: inherit; font-weight: var(--weight-semibold); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0% 2px no-repeat, linear-gradient(rgb(128 128 128 / 0.45), rgb(128 128 128 / 0.45)) 0 100% / 100% 1px no-repeat; transition: background-size 0.35s var(--ease); }
+  .link-arrow:hover { background-size: 100% 2px, 100% 1px; }
+  .link-arrow span { transition: transform 0.25s var(--ease); }
+  .link-arrow:hover span { transform: translateX(4px); }
+  .link-arrow:focus-visible { outline: 3px solid var(--marigold); outline-offset: 4px; }
+  .on-ink { color: inherit; }
+  .rec { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--red); }
+  .rec i { inline-size: 0.55rem; block-size: 0.55rem; border-radius: 50%; background: var(--red); animation: blink 1.2s steps(2, jump-none) infinite; }
+  @keyframes blink { 50% { opacity: 0.15; } }
+
+  /* ── Countdown leader ── */
+  .leader { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: var(--ink); color: var(--paper); pointer-events: none; animation: leader-out 0.4s ease-in calc(var(--intro) - 0.3s) forwards; }
+  .leader::before, .leader::after { content: ""; position: absolute; background: var(--line-ink); }
+  .leader::before { inset-inline: 0; block-size: 1px; inset-block-start: 50%; }
+  .leader::after { inset-block: 0; inline-size: 1px; inset-inline-start: 50%; }
+  .leader-ring { inline-size: min(56vmin, 24rem); aspect-ratio: 1; border: 2px solid var(--paper); border-radius: 50%; box-shadow: 0 0 0 1rem rgb(242 239 231 / 0.05); overflow: hidden; position: relative; }
+  .leader-sweep { position: absolute; inset-block: 0 50%; inset-inline: 50% auto; inline-size: 2px; background: var(--marigold); transform-origin: 50% 100%; animation: sweep 0.55s linear 3; }
+  .leader-n { position: absolute; color: var(--paper); font: 800 min(36vmin, 15rem) / 1 var(--display); opacity: 0; }
+  .n3 { animation: num 0.55s steps(1, end) 0s; }
+  .n2 { animation: num 0.55s steps(1, end) 0.55s; }
+  .n1 { animation: num 0.55s steps(1, end) 1.1s; }
+  .leader-slate { position: absolute; inset-block-end: 2.5rem; margin: 0; opacity: 0.6; }
+  @keyframes num { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes sweep { to { transform: rotate(360deg); } }
+  @keyframes leader-out { to { opacity: 0; visibility: hidden; } }
+
+  /* ── Where students go next: a 3D wall of monitors, every logo in full view ── */
+  .hire-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); margin: 0 0 var(--space-6); color: var(--marigold); font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1; }
+  .hire-sub span { color: rgb(242 239 231 / 0.6); font: 700 0.75rem / 1 var(--mono); letter-spacing: 0.12em; }
+  /* Two rows of monitors moving in opposite directions; every logo stays whole. Hover pauses a row. */
+  .tv-wall { display: grid; gap: var(--space-5); margin-block-end: var(--space-16); perspective: 1400px; }
+  .tv-row { overflow: hidden; padding-block: var(--space-3); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .tv-track { display: flex; inline-size: max-content; animation: tv-run 46s linear infinite; }
+  .tv-row.reverse .tv-track { animation-direction: reverse; animation-duration: 52s; }
+  .tv-row:hover .tv-track, .tv-row:focus-within .tv-track { animation-play-state: paused; }
+  .tv-set { display: flex; flex: none; gap: var(--space-4); margin: 0; padding: 0 var(--space-4) 0 0; list-style: none; }
+  .tv-set .mon { flex: none; inline-size: clamp(11rem, 16vw, 15rem); }
+  @keyframes tv-run { to { transform: translateX(-50%); } }
+  /* a monitor: dark bezel, white screen with the logo, channel number and a power light */
+  .mon { position: relative; display: grid; gap: var(--space-2); padding: 0.7rem 0.7rem 0.6rem; border-radius: 12px; background: linear-gradient(160deg, #2a2456, #15112f); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1rem 2rem rgb(0 0 0 / 0.35); transition: transform 0.35s var(--spring), box-shadow 0.35s ease; }
+  .mon::after { content: ""; position: absolute; inset-block-end: 0.85rem; inset-inline-end: 0.85rem; inline-size: 0.4rem; block-size: 0.4rem; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0.5rem #3ddc84; }
+  .mon:hover { transform: translateY(-6px) rotateX(8deg); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1.75rem 2.5rem rgb(0 0 0 / 0.45), 0 0 0 2px var(--marigold); }
+  .mon-screen { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; padding: 0.75rem 1rem; overflow: hidden; border-radius: 6px; background: #fff; box-shadow: inset 0 0 1.25rem rgb(0 0 0 / 0.12); transform-origin: center; transition: transform 0.45s var(--ease), filter 0.6s ease; }
+  /* a glass sheen over every screen */
+  .mon-screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(125deg, rgb(255 255 255 / 0.35) 0%, transparent 35%); pointer-events: none; }
+  /* every logo fills its screen, kept in proportion */
+  .mon-screen :global(.mon-logo) { position: absolute; inset: 0.6rem 0.9rem; inline-size: calc(100% - 1.8rem); block-size: calc(100% - 1.2rem); object-fit: contain; }
+  .mon-name { padding-inline-end: 1rem; color: var(--paper); font: 800 1rem / 1.1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; }
+  /* With the script: the screens switch on one after another, like old TVs, when the wall comes into view. */
+  .mc-js .tv-wall:not(.is-on) .mon-screen { transform: scale(1, 0.02); filter: brightness(4); }
+  .tv-wall.is-on .tv-set .mon:nth-child(1) .mon-screen { transition-delay: 0.0s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(2) .mon-screen { transition-delay: 0.09s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(3) .mon-screen { transition-delay: 0.18s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(4) .mon-screen { transition-delay: 0.15s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(5) .mon-screen { transition-delay: 0.24s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(6) .mon-screen { transition-delay: 0.33s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(7) .mon-screen { transition-delay: 0.3s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(8) .mon-screen { transition-delay: 0.39s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(9) .mon-screen { transition-delay: 0.48s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(10) .mon-screen { transition-delay: 0.45s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(11) .mon-screen { transition-delay: 0.54s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(12) .mon-screen { transition-delay: 0.63s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(13) .mon-screen { transition-delay: 0.6s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(14) .mon-screen { transition-delay: 0.69s; }
+  .tv-wall.is-on .tv-set .mon:nth-child(15) .mon-screen { transition-delay: 0.78s; }
+  /* The wall leans back in 3D and stands up as it scrolls into view. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tv-row { animation: wall-up linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    }
+  }
+  @keyframes wall-up { from { transform: rotateX(38deg) scale(0.9); opacity: 0.2; } }
+
+  /* Alumni: portrait cards with their own words */
+  /* 5 alumni: one row of 5 on wide screens, 3 + 2 on tablets, 2 + 2 + 1 on phones; short rows centred */
+  .alumni { --g: var(--space-5); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); margin: 0; padding: 0; list-style: none; }
+  .alumni > li { flex: 0 1 100%; }
+  @media (min-width: 30rem) { .alumni > li { flex-basis: calc((100% - var(--g)) / 2); } }
+  @media (min-width: 56rem) { .alumni > li { flex-basis: calc((100% - 2 * var(--g)) / 3); } }
+  @media (min-width: 80rem) { .alumni > li { flex-basis: calc((100% - 4 * var(--g)) / 5); } }
+  .alum { display: grid; align-content: start; gap: var(--space-4); padding: var(--space-3) var(--space-3) var(--space-5); border: 1px solid var(--line-ink); border-radius: 12px; background: var(--ink-2); transition: transform 0.35s var(--spring), border-color 0.2s ease; }
+  .alum:hover { transform: translateY(-6px); border-color: var(--marigold); }
+  .alum figure { position: relative; margin: 0; overflow: hidden; border-radius: 8px; }
+  .alum figure > :global(picture) { display: block; }
+  .alum :global(.alum-photo) { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.6s var(--ease); }
+  .alum:hover :global(.alum-photo) { transform: scale(1.05); }
+  .alum figcaption { position: absolute; inset: auto 0 0; display: grid; gap: 0.2rem; padding: var(--space-8) var(--space-3) var(--space-3); background: linear-gradient(0deg, rgb(12 10 29 / 0.95), transparent); }
+  .alum strong { font: 800 1.35rem / 1 var(--display); text-transform: uppercase; }
+  .alum-role { color: rgb(242 239 231 / 0.8); font-size: var(--text-sm); }
+  .alum-role b { color: var(--marigold); }
+  .alum blockquote { margin: 0; padding-inline: var(--space-2); }
+  .alum blockquote p { margin: 0; color: rgb(242 239 231 / 0.85); font: italic 300 1.05rem / 1.35 var(--font-serif); }
+  .hire-source { margin: var(--space-8) 0 0; color: var(--muted); font-size: 0.62rem; }
+  /* Alumni on paper */
+  #alumni .alum { background: #fbf9f4; border-color: var(--line-paper); }
+  #alumni .alum:hover { border-color: var(--ink); }
+  #alumni .alum blockquote p { color: var(--ink); }
+  /* names sit on the photo's dark shade, whatever the section's colour */
+  .alum figcaption { color: var(--paper); }
+  .alumni-cta { justify-content: center; }
+  .cue-dark { background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: 4px 4px 0 var(--marigold); }
+  .cue-dark:hover { box-shadow: 7px 7px 0 var(--marigold); }
+  .faq-from { margin-inline-start: var(--space-2); color: var(--amber); font-size: 0.62rem; }
+  .prog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); margin: 0; }
+
+  /* ── Hero ── */
+  /* The first screen shows it all: header + hero = the screen's height. */
+  .hero { position: relative; isolation: isolate; display: grid; align-items: center; block-size: calc(100svh - var(--head)); min-block-size: 30rem; overflow: hidden; background: var(--ink); }
+  .hero > :global(picture) { position: absolute; inset: 0; z-index: -3; }
+  .hero :global(.hero-poster) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 70% 35%; opacity: 0.35; filter: grayscale(0.4); transition: opacity 1.2s var(--ease); }
+  .hero.is-3d :global(.hero-poster) { opacity: 0; }
+  .ribbon { position: absolute; inset: 0; z-index: -2; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity 1.4s var(--ease); }
+  .hero.is-3d .ribbon { opacity: 1; }
+  .hero-scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(12 10 29 / 0.92) 0%, rgb(12 10 29 / 0.7) 38%, rgb(12 10 29 / 0) 70%), linear-gradient(0deg, rgb(12 10 29 / 0.8) 0%, rgb(12 10 29 / 0) 40%); pointer-events: none; }
+  /* Thin frame lines: the camera's safe-action guides. */
+  .frame-lines span { position: absolute; background: var(--line-ink); animation: fade 1s ease calc(var(--intro) + 0.2s) both; }
+  .frame-lines span:nth-child(1) { inset: 1.5rem 1.5rem auto; block-size: 1px; }
+  .frame-lines span:nth-child(2) { inset: auto 1.5rem 1.5rem; block-size: 1px; }
+  .frame-lines span:nth-child(3) { inset: 1.5rem auto 1.5rem 1.5rem; inline-size: 1px; }
+  .frame-lines span:nth-child(4) { inset: 1.5rem 1.5rem 1.5rem auto; inline-size: 1px; }
+  @keyframes fade { from { opacity: 0; } }
+
+  .hero-inner { display: grid; gap: var(--space-5); padding-block: 3.5rem 2.5rem; }
+  .slug { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin: 0; color: rgb(242 239 231 / 0.75); animation: fade 0.8s ease calc(var(--intro) + 0.1s) both; }
+  .slug-tc { color: var(--paper); }
+  /* sized by width and by height, so the name never pushes the buttons off the first screen */
+  .hero h1 { display: grid; margin: 0; color: var(--paper); font-size: clamp(2.6rem, min(5.8vw, 9.5svh), 7rem); line-height: 0.88; }
+  @media (min-width: 64rem) { .hero-inner > * { max-inline-size: 48%; } }
+  .hl { display: block; overflow: hidden; padding-block-end: 0.04em; }
+  .hl > span { display: block; animation: line-up 1s var(--ease) both; }
+  .hl:nth-child(1) > span { animation-delay: calc(var(--intro) + 0.15s); }
+  .hl:nth-child(2) > span { animation-delay: calc(var(--intro) + 0.25s); }
+  .hl:nth-child(3) > span { animation-delay: calc(var(--intro) + 0.35s); }
+  .hl:nth-child(4) > span { animation-delay: calc(var(--intro) + 0.45s); }
+  .hero h1 em { padding-inline-end: 0.06em; }
+  @keyframes line-up { from { transform: translateY(105%); } }
+  .hero-foot { display: grid; gap: var(--space-3); max-inline-size: 34rem; animation: rise 0.9s var(--ease) calc(var(--intro) + 0.75s) both; }
+  .hero-tag { margin: 0; font: italic 300 clamp(1.25rem, min(0.9rem + 1vw, 3.2svh), 1.85rem) / 1.2 var(--font-serif); }
+  .hero-tag em { color: var(--marigold); }
+  .hero-text { margin: 0; color: rgb(242 239 231 / 0.78); }
+  .hero .cta-row { margin-block-start: var(--space-3); gap: var(--space-3) var(--space-5); }
+  .hero-meta { position: absolute; inset: auto 2.5rem 2.25rem auto; display: flex; gap: var(--space-5); margin: 0; color: rgb(242 239 231 / 0.55); animation: fade 1s ease calc(var(--intro) + 1s) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
+  @media (max-width: 47.99rem) {
+    .hero-scrim { background: linear-gradient(0deg, rgb(12 10 29 / 0.95) 0%, rgb(12 10 29 / 0.75) 55%, rgb(12 10 29 / 0.35) 100%); }
+    .hero-meta { display: none; }
+    .hero-inner { padding-block: 3.5rem 2rem; }
+    .hero .cta-row .cue { flex: 1 1 auto; justify-content: center; }
+  }
+
+  /* ── Sticky edit timeline ── */
+  .scrub { --p: 0; position: sticky; inset-block-start: var(--head); z-index: 20; background: rgb(255 255 255 / 0.97); backdrop-filter: blur(8px); border-block: 1px solid var(--line-paper); box-shadow: 0 0.5rem 1.25rem rgb(12 10 29 / 0.08); }
+  .scrub-brand { flex: none; padding: 0.35rem 0.6rem; background: var(--ink); color: var(--marigold); font: 800 1.25rem / 1 var(--display); letter-spacing: 0.04em; }
+  .scrub-inner { display: flex; align-items: center; gap: var(--space-4); min-block-size: var(--scrub-h); }
+  .scrub-list { display: flex; flex: 1; gap: var(--space-1); margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  .scrub-list::-webkit-scrollbar { display: none; }
+  .scrub-list a { position: relative; display: inline-flex; align-items: baseline; gap: var(--space-2); padding: 0.6rem 0.9rem; color: rgb(12 10 29 / 0.72); font: 800 1.15rem / 1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; text-decoration: none; transition: color 0.2s ease, background-color 0.2s ease; }
+  .scrub-list a.is-current .tc { color: var(--ink); }
+  .scrub-list a:hover { color: var(--ink); background: rgb(12 10 29 / 0.05); }
+  .scrub-list a.is-current { color: var(--ink); background: var(--marigold); }
+  .scrub-list a:focus-visible { outline: 2px solid var(--marigold); outline-offset: 2px; }
+  /* The standing call to action: always one tap away, with a soft pulse to draw the eye */
+  .scrub-apply { position: relative; flex: none; display: inline-flex; align-items: center; gap: var(--space-2); padding: 0.6rem 1rem; background: var(--marigold); color: var(--ink); font: 800 1.1rem / 1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; box-shadow: 3px 3px 0 var(--ink); transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), translate 0.35s var(--spring); translate: var(--mx, 0px) var(--my, 0px); }
+  .scrub-apply:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+  .scrub-apply:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  @media (max-width: 47.99rem) { .scrub-apply { padding: 0.5rem 0.7rem; font-size: 0.95rem; } }
+  .scrub-bar { position: absolute; inset: auto 0 -1px; block-size: 3px; background: repeating-linear-gradient(90deg, var(--line-paper) 0 1px, transparent 1px 2%); }
+  .scrub-fill { position: absolute; inset: 0 auto 0 0; inline-size: 100%; background: var(--marigold); transform: scaleX(var(--p)); transform-origin: left; }
+
+  /* ── 01 Logline ── */
+  .logline { margin: 0 0 var(--space-16); max-inline-size: 22ch; font: 800 clamp(2.25rem, 1.2rem + 4vw, 5rem) / 0.95 var(--display); text-transform: uppercase; }
+  .mc-js .lit-words .lw { color: rgb(12 10 29 / 0.16); transition: color 0.3s ease; }
+  .mc-js .lit-words .lw.lit { color: var(--ink); }
+  .about-grid { display: grid; gap: var(--space-10); align-items: start; }
+  @media (min-width: 64rem) { .about-grid { grid-template-columns: 1.1fr 1fr; gap: var(--space-16); align-items: center; } }
+  .fig { margin: 0; }
+  .fig > :global(picture) { display: block; }
+  .fig :global(.fig-photo) { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  .fig figcaption { margin-block-start: var(--space-3); color: var(--muted); }
+  .about-copy { display: grid; gap: var(--space-5); }
+  .about-copy p { margin: 0; color: var(--muted); }
+  .about-copy .lead { color: var(--ink); font-size: var(--text-lead); }
+  .about-copy .about-ai { padding: var(--space-4) var(--space-5); border-radius: 6px; background: #fff; color: var(--ink); font-weight: var(--weight-semibold); }
+  .outcomes { margin-block-start: var(--space-16); }
+  .outcomes-title { margin: 0 0 var(--space-6); color: var(--ink); font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem); line-height: 1; }
+  /* 9 outcomes: 3 × 3 on wide screens, pairs below; a short last row is centred */
+  .outcome-list { --g: var(--space-4); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); margin: 0; padding: 0; list-style: none; }
+  .outcome-list > li { flex: 0 1 100%; }
+  @media (min-width: 40rem) { .outcome-list > li { flex-basis: calc((100% - var(--g)) / 2); } }
+  @media (min-width: 64rem) { .outcome-list > li { flex-basis: calc((100% - 2 * var(--g)) / 3); } }
+  .outcome { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); border: 1px solid var(--line-paper); border-radius: 6px; background: #fff; color: var(--ink); font: 800 1.35rem / 1.05 var(--display); text-transform: uppercase; transition: transform 0.25s var(--spring), box-shadow 0.25s var(--ease), background-color 0.2s ease; }
+  .outcome:hover { border-color: var(--ink); background-color: var(--marigold); }
+
+  /* ── 02 Programmes: the list on the left, the chosen programme animating on the right ── */
+  .progs { display: grid; gap: var(--space-6); }
+  @media (min-width: 64rem) { .progs { grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr); gap: var(--space-10); align-items: start; } }
+  .prog-list { display: grid; gap: var(--space-2); }
+  .prog-tab { position: relative; display: grid; gap: 0.15rem; padding: 0.6rem var(--space-4) 0.6rem var(--space-5); border: 1px solid var(--line-paper); background: #fff; color: var(--ink); text-align: start; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.25s var(--ease); }
+  .prog-tab:hover { border-color: rgb(12 10 29 / 0.35); transform: translateX(4px); }
+  .prog-tab[aria-selected="true"] { background: #fff; border-color: var(--marigold); box-shadow: 0 0.75rem 1.5rem rgb(12 10 29 / 0.1); }
+  .prog-tab:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; }
+  .prog-level { color: var(--amber); font-size: 0.62rem; }
+  .prog-tab strong { font: 800 1.15rem / 1.05 var(--display); text-transform: uppercase; }
+  .first-cert { margin-block-start: var(--space-3); }
+  /* The chosen programme stays in view while the list scrolls past. */
+  @media (min-width: 64rem) { .prog-panels { position: sticky; inset-block-start: calc(var(--head) + var(--scrub-h) + 1.5rem); } }
+  /* Small screens: the list becomes a row of cards you swipe; the chosen one's animation sits below. */
+  @media (max-width: 63.99rem) {
+    .prog-list { grid-auto-flow: column; grid-auto-columns: minmax(13rem, 72%); overflow-x: auto; scroll-snap-type: x mandatory; padding-block-end: var(--space-2); scrollbar-width: thin; }
+    .prog-tab { scroll-snap-align: start; }
+    .prog-tab:hover { transform: none; }
+    .first-cert { margin: 0 0 0 var(--space-4); }
+  }
+  .prog-panel { display: grid; grid-template-rows: auto 1fr; gap: var(--space-6); }
+  @media (min-width: 80rem) { .prog-panel { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: 1fr; align-items: center; } }
+  .prog-panel .tv3d { align-self: center; }
+  .prog-panel + .prog-panel { margin-block-start: var(--space-12); } /* without the script, every programme shows */
+  .mc-js .prog-panel + .prog-panel { margin-block-start: 0; }
+  /* Every programme in the same place: the panels stack in one cell, the box takes the
+     tallest one's height, and the info column puts its buttons at the bottom. Phones show
+     one programme under the list, so there each takes its own height. */
+  .mc-js .prog-panel[data-off] { display: none; }
+  @media (min-width: 64rem) {
+    .mc-js .prog-panels { display: grid; }
+    .mc-js .prog-panel { grid-area: 1 / 1; }
+    .mc-js .prog-panel[data-off] { display: grid; visibility: hidden; pointer-events: none; }
+  }
+  .prog-info { display: flex; flex-direction: column; align-self: stretch; }
+  .prog-info .prog-actions { margin-block-start: auto; }
+  /* The 3D TV: the scene is its screen; the right side and the bottom give it depth.
+     It spins in when a programme is chosen, floats gently and leans towards the pointer. */
+  .tv3d { --d: 72px; position: relative; padding: var(--space-4) calc(var(--d) + var(--space-4)) calc(var(--d) + var(--space-8)) var(--space-2); perspective: 1200px; animation: tv-float 6s ease-in-out infinite; }
+  .tv3d-box { transform-style: preserve-3d; transform: rotateX(calc(9deg + var(--ty, 0deg))) rotateY(calc(-20deg + var(--tx, 0deg))); transition: transform 0.35s var(--ease); }
+  .tv3d-flip { position: relative; transform-style: preserve-3d; animation: tv-in 0.9s var(--spring) both; }
+  /* the screen's casing: a stepped edge gives it solid thickness at any angle */
+  .scene { position: relative; overflow: hidden; border: 6px solid var(--ink); border-radius: 8px; background: var(--ink-2); box-shadow: 1px 1px 0 rgb(245 174 43), 2px 2px 0 rgb(236 165 40), 3px 3px 0 rgb(226 157 37), 4px 4px 0 rgb(216 149 35), 5px 5px 0 rgb(207 141 32), 6px 6px 0 rgb(197 132 29), 7px 7px 0 rgb(188 124 26), 8px 8px 0 rgb(178 116 23), 9px 9px 0 rgb(168 107 20), 10px 10px 0 rgb(159 99 17), 11px 11px 0 rgb(149 91 15), 12px 12px 0 rgb(139 83 12), 13px 13px 0 rgb(130 74 9), 14px 14px 0 rgb(120 66 6), 18px 22px 30px rgb(0 0 0 / 0.5); }
+  .tv3d-side, .tv3d-bottom { position: absolute; background: linear-gradient(180deg, #ffc85c, #b5650a); }
+  .tv3d-side { inset-block: 0; inset-inline-end: 0; inline-size: var(--d); transform-origin: 100% 50%; transform: rotateY(-90deg); border-radius: 0 6px 6px 0; }
+  .tv3d-bottom { inset-inline: 0; inset-block-end: 0; block-size: var(--d); transform-origin: 50% 100%; transform: rotateX(90deg); background: linear-gradient(90deg, #d98f1d, #8a4c08); }
+  .tv3d-shadow { position: absolute; inset-inline: 8% 12%; inset-block-end: 0.5rem; block-size: 1.6rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent); animation: tv-shadow 6s ease-in-out infinite; pointer-events: none; }
+  @keyframes tv-in { from { opacity: 0; transform: rotateY(-95deg) translateZ(-140px) scale(0.9); } }
+  @keyframes tv-float { 50% { transform: translateY(-8px); } }
+  @keyframes tv-shadow { 50% { transform: scaleX(0.9); opacity: 0.7; } }
+  .prog-info { animation: rise 0.5s var(--ease) 0.1s both; }
+  .prog-meta { margin: 0 0 var(--space-3); color: var(--amber); }
+  /* sized to the column, so every programme's title wraps to the same three lines at any width */
+  .prog-info { container-type: inline-size; }
+  .prog-info h3 { margin: 0; font-size: clamp(1.4rem, 10cqi, 4rem); line-height: 0.95; }
+  .prog-info { max-inline-size: 34rem; }
+  /* Points only: eligibility, fees, then what the programme teaches */
+  .prog-points { display: grid; gap: var(--space-3); margin: var(--space-5) 0 var(--space-6); padding: 0; list-style: none; }
+  .prog-points li { display: flex; gap: var(--space-3); align-items: baseline; color: var(--ink); font-size: clamp(0.85rem, 3.85cqi, 1.1rem); line-height: 1.4; animation: rise 0.5s var(--ease) both; }
+  .prog-points li::before { content: ""; flex: none; inline-size: 0.55rem; block-size: 0.55rem; border-radius: 2px; background: var(--marigold); transform: translateY(-0.1em) rotate(45deg); }
+  .prog-points strong { font-weight: var(--weight-semibold); }
+  .prog-points li:nth-child(2) { animation-delay: 0.06s; }
+  .prog-points li:nth-child(3) { animation-delay: 0.12s; }
+  .prog-points li:nth-child(4) { animation-delay: 0.18s; }
+  .prog-points li:nth-child(5) { animation-delay: 0.24s; }
+  .prog-points li:nth-child(6) { animation-delay: 0.3s; }
+
+  /* Scenes: a real photo on the TV's screen, slowly pushing in, with an animation of the programme's work over it. */
+  .scene { aspect-ratio: 16 / 10; }
+  .scene > :global(picture) { position: absolute; inset: 0; z-index: 0; }
+  .scene :global(.scene-photo) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; animation: push-in 9s var(--ease) both; }
+  .scene::after { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at center, transparent 50%, rgb(12 10 29 / 0.55) 100%); pointer-events: none; }
+  .scene-svg { position: absolute; inset: 0; z-index: 2; inline-size: 100%; block-size: 100%; }
+  .scene[data-scene="drone"] :global(.scene-photo) { animation: fly-over 14s ease-in-out infinite alternate; }
+  @keyframes push-in { from { transform: scale(1.12); } }
+  @keyframes fly-over { from { transform: scale(1.25) translate(-4%, -3%); } to { transform: scale(1.25) translate(4%, 3%); } }
+  .osd { fill: #fff; font: 700 13px var(--mono); letter-spacing: 1px; paint-order: stroke; stroke: rgb(0 0 0 / 0.55); stroke-width: 3px; }
+  .chip rect { fill: rgb(12 10 29 / 0.78); stroke: var(--marigold); }
+  .chip text { fill: var(--paper); font: 700 10px var(--mono); letter-spacing: 1px; }
+  .svg-rec circle { fill: var(--red); animation: blink 1.2s steps(2, jump-none) infinite; }
+  .svg-rec text { fill: #fff; font: 700 11px var(--mono); letter-spacing: 1px; paint-order: stroke; stroke: rgb(0 0 0 / 0.55); stroke-width: 3px; }
+
+  /* BA: a live news broadcast over the studio */
+  .nw-live { animation: blink 1.2s steps(2, jump-none) infinite; }
+  .nw-live rect { fill: var(--red); }
+  .nw-live text { fill: #fff; font: 700 12px var(--mono); letter-spacing: 1px; }
+  .nw-lower { animation: lower-in 5s var(--ease) infinite; }
+  .nw-lower > rect:first-child { fill: var(--marigold); }
+  .nw-lower > text:nth-child(2) { fill: var(--ink); font: 800 18px var(--display); letter-spacing: 0.5px; }
+  .nw-name { fill: var(--ink); }
+  .nw-name-t { fill: var(--paper); font: 700 10px var(--mono); letter-spacing: 1px; }
+  .nw-tickbar { fill: var(--paper); }
+  .nw-tick { fill: var(--ink); font: 600 12px var(--font-sans); animation: tick 10s linear infinite; }
+  @keyframes lower-in { 0% { transform: translateX(-300px); } 14%, 86% { transform: none; } 100% { transform: translateX(-300px); } }
+  @keyframes tick { to { transform: translateX(-880px); } }
+
+  /* MA: a data story builds itself over the control room */
+  .dt-card { animation: card-in 0.8s var(--spring) 0.2s both; }
+  .dt-panel { fill: rgb(12 10 29 / 0.84); stroke: rgb(255 182 46 / 0.5); }
+  .dt-title { fill: var(--paper); font: 700 10px var(--mono); letter-spacing: 1px; }
+  .dt-axis { fill: none; stroke: rgb(242 239 231 / 0.45); stroke-width: 1.5; }
+  .dt-bar { fill: var(--marigold); transform-box: fill-box; transform-origin: 50% 100%; animation: grow 4.5s var(--ease) infinite; }
+  .dt-bar.b2 { animation-delay: 0.12s; fill: #ffc85c; }
+  .dt-bar.b3 { animation-delay: 0.24s; }
+  .dt-bar.b4 { animation-delay: 0.36s; fill: #ffc85c; }
+  .dt-bar.b5 { animation-delay: 0.48s; fill: var(--red); }
+  .dt-line { fill: none; stroke: #8fe3c8; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 4.5s var(--ease) infinite; }
+  @keyframes card-in { from { opacity: 0; transform: translateX(40px); } }
+  @keyframes grow { 0% { transform: scaleY(0); } 25%, 85% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+  @keyframes draw { 0%, 25% { stroke-dashoffset: 1; } 55%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+
+  /* Ph.D.: a magnifying glass reads the library while a highlight sweeps down */
+  .rs-band { fill: rgb(255 182 46 / 0.28); animation: sweep-down 4s ease-in-out infinite; }
+  .rs-glass { animation: scan 5s ease-in-out infinite; }
+  .rs-glass circle { fill: rgb(255 255 255 / 0.14); stroke: #fff; stroke-width: 5; }
+  .rs-glass path { stroke: #fff; stroke-width: 8; stroke-linecap: round; }
+  @keyframes sweep-down { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(228px); opacity: 0; } }
+  @keyframes scan { 0%, 100% { transform: translate(110px, 80px); } 30% { transform: translate(280px, 100px); } 55% { transform: translate(170px, 160px); } 80% { transform: translate(300px, 180px); } }
+
+  /* Drone: a camera view over the campus, with the drone crossing the frame */
+  .hud { fill: none; stroke: #fff; stroke-width: 2; }
+  .hud-thirds { fill: none; stroke: rgb(255 255 255 / 0.22); stroke-width: 1; }
+  .dr-drone { animation: drone-fly 7s ease-in-out infinite; }
+  .dr-drone rect { fill: var(--paper); }
+  .dr-drone path { stroke: var(--paper); stroke-width: 3; }
+  .rotor { fill: rgb(242 239 231 / 0.8); transform-box: fill-box; transform-origin: center; animation: rotor 0.14s linear infinite; }
+  @keyframes drone-fly { 0%, 100% { transform: translate(80px, 70px); } 25% { transform: translate(200px, 56px); } 50% { transform: translate(320px, 76px); } 75% { transform: translate(200px, 92px); } }
+  @keyframes rotor { 50% { transform: scaleX(0.2); } }
+
+  /* Graphics and animation: a bouncing ball over its onion-skin frames */
+  .an-floor { fill: rgb(12 10 29 / 0.55); }
+  .an-ground { stroke: rgb(255 255 255 / 0.5); stroke-width: 2; }
+  .an-ghost { fill: none; stroke: rgb(255 182 46 / 0.6); stroke-width: 2; }
+  .an-ball { animation: ball-x 2.4s linear infinite; }
+  .an-ball ellipse { fill: var(--marigold); animation: ball-y 2.4s infinite; }
+  @keyframes ball-x { from { transform: translateX(60px); } to { transform: translateX(330px); } }
+  @keyframes ball-y {
+    0% { transform: translateY(160px); animation-timing-function: ease-in; }
+    31% { transform: translateY(214px); animation-timing-function: linear; }
+    33.3% { transform: translateY(219px) scale(1.35, 0.65); animation-timing-function: linear; }
+    36% { transform: translateY(214px); animation-timing-function: ease-out; }
+    66.7% { transform: translateY(168px); animation-timing-function: ease-in; }
+    97% { transform: translateY(214px); animation-timing-function: linear; }
+    100% { transform: translateY(219px) scale(1.35, 0.65); }
+  }
+
+  /* Acting and theatre: the curtains open on a real stage, under a spotlight */
+  .st-spot { fill: rgb(255 236 190 / 0.25); animation: spot 5.5s ease infinite; }
+  .st-curtain rect { fill: #9b2333; }
+  .st-curtain path { stroke: rgb(0 0 0 / 0.25); stroke-width: 6; }
+  .st-curtain.left { animation: open-l 5.5s var(--ease) infinite; }
+  .st-curtain.right { animation: open-r 5.5s var(--ease) infinite; }
+  .st-valance { fill: #7a1626; }
+  @keyframes spot { 0%, 20% { opacity: 0; } 40%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes open-l { 0%, 8% { transform: none; } 35%, 82% { transform: translateX(-190px); } 100% { transform: none; } }
+  @keyframes open-r { 0%, 8% { transform: none; } 35%, 82% { transform: translateX(190px); } 100% { transform: none; } }
+
+  /* Generative AI: a prompt types itself, then the AI's suggestions stack up */
+  .ai-box { fill: #14112b; stroke: rgb(242 239 231 / 0.4); }
+  .ai-prompt { fill: var(--paper); font: 500 14px var(--font-sans); }
+  .ai-cover { fill: #14112b; transform-box: fill-box; transform-origin: 100% 50%; animation: type 6s linear infinite; }
+  .ai-caret { fill: var(--marigold); animation: blink 1s steps(2, jump-none) infinite; }
+  .ai-tile { transform-box: fill-box; transform-origin: center; animation: tile 6s var(--ease) infinite; }
+  .ai-tile rect:first-child { fill: rgb(12 10 29 / 0.85); stroke: var(--marigold); }
+  .ai-tile circle { fill: var(--marigold); }
+  .ai-line { fill: rgb(242 239 231 / 0.6); }
+  .ai-tile.t1 { animation-delay: 0.3s; }
+  .ai-tile.t1 circle { fill: #8fe3c8; }
+  .ai-tile.t2 { animation-delay: 0.6s; }
+  .ai-tile.t2 circle { fill: var(--red); }
+  @keyframes type { 0% { transform: scaleX(1); } 30%, 92% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+  @keyframes tile { 0%, 36% { opacity: 0; transform: translateX(30px); } 48%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(30px); } }
+
+  /* Film production: the frame runs through the gate, the clapper snaps */
+  .perf > rect:first-child { fill: #0d0b08; }
+  .perf .hole { fill: rgb(242 239 231 / 0.85); }
+  .perf { animation: perf-run 0.9s linear infinite; }
+  .fm-board rect { fill: #111; stroke: var(--paper); stroke-width: 2; }
+  .fm-board text { fill: var(--paper); font: 700 13px var(--mono); }
+  .fm-stick { transform-origin: 24px 149px; animation: clap 2s var(--ease) infinite; }
+  .fm-stick rect { fill: var(--paper); }
+  .fm-stick path { stroke: #111; stroke-width: 7; }
+  @keyframes perf-run { to { transform: translateX(-34px); } }
+  @keyframes clap { 0%, 40% { transform: rotate(-22deg); } 50%, 100% { transform: rotate(0deg); } }
+
+  /* ── 03 Roles: posters with 3D tilt ── */
+  .posters { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; perspective: 1200px; }
+  @media (min-width: 64rem) { .posters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); } }
+  .poster { --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 30%; }
+  .poster-art { position: relative; display: grid; align-content: space-between; aspect-ratio: 2 / 3; overflow: hidden; background: var(--ink); color: var(--paper); box-shadow: 0 1.5rem 3rem rgb(12 10 29 / 0.28); transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform 0.3s var(--ease), box-shadow 0.3s ease; }
+  .poster:hover .poster-art { box-shadow: 0 2.5rem 4rem rgb(12 10 29 / 0.35); }
+  .poster-art > :global(picture) { position: absolute; inset: 0; z-index: 0; }
+  .poster-art :global(.poster-photo) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; filter: saturate(0.85) contrast(1.05); transition: transform 0.8s var(--ease); }
+  .poster:hover :global(.poster-photo) { transform: scale(1.05); }
+  .poster-art::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(12 10 29 / 0.55) 0%, rgb(12 10 29 / 0) 25%, rgb(12 10 29 / 0) 40%, rgb(12 10 29 / 0.92) 75%); }
+  .poster-shine { position: absolute; inset: 0; z-index: 3; background: radial-gradient(circle at var(--gx) var(--gy), rgb(255 255 255 / 0.22), transparent 45%); mix-blend-mode: soft-light; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+  .poster:hover .poster-shine { opacity: 1; }
+  .poster-top { position: relative; z-index: 2; margin: 0; padding: var(--space-5); text-align: center; color: rgb(242 239 231 / 0.85); transform: translateZ(30px); }
+  .poster-bottom { position: relative; z-index: 2; display: grid; gap: var(--space-3); padding: var(--space-6) var(--space-5) var(--space-5); text-align: center; transform: translateZ(50px); }
+  .poster h3 { display: grid; margin: 0; font-size: clamp(2.5rem, 1.6rem + 2.4vw, 3.75rem); line-height: 0.86; }
+  .poster h3 span:first-child { color: var(--marigold); }
+  .poster-tag { margin: 0; font: italic 300 var(--text-lead) / 1.2 var(--font-serif); }
+  /* The billing block: tall, tight, letter-spaced, as on a real poster. */
+  .billing { margin: var(--space-2) 0 0; padding-block-start: var(--space-3); border-block-start: 1px solid rgb(242 239 231 / 0.3); color: rgb(242 239 231 / 0.75); font: 800 0.8rem / 1.25 var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+  .poster-date { margin: 0; color: var(--marigold); }
+
+  /* ── 04 Studios: the turning 3D wall ── */
+  /* Six sets: 3 × 2 on wide screens, pairs on tablets; each flips in, then leans towards the pointer */
+  .sets { --g: var(--space-5); display: grid; grid-template-columns: 1fr; gap: var(--g); margin: 0; padding: 0; list-style: none; perspective: 1600px; }
+  @media (min-width: 40rem) { .sets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .sets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .set { --rx: 0deg; --ry: 0deg; }
+  .set-card { position: relative; margin: 0; overflow: hidden; border: 1px solid var(--line-paper); border-radius: 10px; background: var(--ink-2); box-shadow: 0 1rem 2rem rgb(12 10 29 / 0.15); transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.3s var(--ease), box-shadow 0.3s ease, border-color 0.2s ease; }
+  .set:hover .set-card { border-color: var(--marigold); box-shadow: 0 2rem 3.5rem rgb(0 0 0 / 0.5); }
+  .set-card > :global(picture) { display: block; }
+  .set-card :global(.set-photo) { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.7s var(--ease); }
+  .set:hover :global(.set-photo) { transform: scale(1.06); }
+  .set-card figcaption { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-10) var(--space-4) var(--space-4); background: linear-gradient(0deg, rgb(12 10 29 / 0.92), transparent); color: var(--paper); font: 800 1.2rem / 1.1 var(--display); text-transform: uppercase; }
+  .labs { display: flex; flex-wrap: wrap; gap: var(--space-2); grid-column: 1 / -1; margin: var(--space-6) 0 0; padding: 0; list-style: none; }
+  .labs li { padding: 0.35rem 0.75rem; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font: 800 0.95rem / 1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
+
+  /* ── 05 Teleprompter ── */
+  .prompter { display: grid; gap: var(--space-10); align-items: center; }
+  @media (min-width: 64rem) { .prompter { grid-template-columns: minmax(16rem, 24rem) 1fr; gap: var(--space-16); } }
+  /* The dean: a plain portrait */
+  .dean { justify-self: center; inline-size: min(100%, 24rem); margin: 0; }
+  .dean-frame { display: block; overflow: hidden; border-radius: 8px; }
+  .dean-frame > :global(picture) { display: block; }
+  .dean :global(.dean-photo) { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  .dean figcaption { display: grid; gap: var(--space-1); margin-block-start: var(--space-6); color: var(--muted); font-size: var(--text-sm); }
+  .dean figcaption strong { color: var(--ink); font: 800 1.6rem / 1 var(--display); text-transform: uppercase; }
+  .glass { position: relative; }
+  /* The message, set as a quotation in the serif */
+  .tp { position: relative; margin: 0 0 var(--space-6); }
+  .tp::before { content: "\201C"; position: absolute; inset: -0.35em auto auto -0.05em; color: var(--amber); font: 400 5rem / 1 var(--font-serif); opacity: 0.9; }
+  .tp p { margin: 0; padding-block-start: 2.5rem; font: 300 clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem) / 1.25 var(--font-serif); letter-spacing: -0.01em; }
+  .mc-js .tp .lw { color: rgb(12 10 29 / 0.2); }
+  .mc-js .tp .lw.lit { color: var(--ink); }
+  .glass-note { margin: 0 0 var(--space-6); max-inline-size: 40rem; color: var(--muted); }
+
+  /* ── 06 Call sheet ── */
+  /* 11 pathways: 4, 4 and a centred 3 on wide screens; 3, 3, 3, 2 on tablets */
+  .paths { --g: var(--space-3); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); margin: 0; padding: 0; list-style: none; }
+  .paths li { flex: 0 1 100%; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); border: 1px solid var(--line-paper); border-radius: 6px; color: var(--ink); font: 800 clamp(1.3rem, 1rem + 0.8vw, 1.75rem) / 1.05 var(--display); text-transform: uppercase; background: #fff linear-gradient(var(--marigold), var(--marigold)) 0 0 / 0% 100% no-repeat; transition: background-size 0.45s var(--ease), border-color 0.2s ease; }
+  @media (min-width: 40rem) { .paths li { flex-basis: calc((100% - var(--g)) / 2); } }
+  @media (min-width: 56rem) { .paths li { flex-basis: calc((100% - 2 * var(--g)) / 3); } }
+  @media (min-width: 80rem) { .paths li { flex-basis: calc((100% - 3 * var(--g)) / 4); } }
+  .paths li:hover { background-size: 100% 100%; border-color: var(--ink); }
+
+  /* ── On location ── */
+  .ind-sub { margin: 0 0 var(--space-6); color: var(--ink); font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1; }
+  /* Advisory board: 3 × 2, pairs on tablets */
+  .board { --g: var(--space-4); display: grid; grid-template-columns: 1fr; gap: var(--g); margin: 0 0 var(--space-16); padding: 0; list-style: none; }
+  @media (min-width: 40rem) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .board { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .member { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-4); border: 1px solid var(--line-paper); border-radius: 12px; background: var(--paper); transition: transform 0.35s var(--spring), border-color 0.2s ease; }
+  .member:hover { transform: translateY(-5px); border-color: var(--marigold); }
+  .member > :global(picture) { flex: none; overflow: hidden; border-radius: 6px; }
+  .member :global(.member-photo) { transition: transform 0.6s var(--ease); }
+  .member:hover :global(.member-photo) { transform: scale(1.08); }
+  .member > :global(picture) { flex: none; }
+  .member :global(.member-photo) { display: block; inline-size: 5.5rem; block-size: 6.5rem; border-radius: 6px; object-fit: cover; object-position: top; }
+  .member-text { display: grid; gap: var(--space-1); min-inline-size: 0; }
+  .member strong { font: 800 1.4rem / 1 var(--display); text-transform: uppercase; }
+  .member-text > span { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; }
+  /* Visits: three equal cards */
+  .visits { display: grid; grid-template-columns: 1fr; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 64rem) { .visits { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .visits li { display: flex; }
+  .visits a { display: flex; flex-direction: column; gap: var(--space-3); inline-size: 100%; padding: var(--space-6); border: 1px solid var(--line-paper); border-radius: 8px; border-radius: 0 12px 12px 0; background: var(--paper); color: var(--ink); text-decoration: none; transition: transform 0.35s var(--spring), box-shadow 0.35s ease; }
+  .visits a:hover { transform: translateY(-6px); box-shadow: 0 1.25rem 2rem rgb(12 10 29 / 0.15); }
+  .visits a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .visit-num { color: var(--muted); font-size: var(--text-sm); }
+  .visits strong { font: 800 clamp(1.5rem, 1.1rem + 1vw, 2.1rem) / 1 var(--display); text-transform: uppercase; }
+  .visit-note { color: var(--muted); font: italic 300 1.05rem / 1.4 var(--font-serif); }
+  .visit-more { margin-block-start: auto; color: var(--amber); font-size: 0.7rem; font-weight: 700; }
+
+  /* ── 07 Contact sheet ── */
+  .contact {
+    display: grid; gap: var(--space-5); margin: 0; padding: 2.4rem var(--space-5); list-style: none; background-color: #1a1612; border-radius: 2px; box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35);
+    background-image:
+      repeating-linear-gradient(90deg, rgb(242 239 231 / 0.8) 0 0.8rem, transparent 0.8rem 1.7rem),
+      repeating-linear-gradient(90deg, rgb(242 239 231 / 0.8) 0 0.8rem, transparent 0.8rem 1.7rem);
+    background-size: 100% 0.65rem, 100% 0.65rem;
+    background-position: 0 0.75rem, 0 calc(100% - 0.75rem);
+    background-repeat: no-repeat;
+  }
+  @media (min-width: 48rem) { .contact { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 80rem) { .contact { grid-template-columns: repeat(4, 1fr); } }
+  .shot a { position: relative; display: grid; gap: var(--space-2); color: var(--paper); text-decoration: none; }
+  .shot a:focus-visible { outline: 2px solid var(--marigold); outline-offset: 4px; }
+  .shot-img { position: relative; display: block; aspect-ratio: 3 / 2; overflow: visible; }
+  .shot-img > :global(picture) { display: block; block-size: 100%; }
+  .shot-img :global(.shot-photo) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; filter: grayscale(0.55) contrast(1.05); transition: filter 0.35s ease; }
+  .shot a:hover :global(.shot-photo), .shot a:focus-visible :global(.shot-photo) { filter: none; }
+  .shot-date { color: rgb(242 239 231 / 0.55); font-size: 0.65rem; }
+  .shot strong { font: 800 clamp(1.2rem, 1rem + 0.5vw, 1.45rem) / 1.05 var(--display); text-transform: uppercase; }
+  .shot a { padding: var(--space-3) var(--space-3) var(--space-4); border-radius: 6px; transition: transform 0.35s var(--spring), background-color 0.25s ease, box-shadow 0.35s ease; }
+  .shot a:hover, .shot a:focus-visible { transform: translateY(-8px) rotate(-0.6deg); background: rgb(255 182 46 / 0.1); box-shadow: 0 1.5rem 2.5rem rgb(0 0 0 / 0.45), 0 0 0 2px var(--marigold); }
+  .shot-img { overflow: hidden; border-radius: 4px; }
+  .shot a:hover :global(.shot-photo), .shot a:focus-visible :global(.shot-photo) { transform: scale(1.08); }
+  .shot-img :global(.shot-photo) { transition: filter 0.35s ease, transform 0.6s var(--ease); }
+  .shot-read { color: var(--marigold); font-size: 0.7rem; font-weight: 700; opacity: 0; transform: translateX(-0.75rem); transition: opacity 0.25s ease, transform 0.35s var(--ease); }
+  .shot a:hover .shot-read, .shot a:focus-visible .shot-read { opacity: 1; transform: none; }
+
+  /* ── Questions ── */
+  .faq-grid { display: grid; gap: var(--space-6); }
+  @media (min-width: 64rem) { .faq-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-16); align-items: start; } .faq-grid .sh { position: sticky; inset-block-start: calc(var(--head) + var(--scrub-h) + 2rem); } }
+  .faq-list { border-block-start: 1px solid var(--line-paper); }
+  .faq { border-block-end: 1px solid var(--line-paper); }
+  .faq summary { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-4); align-items: baseline; padding: var(--space-5) 0; color: var(--ink); font-weight: var(--weight-semibold); font-size: var(--text-lead); cursor: pointer; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .faq-x { position: relative; inline-size: 1rem; block-size: 1rem; align-self: center; }
+  .faq-x::before, .faq-x::after { content: ""; position: absolute; inset: 50% 0 auto; block-size: 2px; background: var(--ink); transition: transform 0.3s var(--ease); }
+  .faq-x::after { transform: rotate(90deg); }
+  .faq[open] .faq-x::after { transform: rotate(0deg); }
+  .faq p { margin: 0; padding: 0 0 var(--space-6) calc(var(--space-4) + 1.5rem); color: var(--muted); }
+
+  /* ── 08 End credits ── */
+  .credits { padding-block: var(--gap); background: var(--paper); color: var(--ink); }
+  .roll { position: relative; block-size: min(60vh, 28rem); overflow: hidden; outline: none; mask: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%); }
+  .roll:focus-visible { outline: 2px solid var(--marigold); outline-offset: -2px; }
+  /* two copies one after the other, moved by half: the loop never shows an empty gap */
+  .roll-track { display: flex; flex-direction: column; text-align: center; animation: roll 40s linear infinite; }
+  .roll-set { display: grid; gap: var(--space-10); padding-block-end: var(--space-10); }
+  @keyframes roll { to { transform: translateY(-50%); } }
+  .credit { display: grid; gap: var(--space-2); }
+  .credits-label { margin: 0 0 var(--space-6); text-align: center; color: var(--amber); }
+  .credit-role { margin: 0; color: var(--muted); }
+  .credit-name { margin: 0; font: 800 clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem) / 1.05 var(--display); text-transform: uppercase; }
+  .starring { display: grid; justify-items: center; gap: var(--space-3); margin-block-start: var(--space-12); text-align: center; }
+  .starring-label { margin: 0; color: var(--muted); }
+  .starring-you { margin: 0; font: 800 clamp(6rem, 3rem + 14vw, 16rem) / 0.8 var(--display); text-transform: uppercase; }
+  .starring-you em { font-family: var(--font-serif); font-style: italic; font-weight: 300; color: var(--amber); }
+  .starring-text { max-inline-size: 36rem; margin: var(--space-4) 0 0; color: var(--muted); }
+  .starring .cta-row { justify-content: center; margin-block-start: var(--space-6); }
+
+  /* ── Reveals: CSS scroll-driven where supported, IntersectionObserver otherwise ── */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      [data-reveal] { animation: rv linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+      .posters [data-reveal]:nth-child(2), .outcome-list [data-reveal]:nth-child(3n + 2), .contact [data-reveal]:nth-child(2), .visits [data-reveal]:nth-child(2), .sets [data-reveal]:nth-child(3n + 2), .board [data-reveal]:nth-child(3n + 2) { animation-range: entry 10% entry 85%; }
+      .posters [data-reveal]:nth-child(3), .outcome-list [data-reveal]:nth-child(3n + 3), .contact [data-reveal]:nth-child(3), .visits [data-reveal]:nth-child(3), .sets [data-reveal]:nth-child(3n + 3), .board [data-reveal]:nth-child(3n + 3) { animation-range: entry 20% entry 95%; }
+      .contact [data-reveal]:nth-child(4) { animation-range: entry 30% entry 100%; }
+      [data-reveal="pop"] { animation-name: rv-pop; }
+      .paths [data-reveal]:nth-child(4n + 2) { animation-range: entry 8% entry 83%; }
+      .paths [data-reveal]:nth-child(4n + 3) { animation-range: entry 16% entry 91%; }
+      .paths [data-reveal]:nth-child(4n + 4) { animation-range: entry 24% entry 99%; }
+      /* the highlighter swipes across as the heading arrives */
+      .mc .sec h2 em { animation: marker linear both; animation-timeline: view(); animation-range: entry 60% cover 40%; }
+      /* the dean's portrait wipes up and settles */
+      .dean-frame { animation: wipe-up linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+      .dean :global(.dean-photo) { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+      [data-reveal="flip"] { animation-name: rv-flip; }
+    }
+  }
+  @keyframes rv { from { opacity: 0; transform: translateY(2.5rem); } }
+  @keyframes rv-flip { from { opacity: 0; transform: rotateY(-55deg) translateZ(-60px); } }
+  @keyframes marker { from { background-size: 0% 78%; color: var(--amber); } 60% { color: var(--amber); } to { background-size: 100% 78%; color: var(--ink); } }
+  @keyframes wipe-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+  @keyframes settle { from { transform: scale(1.25); } to { transform: scale(1); } }
+  @keyframes rv-pop { from { opacity: 0; transform: translateY(2rem) scale(0.9) rotate(-2deg); } }
+  .mc-io [data-reveal] { transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+  .mc-io [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(2.5rem); }
+
+  /* ── Reduced motion: no intro, no loops, the set laid flat ── */
+  @media (prefers-reduced-motion: reduce) {
+    .kin-run { animation: none; }
+    .mc { --intro: 0s; }
+    .leader, .ribbon { display: none; }
+    .hero :global(.hero-poster) { opacity: 0.35; }
+    .mc *, .mc *::before, .mc *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+    .roll-track { animation: none !important; }
+    .tv3d-box { transform: none; }
+    .ai-cover, .st-curtain, .st-spot, .dr-drone, .an-ball, .rs-glass, .rs-band { display: none; }
+    .tv3d-side, .tv3d-bottom { display: none; }
+    .mc-js .tv-wall:not(.is-on) .mon-screen { transform: none; filter: none; }
+    .tv-track { animation: none !important; inline-size: auto; }
+    .tv-set { flex-wrap: wrap; gap: var(--space-3); }
+    .tv-set[aria-hidden="true"] { display: none; }
+    .tv-row { mask: none; }
+    .roll { block-size: auto; mask: none; }
+    .roll-set[aria-hidden="true"] { display: none; }
+    .mc-io [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
+    .mc-js .lit-words .lw { color: inherit; }
+  }
+</style>
+
+<script>
+  /*
+   * Motion for the SMCF showcase. Each part looks for its own markup and does
+   * nothing if it is missing. Reduced motion: no 3D strip, no scroll effects.
+   */
+  function init(root: HTMLElement) {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    root.classList.add("mc-js");
+
+    // Real header height, for the sticky timeline and the pinned studio wall.
+    const header = document.querySelector<HTMLElement>("header.masthead, header");
+    const setHead = () => root.style.setProperty("--head", `${header?.offsetHeight ?? 0}px`);
+    setHead();
+    addEventListener("resize", setHead, { passive: true });
+
+    scrub(root, still);
+    programmeTabs(root);
+    if (still) {
+      root.querySelector(".tv-wall")?.classList.add("is-on");
+      return;
+    }
+    wallOn(root);
+    const sda = CSS.supports("animation-timeline: view()");
+    if (!sda) {
+      reveal(root);
+    }
+    ribbon(root);
+    timecode(root);
+    magnetic(root);
+    tapes(root);
+    litWords(root);
+    tilt(root);
+    tvTilt(root);
+  }
+
+  /** One rAF-throttled scroll handler per effect. */
+  function onScroll(fn: () => void) {
+    let ticking = false;
+    addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { fn(); ticking = false; });
+    }, { passive: true });
+    fn();
+  }
+
+  const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+  const p2 = (n: number) => String(Math.floor(n)).padStart(2, "0");
+  /** HH:MM:SS:FF at 25 fps. */
+  const tc = (seconds: number) => {
+    const f = Math.floor(seconds * 25);
+    return `${p2(f / 90000)}:${p2((f / 1500) % 60)}:${p2((f / 25) % 60)}:${p2(f % 25)}`;
+  };
+
+  /** The hero's 3D film strip: loaded on demand, started only while on screen. */
+  function ribbon(root: HTMLElement) {
+    const canvas = root.querySelector<HTMLCanvasElement>(".ribbon");
+    const hero = root.querySelector<HTMLElement>(".hero");
+    if (!canvas || !hero || !canvas.dataset.frames) return;
+    const probe = document.createElement("canvas");
+    if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return; // keep the still photo
+    const frames = JSON.parse(canvas.dataset.frames) as { src: string; label: string }[];
+    import("@/scripts/film-ribbon")
+      .then(({ createRibbon }) => createRibbon(canvas, frames))
+      .then((strip) => {
+        hero.classList.add("is-3d");
+        let onScreen = true;
+        const sync = () => (onScreen && !document.hidden ? strip.start() : strip.stop());
+        new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(hero);
+        document.addEventListener("visibilitychange", sync);
+        sync();
+      })
+      .catch(() => { /* the still photo stays */ });
+  }
+
+  /** The hero slug's running timecode, only while the hero is on screen. */
+  function timecode(root: HTMLElement) {
+    const el = root.querySelector<HTMLElement>(".tc-live");
+    const hero = root.querySelector<HTMLElement>(".hero");
+    if (!el || !hero) return;
+    const t0 = performance.now();
+    let visible = true;
+    let raf = 0;
+    const tick = (now: number) => {
+      el.textContent = tc((now - t0) / 1000);
+      if (visible) raf = requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (visible) raf = requestAnimationFrame(tick);
+    }).observe(hero);
+  }
+
+  /** Sticky edit timeline: progress bar, a page "runtime" timecode and the current section. */
+  function scrub(root: HTMLElement, still: boolean) {
+    const nav = root.querySelector<HTMLElement>(".scrub");
+    if (!nav) return;
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>("[data-scrub]")];
+    const targets = links.map((a) => document.getElementById(a.dataset.scrub!)).filter((el): el is HTMLElement => Boolean(el));
+    const hero = root.querySelector<HTMLElement>(".hero");
+    onScroll(() => {
+      // measured from the hero's end: the bar itself moves once it sticks
+      const start = hero ? hero.getBoundingClientRect().bottom + scrollY : 0;
+      const end = document.documentElement.scrollHeight - innerHeight;
+      const p = clamp01((scrollY - start) / Math.max(1, end - start));
+      nav.style.setProperty("--p", String(p));
+      // current: the last section whose top has passed a third of the screen
+      let current = -1;
+      targets.forEach((t, i) => { if (t.getBoundingClientRect().top < innerHeight / 3) current = i; });
+      links.forEach((a, i) => {
+        const on = i === current;
+        a.classList.toggle("is-current", on);
+        if (on) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    });
+    // keep the current label in view in the scrolling list (small screens)
+    if (!still) {
+      let last: Element | null = null;
+      onScroll(() => {
+        const cur = nav.querySelector(".is-current");
+        if (cur && cur !== last) {
+          last = cur;
+          const list = nav.querySelector<HTMLElement>(".scrub-list");
+          const a = cur as HTMLElement;
+          // offsetLeft counts from the bar, so take off where the list itself starts (after the SMCF tag)
+          if (list && list.scrollWidth > list.clientWidth) list.scrollTo({ left: a.offsetLeft - list.offsetLeft - 16, behavior: "smooth" });
+        }
+      });
+    }
+  }
+
+  /** Fallback reveals where CSS scroll-driven animation is missing. */
+  function reveal(root: HTMLElement) {
+    root.classList.add("mc-io");
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("is-in");
+      io.unobserve(e.target);
+    }), { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
+    root.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+  }
+
+
+  /** Light words up one by one as a passage moves up the screen (logline, teleprompter). */
+  function litWords(root: HTMLElement) {
+    root.querySelectorAll<HTMLElement>(".lit-words").forEach((box) => {
+      const words = [...box.querySelectorAll<HTMLElement>(".lw")];
+      let lit = -1;
+      onScroll(() => {
+        const r = box.getBoundingClientRect();
+        const p = clamp01((innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.4));
+        const n = Math.round(p * words.length);
+        if (n === lit) return;
+        lit = n;
+        words.forEach((w, i) => w.classList.toggle("lit", i < n));
+      });
+    });
+  }
+
+  /** Programmes: tabs down the left (click, arrow keys, Home/End); the chosen programme's panel and animation on the right. */
+  function programmeTabs(root: HTMLElement) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>(".prog-tab")];
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")!));
+    if (!tabs.length) return;
+    const show = (i: number, focus: boolean) => {
+      tabs.forEach((t, j) => {
+        t.setAttribute("aria-selected", String(i === j));
+        t.tabIndex = i === j ? 0 : -1;
+        const panel = panels[j];
+        if (!panel) return;
+        panel.toggleAttribute("data-off", i !== j);
+        panel.inert = i !== j;
+        // hidden panels keep their place in the layout, so replay the chosen one's entrance
+        if (i === j) panel.getAnimations({ subtree: true }).forEach((a) => { a.cancel(); a.play(); });
+      });
+      if (focus) tabs[i].focus();
+      // small screens: keep the chosen card in view in its row
+      tabs[i].scrollIntoView({ block: "nearest", inline: "nearest" });
+    };
+    panels.forEach((p, j) => {
+      if (!p) return;
+      p.toggleAttribute("data-off", j !== 0);
+      p.inert = j !== 0;
+    });
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => show(i, false));
+      t.addEventListener("keydown", (e) => {
+        const n = tabs.length;
+        const to = e.key === "ArrowDown" || e.key === "ArrowRight" ? (i + 1) % n
+          : e.key === "ArrowUp" || e.key === "ArrowLeft" ? (i - 1 + n) % n
+          : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+        if (to < 0) return;
+        e.preventDefault();
+        show(to, true);
+      });
+    });
+  }
+
+  /** The recruiters' wall: switch the screens on, one after another, when it comes into view. */
+  function wallOn(root: HTMLElement) {
+    const wall = root.querySelector<HTMLElement>(".tv-wall");
+    if (!wall) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      wall.classList.add("is-on");
+      io.disconnect();
+    }, { threshold: 0.25 });
+    io.observe(wall);
+  }
+
+  /** The programmes' 3D TV leans towards the pointer while it is over the programmes. */
+  function tvTilt(root: HTMLElement) {
+    const area = root.querySelector<HTMLElement>(".progs");
+    if (!area || !matchMedia("(hover: hover)").matches) return;
+    area.addEventListener("pointermove", (e) => {
+      const r = area.getBoundingClientRect();
+      area.style.setProperty("--tx", `${((e.clientX - r.left) / r.width - 0.5) * 16}deg`);
+      area.style.setProperty("--ty", `${(0.5 - (e.clientY - r.top) / r.height) * 10}deg`);
+    });
+    area.addEventListener("pointerleave", () => {
+      area.style.setProperty("--tx", "0deg");
+      area.style.setProperty("--ty", "0deg");
+    });
+  }
+
+  /** Posters and studio sets lean towards the pointer (posters also get a sheen). */
+  function tilt(root: HTMLElement) {
+    if (!matchMedia("(hover: hover)").matches) return;
+    root.querySelectorAll<HTMLElement>(".poster, .set").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        card.style.setProperty("--ry", `${(x - 0.5) * 14}deg`);
+        card.style.setProperty("--rx", `${(0.5 - y) * 10}deg`);
+        card.style.setProperty("--gx", `${x * 100}%`);
+        card.style.setProperty("--gy", `${y * 100}%`);
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      });
+    });
+  }
+
+  /** Apply buttons lean towards the pointer, a few pixels, and spring back. */
+  function magnetic(root: HTMLElement) {
+    if (!matchMedia("(hover: hover)").matches) return;
+    root.querySelectorAll<HTMLElement>(".cue, .scrub-apply").forEach((btn) => {
+      btn.addEventListener("pointermove", (e) => {
+        const r = btn.getBoundingClientRect();
+        btn.style.setProperty("--mx", `${((e.clientX - r.left) / r.width - 0.5) * 12}px`);
+        btn.style.setProperty("--my", `${((e.clientY - r.top) / r.height - 0.5) * 10}px`);
+      });
+      btn.addEventListener("pointerleave", () => {
+        btn.style.setProperty("--mx", "0px");
+        btn.style.setProperty("--my", "0px");
+      });
+    });
+  }
+
+  /** The two tapes slide against each other as the page scrolls, on top of their own run. */
+  function tapes(root: HTMLElement) {
+    const band = root.querySelector<HTMLElement>(".kin");
+    if (!band) return;
+    const [a, b] = band.querySelectorAll<HTMLElement>(".kin-tape");
+    let on = false;
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const r = band.getBoundingClientRect();
+      const p = (innerHeight - r.top) / (innerHeight + r.height) - 0.5; // -0.5 entering, 0.5 leaving
+      a.style.setProperty("--shift", `${p * -260}px`);
+      b.style.setProperty("--shift", `${p * 260}px`);
+    };
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) paint(); }).observe(band);
+    addEventListener("scroll", () => { if (on && !raf) raf = requestAnimationFrame(paint); }, { passive: true });
+  }
+
+  // last, so the helpers above (const arrow functions) exist before anything runs
+  const root = document.querySelector<HTMLElement>(".mc");
+  if (root) init(root);
+</script>
