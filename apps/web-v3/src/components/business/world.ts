@@ -8,17 +8,16 @@ export const LAND =
 
 /** Where the school and its partner universities are, on the same sheet. Names as in the content file. */
 export type Point = [x: number, y: number];
-export type Place = { to: Point; name: Point; end?: boolean };
 export const HOME: Point = [1057.2, 275];
-export const PLACES: Record<string, Place> = {
-  "University of Kent": { to: [669.3, 136.7], name: [654, 158], end: true },
-  "Keele University": { to: [652.2, 125], name: [636, 124], end: true },
-  "Utah Tech University": { to: [83.7, 225.8], name: [84, 253] },
-  "Universiti Teknologi Malaysia": { to: [1193.1, 416.4], name: [1404, 446], end: true },
+export const PLACES: Record<string, Point> = {
+  "University of Kent": [669.3, 136.7],
+  "Keele University": [652.2, 125],
+  "Utah Tech University": [83.7, 225.8],
+  "Universiti Teknologi Malaysia": [1193.1, 416.4],
 };
-/** Where the countries are named when the map is small. As in the content file's notes. */
-export const COUNTRIES: Record<string, { name: Point; end?: boolean }> = {
-  "United Kingdom": { name: [634, 156], end: true },
-  "United States": { name: [76, 278] },
-  Malaysia: { name: [1216, 472], end: true },
+/** Where the countries are named, as in the content file's notes. `below` hangs from the point; otherwise the name is level with it. */
+export const COUNTRIES: Record<string, { name: Point; end?: boolean; below?: boolean }> = {
+  "United Kingdom": { name: [636, 131], end: true },
+  "United States": { name: [76, 234], below: true },
+  Malaysia: { name: [1216, 425], end: true, below: true },
 };

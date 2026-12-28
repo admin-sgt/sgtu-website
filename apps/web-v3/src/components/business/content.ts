@@ -13,15 +13,18 @@ export const keep = (s: string) => titleHtml(s.replace(/\*/g, "\u2217")).replace
 
 /* ── Photographs ───────────────────────────────────────────────────── */
 /**
- * The content file points at the live site for eleven of the school's photos.
- * The same files, untouched, are kept in media/schools/business so they can be
- * served in the right size for each screen. A photo that is not among them
- * loads from its own address, as before.
+ * The content file points at the live site for most of the school's photos. The
+ * same files, untouched, are kept in media/schools/business (the faculty in a folder
+ * of their own) so they can be served in the right size for each screen. Only a space
+ * in a name becomes a hyphen. A photo that is not among them loads from its own
+ * address, as before.
  */
-const files = import.meta.glob<{ default: ImageMetadata }>("../../media/schools/business/*.{webp,jpg}", { eager: true });
+const files = import.meta.glob<{ default: ImageMetadata }>(["../../media/schools/business/*.{webp,jpg}", "../../media/schools/business/faculty/*.{webp,jpg,jpeg}"], { eager: true });
 const kept = new Map(Object.entries(files).map(([path, file]) => [path.split("/").pop()!, file.default]));
-export const local = (photo: Photo): Photo =>
-  typeof photo.src === "string" ? { ...photo, src: kept.get(decodeURIComponent(photo.src.split("/").pop()!)) ?? photo.src } : photo;
+const nameOf = (photo: Photo) => (typeof photo.src === "string" ? decodeURIComponent(photo.src.split("/").pop()!).replaceAll(" ", "-") : "");
+export const local = (photo: Photo): Photo => ({ ...photo, src: kept.get(nameOf(photo)) ?? photo.src });
+/** The same photograph with its background taken out and nothing else changed, where there is one: dean-cm.jpg, dean-cm.cutout.webp. */
+export const cutout = (photo?: Photo) => photo && kept.get(nameOf(photo).replace(/\.\w+$/, ".cutout.webp"));
 
 /* ── Programmes, each with a chair ─────────────────────────────────── */
 export type Seat = Programme & { title: string; row: string; seat: number };

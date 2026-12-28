@@ -1,0 +1,30 @@
+---
+/**
+ * The school's figures on a counting frame, the oldest tool of commerce. Each figure
+ * has a rod, and as many beads as it counts; a rod holds twenty, so "100%" is a full
+ * one. page.ts drops the beads in as the frame is reached. A figure that cannot be
+ * told in beads ("27 years", "250+") keeps its rod empty and is simply read.
+ */
+import type { Stat } from "@/data/schools/types";
+type Props = { stats: Stat[] };
+const HOLDS = 20;
+const rods = Astro.props.stats.map((s) => {
+  const [, figure = s.value, unit = ""] = s.value.match(/^(\d+)(%?)$/) ?? [], n = Number(figure), beads = unit ? Math.round((n * HOLDS) / 100) : n;
+  return { ...s, figure, unit, beads: beads <= HOLDS ? beads : 0 };
+});
+---
+<div class="tally" data-tally>
+  <div class="tally-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <dl>
+    {rods.map((r) => (
+      <div>
+        <dt>{r.label}</dt>
+        <dd class="tally-sum" data-sum>
+          <span class="tally-rod" aria-hidden="true"><span>{Array.from({ length: r.beads }, () => <i />)}</span></span>
+          <b>{r.figure}{r.unit && <small>{r.unit}</small>}</b>
+        </dd>
+        {r.note && <dd class="tally-note">{r.note}</dd>}
+      </div>
+    ))}
+  </dl>
+</div>

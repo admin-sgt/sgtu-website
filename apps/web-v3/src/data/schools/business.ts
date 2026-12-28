@@ -20,7 +20,6 @@ import { asset } from "./format";
 import { live } from "@/data/site";
 import { alumniUrl, placementsUrl } from "@/data/admissions";
 import hero from "@/media/management-discussion.jpg";
-import kent from "@/media/partners/university-of-kent.webp";
 import keele from "@/media/partners/keele-university.webp";
 
 const cm = (p: string) => live(`/cm/${p}`);
@@ -154,12 +153,36 @@ export const businessSchool: School = {
       people: [
         { name: "Dr. Birajit Mohanty", role: "Dean", area: "Accounting and finance", photo: face("dean-cm.jpg", "Dr. Birajit Mohanty"), href: cm("professors/dr-birajit-mohanty.html") },
         { name: "Dr. Chand Prakash Saini", role: "Associate Dean", photo: face("dr-chand-saini.webp", "Dr. Chand Prakash Saini"), href: cm("professors/dr-chand-prakash-saini.html") },
-        { name: "Prof. Suman Vij", role: "Professor; Director, IQAC", photo: face("Director_IQAC_2.jpg", "Prof. Suman Vij"), href: cm("professors/prof-suman-vij.html") },
+        { name: "Prof. (Dr.) Suman Vij", role: "Professor; Director, IQAC", photo: face("Director_IQAC_2.jpg", "Prof. (Dr.) Suman Vij"), href: cm("professors/prof-suman-vij.html") },
         { name: "Prof. Tanushri Purohit", role: "Professor", area: "Editor-in-chief, Journal of Management Insights", photo: face("tanu.webp", "Prof. Tanushri Purohit") },
+        { name: "Dr. Sunil Kumar Verma", role: "Associate Professor", photo: face("Dr-Sunil-Kumar-Verma.webp", "Dr. Sunil Kumar Verma"), href: cm("professors/dr-sunil-kumar-verma.html") },
+        { name: "Prof. Bart F. Norré", role: "Visiting Professor", photo: face("bart-norre.webp", "Prof. Bart F. Norré"), href: cm("professors/bart-norre.html") },
+        { name: "Mitin Krishan Kumar", role: "Professor of Practice", photo: face("Mitin-Krishna-Kumar.jpg", "Mitin Krishan Kumar"), href: cm("professors/mitin-krishna-kumar.html") },
         { name: "Dr. Yogesh Mehta", role: "Professor", photo: face("Dr-Yogesh-Mehta.webp", "Dr. Yogesh Mehta"), href: cm("professors/dr-yogesh-mehta.html") },
         { name: "Dr. Rakhi Ahuja", role: "Associate Professor and Head of Department", photo: face("dr-rakhi-ahuja.webp", "Dr. Rakhi Ahuja"), href: cm("professors/dr-rakhi-ahuja.html") },
         { name: "Dr. Niyati Chaudhary", role: "Associate Professor and Head of Department", photo: face("DrNiyati.webp", "Dr. Niyati Chaudhary"), href: cm("professors/dr-niyati-chaudhary.html") },
         { name: "Dr. Amita Arora", role: "Associate Professor; Deputy Dean, Academics", photo: face("amita-arora.webp", "Dr. Amita Arora"), href: cm("professors/dr-amita-arora.html") },
+        { name: "Dr. Tanu Manocha", role: "Associate Professor", photo: face("dr-tanu-manocha.webp", "Dr. Tanu Manocha"), href: cm("professors/dr-tanu-manocha.html") },
+        { name: "Dr. Mohan", role: "Assistant Professor", photo: face("Mr-Mohan.webp", "Dr. Mohan"), href: cm("professors/dr-mohan.html") },
+        { name: "Dr. Anjana Dash", role: "Assistant Professor", photo: face("Dr-Anjana-Dash.webp", "Dr. Anjana Dash"), href: cm("professors/dr-anjana-dash.html") },
+        { name: "Dr. Shipra Kumari", role: "Assistant Professor", photo: face("Ms-Shipra-Kumari.webp", "Dr. Shipra Kumari"), href: cm("professors/dr-shipra-kumari.html") },
+        { name: "Dr. Rajesh Poonia", role: "Assistant Professor", photo: face("rajesh-pooniya.jpg", "Dr. Rajesh Poonia"), href: cm("professors/rajesh-poonia.html") },
+        { name: "Ms. Namrata Yadav", role: "Assistant Professor", photo: face("Ms-Namrata-Yadav.webp", "Ms. Namrata Yadav"), href: cm("professors/ms-namrata-yadav.html") },
+        { name: "Dr. Manju Dagar", role: "Assistant Professor", photo: face("Dr-Manju-Dagar.webp", "Dr. Manju Dagar"), href: cm("professors/dr-manju-dagar.html") },
+        { name: "Dr. Priyadeep", role: "Assistant Professor", photo: face("dr-priyadeep.webp", "Dr. Priyadeep"), href: cm("professors/dr-priyadeep.html") },
+        { name: "Dr. Preeti Rustagi", role: "Assistant Professor", photo: face("dr-preeti-rustagi.webp", "Dr. Preeti Rustagi"), href: cm("professors/dr-preeti-rustagi.html") },
+        { name: "Dr. Nisha Chahal", role: "Assistant Professor", photo: face("dr-nisha-chahal.webp", "Dr. Nisha Chahal"), href: cm("professors/dr-nisha-chahal.html") },
+        { name: "Dr. Nidhi", role: "Assistant Professor", photo: face("dr-nidhi.webp", "Dr. Nidhi"), href: cm("professors/dr-nidhi.html") },
+        { name: "Dr. Nikhat Mushir", role: "Assistant Professor", photo: face("nikhat.jpg", "Dr. Nikhat Mushir"), href: cm("professors/dr-nikhat-mushir.html") },
+        { name: "Dr. Jyoti Chauhan", role: "Assistant Professor", photo: face("dr-jyoti-chauhan1.webp", "Dr. Jyoti Chauhan"), href: cm("professors/dr-jyoti-chauhan.html") },
+        { name: "Dr. Geetika Gahlot", role: "Assistant Professor", photo: face("geetika-gahlot.webp", "Dr. Geetika Gahlot"), href: cm("professors/dr-geetika-gahlot.html") },
+        { name: "Dr. Kapil Ahuja", role: "Assistant Professor", photo: face("mr-kapil-ahuja.webp", "Dr. Kapil Ahuja"), href: cm("professors/mr-kapil-ahuja.html") },
+        { name: "Dr. Priti Saini", role: "Assistant Professor", photo: face("mam.jpg", "Dr. Priti Saini"), href: cm("professors/dr-priti-saini.html") },
+        { name: "Dr. Manisha Kulshrestha", role: "Assistant Professor", photo: face("dr-manisha-kulshrestha.webp", "Dr. Manisha Kulshrestha"), href: cm("professors/dr-manisha-kulshrestha.html") },
+        { name: "Ms. Jyoti", role: "Assistant Professor", photo: face("mrs-jyoti.webp", "Ms. Jyoti"), href: cm("professors/ms-jyoti.html") },
+        { name: "Dr. Ankita", role: "Assistant Professor", photo: face("ankita.jpeg", "Dr. Ankita"), href: cm("professors/dr-ankita.html") },
+        { name: "Prof. Hemant Kaushik", role: "Professor of Practice", photo: face("hemant sir.jpg", "Prof. Hemant Kaushik"), href: cm("professors/hemant.html") },
+        { name: "Prof. (Dr.) Ankur Arora", role: "Professor", photo: face("Ankur Arora.jpg", "Prof. (Dr.) Ankur Arora"), href: cm("professors/ankur.html") },
       ],
       links: [{ label: "All faculty", href: cm("about.html") }],
     },
@@ -195,7 +218,7 @@ export const businessSchool: School = {
         {
           title: "Partner universities",
           items: [
-            { name: "University of Kent", note: "United Kingdom", logo: kent },
+            { name: "University of Kent", note: "United Kingdom" },
             { name: "Keele University", note: "United Kingdom", logo: keele },
             { name: "Utah Tech University", note: "United States" },
             { name: "Universiti Teknologi Malaysia", note: "Malaysia" },

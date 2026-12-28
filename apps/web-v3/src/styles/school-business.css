@@ -6,7 +6,7 @@
  * Ground   An ivory wall, a warmer floor, white paper, the wood of the table. One navy sheet, for the map.
  * Blue     SGTU Blue means one thing: the one that is yours. The chosen
  *          programme, the section you are in, Apply. Nothing else is blue.
- * Rules    Hairlines, as in a ledger. Figures line up; a double rule closes an account.
+ * Rules    Hairlines, as in a ledger. Figures line up.
  * Type     Brand faces only. Fraunces, light and large, for what is said; Inter for
  *          what is looked up.
  * Motion   Each thing moves for a reason: cards are handed along, a plan is drawn, a shelf goes by. All of it can be stopped.
@@ -83,18 +83,62 @@
 .biz .act-ink { background: var(--ink); }
 .biz .act-ink:hover { background: #1d3550; }
 
-/* A statement of account: what, on what basis, how much. */
-.biz .account { border-block-start: 2px solid var(--ink); border-block-end: 6px double var(--ink); }
-.biz .account > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.125rem 1rem; padding-block: 1rem 1.0625rem; }
-.biz .account > div + div { border-block-start: 1px solid var(--rule); }
-.biz .account dt { font: 400 clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem) / 1.2 var(--font-serif); letter-spacing: -0.01em; }
-.biz .account-note { grid-column: 1; color: var(--soft); }
-.biz .account-sum { grid-column: 2; grid-row: 1 / span 2; font: 320 clamp(2.75rem, 2.1rem + 2.3vw, 4.25rem) / 0.8 var(--font-serif); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.03em; text-align: end; }
+/* Stops what moves by itself, and starts it again. */
+.biz .hold { display: flex; align-items: center; gap: 0.375rem; min-block-size: 2.75rem; padding: 0; border: 0; background: none; color: var(--soft); font: 500 0.9375rem / 1 var(--font-sans); cursor: pointer; }
+.biz .hold[hidden] { display: none; }
+.biz .hold:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.3em; }
+.biz .hold[data-held] svg { inline-size: 0.875rem; block-size: 0.875rem; background: currentColor; clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
+
+/* Figures on a counting frame: a rod for each, with as many beads as it counts. --b is the height a bead takes up; a rod holds twenty. */
+.biz .tally { --b: 0.95rem; --beam: 2rem; --post: 1.25rem; position: relative; padding: var(--beam) calc(var(--post) + 0.875rem) var(--beam) calc(var(--post) + 1.125rem); }
+.biz .tally-frame { position: absolute; inset: 0; z-index: 1; filter: drop-shadow(0.5rem 0.875rem 0.75rem rgb(52 42 30 / 0.3)); pointer-events: none; }
+.biz .tally-frame i { position: absolute; }
+.biz .tally-frame i:nth-child(-n + 2) { inset-block: 0.5rem; inset-inline-start: 0.625rem; inline-size: var(--post); background: url("../media/schools/business/room/post.webp") 0 0 / 100% 100%; }
+.biz .tally-frame i:nth-child(2) { inset-inline: auto 0.625rem; }
+.biz .tally-frame i:nth-child(n + 3) { inset-inline: 0; block-size: var(--beam); border: solid transparent; border-width: 0 calc(var(--beam) / 2); border-image: url("../media/schools/business/room/beam.webp") 0 40 fill; }
+.biz .tally-frame i:nth-child(4) { inset-block-start: calc(50% - var(--beam) / 2); }
+.biz .tally-frame i:nth-child(5) { inset-block-end: 0; }
+.biz .tally dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--beam) 0.5rem; }
+.biz .tally dl > div { position: relative; display: flex; flex-direction: column; justify-content: flex-end; block-size: calc(var(--b) * 20.3); padding: 0 1rem 1.25rem calc(var(--b) * 2.755 + 1.5rem); }
+.biz .tally-sum { order: -1; }
+.biz .tally b { display: block; font: 330 6rem / 0.8 "Fraunces Variable", "Fraunces Headline Fallback", Georgia, serif; font-variant-numeric: lining-nums; letter-spacing: -0.045em; white-space: nowrap; }
+.biz .tally small { margin-inline-start: 0.06em; font-size: 0.5em; vertical-align: 0.62em; }
+.biz .tally dt { margin-block-start: 1rem; font: 400 1.5rem / 1.15 var(--font-serif); letter-spacing: -0.01em; text-wrap: balance; }
+.biz .tally-note { margin-block-start: 0.375rem; color: var(--soft); line-height: 1.35; text-wrap: balance; }
+.biz .tally-rod { position: absolute; inset: 0 auto 0 0; inline-size: calc(var(--b) * 2.755); clip-path: inset(0 -2rem -2rem); }
+.biz .tally-rod::before { content: ""; position: absolute; inset: 0 auto 0 50%; inline-size: calc(var(--b) * 0.26); translate: -50% 0; background: linear-gradient(90deg, #63686d, #c4c8cb 32%, #8b9095 60%, #54595e); box-shadow: 0.375rem 0.5rem 0.375rem rgb(52 42 30 / 0.26); }
+.biz .tally-rod > span { position: absolute; inset: auto 0 0; display: flex; flex-direction: column-reverse; isolation: isolate; }
+.biz .tally-rod > span::before { content: ""; position: absolute; inset: 0.5rem -0.5rem -0.375rem 0.5rem; z-index: -1; background: rgb(52 42 30 / 0.34); filter: blur(0.5rem); }
+.biz .tally-rod > span:empty { display: none; }
+.biz .tally-rod i { flex: none; aspect-ratio: 260 / 120; background: url("../media/schools/business/room/bead.webp") 0 0 / 100% 100%; }
+.biz .tally-rod i + i { margin-block-end: calc(var(--b) * -0.2714); }
+.biz [data-wait] > .tally-rod > span { visibility: hidden; } /* set by page.ts until the frame is reached */
+/* A phone has no height for tall rods, so there they run sideways, as on a classroom abacus, each under its figure. */
+@media (max-width: 47.99rem) {
+  .biz .tally { --beam: 1.375rem; --post: 0.875rem; --b: calc((var(--in) - 2 * (var(--post) + 0.625rem)) / 20.3); padding-inline: calc(var(--post) + 0.625rem); }
+  .biz .tally-frame i:nth-child(4) { display: none; }
+  .biz .tally dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .biz .tally dl > div { display: grid; grid-template: auto 1fr / 7rem minmax(0, 1fr); block-size: auto; padding: 1rem 0.75rem calc(var(--b) * 2.68 + 0.9375rem); }
+  .biz .tally-sum { grid-row: 1 / span 2; }
+  .biz .tally b { font-size: 3.25rem; }
+  .biz .tally dt { margin: -0.1875rem 0 0; font-size: 1.25rem; }
+  .biz .tally-note { margin-block-start: 0.1875rem; font-size: 0.9375rem; }
+  .biz .tally-rod { inset: auto 0 0.375rem; inline-size: auto; block-size: calc(var(--b) * 2.68); clip-path: inset(-2rem 0 -2rem -2rem); }
+  .biz .tally-rod::before { inset: 50% 0 auto; inline-size: auto; block-size: calc(var(--b) * 0.28); translate: 0 -50%; background: linear-gradient(#7a7f84, #d0d3d6 30%, #8b9095 62%, #4e5358); }
+  .biz .tally-rod > span { inset: 0 auto 0 0; flex-direction: row; }
+  .biz .tally-rod i { inline-size: var(--b); aspect-ratio: 97 / 260; background-image: url("../media/schools/business/room/bead-side.webp"); }
+  .biz .tally-rod i + i { margin: 0; }
+}
 @media (min-width: 64rem) {
-  .biz .account > div { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
-  .biz .account dt { grid-column: 1 / 6; }
-  .biz .account-note { grid-column: 7 / 11; }
-  .biz .account-sum { grid-column: 11 / 13; grid-row: 1; }
+  .biz .tally { --b: clamp(0.95rem, 1.28cqi, 1.45rem); --beam: clamp(2rem, 2.6cqi, 2.75rem); --post: clamp(1.25rem, 1.7cqi, 1.75rem); padding-inline: calc(var(--post) + 2.25rem) calc(var(--post) + 1rem); }
+  .biz .tally-frame i:nth-child(4) { display: none; }
+  .biz .tally dl { grid-template: 1fr auto auto auto / 1fr 1fr 1fr 1.3fr; row-gap: 0; block-size: calc(var(--b) * 20.3); }
+  .biz .tally dl > div { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; block-size: auto; padding-inline-end: 0.375rem; }
+  .biz .tally-sum { grid-row: 2; }
+  .biz .tally dt { grid-row: 3; }
+  .biz .tally-note { grid-row: 4; }
+  .biz .tally b { font-size: clamp(5.5rem, 8.8cqi, 9rem); }
+  .biz .tally dt { margin-block-start: 1.375rem; font-size: clamp(1.0625rem, 1.5cqi, 1.4375rem); }
 }
 
 /* ── The room: a still until the live one is ready ──────────────────── */
@@ -202,10 +246,7 @@
 .biz .cards li:nth-child(5n + 1) { rotate: -1.1deg; } .biz .cards li:nth-child(5n + 2) { rotate: 0.7deg; } .biz .cards li:nth-child(5n + 4) { rotate: 1.3deg; } .biz .cards li:nth-child(5n) { rotate: -0.6deg; }
 .biz .cards li:hover { z-index: 1; scale: 1.1; rotate: 0deg; box-shadow: 0 1px 1px rgb(24 12 4 / 0.3), 0.5rem 1.125rem 1.5rem -0.25rem rgb(24 12 4 / 0.55); }
 .biz .cards li img { max-inline-size: 100%; block-size: auto; scale: 0.84; mix-blend-mode: multiply; }
-.biz .cards-hold { display: flex; align-items: center; gap: 0.375rem; min-block-size: 2.75rem; margin: 2.25rem 0 -0.5rem auto; padding: 0; border: 0; background: none; color: var(--soft); font: 500 0.9375rem / 1 var(--font-sans); cursor: pointer; }
-.biz .cards-hold[hidden] { display: none; }
-.biz .cards-hold:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.3em; }
-.biz .cards-hold[data-held] svg { inline-size: 0.875rem; block-size: 0.875rem; background: currentColor; clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
+.biz .placed .hold { margin: 2.25rem 0 -0.5rem auto; }
 /* Where they can move, two rows run off both ends of the table. Otherwise all of them lie on it. */
 @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .biz .cards ul { flex-wrap: nowrap; justify-content: flex-start; margin-inline: -15cqi; padding-inline-start: 6cqi; }
@@ -262,7 +303,7 @@
 .biz .about-more { display: grid; gap: 1rem; margin-block-start: 1.5rem; color: var(--soft); line-height: 1.6; }
 @media (min-width: 64rem) {
   .biz .about { grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: clamp(2.5rem, 4vw, 4rem); }
-  .biz .about :is(header, .account, .about-badges) { grid-column: 1 / -1; }
+  .biz .about :is(header, .tally, .about-badges) { grid-column: 1 / -1; }
   .biz .about-photo { grid-column: 1 / 6; aspect-ratio: 1.42; }
   .biz .about-copy { grid-column: 7 / 13; display: flex; flex-direction: column; justify-content: space-between; }
   .biz .about-opening { margin-block-start: -0.45rem; }
@@ -386,19 +427,26 @@
 }
 
 /* ── Partners ──────────────────────────────────────────────────────── */
-.biz .p-partners { padding-block-start: 0; background: var(--paper); }
-.biz .map { padding-block-start: var(--pad); background: var(--navy); color: #f6f3eb; overflow: clip; }
-.biz .map :is(.kick, .lead) { color: #b5c2ce; }
-.biz .map h2 { max-inline-size: 7.2em; }
+.biz .p-partners { padding-block-end: 0; background: var(--navy); color: #f6f3eb; overflow: clip; }
+.biz .p-partners :focus-visible { outline-color: #fff; }
+.biz .partners { display: grid; gap: 2.25rem; }
+.biz .partners :is(.kick, .lead, h3) { color: #b5c2ce; }
+.biz .partners h2 { max-inline-size: 7.2em; }
+.biz .partners-logos { display: grid; gap: 1.625rem; }
+.biz .partners h3 { padding-block-end: 0.75rem; font: 600 1rem / 1.3 var(--font-sans); letter-spacing: 0; }
+.biz .partners-logos ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.biz .partners-logos li { display: grid; place-items: center; aspect-ratio: 1.75; padding: 0.875rem; border-radius: 3px; background: #fff; box-shadow: 0 0.375rem 0.875rem rgb(2 10 20 / 0.45); color: var(--ink); font-weight: 600; text-align: center; transition: translate 0.3s var(--ease-standard), box-shadow 0.3s; }
+.biz .partners-logos .wide { grid-column: span 2; aspect-ratio: auto; }
+.biz .partners-logos img { max-inline-size: 100%; block-size: auto; }
+.biz .partners-logos li:hover { translate: 0 -0.25rem; box-shadow: 0 0.875rem 1.25rem rgb(2 10 20 / 0.55); }
 /* On a phone the sheet runs off both edges, just far enough for Utah and Malaysia to stay on it. */
-.biz .world { display: block; inline-size: 119cqi; max-inline-size: none; margin: 1.75rem 0 0 -2.8cqi; aspect-ratio: 1440 / 512; }
+.biz .world { display: block; inline-size: 119cqi; max-inline-size: none; margin: 2.25rem 0 0 -2.8cqi; aspect-ratio: 1440 / 512; }
 .biz .world .land { fill: none; stroke: #40596f; stroke-width: 1.7; }
 .biz .world .route { fill: none; stroke: #f6f3eb; stroke-width: 3.4; stroke-linecap: round; transition: opacity 0.3s; }
 .biz .world .stop { fill: #f6f3eb; transition: opacity 0.3s; }
 .biz .world circle { scale: 1.8; transform-box: fill-box; transform-origin: center; }
 .biz .world .home { fill: #4aa8e4; stroke: var(--navy); stroke-width: 3; }
 .biz .world text { fill: #f6f3eb; stroke: var(--navy); stroke-width: 12; stroke-linejoin: round; paint-order: stroke; font: 500 42px var(--font-sans); }
-.biz .world .uni-name { display: none; }
 .biz .world[data-one] :is(.route, .stop):not([data-on]) { opacity: 0.22; }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .biz .world .route { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s var(--ease-standard) 0.2s, opacity 0.3s; }
@@ -408,68 +456,87 @@
   .biz .world[data-one] .stop { transition-delay: 0s; }
   .biz .world[data-one] .stop:not([data-on]) { opacity: 0.22; }
 }
-.biz .partners { display: grid; gap: 3rem; padding-block-start: 2rem; }
-.biz .partners h3 { padding-block-end: 0.875rem; font: 600 1rem / 1.3 var(--font-sans); letter-spacing: 0; color: var(--soft); }
-.biz .partners li { border-block-start: 1px solid var(--rule); }
-.biz .abroad li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.125rem 1rem; padding-block: 1rem; }
-.biz .abroad li :is(strong, span) { grid-column: 1; }
-.biz .abroad li img { grid-column: 2; grid-row: 1 / span 2; block-size: 2.75rem; inline-size: auto; mix-blend-mode: multiply; }
-.biz .partners strong { font: 400 1.375rem / 1.2 var(--font-serif); letter-spacing: -0.01em; }
-.biz .partners li span { color: var(--soft); font-size: 0.9375rem; }
-.biz .known li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 0.875rem; }
-.biz .known li:last-child { border-block-end: 1px solid var(--rule); }
-.biz .known li span { text-align: end; }
 @media (min-width: 48rem) {
+  .biz .partners-logos ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
   .biz .world { inline-size: 100%; margin-inline: 0; }
   .biz .world .route { stroke-width: 2; }
   .biz .world circle { scale: 1; }
   .biz .world text { font-size: 26px; stroke-width: 8; }
 }
 @media (min-width: 64rem) {
-  .biz .world { margin-block-start: 1rem; }
+  .biz .partners { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+  .biz .partners header { grid-column: 1 / 6; }
+  .biz .partners-logos { grid-column: 6 / 13; }
+  .biz .world { margin-block-start: 1.5rem; }
   .biz .world text { font-size: 20px; stroke-width: 7; }
-  .biz .world .uni-name { display: block; }
-  .biz .world .land-name { display: none; }
-  .biz .partners { gap: 4.5rem; padding-block-start: 2.5rem; }
-  .biz .abroad ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gap); }
-  .biz .abroad li { grid-template-columns: none; align-content: start; gap: 0.25rem; padding-block: 1.125rem 0; transition: border-color 0.3s; }
-  .biz .abroad li :is(strong, span, img) { grid-column: 1; grid-row: auto; }
-  .biz .abroad li img { order: 3; margin-block-start: 0.875rem; }
-  .biz .abroad li:hover { border-color: var(--ink); }
-  .biz .abroad strong { font-size: 1.625rem; }
-  .biz .known { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
-  .biz .known h3 { grid-column: 1 / 4; padding-block: 1.25rem 0; border-block-start: 1px solid var(--rule); }
-  .biz .known ul { grid-column: 4 / 13; }
-  .biz .known strong { font-size: 1.75rem; }
-  .biz .known li span { font-size: 1.0625rem; }
 }
-@media (min-width: 80rem) { .biz .world text { font-size: 16px; } }
+@media (min-width: 80rem) { .biz .world text { font-size: 17px; } }
 
-/* ── Dean ──────────────────────────────────────────────────────────── */
-.biz .p-leader { background: var(--paper); }
-.biz .dean { display: grid; gap: 2rem; }
-.biz .dean-photo { display: block; background: var(--floor); aspect-ratio: 0.95; overflow: hidden; }
-.biz .dean-photo img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 12%; mix-blend-mode: multiply; }
-.biz .dean blockquote { font: 340 clamp(1.875rem, 1.35rem + 2.35vw, 3.625rem) / 1.12 var(--font-serif); letter-spacing: -0.025em; text-wrap: pretty; }
-.biz .dean-name { display: grid; gap: 0.125rem; }
-.biz .dean-name strong { font: 340 clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem) / 1 var(--font-serif); letter-spacing: -0.032em; }
-.biz .dean-name span { margin-block-start: 0.5rem; font-weight: 600; }
-.biz .dean figcaption { margin-block-start: 1.75rem; }
-.biz .dean figcaption strong { font: 600 var(--text-lead) / 1.3 var(--font-sans); letter-spacing: 0; }
-.biz .dean-opening { margin-block-start: clamp(1.5rem, 2.6vw, 2.5rem); font: 380 clamp(1.3125rem, 1.1rem + 0.95vw, 1.875rem) / 1.36 var(--font-serif); letter-spacing: -0.008em; text-wrap: pretty; }
-.biz .dean-more { margin-block-start: 1.25rem; color: var(--soft); line-height: 1.6; }
-.biz .dean-more .go { margin-block-start: 0.75rem; color: var(--ink); }
-@media (min-width: 48rem) {
-  .biz .dean { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); align-items: center; }
-  .biz .dean-photo { grid-column: 8 / 13; grid-row: 1; aspect-ratio: 0.84; }
-  .biz .dean-copy { grid-column: 1 / 8; grid-row: 1; padding-inline-end: clamp(2rem, 5vw, 6rem); }
-  .biz .dean-more { max-inline-size: 38rem; }
+/* ── Dean: at the table ────────────────────────────────────────────── */
+/* --slab is the height of the table as it is seen, and everything in the room is to its scale. The far edge of the table hides the foot of the picture. */
+.biz .p-leader { position: relative; padding-block: 0; background: var(--paper); overflow: clip; }
+.biz .dean { --slab: clamp(6rem, 29cqi, 10.5rem); --tall: calc(var(--slab) * 3.15); --hidden: calc(var(--tall) * 0.065); display: grid; grid-template-rows: auto auto var(--slab) auto; }
+.biz .dean > * { grid-column: 1 / -1; }
+.biz .dean :is(.dean-wall, .dean-table) { margin-inline: calc(-1 * var(--edge)); }
+.biz .dean-wall { grid-row: 1 / 4; background: radial-gradient(75cqi 30rem at 50% 62%, rgb(255 255 255 / 0.55), transparent 75%), linear-gradient(#dbe2e6, #c3ced5); }
+.biz .dean h2 { z-index: 1; grid-row: 1; padding-block-start: var(--pad); }
+.biz .dean :is(.dean-figure, .dean-sheen) { justify-self: center; inline-size: calc(var(--tall) * 1240 / 1382); }
+.biz .dean-figure { z-index: 1; grid-row: 2; block-size: calc(var(--tall) - var(--hidden)); margin-block-start: 1.25rem; }
+.biz .dean :is(.dean-figure, .dean-sheen) img { inline-size: 100%; block-size: var(--tall); }
+.biz .dean-figure img { filter: drop-shadow(-2.25rem 1.5rem 2.5rem rgb(24 40 58 / 0.24)); }
+.biz .dean-figure.framed img { object-fit: cover; object-position: 50% 12%; filter: none; }
+.biz .dean-table { position: relative; z-index: 2; grid-row: 3; overflow: hidden; }
+.biz .dean-table img { inline-size: max(100%, calc(var(--slab) * 13.1)); object-fit: fill; }
+/* What a polished table gives back of someone sitting at it, and the shade where the two meet. */
+.biz .dean-sheen { position: relative; z-index: 2; grid-row: 3; block-size: 69.8%; overflow: clip; mask-image: radial-gradient(50% 100% at 50% 0, #000 45%, transparent); }
+.biz .dean-sheen img { margin-block-start: calc(-1 * var(--hidden)); scale: 1 -1; filter: blur(0.375rem); opacity: 0.24; }
+.biz .dean-sheen::after { content: ""; position: absolute; inset: 0 0 auto; block-size: 45%; background: linear-gradient(rgb(24 12 4 / 0.42), rgb(24 12 4 / 0.12) 40%, transparent); }
+.biz .dean-plate { position: relative; z-index: 3; grid-row: 3; justify-self: center; align-self: start; display: grid; gap: 0.1875rem; max-inline-size: 100%; margin-block-start: calc(var(--slab) * -0.02); padding: 0.6875rem 1rem 0.75rem; background: linear-gradient(#fffefa, #f4efe4); border-radius: 1px; box-shadow: 0 0.125rem 0.1875rem rgb(24 12 4 / 0.6), 0.75rem 0.5rem 1rem -0.25rem rgb(24 12 4 / 0.5); text-align: center; }
+/* The top of the fold. */
+.biz .dean-plate::before { content: ""; position: absolute; inset: auto 0 100%; block-size: 0.3125rem; background: linear-gradient(#cbc4b4, #e6e0d3); clip-path: polygon(0.5rem 0, calc(100% - 0.5rem) 0, 100% 100%, 0 100%); }
+.biz .dean-plate strong { font: 460 1.375rem / 1.15 var(--font-serif); letter-spacing: -0.012em; }
+.biz .dean-plate span { color: var(--soft); font-size: 0.9375rem; line-height: 1.3; text-wrap: balance; }
+.biz .dean-copy { grid-row: 4; padding-block: 2.25rem var(--pad); color: var(--soft); line-height: 1.6; }
+.biz .dean :is(blockquote, .dean-opening) { color: var(--ink); font: 380 clamp(1.3125rem, 1.1rem + 0.95vw, 1.875rem) / 1.36 var(--font-serif); letter-spacing: -0.008em; text-wrap: pretty; }
+.biz .dean-copy p + p { max-inline-size: 38rem; margin-block-start: 1.25rem; }
+.biz .dean-copy .go { margin-block-start: 0.75rem; color: var(--ink); }
+@media (min-width: 64rem) {
+  .biz .dean { --slab: clamp(8.25rem, 10.6cqi, 12rem); grid-template: minmax(3.5rem, 1fr) auto auto minmax(3rem, 1fr) var(--slab) / repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  .biz .dean-wall { grid-row: 1 / 6; background: radial-gradient(34cqi 32rem at 74% 48%, rgb(255 255 255 / 0.6), transparent 78%), linear-gradient(100deg, #e4e9eb, #c0ccd4); }
+  .biz .dean h2 { grid-area: 2 / 1 / 3 / 8; padding: 0; }
+  .biz .dean-copy { z-index: 1; grid-area: 3 / 1 / 4 / 8; padding-block: clamp(1.25rem, 2vw, 2rem) 0; padding-inline-end: clamp(1rem, 4vw, 5rem); }
+  .biz .dean-figure { grid-area: 1 / 8 / 5 / 13; align-self: end; margin-block-start: 3rem; }
+  .biz .dean-table { grid-row: 5; }
+  .biz .dean :is(.dean-sheen, .dean-plate) { grid-area: 5 / 8 / 6 / 13; }
+  .biz .dean-plate { min-inline-size: 21rem; margin-block-start: calc(var(--slab) * -0.06); padding: 1.0625rem 1.75rem 1.125rem; }
+  .biz .dean-plate strong { font-size: 1.75rem; }
+  .biz .dean-plate span { font-size: 1rem; }
 }
 
-/* ── People: a photograph and a name plate each ────────────────────── */
+/* ── People: a photograph and a name plate each, a slide at a time ─── */
 .biz .p-people { background: var(--wall); }
-.biz .faces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 0.875rem; margin-block-start: clamp(2rem, 4vw, 3.5rem); }
-.biz .faces > li { display: flex; flex-direction: column; }
+.biz .p-leader + .p-people { background: linear-gradient(rgb(52 42 30 / 0.2), transparent 2.5rem) var(--wall); } /* under the dean's table */
+/* Two rows, filled a slide at a time from left to right. */
+.biz .slides { margin-block-start: clamp(2rem, 4vw, 3.5rem); }
+.biz .faces { --cols: 2; --between: 0.875rem; display: grid; grid-auto-columns: calc((100% - (var(--cols) - 1) * var(--between)) / var(--cols)); gap: 1.75rem var(--between); margin-inline: -0.75rem; padding: 0.25rem 0.75rem 1.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 0.75rem; scrollbar-width: thin; }
+.biz .faces[data-run] { scrollbar-width: none; }
+.biz .faces[data-turning] { scroll-snap-type: none; }
+.biz .faces[data-run]::-webkit-scrollbar { display: none; }
+.biz .faces > li { grid-row: 1; display: flex; flex-direction: column; }
+@media (max-width: 47.99rem) {
+  .biz .faces > :is(:nth-child(4n + 3), :nth-child(4n)) { grid-row: 2; }
+  .biz .faces > :nth-child(4n + 1) { scroll-snap-align: start; }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .biz .faces { --cols: 3; }
+  .biz .faces > :is(:nth-child(6n + 4), :nth-child(6n + 5), :nth-child(6n)) { grid-row: 2; }
+  .biz .faces > :nth-child(6n + 1) { scroll-snap-align: start; }
+}
+@media (min-width: 64rem) {
+  .biz .faces { --cols: 4; }
+  .biz .faces > :is(:nth-child(8n + 5), :nth-child(8n + 6), :nth-child(8n + 7), :nth-child(8n)) { grid-row: 2; }
+  .biz .faces > :nth-child(8n + 1) { scroll-snap-align: start; }
+}
 .biz .face { display: block; aspect-ratio: 0.86; background: #dfd8c9; overflow: hidden; }
 .biz .face img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 0; mix-blend-mode: multiply; transition: scale 0.6s var(--ease-standard); }
 .biz .face-plate { position: relative; flex: 1; margin-block-start: -1rem; margin-inline-end: 0.75rem; padding: 0.6875rem 0.75rem 0.75rem; background: #fffdf8; box-shadow: 0 1px 1px rgb(52 42 30 / 0.18), 0 0.75rem 1.25rem -0.5rem rgb(52 42 30 / 0.3); }
@@ -481,9 +548,37 @@
 .biz .face-plate p { margin-block-start: 0.25rem; font-size: 0.9375rem; line-height: 1.35; }
 .biz .face-plate .face-area { color: var(--soft); }
 .biz .faces li:has(a:hover) .face img { scale: 1.03; }
+/* A line for each slide: the one you are on fills up as its time passes. */
+.biz .slides-nav { display: flex; align-items: center; gap: 0.25rem; margin-block-start: 0.5rem; }
+.biz .slides-nav[hidden] { display: none; }
+.biz .slides-dots { display: flex; flex: 1 1 0; gap: 0.5rem; max-inline-size: 22rem; margin-inline-end: auto; }
+.biz .slides-dots button { position: relative; flex: 1; block-size: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
+.biz .slides-dots button::before, .biz .slides-dots button::after { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; block-size: 2px; background: #b9b1a1; }
+.biz .slides-dots button::after { background: var(--ink); scale: 0 1; transform-origin: 0 50%; }
+.biz .slides-dots button:hover::before { background: var(--soft); }
+.biz .slides-dots [aria-current]::after { scale: 1 1; }
+.biz .slides-nav .hold { flex: none; justify-content: center; min-inline-size: 2.75rem; }
+/* On a phone the lines need the width, so there the pause button is its sign alone. */
+@media (max-width: 47.99rem) { .biz .slides-nav .hold span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+.biz .slides-go { display: grid; flex: none; place-items: center; inline-size: 3rem; block-size: 3rem; padding: 0; border: 1px solid var(--ink); background: none; color: var(--ink); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.biz .slides-go:hover { background: var(--ink); color: var(--paper); }
 @media (min-width: 48rem) {
-  .biz .faces { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem var(--gap); }
+  .biz .faces { --between: var(--gap); row-gap: 2.5rem; }
   .biz .face-plate { margin-block-start: -1.5rem; margin-inline-end: 1.25rem; padding: 0.875rem 1rem 1rem; }
+  /* A slide can be taller than the screen, so its arrows stay level with the middle of the screen, one at each side. */
+  .biz .slides { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .biz .faces { grid-area: 1 / 1 / 2 / 3; }
+  .biz .slides-nav { display: contents; }
+  .biz .slides-dots { margin-inline-end: 0; }
+  .biz .slides-nav .hold { margin-inline: 0.5rem; }
+  .biz .slides-go { position: sticky; inset-block-start: calc(50svh + var(--bar) / 2 - 1.5rem); z-index: 1; grid-area: 1 / 1 / 2 / 3; align-self: start; margin: 9rem calc(-1 * min(var(--edge) - 0.25rem, 4.25rem)); border: 0; background: #fffdf8; box-shadow: 0 1px 1px rgb(52 42 30 / 0.24), 0 0.5rem 1rem -0.125rem rgb(52 42 30 / 0.34); }
+  .biz .slides-go:last-of-type { justify-self: end; }
+}
+/* On paper, everyone. */
+@media print {
+  .biz .faces { grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .biz .faces > li:nth-child(n) { grid-row: auto; break-inside: avoid; }
+  .biz .slides-nav { display: none; }
 }
 
 /* ── Student life: a shelf of pictures ─────────────────────────────── */

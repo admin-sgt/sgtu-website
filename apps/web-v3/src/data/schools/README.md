@@ -17,6 +17,14 @@ titles are ignored there, because that page sets its headings by weight instead 
 `src/styles/school-business.css`. Its content is still `business.ts` and `data/programmes.ts`, edited as before.
 - **Companies**: the cards under the hero are the careers block's `recruiters` and the `org` of each of its `alumni`.
   A company's logo is matched by name in `src/components/business/logos.ts`; without one its name is set in type.
+- **Partners** show their logos only, found the same way; the name and note are in the logo's alternative text. A partner
+  university gets its line on the map once its place is in `src/components/business/world.ts`.
+- **The figures** in About are beads on a counting frame, up to 20 on a rod; "100%" is a full rod. A larger number is
+  shown without beads.
+- **Dean**: the cut-out at the table is `faculty/dean-cm.cutout.webp`, made from `dean-cm.jpg`. With a new photo and no
+  `.cutout.webp` of the same name, the photo hangs on the wall as it is.
+- **Faculty** appear in the order of the list, in slides that follow from how many there are. Local copies of the
+  photographs are in `src/media/schools/business/faculty/`, under the live site's file names (spaces as hyphens).
 - **Student life** shows the student-life items and the news together, each story once.
 - **Programmes**: the plan is drawn from each programme's `duration`. If programmes are added or removed, the live hero
   follows, but its still pictures in `src/media/schools/business/room/` show 11 undergraduate, 4 postgraduate and

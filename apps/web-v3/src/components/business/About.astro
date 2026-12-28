@@ -1,9 +1,10 @@
 ---
-/** The school in three paragraphs, and its figures set out as a statement of account. */
+/** The school in three paragraphs, and its figures on a counting frame. */
 import { titleHtml } from "@/data/schools/format";
 import type { IntroBlock } from "@/data/schools/types";
 import { keep } from "./content";
 import Shot from "./Shot.astro";
+import Tally from "./Tally.astro";
 type Props = { block: IntroBlock };
 const { block: b } = Astro.props;
 const [opening, ...rest] = b.paragraphs;
@@ -18,14 +19,6 @@ const [opening, ...rest] = b.paragraphs;
     <p class="about-opening" set:html={keep(opening)} />
     <div class="about-more">{rest.map((p) => <p set:html={keep(p)} />)}</div>
   </div>
-  <dl class="account">
-    {b.stats.map((s) => (
-      <div>
-        <dt>{s.label}</dt>
-        {s.note && <dd class="account-note">{s.note}</dd>}
-        <dd class="account-sum">{s.value}</dd>
-      </div>
-    ))}
-  </dl>
+  <Tally stats={b.stats} />
   {b.badges && <ul class="about-badges" aria-label="Approvals and recognition">{b.badges.map((x) => <li>{x}</li>)}</ul>}
 </div>
