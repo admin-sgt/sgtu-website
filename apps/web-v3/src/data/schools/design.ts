@@ -11,6 +11,9 @@
  * - Dr. Singh is "Officiating Dean" on the live site. Update the role when a dean is confirmed.
  * - No placement figures are published, so the careers block shows graduates and recruiters, not numbers.
  * - "Navugam" is read from a logo on the placements page: confirm the company's name.
+ * - Mohit Mehta is listed as "B.Design" on the live site, but his words are about an MBA: confirm which.
+ * - The live site doesn't say what the three organisations are to the school (fdci.org lists it as a member): confirm, then give them a heading.
+ *   Sharper copies of their logos come from fdci.org, nha.bg and silkmarkindia.com.
  */
 import type { School } from "./types";
 import { live } from "@/data/site";
@@ -50,6 +53,19 @@ import haryana from "@/media/schools/design/accreditations/government-of-haryana
 import iso from "@/media/schools/design/accreditations/iso.webp";
 import aiu from "@/media/schools/design/accreditations/aiu.webp";
 import qsIGauge from "@/media/schools/design/accreditations/qs-i-gauge.webp";
+import sanjivaniFace from "@/media/schools/design/alumni/sanjivani-soni.webp";
+import sweetyFace from "@/media/schools/design/alumni/sweety.webp";
+import kirtiFace from "@/media/schools/design/alumni/kirti-jangra.webp";
+import poorvaFace from "@/media/schools/design/alumni/poorva-saini.webp";
+import ritikaFace from "@/media/schools/design/alumni/ritika-jaiswal.webp";
+import savitaFace from "@/media/schools/design/alumni/savita-ruhil.webp";
+import madhuFace from "@/media/schools/design/alumni/madhu-dwivedi.webp";
+import mohitFace from "@/media/schools/design/alumni/mohit-mehta.webp";
+import sachinFace from "@/media/schools/design/alumni/sachin-rohilla.webp";
+import yashFace from "@/media/schools/design/alumni/yash-bhambhu.webp";
+import fdci from "@/media/schools/design/organisations/fdci.png";
+import sofia from "@/media/schools/design/organisations/national-academy-of-art-sofia.png";
+import silkMark from "@/media/schools/design/organisations/silk-mark.png";
 
 const design = (p: string) => live(`/fashion/${p}`);
 
@@ -232,6 +248,24 @@ export const designSchool: School = {
       ],
     },
     {
+      // "Hear from our Alumni" on sgtuniversity.ac.in/fashion, word for word. `hue` is the colour each person wears.
+      kind: "cards",
+      id: "alumni",
+      title: "Hear from our *Alumni*",
+      items: [
+        { title: "Sanjivani Soni", meta: "MBA (Fashion Management), SGT University", hue: "purple", photo: { src: sanjivaniFace, alt: "" }, text: "I am deeply indebted to my faculty at SGT University, whose guidance and support throughout the course helped me groom myself for the job I am passionate about." },
+        { title: "Sweety", meta: "B.Design, SGT University", hue: "sweet", photo: { src: sweetyFace, alt: "" }, text: "SGT University has truly shaped my career journey. The faculty's guidance and the Placement Bootcamp were invaluable in preparing me for the real world. Their unwavering support helped me secure a job in design field, and I couldn’t be more grateful." },
+        { title: "Kirti Jangra", meta: "B.Design, SGT University", hue: "sky", photo: { src: kirtiFace, alt: "" }, text: "I am grateful to the School of Design at SGT University for their guidance during my Bachelor of Design, inspiring me to pursue an MBA in Fashion Management. I am also gaining valuable experience as a social media intern in their Digital Marketing department, making this journey truly transformative." },
+        { title: "Poorva Saini", meta: "B.Design, SGT University", hue: "gold", photo: { src: poorvaFace, alt: "" }, text: "My experience in SGT University was very good. I completed my degree in Fashion Design with a great score and good placement." },
+        { title: "Ritika Jaiswal", meta: "B.Design, SGT University", hue: "mint", photo: { src: ritikaFace, alt: "" }, text: "My experience of the college was very good, I think it was the best college for me, I have learned so many things from here and whatever I am today is because of it." },
+        { title: "Savita Ruhil", meta: "B.Design, SGT University", hue: "magenta", photo: { src: savitaFace, alt: "" }, text: "It was a good experience in Fashion department in SGT university, I enhanced my knowledge and learned so many things during my graduation." },
+        { title: "Madhu Dwivedi", meta: "B.Design, SGT University", hue: "sweet", photo: { src: madhuFace, alt: "" }, text: "I am very happy to be a part of this university. I had done my fashion design degree with great enthusiasm. I loved all the cultural activities that happened in the university." },
+        { title: "Mohit Mehta", meta: "B.Design, SGT University", hue: "gold", photo: { src: mohitFace, alt: "" }, text: "I did my MBA in Fashion from SGT University. It was a great experience to learn with creativity on both the platform online as well as offline. I enjoyed a lot during my project time, I have great bonding with this university." },
+        { title: "Sachin Rohilla", meta: "B.Design (Fashion Design), SGT University", hue: "magenta", photo: { src: sachinFace, alt: "" }, text: "I have a lot of good memories with this university. One of the best memories I have is of our industrial visit in Jaipur in which we learnt so many things and enjoyed a lot." },
+        { title: "Yash Bhambhu", meta: "B.Design (Fashion Design), SGT University", hue: "cyan", photo: { src: yashFace, alt: "" }, text: "I completed my fashion design degree from SGT University. My experience from this University was good as I learned so many things with great passion for fashion." },
+      ],
+    },
+    {
       kind: "partners",
       id: "industry",
       nav: "Industry",
@@ -263,6 +297,15 @@ export const designSchool: School = {
           items: [
             { name: "Wall Art Pvt. Ltd.", note: "MoU, March 2025. Managing Director Mr. Vineet Kumar Suri also sits on the advisory board" },
             { name: "Keele University, UK", note: "Cultural immersion programme, August 2026" },
+          ],
+        },
+        {
+          // Shown without a heading or explanation on sgtuniversity.ac.in/fashion, so the page shows them the same way.
+          title: "Organisations",
+          items: [
+            { name: "Fashion Design Council of India", logo: fdci },
+            { name: "National Academy of Art, Sofia", logo: sofia },
+            { name: "Silk Mark India", logo: silkMark },
           ],
         },
       ],

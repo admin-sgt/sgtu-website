@@ -605,6 +605,50 @@
 .sod .grad-name span { display: block; font-weight: 400; opacity: 0.75; }
 @media (min-width: 64rem) { .sod .grads { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-grid); } .sod .grad-org { margin-inline-start: 1.25rem; padding-inline: 1.25rem; } .sod .grad-name { margin-inline-start: 1.25rem; } }
 
+/* ── Alumni ────────────────────────────────────────────────────────── */
+/* Ten faces and one speech bubble, in a colour the chosen person wears (--hue-40, from data-hue). */
+.sod .s-alumni { padding-block: calc(var(--pad) * 0.75); } /* the title, the words and the faces all fit on one screen */
+.sod .s-alumni h2 { margin-block-end: clamp(1.5rem, 2.7vw, 2.5rem); }
+.sod .voices { --tail: 1.75rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--tail) clamp(0.625rem, 1.7cqi, 1.5rem); }
+.sod .voice { display: contents; }
+.sod .face { position: relative; align-self: center; cursor: pointer; }
+.sod .face input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.sod .face img { display: block; inline-size: 100%; block-size: auto; border-radius: 50%; background: var(--hue-40); transform: scale(0.86); transition: transform 0.2s; } /* a disc of the colour until the photo is there */
+.sod .face:hover img { transform: scale(0.92); }
+.sod .face:has(:checked) img { transform: scale(0.96); outline: 2px solid var(--ink); outline-offset: 2px; }
+.sod .face:has(:focus-visible) img { outline-width: 4px; outline-offset: 5px; }
+/* The bubble's tail reaches the face that is talking. It starts 2px inside the bubble, or a hairline shows between them. */
+.sod .face:has(:checked)::before { content: ""; position: absolute; inset: auto auto calc(100% + 0.5rem) 50%; inline-size: 1.75rem; block-size: calc(var(--tail) - 0.5rem + 2px); background: var(--hue-40); clip-path: polygon(0 0, 100% 0, 0 100%); }
+/* All the quotes lie in the same place and only one shows, so the page never moves. */
+.sod .said { grid-area: 2 / 1 / auto / -1; position: relative; display: grid; grid-template: 1fr auto / minmax(0, 1fr) auto; gap: clamp(1.25rem, 2.4cqi, 2.25rem) 1.5rem; margin: 0; padding: clamp(1.25rem, 3.3cqi, 3rem); background: var(--hue-40, var(--sheet)); }
+.sod .voice:not(:has(:checked)) .said { visibility: hidden; }
+.sod .said blockquote { grid-column: 1 / -1; margin: 0; }
+.sod .said p { font: 420 var(--say) / 1.18 var(--font-serif); letter-spacing: -0.02em; text-wrap: balance; }
+.sod .said[data-size="xl"] { --say: clamp(1.75rem, 3.9cqi, 4rem); }
+.sod .said[data-size="l"] { --say: clamp(1.5rem, 3.3cqi, 3.4375rem); }
+.sod .said[data-size="m"] { --say: clamp(1.3125rem, 2.85cqi, 2.9375rem); }
+.sod .said[data-size="s"] { --say: clamp(1.1875rem, 2.55cqi, 2.625rem); }
+.sod .said figcaption { align-self: end; line-height: 1.4; }
+.sod .said figcaption strong { display: block; font-size: var(--text-lead); }
+.sod .next { align-self: end; display: grid; place-items: center; inline-size: 3.25rem; block-size: 3.25rem; box-shadow: inset 0 0 0 2px var(--ink); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.sod .next:hover { background: var(--ink); color: #fff; }
+/* On small screens the bubble sits between two rows of faces, and its tail points up or down. */
+.sod .voice:nth-child(-n + 5) .face { grid-row: 1; }
+.sod .voice:nth-child(-n + 5) .face::before { inset-block: calc(100% + 0.5rem) auto; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+@media (min-width: 64rem) {
+  .sod .voices { --tail: 2.75rem; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .sod .said { grid-row: 1; }
+  .sod .face input:focus-visible { scroll-margin-block-start: calc(16rem + 16cqi); } /* when a face is reached by keyboard, its words come into view with it */
+  .sod .voice:nth-child(-n + 5) .face { grid-row: auto; }
+  .sod .face:has(:checked)::before, .sod .voice:nth-child(-n + 5) .face::before { inset-block: auto calc(100% + 0.75rem); clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .sod .face:has(:checked)::before { inline-size: 2.25rem; block-size: calc(var(--tail) - 0.75rem + 2px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sod .voice:has(:checked) .said p { animation: sod-speak 0.3s ease-out; }
+  .sod .face:has(:checked)::before { transform-origin: 0 0; animation: sod-down 0.2s ease-out; }
+}
+@keyframes sod-speak { from { opacity: 0; transform: translateY(0.35em); } }
+
 /* ── Industry ──────────────────────────────────────────────────────── */
 .sod .s-partners { background: var(--sheet); }
 .sod .industry header { margin-block-end: clamp(2.5rem, 4.5vw, 4.5rem); }
@@ -614,6 +658,8 @@
 .sod .credits strong { display: block; font: 600 1.1875rem / 1.25 var(--font-serif); letter-spacing: -0.01em; }
 .sod .credits li span { display: block; color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
 @media (min-width: 64rem) { .sod .credits { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sod .end-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem clamp(1.25rem, 6cqi, 5.5rem); margin-block-start: clamp(2.75rem, 5vw, 4.5rem); padding-block-start: clamp(2rem, 3.4vw, 3rem); border-block-start: 1px solid var(--rule); }
+.sod .end-logos img { display: block; inline-size: auto; block-size: clamp(2.875rem, 14.4cqi, 5rem); } /* one row, even on a phone */
 
 /* ── Questions ─────────────────────────────────────────────────────── */
 .sod .faq { display: grid; gap: 2rem; }

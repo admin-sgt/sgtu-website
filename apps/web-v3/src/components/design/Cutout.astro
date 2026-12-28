@@ -1,0 +1,15 @@
+---
+/**
+ * A picture with see-through parts, such as a logo or a round portrait. `width`
+ * is how wide it is shown, in px; it is made at that size and at twice that.
+ * (Photo.astro is for photographs: its fallback would be a full-size PNG.)
+ */
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { Logo } from "@/data/schools/types";
+type Props = { src: Logo; width: number; alt?: string; class?: string };
+const { src: s, width, alt = "", class: cls } = Astro.props;
+---
+{typeof s === "string"
+  ? <img src={s} alt={alt} class={cls} loading="lazy" decoding="async" />
+  : <Picture src={("format" in s ? s : s.src) as ImageMetadata} width={2 * width} height={Math.round((2 * width * s.height) / s.width)} widths={[width, 2 * width]} sizes={`${width}px`} alt={alt} class={cls} loading="lazy" formats={["avif"]} fallbackFormat="webp" />}

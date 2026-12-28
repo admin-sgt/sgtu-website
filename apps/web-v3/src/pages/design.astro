@@ -24,6 +24,7 @@ import Dean from "@/components/design/Dean.astro";
 import People from "@/components/design/People.astro";
 import News from "@/components/design/News.astro";
 import Careers from "@/components/design/Careers.astro";
+import Alumni from "@/components/design/Alumni.astro";
 import Industry from "@/components/design/Industry.astro";
 import Faq from "@/components/design/Faq.astro";
 import Closing from "@/components/design/Closing.astro";
@@ -42,6 +43,7 @@ const order: { kind: Block["kind"]; id?: string; act: "draw" | "make" | "show"; 
   { kind: "leader", act: "make", C: Dean },
   { kind: "people", act: "make", C: People },
   { kind: "careers", act: "show", C: Careers },
+  { kind: "cards", id: "alumni", act: "show", C: Alumni },
   { kind: "partners", act: "show", C: Industry },
   { kind: "faq", act: "show", C: Faq },
 ];

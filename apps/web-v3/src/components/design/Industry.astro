@@ -1,9 +1,11 @@
 ---
-/** The advisory board and partners, set like the credits at the end of a film. */
+/** The advisory board and partners, set like the credits at the end of a film, which close with a row of logos. */
+import Cutout from "./Cutout.astro";
 import { plain } from "./text";
 import type { PartnersBlock } from "@/data/schools/types";
 type Props = { block: PartnersBlock };
 const { block: b } = Astro.props;
+const isLogos = (g: PartnersBlock["groups"][number]) => g.items.every((it) => it.logo);
 ---
 <div class="wrap-wide industry">
   <header>
@@ -12,12 +14,15 @@ const { block: b } = Astro.props;
     {b.text && <p class="lead">{b.text}</p>}
   </header>
   <div class="credits">
-    {b.groups.map((g) => (
+    {b.groups.filter((g) => !isLogos(g)).map((g) => (
       <section>
         <h3>{g.title}</h3>
         <ul>{g.items.map((it) => <li><strong>{it.name}</strong>{it.note && <span>{it.note}</span>}</li>)}</ul>
       </section>
     ))}
   </div>
+  {b.groups.filter(isLogos).map((g) => (
+    <ul class="end-logos" aria-label={g.title}>{g.items.map((it) => <li><Cutout src={it.logo!} width={208} alt={it.name} /></li>)}</ul>
+  ))}
   {b.links && <p class="go-row">{b.links.map((l) => <a class="go" href={l.href}>{l.label}</a>)}</p>}
 </div>

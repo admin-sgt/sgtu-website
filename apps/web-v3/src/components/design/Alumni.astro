@@ -1,0 +1,36 @@
+---
+/**
+ * What graduates say: ten faces and one speech bubble. The chosen face does the
+ * talking, in a colour taken from what that person wears (`hue` in the data).
+ * It is a set of radio buttons and CSS, so it needs no script; the arrow is only
+ * a second label for the next face. A screen reader hears the words with the name.
+ */
+import Icon from "@/components/Icon.astro";
+import Cutout from "./Cutout.astro";
+import { plain } from "./text";
+import type { CardsBlock, Photo } from "@/data/schools/types";
+type Props = { block: CardsBlock };
+const { block: b } = Astro.props;
+/** Few words are set large and many smaller, so every quote fills the bubble. */
+const size = (n: number) => (n < 150 ? "xl" : n < 200 ? "l" : n < 270 ? "m" : "s");
+const id = (i: number) => `${b.id}-${(i % b.items.length) + 1}`;
+const face = ({ src, width, height }: Photo) => (typeof src === "string" && width && height ? { src, width, height } : src);
+---
+<div class="wrap-wide">
+  <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
+  <div class="voices" role="radiogroup" aria-labelledby={`${b.id}-title`}>
+    {b.items.map((c, i) => (
+      <div class="voice" data-hue={c.hue}>
+        <label class="face">
+          <input type="radio" name={b.id} id={id(i)} checked={i === 0} aria-label={c.title} aria-describedby={`${id(i)}-said`} />
+          {c.photo ? <Cutout src={face(c.photo)} width={136} /> : c.title}
+        </label>
+        <figure class="said" data-size={size(c.text.length)}>
+          <blockquote id={`${id(i)}-said`}><p>{c.text}</p></blockquote>
+          <figcaption><strong>{c.title}</strong> {c.meta}</figcaption>
+          <label class="next" for={id(i + 1)} aria-hidden="true"><Icon name="arrow-right" size={24} /></label>
+        </figure>
+      </div>
+    ))}
+  </div>
+</div>
