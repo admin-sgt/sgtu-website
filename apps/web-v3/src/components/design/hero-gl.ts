@@ -6,9 +6,7 @@
  *
  * Without WebGL 2 the stage keeps its CSS version, which follows the same `--cut`.
  */
-const VERT = `#version 300 es
-in vec2 a; out vec2 p;
-void main(){ p = vec2(a.x*.5+.5, .5-a.y*.5); gl_Position = vec4(a,0.,1.); }`;
+import { shader } from "./gl";
 
 const FRAG = `#version 300 es
 precision highp float;
@@ -116,20 +114,9 @@ export function heroPicture(stage: Stage) {
 }
 
 function start(canvas: HTMLCanvasElement, img: HTMLImageElement, cut: () => number, stage: HTMLElement) {
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
-  if (!gl) return null;
-  const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const prog = gl.createProgram()!;
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn("hero:", gl.getProgramInfoLog(prog)); return null; }
-  gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const a = gl.getAttribLocation(prog, "a");
-  gl.enableVertexAttribArray(a);
-  gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const s = shader(canvas, FRAG);
+  if (!s) return null;
+  const { gl } = s;
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -141,8 +128,7 @@ function start(canvas: HTMLCanvasElement, img: HTMLImageElement, cut: () => numb
   copy.getContext("2d")!.drawImage(img, 0, 0, w, h);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, copy);
   gl.generateMipmap(gl.TEXTURE_2D);
-  const U = (n: string) => gl.getUniformLocation(prog, n);
-  const u = { res: U("res"), scale: U("scale"), offset: U("offset"), cut: U("cut"), band: U("band"), lod: U("lod"), dpr: U("dpr"), lens: U("lens"), paper: U("paper") };
+  const u = { res: s.at("res"), scale: s.at("scale"), offset: s.at("offset"), cut: s.at("cut"), band: s.at("band"), lod: s.at("lod"), dpr: s.at("dpr"), lens: s.at("lens"), paper: s.at("paper") };
   const rgb = getComputedStyle(stage).getPropertyValue("--paper").trim().match(/[\da-f]{2}/gi)?.map((x) => parseInt(x, 16) / 255) ?? [0.96, 0.96, 0.95];
   gl.uniform3f(u.paper, rgb[0], rgb[1], rgb[2]);
 
@@ -151,9 +137,7 @@ function start(canvas: HTMLCanvasElement, img: HTMLImageElement, cut: () => numb
   const size = () => {
     dpr = Math.min(devicePixelRatio || 1, 1.75);
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
-    if (!cw || !ch) return;
-    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (!s.fit(dpr)) return;
     // The same crop as the <img>: object-fit cover with its object-position.
     const [fx, fy] = getComputedStyle(img).objectPosition.split(" ").map((x) => parseFloat(x) / 100);
     const k = Math.max(cw / w, ch / h), sx = cw / (w * k), sy = ch / (h * k);
@@ -173,7 +157,7 @@ function start(canvas: HTMLCanvasElement, img: HTMLImageElement, cut: () => numb
     if (dirty) {
       gl.uniform1f(u.cut, cut());
       gl.uniform4f(u.lens, lens.x, lens.y, 118, lens.on);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      s.draw();
       dirty = false;
     }
     if (!still) ask();

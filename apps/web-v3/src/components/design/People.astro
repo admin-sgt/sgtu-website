@@ -10,9 +10,9 @@ const { block: b } = Astro.props;
   <header>
     <div>{b.kicker && <p class="kick">{b.kicker}</p>}
     <h2 id={`${b.id}-title`}>{plain(b.title)}</h2></div>
-    {b.text && <p>{b.text}</p>}
+    {b.text && <p class="lead">{b.text}</p>}
   </header>
-  {b.stats && <ul class="people-stats">{b.stats.map((s) => <li><strong>{s.value}</strong> {s.label}</li>)}</ul>}
+  {b.stats && <ul class="stats">{b.stats.map((s) => <li><strong>{s.value}</strong> {s.label}</li>)}</ul>}
   <ul class="lineup">
     {b.people.map((p) => (
       <li>

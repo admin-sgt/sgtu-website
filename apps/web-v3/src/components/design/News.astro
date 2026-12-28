@@ -1,5 +1,5 @@
 ---
-/** Shown work and events, hung like an exhibition. The fashion show takes the long wall; the rest follow by date. */
+/** Shown work and events. The fashion show takes the wall; the rest are listed beside it, newest first. */
 import Photo from "@/components/school/Photo.astro";
 import { plain } from "./text";
 import type { NewsBlock } from "@/data/schools/types";
@@ -12,20 +12,22 @@ const hung = [items[lead], ...items.filter((_, i) => i !== lead)];
 ---
 <div class="wrap-wide news">
   <header>
-    {b.kicker && <p class="kick">{b.kicker}</p>}
-    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
-    {b.text && <p>{b.text}</p>}
+    <div>{b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2></div>
+    {b.text && <p class="lead">{b.text}</p>}
+    {b.links?.map((l) => <a class="go" href={l.href}>{l.label}</a>)}
   </header>
   <ul>
     {hung.map((n, i) => (
       <li>
         <a href={n.href}>
-          {n.photo && <Photo photo={n.photo} class="news-img" sizes={i ? "(min-width: 64rem) 30vw, 100vw" : "100vw"} widths={[480, 800, 1200]} />}
-          <span class="news-meta">{n.tag}<time datetime={n.date}>{fmt(n.date)}</time></span>
-          <strong>{n.title}</strong>
+          {n.photo && <Photo photo={n.photo} class="news-img" sizes={i ? "(min-width: 64rem) 14vw, 40vw" : "(min-width: 64rem) 62vw, 100vw"} widths={i ? [240, 480] : [640, 900, 1200]} />}
+          <span class="news-text">
+            <span class="news-meta">{n.tag}<time datetime={n.date}>{fmt(n.date)}</time></span>
+            <strong>{n.title}</strong>
+          </span>
         </a>
       </li>
     ))}
   </ul>
-  {b.links?.map((l) => <a class="go" href={l.href}>{l.label}</a>)}
 </div>

@@ -1,5 +1,5 @@
 ---
-/** Every programme on one list, with a sheet beside it that folds into the subject you are looking at. */
+/** The programmes, one level at a time, with a sheet of card beside them that folds into the subject you are looking at. */
 import Icon from "@/components/Icon.astro";
 import Wire from "./Wire.astro";
 import { formFor, formIds } from "./forms";
@@ -15,42 +15,33 @@ const href = (p: string) => (p.startsWith("http") ? p : live(p));
 ---
 <div class="wrap-wide study">
   <header>
-    <div>
-      {b.kicker && <p class="kick">{b.kicker}</p>}
-      <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
-    </div>
-    <div class="study-lead">
-      {b.text && <p>{b.text}</p>}
-      {b.links && <ul class="study-docs">{b.links.map((l) => <li><a href={l.href}>{l.label}<Icon name={l.href.endsWith(".pdf") ? "download" : "arrow-right"} size={18} /></a></li>)}</ul>}
-    </div>
+    {b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
+    {b.text && <p class="lead">{b.text}</p>}
   </header>
-  <div class="study-grid">
-    <div class="study-stage">
-      <div class="sheet" data-sheet aria-hidden="true">
-        {formIds.map((id, i) => <Wire id={id} data-wire={id} data-on={i === 0 ? "" : undefined} />)}
-        <canvas></canvas>
-      </div>
-      <ul class="study-levels" aria-label="Level of study">{groups.map((g) => <li><a href={`#${b.id}-${g.id}`}>{g.label} <span>{g.items.length}</span></a></li>)}</ul>
-    </div>
-    <div class="study-list">
-      {groups.map((g) => (
-        <section id={`${b.id}-${g.id}`} aria-labelledby={`${b.id}-${g.id}-t`}>
-          <div class="study-level">
-            <h3 id={`${b.id}-${g.id}-t`}>{g.plural}</h3>
-            <p>{b.levelNotes?.[g.id] ?? g.entry}</p>
-          </div>
-          <ul>
-            {g.items.map((p) => (
-              <li data-form={formFor(p.subject)}>
-                <a href={href(p.href)}>
-                  <strong>{p.subject}</strong>
-                  <span class="study-meta"><span>{p.degree}</span><span>{p.duration}</span></span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+  <div class="sheet" data-sheet aria-hidden="true">
+    {formIds.map((id, i) => <Wire id={id} data-wire={id} data-on={i === 0 ? "" : undefined} />)}
+    <canvas></canvas>
   </div>
+  <div class="study-list" data-levels>
+    {/* Plain links to each level; page.ts turns them into tabs. */}
+    <ul class="study-levels" aria-label="Level of study">{groups.map((g) => <li><a href={`#${b.id}-${g.id}`}>{g.label} <span>{g.items.length}</span></a></li>)}</ul>
+    {groups.map((g) => (
+      <section id={`${b.id}-${g.id}`} aria-labelledby={`${b.id}-${g.id}-t`}>
+        <h3 id={`${b.id}-${g.id}-t`}>{g.plural}</h3>
+        <p>{b.levelNotes?.[g.id] ?? g.entry}</p>
+        <ul>
+          {g.items.map((p) => (
+            <li data-form={formFor(p.subject)}>
+              <a href={href(p.href)}>
+                <strong>{p.subject}</strong>
+                <span class="study-meta"><span>{p.degree}</span><span>{p.duration}</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  {b.links && <ul class="study-docs">{b.links.map((l) => <li><a href={l.href}>{l.label}<Icon name={l.href.endsWith(".pdf") ? "download" : "arrow-right"} size={18} /></a></li>)}</ul>}
 </div>

@@ -1,13 +1,15 @@
 /** Behaviour for the School of Design page. Everything here improves a page that already works without it. */
+import { dyeCloth } from "./dye-gl";
 import { heroPicture } from "./hero-gl";
+import { walkRooms } from "./rooms";
 import type { FormId } from "./forms";
 
 /* 1. Hero: from sketch to photograph. */
 const stage = document.querySelector<HTMLElement>("[data-hero-stage]");
 if (stage) heroPicture(stage);
 
-/* 2. School menu: mark the part of the page on screen. */
-const nav = document.querySelector<HTMLElement>("[data-sod-nav]");
+/* 2. School menu: mark the part of the page on screen, and carry the site menu once the masthead has gone. */
+const nav = document.querySelector<HTMLElement>("[data-bar]");
 if (nav) {
   const list = nav.querySelector("ul")!;
   const links = new Map([...nav.querySelectorAll<HTMLAnchorElement>("ul a")].map((a) => [a.hash.slice(1), a]));
@@ -23,9 +25,38 @@ if (nav) {
     });
   }, { rootMargin: "-40% 0px -55% 0px" });
   links.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  const masthead = document.querySelector(".masthead");
+  if (masthead) new IntersectionObserver(([e]) => nav.toggleAttribute("data-alone", !e.isIntersecting)).observe(masthead);
 }
 
-/* 3. Programmes: the sheet refolds for the programme being looked at. */
+/* 3. Programmes: one level at a time, and a sheet that refolds for the programme being looked at. */
+const levels = document.querySelector<HTMLElement>("[data-levels]");
+if (levels) {
+  const tabs = [...levels.querySelectorAll<HTMLAnchorElement>(".study-levels a")];
+  const panels = tabs.map((t) => document.getElementById(t.hash.slice(1))!);
+  const list = tabs[0].closest("ul")!;
+  list.setAttribute("role", "tablist");
+  const open = (i: number, focus = false) => {
+    tabs.forEach((t, k) => { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; panels[k].hidden = k !== i; });
+    if (focus) tabs[i].focus();
+    panels[i].querySelector("[data-form]")?.dispatchEvent(new CustomEvent("show-form", { bubbles: true }));
+  };
+  tabs.forEach((t, i) => {
+    t.parentElement!.setAttribute("role", "presentation");
+    t.setAttribute("role", "tab"); t.id = `${panels[i].id}-tab`; t.setAttribute("aria-controls", panels[i].id);
+    panels[i].setAttribute("role", "tabpanel"); panels[i].setAttribute("aria-labelledby", t.id);
+    t.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); open(i); });
+    t.addEventListener("keydown", (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1, " ": i }[e.key];
+      if (to === undefined) return;
+      e.preventDefault(); open((to + tabs.length) % tabs.length, true);
+    });
+  });
+  const linked = () => panels.findIndex((p) => `#${p.id}` === location.hash);
+  open(Math.max(0, linked()));
+  addEventListener("hashchange", () => { const i = linked(); if (i >= 0) open(i); });
+}
+
 const sheet = document.querySelector<HTMLElement>("[data-sheet]");
 if (sheet) {
   const rows = [...document.querySelectorAll<HTMLElement>("[data-form]")];
@@ -40,14 +71,15 @@ if (sheet) {
     wires.forEach((w) => w.toggleAttribute("data-on", w.dataset.wire === id));
     show?.(id);
   };
-  pick(rows[0]);
+  pick(rows.find((r) => !r.closest("[hidden]")) ?? rows[0]);
   rows.forEach((r) => {
     r.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pick(r); });
     r.addEventListener("focusin", () => pick(r));
+    r.addEventListener("show-form", () => pick(r));
   });
   /* Without a mouse, the row passing the middle of the list is the one shown. */
   if (matchMedia("(hover: none), (max-width: 63.99rem)").matches) {
-    const mid = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && pick(e.target as HTMLElement)), { rootMargin: "-62% 0px -30% 0px" });
+    const mid = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && pick(e.target as HTMLElement)), { rootMargin: "-58% 0px -34% 0px" });
     rows.forEach((r) => mid.observe(r));
   }
   const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -66,7 +98,14 @@ if (sheet) {
   }
 }
 
-/* 4. Studios: open a photograph at full size. Without JavaScript the link opens the image itself. */
+/* 4. Craft: dye the cloth. */
+document.querySelectorAll<HTMLElement>("[data-cloth]").forEach(dyeCloth);
+
+/* 5. Studios: walk past the rooms. */
+const rooms = document.querySelector<HTMLElement>("[data-rooms]");
+if (rooms) walkRooms(rooms);
+
+/* 6. Studios: open a photograph at full size. Without JavaScript the link opens the image itself. */
 const viewer = document.querySelector<HTMLDialogElement>("[data-viewer]");
 if (viewer) {
   const items = [...document.querySelectorAll<HTMLAnchorElement>("[data-view]")];

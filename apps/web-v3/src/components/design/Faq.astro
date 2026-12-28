@@ -8,7 +8,7 @@ const { block: b } = Astro.props;
   <header>
     {b.kicker && <p class="kick">{b.kicker}</p>}
     <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
-    {b.text && <p>{b.text}</p>}
+    {b.text && <p class="lead">{b.text}</p>}
   </header>
   <div>{b.items.map((f) => <details name="sod-faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
 </div>

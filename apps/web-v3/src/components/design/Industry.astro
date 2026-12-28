@@ -1,4 +1,5 @@
 ---
+/** The advisory board and partners, set like the credits at the end of a film. */
 import { plain } from "./text";
 import type { PartnersBlock } from "@/data/schools/types";
 type Props = { block: PartnersBlock };
@@ -6,17 +7,17 @@ const { block: b } = Astro.props;
 ---
 <div class="wrap-wide industry">
   <header>
-    {b.kicker && <p class="kick">{b.kicker}</p>}
-    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
-    {b.text && <p>{b.text}</p>}
+    <div>{b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2></div>
+    {b.text && <p class="lead">{b.text}</p>}
   </header>
-  <div class="boards">
+  <div class="credits">
     {b.groups.map((g) => (
       <section>
         <h3>{g.title}</h3>
         <ul>{g.items.map((it) => <li><strong>{it.name}</strong>{it.note && <span>{it.note}</span>}</li>)}</ul>
       </section>
     ))}
-    {b.links?.map((l) => <a class="go" href={l.href}>{l.label}</a>)}
   </div>
+  {b.links && <p class="go-row">{b.links.map((l) => <a class="go" href={l.href}>{l.label}</a>)}</p>}
 </div>
