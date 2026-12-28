@@ -4,15 +4,18 @@
  *
  * Calm     One heading, one idea and one object to a screen. Paper is the
  *          ground; colour marks an event: the rail of tags, the runway, the dyed
- *          cloth, the studios' kraft, the gallery, the yellow end of the tape.
+ *          cloth, the studios' kraft, the gallery, the board's cutting mat, the
+ *          yellow end of the tape.
  * Type     Brand faces only. Fraunces gains weight as the page moves from Draw
  *          to Make to Show (--w). Inter for everything you read.
  * Yellow   Means "do this": Apply, wherever it appears, and the tape you drag.
- * Motion   Scroll-linked, so nothing runs when nothing moves. It is all inside
+ * Motion   Scroll-linked, so nothing runs when nothing moves; only the alumni take
+ *          turns by themselves, with a pause button. It is all inside
  *          "no-preference" and @supports: without it, things are simply finished.
  */
 @property --cut { syntax: "<percentage>"; inherits: true; initial-value: 30%; }
 @property --open { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --turn { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
 
 /* One bar at a time: the masthead scrolls away here and the school's own bar takes its place. */
 :root:has(.sod) { --header-height: 0rem; scroll-padding-block-start: 0; }
@@ -55,8 +58,8 @@
 .sod .kick { margin: 0 0 1rem; font: 600 1rem / 1.3 var(--font-sans); letter-spacing: 0; opacity: 0.72; }
 .sod .lead { max-inline-size: 34rem; font-size: var(--text-lead); line-height: 1.5; text-wrap: pretty; }
 /* Most sections open the same way: the title, and one sentence across from it. */
-.sod :is(.learn-head, .rooms header, .people header, .careers header, .industry header, .news header) { display: grid; gap: 1.25rem; }
-@media (min-width: 64rem) { .sod :is(.learn-head, .rooms header, .people header, .careers header, .industry header, .news header) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: end; gap: var(--space-grid); } }
+.sod :is(.learn-head, .rooms header, .people header, .careers header, .news header) { display: grid; gap: 1.25rem; }
+@media (min-width: 64rem) { .sod :is(.learn-head, .rooms header, .people header, .careers header, .news header) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: end; gap: var(--space-grid); } }
 
 .sod .go { display: inline-flex; align-items: center; min-block-size: 2.75rem; color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
 .sod .go:hover { text-decoration-thickness: 5px; text-underline-offset: 0.25em; }
@@ -609,57 +612,129 @@
 /* Ten faces and one speech bubble, in a colour the chosen person wears (--hue-40, from data-hue). */
 .sod .s-alumni { padding-block: calc(var(--pad) * 0.75); } /* the title, the words and the faces all fit on one screen */
 .sod .s-alumni h2 { margin-block-end: clamp(1.5rem, 2.7vw, 2.5rem); }
-.sod .voices { --tail: 1.75rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--tail) clamp(0.625rem, 1.7cqi, 1.5rem); }
+.sod .voices { --tail: 1.75rem; --in: clamp(1.25rem, 3.3cqi, 3rem); --key: 2.75rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--tail) clamp(0.625rem, 1.7cqi, 1.5rem); }
 .sod .voice { display: contents; }
 .sod .face { position: relative; align-self: center; cursor: pointer; }
 .sod .face input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .sod .face img { display: block; inline-size: 100%; block-size: auto; border-radius: 50%; background: var(--hue-40); transform: scale(0.86); transition: transform 0.2s; } /* a disc of the colour until the photo is there */
 .sod .face:hover img { transform: scale(0.92); }
-.sod .face:has(:checked) img { transform: scale(0.96); outline: 2px solid var(--ink); outline-offset: 2px; }
-.sod .face:has(:focus-visible) img { outline-width: 4px; outline-offset: 5px; }
+.sod .face:has(:checked) img { transform: scale(0.96); outline: 2px solid rgb(6 20 29 / 0.18); outline-offset: 2px; }
+.sod .face:has(:focus-visible) img { outline: 4px solid var(--ink); outline-offset: 5px; }
+/* The ring round the one who is speaking. */
+.sod .face:has(:checked)::after { content: ""; position: absolute; inset: calc(2% - 4px); border: 2px solid var(--ink); border-radius: 50%; mask: conic-gradient(#000 var(--turn), transparent 0); pointer-events: none; }
 /* The bubble's tail reaches the face that is talking. It starts 2px inside the bubble, or a hairline shows between them. */
 .sod .face:has(:checked)::before { content: ""; position: absolute; inset: auto auto calc(100% + 0.5rem) 50%; inline-size: 1.75rem; block-size: calc(var(--tail) - 0.5rem + 2px); background: var(--hue-40); clip-path: polygon(0 0, 100% 0, 0 100%); }
 /* All the quotes lie in the same place and only one shows, so the page never moves. */
-.sod .said { grid-area: 2 / 1 / auto / -1; position: relative; display: grid; grid-template: 1fr auto / minmax(0, 1fr) auto; gap: clamp(1.25rem, 2.4cqi, 2.25rem) 1.5rem; margin: 0; padding: clamp(1.25rem, 3.3cqi, 3rem); background: var(--hue-40, var(--sheet)); }
-.sod .voice:not(:has(:checked)) .said { visibility: hidden; }
+.sod .said, .sod .pause { grid-area: 2 / 1 / auto / -1; }
+.sod .said { position: relative; display: grid; grid-template: 1fr auto / minmax(0, 1fr) auto; gap: clamp(1.25rem, 2.4cqi, 2.25rem) 1.5rem; margin: 0; padding: var(--in); background: var(--hue-40, var(--sheet)); }
+.sod .voice:has(:checked) .said { z-index: 1; }
+.sod .voice:not(:has(:checked)) .said, .sod .voice:not(:has(:checked)) .said > :not(.key) { visibility: hidden; }
 .sod .said blockquote { grid-column: 1 / -1; margin: 0; }
 .sod .said p { font: 420 var(--say) / 1.18 var(--font-serif); letter-spacing: -0.02em; text-wrap: balance; }
-.sod .said[data-size="xl"] { --say: clamp(1.75rem, 3.9cqi, 4rem); }
-.sod .said[data-size="l"] { --say: clamp(1.5rem, 3.3cqi, 3.4375rem); }
-.sod .said[data-size="m"] { --say: clamp(1.3125rem, 2.85cqi, 2.9375rem); }
-.sod .said[data-size="s"] { --say: clamp(1.1875rem, 2.55cqi, 2.625rem); }
+/* Fewer words are set larger, and read sooner. */
+.sod .voice[data-size="xl"] { --say: clamp(1.75rem, 3.9cqi, 4rem); --read: 6s; }
+.sod .voice[data-size="l"] { --say: clamp(1.5rem, 3.3cqi, 3.4375rem); --read: 7.5s; }
+.sod .voice[data-size="m"] { --say: clamp(1.3125rem, 2.85cqi, 2.9375rem); --read: 10s; }
+.sod .voice[data-size="s"] { --say: clamp(1.1875rem, 2.55cqi, 2.625rem); --read: 12s; }
 .sod .said figcaption { align-self: end; line-height: 1.4; }
 .sod .said figcaption strong { display: block; font-size: var(--text-lead); }
-.sod .next { align-self: end; display: grid; place-items: center; inline-size: 3.25rem; block-size: 3.25rem; box-shadow: inset 0 0 0 2px var(--ink); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
-.sod .next:hover { background: var(--ink); color: #fff; }
+.sod .voices[data-turns] figcaption { padding-inline-end: calc(var(--key) + 0.5rem); }
+.sod .key { place-self: end; display: grid; place-items: center; inline-size: var(--key); block-size: var(--key); padding: 0; border: 0; background: none; box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.sod .key:hover { background: var(--ink); color: #fff; }
+.sod .key[hidden] { display: none; }
+.sod .pause { z-index: 2; margin: 0 calc(var(--in) + var(--key) + 0.5rem) var(--in) 0; }
+.sod .pause svg { grid-area: 1 / 1; fill: currentColor; }
+.sod .voices:not([data-held]) .pause svg:last-child, .sod .voices[data-held] .pause svg:first-child { visibility: hidden; }
 /* On small screens the bubble sits between two rows of faces, and its tail points up or down. */
 .sod .voice:nth-child(-n + 5) .face { grid-row: 1; }
 .sod .voice:nth-child(-n + 5) .face::before { inset-block: calc(100% + 0.5rem) auto; clip-path: polygon(0 0, 0 100%, 100% 100%); }
 @media (min-width: 64rem) {
-  .sod .voices { --tail: 2.75rem; grid-template-columns: repeat(10, minmax(0, 1fr)); }
-  .sod .said { grid-row: 1; }
+  .sod .voices { --tail: 2.75rem; --key: 3.25rem; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .sod .said, .sod .pause { grid-row: 1; }
   .sod .face input:focus-visible { scroll-margin-block-start: calc(16rem + 16cqi); } /* when a face is reached by keyboard, its words come into view with it */
   .sod .voice:nth-child(-n + 5) .face { grid-row: auto; }
   .sod .face:has(:checked)::before, .sod .voice:nth-child(-n + 5) .face::before { inset-block: auto calc(100% + 0.75rem); clip-path: polygon(0 0, 100% 0, 0 100%); }
   .sod .face:has(:checked)::before { inline-size: 2.25rem; block-size: calc(var(--tail) - 0.75rem + 2px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sod .voice:has(:checked) .said p { animation: sod-speak 0.3s ease-out; }
+  .sod .voice:has(:checked) .said p { animation: sod-speak 0.4s ease-out; }
   .sod .face:has(:checked)::before { transform-origin: 0 0; animation: sod-down 0.2s ease-out; }
+  /* The next colour comes up over the last one, which waits underneath until it has. */
+  .sod .voice:has(:checked) .said { animation: sod-tint 0.4s ease-out; }
+  .sod .voice:not(:has(:checked)) .said { transition: visibility 0s 0.4s; }
+  .sod .voices[data-turns] .face:has(:checked)::after { animation: sod-turn var(--read) linear; }
+  .sod .voices[data-away] .face::after { animation-play-state: paused !important; }
+  /* Held, by the button, a pointer or the keyboard: the ring is whole and time stands still. */
+  .sod .voices:is([data-held], :has(input:focus-visible)) .face::after { animation-play-state: paused !important; mask: none; }
+  @media (hover: hover) { .sod .voices:hover .face::after { animation-play-state: paused !important; mask: none; } }
 }
+@keyframes sod-turn { from { --turn: 0deg; } }
+@keyframes sod-tint { from { opacity: 0; } }
 @keyframes sod-speak { from { opacity: 0; transform: translateY(0.35em); } }
 
 /* ── Industry ──────────────────────────────────────────────────────── */
-.sod .s-partners { background: var(--sheet); }
-.sod .industry header { margin-block-end: clamp(2.5rem, 4.5vw, 4.5rem); }
-.sod .credits { display: grid; gap: 2.75rem clamp(2rem, 5vw, 5rem); }
-.sod .credits h3 { margin-block-end: 1.1rem; padding-block-end: 0.75rem; border-block-end: 2px solid var(--ink); font: 700 1rem / 1.3 var(--font-sans); letter-spacing: 0; }
-.sod .credits ul { display: grid; gap: 1.1rem; }
-.sod .credits strong { display: block; font: 600 1.1875rem / 1.25 var(--font-serif); letter-spacing: -0.01em; }
-.sod .credits li span { display: block; color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
-@media (min-width: 64rem) { .sod .credits { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.sod .end-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem clamp(1.25rem, 6cqi, 5.5rem); margin-block-start: clamp(2.75rem, 5vw, 4.5rem); padding-block-start: clamp(2rem, 3.4vw, 3rem); border-block-start: 1px solid var(--rule); }
-.sod .end-logos img { display: block; inline-size: auto; block-size: clamp(2.875rem, 14.4cqi, 5rem); } /* one row, even on a phone */
+/* A cutting mat for a table, and five people down each side. Rows: photos, their names, the middle, names, their photos. */
+.sod .s-industry { padding-block-start: calc(var(--pad) * 0.75); background: var(--sheet); }
+.sod .board header { display: grid; gap: 1rem; }
+.sod .board header p { font-size: 1.0625rem; line-height: 1.5; text-wrap: balance; }
+.sod .board header .board-who { margin-block-end: 0.35rem; font: 600 1.375rem / 1.2 var(--font-serif); letter-spacing: -0.015em; }
+.sod .board { --rim: 1rem; }
+.sod .seats { display: grid; grid-template: auto auto 0.5rem auto auto / repeat(5, minmax(9.5rem, 1fr)); column-gap: 1.25rem; margin: 2rem calc(-1 * var(--edge)) 0; padding-inline: calc(var(--edge) + var(--rim)); overflow-x: auto; scrollbar-width: none; }
+.sod .seats::-webkit-scrollbar { display: none; }
+.sod .seats:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.sod .mat { position: relative; grid-area: 2 / 1 / 5 / -1; margin-inline: calc(-1 * var(--rim)); background: #1b5445; }
+.sod .mat::before { content: ""; position: absolute; inset: 0; --line: rgb(255 255 255 / 0.13); --fine: rgb(255 255 255 / 0.05); background: linear-gradient(var(--line) 1px, transparent 0) 0 0 / 6.25rem 6.25rem, linear-gradient(90deg, var(--line) 1px, transparent 0) 0 0 / 6.25rem 6.25rem, linear-gradient(var(--fine) 1px, transparent 0) 0 0 / 1.25rem 1.25rem, linear-gradient(90deg, var(--fine) 1px, transparent 0) 0 0 / 1.25rem 1.25rem; }
+.sod .seats ul { position: relative; grid-area: 1 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; }
+.sod .seats li { grid-row: 1 / span 2; display: grid; grid-template-rows: subgrid; color: #fff; }
+.sod .seats li:nth-child(n + 6) { grid-row: 4 / span 2; }
+.sod .seats li:nth-child(n + 6) .seat { grid-row: 2; }
+.sod .seats li > div { padding-block: 1rem; }
+.sod .seats h3 { font: 600 1.125rem / 1.2 var(--font-serif); letter-spacing: -0.01em; text-wrap: balance; }
+.sod .seats p { margin-block-start: 0.35rem; font-size: 0.9375rem; line-height: 1.4; text-wrap: pretty; }
+.sod .seat { position: relative; display: block; inline-size: 8rem; aspect-ratio: 4 / 5; overflow: clip; background: #eef0ec; }
+/* Each photo is moved and enlarged by eye, so the ten heads are one size and at one height. */
+.sod .seat img { mix-blend-mode: multiply; position: absolute; inset: var(--y, 0) auto auto var(--x, 0); inline-size: var(--wide, 100%); block-size: auto; min-block-size: 100%; object-fit: cover; }
+.sod .seat[data-face="mr-nitesh-mittal"] { --wide: 128.4%; --x: -12.3%; --y: -2.7%; }
+.sod .seat[data-face="mr-rikhil-nagpal"] { --wide: 150%; --x: -10%; --y: -1.2%; }
+.sod .seat[data-face="mr-mansvi-pal"] { --wide: 135.6%; --x: -23.2%; --y: -1.6%; }
+.sod .seat[data-face="mr-navdeep-kumar"] { --wide: 100.4%; --x: -0.2%; }
+.sod .seat[data-face="mr-victor-bhattacharjee"] { --wide: 151.8%; --x: -28.9%; }
+.sod .seat[data-face="mr-vikas-bhargava"] { --wide: 110.9%; --x: -1.5%; --y: -0.4%; }
+.sod .seat[data-face="mr-vineet-kumar-suri"] { --wide: 190.9%; --x: -13%; --y: -17.4%; }
+.sod .seat[data-face="mr-pratik-biswas"] { --wide: 129.1%; --x: -15.9%; --y: -5.6%; }
+.sod .seat[data-face="dr-ar-rishi-rajkapoor"] { --wide: 102.5%; --x: -1.25%; --y: -1%; }
+.sod .seat[data-face="ms-apurva-bharti"] { --wide: 117.4%; --x: -7.5%; --y: -10.3%; }
+@media (min-width: 64rem) {
+  /* The name and the reason lie on the mat, between the two sides. */
+  .sod .board { --rim: clamp(1.5rem, 2.3cqi, 2.25rem); display: grid; grid-template: repeat(5, auto) / repeat(5, minmax(0, 1fr)); column-gap: 1.5rem; padding-inline: var(--rim); }
+  .sod .board header { z-index: 1; grid-area: 3 / 1 / auto / -1; grid-template-columns: subgrid; align-items: center; gap: inherit; padding-block: 1rem 1.25rem; color: #fff; }
+  .sod .board h2 { grid-column: span 3; }
+  .sod .board header div { grid-column: span 2; max-inline-size: 28rem; }
+  .sod .seats { grid-area: 1 / 1 / -1 / -1; grid-template: subgrid / subgrid; column-gap: normal; margin: 0; padding: 0; overflow: visible; }
+  .sod .seat { inline-size: min(100%, 11.5rem); }
+  .sod .seats li > div { padding-block: 1.25rem; }
+  .sod .seats h3 { font-size: 1.1875rem; }
+}
+@media (min-width: 80rem) { .sod .board h2 { font-size: min(4.5cqi, 4.875rem); white-space: nowrap; } } /* one line, three seats long */
+/* They sit down one after another. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .sod .seats[data-play] .seat { animation: sod-sit 0.45s calc(var(--n, 0) * 0.06s) ease-out both; }
+  .sod .seats[data-play="wait"] .seat { animation-play-state: paused; }
+  .sod .seats li:nth-child(n + 6) { --from: 2rem; }
+  .sod .seats li:nth-child(5n + 2) { --n: 1; } .sod .seats li:nth-child(5n + 3) { --n: 2; } .sod .seats li:nth-child(5n + 4) { --n: 3; } .sod .seats li:nth-child(5n) { --n: 4; }
+}
+@keyframes sod-sit { from { opacity: 0; transform: translateY(var(--from, -2rem)); } }
+/* Partners: a line under the table, in its columns. */
+.sod .s-partners { padding-block-start: 0; background: var(--sheet); }
+.sod .s-industry:has(+ .s-partners) { padding-block-end: clamp(2.5rem, 4.5vw, 4rem); }
+.sod .partners { display: grid; gap: 1.25rem 1.5rem; }
+.sod .partners h2 { font: 700 1rem / 1.5 var(--font-sans); letter-spacing: 0; }
+.sod .partners ul { display: grid; gap: 1.1rem 1.5rem; }
+.sod .partners strong { display: block; font: 600 1.1875rem / 1.25 var(--font-serif); letter-spacing: -0.01em; }
+.sod .partners li span { display: block; max-inline-size: 28rem; color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
+.sod .partners img { display: block; inline-size: auto; block-size: clamp(2.875rem, 14.4cqi, 5rem); }
+@media (min-width: 48rem) { .sod .partners { grid-template-columns: repeat(5, minmax(0, 1fr)); } .sod .partners :is(ul, .go-row) { grid-column: 2 / -1; } .sod .partners ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .sod .partners { padding-inline: clamp(1.5rem, 2.3cqi, 2.25rem); } }
 
 /* ── Questions ─────────────────────────────────────────────────────── */
 .sod .faq { display: grid; gap: 2rem; }

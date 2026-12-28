@@ -12,8 +12,9 @@
  * - No placement figures are published, so the careers block shows graduates and recruiters, not numbers.
  * - "Navugam" is read from a logo on the placements page: confirm the company's name.
  * - Mohit Mehta is listed as "B.Design" on the live site, but his words are about an MBA: confirm which.
- * - The live site doesn't say what the three organisations are to the school (fdci.org lists it as a member): confirm, then give them a heading.
- *   Sharper copies of their logos come from fdci.org, nha.bg and silkmarkindia.com.
+ * - The advisers' jobs are as the live site gives them, with its "Limite" read as "Limited" and its dashes as commas: confirm Mr. Bhattacharjee's.
+ * - The three organisations are off the page for now. The live site doesn't say what they are to the school (fdci.org lists it as a
+ *   member): confirm before they come back. Sharper copies of their logos come from fdci.org, nha.bg and silkmarkindia.com.
  */
 import type { School } from "./types";
 import { live } from "@/data/site";
@@ -63,6 +64,16 @@ import madhuFace from "@/media/schools/design/alumni/madhu-dwivedi.webp";
 import mohitFace from "@/media/schools/design/alumni/mohit-mehta.webp";
 import sachinFace from "@/media/schools/design/alumni/sachin-rohilla.webp";
 import yashFace from "@/media/schools/design/alumni/yash-bhambhu.webp";
+import niteshMittal from "@/media/schools/design/advisory-board/nitesh-mittal.webp";
+import rikhilNagpal from "@/media/schools/design/advisory-board/rikhil-nagpal.jpg";
+import mansviPal from "@/media/schools/design/advisory-board/mansvi-pal.jpg";
+import navdeepKumar from "@/media/schools/design/advisory-board/navdeep-kumar.jpg";
+import victorBhattacharjee from "@/media/schools/design/advisory-board/victor-bhattacharjee.jpg";
+import vikasBhargava from "@/media/schools/design/advisory-board/vikas-bhargava.jpg";
+import vineetSuri from "@/media/schools/design/advisory-board/vineet-kumar-suri.jpg";
+import pratikBiswas from "@/media/schools/design/advisory-board/pratik-biswas.jpg";
+import rishiRajKapoor from "@/media/schools/design/advisory-board/rishi-rajkapoor.jpg";
+import apurvaBharti from "@/media/schools/design/advisory-board/apurva-bharti.jpg";
 import fdci from "@/media/schools/design/organisations/fdci.png";
 import sofia from "@/media/schools/design/organisations/national-academy-of-art-sofia.png";
 import silkMark from "@/media/schools/design/organisations/silk-mark.png";
@@ -266,32 +277,31 @@ export const designSchool: School = {
       ],
     },
     {
-      kind: "partners",
+      // "Industry Advisory Board" on sgtuniversity.ac.in/fashion: the same ten people, jobs and photos, in the same order.
+      kind: "people",
       id: "industry",
       nav: "Industry",
-      kicker: "Industry",
-      title: "Advised by people who *do* it.",
+      kicker: "Advised by people who do it.",
+      title: "Industry Advisory Board",
       text: "The Industry Advisory Board helps shape the curriculum, and partners bring projects and workshops to campus.",
+      people: [
+        { name: "Mr. Nitesh Mittal", role: "Founder and CEO at Brawntex Industries Pvt Ltd", photo: { src: niteshMittal, alt: "" } },
+        { name: "Mr. Rikhil Nagpal", role: "Founder and Design Evangelist, LWRN Studio, Sirsa", photo: { src: rikhilNagpal, alt: "" } },
+        { name: "Mr. Mansvi Pal", role: "Associate Vice President, Xebia", photo: { src: mansviPal, alt: "" } },
+        { name: "Mr. Navdeep Kumar", role: "General Manager, Plant Technical Head, BMD Pvt Ltd (LNJ Bhilwara Group)", photo: { src: navdeepKumar, alt: "" } },
+        { name: "Mr. Victor Bhattacharjee", role: "Vice President, Strategic Initiatives, EVALUATE (by Trendsetters Skill Assessors Pvt Ltd)", photo: { src: victorBhattacharjee, alt: "" } },
+        { name: "Mr. Vikas Bhargava", role: "Senior Consultant, Shree Siddhivinayak Apparel", photo: { src: vikasBhargava, alt: "" } },
+        { name: "Mr. Vineet Kumar Suri", role: "Managing Director, Wall Art Private Limited", photo: { src: vineetSuri, alt: "" } },
+        { name: "Mr. Pratik Biswas", role: "Senior Product Designer, Coursera", photo: { src: pratikBiswas, alt: "" } },
+        { name: "Dr. (Ar.) Rishi RajKapoor", role: "Director AIA, Axis Colleges Kanpur, UP", photo: { src: rishiRajKapoor, alt: "" } },
+        { name: "Ms. Apurva Bharti", role: "Founder & Creative Head, Mulbery Colours", photo: { src: apurvaBharti, alt: "" } },
+      ],
+    },
+    {
+      kind: "partners",
+      id: "partners",
+      title: "Partners",
       groups: [
-        {
-          title: "Advisory board: fashion and textiles",
-          items: [
-            { name: "Mr. Nitesh Mittal", note: "Founder and CEO, Brawntex Industries" },
-            { name: "Mr. Navdeep Kumar", note: "General Manager, BMD (LNJ Bhilwara Group)" },
-            { name: "Mr. Vikas Bhargava", note: "Senior Consultant, Shree Siddhivinayak Apparel" },
-            { name: "Mr. Victor Bhattacharjee", note: "Vice President, Trendsetters Skill Assessors" },
-          ],
-        },
-        {
-          title: "Advisory board: design and digital",
-          items: [
-            { name: "Mr. Pratik Biswas", note: "Senior Product Designer, Coursera" },
-            { name: "Mr. Mansvi Pal", note: "Associate Vice President, Xebia" },
-            { name: "Mr. Rikhil Nagpal", note: "Founder and Design Evangelist, LWRN Studio" },
-            { name: "Ms. Apurva Bharti", note: "Founder and Creative Head, Mulbery Colours" },
-            { name: "Dr. (Ar.) Rishi RajKapoor", note: "Director AIA, Axis Colleges, Kanpur" },
-          ],
-        },
         {
           title: "Partners",
           items: [
@@ -299,8 +309,16 @@ export const designSchool: School = {
             { name: "Keele University, UK", note: "Cultural immersion programme, August 2026" },
           ],
         },
+      ],
+    },
+    {
+      // The three logos under the alumni on sgtuniversity.ac.in/fashion, where they have no heading. Take out `hidden` to show them.
+      kind: "partners",
+      id: "organisations",
+      hidden: true,
+      title: "Organisations",
+      groups: [
         {
-          // Shown without a heading or explanation on sgtuniversity.ac.in/fashion, so the page shows them the same way.
           title: "Organisations",
           items: [
             { name: "Fashion Design Council of India", logo: fdci },

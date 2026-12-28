@@ -1,0 +1,36 @@
+---
+/**
+ * The Industry Advisory Board round its table: a designer's cutting mat, with
+ * five people down each side and the board's name between them. On a small screen
+ * the name stands above, and the table runs past the edge and is swiped along.
+ */
+import Photo from "@/components/school/Photo.astro";
+import { slug } from "./logos";
+import { plain } from "./text";
+import type { PeopleBlock } from "@/data/schools/types";
+type Props = { block: PeopleBlock };
+const { block: b } = Astro.props;
+---
+<div class="wrap-wide board">
+  <header>
+    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
+    <div>
+      {b.kicker && <p class="board-who">{b.kicker}</p>}
+      {b.text && <p>{b.text}</p>}
+    </div>
+  </header>
+  <div class="seats" data-seats role="group" aria-labelledby={`${b.id}-title`}>
+    <div class="mat" aria-hidden="true"></div>
+    <ul>
+      {b.people.map((p) => (
+        <li>
+          <span class="seat" data-face={slug(p.name)}>{p.photo && <Photo photo={p.photo} sizes="(min-width: 64rem) 17rem, 13rem" widths={[240, 480, 720]} />}</span>
+          <div>
+            <h3>{p.name}</h3>
+            <p>{p.role}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
