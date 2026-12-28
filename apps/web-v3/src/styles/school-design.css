@@ -65,7 +65,7 @@
 .sod .go { display: inline-flex; align-items: center; min-block-size: 2.75rem; color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
 .sod .go:hover { text-decoration-thickness: 5px; text-underline-offset: 0.25em; }
 .sod .go-row { display: flex; flex-wrap: wrap; gap: 0.5rem 2.5rem; margin-block-start: clamp(2rem, 3vw, 3rem); }
-.sod .act { display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem; min-block-size: 3.75rem; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background-color 0.15s, color 0.15s; }
+.sod .act { display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem; min-block-size: 3.75rem; font-weight: 700; text-decoration: none; transition: background-color 0.15s, color 0.15s; }
 .sod .act-apply { padding-inline: 1.9rem 1.6rem; background: var(--tape); box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); font-size: 1.1875rem; }
 .sod .act-apply:hover { background: var(--ink); color: var(--tape); }
 .sod .act-apply svg { transition: transform 0.2s; }
@@ -76,12 +76,15 @@
 .sod .stats { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-block-end: 2rem; }
 
 /* ── Hero ──────────────────────────────────────────────────────────── */
+/* At this size Fraunces is far narrower than in text. Until it arrives, Georgia (on Android, Noto Serif) stands in at the same width. */
+@font-face { font-family: "Fraunces Headline Stand-in"; src: local("Georgia"), local("Noto Serif"), local("NotoSerif-Regular"), local("NotoSerif"); size-adjust: 80%; ascent-override: 122.3%; descent-override: 31.9%; line-gap-override: 0%; }
 .sod .hero { display: flex; flex-direction: column; min-block-size: calc(100svh - 5.75rem); } /* the masthead above it is 5.75rem tall */
 .sod .hero-top { padding-block: clamp(1.25rem, 2.6vh, 2.25rem) clamp(1rem, 2.4vh, 2rem); }
 .sod .hero-name { font-size: 1rem; }
 .sod .hero-name strong { margin-inline-end: 0.5rem; padding-inline-end: 0.75rem; border-inline-end: 1px solid currentColor; font-weight: 700; }
-.sod h1 { margin: clamp(0.5rem, 1.6vh, 1.25rem) 0 clamp(0.75rem, 2vh, 1.5rem); color: var(--ink); font-size: 28cqi; line-height: 0.84; letter-spacing: -0.045em; }
-.sod h1 span { display: block; white-space: nowrap; font-weight: 420; }
+.sod h1 { margin: clamp(0.5rem, 1.6vh, 1.25rem) 0 clamp(0.75rem, 2vh, 1.5rem); color: var(--ink); font-family: "Fraunces Variable", "Fraunces Headline Stand-in", Georgia, serif; font-size: 28cqi; line-height: 0.84; letter-spacing: -0.045em; }
+.sod h1 span { display: block; font-weight: 420; }
+.sod h1:not([data-set]) { white-space: nowrap; } /* it may wrap once its own font is in (page.ts), for a reader who widens the letters */
 .sod h1 span:first-child { font-weight: 100; letter-spacing: -0.035em; }
 .sod h1 span:last-child { font-weight: 900; }
 .sod .hero-lead { display: grid; gap: 1.25rem; }
@@ -91,6 +94,7 @@
 .sod .hero-actions .act { flex: 1 1 auto; }
 @media (min-width: 48rem) {
   .sod h1 { display: flex; justify-content: space-between; font-size: min(10.9cqi, 11rem); line-height: 0.9; }
+  .sod h1[data-set] { flex-wrap: wrap; }
   .sod .hero-actions .act { flex: 0 1 auto; }
 }
 @media (min-width: 64rem) {
@@ -308,10 +312,10 @@
 /* The approvals box of a drawing sheet. Every rule runs a little past the corner, as it does when drawn along a ruler. */
 .sod .approvals { --past: 0.5rem; --in: 1rem; position: relative; }
 .sod .approvals header { position: relative; display: grid; gap: 0 1.5rem; padding: 1.25rem var(--in) 1rem; }
-.sod .approvals :is(h2, h3) { font-size: clamp(1.5rem, 8.6cqi, 3rem); line-height: 1.02; letter-spacing: -0.03em; white-space: nowrap; }
+.sod .approvals :is(h2, h3) { font-size: clamp(1.5rem, 8.6cqi, 3rem); line-height: 1.02; letter-spacing: -0.03em; }
 .sod .approvals h2 { font-weight: 850; }
 .sod .approvals h3 { font-weight: 200; }
-.sod .approvals header .go { justify-self: start; margin-block-start: 0.5rem; white-space: nowrap; }
+.sod .approvals header .go { justify-self: start; margin-block-start: 0.5rem; }
 .sod .approvals ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sod .approvals li { position: relative; grid-row: span 2; display: grid; grid-template-rows: subgrid; gap: 1rem; padding: 0.8rem var(--in) 1.5rem; }
 .sod .approvals p { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
@@ -361,7 +365,7 @@
 .sod .sheet canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity 0.6s; }
 .sod .sheet[data-gl] canvas { opacity: 1; }
 .sod .sheet[data-gl] svg[data-on] { opacity: 0; }
-.sod .study-levels { display: flex; border-block-end: 1px solid var(--ink); }
+.sod .study-levels { display: flex; flex-wrap: wrap; border-block-end: 1px solid var(--ink); }
 .sod .study-levels a { display: flex; gap: 0.45rem; align-items: center; min-block-size: 3.25rem; margin-inline-end: clamp(1rem, 4cqi, 2.25rem); color: var(--soft); font-weight: 600; text-decoration: none; }
 .sod .study-levels a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.4em; }
 .sod .study-levels a[aria-selected="true"] { box-shadow: inset 0 -4px 0 var(--ink); color: var(--ink); }
@@ -382,7 +386,7 @@
 @media (max-width: 63.99rem) {
   .sod .sheet { position: sticky; inset-block-start: var(--bar); z-index: 2; margin-inline: calc(-1 * var(--space-gutter)); background: var(--sheet); }
   .sod .study-list li[data-active] { box-shadow: inset 0 -3px 0 var(--ink); }
-  .sod .study-levels { justify-content: space-between; gap: 0.5rem; } .sod .study-levels a { margin: 0; font-size: clamp(0.8125rem, 3.9cqi, 1rem); }
+  .sod .study-levels { justify-content: space-between; gap: 0 0.3rem; } .sod .study-levels a { margin: 0; font-size: clamp(0.8125rem, 3.9cqi, 1rem); }
 }
 @media (max-width: 63.99rem) and (max-height: 38rem) { .sod .sheet { position: relative; inset: auto; } }
 @media (min-width: 64rem) {
@@ -395,6 +399,7 @@
   .sod .sheet canvas { inline-size: calc(100% + 0.85 * var(--gap)); max-inline-size: none; block-size: calc(100% + 2.5rem); } /* room for the shadows to end */
   .sod .study-list { grid-area: list; container-type: inline-size; min-block-size: 37rem; } /* the five undergraduate rows, so the links below stay put between tabs */
   .sod .study-levels a { margin-inline-end: 2.25rem; }
+  .sod .study-levels li:last-child a { margin-inline-end: 0; } /* or it wraps before it has to */
   .sod .study-docs { grid-area: docs; }
   /* The subject you are on goes from drawn to made. */
   .sod .study-list li strong { font-size: 1.75rem; transition: font-weight 0.45s cubic-bezier(0.2, 0, 0, 1); }
@@ -453,7 +458,7 @@
 /* Without WebGL: the same dye as one ring-dyed round, sized to stop short of the words. */
 .sod .ch-cloth:not([data-gl]) figure::before { content: ""; position: absolute; inset: 50% auto auto 50%; z-index: -1; inline-size: 132%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 26px, rgb(255 255 255 / 0.34) 27px 30px, transparent 31px), var(--dye); }
 .sod .ch-cloth .ch-img { block-size: auto; aspect-ratio: 814 / 517; }
-.sod .dyes { display: flex; justify-content: center; gap: 0.75rem; margin: -1.5rem 0 0; padding: 0; border: 0; position: relative; }
+.sod .dyes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin: -1.5rem 0 0; padding: 0; border: 0; position: relative; }
 .sod .dyes legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .sod .dyes label { position: relative; cursor: pointer; }
 .sod .dyes input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -472,6 +477,7 @@
   .sod .ch-cloth .ch-body { padding: clamp(7rem, 24cqi, 11rem) var(--edge) 0; }
 }
 @media (max-width: 29.99rem) { .sod .dyes { gap: 0.4rem; } .sod .dyes span { min-inline-size: 6.4rem; padding-inline: 0.4rem; } }
+@media (max-width: 22.49rem) { .sod .dyes span { min-inline-size: 5rem; } }
 @media (min-width: 48rem) and (max-width: 63.99rem) { .sod .ch-cloth:not([data-gl]) figure::before { inline-size: 114%; } }
 @media (min-width: 64rem) {
   .sod .ch-cloth { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; min-block-size: clamp(40rem, 100svh - var(--bar), 62rem); padding: 5rem var(--edge); }
@@ -756,6 +762,7 @@
 .sod .closing-act { display: grid; gap: 2rem; justify-items: start; align-content: start; }
 .sod .closing .act-apply { min-block-size: 4.5rem; padding-inline: 2.5rem 2.1rem; background: var(--ink); box-shadow: none; color: #fff; font-size: 1.375rem; }
 .sod .closing .act-apply:hover { background: #fff; color: var(--ink); }
+@media (max-width: 22.49rem) { .sod .closing .act-apply { padding-inline: 1.5rem 1.25rem; } }
 .sod .closing-ways li { border-block-start: 1px solid var(--ink); }
 .sod .closing-ways li:last-child { border-block-end: 1px solid var(--ink); }
 .sod .closing-ways a { display: flex; align-items: center; gap: 1rem; min-block-size: 4.25rem; padding-block: 0.6rem; color: var(--ink); text-decoration: none; }
@@ -764,6 +771,28 @@
 @media (min-width: 64rem) { .sod .closing-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4rem 8.33%; } .sod .closing h2 { grid-column: 1 / -1; } }
 .sod .closing-tape { margin-block-start: var(--pad); overflow: hidden; border-block-start: 1px solid var(--ink); }
 .sod .closing-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding-block: 1rem 1.25rem; font-size: var(--text-caption); }
+
+/* ── High contrast ─────────────────────────────────────────────────── */
+/* A reader's own colours replace the page's. Pictures keep their paper behind them, and what was drawn as a background or a shadow is drawn as a line. */
+@media (forced-colors: active) {
+  .sod :is(.tag-card, .hero-tape, .m-tape, .dyes, .approvals img) { forced-color-adjust: none; }
+  .sod .approvals img { background: #fff; }
+  .sod :is(h1, h2:not(.ch-cloth *)) { forced-color-adjust: none; color: CanvasText; } /* the plate behind each line would cover the line above */
+  .sod :is(.lineup-img, .dean-img, .room canvas) { mix-blend-mode: normal; }
+  .sod :is(.act, .key) { border: 2px solid; }
+  .sod :is(.study-levels a[aria-selected="true"], .bar li a[aria-current]) { text-decoration: underline 3px; text-underline-offset: 0.5em; }
+  .sod .faq summary::after { content: "+" / ""; block-size: auto; text-align: center; }
+  .sod .faq details[open] summary::after { content: "\2212" / ""; }
+}
+
+/* ── On paper ──────────────────────────────────────────────────────── */
+/* The rooms cannot be walked past sideways there, so they stand in rows. */
+@media print {
+  .sod .rooms { block-size: auto !important; }
+  .sod .rooms[data-rooms] .rooms-pin { --room: 13rem; position: static; block-size: auto; }
+  .sod .rooms-view ul { flex-wrap: wrap; inline-size: auto; transform: none !important; background: none; }
+  .sod .room-img { clip-path: none !important; }
+}
 
 /* ── Motion ────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {

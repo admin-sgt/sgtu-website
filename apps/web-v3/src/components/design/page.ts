@@ -5,9 +5,18 @@ import { walkRooms } from "./rooms";
 import { swingTags } from "./tags";
 import type { FormId } from "./forms";
 
+/* Where a reload has already put the reader, or 0; see the end. */
+const place = scrollY;
+
 /* 1. Hero: from sketch to finished piece. */
 const stage = document.querySelector<HTMLElement>("[data-hero-stage]");
 if (stage) heroPicture(stage);
+/* The headline may wrap once its own font is in. Earlier, a wider stand-in could wrap it and make the page jump. */
+const title = document.querySelector<HTMLElement>(".sod h1");
+if (title) {
+  const set = () => { title.dataset.set = ""; };
+  document.fonts.load('900 1em "Fraunces Variable"', title.textContent!).then(set, set);
+}
 
 /* 2. Placed: the companies' tags. */
 const rail = document.querySelector<HTMLElement>("[data-rail]");
@@ -18,6 +27,8 @@ const nav = document.querySelector<HTMLElement>("[data-bar]");
 if (nav) {
   const list = nav.querySelector("ul")!;
   const links = new Map([...nav.querySelectorAll<HTMLAnchorElement>("ul a")].map((a) => [a.hash.slice(1), a]));
+  /* On a narrow screen the list runs on under Apply: an entry reached with the keyboard comes fully into view. */
+  list.addEventListener("focusin", (e) => (e.target as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" }));
   const visible = new Set<string>();
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id);
@@ -201,3 +212,7 @@ if (sitters) {
   }, { rootMargin: "800px 0px" });
   near.observe(sitters);
 }
+
+/* Safari returns to the reader's place before all this runs, and then "corrects" it as the parts above take their size. The place was right: go back to it. */
+const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+if (place && visit?.type !== "navigate" && scrollY !== place) scrollTo({ top: place, behavior: "instant" });

@@ -8,6 +8,7 @@
  * Without WebGL 2 the stage keeps its CSS version, which follows the same `--cut`.
  */
 import { shader } from "./gl";
+import { pixels } from "./photo";
 
 const frag = (n: number) => `#version 300 es
 #define N ${n}
@@ -16,7 +17,7 @@ precision highp sampler2DArray;
 uniform sampler2D t;
 uniform sampler2DArray s;
 uniform vec2 res, scale, offset;
-uniform float cut, band, lod, dpr, side;
+uniform float cut, band, lod, fine, dpr, side;
 uniform vec4 lens, bay[N], pic[N];
 uniform vec3 paper, wall[N], ground[N];
 in vec2 p; out vec4 o;
@@ -73,7 +74,7 @@ void main(){
   if (P.w < 0.) {
     draw = sketch(u + hand(px)/B.zw*scale, px);
     made = cloth;
-    done = textureLod(t,u,max(0.,lod-.4)).rgb;
+    done = textureLod(t,u,fine).rgb;
   } else {
     float l = max(0., log2(side/(P.z*dpr))-.3);
     vec2 q = (px-P.xy)/P.z;
@@ -146,15 +147,14 @@ export function heroPicture(stage: Stage) {
 }
 
 async function start(canvas: HTMLCanvasElement, img: HTMLImageElement, cut: () => number, stage: HTMLElement) {
-  /* The pieces, three stages each, all brought to one size before anything is drawn. */
+  /* The photograph, and the pieces: three stages each, all brought to one size before anything is drawn. */
   const bays = [...stage.querySelectorAll<HTMLElement>(".hero-photo .bay")];
   const side = innerWidth < 768 ? 448 : 768;
-  const model = async (src: string) => { const i = new Image(); i.src = src; await i.decode(); return i; };
-  const layers = await Promise.all(bays.filter((b) => b.dataset.model).flatMap((b) => [
-    stage.querySelector<HTMLImageElement>(`.hero-sketch [data-bay="${b.dataset.bay}"] img`)!,
-    model(b.dataset.model!),
-    b.querySelector("img")!,
-  ]).map(async (i) => createImageBitmap(await i, { resizeWidth: side, resizeHeight: side, resizeQuality: "high", premultiplyAlpha: "premultiply" })));
+  const [photo, ...layers] = await Promise.all([pixels(img.currentSrc), ...bays.filter((b) => b.dataset.model).flatMap((b) => [
+    stage.querySelector<HTMLImageElement>(`.hero-sketch [data-bay="${b.dataset.bay}"] img`)!.currentSrc,
+    b.dataset.model!,
+    b.querySelector("img")!.currentSrc,
+  ]).map((src) => pixels(src, { resizeWidth: side, resizeHeight: side, resizeQuality: "high", premultiplyAlpha: "premultiply" }))]);
 
   if (layers.some((l) => l.width !== side || l.height !== side)) return null; // the browser could not resize them
   const s = shader(canvas, frag(bays.length));
@@ -173,14 +173,13 @@ async function start(canvas: HTMLCanvasElement, img: HTMLImageElement, cut: () =
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  /* Uploading a canvas copy keeps the texture's size known: the browser may hand over a density-corrected image. */
-  const w = Math.min(img.naturalWidth || 1600, 2048), h = Math.round((w * img.naturalHeight) / img.naturalWidth);
-  const copy = document.createElement("canvas");
-  copy.width = w; copy.height = h;
-  copy.getContext("2d")!.drawImage(img, 0, 0, w, h);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, copy);
+  const w = photo.width, h = photo.height;
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, photo);
+  photo.close();
   gl.generateMipmap(gl.TEXTURE_2D);
-  const u = { res: s.at("res"), scale: s.at("scale"), offset: s.at("offset"), cut: s.at("cut"), band: s.at("band"), lod: s.at("lod"), dpr: s.at("dpr"), lens: s.at("lens"), paper: s.at("paper"), side: s.at("side"), bay: s.at("bay"), pic: s.at("pic"), wall: s.at("wall"), ground: s.at("ground") };
+  /* The drawing and the mesh follow the picture at its size on the page; the finished photograph has every pixel of the file. */
+  const coarse = Math.max(0, Math.log2(w / (img.naturalWidth || w)));
+  const u = { res: s.at("res"), scale: s.at("scale"), offset: s.at("offset"), cut: s.at("cut"), band: s.at("band"), lod: s.at("lod"), fine: s.at("fine"), dpr: s.at("dpr"), lens: s.at("lens"), paper: s.at("paper"), side: s.at("side"), bay: s.at("bay"), pic: s.at("pic"), wall: s.at("wall"), ground: s.at("ground") };
   const rgb = (el: Element, name: string) => getComputedStyle(el).getPropertyValue(name).trim().match(/[\da-f]{2}/gi)?.slice(0, 3).map((x) => parseInt(x, 16) / 255) ?? [0.96, 0.96, 0.95];
   gl.uniform1i(s.at("t"), 0); gl.uniform1i(s.at("s"), 1);
   gl.uniform1f(u.side, side);
@@ -206,7 +205,9 @@ async function start(canvas: HTMLCanvasElement, img: HTMLImageElement, cut: () =
     gl.uniform2f(u.scale, sx, sy);
     gl.uniform2f(u.offset, (1 - sx) * fx, (1 - sy) * fy);
     gl.uniform1f(u.dpr, dpr);
-    gl.uniform1f(u.lod, Math.max(0, Math.log2(1 / (k * dpr))));
+    const level = -Math.log2(k * dpr);
+    gl.uniform1f(u.lod, Math.max(coarse, level));
+    gl.uniform1f(u.fine, Math.max(0, level - 0.4));
     gl.uniform1f(u.band, cw < 768 ? 0.2 : 0.14);
     dirty = true; ask();
   };

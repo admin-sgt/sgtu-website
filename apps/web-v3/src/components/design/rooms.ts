@@ -6,20 +6,23 @@
  *
  * Without JavaScript the row scrolls sideways and shows the photographs.
  */
+import { pixels } from "./photo";
 
 /** How far the rooms move for each pixel scrolled. */
 const PACE = 1.9;
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 
 /** A pencil drawing of a photograph: divided by its own blurred negative, only the edges are left. */
-function pencil(img: HTMLImageElement, canvas: HTMLCanvasElement) {
+async function pencil(img: HTMLImageElement, canvas: HTMLCanvasElement) {
+  const photo = await pixels(img.currentSrc);
   const w = (canvas.width = Math.round(canvas.clientWidth * 1.25)), h = (canvas.height = Math.round(canvas.clientHeight * 1.25));
   const g = canvas.getContext("2d");
   if (!g || !w || !h) return;
   // The same crop as the picture's object-fit and object-position.
   const [fx, fy] = getComputedStyle(img).objectPosition.split(" ").map((x) => parseFloat(x) / 100);
-  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k;
-  g.drawImage(img, (w - iw) * fx, (h - ih) * fy, iw, ih);
+  const k = Math.max(w / photo.width, h / photo.height), iw = photo.width * k, ih = photo.height * k;
+  g.drawImage(photo, (w - iw) * fx, (h - ih) * fy, iw, ih);
+  photo.close();
   g.globalCompositeOperation = "saturation"; g.fillStyle = "#808080"; g.fillRect(0, 0, w, h);
   const small = (scale: number, from: CanvasImageSource) => {
     const c = document.createElement("canvas");
@@ -76,6 +79,7 @@ export function walkRooms(root: HTMLElement) {
   };
   measure();
   addEventListener("resize", measure, { passive: true });
+  wide.addEventListener("change", measure); // Safari says it is wide enough only after "resize"
   document.fonts.ready.then(measure);
   addEventListener("scroll", () => { if (pinned) ask(); }, { passive: true });
   view.addEventListener("scroll", ask, { passive: true });
@@ -94,7 +98,7 @@ export function walkRooms(root: HTMLElement) {
     near.disconnect();
     for (const r of rooms) {
       r.img.loading = "eager";
-      const draw = () => { pencil(r.img, r.canvas); r.el.dataset.drawn = ""; };
+      const draw = () => { pencil(r.img, r.canvas).then(() => { r.el.dataset.drawn = ""; }, () => {}); };
       if (r.img.complete && r.img.naturalWidth) draw(); else r.img.addEventListener("load", draw, { once: true });
     }
   }, { rootMargin: "1200px 0px" });
