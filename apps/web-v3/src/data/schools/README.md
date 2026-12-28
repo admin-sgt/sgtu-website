@@ -15,8 +15,12 @@ titles are ignored there, because that page sets its headings by weight instead 
 
 `/business` has its own layout too: `src/pages/business.astro`, `src/components/business/` and
 `src/styles/school-business.css`. Its content is still `business.ts` and `data/programmes.ts`, edited as before.
-Every programme gets a chair in the room by itself, so adding or removing one needs no design work, except that the
-still pictures in `src/media/schools/business/room/` show 11 undergraduate, 4 postgraduate and 1 doctoral place.
+- **Companies**: the cards under the hero are the careers block's `recruiters` and the `org` of each of its `alumni`.
+  A company's logo is matched by name in `src/components/business/logos.ts`; without one its name is set in type.
+- **Student life** shows the student-life items and the news together, each story once.
+- **Programmes**: the plan is drawn from each programme's `duration`. If programmes are added or removed, the live hero
+  follows, but its still pictures in `src/media/schools/business/room/` show 11 undergraduate, 4 postgraduate and
+  1 doctoral place.
 
 The page template (`src/pages/[school].astro`) is the same for every school. Coordinators change
 content, never layout.

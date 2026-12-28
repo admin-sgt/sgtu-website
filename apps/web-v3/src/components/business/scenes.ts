@@ -1,9 +1,9 @@
 /**
- * The three places the room is seen: the hero, the seating plan beside the
- * programmes, and the head of the table at the close. Each hands back what the
- * page needs to steer it; the page works the same without any of them.
+ * The two places the room is seen: the hero, and the head of the table at the
+ * close. Each hands back what the page needs to steer it; the page works the same
+ * without either of them.
  */
-import { drawnBack, ease, gather, headOfTable, seatingPlan, type Area, type Plan, type Pose } from "./plans";
+import { DESK, drawnBack, ease, gather, headOfTable, type Plan, type Pose } from "./plans";
 import { Room, daylight, type View } from "./room";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -56,11 +56,18 @@ export function heroView(w: number, h: number): View {
   return { kind: "front", scale, x: wide ? w / 2 : w * 0.47, y: floor - 2.5 * scale, eye: 2.5, far: 10 };
 }
 
-export async function heroRoom(stage: HTMLElement, seats: number, first: number, told: (i: number, x: number, y: number) => void) {
+/** Where the table top is in front of a chair, in pixels: along it, its far edge, its near edge; and whether the chair is on the far side. */
+export type Place = { x: number; far: number; near: number; across: boolean };
+
+export async function heroRoom(stage: HTMLElement, seats: number, first: number, told: (i: number, at: Place) => void) {
   const canvas = stage.querySelector("canvas")!, room = new Room(canvas, { seats, desks: Math.ceil(seats / 2) });
   const chairs = offered(seats);
   let t = calm.matches ? 1 : 0, wait = 0.35, going = false;
-  const tell = () => { const s = drawnBack(gather(seats, 1).seats[chairs.chosen], 1); told(chairs.chosen, ...room.project(s.x, 0, s.z)); };
+  const board = gather(seats, 1), zs = board.desks.map((d) => d.z), back = Math.min(...zs) - DESK.d / 2, front = Math.max(...zs) + DESK.d / 2;
+  const tell = () => {
+    const s = board.seats[chairs.chosen], at = (z: number) => room.project(s.x, DESK.h, z), middle = (back + front) / 2;
+    told(chairs.chosen, { x: at(middle)[0], far: at(back)[1], near: at(front)[1], across: s.z < middle });
+  };
   const frame = () => room.see(heroView(canvas.clientWidth, canvas.clientHeight));
   const stand = () => { const plan = gather(seats, t); chairs.set(room, plan, (p, k) => drawnBack(p, k)); return plan; };
   let plan = stand();
@@ -87,64 +94,6 @@ export async function heroRoom(stage: HTMLElement, seats: number, first: number,
     begin() { going = true; room.ask(); },
     /** -1 while the room is still being set. */
     at: (x: number, y: number) => (t < 1 ? -1 : chairAt(room, plan.seats, x, y)),
-    dispose: () => room.dispose(),
-  };
-}
-
-/* ── Seating plan ──────────────────────────────────────────────────── */
-type Spot = [x: number, y: number, z: number];
-type Shot = { at: Spot; from: Spot; reach: number };
-const FOV = 26;
-
-/** From above and a little to one side, as close as it can be with the whole group in the frame. */
-export function planView(g: Area, aspect: number): Shot {
-  const up = 0.96, turn = -0.32, high = Math.tan((FOV * Math.PI) / 360) * 0.84, wide = high * aspect;
-  const [su, cu, st, ct] = [Math.sin(up), Math.cos(up), Math.sin(turn), Math.cos(turn)];
-  const back: Spot = [st * cu, su, ct * cu], right: Spot = [ct, 0, -st], over: Spot = [-st * su, cu, -ct * su];
-  const dot = (a: Spot, b: Spot) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const corners = [-1, 1].flatMap((i) => [-1, 1].flatMap((j) => [0, 0.86].map((y): Spot => [g.x + (i * g.w) / 2, y, g.z + (j * g.d) / 2])));
-  let at: Spot = [g.x, 0.3, g.z], far = 10;
-  // Aim at the middle of what is seen, step back until it fits; a few rounds settle it.
-  for (let n = 0; n < 12; n++) {
-    const seen = corners.map((c) => { const v: Spot = [c[0] - at[0], c[1] - at[1], c[2] - at[2]], away = far - dot(v, back); return [dot(v, right) / away, dot(v, over) / away]; });
-    const [x0, x1, y0, y1] = [0, 1].flatMap((k) => { const all = seen.map((s) => s[k]); return [Math.min(...all), Math.max(...all)]; });
-    const mx = ((x0 + x1) / 2) * far, my = ((y0 + y1) / 2) * far;
-    at = [at[0] + right[0] * mx + over[0] * my, at[1] + over[1] * my, at[2] + right[2] * mx + over[2] * my];
-    far *= Math.max((x1 - x0) / 2 / wide, (y1 - y0) / 2 / high);
-  }
-  far = Math.max(far, 7.5); // a desk for one is not a giant's desk
-  return { at, from: [at[0] + back[0] * far, at[1] + back[1] * far, at[2] + back[2] * far], reach: Math.hypot(g.w, g.d) / 2 + 0.7 };
-}
-const between = (a: Spot, b: Spot, k: number): Spot => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
-
-export async function planRoom(stage: HTMLElement, counts: number[]) {
-  const canvas = stage.querySelector("canvas")!, plan = seatingPlan(counts), seats = plan.seats.length;
-  const room = new Room(canvas, { seats, desks: plan.desks.length }, { ...daylight, rule: { ...daylight.rule, strength: 0 } });
-  const chairs = offered(seats);
-  /** The desks and chairs of the other levels are elsewhere in the same room, out of the picture. */
-  const shot = (g: number) => planView(plan.groups[g], canvas.clientWidth / Math.max(1, canvas.clientHeight));
-  let group = 0, k = 1, from: Shot | undefined, now: Shot;
-  const look = () => {
-    const to = shot(group), e = ease(k);
-    now = from && k < 1 ? { at: between(from.at, to.at, e), from: between(from.from, to.from, e), reach: mix(from.reach, to.reach, e) + Math.sin(e * Math.PI) * 2 } : to;
-    room.see({ kind: "look", from: now.from, at: now.at, fov: FOV });
-    room.lightOn(now.at[0], now.at[2], now.reach);
-  };
-  const stand = () => chairs.set(room, plan, (p, o) => drawnBack(p, o, 0.44, -0.42));
-  room.step = (dt) => {
-    let moving = false;
-    if (k < 1) { k = calm.matches ? 1 : Math.min(1, k + dt / 1.5); look(); moving = true; }
-    if (chairs.move(dt)) { stand(); moving = true; }
-    return moving;
-  };
-  canvas.addEventListener("room-size", look);
-  stand();
-  await room.ready();
-  await new Promise<void>((done) => { room.drawn = () => { room.drawn = undefined; done(); }; room.touch(); });
-  return {
-    choose(i: number) { if (i === chairs.chosen) return; chairs.choose(i); room.ask(); },
-    level(g: number) { if (g === group) return; from = now; group = g; k = 0; room.ask(); },
-    at: (x: number, y: number) => chairAt(room, plan.seats, x, y),
     dispose: () => room.dispose(),
   };
 }

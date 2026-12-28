@@ -1,0 +1,33 @@
+---
+/**
+ * Where students have gone, straight after the hero: the companies' visiting
+ * cards on the board table, passed along it one place at a time. A heading and
+ * logos, nothing else. The list is the block's recruiters and the companies its
+ * alumni work for, each once.
+ */
+import Icon from "@/components/Icon.astro";
+import { titleHtml } from "@/data/schools/format";
+import type { CareersBlock } from "@/data/schools/types";
+import table from "@/media/schools/business/room/table.webp";
+import { logoFor } from "./logos";
+import Still from "./Still.astro";
+type Props = { block: CareersBlock };
+const { block: b } = Astro.props;
+const cards = [...new Set([...(b.recruiters ?? []), ...(b.alumni ?? []).map((a) => a.org)])].map((name) => ({ name, logo: logoFor(name) }));
+---
+<section class="placed" id={b.id} aria-labelledby={`${b.id}-title`}>
+  <div class="in"><h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} /></div>
+  <div class="cards" data-cards role="group" aria-labelledby={`${b.id}-title`}>
+    <div class="cards-top">
+      <Still wide={table} narrow={table} sizes={["max(100vw, 120rem)", "80rem"]} widths={[[1353, 2706], [1353, 2706]]} />
+      {[0, 1].map((side) => (
+        <ul>
+          {cards.filter((_, i) => i % 2 === side).map((c) => (
+            <li>{c.logo ? <img src={c.logo.src} width={c.logo.width} height={c.logo.height} alt={c.name} loading="lazy" decoding="async" /> : c.name}</li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+  <div class="in"><button class="cards-hold" type="button" data-hold hidden><Icon name="pause" size={18} /><span>Pause</span></button></div>
+</section>

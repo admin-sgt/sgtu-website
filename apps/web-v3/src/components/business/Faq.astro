@@ -1,5 +1,5 @@
 ---
-/** Questions, already answered: nothing to open. */
+/** Questions to open one at a time. The browser closes the last one as the next opens. */
 import { titleHtml } from "@/data/schools/format";
 import type { FaqBlock } from "@/data/schools/types";
 type Props = { block: FaqBlock };
@@ -11,5 +11,5 @@ const { block: b } = Astro.props;
     <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
     {b.text && <p class="lead">{b.text}</p>}
   </header>
-  <dl>{b.items.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>
+  <div>{b.items.map((f) => <details name={`${b.id}-one`}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
 </div>

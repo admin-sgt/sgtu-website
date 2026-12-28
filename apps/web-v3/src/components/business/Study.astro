@@ -1,55 +1,72 @@
 ---
 /**
- * The programmes, and beside them the room they are taught in: a horseshoe of
- * chairs, a table for a few, a desk for one. A row in the list and its chair in
- * the room are the same thing; point at either.
+ * The programmes as a project plan, the chart managers draw to see a piece of work
+ * whole. Time runs from Class 12 to the right, a column a year; each programme is a
+ * bar as long as it takes, starting when you can start it. The lighter end of a bar
+ * is a year you may choose. A bar is a link to its programme.
  */
 import { titleHtml } from "@/data/schools/format";
 import type { ProgrammesBlock } from "@/data/schools/types";
-import planPgNarrow from "@/media/schools/business/room/plan-1-narrow.webp";
-import planPg from "@/media/schools/business/room/plan-1-wide.webp";
-import planPhdNarrow from "@/media/schools/business/room/plan-2-narrow.webp";
-import planPhd from "@/media/schools/business/room/plan-2-wide.webp";
-import planUgNarrow from "@/media/schools/business/room/plan-0-narrow.webp";
-import planUg from "@/media/schools/business/room/plan-0-wide.webp";
-import { keep, type taught } from "./content";
+import { keep, type Seat, type taught } from "./content";
 import Go from "./Go.astro";
-import Still from "./Still.astro";
 
 type Props = { block: ProgrammesBlock; groups: ReturnType<typeof taught> };
 const { block: b, groups } = Astro.props;
-const stills = [[planUg, planUgNarrow], [planPg, planPgNarrow], [planPhd, planPhdNarrow]] as const;
+
+/** The shortest and the longest a programme takes, in years. An open one ("As per UGC norms") has neither. */
+const takes = (p: Seat) => { const n = (p.duration.match(/\d+(\.\d+)?/g) ?? []).map((x) => Math.ceil(+x)); return n.length ? [Math.min(...n), Math.max(...n)] : undefined; };
+const soonest = (id: string) => Math.min(...(groups.find((g) => g.id === id)?.items ?? []).flatMap((p) => takes(p)?.[0] ?? []), 5);
+/** The first year of each level: a master's follows the shortest bachelor's degree, a doctorate the shortest master's. */
+const first: Record<string, number> = { ug: 1, pg: 1 + soonest("ug") };
+first.phd = first.pg + soonest("pg");
+/** Five years are drawn, and one more column for all that comes after. */
+const COLUMNS = 6;
+const plan = groups.map((g) => {
+  const from = Math.min(COLUMNS, first[g.id] ?? 1);
+  return { ...g, from, bars: g.items.map((p) => {
+    const t = takes(p), span = Math.min(COLUMNS + 1 - from, t?.[1] ?? COLUMNS);
+    return { p, open: !t, span, sure: t && t[0] < span ? t[0] : undefined };
+  }) };
+});
+/** A brochure goes with the level it is about; the other links stay at the top. */
+const about = (label: string) => /^undergraduate/i.test(label) ? "ug" : /^mba/i.test(label) ? "pg" : undefined;
+const links = b.links?.filter((l) => !about(l.label));
+const choice = plan.some((g) => g.bars.some((x) => x.sure === 3 && x.span === 4));
 ---
 <div class="in study">
-  <header>
+  <header class="head">
     {b.kicker && <p class="kick">{b.kicker}</p>}
     <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
-    {b.text && <p class="lead">{b.text}</p>}
-    {b.links && <ul class="goes">{b.links.map((l) => <li><Go {...l} /></li>)}</ul>}
-  </header>
-  <div class="study-room" data-plan-room>
-    {groups.map((_, i) => stills[i] && <Still wide={stills[i][0]} narrow={stills[i][1]} state={String(i)} sizes={["50vw", "100vw"]} widths={[[720, 1440], [480, 780, 1170]]} />)}
-    <canvas aria-hidden="true"></canvas>
-  </div>
-  <div class="study-list">
-    <div class="study-tabs" role="tablist" aria-label="Level of study" hidden data-levels>
-      {groups.map((g, i) => (
-        <button type="button" role="tab" id={`${b.id}-tab-${g.id}`} aria-controls={`${b.id}-${g.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{g.label}<span>{g.items.length}</span></button>
-      ))}
+    <div>
+      {b.text && <p class="lead">{b.text}</p>}
+      {links?.length ? <ul class="goes">{links.map((l) => <li><Go {...l} /></li>)}</ul> : undefined}
     </div>
-    {groups.map((g) => (
-      <section class="study-panel" id={`${b.id}-${g.id}`} role="tabpanel" aria-labelledby={`${b.id}-tab-${g.id}`} data-level>
-        <h3>{g.plural}</h3>
-        <p class="study-note" set:html={keep(b.levelNotes?.[g.id] ?? g.entry)} />
-        <ul>
-          {g.items.map((p) => (
-            <li id={p.row} data-seat={p.seat} data-title={p.title} data-meta={`${p.degree}, ${p.duration}`}>
+  </header>
+  <div class="plan" data-plan>
+    <ol class="plan-years" aria-hidden="true">
+      {Array.from({ length: COLUMNS }, (_, i) => <li>{i < COLUMNS - 1 ? <><span>Year </span>{i + 1}</> : <><span>Year </span>{i + 1}<span> on</span><b>+</b></>}</li>)}
+    </ol>
+    {plan.map((g) => (
+      <section class="plan-level" data-from={g.from} aria-labelledby={`${b.id}-${g.id}`} data-level>
+        <div class="plan-note">
+          <h3 id={`${b.id}-${g.id}`}>{g.plural}</h3>
+          <p set:html={keep(b.levelNotes?.[g.id] ?? g.entry)} />
+          {g.id === "ug" && choice && (
+            <ul class="plan-key">
+              <li>After three years, a bachelor's degree</li>
+              <li>After four, Honours or Honours with Research</li>
+            </ul>
+          )}
+          {b.links?.filter((l) => about(l.label) === g.id).map((l) => <Go {...l} />)}
+        </div>
+        <p class="plan-from">{g.entry}</p>
+        <ul class="plan-bars">
+          {g.bars.map(({ p, open, span, sure }) => (
+            <li id={p.row} data-seat={p.seat} data-title={p.title} data-meta={`${p.degree}, ${p.duration}`} data-from={g.from} data-span={span} data-sure={sure} data-open={open || undefined}>
               <a href={p.href}>
-                <span class="row-degree">{p.degree}</span>
-                <strong>{p.title}</strong>
-                {p.specialisations && <span class="row-more">{p.specialisations.join(", ")}</span>}
-                {p.tags && <span class="row-more">{p.tags.join(", ")}</span>}
-                <span class="row-time">{p.duration}</span>
+                <span class="plan-bar" aria-hidden="true"></span>
+                <span class="plan-name"><span>{p.degree}</span> <strong>{p.title}</strong>{[...(p.specialisations ?? []), ...(p.tags ?? [])].filter((x) => !p.title.includes(x)).map((x) => <em>{x}</em>)}</span>
+                <span class="plan-time">{p.duration}</span>
               </a>
             </li>
           ))}

@@ -1,6 +1,4 @@
-/** Behaviour for the Business School page. Everything here improves a page that already works without it. */
-import { initTabs } from "@/scripts/tabs";
-
+/** Behaviour for the School of Commerce and Management page. Everything here improves a page that already works without it. */
 const $ = <T extends Element = HTMLElement>(q: string, from: ParentNode = document) => from.querySelector<T>(q);
 const all = <T extends Element = HTMLElement>(q: string, from: ParentNode = document) => [...from.querySelectorAll<T>(q)];
 /** Runs once, when an element is within `margin` of the screen. */
@@ -13,6 +11,9 @@ const spare = (run: () => void) => {
   const then = () => ("requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 1200 }) : setTimeout(run, 200));
   if (document.readyState === "complete") then(); else addEventListener("load", then, { once: true });
 };
+/** Pictures off to the side, or in a drawing not drawn yet, are not fetched by the browser on its own; these are, once they are two screens away. */
+const fetchAll = (row: Element) => near(row, "200% 0px", () => all<HTMLImageElement>("img", row).forEach((i) => { i.loading = "eager"; }));
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 /** Asked before the 3D engine is fetched, so nobody downloads what they will not see. */
 const canDraw = () => {
   if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return false;
@@ -62,79 +63,76 @@ if (bar) {
   }).observe(masthead);
 }
 
-/* 2. Programmes: one level at a time. A row and its chair are one thing. */
-const rows = all("[data-seat]").sort((a, b) => +a.dataset.seat! - +b.dataset.seat!);
-const panels = all("[data-level]"), tabs = $("[data-levels]"), planStage = $("[data-plan-room]");
-let plan: Awaited<ReturnType<typeof import("./scenes").planRoom>> | undefined;
-let level = 0;
-const levelOf = (row: HTMLElement) => panels.findIndex((p) => p.contains(row));
-/** The row last pointed at in each level, so a level is found as it was left. */
-const last = panels.map((p) => rows.find((r) => p.contains(r)));
+/* 2. The companies' cards: handed along the table one place at a time, the far row to the left and the near row to the right. */
+const table = $("[data-cards]"), hold = $<HTMLButtonElement>("[data-hold]");
+if (table) fetchAll(table);
+if (table && !calm.matches) {
+  const rows = all("ul", table);
+  let seen = false, over = false, held = false, turn = 0, timer = 0;
+  const pass = async () => {
+    const row = rows[turn++ % rows.length], left = row === rows[0], cards = [...row.children] as HTMLElement[], step = cards[1].offsetLeft - cards[0].offsetLeft;
+    if (!left) row.prepend(cards.at(-1)!);
+    const line = [...row.children] as HTMLElement[], shown = Math.ceil(row.clientWidth / step) + 2;
+    const moves = line.map((c, i) => c.animate({ translate: left ? ["0 0", `${-step}px 0`] : [`${-step}px 0`, "0 0"] }, { duration: 900, delay: Math.max(0, Math.min(left ? i : shown - i, shown)) * 45, easing: "cubic-bezier(.5, 0, .15, 1)", fill: "both" }));
+    await Promise.all(moves.map((m) => m.finished)).catch(() => {});
+    if (left) row.append(line[0]);
+    moves.forEach((m) => m.cancel());
+  };
+  const next = () => { clearTimeout(timer); if (seen && !over && !held && !document.hidden) timer = window.setTimeout(() => { void pass(); next(); }, 1250); };
+  new IntersectionObserver((es) => { seen = es.at(-1)!.isIntersecting; next(); }, { threshold: 0.2 }).observe(table);
+  table.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { over = true; next(); } });
+  table.addEventListener("pointerleave", () => { over = false; next(); });
+  document.addEventListener("visibilitychange", next);
+  if (hold) {
+    hold.hidden = false;
+    hold.addEventListener("click", () => { held = !held; hold.toggleAttribute("data-held", held); $("span", hold)!.textContent = held ? "Play" : "Pause"; next(); });
+  }
+}
+
+/* 3. Programmes: a plan drawn from left to right, as the years pass. The years a bar covers light up with it. */
+const rows = all("[data-seat]").sort((a, b) => +a.dataset.seat! - +b.dataset.seat!), years = all("[data-plan] .plan-years li");
+/** Hides a drawing until it is reached, then draws it. Set from here, so that without this script nothing is hidden. */
+const draw = (el: HTMLElement, margin: string) => { if (calm.matches) return; el.dataset.wait = ""; near(el, margin, () => { delete el.dataset.wait; }); };
+all("[data-level]").forEach((level) => draw(level, "0px 0px -18% 0px"));
 const pick = (row?: HTMLElement) => {
-  if (!row) return;
   rows.forEach((r) => r.toggleAttribute("data-on", r === row));
-  last[levelOf(row)] = row;
-  plan?.choose(+row.dataset.seat!);
+  const from = +(row?.dataset.from ?? 0), to = from + +(row?.dataset.span ?? 0);
+  years.forEach((y, i) => y.toggleAttribute("data-on", i + 1 >= from && i + 1 < to));
 };
-const open = tabs && initTabs(tabs, (i) => {
-  level = i;
-  if (planStage) planStage.dataset.level = String(i);
-  plan?.level(i);
-  pick(last[i]);
-});
 rows.forEach((r) => {
   r.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pick(r); });
+  r.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") pick(); });
   r.addEventListener("focusin", () => pick(r));
+  r.addEventListener("focusout", () => pick());
 });
-/** Someone who comes for one programme keeps it chosen until they scroll on. */
-let held = false;
-for (const by of ["touchmove", "wheel", "keydown"]) addEventListener(by, () => { held = false; }, { passive: true });
-/** A chair chosen in the hero leads to its own row here. */
+/** A chair chosen in the hero leads to its own bar here, and the bar stays lit until another is pointed at. */
 const follow = () => {
   const row = location.hash.startsWith("#p-") ? document.getElementById(location.hash.slice(1)) : undefined;
   if (!row || !rows.includes(row)) return;
-  const i = levelOf(row);
-  if (i !== level) open?.(i);
-  held = true;
+  delete row.closest<HTMLElement>("[data-level]")!.dataset.wait;
   pick(row);
   row.scrollIntoView({ block: "center" });
 };
 addEventListener("hashchange", follow);
 if (location.hash) follow();
-if (planStage) {
-  near(planStage, "700px 0px", async () => {
-    plan = await furnish(planStage, (s) => s.planRoom(planStage, panels.map((p) => rows.filter((r) => p.contains(r)).length)));
-    if (!plan) return;
-    plan.level(level); pick(last[level]);
-    $("canvas", planStage)!.addEventListener("room-lost", () => { plan = undefined; planStage.removeAttribute("data-over"); });
-    const at = (e: PointerEvent | MouseEvent) => { const r = planStage.getBoundingClientRect(); return plan && rows[plan.at(e.clientX - r.left, e.clientY - r.top)]; };
-    const seen = (row?: HTMLElement) => row && !row.closest("[hidden]") ? row : undefined;
-    planStage.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const row = seen(at(e)); planStage.toggleAttribute("data-over", !!row); if (row) pick(row); });
-    planStage.addEventListener("click", (e) => pick(seen(at(e))));
-  });
-  // Without a mouse, the row passing under the room is the one shown.
-  if (matchMedia("(hover: none), (max-width: 63.99rem)").matches) {
-    const io = new IntersectionObserver((es) => { const e = es.filter((x) => x.isIntersecting).at(-1); if (e && !held) pick(e.target as HTMLElement); }, { rootMargin: "-58% 0px -36% 0px" });
-    rows.forEach((r) => io.observe(r));
-  }
-}
 
-/* 3. Hero: the class becomes a board, and a chair is offered. */
+/* 4. Hero: the class becomes a board, and a chair is offered, with a name plate on the table in front of it. */
 const hero = $("[data-hero]"), heroStage = $("[data-hero-room]"), card = $<HTMLAnchorElement>("[data-seat-card]");
 if (hero && heroStage && card && rows.length) spare(async () => {
   const first = +heroStage.dataset.first!, canvas = $("canvas", heroStage)!;
   const label = (i: number) => { const row = rows[i]; $("strong", card)!.textContent = row.dataset.title!; $("span", card)!.textContent = row.dataset.meta!; card.hash = row.id; };
-  const room = await furnish(heroStage, (s) => s.heroRoom(heroStage, rows.length, first, (i, x, y) => {
+  const room = await furnish(heroStage, (s) => s.heroRoom(heroStage, rows.length, first, (i, { x, far, near, across }) => {
     label(i);
-    // Beside the chair's feet, and always inside the picture.
-    const w = card.offsetWidth, gap = canvas.clientWidth * 0.034 + 8;
-    card.style.setProperty("--x", `${Math.round(Math.max(16, Math.min(canvas.clientWidth - w - 16, x + gap)))}px`);
+    // On the wood, clear of both rows of chairs. Where the table is too narrow for that, clear of the chair it names.
+    const w = card.offsetWidth, h = card.offsetHeight, y = h <= near - far ? (far + near - h) / 2 : across ? far : near - h;
+    card.style.setProperty("--x", `${Math.round(Math.max(16, Math.min(canvas.clientWidth - w - 16, x - w / 2)))}px`);
     card.style.setProperty("--y", `${Math.round(y)}px`);
+    card.toggleAttribute("data-across", across);
     card.dataset.out = "";
   }));
   if (!room) return;
   let lost = false;
-  canvas.addEventListener("room-lost", () => { lost = true; hero.removeAttribute("data-over"); label(first); }); // the chair chosen in the still
+  canvas.addEventListener("room-lost", () => { lost = true; hero.removeAttribute("data-over"); label(first); card.removeAttribute("data-across"); }); // the chair chosen in the still
   new IntersectionObserver((es, io) => { if (es.some((e) => e.intersectionRatio > 0.4)) { io.disconnect(); room.begin(); } }, { threshold: [0, 0.41, 0.7] }).observe(canvas);
   const at = (e: MouseEvent) => {
     const r = canvas.getBoundingClientRect(), t = e.target as Element;
@@ -146,7 +144,51 @@ if (hero && heroStage && card && rows.length) spare(async () => {
   hero.addEventListener("click", (e) => { const i = at(e); if (i < 0) return; room.choose(i); if (mouse) location.hash = rows[i].id; });
 });
 
-/* 4. Partners: a university and its route light up together. */
+/* 5. How you learn: the arrow is drawn once, from the first step to the last. */
+const steps = $("[data-steps]");
+if (steps) { fetchAll(steps); draw(steps, "0px 0px -20% 0px"); }
+
+/* 6. Student life: on a wide screen the section holds still while the page's own scroll moves the shelf along. */
+const shelf = $("[data-shelf]");
+if (shelf) fetchAll(shelf);
+if (shelf && !calm.matches) {
+  const pin = $("[data-shelf-pin]", shelf)!, view = $("[data-shelf-view]", shelf)!, run = $("ul", view)!, along = $("[data-shelf-along]", shelf);
+  /** How far the shelf goes for each pixel scrolled. */
+  const PACE = 1.8, wide = matchMedia("(min-width: 64rem) and (min-height: 35rem), (min-width: 48rem) and (min-height: 60rem)");
+  let pinned = false, travel = 0, frame = 0;
+  const top = () => parseFloat(getComputedStyle(pin).insetBlockStart) || 0, length = () => Math.max(1, shelf.offsetHeight - pin.offsetHeight);
+  const move = () => {
+    frame = 0;
+    const k = pinned ? Math.min(1, Math.max(0, (top() - shelf.getBoundingClientRect().top) / length())) : travel > 0 ? view.scrollLeft / travel : 1;
+    if (pinned) run.style.transform = `translate3d(${(-k * travel).toFixed(1)}px,0,0)`;
+    if (along) along.style.scale = `${Math.max(0.04, k).toFixed(4)} 1`;
+  };
+  const ask = () => { frame ||= requestAnimationFrame(move); };
+  const measure = () => {
+    pinned = wide.matches;
+    shelf.toggleAttribute("data-pinned", pinned);
+    if (!pinned) run.style.transform = "";
+    travel = Math.max(0, run.scrollWidth - view.clientWidth);
+    shelf.style.blockSize = pinned ? `${pin.offsetHeight + Math.round(travel / PACE)}px` : "";
+    move();
+  };
+  measure();
+  new ResizeObserver(measure).observe(run);
+  addEventListener("resize", measure, { passive: true });
+  addEventListener("scroll", () => { if (pinned) ask(); }, { passive: true });
+  view.addEventListener("scroll", ask, { passive: true });
+  /* Tabbing to a picture that is off to the side brings it in. */
+  run.addEventListener("focusin", (e) => {
+    if (!pinned) return;
+    view.scrollLeft = 0;
+    const r = (e.target as HTMLElement).closest("li")!, from = run.getBoundingClientRect().left, b = r.getBoundingClientRect();
+    if (b.left >= 0 && b.right <= view.clientWidth) return;
+    const want = Math.min(1, Math.max(0, (b.left - from + b.width / 2 - view.clientWidth / 2) / Math.max(1, travel)));
+    scrollTo({ top: scrollY + shelf.getBoundingClientRect().top - top() + want * length(), behavior: "instant" });
+  });
+}
+
+/* 7. Partners: a university and its route light up together. */
 const world = $("[data-world]");
 if (world) {
   near(world, "-25% 0px", () => { world.dataset.drawn = ""; });
@@ -157,7 +199,7 @@ if (world) {
   });
 }
 
-/* 5. Closing: the last chair is drawn back as you arrive. */
+/* 8. Closing: the last chair is drawn back as you arrive. */
 const end = $("[data-closing-room]");
 if (end) near(end, "700px 0px", async () => {
   const room = await furnish(end, (s) => s.closingRoom(end, rows.length || 16));
