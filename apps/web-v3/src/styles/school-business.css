@@ -252,6 +252,12 @@
   .biz .cards ul { flex-wrap: nowrap; justify-content: flex-start; margin-inline: -15cqi; padding-inline-start: 6cqi; }
   .biz .cards ul + ul { padding-inline-start: 0; }
 }
+/* Where they cannot, on a phone: three to a row on a flatter table, so it stays short. */
+@media (max-width: 47.99rem) and ((scripting: none) or (prefers-reduced-motion: reduce)) {
+  .biz .cards { --between: 0.625rem; --card: calc((var(--in) - 2 * var(--between)) / 3); }
+  .biz .cards-top { gap: var(--between); rotate: x 8deg; }
+  .biz .cards li { padding: 0.375rem; font-size: 0.9375rem; }
+}
 @media (min-width: 48rem) {
   .biz .cards { --card: 10.75rem; --between: 1.25rem; perspective: 90rem; }
   .biz .cards-top { gap: 1.625rem; padding-block: 2.125rem; }

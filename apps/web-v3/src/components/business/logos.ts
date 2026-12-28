@@ -6,12 +6,15 @@
  *
  * Sources, 28 Dec 2026. The school's 2026 undergraduate brochure: Berger Paints, Cipla,
  * Fortis, HCL, IndiaMART, Urban Company. Its MBA in FinTech page: Deloitte. The
- * company's own website: DLF, Experion, IDFC First Bank, KPMG, Medanta, Paytm.
+ * company's own website: Artemis Hospitals, BYJU'S, Cvent, DLF, Experion, IDFC First Bank,
+ * KPMG, M3M, Medanta, Paras Health, Park Hospital, Paytm. The school's own home page: CK Birla
+ * Group, HikeEdu, Kohinoor Hospital, Learning Routes, Lido, NSIC, QRG Health City, Rivigo, SMC,
+ * SRVA Education.
  * The partner's own website: University of Kent, Utah Tech University, Universiti
  * Teknologi Malaysia, SGT Hospital. Keele's is the one the site already has.
  * Wikimedia Commons: Accenture, Amazon, Concentrix, Grant Thornton, IBM, Indiabulls,
  * Nagarro, TCS, Tech Mahindra, vivo, Wipro. Set in type: Khatabook, PROS Healthcare,
- * and the ministry, whose logo carries the State Emblem of India.
+ * True Asset Consultancy, and the ministry, whose logo carries the State Emblem of India.
  */
 import type { ImageMetadata } from "astro";
 import { recruiters } from "@/data/recruiters";

@@ -10,9 +10,12 @@
  *   would be. Prof. Nikhil Monga, here before, now has a dean's page only under /gbs.
  * - Prof. Tanushri Purohit is on the /gbs faculty page and in the school's journal, but
  *   not on the /cm faculty page.
- * - MBA entry: the brochure asks for 50% in graduation, the programme pages for 55%.
+ * - MBA entry: the four MBA pages ask for 55% in graduation and admit on merit, which is what we
+ *   say. The MBA brochure asks for 50% and a CAT, MAT, XAT or CMAT score.
  * - No placement figures are published, so the page shows companies, not numbers.
- *   Companies: the brochures' recruiters, and where the brochure's alumni work.
+ *   Companies: the 24 logos on the school's home page, the brochures' recruiters, and where the
+ *   brochures' alumni work. Left out: the seal of the University of California, which the home page
+ *   shows among the companies.
  * - Akshay Mattas: the 2026 brochure says Consultant, MeitY; the alumni page says Genpact. We use the brochure.
  */
 import type { School } from "./types";
@@ -68,7 +71,7 @@ export const businessSchool: School = {
       schools: ["cm"],
       levelNotes: {
         ug: "Three- or four-year BBA and B.Com. degrees after Class 12, eight BBA programmes, and a five-year integrated BBA-MBA.",
-        pg: "Two-year MBAs. Apply with a graduation score of 50-55% and a CAT, MAT, XAT or CMAT score; selection is by interview.",
+        pg: "Two-year MBAs. Apply with at least 55% in graduation. Admission is merit-based, with a personal interview; CAT, MAT, XAT and CMAT scores are accepted.",
         phd: "Doctoral research in commerce and management, under UGC norms.",
       },
       links: [
@@ -133,7 +136,7 @@ export const businessSchool: School = {
       nav: "Student life",
       kicker: "Beyond the classroom",
       title: "Conclaves, clubs and a *fest*.",
-      text: "Debate the Union Budget with economists, pitch at the Entrepreneurship Conclave, run a club or put on AURA, the school's own fest.",
+      text: "Debate the Union Budget with economists, meet founders at the Entrepreneurship Conclave, run a club or put on AURA, the school's own fest.",
       items: [
         { photo: { src: img("home/cm-event.webp"), alt: "" }, meta: "Fest", title: "AURA", text: "The commerce and management fest: IPL auction, a fashion show, street theatre and more." },
         { photo: { src: asset("/assets/images/life-at-sgt/news-and-events/job-seekers2.webp"), alt: "" }, meta: "February 2026", title: "Union Budget Conclave", text: "From job seekers to job creators: the 2026 Budget and Viksit Bharat@2047.", href: live("/life-at-sgt/news-and-events/from-job-seekers-to-job-creators") },
@@ -149,7 +152,7 @@ export const businessSchool: School = {
       nav: "People",
       kicker: "Faculty",
       title: "Teachers who have *managed*.",
-      text: "Faculty hold doctorates and bring an average of ten years' work experience to class.",
+      text: "Most of our faculty hold doctorates, and they bring an average of ten years' work experience to class.",
       people: [
         { name: "Dr. Birajit Mohanty", role: "Dean", area: "Accounting and finance", photo: face("dean-cm.jpg", "Dr. Birajit Mohanty"), href: cm("professors/dr-birajit-mohanty.html") },
         { name: "Dr. Chand Prakash Saini", role: "Associate Dean", photo: face("dr-chand-saini.webp", "Dr. Chand Prakash Saini"), href: cm("professors/dr-chand-prakash-saini.html") },
@@ -198,10 +201,15 @@ export const businessSchool: School = {
         { name: "Harshit Mishra", role: "Credit Manager", org: "Khatabook" },
         { name: "Priyancy Dhingra", role: "Director", org: "PROS Healthcare" },
         { name: "Pooja Tanwar", role: "Senior Executive, HR", org: "Experion" },
+        { name: "Sarvesh Yadav", role: "Co-founder and Director", org: "True Asset Consultancy" },
+        { name: "Abhishek", role: "Deputy Manager", org: "Max Healthcare" },
       ],
       recruiters: [
-        "Deloitte", "Amazon", "KPMG", "Accenture", "IBM", "Grant Thornton", "TCS", "Wipro", "IDFC First Bank", "HCL", "Paytm", "Tech Mahindra",
-        "Max Healthcare", "Medanta", "Fortis", "Cipla", "DLF", "Nagarro", "vivo", "Urban Company", "Concentrix", "IndiaMART", "Berger Paints", "Indiabulls",
+        "Deloitte", "Amazon", "KPMG", "Accenture", "IBM", "Grant Thornton", "TCS", "Wipro",
+        "IDFC First Bank", "HCL", "CK Birla Group", "Medanta", "DLF", "Artemis Hospitals", "Paytm", "Cvent",
+        "Fortis", "Tech Mahindra", "M3M", "Max Healthcare", "BYJU'S", "Cipla", "SMC", "Paras Health",
+        "Nagarro", "Berger Paints", "Park Hospital", "vivo", "NSIC", "Urban Company", "QRG Health City", "Concentrix",
+        "Rivigo", "IndiaMART", "Kohinoor Hospital", "Indiabulls", "HikeEdu", "Learning Routes", "Lido", "SRVA Education",
       ],
       links: [
         { label: "Corporate Resource Centre", href: placementsUrl },
@@ -255,7 +263,7 @@ export const businessSchool: School = {
       title: "Before you *apply*.",
       items: [
         { q: "Which MBA is right for me?", a: "Choose the Dual Specialisation MBA to combine two of marketing, finance, HR, operations, entrepreneurship and international business. Choose FinTech, Business Analytics or Healthcare Management if you already know your sector." },
-        { q: "What do I need to apply for an MBA?", a: "A bachelor's degree in any subject (50% for the Dual Specialisation MBA, 55% for the others) and a CAT, MAT, XAT or CMAT score. Selection includes a personal interview." },
+        { q: "What do I need to apply for an MBA?", a: "A bachelor's degree in any subject with at least 55% marks. Admission is merit-based and includes a personal interview. CAT, MAT, XAT and CMAT scores are accepted." },
         { q: "BBA or B.Com.?", a: "A BBA builds management skills, in eight flavours, from analytics to digital marketing. A B.Com. goes deeper into accounting and finance, including an international accounting track." },
         { q: "Are there scholarships?", a: "Merit scholarships of up to 100% are available, based on your marks, CUET percentile or sports." },
       ],
