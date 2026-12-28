@@ -11,7 +11,7 @@
  * Motion   Scroll-linked, so nothing runs when nothing moves. It is all inside
  *          "no-preference" and @supports: without it, things are simply finished.
  */
-@property --cut { syntax: "<percentage>"; inherits: true; initial-value: 47%; }
+@property --cut { syntax: "<percentage>"; inherits: true; initial-value: 30%; }
 @property --open { syntax: "<number>"; inherits: true; initial-value: 1; }
 
 /* One bar at a time: the masthead scrolls away here and the school's own bar takes its place. */
@@ -94,14 +94,38 @@
   .sod .hero-actions { flex-wrap: nowrap; }
 }
 
-.sod .hero-stage { --cut: 47%; position: relative; flex: 1 1 auto; min-block-size: max(19rem, 34svh); overflow: hidden; background: var(--paper); isolation: isolate; }
-.sod .hero-stage .hero-img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 16%; }
+.sod .hero-stage { container: stage / size; --cut: 30%; --least: max(19rem, 34svh); position: relative; flex: 1 1 var(--least); min-block-size: var(--least); overflow: hidden; background: var(--paper); isolation: isolate; }
+/* Each subject keeps its colours wherever it appears: a wall, the ground, and the one strong part of a drawing. */
+.sod [data-bay] { --wall: #f4f5f2; --ground: #f4f5f2; }
+.sod [data-bay="communication"] { --wall: #bcdcee; --ground: #a9cfe4; --part: #0f64b5; }
+.sod [data-bay="interior"] { --wall: #cfc4ea; --ground: #b9acdb; --part: #7452cf; }
+.sod [data-bay="product"] { --wall: #f3b9c6; --ground: #f3b9c6; --part: #e43f68; }
+.sod [data-bay="animation"] { --wall: #45b978; --ground: #3aa869; --part: #f04f7a; }
+/* Its name, on a tab of paper; the whole picture is the way in to the programme. */
+.sod .subject { position: absolute; inset: 0; color: var(--ink); text-decoration: none; }
+.sod .subject span { position: absolute; inset: 0 auto auto 0; max-inline-size: 100%; padding: 0.45rem 0.8rem 0.5rem; background: var(--paper); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; }
+.sod .subject:hover span { background: var(--ink); color: #fff; }
+.sod .subject:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--paper); }
+/* Five bays of equal width, one for each subject, standing on the tape. */
+.sod .bays { position: absolute; inset: 0 0 3.5rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.sod .bay { position: relative; overflow: hidden; container-type: size; }
+.sod .hero-photo .bay::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--ground) calc(0.2 * min(105cqi, 91cqb)), var(--wall) 0); }
+.sod .piece { --s: min(105cqi, 91cqb); position: absolute; inset: auto auto 0 calc(50% - var(--s) / 2); inline-size: var(--s); block-size: var(--s); }
+.sod .bay[data-bay="product"] .piece { inset-block: 0 auto; } /* the lamp hangs */
+.sod .hero-stage .hero-img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 80% 40%; }
 /* The drawing without WebGL: the photograph dodged by its own blurred negative leaves only its edges, as a pencil would. */
-.sod .hero-sketch { position: absolute; inset: 0; isolation: isolate; filter: contrast(1.25); mix-blend-mode: multiply; }
+.sod .hero-sketch .bay { isolation: isolate; mix-blend-mode: multiply; }
+.sod .hero-sketch [data-bay="fashion"] { filter: contrast(1.25); }
 .sod .hero-sketch .hero-img { filter: grayscale(1); }
 .sod .hero-sketch .hero-dodge { filter: grayscale(1) invert(1) blur(7px); mix-blend-mode: color-dodge; }
-.sod .hero-photo { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--cut)); }
-.sod .hero-stage canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; touch-action: pan-y; }
+/* Where the picture is not wide enough for five abreast: two bays, then three. */
+@container stage (max-aspect-ratio: 2/1) {
+  .sod .bays { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .sod .bay { grid-column: span 2; }
+  .sod .bay:is([data-bay="communication"], [data-bay="fashion"]) { grid-column: span 3; order: -1; }
+}
+.sod .hero-photo { clip-path: inset(0 0 0 var(--cut)); }
+.sod .hero-stage canvas { position: absolute; inset: 0; inline-size: 100%; block-size: calc(100% - 3.5rem); opacity: 0; }
 .sod .hero-stage[data-gl] canvas { opacity: 1; }
 .sod .hero-stage[data-gl] .hero-sketch { visibility: hidden; }
 .sod .hero-tape { position: absolute; inset: auto 0 0; block-size: 3.5rem; overflow: hidden; background: var(--tape); color: var(--ink); }
@@ -114,8 +138,8 @@
 .sod .hero-foot > p { color: var(--soft); }
 .sod .hero-foot ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; font-weight: 600; }
 @media (max-width: 47.99rem) {
-  .sod .hero-stage { flex: none; block-size: 24rem; }
-  .sod .hero-stage .hero-img { object-position: 34% 30%; }
+  .sod .hero-stage { flex: none; block-size: 29rem; }
+  .sod .subject span { padding: 0.35rem 0.55rem 0.4rem; font-size: 0.8125rem; }
   .sod h1 span:nth-child(2):not(:last-child) { text-indent: 0.35em; }
 }
 
@@ -202,7 +226,61 @@
 /* ── About ─────────────────────────────────────────────────────────── */
 .sod .about { display: grid; gap: 2.25rem; }
 .sod .about h2 { font-size: clamp(3rem, 1.4rem + 5.6vw, 7rem); letter-spacing: -0.045em; }
-.sod .about-img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 740 / 498; object-fit: cover; }
+/* The five subjects: the photograph, then a drawing for each of the others. */
+.sod .about-set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.sod .about-set li { position: relative; overflow: hidden; aspect-ratio: 1 / 1.2; background: var(--wall); }
+.sod .about-set li:first-child { grid-column: 1 / -1; aspect-ratio: 740 / 498; }
+.sod .about-img, .sod .drawing { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+@media (min-width: 40rem) {
+  .sod .about-set { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); aspect-ratio: 740 / 560; }
+  .sod .about-set li { grid-column: span 2; aspect-ratio: auto; }
+  .sod .about-set li:nth-child(-n + 2) { grid-column: span 3; aspect-ratio: auto; }
+}
+@media (min-width: 64rem) { .sod .about-set { place-self: stretch; } }
+@media (min-width: 64rem) and (max-width: 93.99rem) { .sod .about-set .subject span { padding-inline: 0.65rem; font-size: 0.875rem; } }
+@media (min-width: 64rem) and (max-width: 89.99rem) { .sod .about-set { aspect-ratio: 740 / 620; } } /* room for names on two lines */
+.sod .drawing { overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sod .drawing :is(.fill, .key) { fill: #fff; }
+.sod .drawing :is(.ink, .dot) { fill: var(--ink); }
+.sod .drawing .tint { fill: var(--part); }
+.sod .drawing .pale { fill: color-mix(in srgb, var(--part) 22%, #fff); }
+.sod .drawing :is(.bare, .d-letter .tint) { stroke: none; }
+.sod .drawing .thin { stroke-width: 0.9; opacity: 0.55; }
+.sod .drawing .axis { stroke-dasharray: 9 3 1.5 3; opacity: 0.8; }
+.sod .drawing .wall { stroke-width: 9; stroke-linecap: butt; stroke-linejoin: miter; }
+.sod .drawing .rib { stroke-width: 0.8; opacity: 0.6; }
+.sod .drawing .next { opacity: 0.45; }
+.sod .drawing text { fill: var(--ink); stroke: none; font: 600 10.5px var(--font-sans); text-anchor: middle; }
+.sod .d-letter g { stroke-width: 3.9; }
+.sod .d-letter g .thin { stroke-width: 2.2; }
+.sod .d-letter g .tint { stroke: none; }
+/* Each drawing is made in front of you once, and again when it is pointed at (page.ts says when). */
+@media (prefers-reduced-motion: no-preference) {
+  .sod [data-play] .drawing { --ease: cubic-bezier(0.3, 0, 0.15, 1); }
+  .sod [data-play] .line { stroke-dasharray: 1; animation: sod-line 1.3s var(--ease) both; }
+  .sod [data-play] .late, .sod [data-play] .d-letter .tint { animation: sod-show 0.4s 1.1s both; }
+  .sod [data-play] .d-letter .tint { animation-delay: 0.95s; }
+  .sod [data-play] .late.two { animation-delay: 1.3s; }
+  .sod [data-play] .late.three { animation-delay: 1.5s; }
+  .sod [data-play] .arrow { animation: sod-arrow 1s 0.9s var(--ease) both; }
+  .sod [data-play] .door { transform-origin: 52px 264px; animation: sod-door 0.9s 1s var(--ease) both; }
+  .sod [data-play] .part { animation: sod-part 1.1s 0.25s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+  .sod .p1 { --from: 72px; } .sod .p2 { --from: 78px; } .sod .p3 { --from: 0px; } .sod .p4 { --from: -20px; }
+  /* Frame by frame, as it would be drawn: the ball, the frames it leaves behind, and the time they take. */
+  .sod [data-play] .ball { transform-origin: 148px 96px; animation: sod-ball 0.96s 0.4s step-end both; }
+  .sod [data-play] .head { animation: sod-head 0.96s 0.4s steps(8, end) both; }
+  .sod [data-play] .skins ellipse { animation: sod-show 0.3s 1.5s both; }
+  .sod [data-play] .skins .fill { animation: sod-show 1ms calc(0.4s + var(--n) * 0.12s) both; }
+  .sod .skins ellipse:nth-of-type(1) { --n: 1; } .sod .skins ellipse:nth-of-type(2) { --n: 2; } .sod .skins ellipse:nth-of-type(3) { --n: 3; } .sod .skins ellipse:nth-of-type(4) { --n: 4; } .sod .skins ellipse:nth-of-type(5) { --n: 5; } .sod .skins ellipse:nth-of-type(6) { --n: 6; } .sod .skins ellipse:nth-of-type(7) { --n: 7; } .sod .skins ellipse:nth-of-type(8) { --n: 8; }
+  .sod [data-play="wait"] .drawing * { animation-play-state: paused !important; }
+}
+@keyframes sod-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sod-show { from { opacity: 0; } }
+@keyframes sod-arrow { from { transform: translate(70px, 90px); } }
+@keyframes sod-door { from { transform: rotate(90deg); } }
+@keyframes sod-part { from { transform: translateY(var(--from)); } }
+@keyframes sod-head { from { transform: translateX(-120px); } }
+@keyframes sod-ball { 0% { transform: translate(-120px, 0px) rotate(0deg) scale(1, 1); } 12.5% { transform: translate(-105px, 7.19px) rotate(-46.22deg) scale(0.95, 1.08); } 25% { transform: translate(-90px, 28.75px) rotate(-27.55deg) scale(0.9, 1.17); } 37.5% { transform: translate(-75px, 64.69px) rotate(-19.18deg) scale(0.85, 1.25); } 50% { transform: translate(-60px, 122px) rotate(0deg) scale(1.33, 0.67); } 62.5% { transform: translate(-45px, 64.69px) rotate(19.18deg) scale(0.85, 1.25); } 75% { transform: translate(-30px, 28.75px) rotate(27.55deg) scale(0.9, 1.17); } 87.5% { transform: translate(-15px, 7.19px) rotate(46.22deg) scale(0.95, 1.08); } }
 .sod .about-copy { display: grid; gap: 1.1rem; align-content: center; max-inline-size: 38rem; }
 .sod .about-copy p { color: var(--soft); }
 .sod .about-copy p:first-child { color: var(--ink); font: 400 clamp(1.3125rem, 1.1rem + 0.7vw, 1.75rem) / 1.32 var(--font-serif); letter-spacing: -0.01em; }

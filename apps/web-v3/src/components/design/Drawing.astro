@@ -1,0 +1,106 @@
+---
+/**
+ * The thinking behind each hero piece, as a working drawing: a letter being
+ * constructed, a room in plan, a lamp taken apart and a ball timed to bounce.
+ * They are illustrations, never student work. Each one draws itself when it is
+ * first seen and again when pointed at (page.ts); without that it is simply finished.
+ */
+import { lampWidth, type FormId } from "./forms";
+type Props = { id: FormId };
+const { id } = Astro.props;
+const r = (n: number) => Math.round(n * 10) / 10;
+
+/* Communication: Fraunces "a" at its heaviest, in font units, with the points its curves turn on. */
+const letter = "M272 46.5L272 53.5L263 45L263 410Q263 428 253.8 438.5Q244.5 449 231 449Q214 449 204 438.5Q194 428 194 410L194 357Q194 323.5 168.5 298.2Q143 273 102 273Q74.5 273 56.8 288.5Q39 304 39 336Q39 363.5 63 391.8Q87 420 134.8 439Q182.5 458 253.5 458Q349.5 458 397.2 421Q445 384 445 314L445 67Q445 55 450.2 49Q455.5 43 463 43Q470.5 43 477.8 48.8Q485 54.5 487 70Q487.5 72.5 488.2 73.2Q489 74 490 74Q491.5 74 492.2 73.2Q493 72.5 493 70Q493 58.5 481.2 39.5Q469.5 20.5 442.2 5.2Q415 -10 368 -10Q316 -10 294 6.8Q272 23.5 272 46.5ZM11 100Q11 160.5 61.2 194.8Q111.5 229 230 229Q252.5 229 265.2 224.2Q278 219.5 289 211L284 207Q272 214 261.5 216.5Q251 219 237 219Q215 219 202 196Q189 173 189 125Q189 80 202.5 60Q216 40 237 40Q248.5 40 260.5 48.2Q272.5 56.5 279.5 69L286.5 65Q266.5 28.5 227.8 9.2Q189 -10 144 -10Q86.5 -10 48.8 21Q11 52 11 100Z";
+const points = [[272, 46], [263, 410], [231, 449], [194, 357], [102, 273], [39, 336], [253, 458], [445, 314], [445, 67], [493, 70], [368, -10], [11, 100], [230, 229], [189, 125], [237, 40], [144, -10]];
+const handles = [[[140, 458], [253, 458], [372, 458]], [[445, 396], [445, 314], [445, 252]], [[11, 164], [11, 100], [11, 44]], [[76, -10], [144, -10], [206, -10]]];
+
+/* Product: the lamp's shade turned about its axis, with ribs that twist from ring to ring. */
+const TOP = 142, TALL = 118;
+const wide = (t: number) => 64 * lampWidth(t);
+const side = (s: 1 | -1) => Array.from({ length: 25 }, (_, i) => `${r(132 + s * wide(i / 24))} ${r(TOP + (TALL * i) / 24)}`);
+const shade = `M${side(-1).join("L")}A${r(wide(1))} 4.5 0 0 0 ${side(1)[24]}L${side(1).reverse().join("L")}A${r(wide(0))} 2.5 0 0 0 ${side(-1)[0]}Z`;
+const ribs = Array.from({ length: 24 }, (_, k) => {
+  const line: string[] = [];
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20, a = (k / 24) * Math.PI * 2 + t * 1.5;
+    if (Math.sin(a) < 0.02) continue;
+    line.push(`${r(132 + wide(t) * Math.cos(a))} ${r(TOP + TALL * t + 5.5 * Math.sin(a))}`);
+  }
+  return line.length > 1 ? `M${line.join("L")}` : "";
+}).join("");
+
+/* Animation: one pose every 15 units, so time runs evenly from left to right and the timeline lines up underneath. */
+const poses = Array.from({ length: 16 }, (_, i) => {
+  const x = 28 + 15 * i, third = x > 208, from = third ? 253 : x > 88 ? 148 : 28, d = (x - from) / (third ? 45 : 60);
+  const tall = third ? 72 : 115, hit = x === 88 || x === 208, y = hit ? 218 : 211 - tall * (1 - d * d), pull = hit ? 0 : Math.abs(d);
+  const lean = Math.atan2(third ? 45 : 60, 2 * tall * Math.abs(d)) * (180 / Math.PI);
+  return { x, y: r(y), rx: r(hit ? 20 : 15 - 3 * pull), ry: r(hit ? 10 : 15 + 5 * pull), tilt: hit || !d ? 0 : r(-Math.sign(d) * lean) };
+});
+const arc = "M28 96Q58 96 88 211Q148 -19 208 211Q253 67 298 211";
+const NOW = 8; // the top of the second bounce
+---
+{id === "communication" && (
+  <svg class="drawing d-letter" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path class="thin" d="M0 78.5H400M0 171.3H400M0 268H400M102.5 0V300M204.5 0V300M278.2 0V300" />
+    <g transform="translate(98 264) scale(.405 -.405)">
+      <circle class="thin" cx="117" cy="350" r="78" /><ellipse class="thin" cx="152" cy="110" rx="141" ry="120" />
+      <path class="tint" d={letter} />
+      <path class="line" pathLength="1" d={letter} />
+      <g class="late">
+        {handles.map(([a, , b]) => <><path d={`M${a}L${b}`} /><circle class="dot" cx={a[0]} cy={a[1]} r="8" /><circle class="dot" cx={b[0]} cy={b[1]} r="8" /></>)}
+        {points.map(([x, y]) => <rect class="fill" x={x - 7} y={y - 7} width="14" height="14" />)}
+      </g>
+    </g>
+    <path class="fill arrow" d="M250 80v21.5l5.2-4.9 3.6 8.3 4.1-1.8-3.6-8.1h7.2z" />
+  </svg>
+)}
+{id === "interior" && (
+  <svg class="drawing d-plan" viewBox="0 0 264 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <path class="fill bare" d="M34 74h196v190H34z" />
+    <path class="thin" d="M34 284H230M34 275v13M98 275v13M52 275v13M230 275v13M30 288l8-8M48 288l8-8M94 288l8-8M226 288l8-8M14 74V264M10 74h13M10 264h13M10 78l8-8M10 268l8-8" />
+    <path class="wall line" pathLength="1" d="M98 264H230V74H186M96 74H34V264H52" />
+    <path class="fill" d="M96 69.5h90v9H96zM96 74h90" />
+    <g class="door"><path class="fill" d="M50.5 218h4v46h-4z" /></g>
+    <path class="thin" d="M52 218A46 46 0 0 1 98 264" />
+    <g class="late">
+      <path class="tint pale" d="M112 112h84v104h-84z" /><path class="thin" d="M118 118h72v92h-72zM112 112v-4M120 112v-4M128 112v-4M136 112v-4M144 112v-4M152 112v-4M160 112v-4M168 112v-4M176 112v-4M184 112v-4M196 112v-4M112 216v4M120 216v4M128 216v4M136 216v4M144 216v4M152 216v4M160 216v4M168 216v4M176 216v4M184 216v4M196 216v4" />
+    </g>
+    <g class="late two">
+      <path class="tint" d="M184 118h36a4 4 0 0 1 4 4v84a4 4 0 0 1-4 4h-36a4 4 0 0 1-4-4v-84a4 4 0 0 1 4-4z" /><path d="M213 118v92M180 128h33M180 200h33M180 164h33" />
+      <circle class="fill" cx="150" cy="164" r="16" /><circle cx="154" cy="160" r="4.5" />
+      <g transform="rotate(-28 124 128)"><rect class="fill" x="111" y="115" width="26" height="26" rx="5" /><path d="M111 121h26" /></g>
+    </g>
+    <g class="late three">
+      <path class="fill" d="M39 100h24v66H39z" /><path d="M44 118h12v20H44zM47 144h10M47 149h10" /><circle class="fill" cx="76" cy="128" r="10" /><path d="M83.5 119a12 12 0 0 1 0 18" />
+      <path class="fill" d="M124 246h96v13h-96zM136 246v13M148 246v13M160 246v13M172 246v13M184 246v13M196 246v13M208 246v13" />
+      <path class="fill" d="M210 92c-3-5-1-10 0-11 1 1 3 6 0 11 4-4 9-4 10-3-1 2-5 5-10 3 5 2 7 7 7 8-2 0-7-3-7-8-1 5-5 8-7 8 0-2 2-7 7-8-5 2-9-1-10-3 2-1 7-1 10 3z" />
+    </g>
+  </svg>
+)}
+{id === "product" && (
+  <svg class="drawing d-parts" viewBox="0 0 264 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <path class="thin axis" d="M132 -200V340" />
+    <g class="late"><path class="thin" d="M147 66H230M147 112H230M186 198H230M156 282H230" />{[66, 112, 198, 282].map((y, i) => <><circle class="fill" cx="239" cy={y} r="9" /><text x="239" y={y + 3.6}>{i + 1}</text></>)}</g>
+    <g class="part p1"><path class="ink" d="M118 60v12a14 4 0 0 0 28 0V60z" /><ellipse class="fill" cx="132" cy="60" rx="14" ry="4" /></g>
+    <g class="part p2"><path class="fill" d="M125 87v13h14V87z" /><path d="M125 91h14M125 95h14" /><path class="fill" d="M126.5 100c0 4-8 7-8 15.5a13.5 13.5 0 0 0 27 0c0-8.5-8-11.5-8-15.5z" /><path d="M128.5 116l1.800-6 1.700 6 1.700-6 1.800 6" /></g>
+    <g class="part p3"><path class="tint" d={shade} /><path class="rib" d={ribs} /><ellipse class="fill" cx="132" cy={TOP} rx={r(wide(0))} ry="2.5" /></g>
+    <g class="part p4"><path class="fill" d="M108 280v4a24 5.5 0 0 0 48 0v-4" /><path class="fill" fill-rule="evenodd" d="M108 280a24 5.5 0 1 0 48 0a24 5.5 0 1 0-48 0M114 279.5a18 3.400 0 1 0 36 0a18 3.400 0 1 0-36 0" /></g>
+  </svg>
+)}
+{id === "animation" && (
+  <svg class="drawing d-bounce" viewBox="0 0 264 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <path class="thin" d="M226 66h12M232 60v12M226 176h12M232 170v12M8 190h12M14 184v12" />
+    <path d="M-200 228.5H464" />
+    <g class="skins">
+      <path class="thin way" d={arc} />
+      {poses.map((p, i) => i !== NOW && <ellipse class:list={[i > NOW ? "next" : "fill"]} opacity={i > NOW ? undefined : r(0.35 + (0.65 * i) / NOW)} rx={p.rx} ry={p.ry} transform={`translate(${p.x} ${p.y}) rotate(${p.tilt})`} />)}
+    </g>
+    <path class="fill bare" d="M-200 246H464V340H-200z" /><path d="M-200 246H464" />
+    <path class="thin" d={poses.map((p, i) => `M${p.x} 246v${i % 5 ? 5 : 9}`).join("")} />
+    <path d="M28 276H253" />
+    {poses.map((p, i) => (i % 4 === 0 || i === 15) && <path class="key" d={`M${p.x} 270l6 6-6 6-6-6z`} />)}
+    <g class="head"><path class="tint" d={`M${poses[NOW].x - 6} 246h12v7l-6 6-6-6z`} /><path d={`M${poses[NOW].x} 259V340`} /></g>
+    <g class="ball"><circle class="tint" cx={poses[NOW].x} cy={poses[NOW].y} r="15" /></g>
+  </svg>
+)}

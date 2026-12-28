@@ -5,7 +5,7 @@ import { walkRooms } from "./rooms";
 import { swingTags } from "./tags";
 import type { FormId } from "./forms";
 
-/* 1. Hero: from sketch to photograph. */
+/* 1. Hero: from sketch to finished piece. */
 const stage = document.querySelector<HTMLElement>("[data-hero-stage]");
 if (stage) heroPicture(stage);
 
@@ -34,8 +34,31 @@ if (nav) {
   if (masthead) new IntersectionObserver((es) => nav.toggleAttribute("data-alone", !es.at(-1)!.isIntersecting)).observe(masthead);
 }
 
-/* 4. Programmes: one level at a time, and a sheet that refolds for the programme being looked at. */
+/* 4. About: each drawing is made in front of you, once, and again when pointed at. */
+const drawings = document.querySelector<HTMLElement>("[data-drawings]");
+if (drawings && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  const seen = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    (e.target as HTMLElement).dataset.play = "";
+    seen.unobserve(e.target);
+  }), { threshold: 0.5 });
+  drawings.querySelectorAll("svg").forEach((svg) => {
+    const tile = svg.closest("li")!;
+    tile.dataset.play = "wait";
+    seen.observe(tile);
+    tile.addEventListener("pointerenter", () => {
+      const moves = svg.getAnimations({ subtree: true });
+      if (moves.every((m) => m.playState === "finished")) moves.forEach((m) => { m.currentTime = 0; m.play(); });
+    });
+  });
+}
+
+/* 5. Programmes: one level at a time, and a sheet that refolds for the programme being looked at. */
 const levels = document.querySelector<HTMLElement>("[data-levels]");
+/** Without a mouse, the row passing this part of the screen is the one shown. */
+const byScroll = matchMedia("(hover: none), (max-width: 63.99rem)"), BAND = 0.62;
+/** True while the page travels to a row on its own, so rows sliding under a resting pointer are not picked. */
+let travelling = false;
 if (levels) {
   const tabs = [...levels.querySelectorAll<HTMLAnchorElement>(".study-levels a")];
   const panels = tabs.map((t) => document.getElementById(t.hash.slice(1))!);
@@ -57,6 +80,18 @@ if (levels) {
       e.preventDefault(); open((to + tabs.length) % tabs.length, true);
     });
   });
+  /* A subject named elsewhere on the page opens its own bachelor's degree here. */
+  document.querySelectorAll<HTMLElement>("[data-pick]").forEach((a) => a.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    open(0);
+    const row = panels[0].querySelector<HTMLElement>(`[data-form="${a.dataset.pick}"]`);
+    if (!row) return;
+    travelling = true;
+    row.dispatchEvent(new CustomEvent("show-form", { bubbles: true }));
+    // The link itself goes to the section; from there, on to the row.
+    if (byScroll.matches) setTimeout(() => { const r = row.getBoundingClientRect(); scrollBy({ top: r.top + r.height / 2 - innerHeight * BAND }); });
+  }));
+  addEventListener("pointermove", (e) => { if (e.movementX || e.movementY) travelling = false; }, { passive: true });
   const linked = () => panels.findIndex((p) => `#${p.id}` === location.hash);
   open(Math.max(0, linked()));
   addEventListener("hashchange", () => { const i = linked(); if (i >= 0) open(i); });
@@ -78,13 +113,12 @@ if (sheet) {
   };
   pick(rows.find((r) => !r.closest("[hidden]")) ?? rows[0]);
   rows.forEach((r) => {
-    r.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pick(r); });
+    r.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !travelling) pick(r); });
     r.addEventListener("focusin", () => pick(r));
     r.addEventListener("show-form", () => pick(r));
   });
-  /* Without a mouse, the row passing the middle of the list is the one shown. */
-  if (matchMedia("(hover: none), (max-width: 63.99rem)").matches) {
-    const mid = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && pick(e.target as HTMLElement)), { rootMargin: "-58% 0px -34% 0px" });
+  if (byScroll.matches) {
+    const mid = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && pick(e.target as HTMLElement)), { rootMargin: `${-100 * (BAND - 0.04)}% 0px ${-100 * (0.96 - BAND)}% 0px` });
     rows.forEach((r) => mid.observe(r));
   }
   const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -103,14 +137,14 @@ if (sheet) {
   }
 }
 
-/* 5. Craft: dye the cloth. */
+/* 6. Craft: dye the cloth. */
 document.querySelectorAll<HTMLElement>("[data-cloth]").forEach(dyeCloth);
 
-/* 6. Studios: walk past the rooms. */
+/* 7. Studios: walk past the rooms. */
 const rooms = document.querySelector<HTMLElement>("[data-rooms]");
 if (rooms) walkRooms(rooms);
 
-/* 7. Studios: open a photograph at full size. Without JavaScript the link opens the image itself. */
+/* 8. Studios: open a photograph at full size. Without JavaScript the link opens the image itself. */
 const viewer = document.querySelector<HTMLDialogElement>("[data-viewer]");
 if (viewer) {
   const items = [...document.querySelectorAll<HTMLAnchorElement>("[data-view]")];

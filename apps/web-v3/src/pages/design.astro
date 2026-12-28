@@ -53,7 +53,7 @@ const studyId = blocks.find((b) => b.kind === "programmes")?.block.id ?? "study"
     {careers?.recruiters?.length && <Placed block={careers} />}
     <Nav school={school} blocks={blocks.map((b) => b.block)} />
     {blocks.map(({ C, act, kind, block }) => (
-      <section id={block.id} class:list={["sod-s", `s-${kind}`]} data-act={act} aria-labelledby={`${block.id}-title`}><C block={block} /></section>
+      <section id={block.id} class:list={["sod-s", `s-${kind}`]} data-act={act} aria-labelledby={`${block.id}-title`}><C block={block} {...(kind === "intro" && { school, studyId })} /></section>
     ))}
     <Closing school={school} />
   </div>

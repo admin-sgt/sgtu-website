@@ -1,12 +1,16 @@
 ---
 /**
  * "Draw it, make it, show it." The headline runs from hairline to heavy while
- * the photograph beneath it runs from pencil drawing to finished picture.
- * The tape measure along the bottom moves the line between the two.
+ * the picture beneath it runs from pencil drawing to finished piece. The
+ * picture is shared equally between the school's subjects: the photograph for
+ * fashion, and a piece for each of the others (subjects.ts). The tape measure
+ * along the bottom moves the line between drawn and made across all of them.
  */
+import { getImage, Picture } from "astro:assets";
 import Icon from "@/components/Icon.astro";
 import Photo from "@/components/school/Photo.astro";
 import Tape from "./Tape.astro";
+import { pieces, subjectsOf } from "./subjects";
 import { site } from "@/data/site";
 import type { School } from "@/data/schools/types";
 type Props = { school: School; studyId: string };
@@ -14,6 +18,13 @@ const { school, studyId } = Astro.props;
 const { hero } = school;
 /** One span per phrase, so each can carry its own weight. */
 const phrases = hero.title.replaceAll("*", "").split(/(?<=,)\s+/);
+const bays = await Promise.all(subjectsOf(school).map(async (s) => {
+  const piece = pieces[s.id];
+  return { ...s, piece, model: piece && (await getImage({ src: piece.model, width: 640, format: "avif" })).src };
+}));
+const photo = { class: "hero-img", eager: true, sizes: "(min-width: 48rem) 50vw, 115vw", widths: [828, 1440, 2000] };
+/** The pieces load at once too, but the photograph goes first. */
+const pic = { alt: "", class: "piece", formats: ["avif", "webp"] as ("avif" | "webp")[], loading: "eager" as const, sizes: "(min-width: 64rem) 21vw, (min-width: 48rem) 36vw, 34vw", widths: [360, 540, 720, 1000] };
 ---
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap-wide hero-top">
@@ -28,15 +39,29 @@ const phrases = hero.title.replaceAll("*", "").split(/(?<=,)\s+/);
     </div>
   </div>
   <div class="hero-stage" data-hero-stage data-aia-avoid>
-    <div class="hero-sketch" aria-hidden="true">
-      <Photo photo={{ ...hero.photo, alt: "" }} class="hero-img" eager sizes="100vw" widths={[828, 1440, 2000]} />
-      <Photo photo={{ ...hero.photo, alt: "" }} class="hero-img hero-dodge" eager sizes="100vw" widths={[828, 1440, 2000]} />
+    <div class="bays hero-sketch" aria-hidden="true">
+      {bays.map((b) => (
+        <div class="bay" data-bay={b.id}>
+          {b.piece
+            ? <Picture src={b.piece.drawn} {...pic} />
+            : <><Photo photo={{ ...hero.photo, alt: "" }} {...photo} /><Photo photo={{ ...hero.photo, alt: "" }} {...photo} class="hero-img hero-dodge" /></>}
+        </div>
+      ))}
     </div>
-    <div class="hero-photo"><Photo photo={hero.photo} class="hero-img" eager sizes="100vw" widths={[828, 1440, 2000]} /></div>
+    <div class="bays hero-photo">
+      {bays.map((b) => (
+        <div class="bay" data-bay={b.id} data-model={b.model}>
+          {b.piece ? <Picture src={b.piece.made} {...pic} /> : <Photo photo={hero.photo} {...photo} />}
+        </div>
+      ))}
+    </div>
     <canvas aria-hidden="true"></canvas>
+    <ul class="bays hero-names" aria-label="Design subjects">
+      {bays.map((b) => <li class="bay" data-bay={b.id}><a class="subject" href={`#${studyId}`} data-pick={b.id}><span>{b.name}</span></a></li>)}
+    </ul>
     <div class="hero-tape">
       <Tape units={48} />
-      <input type="range" min="0" max="100" step="0.5" value="47" disabled aria-label="Move between the sketch and the finished photograph" />
+      <input type="range" min="0" max="100" step="0.5" value="30" disabled aria-label="Move between the sketch and the finished piece" />
     </div>
   </div>
   <div class="wrap-wide hero-foot">
