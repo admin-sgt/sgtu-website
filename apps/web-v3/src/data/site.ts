@@ -111,8 +111,8 @@ export const impact = {
   ],
 };
 
-/** Faculties that have a v3 microsite (data/schools), by faculty slug. "cm" is the business school. */
-const microsites: Record<string, string> = { cm: "/business", engineering: "/engineering", law: "/law" };
+/** Faculties that have a v3 microsite (data/schools), by faculty slug. "cm" is the business school, "fashion" the design school. */
+const microsites: Record<string, string> = { cm: "/business", engineering: "/engineering", law: "/law", fashion: "/design" };
 
 /** Where a faculty's link goes: its v3 microsite if it has one, otherwise its page on the live site. */
 export const facultyUrl = (slug: string) => microsites[slug] ?? live(`/${slug}/index.html`);

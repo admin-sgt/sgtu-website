@@ -9,9 +9,10 @@ import type { School } from "./types";
 import { businessSchool } from "./business";
 import { engineeringSchool } from "./engineering";
 import { lawSchool } from "./law";
+import { designSchool } from "./design";
 import { cmsSchools } from "@/lib/cms";
 
-const local: School[] = [businessSchool, engineeringSchool, lawSchool];
+const local: School[] = [businessSchool, engineeringSchool, lawSchool, designSchool];
 const fromCms = new Map(cmsSchools.map((s) => [s.slug, s]));
 
 export const schools: School[] = [

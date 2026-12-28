@@ -7,6 +7,7 @@ Each school's microsite home is one content file here:
 | `business.ts` | `/business` | business.sgtuniversity.ac.in |
 | `engineering.ts` | `/engineering` | engineering.sgtuniversity.ac.in |
 | `law.ts` | `/law` | law.sgtuniversity.ac.in |
+| `design.ts` | `/design` | design.sgtuniversity.ac.in |
 
 The page template (`src/pages/[school].astro`) is the same for every school. Coordinators change
 content, never layout.
