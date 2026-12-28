@@ -197,8 +197,8 @@
 .sod .bar-name { padding-inline-end: 1.75rem; font: 700 1.25rem / 1 var(--font-serif); }
 .sod .bar ul { display: flex; flex: 1; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
 .sod .bar ul::-webkit-scrollbar { display: none; }
-.sod .bar li a { position: relative; block-size: 100%; padding-inline: 0.95rem; font-size: 0.9375rem; font-weight: 500; }
-.sod .bar li a::after { content: ""; position: absolute; inset: auto 0.95rem 0; block-size: 4px; background: var(--tape); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.25s; }
+.sod .bar li a { --gap: 0.95rem; position: relative; block-size: 100%; padding-inline: var(--gap); font-size: 0.9375rem; font-weight: 500; }
+.sod .bar li a::after { content: ""; position: absolute; inset: auto var(--gap) 0; block-size: 4px; background: var(--tape); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.25s; }
 .sod .bar li a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
 .sod .bar li a[aria-current] { font-weight: 700; }
 .sod .bar li a[aria-current]::after { transform: none; }
@@ -210,6 +210,7 @@
 .sod .bar-menu { display: none; place-items: center; inline-size: 3.5rem; border: 0; background: none; color: inherit; cursor: pointer; }
 .sod .bar[data-alone] .bar-menu { display: grid; }
 .sod .bar-menu:hover { background: rgb(255 255 255 / 0.14); }
+@media (min-width: 64rem) and (max-width: 71.99rem) { .sod .bar li a { --gap: 0.5rem; } } /* every entry fits */
 @media (max-width: 47.99rem) {
   .sod .bar a.bar-name { display: none; }
   .sod .bar > div { inline-size: 100%; }
@@ -297,6 +298,52 @@
   .sod .m-tape text { display: inline; }
   .sod .measures strong { font-size: min(6vw, 5.75rem); line-height: 0.8; }
 }
+
+/* ── Accreditations ────────────────────────────────────────────────── */
+/* The approvals box of a drawing sheet. Every rule runs a little past the corner, as it does when drawn along a ruler. */
+.sod .approvals { --past: 0.5rem; --in: 1rem; position: relative; }
+.sod .approvals header { position: relative; display: grid; gap: 0 1.5rem; padding: 1.25rem var(--in) 1rem; }
+.sod .approvals :is(h2, h3) { font-size: clamp(1.5rem, 8.6cqi, 3rem); line-height: 1.02; letter-spacing: -0.03em; white-space: nowrap; }
+.sod .approvals h2 { font-weight: 850; }
+.sod .approvals h3 { font-weight: 200; }
+.sod .approvals header .go { justify-self: start; margin-block-start: 0.5rem; white-space: nowrap; }
+.sod .approvals ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sod .approvals li { position: relative; grid-row: span 2; display: grid; grid-template-rows: subgrid; gap: 1rem; padding: 0.8rem var(--in) 1.5rem; }
+.sod .approvals p { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
+.sod .approvals span { display: grid; place-items: center; inline-size: min(100%, 13.5rem); margin-inline: auto; }
+.sod .approvals img { inline-size: 92%; block-size: auto; }
+.sod .approvals [data-shape="tall"] img { inline-size: 58%; }
+.sod .approvals [data-shape="square"] img { inline-size: 68%; }
+/* Across: above the title and each row of cells, and below the last. Down: left of every cell, and right of the last. */
+.sod .approvals::before, .sod .approvals :is(header, li)::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--past)) auto; block-size: 1px; background: var(--ink); }
+.sod .approvals::after, .sod .approvals :is(header, li)::after { content: ""; position: absolute; inset: calc(-1 * var(--past)) auto calc(-1 * var(--past)) 0; inline-size: 1px; background: var(--ink); }
+.sod .approvals::before { inset-block: auto 0; }
+.sod .approvals::after { inset-inline: auto 0; }
+@media (min-width: 32rem) { .sod .approvals ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 48rem) { .sod .approvals header { grid-template-columns: auto 1fr; align-items: baseline; } .sod .approvals header .go { grid-column: 1 / -1; } }
+@media (min-width: 64rem) {
+  .sod .approvals { --past: 0.875rem; }
+  .sod .approvals header { grid-template-columns: auto auto 1fr; padding-block: 1.75rem 2rem; }
+  .sod .approvals :is(h2, h3) { font-size: min(4.5cqi, 4.5rem); }
+  .sod .approvals header .go { grid-column: auto; justify-self: end; margin: 0; }
+  .sod .approvals ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (min-width: 80rem) { .sod .approvals { --in: 1.25rem; } .sod .approvals p { font-size: 0.9375rem; } .sod .approvals li { padding-block: 1rem 2rem; } }
+/* Ruled from left to right in one stroke, and each mark stamped as its cell is closed: once, when it comes into view (page.ts). */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .sod .approvals[data-play] { --play: running; --t: 0s; }
+  .sod .approvals[data-play="wait"] { --play: paused; }
+  .sod .approvals[data-play] li { --t: calc(var(--n) * 0.08s); }
+  .sod .approvals li:nth-child(1) { --n: 0; } .sod .approvals li:nth-child(2) { --n: 1; } .sod .approvals li:nth-child(3) { --n: 2; } .sod .approvals li:nth-child(4) { --n: 3; } .sod .approvals li:nth-child(5) { --n: 4; } .sod .approvals li:nth-child(n + 6) { --n: 5; }
+  .sod .approvals[data-play]::before, .sod .approvals[data-play] header::before { transform-origin: 0 0; animation: sod-across 0.48s linear both var(--play); }
+  .sod .approvals[data-play] li::before { transform-origin: 0 0; animation: sod-across 0.08s var(--t) linear both var(--play); }
+  .sod .approvals[data-play] :is(header, li)::after { transform-origin: 0 0; animation: sod-down 0.3s var(--t) ease-out both var(--play); }
+  .sod .approvals[data-play]::after { transform-origin: 0 0; animation: sod-down 0.3s 0.48s ease-out both var(--play); }
+  .sod .approvals[data-play] img { animation: sod-stamp 0.28s calc(0.25s + var(--t)) ease-in both var(--play); }
+}
+@keyframes sod-across { from { transform: scaleX(0); } }
+@keyframes sod-down { from { transform: scaleY(0); } }
+@keyframes sod-stamp { from { opacity: 0; transform: scale(1.4); } 60% { opacity: 1; transform: scale(0.95); } }
 
 /* ── Programmes ────────────────────────────────────────────────────── */
 /* The folding sheet is the size of the screen: the words above it start higher and keep to two lines, to leave it the room. */

@@ -1,0 +1,40 @@
+---
+/**
+ * Who accredits, rates and recognises us, set as the approvals box of a drawing
+ * sheet: ruled lines that cross at the corners, and in each cell a name with
+ * its mark below. A mark is sized by its proportions, so all look equally big.
+ */
+import { Picture } from "astro:assets";
+import { plain } from "./text";
+import type { ImageMetadata } from "astro";
+import type { Logo, PartnersBlock } from "@/data/schools/types";
+type Props = { block: PartnersBlock };
+const { block: b } = Astro.props;
+const ratio = (l: Logo) => (typeof l === "string" ? 1 : l.width / l.height);
+const shape = (r: number) => (r < 0.85 ? "tall" : r < 1.15 ? "square" : "wide");
+---
+<div class="wrap-wide">
+  {b.groups.map((g, i) => (
+    <div class="approvals">
+      <header>
+        {i === 0 && <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>}
+        <h3>{g.title}</h3>
+        {i === 0 && b.links?.map((l) => <a class="go" href={l.href}>{l.label}</a>)}
+      </header>
+      <ul>
+        {g.items.map((it) => (
+          <li>
+            <p>{it.name}</p>
+            {it.logo && (
+              <span data-shape={shape(ratio(it.logo))}>
+                {typeof it.logo === "string"
+                  ? <img src={it.logo} alt="" loading="lazy" decoding="async" />
+                  : <Picture src={("format" in it.logo ? it.logo : it.logo.src) as ImageMetadata} alt="" width={384} height={Math.round(384 / ratio(it.logo))} widths={[192, 384]} sizes="12rem" formats={["avif"]} fallbackFormat="webp" />}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>

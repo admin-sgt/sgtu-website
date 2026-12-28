@@ -34,23 +34,29 @@ if (nav) {
   if (masthead) new IntersectionObserver((es) => nav.toggleAttribute("data-alone", !es.at(-1)!.isIntersecting)).observe(masthead);
 }
 
-/* 4. About: each drawing is made in front of you, once, and again when pointed at. */
-const drawings = document.querySelector<HTMLElement>("[data-drawings]");
-if (drawings && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+/* 4. About's drawings and the accreditation box are made in front of you, once, when they come into view. */
+const playWhenSeen = (els: HTMLElement[], when: IntersectionObserverInit) => {
   const seen = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
     (e.target as HTMLElement).dataset.play = "";
     seen.unobserve(e.target);
-  }), { threshold: 0.5 });
-  drawings.querySelectorAll("svg").forEach((svg) => {
-    const tile = svg.closest("li")!;
-    tile.dataset.play = "wait";
-    seen.observe(tile);
-    tile.addEventListener("pointerenter", () => {
-      const moves = svg.getAnimations({ subtree: true });
-      if (moves.every((m) => m.playState === "finished")) moves.forEach((m) => { m.currentTime = 0; m.play(); });
-    });
+  }), when);
+  els.forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave it finished
+    el.dataset.play = "wait";
+    seen.observe(el);
   });
+};
+if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  const tiles = [...document.querySelectorAll<SVGElement>("[data-drawings] svg")].map((svg) => svg.closest("li")!);
+  playWhenSeen(tiles, { threshold: 0.5 });
+  /* A drawing is made again when it is pointed at. */
+  tiles.forEach((tile) => tile.addEventListener("pointerenter", () => {
+    const moves = tile.querySelector("svg")!.getAnimations({ subtree: true });
+    if (moves.every((m) => m.playState === "finished")) moves.forEach((m) => { m.currentTime = 0; m.play(); });
+  }));
+  /* The box can be taller than the screen, so it is judged by its top edge. */
+  playWhenSeen([...document.querySelectorAll<HTMLElement>(".approvals")], { rootMargin: "0px 0px -40% 0px" });
 }
 
 /* 5. Programmes: one level at a time, and a sheet that refolds for the programme being looked at. */

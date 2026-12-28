@@ -44,6 +44,12 @@ import prakriti from "@/media/schools/design/alum-prakriti.jpg";
 import khushi from "@/media/schools/design/alum-khushi.jpg";
 import isha from "@/media/schools/design/alum-isha.jpg";
 import sweety from "@/media/schools/design/alum-sweety.jpg";
+import iirf from "@/media/schools/design/accreditations/iirf.webp";
+import ugc from "@/media/schools/design/accreditations/ugc.webp";
+import haryana from "@/media/schools/design/accreditations/government-of-haryana.webp";
+import iso from "@/media/schools/design/accreditations/iso.webp";
+import aiu from "@/media/schools/design/accreditations/aiu.webp";
+import qsIGauge from "@/media/schools/design/accreditations/qs-i-gauge.webp";
 
 const design = (p: string) => live(`/fashion/${p}`);
 
@@ -78,6 +84,27 @@ export const designSchool: School = {
         { value: "10", label: "Industry advisers", note: "On the school's Industry Advisory Board" },
       ],
       photo: { src: patternCutting, alt: "A teacher and three students working on paper patterns" },
+    },
+    {
+      // The six marks under "Our Accreditations, For Design" on sgtuniversity.ac.in/fashion, in the same order.
+      kind: "partners",
+      id: "accreditations",
+      nav: "Accreditations",
+      title: "Our Accreditations",
+      groups: [
+        {
+          title: "For Design",
+          items: [
+            { name: "IIRF University Ranking", logo: iirf },
+            { name: "University Grants Commission", logo: ugc },
+            { name: "Government of Haryana", logo: haryana },
+            { name: "ISO certification", logo: iso },
+            { name: "Association of Indian Universities", logo: aiu },
+            { name: "QS I-GAUGE Diamond rating", logo: qsIGauge },
+          ],
+        },
+      ],
+      links: [{ label: "Accreditation and rankings", href: live("/about/accreditations-ranking.html") }],
     },
     {
       kind: "programmes",
