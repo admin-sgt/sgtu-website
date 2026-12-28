@@ -23,7 +23,8 @@ import { schools } from "@/data/schools";
 import type { Block, School } from "@/data/schools/types";
 
 export function getStaticPaths() {
-  return schools.map((school) => ({ params: { school: school.slug }, props: { school } }));
+  // /design has its own layout, in pages/design.astro.
+  return schools.filter((s) => s.slug !== "design").map((school) => ({ params: { school: school.slug }, props: { school } }));
 }
 
 const { school } = Astro.props as { school: School };

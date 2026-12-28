@@ -1,0 +1,46 @@
+---
+/**
+ * "Draw it, make it, show it." The headline runs from hairline to heavy while
+ * the photograph beneath it runs from pencil drawing to finished picture.
+ * The tape measure along the bottom moves the line between the two.
+ */
+import Icon from "@/components/Icon.astro";
+import Photo from "@/components/school/Photo.astro";
+import Tape from "./Tape.astro";
+import { site } from "@/data/site";
+import type { School } from "@/data/schools/types";
+type Props = { school: School; studyId: string };
+const { school, studyId } = Astro.props;
+const { hero } = school;
+/** One span per phrase, so each can carry its own weight. */
+const phrases = hero.title.replaceAll("*", "").split(/(?<=,)\s+/);
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap-wide hero-top">
+    <p class="hero-name"><strong>{school.name}</strong> SGT University</p>
+    <h1 id="hero-title" data-phrases={phrases.length}>{phrases.map((p, i) => <><span>{p}</span>{i < phrases.length - 1 && " "}</>)}</h1>
+    <div class="hero-lead">
+      <p>{hero.text}</p>
+      <div class="hero-actions">
+        <a class="act act-main" href={`#${studyId}`}>Explore Programmes <Icon name="arrow-down" size={20} /></a>
+        <a class="act act-line" href={site.applyUrl}>Apply for 2027-28</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-stage" data-hero-stage data-aia-avoid>
+    <div class="hero-sketch" aria-hidden="true">
+      <Photo photo={{ ...hero.photo, alt: "" }} class="hero-img" eager sizes="100vw" widths={[828, 1440, 2000]} />
+      <Photo photo={{ ...hero.photo, alt: "" }} class="hero-img hero-dodge" eager sizes="100vw" widths={[828, 1440, 2000]} />
+    </div>
+    <div class="hero-photo"><Photo photo={hero.photo} class="hero-img" eager sizes="100vw" widths={[828, 1440, 2000]} /></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="hero-tape">
+      <Tape units={48} />
+      <input type="range" min="0" max="100" step="0.5" value="47" disabled aria-label="Move between the sketch and the finished photograph" />
+    </div>
+  </div>
+  <div class="wrap-wide hero-foot">
+    <p aria-hidden="true">Drag the tape: sketch to finished piece</p>
+    {hero.badges && <ul aria-label="Approvals and recognition">{hero.badges.map((b) => <li>{b}</li>)}</ul>}
+  </div>
+</section>

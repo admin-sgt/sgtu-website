@@ -1,0 +1,33 @@
+---
+/** A thread from each graduate to the company they design for, then every name on the recruiters' list. */
+import Photo from "@/components/school/Photo.astro";
+import { plain } from "./text";
+import type { CareersBlock } from "@/data/schools/types";
+type Props = { block: CareersBlock };
+const { block: b } = Astro.props;
+---
+<div class="wrap-wide careers">
+  <header>
+    <div>{b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2></div>
+    {b.text && <p>{b.text}</p>}
+  </header>
+  {b.stats && <ul class="people-stats">{b.stats.map((s) => <li><strong>{s.value}</strong> {s.label}{s.note && <small> {s.note}</small>}</li>)}</ul>}
+  {b.alumni && (
+    <ul class="grads" aria-label="Some of our alumni">
+      {b.alumni.map((a) => (
+        <li>
+          {a.photo && <Photo photo={a.photo} class="grad-img" sizes="(min-width: 64rem) 16vw, 38vw" widths={[320, 560, 800]} />}
+          <p class="grad-name"><strong>{a.name}</strong>{a.batch && <span>{a.batch}</span>}</p>
+          <svg class="grad-thread" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 20C60 -6 90 46 150 20S240 -4 300 20" /></svg>
+          <p class="grad-org"><strong>{a.org}</strong><span>{a.role}</span></p>
+        </li>
+      ))}
+    </ul>
+  )}
+  {b.recruiters && <div class="labels">
+    <h3>Where our students have been placed or trained</h3>
+    <ul>{b.recruiters.map((r) => <li>{r}</li>)}</ul>
+  </div>}
+  {b.links && <p class="go-row">{b.links.map((l) => <a class="go" href={l.href}>{l.label}</a>)}</p>}
+</div>

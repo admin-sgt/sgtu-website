@@ -1,0 +1,26 @@
+---
+/** The teachers, standing in one line. */
+import Photo from "@/components/school/Photo.astro";
+import { plain } from "./text";
+import type { PeopleBlock } from "@/data/schools/types";
+type Props = { block: PeopleBlock };
+const { block: b } = Astro.props;
+---
+<div class="wrap-wide people">
+  <header>
+    <div>{b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2></div>
+    {b.text && <p>{b.text}</p>}
+  </header>
+  {b.stats && <ul class="people-stats">{b.stats.map((s) => <li><strong>{s.value}</strong> {s.label}</li>)}</ul>}
+  <ul class="lineup">
+    {b.people.map((p) => (
+      <li>
+        {p.photo && <Photo photo={p.photo} class="lineup-img" sizes="(min-width: 64rem) 13vw, 45vw" widths={[320, 512]} />}
+        <h3>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</h3>
+        <p>{p.role}{p.area && <span>{p.area}</span>}</p>
+      </li>
+    ))}
+  </ul>
+  {b.links?.map((l) => <a class="go" href={l.href}>{l.label}</a>)}
+</div>

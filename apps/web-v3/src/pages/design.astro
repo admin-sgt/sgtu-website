@@ -1,0 +1,56 @@
+---
+/**
+ * School of Design, /design. The content is the school's file in data/schools
+ * (or the CMS), as for every school; only the layout is its own, because a
+ * design school's page should show what it teaches.
+ *
+ * The idea: from sketch to reality. The page moves through the headline's three
+ * acts, and its headings gain weight on the way: Draw (hairline), Make
+ * (regular), Show (heavy). Styles are all under .sod in styles/school-design.css.
+ */
+import Base from "@/layouts/Base.astro";
+import "@/styles/school-design.css";
+import Hero from "@/components/design/Hero.astro";
+import Nav from "@/components/design/Nav.astro";
+import About from "@/components/design/About.astro";
+import Study from "@/components/design/Study.astro";
+import Learning from "@/components/design/Learning.astro";
+import Studios from "@/components/design/Studios.astro";
+import Dean from "@/components/design/Dean.astro";
+import People from "@/components/design/People.astro";
+import News from "@/components/design/News.astro";
+import Careers from "@/components/design/Careers.astro";
+import Industry from "@/components/design/Industry.astro";
+import Faq from "@/components/design/Faq.astro";
+import Closing from "@/components/design/Closing.astro";
+import { schools } from "@/data/schools";
+import type { Block } from "@/data/schools/types";
+
+const school = schools.find((s) => s.slug === "design")!;
+/** The running order, and the act each kind of block belongs to. */
+const order: { kind: Block["kind"]; act: "draw" | "make" | "show"; C: any }[] = [
+  { kind: "intro", act: "draw", C: About },
+  { kind: "programmes", act: "draw", C: Study },
+  { kind: "chapters", act: "make", C: Learning },
+  { kind: "cards", act: "make", C: Studios },
+  { kind: "leader", act: "make", C: Dean },
+  { kind: "people", act: "make", C: People },
+  { kind: "news", act: "show", C: News },
+  { kind: "careers", act: "show", C: Careers },
+  { kind: "partners", act: "show", C: Industry },
+  { kind: "faq", act: "show", C: Faq },
+];
+const blocks = order.flatMap((o) => school.sections.filter((s) => s.kind === o.kind && !s.hidden).map((block) => ({ ...o, block })));
+const studyId = blocks.find((b) => b.kind === "programmes")?.block.id ?? "study";
+---
+<Base title={school.seo.title} description={school.seo.description}>
+  <div class="sod" id="top">
+    <Hero school={school} studyId={studyId} />
+    <Nav school={school} blocks={blocks.map((b) => b.block)} />
+    {blocks.map(({ C, act, kind, block }) => (
+      <section id={block.id} class:list={["sod-s", `s-${kind}`]} data-act={act} aria-labelledby={`${block.id}-title`}><C block={block} /></section>
+    ))}
+    <Closing school={school} />
+  </div>
+</Base>
+<script>import "@/components/design/page";</script>

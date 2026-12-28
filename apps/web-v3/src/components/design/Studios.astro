@@ -1,0 +1,44 @@
+---
+/** The rooms, laid out like prints on a cutting table. Each opens uncropped. */
+import { getImage } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Photo from "@/components/school/Photo.astro";
+import { plain } from "./text";
+import type { CardsBlock } from "@/data/schools/types";
+type Props = { block: CardsBlock };
+const { block: b } = Astro.props;
+const full = async (p: { src: any; width?: number; height?: number }) =>
+  typeof p.src === "string" ? p.src : (await getImage({ src: p.src, width: Math.min(1800, p.src.width), format: "webp" })).src;
+const items = await Promise.all(b.items.map(async (c) => ({ ...c, full: c.photo && (await full(c.photo)) })));
+---
+<div class="wrap-wide studios">
+  <header>
+    {b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
+    {b.text && <p>{b.text}</p>}
+  </header>
+  <ul>
+    {items.map((c, i) => (
+      <li>
+        {c.photo && (
+          <a class="room" href={c.full} data-view data-title={c.title} data-text={c.text} data-alt={c.photo.alt || c.title} aria-label={`See the ${c.title} photo at full size`}>
+            <Photo photo={{ ...c.photo, alt: "" }} class="room-img" sizes={i === 0 ? "(min-width: 64rem) 62vw, 100vw" : "(min-width: 64rem) 45vw, 100vw"} widths={[480, 800, 1200, 1800]} />
+          </a>
+        )}
+        <h3>{c.href ? <a href={c.href}>{c.title}</a> : c.title}</h3>
+        <p>{c.text}</p>
+      </li>
+    ))}
+  </ul>
+  {b.links && <p>{b.links.map((l) => <a class="go" href={l.href}>{l.label}</a>)}</p>}
+</div>
+<dialog class="viewer" data-viewer aria-label="Studio photographs">
+  <img alt="" />
+  <div class="viewer-bar">
+    <p><strong data-title></strong><span data-text></span></p>
+    <span data-place aria-live="polite"></span>
+    <button type="button" data-prev aria-label="Previous photograph"><Icon name="arrow-left" size={22} /></button>
+    <button type="button" data-next aria-label="Next photograph"><Icon name="arrow-right" size={22} /></button>
+    <button type="button" data-close aria-label="Close"><Icon name="close" size={22} /></button>
+  </div>
+</dialog>

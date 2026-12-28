@@ -1,0 +1,19 @@
+---
+import Photo from "@/components/school/Photo.astro";
+import { plain } from "./text";
+import type { LeaderBlock } from "@/data/schools/types";
+type Props = { block: LeaderBlock };
+const { block: b } = Astro.props;
+---
+<div class="wrap-wide dean">
+  <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
+  <figure>
+    <blockquote><p>{b.quote}</p></blockquote>
+    <figcaption><strong>{b.name}</strong>{b.role}</figcaption>
+  </figure>
+  {b.photo && <Photo photo={b.photo} class="dean-img" sizes="(min-width: 64rem) 28vw, 60vw" widths={[360, 512]} />}
+  <div class="dean-more">
+    {b.paragraphs?.map((p) => <p>{p}</p>)}
+    {b.link && <a class="go" href={b.link.href}>{b.link.label}</a>}
+  </div>
+</div>

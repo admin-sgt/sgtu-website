@@ -1,0 +1,31 @@
+---
+/** Shown work and events, hung like an exhibition. The fashion show takes the long wall; the rest follow by date. */
+import Photo from "@/components/school/Photo.astro";
+import { plain } from "./text";
+import type { NewsBlock } from "@/data/schools/types";
+type Props = { block: NewsBlock };
+const { block: b } = Astro.props;
+const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const items = [...b.items].sort((x, y) => y.date.localeCompare(x.date)).slice(0, 4);
+const lead = Math.max(0, items.findIndex((n) => /fashion show|paridhanam|exhibition/i.test(n.title)));
+const hung = [items[lead], ...items.filter((_, i) => i !== lead)];
+---
+<div class="wrap-wide news">
+  <header>
+    {b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
+    {b.text && <p>{b.text}</p>}
+  </header>
+  <ul>
+    {hung.map((n, i) => (
+      <li>
+        <a href={n.href}>
+          {n.photo && <Photo photo={n.photo} class="news-img" sizes={i ? "(min-width: 64rem) 30vw, 100vw" : "100vw"} widths={[480, 800, 1200]} />}
+          <span class="news-meta">{n.tag}<time datetime={n.date}>{fmt(n.date)}</time></span>
+          <strong>{n.title}</strong>
+        </a>
+      </li>
+    ))}
+  </ul>
+  {b.links?.map((l) => <a class="go" href={l.href}>{l.label}</a>)}
+</div>

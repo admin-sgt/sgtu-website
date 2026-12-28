@@ -1,0 +1,14 @@
+---
+/** The school's own menu, marked out like a ruler. Lists every block with a `nav` label, in page order. */
+import { site } from "@/data/site";
+import type { Block, School } from "@/data/schools/types";
+type Props = { school: School; blocks: Block[] };
+const { school, blocks } = Astro.props;
+---
+<nav class="sod-nav" aria-label={`${school.shortName} sections`} data-sod-nav>
+  <div class="wrap-wide">
+    <a class="sod-nav-name" href="#top">{school.shortName}</a>
+    <ul>{blocks.filter((b) => b.nav).map((b) => <li><a href={`#${b.id}`}>{b.nav}</a></li>)}</ul>
+    <a class="sod-nav-apply" href={site.applyUrl}>Apply</a>
+  </div>
+</nav>
