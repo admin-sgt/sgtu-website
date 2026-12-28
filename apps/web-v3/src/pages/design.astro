@@ -33,12 +33,12 @@ const school = schools.find((s) => s.slug === "design")!;
 /** The running order, and the act each kind of block belongs to. */
 const order: { kind: Block["kind"]; act: "draw" | "make" | "show"; C: any }[] = [
   { kind: "intro", act: "draw", C: About },
+  { kind: "news", act: "draw", C: News },
   { kind: "programmes", act: "draw", C: Study },
   { kind: "chapters", act: "make", C: Learning },
   { kind: "cards", act: "make", C: Studios },
   { kind: "leader", act: "make", C: Dean },
   { kind: "people", act: "make", C: People },
-  { kind: "news", act: "show", C: News },
   { kind: "careers", act: "show", C: Careers },
   { kind: "partners", act: "show", C: Industry },
   { kind: "faq", act: "show", C: Faq },

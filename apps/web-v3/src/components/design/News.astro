@@ -21,7 +21,7 @@ const hung = [items[lead], ...items.filter((_, i) => i !== lead)];
     {hung.map((n, i) => (
       <li>
         <a href={n.href}>
-          {n.photo && <Photo photo={n.photo} class="news-img" sizes={i ? "(min-width: 64rem) 14vw, 40vw" : "(min-width: 64rem) 62vw, 100vw"} widths={i ? [240, 480] : [640, 900, 1200]} />}
+          {n.photo && <Photo photo={n.photo} class="news-img" sizes={i ? "(min-width: 64rem) 17vw, 43vw" : "(min-width: 64rem) 58vw, 100vw"} widths={i ? [240, 480, 720] : [640, 900, 1200]} />}
           <span class="news-text">
             <span class="news-meta">{n.tag}<time datetime={n.date}>{fmt(n.date)}</time></span>
             <strong>{n.title}</strong>

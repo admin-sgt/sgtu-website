@@ -182,11 +182,6 @@
 .sod .tag-logo[data-logo="reliance-ritu-kumar"] img { filter: brightness(1.06) contrast(1.12); }
 /* Navugam's file is white on black. */
 .sod .tag-logo[data-logo="navugam"] img { filter: invert(1); }
-/* The graduate who works there, below a tear-off line. */
-.sod .tag-grad { display: flex; align-items: center; gap: 0.6rem; margin: 0.5rem -0.9rem 0; padding: 0.8rem 0.75rem 0; border-block-start: 2px dashed #b9c1c3; font-size: 0.8125rem; line-height: 1.25; }
-.sod .tag-grad img { flex: none; inline-size: 2.75rem; block-size: 3.25rem; object-fit: cover; object-position: 50% 20%; }
-.sod .tag-grad strong { display: block; font-size: 0.875rem; line-height: 1.15; }
-@container (max-width: 5.4rem) { .sod .tag-grad { gap: 0.45rem; padding-inline: 0.55rem; } .sod .tag-grad img { inline-size: 1.75rem; block-size: 2.5rem; } }
 @media (max-width: 63.99rem) {
   .sod .rail { overflow-x: auto; scrollbar-width: none; }
   .sod .rail::-webkit-scrollbar { display: none; }
@@ -533,8 +528,8 @@
 .sod .news header { margin-block-end: clamp(2rem, 3.5vw, 3.5rem); }
 .sod .news header .go { justify-self: start; }
 .sod .news ul { display: grid; gap: 1.75rem var(--space-grid); }
-.sod .news li a { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.1rem; align-items: center; color: inherit; text-decoration: none; }
-.sod .news-img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.sod .news li a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.1rem; align-items: center; color: inherit; text-decoration: none; }
+.sod .news-img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; object-fit: cover; } /* as they were taken */
 .sod .news-meta { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin-block-end: 0.35rem; font-size: var(--text-sm); font-weight: 600; color: var(--tape); }
 .sod .news-meta time { color: #fff; font-weight: 400; }
 .sod .news li strong { display: block; font: 600 clamp(1.125rem, 1rem + 0.4vw, 1.375rem) / 1.2 var(--font-serif); letter-spacing: -0.015em; }
@@ -544,20 +539,23 @@
 .sod .news li:first-child strong { font-weight: 850; font-size: clamp(1.75rem, 1.2rem + 1.9vw, 3rem); line-height: 1.02; letter-spacing: -0.03em; }
 @media (min-width: 64rem) {
   .sod .news header .go { justify-self: end; }
-  .sod .news ul { grid-template: repeat(3, auto) 1fr / minmax(0, 8fr) minmax(0, 4fr); gap: 2.25rem clamp(2rem, 4vw, 4rem); }
+  .sod .news ul { grid-template: repeat(3, auto) 1fr / minmax(0, 5fr) minmax(0, 3fr); gap: 2.25rem clamp(2rem, 4vw, 4rem); }
+  .sod .news li:not(:first-child) a { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sod .news li:not(:first-child) strong { font-size: 1.25rem; }
   .sod .news li:first-child { grid-row: 1 / -1; }
 }
 
 /* ── Careers ───────────────────────────────────────────────────────── */
+.sod .s-careers { background: var(--ink); color: #fff; }
 .sod .careers header { margin-block-end: clamp(2rem, 3.5vw, 3.5rem); }
 .sod .grads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
 .sod .grads li { display: flex; flex-direction: column; }
 .sod .grad-img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 20%; }
 /* Each graduate is signed off with the label they design for. */
-.sod .grad-org { position: relative; align-self: start; max-inline-size: calc(100% - 0.75rem); margin: -1.5rem 0 0 0.75rem; padding: 0.7rem 1rem 0.75rem; background: #fff; font-size: var(--text-sm); }
+.sod .grad-org { position: relative; align-self: start; max-inline-size: calc(100% - 0.75rem); margin: -1.5rem 0 0 0.75rem; padding: 0.7rem 1rem 0.75rem; background: #fff; color: var(--ink); font-size: var(--text-sm); }
 .sod .grad-org strong { display: block; font: 850 clamp(1.0625rem, 0.9rem + 0.75vw, 1.5rem) / 1.08 var(--font-serif); letter-spacing: -0.025em; }
 .sod .grad-name { margin: 0.9rem 0 0 0.75rem; font-weight: 600; }
-.sod .grad-name span { display: block; color: var(--soft); font-weight: 400; }
+.sod .grad-name span { display: block; font-weight: 400; opacity: 0.75; }
 @media (min-width: 64rem) { .sod .grads { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-grid); } .sod .grad-org { margin-inline-start: 1.25rem; padding-inline: 1.25rem; } .sod .grad-name { margin-inline-start: 1.25rem; } }
 
 /* ── Industry ──────────────────────────────────────────────────────── */
