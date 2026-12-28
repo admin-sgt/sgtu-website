@@ -1,28 +1,36 @@
 ---
 /** Faculty: the dean's words, three Distinguished Professors, the full roll, and the boards. */
 import { Image, Picture } from "astro:assets";
-import { boards, dean, distinguished, faculty, law } from "../content";
+import { photoOptions } from "@/law/images";
+import { boards, dean } from "../content";
+import { groups, members } from "../team";
 import deanPhoto from "../media/dean.jpg";
+/* The three profiles in one line each. */
+const lines: Record<string, string> = {
+  "pramod-kumar-dubey": "More than 25 years at the Bar, in criminal and property law. Defence counsel in the Tehelka, coal and INX Media cases.",
+  "dr-pavan-duggal": "Founder and Chairman of the International Commission on Cyber Security Law, and author of over 200 books on law and technology.",
+  "sridhar-potaraju": "Two decades of practice, including the Sri Ramjanmabhoomi case, and research into ancient Indian texts.",
+};
 ---
 <section id="people" class="people on-cloth" aria-labelledby="people-title">
   <figure class="dean screen">
     <blockquote><p class="rise">{dean.quote}</p></blockquote>
-    <Picture src={deanPhoto} formats={["avif", "webp"]} widths={[640, 1100, 1700, 2400]} sizes="(min-width: 60rem) 66vw, 100vw" alt="Dean Richa Chaudhary at her desk" />
+    <Picture {...photoOptions(deanPhoto, [640, 1100, 1700, 2400])} sizes="(min-width: 60rem) 66vw, 100vw" alt="Dean Richa Chaudhary at her desk" />
     <figcaption><span class="head">{dean.name}</span><span class="soft">{dean.role}</span><a class="link" href={dean.href}>Meet the dean</a></figcaption>
   </figure>
 
   <div class="practice screen">
   <div class="counsel">
-    <h2 id="people-title" class="title">Taught by people who practise</h2>
+    <h2 id="people-title" class="title"><span class="light">Taught by</span> people who practise</h2>
     <p>Three advocates of the Supreme Court of India teach here as Distinguished Professors, alongside the full-time faculty.</p>
   </div>
   <ul class="three swipe" tabindex="0" aria-label="Distinguished Professors">
-    {distinguished.map((d) => (
+    {members("distinguished").map((d) => (
       <li>
-        <Image src={d.photo} alt={d.name} width={512} height={512} />
-        <h3 class="head">{d.name}</h3>
-        <p class="office">{d.office}</p>
-        <p>{d.text}</p>
+        <Image quality={89} src={d.photo} alt="" width={512} height={512} />
+        <h3 class="head"><a href={d.href}>{d.name}</a></h3>
+        <p class="office">{d.note}</p>
+        <p>{lines[d.slug]}</p>
       </li>
     ))}
   </ul>
@@ -30,23 +38,18 @@ import deanPhoto from "../media/dean.jpg";
 
   <div class="faculty screen">
   <div class="roll">
-    <h3 class="title">The roll</h3>
+    <h3 class="title caps ruled">Our faculty</h3>
     <div class="lists" tabindex="0" role="group" aria-label="Faculty by group">
-      {faculty.map((g) => (
+      {groups.map((g) => (
         <div class={g.people.length > 10 ? "long" : undefined}>
           <h4>{g.title}</h4>
-          <ul>{g.people.map((p) => <li>{p.href ? <a href={p.href}>{p.name}</a> : p.name}{p.note && <span class="soft">, {p.note}</span>}</li>)}</ul>
+          <ul>{g.people.map((p) => <li><a href={p.href}>{p.name}</a>{p.note && <span class="soft">, {p.note}</span>}</li>)}</ul>
         </div>
       ))}
     </div>
   </div>
-  {boards.map((b) => (
-    <details class="board">
-      <summary><span class="title">{b.title}</span><span class="soft">{b.members.length} members</span><span class="sign" aria-hidden="true"></span></summary>
-      <dl class="sidenotes">{b.members.map((m) => <div><dd>{m.name}</dd><dt>{m.note}</dt></div>)}</dl>
-    </details>
-  ))}
-  <p class="profiles"><a class="link" href={law("our-team.html")}>Profiles of everyone who teaches here</a></p>
+  <ul class="boards">{boards.map((b) => <li><a href={b.href}><span class="title">{b.title}</span><span class="soft">{b.members.length} members</span><span class="goes" aria-hidden="true"></span></a></li>)}</ul>
+  <p class="profiles"><a class="link" href="/law/our-team">Meet the whole team</a></p>
   </div>
 </section>
 
@@ -72,6 +75,8 @@ import deanPhoto from "../media/dean.jpg";
   .three { display: grid; gap: calc(1.1 * var(--u)) var(--gap); }
   .three li { display: grid; grid-template-columns: calc(5.75 * var(--u)) 1fr; grid-template-rows: auto auto 1fr; column-gap: calc(1 * var(--u)); align-content: start; }
   .three :global(img) { grid-row: 1 / 4; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 10%; }
+  .three h3 a { text-underline-offset: 0.15em; }
+  .three h3 a:hover { color: var(--tape); }
   .three p:last-child { margin-top: calc(0.3 * var(--u)); }
   @media (max-width: 47.99rem) {
     .dean :global(picture) { flex: none; height: calc(17 * var(--u)); }
@@ -102,21 +107,19 @@ import deanPhoto from "../media/dean.jpg";
   .long ul { columns: 2; column-gap: calc(1.25 * var(--u)); }
   h4 { margin-bottom: calc(0.4 * var(--u)); font-weight: 600; color: var(--leather); }
   .lists li { padding-block: calc(0.17 * var(--u)); break-inside: avoid; }
-  .lists a { font-weight: 700; text-decoration: underline; }
+  .lists a { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   .lists a:hover { color: var(--tape); }
   @media (min-width: 48rem) and (max-width: 59.99rem) { .faculty { font-size: calc(1.0625 * var(--u)); line-height: 1.4; } .lists { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(1.25 * var(--u)) calc(1.5 * var(--u)); } .lists > .long { grid-column: span 2; } .long ul { columns: 2; } }
   @media (min-width: 60rem) {
     .lists { display: grid; grid-template-columns: 1.35fr 2.3fr 0.95fr 1.05fr 1.05fr; gap: calc(2 * var(--u)); overflow: visible; font-size: calc(1.125 * var(--u)); line-height: 1.4; }
   }
 
-  .board { border-top: 1px solid var(--rule); }
-  .board + .profiles { border-top: 1px solid var(--rule); }
-  .board summary { display: flex; align-items: center; gap: calc(1 * var(--u)); padding: calc(0.5 * var(--u)) 0; cursor: pointer; list-style: none; }
-  .board summary::-webkit-details-marker { display: none; }
-  .board summary:hover .title { color: var(--leather); }
-  .board .title { flex: 1; font-size: calc(1.2 * var(--u)); font-weight: 700; }
-  .board .soft { white-space: nowrap; }
-  .board dl { grid-template-columns: repeat(auto-fill, minmax(calc(12.5 * var(--u)), 1fr)); gap: calc(0.75 * var(--u)) var(--gap); padding: calc(0.25 * var(--u)) 0 calc(1.25 * var(--u)); }
+  .boards { border-bottom: 1px solid var(--rule); }
+  .boards a { display: flex; align-items: center; gap: calc(1 * var(--u)); min-height: 2.75rem; padding-block: calc(0.5 * var(--u)); border-top: 1px solid var(--rule); text-decoration: none; }
+  .boards .title { flex: 1; font-size: calc(1.2 * var(--u)); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .boards .soft { white-space: nowrap; }
+  .boards a:hover :is(.title, .goes) { color: var(--tape); }
+
   .profiles { padding-top: calc(0.6 * var(--u)); }
-  @media (min-width: 48rem) { .board .title { font-size: calc(1.35 * var(--u)); } }
+  @media (min-width: 48rem) { .boards .title { font-size: calc(1.35 * var(--u)); } }
 </style>

@@ -1,0 +1,188 @@
+---
+/** One programme: what it is, what is studied, what it leads to, and how to apply. */
+import { Picture } from "astro:assets";
+import { schools } from "@/data/schools";
+import { live, site } from "@/data/site";
+import Shell from "@/law/Shell.astro";
+import PageSeo from "@/law/PageSeo.astro";
+import Crumbs from "@/law/Crumbs.astro";
+import Admission from "@/law/sections/Admission.astro";
+import Graduates from "@/law/sections/Graduates.astro";
+import Recruiters from "@/law/sections/Recruiters.astro";
+import Syllabus from "@/law/parts/Syllabus.astro";
+import Tracks from "@/law/parts/Tracks.astro";
+import Practice from "@/law/parts/Practice.astro";
+import Fees from "@/law/parts/Fees.astro";
+import Apply from "@/law/parts/Apply.astro";
+import { graduates } from "@/law/proof";
+import { programmePages } from "@/law/programmes";
+
+export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const school = schools.find((s) => s.slug === "law")!;
+const trail = [{ label: "School of Law", href: "/law" }, { label: "Programmes", href: "/law#study" }];
+const others = programmePages.filter((o) => o.id !== p.id);
+const syllabus = p.documents.find((d) => d.label.startsWith("Syllabus"))!;
+const hasGraduates = graduates.some((g) => g.degree === p.degree);
+const jumps = [
+  { id: "syllabus", label: p.years ? "Syllabus" : "Research fields" },
+  ...(p.tracks ? [{ id: "specialisations", label: "Specialisations" }] : []),
+  ...(p.stages ? [{ id: "stages", label: "Course work to viva" }] : []),
+  ...(p.practice ? [{ id: "practice", label: "Practice and marks" }] : []),
+  { id: "fees", label: "Fees and scholarships" }, { id: "apply", label: "Eligibility and applying" }, { id: "careers", label: "Careers" }, { id: "admission", label: "Questions" },
+];
+const years = p.length.match(/^(\d) years?,/)?.[1];
+const description = `${p.degree} at SGT University, Gurugram. ${p.length}, ${p.fee} per semester. Semester-wise syllabus, fees, scholarships, eligibility and careers.`;
+const about = [
+  {
+    "@type": "Course", name: `${p.degree}: ${p.name}`, description: p.overview, url: new URL(p.href, Astro.site).href,
+    provider: { "@id": `${new URL("/law", Astro.site).href}#school` }, educationalCredentialAwarded: p.degree, coursePrerequisites: p.apply.join("; "),
+    /* A Ph.D. has credits for its course work only. */ ...(p.years && { numberOfCredits: p.credits }), ...(years && { timeRequired: `P${years}Y` }), teaches: p.subjects,
+  },
+  { "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Shell title={`${p.degree} in Gurugram, Delhi NCR`} description={description} name={school.name} path={p.href} within="study">
+  <PageSeo slot="head" path={p.href} crumbs={trail} photo={p.photo} alt={p.degree} about={about} />
+
+  <section class="top on-ledger" data-aia-avoid aria-labelledby="degree">
+    <div class="words">
+      <Crumbs trail={trail} />
+      <div class="name">
+        <h1 id="degree" class="display">{p.degree}</h1>
+        <p class="head">{p.name}</p>
+      </div>
+      <p class="lede">{p.overview}</p>
+      <dl>
+        <div><dt>Length</dt><dd>{p.length}</dd></div>
+        <div><dt>Where you start</dt><dd>{p.entry}</dd></div>
+        <div><dt>Fee</dt><dd>{p.fee} a semester</dd></div>
+        {p.facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}
+      </dl>
+      <p class="doors"><a class="button" href={site.applyUrl}>Apply now</a><a class="link" href={p.documents[0].href}>{p.documents[0].label}</a></p>
+    </div>
+    <Picture class:list={["photo", p.focus]} src={p.photo} formats={["avif", "webp"]} widths={[640, 1100, 1700, 2400].filter((w) => w <= p.photo.width)} sizes="(min-width: 60rem) 50vw, 100vw" alt={p.alt} loading="eager" fetchpriority="high" />
+  </section>
+
+  <nav class="jumps on-cloth" aria-label="On this page" data-jumps><ul>{jumps.map((j) => <li><a href={`#${j.id}`}>{j.label}</a></li>)}</ul></nav>
+
+  {p.years ? <Syllabus title={p.studyTitle} years={p.years} credits={p.credits} codes={p.codes} file={syllabus} /> : (
+    <section id="syllabus" class="fields on-cloth" aria-labelledby="fields-title">
+      <h2 id="fields-title" class="display">{p.studyTitle}</h2>
+      <ul>{p.subjects.map((s) => <li>{s}</li>)}</ul>
+      {p.more && <p><strong>{p.more.title}.</strong> {p.more.text}</p>}
+    </section>
+  )}
+  {p.tracks && <Tracks {...p.tracks} />}
+  {p.stages && (
+    <section id="stages" class="stages on-gown" aria-labelledby="stages-title">
+      <h2 id="stages-title" class="title caps foil">From course work to viva</h2>
+      <ol class="swipe" tabindex="0" aria-label="Stages of the Ph.D.">{p.stages.map((s) => <li><h3 class="head">{s.term}</h3><p>{s.text}</p></li>)}</ol>
+    </section>
+  )}
+  {p.practice && <Practice {...p.practice} marks={p.marks} />}
+  <Fees fees={p.fees} scholarship={p.scholarship} concessions={p.concessions} />
+  <Apply eligibility={p.eligibilityName ?? p.degree} needs={p.apply} steps={p.steps} page={p.stages ? { label: "Dates and Ph.D. regulations", href: live("/research/phd.html") } : undefined} />
+
+  <section id="careers" class="leads on-ledger" aria-labelledby="leads-title">
+    <h2 id="leads-title" class="title ruled">What you will be able to do</h2>
+    <ol class="swipe" tabindex="0" aria-label="What you will be able to do">{p.outcomes.map((o) => <li>{o}</li>)}</ol>
+    <div class="careers">
+      <h2 class="title">Where it can lead</h2>
+      <p>{p.careers.join(", ")}.</p>
+    </div>
+  </section>
+
+  {hasGraduates && <Graduates degree={p.degree} />}
+  {hasGraduates && <Recruiters />}
+
+  <Admission school={school} faq={{ items: p.faq }} matter={`the ${p.short}`} links={p.documents} />
+
+  <nav class="others on-cloth" aria-labelledby="others-title">
+    <h2 id="others-title" class="title">Other law degrees</h2>
+    <ul>{others.map((o) => <li><a href={o.href}><span class="degree">{o.short}</span><span class="soft">{o.entry}, {o.length.split(",")[0]}</span></a></li>)}</ul>
+  </nav>
+</Shell>
+
+<style>
+  .top { display: grid; }
+  .words { display: grid; gap: calc(1 * var(--u)); justify-items: start; padding: calc(0.75 * var(--u)) var(--gutter) calc(1.75 * var(--u)); }
+  .name { display: grid; gap: calc(0.6 * var(--u)); }
+  .name .head { font-weight: 600; }
+  .words dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(1.25 * var(--u)); width: 100%; border-bottom: 1px solid var(--rule); }
+  .words dl > div { padding-block: calc(0.5 * var(--u)); border-top: 1px solid var(--rule); }
+  dt { font-size: calc(1 * var(--u)); line-height: 1.3; color: var(--soft); }
+  dd { font-weight: 700; font-size: calc(1.1875 * var(--u)); line-height: 1.3; }
+  .doors { display: flex; flex-wrap: wrap; align-items: stretch; gap: calc(0.75 * var(--u)); }
+  .top :global(picture) { display: block; height: calc(15 * var(--u)); }
+  .top :global(.photo) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .top :global(.left) { object-position: 25% 50%; }
+  @media (max-width: 59.99rem) { .top :global(picture) { order: -1; } }
+
+  /* Stays under the subheader and marks the section being read. Phones have no room for both, so it slides over the subheader. */
+  .jumps { --row: calc(3.25 * var(--u)); position: sticky; z-index: calc(var(--z-header) - 1); top: var(--masthead); border-bottom: 1px solid var(--rule); }
+  .jumps ul { display: flex; height: max(var(--row), var(--bar)); padding-inline: calc(var(--gutter) - 0.8 * var(--u)); overflow-x: auto; scrollbar-width: none; }
+  .jumps li { flex: none; }
+  .jumps a { display: flex; align-items: center; height: 100%; padding-inline: calc(0.8 * var(--u)); color: var(--leather); font-weight: 700; text-decoration-thickness: 2px; white-space: nowrap; }
+  .jumps a:hover { color: var(--tape); }
+  .jumps a[aria-current] { background: var(--leather); color: var(--cloth); text-decoration: none; }
+  .jumps a:focus-visible { outline-offset: -3px; }
+  :global(.jumps ~ [id]) { scroll-margin-top: calc(max(3.25 * var(--u), var(--bar)) - var(--bar)); }
+  @media (min-width: 48rem) {
+    .jumps { z-index: calc(var(--z-header) - 2); top: var(--collar); }
+    :global(.jumps ~ [id]) { scroll-margin-top: max(3.25 * var(--u), var(--bar)); }
+  }
+
+  .fields { display: grid; gap: calc(1.1 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+  .fields h2 { color: var(--leather); }
+  .fields ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(1.25 * var(--u)); }
+  .fields li { padding-block: calc(0.6 * var(--u)); border-top: 1px solid var(--rule); font-weight: 600; font-size: calc(1.1875 * var(--u)); line-height: 1.25; }
+  .fields p { max-width: calc(48 * var(--u)); }
+
+  :is(.leads, .stages) { padding: calc(2.25 * var(--u)) var(--gutter); }
+  ol { display: grid; gap: calc(0.9 * var(--u)); margin-top: calc(1.1 * var(--u)); counter-reset: n; }
+  ol li { display: grid; align-content: start; gap: calc(0.4 * var(--u)); padding-top: calc(0.8 * var(--u)); border-top: 2px solid currentColor; counter-increment: n; line-height: 1.4; }
+  ol li::before { content: counter(n); font-weight: 700; font-size: calc(1.6 * var(--u)); line-height: 1; }
+  @media (max-width: 47.99rem) { ol li { width: 72%; } }
+  .careers { margin-top: calc(2 * var(--u)); padding-top: calc(1.5 * var(--u)); border-top: 1px solid var(--rule); }
+  .careers p { margin-top: calc(0.6 * var(--u)); font-weight: 500; font-size: calc(1.3125 * var(--u)); line-height: 1.4; text-wrap: pretty; }
+
+  .others { padding: calc(2 * var(--u)) var(--gutter) calc(2.5 * var(--u)); }
+  .others ul { display: grid; margin-top: calc(0.75 * var(--u)); border-bottom: 1px solid var(--rule); }
+  .others a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 calc(1 * var(--u)); padding-block: calc(0.7 * var(--u)); border-top: 1px solid var(--rule); text-decoration: none; }
+  .degree { font-weight: 700; font-size: calc(1.6 * var(--u)); line-height: 1.2; letter-spacing: -0.01em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+  .others a:hover .degree { color: var(--tape); }
+
+  @media (min-width: 48rem) {
+    .words dl { grid-template-columns: repeat(3, 1fr); }
+    .top :global(picture) { height: calc(24 * var(--u)); }
+    .fields { gap: calc(2 * var(--u)); padding-block: calc(3.25 * var(--u)); }
+    .fields ul { grid-template-columns: repeat(3, 1fr); gap: 0 var(--gap); }
+    ol { grid-template-columns: repeat(3, 1fr); gap: calc(1.75 * var(--u)) var(--gap); }
+    :is(.leads, .stages) { padding-block: calc(3.25 * var(--u)); }
+    .others ul { grid-template-columns: repeat(4, 1fr); gap: calc(2 * var(--u)); border: 0; }
+    .others a { display: grid; justify-content: start; }
+  }
+  @media (min-width: 60rem) {
+    .top { grid-template-columns: 1fr 1fr; min-height: calc(var(--page) - max(3.25 * var(--u), var(--bar))); }
+    .words { align-content: space-between; padding-block: calc(1 * var(--u)) calc(2.25 * var(--u)); padding-right: calc(3 * var(--u)); }
+    .name h1 { font-size: calc(6 * var(--u)); }
+    .words dl { grid-template-columns: 1fr 1fr; gap: 0 calc(2 * var(--u)); }
+    .words dl > div { padding-block: calc(0.75 * var(--u)); }
+    .top :global(picture) { position: relative; height: auto; }
+    .top :global(.photo) { position: absolute; inset: 0; }
+    .fields ul { grid-template-columns: repeat(4, 1fr); }
+    .fields li { padding-block: calc(1 * var(--u)); font-size: calc(1.5 * var(--u)); }
+    ol { gap: calc(2.25 * var(--u)) calc(3 * var(--u)); margin-top: calc(1.75 * var(--u)); font-size: calc(1.25 * var(--u)); }
+    ol li { gap: calc(0.5 * var(--u)); padding-top: calc(1 * var(--u)); }
+    ol li::before { font-size: calc(2.2 * var(--u)); }
+    .careers { display: grid; grid-template-columns: 1fr 2fr; gap: calc(3 * var(--u)); margin-top: calc(2.75 * var(--u)); padding-top: calc(2.25 * var(--u)); }
+    .careers p { margin: 0; font-size: calc(1.75 * var(--u)); line-height: 1.35; }
+    .others { padding-block: calc(3 * var(--u)) calc(3.5 * var(--u)); }
+  }
+</style>
+
+<script>
+  import { follow } from "@/law/reading";
+  follow(document.querySelector<HTMLElement>("[data-jumps] ul")!);
+</script>

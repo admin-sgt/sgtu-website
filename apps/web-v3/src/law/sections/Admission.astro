@@ -7,21 +7,26 @@ import type { FaqBlock, School } from "@/data/schools/types";
 import { site } from "@/data/site";
 import { law } from "../content";
 
-type Props = { school: School; faq?: FaqBlock };
-const { school, faq } = Astro.props;
+type Props = {
+  school: School; faq?: Pick<FaqBlock, "items">;
+  /** What is being applied for; the school itself on the homepage. */
+  matter?: string;
+  links?: { label: string; href: string }[];
+};
+const { school, faq, matter = `the ${school.name}`, links = [{ label: "Prospectus (PDF)", href: law("docs/Prospectus-new-1.pdf") }] } = Astro.props;
 ---
 <section id="admission" class="admission on-leather" aria-labelledby="admission-title">
   <div class="brief screen">
     <div class="sheet on-ledger">
       <p class="matter">In the matter of</p>
-      <h2 id="admission-title">Your admission to the {school.name}</h2>
+      <h2 id="admission-title">Your admission to {matter}</h2>
       <p class="session">Session 2027–28</p>
       <p class="tape" aria-hidden="true"></p>
       <a class="button" href={site.applyUrl}>Apply now</a>
       <dl>
         <div><dt>Admissions helpline, toll-free</dt><dd><a href={site.tollFreeHref}>{site.tollFree}</a></dd></div>
         <div><dt>Chat with a counsellor</dt><dd><a href={site.whatsapp}>WhatsApp</a></dd></div>
-        <div><dt>Visit</dt><dd><a href={site.directionsUrl}>{school.contact.place}</a></dd></div>
+        <div><dt>Visit</dt><dd><a href={site.directionsUrl}>{school.contact.place}</a>, 20 km from Delhi airport</dd></div>
       </dl>
     </div>
   </div>
@@ -29,7 +34,7 @@ const { school, faq } = Astro.props;
     <h3 class="title">Before you apply</h3>
     {faq?.items.map((f) => <details name="law-faq"><summary>{f.q}<span class="sign" aria-hidden="true"></span></summary><p>{f.a}</p></details>)}
     <ul>
-      <li><a class="link" href={law("docs/Prospectus-new-1.pdf")}>Prospectus (PDF)</a></li>
+      {links.map((l) => <li><a class="link" href={l.href}>{l.label}</a></li>)}
       <li><a class="link" href="/admissions">How admission works at SGT</a></li>
     </ul>
   </div>

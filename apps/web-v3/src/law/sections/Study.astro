@@ -1,10 +1,12 @@
 ---
 /** Programmes as a court ledger: one ruled line each, read across, opened for detail. */
+import { here } from "../pages";
 import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
 import { programmes } from "@/data/programmes";
-import { live } from "@/data/site";
 import type { ProgrammesBlock } from "@/data/schools/types";
 import { diplomas, programmeDetails } from "../content";
+import { programmeUrl } from "../programmes";
 
 type Props = { block?: ProgrammesBlock };
 const { block } = Astro.props;
@@ -12,7 +14,7 @@ const rows = programmes.filter((p) => (block?.schools ?? ["law"]).includes(p.sch
 ---
 <section id="study" class="study screen on-ledger" aria-labelledby="study-title">
   <div class="top">
-    <h2 id="study-title" class="display rise">Five degrees, four ways in</h2>
+    <h2 id="study-title" class="display rise">Five degrees, <span class="light">four ways in</span></h2>
     <p class="lede">Start after school, after another degree, or carry on from the law degree you hold. Merit scholarships of up to 100% are open on every programme.</p>
   </div>
 
@@ -32,11 +34,11 @@ const rows = programmes.filter((p) => (block?.schools ?? ["law"]).includes(p.sch
             <span class="sign" aria-hidden="true"></span>
           </summary>
           <div class="body">
-            {d && <Picture src={d.photo} formats={["avif", "webp"]} widths={[350]} sizes="300px" alt={d.alt} />}
+            {d && <Picture {...photoOptions(d.photo, [])} sizes="300px" alt={d.alt} />}
             <div class="what">
               <h3 class="head">{p.name}</h3>
               {d && <p>{d.eligibility}</p>}
-              <a class="link" href={p.href.startsWith("http") ? p.href : live(p.href)}>Full programme details</a>
+              <a class="link" href={programmeUrl(p.href)}>Full programme details</a>
             </div>
             {d && (
               <dl class="sidenotes">
@@ -52,7 +54,7 @@ const rows = programmes.filter((p) => (block?.schools ?? ["law"]).includes(p.sch
 
   <div class="foot">
     <p>{diplomas}</p>
-    <ul>{block?.links?.map((l) => <li><a class="link" href={l.href}>{l.label}</a></li>)}</ul>
+    <ul>{block?.links?.map((l) => <li><a class="link" href={here(l.href)}>{here(l.href) === l.href ? l.label : l.label.replace(" (PDF)", "")}</a></li>)}</ul>
   </div>
 </section>
 

@@ -7,13 +7,18 @@ import Base from "@/layouts/Base.astro";
 import Subheader from "./Subheader.astro";
 import "./law.css";
 
-type Props = { title: string; description: string; name: string; path: string };
-const { title, description, name, path } = Astro.props;
+type Props = {
+  title: string; description: string; name: string; path: string;
+  /** On the school's inner pages: the homepage section this page belongs to. */
+  within?: string;
+  noindex?: boolean;
+};
+const { title, description, name, path, within, noindex = false } = Astro.props;
 ---
-<Base title={title} description={description} path={path} noindex={false}>
+<Base title={title} description={description} path={path} noindex={noindex}>
   <slot name="head" slot="head" />
   <div class="law">
-    <Subheader name={name} />
+    <Subheader name={name} within={within} />
     <slot />
   </div>
 </Base>

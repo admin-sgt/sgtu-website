@@ -1,0 +1,70 @@
+---
+import { recruiters } from "../proof";
+
+type Props = { /** The placement cell's own page does not need the link to itself. */ link?: boolean };
+const { link = true } = Astro.props;
+---
+<section class="recruiters on-cloth" aria-labelledby="recruiters-title">
+  <div class="heading">
+    <h2 id="recruiters-title" class="title">Who recruits here</h2>
+    {link && <a class="goes" href="/law/cells/internship-and-placement-cell">Placement cell</a>}
+  </div>
+  <ul>
+    {recruiters.map(({ logo, name, onDark }) => (
+      <li>
+        <img class:list={{ reverse: onDark }} src={logo.src} alt={name} width={logo.width} height={logo.height} loading="lazy" decoding="async" />
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .recruiters {
+    background: #fff;
+    color: var(--leather);
+    padding: clamp(1rem, 1.5vw, 2rem) var(--gutter) clamp(1.5rem, 2.3vw, 3rem);
+  }
+  .heading { display: flex; align-items: center; gap: var(--gap); }
+  .heading::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+  a {
+    order: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: .5em;
+    min-height: 2.75rem;
+    font-weight: 600;
+    font-size: clamp(1rem, 1.25vw, 1.5rem);
+    text-decoration: none;
+  }
+  a:hover { text-decoration: underline; }
+  ul {
+    --columns: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: clamp(1.25rem, 2.2vw, 3rem);
+    max-width: 100rem;
+    margin: clamp(1.25rem, 1.8vw, 2.5rem) auto 0;
+  }
+  li { display: grid; place-items: center; width: calc(100% / var(--columns)); }
+  img {
+    width: 75%;
+    height: clamp(2.5rem, 4vw, 4.75rem);
+    object-fit: contain;
+  }
+  /* Reverse the light wordmark for white paper, retaining its turquoise hue. */
+  .reverse { filter: invert(1) hue-rotate(180deg); }
+  @media (min-width: 36rem) { ul { --columns: 4; } }
+  @media (min-width: 60rem) { ul { --columns: 6; } }
+  @media (max-width: 35.99rem) {
+    .heading { gap: .5rem; flex-wrap: wrap; justify-content: space-between; }
+    h2.title { font-size: clamp(1.125rem, 5.4vw, 1.5rem); }
+    a { font-size: .9375rem; }
+    ul { margin-top: .75rem; }
+    img { width: 84%; height: 9vw; }
+  }
+  @media (max-width: 22rem) {
+    .heading::after { display: none; }
+    a { font-size: .875rem; }
+  }
+</style>

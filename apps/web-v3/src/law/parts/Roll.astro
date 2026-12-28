@@ -1,0 +1,34 @@
+---
+/** Lists of names under short headings, side by side. */
+import type { Section } from "../cells";
+type Props = Extract<Section, { kind: "roll" }>;
+const { title, id, ground = "ledger", lists } = Astro.props;
+---
+<section class:list={["roll", `on-${ground}`]} id={id}>
+  <h2 class="title ruled">{title}</h2>
+  <div class="lists" data-n={lists.length}>
+    {lists.map((l) => (
+      <div>
+        <h3 class="head">{l.title}</h3>
+        {l.note && <p class="soft">{l.note}</p>}
+        <ul>{l.names.map((n) => <li>{n.href ? <a href={n.href}>{n.name}</a> : <strong>{n.name}</strong>}{n.note && <span class="soft">{n.note}</span>}</li>)}</ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .roll { padding: calc(2.25 * var(--u)) var(--gutter); }
+  .on-cloth .title { color: var(--leather); }
+  .lists { display: grid; gap: calc(1.75 * var(--u)); margin-top: calc(1.1 * var(--u)); }
+  ul { margin-top: calc(0.6 * var(--u)); border-bottom: 1px solid var(--rule); }
+  li { display: grid; padding-block: calc(0.55 * var(--u)); border-top: 1px solid var(--rule); line-height: 1.35; }
+  li :is(a, strong) { justify-self: start; font-weight: 700; font-size: calc(1.1875 * var(--u)); line-height: 1.3; }
+  li a { text-decoration-thickness: 2px; }
+  li a:hover { color: var(--tape); }
+  @media (min-width: 48rem) {
+    .roll { padding-block: calc(3.5 * var(--u)); }
+    .lists { grid-template-columns: 1fr 1fr; gap: calc(2 * var(--u)) calc(3 * var(--u)); margin-top: calc(2 * var(--u)); }
+  }
+  @media (min-width: 60rem) { .lists[data-n="3"] { grid-template-columns: repeat(3, 1fr); } .title { font-size: calc(3 * var(--u)); } }
+</style>

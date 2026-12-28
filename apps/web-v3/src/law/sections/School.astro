@@ -1,6 +1,7 @@
 ---
 /** The preamble: three verbs stepped in like the clauses of a section, the story, and its side notes. */
 import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
 import type { School, IntroBlock } from "@/data/schools/types";
 import { notes, partners } from "../content";
 import pair from "../media/study-pair.jpg";
@@ -12,14 +13,14 @@ const verbs = school.hero.title.replace(/\*/g, "").split(/\s+/);
 <section id="school" class="school on-cloth" aria-labelledby="school-title">
   <div class="first screen">
   <h2 id="school-title" class="rise">{verbs.map((v) => <span>{v}{" "}</span>)}</h2>
-  <figure><Picture src={pair} formats={["avif", "webp"]} widths={[480, 800, 1200, 1700]} sizes="(min-width: 60rem) 65vw, 100vw" alt="Two law students in court dress reading from a laptop" /></figure>
+  <figure><Picture {...photoOptions(pair, [480, 800, 1200, 1700])} sizes="(min-width: 60rem) 65vw, 100vw" alt="Two law students in court dress reading from a laptop" /></figure>
   <p class="lede">{intro?.paragraphs[0]}</p>
   </div>
   <div class="second screen">
   <div class="story">{intro?.paragraphs.slice(1).map((p) => <p>{p}</p>)}</div>
   <dl class="sidenotes swipe" tabindex="0">
     {notes.map((n) => <div><dt>{n.term}</dt><dd>{n.text}</dd></div>)}
-    <div><dt>In partnership with</dt><dd>{partners.join("; ")}</dd></div>
+    <div><dt>In partnership with</dt><dd>{partners.join("; ")}. <a href="/law/partners">All partners</a></dd></div>
   </dl>
   </div>
 </section>
@@ -35,6 +36,7 @@ const verbs = school.hero.title.replace(/\*/g, "").split(/\s+/);
   .story { display: grid; gap: calc(1.1 * var(--u)); align-content: start; }
   .sidenotes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(0.9 * var(--u)) var(--gap); padding-top: calc(1.1 * var(--u)); border-top: 1px solid var(--rule); }
   .sidenotes > :last-child { grid-column: 1 / -1; }
+  .sidenotes a { font-weight: 700; }
 
   /* Phones: headline and picture side by side, the story, then the facts as a strip. */
   @media (max-width: 47.99rem) {

@@ -1,0 +1,71 @@
+---
+/** Beacons of Bar and Bench: the judges who have visited, by court. The faces are the page. */
+import { Image } from "astro:assets";
+import Shell from "@/law/Shell.astro";
+import PageSeo from "@/law/PageSeo.astro";
+import Crumbs from "@/law/Crumbs.astro";
+import Foot from "@/law/parts/Foot.astro";
+import { honorary, luminaries } from "@/law/content";
+import Photos from "@/law/parts/Photos.astro";
+import { shot } from "@/law/proof";
+import share from "@/law/media/bindal.jpg";
+
+const path = "/law/legal-luminaries";
+const trail = [{ label: "School of Law", href: "/law" }, { label: "The bench", href: "/law#bench" }];
+/* The High Court judges are listed by city; here each has the office in full. */
+const office = (j: { office: string }, court: string) => court !== "High Courts" ? j.office : `${j.office.includes(",") ? j.office : `Judge, ${j.office}`} High Court`;
+const all = luminaries.flatMap((c) => c.judges.map((j) => ({ ...j, title: c.court === "High Courts" ? office(j, c.court) : `${j.office}, ${c.court}` })));
+const about = [{
+  "@type": "ItemList", name: "Judges who have visited the School of Law",
+  itemListElement: all.map((j, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "Person", name: `Justice ${j.name}`, jobTitle: j.title } })),
+}];
+---
+<Shell within="bench" title="Beacons of Bar and Bench, School of Law" description="Judges of the Supreme Court of India and the High Courts who have visited the School of Law at SGT University, Gurugram." name="School of Law" path={path}>
+  <PageSeo slot="head" path={path} crumbs={trail} photo={share} alt="Beacons of Bar and Bench" about={about} />
+
+  <header class="top on-ledger" data-aia-avoid>
+    <Crumbs trail={trail} />
+    <h1 class="display">Beacons of Bar and Bench</h1>
+    <p class="lede">Judges who have come to the school to teach, to preside over its moots and to talk with its students.</p>
+  </header>
+
+  {luminaries.map((c, i) => (
+    <section class:list={["court", i ? "on-ledger" : "on-cloth"]} aria-label={c.court}>
+      <h2 class="title">{c.court}</h2>
+      <ul>
+        {c.judges.map((j) => (
+          <li>
+            <Image quality={89} src={j.photo} alt="" width={j.photo.width} height={j.photo.height} loading={i ? "lazy" : "eager"} />
+            <h3 class="head">{j.name === "Rajesh Bindal" ? <a href={honorary.href}>Justice {j.name}</a> : `Justice ${j.name}`}</h3>
+            <p class="soft">{office(j, c.court)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <Photos kind="photos" title="On campus" ground="gown" photos={[
+    { src: shot("visits/chandrachud.jpg"), alt: "Justice Chandrachud at the podium", caption: "Justice D.Y. Chandrachud at the school’s orientation, 2016" },
+    { src: shot("visits/maheshwari.jpg"), alt: "Justice Maheshwari with a memento on stage", caption: "Justice J.K. Maheshwari opening the Ranka competition, 2026" },
+    { src: shot("visits/sikri.jpg"), alt: "Justice Sikri being honoured on stage", caption: "Justice A.K. Sikri at the first Ronald Dworkin Memorial Lecture" },
+    { src: shot("visits/krishna.jpg"), alt: "Justice Neena Bansal Krishna with Dean Richa Chaudhary on stage", caption: "Justice Neena Bansal Krishna at the Ranka inaugural, 2026" },
+  ]} />
+  <Foot path={path} />
+</Shell>
+
+<style>
+  .top { display: grid; gap: calc(0.6 * var(--u)); padding: calc(0.75 * var(--u)) var(--gutter) calc(1.75 * var(--u)); }
+  .court { padding: calc(2 * var(--u)) var(--gutter) calc(2.5 * var(--u)); }
+  .court.on-cloth .title { color: var(--leather); }
+  ul { display: grid; grid-template-columns: 1fr 1fr; gap: calc(1.5 * var(--u)) calc(1 * var(--u)); margin-top: calc(1.1 * var(--u)); }
+  li { line-height: 1.35; }
+  li :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 1; margin-bottom: calc(0.7 * var(--u)); object-fit: cover; object-position: 50% 0; }
+  a:hover { color: var(--tape); }
+  @media (min-width: 48rem) { ul { grid-template-columns: repeat(5, 1fr); gap: calc(1.75 * var(--u)) calc(1.25 * var(--u)); } .court { padding-block: calc(3 * var(--u)); } }
+  @media (min-width: 60rem) {
+    .top { grid-template-columns: auto minmax(0, calc(36 * var(--u))); align-items: end; justify-content: space-between; gap: calc(0.25 * var(--u)) calc(4 * var(--u)); padding-bottom: calc(2 * var(--u)); }
+    .top > :global(.crumbs) { grid-column: 1 / -1; }
+    .court { display: grid; grid-template-columns: calc(15 * var(--u)) 1fr; gap: calc(2 * var(--u)); }
+    .court .title { position: sticky; top: calc(var(--collar) + 2 * var(--u)); align-self: start; font-size: calc(3 * var(--u)); }
+    ul { grid-template-columns: repeat(6, 1fr); margin: 0; }
+  }
+</style>

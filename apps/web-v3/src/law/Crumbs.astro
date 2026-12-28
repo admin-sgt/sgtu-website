@@ -1,0 +1,14 @@
+---
+/** The way back up from an inner page. */
+type Props = { trail: { label: string; href: string }[] };
+const { trail } = Astro.props;
+---
+<nav class="crumbs" aria-label="Breadcrumb"><ol>{trail.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ol></nav>
+
+<style>
+  ol { display: flex; flex-wrap: wrap; column-gap: 0.9em; font-size: calc(1.0625 * var(--u)); line-height: 1.3; }
+  li { display: flex; align-items: center; gap: 0.9em; }
+  li + li::before { content: ""; width: 0.45em; height: 0.45em; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); }
+  a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+  a:hover { color: var(--tape); }
+</style>

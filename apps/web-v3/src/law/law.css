@@ -116,6 +116,37 @@ html:has(.law) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthead
 }
 
 /*
+ * Ways to set a heading, so sections do not all open alike. One typeface; the change is in weight, case, gold and rules.
+ *   .light  the quieter half of a heading       .foil   gold tooling, on the dark grounds
+ *   .caps   spaced capitals                     .flank  centred between two tapering rules
+ *   .ruled  a rule runs on to the margin        .mast   between a newspaper's double rules
+ *   .plate  the lettered label on a law report's spine
+ */
+:where(.law) { --gold: #f0cf92; --trim: var(--calf); }
+:where(.law) :is(.on-leather, .on-gown) { --trim: var(--gold); }
+:where(.law) .light { font-weight: 400; }
+:where(.law) .foil { color: var(--gold); }
+@media (forced-colors: none) { :where(.law) .foil { background: linear-gradient(#ffeec4 30%, #f6d08c 60%, #d59a4e 92%); background-clip: text; color: transparent; } }
+:where(.law) .caps { font-size: calc(1.7 * var(--u)); letter-spacing: 0.1em; line-height: 1.2; text-transform: uppercase; }
+:where(.law) .display.caps { font-size: calc(2.9 * var(--u)); }
+:where(.law) :is(.flank, .ruled) { display: flex; align-items: center; gap: 0.5em; }
+:where(.law) :is(.flank, .ruled)::after, :where(.law) .flank::before { content: ""; flex: 1; min-width: 1.5em; height: 9px; background: var(--trim); clip-path: polygon(0 50%, 5px 0, 10px 50%, 14px 4px, 100% 4px, 100% 5px, 14px 5px, 10px 50%, 5px 100%); }
+:where(.law) .flank { justify-content: center; text-align: center; }
+:where(.law) .flank::before { transform: scaleX(-1); }
+:where(.law) .mast { padding-block: 0.16em 0.24em; border-block: 4px double var(--trim); text-align: center; }
+:where(.law) .plate { justify-self: start; padding: 0.42em 0.8em 0.5em; border: 1px solid var(--gold); outline: 1px solid var(--gold); outline-offset: -5px; background: var(--leather); color: var(--gold); }
+@media (max-width: 47.99rem) {
+  :where(.law) .caps { font-size: calc(1.2 * var(--u)); }
+  :where(.law) .display.caps { font-size: calc(1.6 * var(--u)); }
+  /* Little room beside the words: the rule goes under them. */
+  :where(.law) :is(.flank, .ruled) { flex-direction: column; align-items: stretch; gap: 0.3em; }
+  :where(.law) .flank::before { display: none; }
+  :where(.law) :is(.flank, .ruled)::after { flex: none; }
+  :where(.law) .flank::after { clip-path: polygon(0 4px, calc(50% - 9px) 4px, calc(50% - 5px) 50%, 50% 0, calc(50% + 5px) 50%, calc(50% + 9px) 4px, 100% 4px, 100% 5px, calc(50% + 9px) 5px, calc(50% + 5px) 50%, 50% 100%, calc(50% - 5px) 50%, calc(50% - 9px) 5px, 0 5px); }
+  :where(.law) .plate { font-size: calc(1.6 * var(--u)); white-space: nowrap; }
+}
+
+/*
  * Anything that can be clicked is bold and looks it: .button is the main action,
  * .link an outlined button with an arrow, .sign the disc on a line that opens.
  */

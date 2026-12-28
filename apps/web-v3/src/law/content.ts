@@ -20,9 +20,6 @@ import trial from "./media/trial.jpg";
 import mediation from "./media/mediation.jpg";
 import legalAid from "./media/legal-aid.jpg";
 import judicial from "./media/judicial.jpg";
-import dubey from "./media/faculty/dubey.jpg";
-import duggal from "./media/faculty/duggal.jpg";
-import potaraju from "./media/faculty/potaraju.jpg";
 import esg from "./media/centres/esg.jpg";
 import constitution from "./media/centres/constitution.jpg";
 import ipr from "./media/centres/ipr.jpg";
@@ -34,17 +31,17 @@ export const law = (p: string) => live(`/law/${p}`);
 
 const judgePhotos = import.meta.glob<{ default: ImageMetadata }>("./media/judges/*.jpg", { eager: true });
 const judge = (file: string) => judgePhotos[`./media/judges/${file}.jpg`].default;
+const boardPhotos = import.meta.glob<{ default: ImageMetadata }>("./media/board/*.jpg", { eager: true });
+const portrait = (file: string) => boardPhotos[`./media/board/${file}.jpg`].default;
 
-/** The page's sections, as listed in the subheader. */
+/** What the subheader lists: only the sections a visitor would look for by name. */
 export const contents = [
-  { id: "school", label: "The school" },
   { id: "study", label: "Programmes" },
-  { id: "courtroom", label: "Courtroom" },
   { id: "bench", label: "The bench" },
   { id: "people", label: "Faculty" },
   { id: "centres", label: "Centres" },
-  { id: "news", label: "News" },
   { id: "after", label: "Careers" },
+  { id: "news", label: "News" },
   { id: "admission", label: "Admission" },
 ];
 
@@ -52,8 +49,8 @@ export const contents = [
 export const notes = [
   { term: "Recognised by", text: "The Bar Council of India and the Government of Haryana" },
   { term: "Seats", text: "120 a year in each of the three LL.B. programmes" },
+  { term: "Abroad", text: "A master’s programme in collaboration with Queen Mary University of London" },
   { term: "Library", text: "5,000+ books and e-books, with SCC Online, Lexis Nexis and J-Gate" },
-  { term: "Teaching", text: "One teacher to every twenty students" },
 ];
 
 /** Keyed by id in data/programmes.ts, which supplies the degree, name, duration and link. */
@@ -137,7 +134,7 @@ export const positions: Position[] = [
       { term: "Runners-up", text: "DGIM National Moot Court Competition, 2025" },
       { term: "Best memorial", text: "Lex Judicium National Moot Court Competition, 2026" },
     ],
-    link: { label: "The Moot Court Society", href: law("cells/moot-court-society.html") },
+    link: { label: "The Moot Court Society", href: "/law/cells/moot-court-society" },
     photo: mootLectern,
     alt: "A student speaking from the respondent’s lectern in the school’s moot court",
     focus: { x: 0.87, y: 0.32, zoom: 1.75 },
@@ -152,7 +149,7 @@ export const positions: Position[] = [
       { term: "On the dais", text: "Justice J.K. Maheshwari of the Supreme Court of India, at the inaugural session" },
       { term: "With", text: "Ranka Public Charitable Trust, Jaipur" },
     ],
-    link: { label: "The 2026 competition", href: law("news-and-events/3rd-sgtu-ranka-international-trial-advocacy-competition-2026-successfully-concluded.html") },
+    link: { label: "The competition", href: "/law/trial-advocacy" },
     photo: trial,
     alt: "A student counsel addressing the judges at a trial advocacy final",
     focus: { x: 0.16, y: 0.34, zoom: 1.75 },
@@ -167,7 +164,7 @@ export const positions: Position[] = [
       { term: "Partners", text: "Indian Mediation Federation, Society of Indian Law Firms, and EYR Center for Legal Studies, Indonesia" },
       { term: "Research", text: "A study of mediation’s hundred-year evolution, in India and abroad" },
     ],
-    link: { label: "The ADR Centre", href: law("cells/sdarc.html") },
+    link: { label: "The ADR Centre", href: "/law/cells/sdarc" },
     photo: mediation,
     alt: "Students seated as responding party and mediator in a mediation round",
     focus: { x: 0.56, y: 0.7, zoom: 1.6 },
@@ -182,7 +179,7 @@ export const positions: Position[] = [
       { term: "On campus", text: "Its own office and a dedicated phone line, open to people outside the university" },
       { term: "In schools", text: "Student-led sessions on the POCSO Act, 2012" },
     ],
-    link: { label: "The Legal Aid Cell", href: law("cells/legal-aid-cell.html") },
+    link: { label: "The Legal Aid Cell", href: "/law/cells/legal-aid-cell" },
     photo: legalAid,
     alt: "Law students speaking with women at a legal aid outreach meeting",
     focus: { x: 0.53, y: 0.33, zoom: 1.7 },
@@ -198,7 +195,7 @@ export const positions: Position[] = [
       { term: "Every week", text: "An MCQ test, with essay answer practice for the mains" },
       { term: "Open to", text: "B.A. LL.B., BBA LL.B., LL.B. and LL.M. students of the school" },
     ],
-    link: { label: "The Centre for Judicial Services", href: law("cells/centre-for-judicial-services.html") },
+    link: { label: "The Centre for Judicial Services", href: "/law/cells/centre-for-judicial-services" },
     photo: judicial,
     alt: "A student speaking at a Centre for Judicial Services session",
     focus: { x: 0.5, y: 0.5, zoom: 1 },
@@ -210,7 +207,7 @@ export const positions: Position[] = [
 export const honorary = {
   linkLabel: "Career and work",
   text: "Justice Rajesh Bindal, a former judge of the Supreme Court of India, is Honorary Professor at the School of Law. He brings four decades at the Bar and on the Bench to discussions of constitutional interpretation, judicial reasoning, electronic evidence and dispute resolution.",
-  href: law("justice-rajesh-bindal.html"),
+  href: "/law/justice-rajesh-bindal",
   career: [
     { year: "1985", text: "Begins practice before the Punjab and Haryana High Court" },
     { year: "2006", text: "Judge, Punjab and Haryana High Court" },
@@ -228,7 +225,8 @@ export const luminaries = [
       { name: "D.Y. Chandrachud", office: "Former Chief Justice of India", photo: judge("chandrachud") },
       { name: "Deepak Mishra", office: "Former Chief Justice of India", photo: judge("misra") },
       { name: "Rajesh Bindal", office: "Former Judge", photo: judge("bindal") },
-      { name: "Pankaj Mittal", office: "Judge", photo: judge("mittal") },
+      { name: "J.K. Maheshwari", office: "Former Judge", photo: judge("maheshwari") },
+      { name: "Pankaj Mithal", office: "Former Judge", photo: judge("mittal") },
       { name: "Kurian Joseph", office: "Former Judge", photo: judge("joseph") },
       { name: "Adarsh Kumar Goel", office: "Former Judge", photo: judge("goel") },
       { name: "Swatanter Kumar", office: "Former Judge; former Chairperson, NGT", photo: judge("kumar") },
@@ -259,106 +257,41 @@ export const dean = {
   name: "Prof. (Dr.) Richa Chaudhary",
   role: "Dean, School of Law",
   quote: "True legal education lies in understanding the human impact of the law and using it as a tool to promote fairness, equality, and social transformation.",
-  href: law("meet-the-dean.html"),
+  href: "/law/meet-the-dean",
 };
 
-/** law/our-team.html */
-export const distinguished = [
-  { name: "Pramod Kumar Dubey", office: "Senior Advocate, Supreme Court of India", text: "More than 25 years at the Bar, in criminal and property law. Defence counsel in the Tehelka, coal and INX Media cases.", photo: dubey },
-  { name: "Dr. Pavan Duggal", office: "Advocate, Supreme Court of India", text: "Founder and Chairman of the International Commission on Cyber Security Law, and author of over 200 books on law and technology.", photo: duggal },
-  { name: "Sridhar Potaraju", office: "Senior Advocate, Supreme Court of India", text: "Two decades of practice, including the Sri Ramjanmabhoomi case, and research into ancient Indian texts.", photo: potaraju },
-];
-
-const prof = (slug: string) => law(`professors/${encodeURIComponent(slug)}.html`);
-export const faculty: { title: string; people: { name: string; note?: string; href?: string }[] }[] = [
-  {
-    title: "Professors and associate professors",
-    people: [
-      { name: "Prof. (Dr.) Ashwani Kumar Dwivedi", note: "Associate Dean", href: prof("dr-ashwani-kumar-dwivedi") },
-      { name: "Dr. Chippy G Krishnan", note: "Head of Department", href: prof("dr-chippy-g-krishnan") },
-      { name: "Prof. (Dr.) Shiv Raman", href: prof("shiv-raman") },
-      { name: "Dr. Anchal Mittal Aggarawal", href: prof("dr-anchal") },
-      { name: "Dr. Mahalingam M", href: prof("dr-mahalingam-m") },
-      { name: "Dr. Rakesh Kumari Malik", href: prof("dr-rakesh-kumari-malik") },
-    ],
-  },
-  {
-    title: "Assistant professors",
-    people: [
-      { name: "Dr. Rajni Yadav", href: prof("dr-rajni-yadav") },
-      { name: "Dr. Savita Yadav", href: prof("savita-yadav") },
-      { name: "Ms. Rakhi Tewari", href: prof("ms-rakhi-tewari") },
-      { name: "Mr. Maharshi Kumar Kasoudhan", href: prof("mr-maharshi-kumar-kasoudhan") },
-      { name: "Dr. Neha Dhillon", href: prof("ms-neha-dhillon") },
-      { name: "Dr. Tabrej Alam", href: prof("mr-tabrez-alam") },
-      { name: "Mr. Akhil Sankhyan", href: prof("akhil-sankhyan") },
-      { name: "Mr. Ayush Gupta", href: prof("mr-ayush-gupta") },
-      { name: "Mr. Kaisar Iqbal Mir", href: prof("mr-kaisar-iqbal-mir") },
-      { name: "Dr. Paulomy Bhattacharya", href: prof("ms-paulomy ") },
-      { name: "Ms. Vaishali Sahu", href: prof("vaishali-sahu") },
-      { name: "Ms. Udiksha Rana", href: prof("ms-udiksha-rana") },
-      { name: "Ms. Rashmi Giri", href: prof("rashmi-giri") },
-      { name: "Dr. Deepshikha Kataria", href: prof("deepshikha-kataria") },
-      { name: "Ms. Nabila Zehra", href: prof("nabila-zehra") },
-      { name: "Ms. Tripti Bhushan", href: prof("tripti-bhushan") },
-      { name: "Alisha Syali", href: prof("alisha-syali") },
-      { name: "Sandhya Sharma", href: prof("sandhya") },
-    ],
-  },
-  {
-    title: "Teaching assistants",
-    people: [
-      { name: "Ms. Aditi Saini", href: prof("ms-aditi-saini") },
-      { name: "Ms. Jaza Sarosh", href: prof("jaza-sarosh") },
-    ],
-  },
-  {
-    title: "Global faculty",
-    people: [
-      { name: "Mr. Ajit Mishra", href: prof("ajit-mishra") },
-      { name: "Daniel H. Stein", href: prof("daniel-h-stein") },
-      { name: "Ms. Smrithi Francis Earayil", href: prof("smiriti-francis") },
-      { name: "Ms. Chhaya Bhardwaj", href: prof("ms-chhaya-bhardwaj") },
-      { name: "Krishan Prasad", href: prof("krishna-prasad") },
-    ],
-  },
-  {
-    title: "Visiting faculty",
-    people: [
-      { name: "Dr. Tabish Sarosh", href: prof("dr-tabish-sarosh") },
-      { name: "Ms. Kirti Gupta", href: prof("ms-kirti-gupta") },
-      { name: "Ms. Sakshi Bhayana", href: prof("ms-sakshi-bhayana") },
-      { name: "Dr. Parineet Kaur" },
-      { name: "Mr. Digvijay Singh Rana" },
-    ],
-  },
-];
-
-export const boards = [
+/** The advisory boards, a page each (parts/BoardPage.astro). law/index.html gives every member a photograph, a post and at most a line. */
+export type Adviser = { name: string; note: string; photo: ImageMetadata; text?: string; link?: { label: string; href: string } };
+export type Board = { title: string; href: string; lede: string; members: Adviser[] };
+export const boards: Board[] = [
   {
     title: "Academic Advisory Board",
+    href: "/law/academic-advisory-board",
+    lede: "Vice chancellors, professors and a leader of the Bar who advise the school on what it teaches.",
     members: [
-      { name: "Prof. Upendra Baxi", note: "Emeritus Professor of Law, University of Warwick" },
-      { name: "Prof. R. Venkata Rao", note: "Vice Chancellor, IIULER; former Vice Chancellor, NLSIU Bengaluru" },
-      { name: "Dr. Lalit Bhasin", note: "President, Society of Indian Law Firms" },
-      { name: "Prof. T.V. Subba Rao", note: "Professor Emeritus" },
-      { name: "Prof. V. Vijayakumar", note: "Former Vice Chancellor, NLIU Bhopal" },
+      { name: "Prof. Upendra Baxi", note: "Emeritus Professor of Law, University of Warwick", photo: portrait("baxi"), text: "A globally respected legal scholar. Spoke in the school’s constitutional law lecture series in 2025.", link: { label: "The lecture series", href: "/law/cells/centre-for-constitutional-governance-and-human-rights-ccghr" } },
+      { name: "Prof. R. Venkata Rao", note: "Vice Chancellor, IIULER; former Vice Chancellor, NLSIU Bengaluru", photo: portrait("venkata-rao"), text: "A distinguished academician with 45+ years of experience in legal education. Spoke in the school’s constitutional law lecture series in 2024.", link: { label: "The lecture series", href: "/law/cells/centre-for-constitutional-governance-and-human-rights-ccghr" } },
+      { name: "Dr. Lalit Bhasin", note: "President, Society of Indian Law Firms", photo: portrait("bhasin"), text: "A veteran legal professional with 60+ years of experience. The school’s international mediation competition carries this name.", link: { label: "The competition", href: "/law/cells/sdarc" } },
+      { name: "Prof. T.V. Subba Rao", note: "Professor Emeritus", photo: portrait("subba-rao"), text: "Specialises in constitutional and human rights law. Spoke in the school’s lecture series in 2024 and 2025.", link: { label: "The lecture series", href: "/law/cells/centre-for-constitutional-governance-and-human-rights-ccghr" } },
+      { name: "Prof. V. Vijayakumar", note: "Former Vice Chancellor, NLIU Bhopal", photo: portrait("vijayakumar"), text: "Also a former Vice Chancellor of Dr. Ambedkar Law University. Spoke in the school’s constitutional law lecture series in 2025.", link: { label: "The lecture series", href: "/law/cells/centre-for-constitutional-governance-and-human-rights-ccghr" } },
     ],
   },
   {
     title: "Industrial Advisory Board",
+    href: "/law/industrial-advisory-board",
+    lede: "Advocates, law firm partners and founders who keep the school close to the profession.",
     members: [
-      { name: "Kumar Mukesh", note: "Hon. Secretary, Bar Council of Delhi" },
-      { name: "Sudhir Mishra", note: "Founder and Managing Partner, Trust Legal" },
-      { name: "Rahul Gupta", note: "Rahul Gupta & Associates" },
-      { name: "Rani Patel", note: "President and Founder, Aarohan" },
-      { name: "Gauhar Mirza", note: "Saraf and Partners" },
-      { name: "Sachin Kapoor", note: "Co-founder, Trumsy" },
-      { name: "Annshu Davar", note: "Advocate, Supreme Court of India" },
-      { name: "Anuj Kumar", note: "Founder, Legal Desire Media" },
-      { name: "Abhishek Gupta", note: "S.G. & Associates" },
-      { name: "Smrithi Francis Earayil", note: "Advocacy practitioner, Scotland" },
-      { name: "Abhinav Mishra", note: "Panel Counsel, Government of India" },
+      { name: "Kumar Mukesh", note: "Hon. Secretary, Bar Council of Delhi", photo: portrait("mukesh") },
+      { name: "Sudhir Mishra", note: "Founder and Managing Partner, Trust Legal", photo: portrait("mishra"), text: "Door Tenant at No5 Barristers’ Chambers, UK. Namesake of the school’s centre for ESG and environmental law.", link: { label: "Visit the centre", href: "/law/smcec" } },
+      { name: "Rahul Gupta", note: "Rahul Gupta & Associates", photo: portrait("rahul-gupta"), text: "Founder of the firm, advocates and legal advisors." },
+      { name: "Rani Patel", note: "President and Founder, Aarohan", photo: portrait("patel") },
+      { name: "Gauhar Mirza", note: "Saraf and Partners", photo: portrait("mirza") },
+      { name: "Sachin Kapoor", note: "Co-founder, Trumsy", photo: portrait("kapoor") },
+      { name: "Annshu Davar", note: "Advocate, Supreme Court of India", photo: portrait("davar") },
+      { name: "Anuj Kumar", note: "Founder, Legal Desire Media", photo: portrait("kumar"), text: "Editor-in-Chief of the Fashion Law Journal." },
+      { name: "Abhishek Gupta", note: "S.G. & Associates", photo: portrait("abhishek-gupta"), text: "Formerly at Luthra & Luthra Law Offices." },
+      { name: "Smrithi Francis Earayil", note: "Advocacy practitioner, Scotland", photo: portrait("earayil"), link: { label: "Full profile", href: "/law/professors/smiriti-francis" } },
+      { name: "Abhinav Mishra", note: "Panel Counsel, Government of India", photo: portrait("abhinav-mishra") },
     ],
   },
 ];
@@ -374,7 +307,7 @@ export const volumes: Volume[] = [
     binding: "leather",
     photo: constitution,
     alt: "SGT University’s Chancellor with Najeeb Jung at the launch of The Living Constitution",
-    link: { label: "Visit the centre", href: law("cells/centre-for-constitutional-governance-and-human-rights-ccghr.html") },
+    link: { label: "Visit the centre", href: "/law/cells/centre-for-constitutional-governance-and-human-rights-ccghr" },
   },
   {
     id: "climate",
@@ -384,7 +317,7 @@ export const volumes: Volume[] = [
     binding: "ledger",
     photo: esg,
     alt: "Sudhir Mishra and Dean Richa Chaudhary holding the signed agreement for the centre",
-    link: { label: "Visit the centre", href: law("smcec.html") },
+    link: { label: "Visit the centre", href: "/law/smcec" },
   },
   {
     id: "ipr",
@@ -394,7 +327,7 @@ export const volumes: Volume[] = [
     binding: "calf",
     photo: ipr,
     alt: "Speakers at an intellectual property session run by the centre",
-    link: { label: "Visit the centre", href: law("cells/ciprsc.html") },
+    link: { label: "Visit the centre", href: "/law/cells/ciprsc" },
   },
   {
     id: "forensic",
@@ -404,7 +337,7 @@ export const volumes: Volume[] = [
     binding: "black",
     photo: forensic,
     alt: "Students at a mock crime scene behind police tape on the campus lawn",
-    link: { label: "Visit the centre", href: law("cells/centre-for-criminal-investigation-forensic-science.html") },
+    link: { label: "Visit the centre", href: "/law/cells/centre-for-criminal-investigation-forensic-science" },
   },
   {
     id: "panchayat",
@@ -414,7 +347,7 @@ export const volumes: Volume[] = [
     binding: "calf",
     photo: panchayat,
     alt: "Guests at the Centre for Panchayati Raj orientation seminar in September 2024",
-    link: { label: "Visit the centre", href: law("cells/centre-for-panchayti-raj.html") },
+    link: { label: "Visit the centre", href: "/law/cells/centre-for-panchayti-raj" },
   },
   {
     id: "sports",
@@ -422,7 +355,7 @@ export const volumes: Volume[] = [
     title: "Centre for Sports Law and Athlete Welfare",
     text: "The school’s newest centre, established in 2026, covers sports governance, anti-doping, integrity and safe sport. It runs an online certificate course on dispute resolution in sports law.",
     binding: "cloth",
-    link: { label: "Certificate course (PDF)", href: law("docs/cerificate%20courses.pdf") },
+    link: { label: "Visit the centre", href: "/law/cells/centre-for-sports-law-and-athlete-welfare" },
   },
   {
     id: "adr",
@@ -432,7 +365,7 @@ export const volumes: Volume[] = [
     binding: "leather",
     photo: adr,
     alt: "Faculty and guests holding signed agreements in a university meeting room",
-    link: { label: "Visit the centre", href: law("cells/sdarc.html") },
+    link: { label: "Visit the centre", href: "/law/cells/sdarc" },
   },
   {
     id: "journal",
@@ -440,7 +373,7 @@ export const volumes: Volume[] = [
     title: "SGTU Law Journal",
     text: "The school’s own journal. The 2024 and 2025 volumes are free to read online.",
     binding: "ledger",
-    link: { label: "Read the journal", href: law("journal.html") },
+    link: { label: "Read the journal", href: "/law/journal" },
   },
 ];
 
@@ -454,12 +387,8 @@ export const partners = [
   "Ranka Public Charitable Trust, Jaipur",
 ];
 
-/** Career pathways listed on the programme pages. */
-export const pathways = ["advocates", "corporate lawyers", "judicial services officers", "public prosecutors", "in-house counsel", "compliance officers", "legal researchers", "legal journalists", "law teachers", "civil services officers"];
+/** Five of the career pathways on the programme pages; the rest are under each programme in Study. */
+export const pathways = ["an advocate", "a corporate lawyer", "a public prosecutor", "a judicial services officer", "a legal journalist"];
 
-/** Alumni testimonials on law/index.html, each cut to whole sentences. */
-export const voices = [
-  { quote: "With a well-equipped library and friendly, approachable faculty, students have the support system to enhance skills inside and outside the classroom.", name: "Nishant Yadav", course: "BBA LL.B." },
-  { quote: "SGT University exposed me to experienced faculty who are always supportive of students.", name: "Vasundhara", course: "B.A. LL.B. (Hons.)" },
-  { quote: "In addition to classroom teaching, the university emphasizes practical skills.", name: "Chailsi Singh", course: "Law student" },
-];
+/** From the alumni testimonials on law/index.html, one whole sentence. */
+export const voice = { quote: "In addition to classroom teaching, the university emphasizes practical skills.", name: "Chailsi Singh" };

@@ -5,6 +5,7 @@
  * and each place tells what students do there. On phones the places are swiped.
  */
 import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
 import { positions } from "../content";
 import { courtroom, courtroomSizes } from "../courtroom";
 ---
@@ -16,7 +17,7 @@ import { courtroom, courtroomSizes } from "../courtroom";
     <ol class="swipe" data-places>
       <li class="left" data-x="0.5" data-y="0.5" data-zoom="1">
         <article class="entrance on-gown">
-          <h2 id="court-title" class="display rise">Take your place in the courtroom</h2>
+          <h2 id="court-title" class="display rise"><span class="light">Take your place in the</span> <span class="foil">courtroom</span></h2>
           <p class="lede">Every position in this room is part of the training here. Walk it once as a visitor.</p>
           <ul class="places">{positions.map((p) => <li><a href={`#${p.id}`}><span>{p.place}</span><strong class="goes">{p.title}</strong></a></li>)}</ul>
         </article>
@@ -24,7 +25,7 @@ import { courtroom, courtroomSizes } from "../courtroom";
       {positions.map((p) => (
         <li id={p.id} class={p.side} data-x={p.focus.x} data-y={p.focus.y} data-zoom={p.focus.zoom}>
           <article class="on-cloth">
-            <Picture src={p.photo} formats={["avif", "webp"]} widths={[480, 900]} sizes="(min-width: 60rem) 40vw, 62vw" alt={p.alt} />
+            <Picture {...photoOptions(p.photo, [480, 900])} sizes="(min-width: 60rem) 40vw, 62vw" alt={p.alt} />
             <div class="text">
               <p class="place">{p.place}</p>
               <h3 class="title">{p.title}</h3>

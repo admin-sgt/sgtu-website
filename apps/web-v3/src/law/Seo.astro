@@ -7,8 +7,9 @@ import { getImage } from "astro:assets";
 import crest from "@sgtu/design-system/assets/brand/crest.svg?url";
 import type { FaqBlock, ProgrammesBlock, School } from "@/data/schools/types";
 import { programmes } from "@/data/programmes";
-import { live, site } from "@/data/site";
+import { site } from "@/data/site";
 import { programmeDetails } from "./content";
+import { programmeUrl } from "./programmes";
 import courtroom from "./media/courtroom.jpg";
 
 type Props = { path: string; school: School; study?: ProgrammesBlock; faq?: FaqBlock };
@@ -16,7 +17,7 @@ const { path, school, study, faq } = Astro.props;
 
 const root = new URL("/", Astro.site).href;
 const page = new URL(path, Astro.site).href;
-const photo = await getImage({ src: courtroom, width: 1200, height: 630, fit: "cover", format: "jpg", quality: 78 });
+const photo = await getImage({ src: courtroom, width: 1200, height: 630, fit: "cover", format: "jpg", quality: 88 });
 const image = new URL(photo.src, Astro.site).href;
 const imageAlt = "Students arguing a case in the School of Law’s moot court at SGT University";
 
@@ -76,7 +77,7 @@ const graph = [
           "@type": "Course",
           name: `${p.degree}: ${p.name}`,
           description: d ? `${d.eligibility} Subjects include ${d.subjects.join(", ")}.` : p.name,
-          url: p.href.startsWith("http") ? p.href : live(p.href),
+          url: new URL(programmeUrl(p.href), Astro.site).href,
           educationalCredentialAwarded: p.degree,
           provider: { "@id": `${page}#school` },
           ...(years && { timeRequired: `P${years}Y` }),
