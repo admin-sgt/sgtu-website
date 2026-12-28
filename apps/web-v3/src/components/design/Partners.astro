@@ -6,7 +6,7 @@ import type { PartnersBlock } from "@/data/schools/types";
 type Props = { block: PartnersBlock };
 const { block: b } = Astro.props;
 ---
-<div class="wrap-wide partners">
+<div class="partners">
   <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
   <ul>
     {b.groups.flatMap((g) => g.items).map((it) => (

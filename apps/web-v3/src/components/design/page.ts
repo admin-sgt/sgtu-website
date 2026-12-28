@@ -34,7 +34,7 @@ if (nav) {
   if (masthead) new IntersectionObserver((es) => nav.toggleAttribute("data-alone", !es.at(-1)!.isIntersecting)).observe(masthead);
 }
 
-/* 4. About's drawings and the accreditation box are made in front of you, and the board sits down, once, when they come into view. */
+/* 4. About's drawings and the accreditation box are made in front of you, and the lights go on over the advisory board, once, when they come into view. */
 const playWhenSeen = (els: HTMLElement[], when: IntersectionObserverInit) => {
   const seen = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
@@ -55,8 +55,8 @@ if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
     const moves = tile.querySelector("svg")!.getAnimations({ subtree: true });
     if (moves.every((m) => m.playState === "finished")) moves.forEach((m) => { m.currentTime = 0; m.play(); });
   }));
-  /* The table and the box can be taller than the screen, so they are judged by their top edges. */
-  playWhenSeen([...document.querySelectorAll<HTMLElement>(".seats, .approvals")], { rootMargin: "0px 0px -40% 0px" });
+  /* The wall and the box can be taller than the screen, so they are judged by their top edges. */
+  playWhenSeen([...document.querySelectorAll<HTMLElement>(".board, .approvals")], { rootMargin: "0px 0px -40% 0px" });
 }
 
 /* 5. Programmes: one level at a time, and a sheet that refolds for the programme being looked at. */
@@ -181,23 +181,23 @@ if (voices && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
     if (e.animationName === "sod-turn") faces[(faces.findIndex((f) => f.checked) + 1) % faces.length].checked = true;
   });
   pause.addEventListener("click", () => pause.setAttribute("aria-label", voices.toggleAttribute("data-held") ? "Play the quotes" : "Pause the quotes"));
-  /* The ring waits while the faces are off the screen. It also waits for a pointer or the keyboard (in the CSS). */
+  /* The ring waits while the faces are off the screen. It also waits for someone choosing a face by keyboard (in the CSS). */
   new IntersectionObserver((es) => voices.toggleAttribute("data-away", !es.at(-1)!.isIntersecting), { rootMargin: "-35% 0px" }).observe(voices);
   voices.dataset.turns = voices.dataset.away = "";
   pause.hidden = false;
 }
 
-/* 10. Industry: where the table is longer than the screen, it can be scrolled from the keyboard, and the photos past the edge load with the rest instead of when they are swiped to. */
-const seats = document.querySelector<HTMLElement>("[data-seats]");
-if (seats) {
+/* 10. Industry: where the wall is longer than the screen, it can be scrolled from the keyboard, and the photos past the edge load with the rest instead of when they are swiped to. */
+const sitters = document.querySelector<HTMLElement>("[data-sitters]");
+if (sitters) {
   new ResizeObserver(() => {
-    const longer = getComputedStyle(seats).overflowX !== "visible" && seats.scrollWidth > seats.clientWidth + 1;
-    if (longer) seats.tabIndex = 0; else seats.removeAttribute("tabindex");
-  }).observe(seats);
+    const longer = getComputedStyle(sitters).overflowX !== "visible" && sitters.scrollWidth > sitters.clientWidth + 1;
+    if (longer) sitters.tabIndex = 0; else sitters.removeAttribute("tabindex");
+  }).observe(sitters);
   const near = new IntersectionObserver((es) => {
     if (!es.at(-1)!.isIntersecting) return;
     near.disconnect();
-    seats.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
+    sitters.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
   }, { rootMargin: "800px 0px" });
-  near.observe(seats);
+  near.observe(sitters);
 }

@@ -4,7 +4,7 @@
  *
  * Calm     One heading, one idea and one object to a screen. Paper is the
  *          ground; colour marks an event: the rail of tags, the runway, the dyed
- *          cloth, the studios' kraft, the gallery, the board's cutting mat, the
+ *          cloth, the studios' kraft, the gallery, the board's studio wall, the
  *          yellow end of the tape.
  * Type     Brand faces only. Fraunces gains weight as the page moves from Draw
  *          to Make to Show (--w). Inter for everything you read.
@@ -32,6 +32,7 @@
   --tape: #fdda24;
   --kraft: #d2ae80;
   --cotton: #f3ede0;
+  --wall: #14402f;
   --bar: 3.5rem;
   --edge: max(var(--space-gutter), (100cqi - var(--container-wide)) / 2);
   --pad: clamp(4.5rem, 2.6rem + 5.6vw, 9rem);
@@ -303,6 +304,7 @@
 }
 
 /* ── Accreditations ────────────────────────────────────────────────── */
+.sod .s-faq + .s-accreditations { padding-block-start: 0.875rem; scroll-margin-block-start: calc(var(--bar) + 2rem); }
 /* The approvals box of a drawing sheet. Every rule runs a little past the corner, as it does when drawn along a ruler. */
 .sod .approvals { --past: 0.5rem; --in: 1rem; position: relative; }
 .sod .approvals header { position: relative; display: grid; gap: 0 1.5rem; padding: 1.25rem var(--in) 1rem; }
@@ -632,10 +634,10 @@
 .sod .said blockquote { grid-column: 1 / -1; margin: 0; }
 .sod .said p { font: 420 var(--say) / 1.18 var(--font-serif); letter-spacing: -0.02em; text-wrap: balance; }
 /* Fewer words are set larger, and read sooner. */
-.sod .voice[data-size="xl"] { --say: clamp(1.75rem, 3.9cqi, 4rem); --read: 6s; }
-.sod .voice[data-size="l"] { --say: clamp(1.5rem, 3.3cqi, 3.4375rem); --read: 7.5s; }
-.sod .voice[data-size="m"] { --say: clamp(1.3125rem, 2.85cqi, 2.9375rem); --read: 10s; }
-.sod .voice[data-size="s"] { --say: clamp(1.1875rem, 2.55cqi, 2.625rem); --read: 12s; }
+.sod .voice[data-size="xl"] { --say: clamp(1.75rem, 3.9cqi, 4rem); --read: 4.5s; }
+.sod .voice[data-size="l"] { --say: clamp(1.5rem, 3.3cqi, 3.4375rem); --read: 5.5s; }
+.sod .voice[data-size="m"] { --say: clamp(1.3125rem, 2.85cqi, 2.9375rem); --read: 7.5s; }
+.sod .voice[data-size="s"] { --say: clamp(1.1875rem, 2.55cqi, 2.625rem); --read: 9s; }
 .sod .said figcaption { align-self: end; line-height: 1.4; }
 .sod .said figcaption strong { display: block; font-size: var(--text-lead); }
 .sod .voices[data-turns] figcaption { padding-inline-end: calc(var(--key) + 0.5rem); }
@@ -664,77 +666,76 @@
   .sod .voice:not(:has(:checked)) .said { transition: visibility 0s 0.4s; }
   .sod .voices[data-turns] .face:has(:checked)::after { animation: sod-turn var(--read) linear; }
   .sod .voices[data-away] .face::after { animation-play-state: paused !important; }
-  /* Held, by the button, a pointer or the keyboard: the ring is whole and time stands still. */
+  /* Held, by the button or the keyboard: the ring is whole and time stands still. */
   .sod .voices:is([data-held], :has(input:focus-visible)) .face::after { animation-play-state: paused !important; mask: none; }
-  @media (hover: hover) { .sod .voices:hover .face::after { animation-play-state: paused !important; mask: none; } }
 }
 @keyframes sod-turn { from { --turn: 0deg; } }
 @keyframes sod-tint { from { opacity: 0; } }
 @keyframes sod-speak { from { opacity: 0; transform: translateY(0.35em); } }
 
 /* ── Industry ──────────────────────────────────────────────────────── */
-/* A cutting mat for a table, and five people down each side. Rows: photos, their names, the middle, names, their photos. */
-.sod .s-industry { padding-block-start: calc(var(--pad) * 0.75); background: var(--sheet); }
-.sod .board header { display: grid; gap: 1rem; }
-.sod .board header p { font-size: 1.0625rem; line-height: 1.5; text-wrap: balance; }
-.sod .board header .board-who { margin-block-end: 0.35rem; font: 600 1.375rem / 1.2 var(--font-serif); letter-spacing: -0.015em; }
-.sod .board { --rim: 1rem; }
-.sod .seats { display: grid; grid-template: auto auto 0.5rem auto auto / repeat(5, minmax(9.5rem, 1fr)); column-gap: 1.25rem; margin: 2rem calc(-1 * var(--edge)) 0; padding-inline: calc(var(--edge) + var(--rim)); overflow-x: auto; scrollbar-width: none; }
-.sod .seats::-webkit-scrollbar { display: none; }
-.sod .seats:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
-.sod .mat { position: relative; grid-area: 2 / 1 / 5 / -1; margin-inline: calc(-1 * var(--rim)); background: #1b5445; }
-.sod .mat::before { content: ""; position: absolute; inset: 0; --line: rgb(255 255 255 / 0.13); --fine: rgb(255 255 255 / 0.05); background: linear-gradient(var(--line) 1px, transparent 0) 0 0 / 6.25rem 6.25rem, linear-gradient(90deg, var(--line) 1px, transparent 0) 0 0 / 6.25rem 6.25rem, linear-gradient(var(--fine) 1px, transparent 0) 0 0 / 1.25rem 1.25rem, linear-gradient(90deg, var(--fine) 1px, transparent 0) 0 0 / 1.25rem 1.25rem; }
-.sod .seats ul { position: relative; grid-area: 1 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; }
-.sod .seats li { grid-row: 1 / span 2; display: grid; grid-template-rows: subgrid; color: #fff; }
-.sod .seats li:nth-child(n + 6) { grid-row: 4 / span 2; }
-.sod .seats li:nth-child(n + 6) .seat { grid-row: 2; }
-.sod .seats li > div { padding-block: 1rem; }
-.sod .seats h3 { font: 600 1.125rem / 1.2 var(--font-serif); letter-spacing: -0.01em; text-wrap: balance; }
-.sod .seats p { margin-block-start: 0.35rem; font-size: 0.9375rem; line-height: 1.4; text-wrap: pretty; }
-.sod .seat { position: relative; display: block; inline-size: 8rem; aspect-ratio: 4 / 5; overflow: clip; background: #eef0ec; }
-/* Each photo is moved and enlarged by eye, so the ten heads are one size and at one height. */
-.sod .seat img { mix-blend-mode: multiply; position: absolute; inset: var(--y, 0) auto auto var(--x, 0); inline-size: var(--wide, 100%); block-size: auto; min-block-size: 100%; object-fit: cover; }
-.sod .seat[data-face="mr-nitesh-mittal"] { --wide: 128.4%; --x: -12.3%; --y: -2.7%; }
-.sod .seat[data-face="mr-rikhil-nagpal"] { --wide: 150%; --x: -10%; --y: -1.2%; }
-.sod .seat[data-face="mr-mansvi-pal"] { --wide: 135.6%; --x: -23.2%; --y: -1.6%; }
-.sod .seat[data-face="mr-navdeep-kumar"] { --wide: 100.4%; --x: -0.2%; }
-.sod .seat[data-face="mr-victor-bhattacharjee"] { --wide: 151.8%; --x: -28.9%; }
-.sod .seat[data-face="mr-vikas-bhargava"] { --wide: 110.9%; --x: -1.5%; --y: -0.4%; }
-.sod .seat[data-face="mr-vineet-kumar-suri"] { --wide: 190.9%; --x: -13%; --y: -17.4%; }
-.sod .seat[data-face="mr-pratik-biswas"] { --wide: 129.1%; --x: -15.9%; --y: -5.6%; }
-.sod .seat[data-face="dr-ar-rishi-rajkapoor"] { --wide: 102.5%; --x: -1.25%; --y: -1%; }
-.sod .seat[data-face="ms-apurva-bharti"] { --wide: 117.4%; --x: -7.5%; --y: -10.3%; }
-@media (min-width: 64rem) {
-  /* The name and the reason lie on the mat, between the two sides. */
-  .sod .board { --rim: clamp(1.5rem, 2.3cqi, 2.25rem); display: grid; grid-template: repeat(5, auto) / repeat(5, minmax(0, 1fr)); column-gap: 1.5rem; padding-inline: var(--rim); }
-  .sod .board header { z-index: 1; grid-area: 3 / 1 / auto / -1; grid-template-columns: subgrid; align-items: center; gap: inherit; padding-block: 1rem 1.25rem; color: #fff; }
-  .sod .board h2 { grid-column: span 3; }
-  .sod .board header div { grid-column: span 2; max-inline-size: 28rem; }
-  .sod .seats { grid-area: 1 / 1 / -1 / -1; grid-template: subgrid / subgrid; column-gap: normal; margin: 0; padding: 0; overflow: visible; }
-  .sod .seat { inline-size: min(100%, 11.5rem); }
-  .sod .seats li > div { padding-block: 1.25rem; }
-  .sod .seats h3 { font-size: 1.1875rem; }
+/* One studio wall in squares of two greens, like a board. Each person stands in the light and fades into the wall where their name begins. */
+.sod .s-industry { padding: 0; background: var(--wall); color: #fff; }
+.sod .board header { display: grid; gap: 1.25rem; padding: 3.5rem var(--edge) 2rem; }
+.sod .board h2 { font-size: clamp(2.75rem, 4.15cqi, 5rem); line-height: 0.95; }
+.sod .board header p { max-inline-size: 26rem; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+.sod .board header .board-who { margin-block-end: 0.3rem; font: 600 1.25rem / 1.2 var(--font-serif); letter-spacing: -0.015em; }
+.sod .board ul { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: 10.75rem; overflow-x: auto; scrollbar-width: none; }
+.sod .board ul::-webkit-scrollbar { display: none; }
+.sod .board ul:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.sod .board li { position: relative; isolation: isolate; container-type: inline-size; overflow: clip; padding: 88% 0.9rem 1.25rem; background: var(--sq, #1f5f4a); }
+.sod .board li::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(65% 74cqi at 50% 34cqi, rgb(137 214 187 / 0.5), transparent) no-repeat; }
+.sod .sitter { position: absolute; z-index: -1; inset: 0 0 auto; inline-size: 100%; block-size: auto; aspect-ratio: 614 / 635; object-fit: cover; object-position: 50% 0; mask: linear-gradient(#000 62%, rgb(0 0 0 / 0.7) 70%, rgb(0 0 0 / 0.2) 80%, transparent 87%); }
+.sod .board h3 { font: 600 clamp(1.0625rem, 1.2vw, 1.5rem) / 1.15 var(--font-serif); letter-spacing: -0.01em; text-wrap: balance; }
+.sod .board li p { margin-block-start: 0.35rem; font-size: clamp(0.875rem, 0.6rem + 0.3vw, 1.0625rem); line-height: 1.35; text-wrap: balance; }
+/* The two greens alternate; which squares are the darker ones depends on how many stand in a row. */
+@media (max-width: 47.99rem) { .sod .board li:is(:nth-child(4n + 2), :nth-child(4n + 3)) { --sq: #194f3d; } }
+@media (min-width: 48rem) {
+  .sod .board { display: grid; grid-template: repeat(3, auto) / repeat(4, minmax(0, 1fr)); }
+  .sod .board header { z-index: 1; grid-area: 1 / 1 / 2 / 3; align-content: space-between; padding: 2rem 1.5rem 1.6rem var(--edge); }
+  .sod .board ul { grid-area: 1 / 1 / -1 / -1; grid-template: subgrid / subgrid; grid-auto-flow: row; overflow: visible; }
+  .sod .board li:first-child { grid-column-start: 3; }
 }
-@media (min-width: 80rem) { .sod .board h2 { font-size: min(4.5cqi, 4.875rem); white-space: nowrap; } } /* one line, three seats long */
-/* They sit down one after another. */
+@media (min-width: 48rem) and (max-width: 79.99rem) { .sod .board li:is(:nth-child(2), :nth-child(3), :nth-child(5), :nth-child(8), :nth-child(10)) { --sq: #194f3d; } }
+@media (min-width: 80rem) {
+  .sod .board { grid-template: repeat(2, auto) / repeat(6, minmax(0, 1fr)); }
+  .sod .board li { padding-inline: clamp(0.9rem, 1.05cqi, 1.25rem); }
+  .sod .board li:is(:nth-child(2), :nth-child(4), :nth-child(5), :nth-child(7), :nth-child(9)) { --sq: #194f3d; }
+}
 @media screen and (prefers-reduced-motion: no-preference) {
-  .sod .seats[data-play] .seat { animation: sod-sit 0.45s calc(var(--n, 0) * 0.06s) ease-out both; }
-  .sod .seats[data-play="wait"] .seat { animation-play-state: paused; }
-  .sod .seats li:nth-child(n + 6) { --from: 2rem; }
-  .sod .seats li:nth-child(5n + 2) { --n: 1; } .sod .seats li:nth-child(5n + 3) { --n: 2; } .sod .seats li:nth-child(5n + 4) { --n: 3; } .sod .seats li:nth-child(5n) { --n: 4; }
+  /* The lights go on one after another; until then each person is a silhouette. */
+  .sod .board[data-play] li::before { animation: sod-light 0.5s calc(var(--n, 0) * 0.08s) ease-out backwards; }
+  .sod .board[data-play] .sitter { animation: sod-lit 0.5s calc(var(--n, 0) * 0.08s) ease-out backwards; }
+  .sod .board[data-play="wait"] li::before, .sod .board[data-play="wait"] .sitter { animation-play-state: paused; }
+  .sod .board li:nth-child(2) { --n: 1; } .sod .board li:nth-child(3) { --n: 2; } .sod .board li:nth-child(4) { --n: 3; } .sod .board li:nth-child(5) { --n: 4; } .sod .board li:nth-child(6) { --n: 5; } .sod .board li:nth-child(7) { --n: 6; } .sod .board li:nth-child(8) { --n: 7; } .sod .board li:nth-child(9) { --n: 8; } .sod .board li:nth-child(10) { --n: 9; }
 }
-@keyframes sod-sit { from { opacity: 0; transform: translateY(var(--from, -2rem)); } }
-/* Partners: a line under the table, in its columns. */
-.sod .s-partners { padding-block-start: 0; background: var(--sheet); }
-.sod .s-industry:has(+ .s-partners) { padding-block-end: clamp(2.5rem, 4.5vw, 4rem); }
-.sod .partners { display: grid; gap: 1.25rem 1.5rem; }
-.sod .partners h2 { font: 700 1rem / 1.5 var(--font-sans); letter-spacing: 0; }
-.sod .partners ul { display: grid; gap: 1.1rem 1.5rem; }
+/* Point at someone and the light stays on them. */
+@media (hover: hover) {
+  .sod .board li::before, .sod .sitter { transition: opacity 0.3s, filter 0.3s; }
+  .sod .board ul:hover li:not(:hover)::before { opacity: 0.3; }
+  .sod .board ul:hover li:not(:hover) .sitter { filter: brightness(0.62); }
+}
+@keyframes sod-light { from { opacity: 0; } }
+@keyframes sod-lit { from { filter: brightness(0.12); } }
+/* Partners: one more row of the same wall, in its columns. */
+.sod .s-partners { padding: 0; background: var(--wall); color: #fff; }
+.sod .partners { display: grid; gap: 1.25rem; padding: 1.75rem var(--edge) 2.25rem; }
+.sod .partners h2 { font: 600 1.25rem / 1.25 var(--font-serif); letter-spacing: -0.015em; }
+.sod .partners ul { display: grid; gap: 1.1rem; }
 .sod .partners strong { display: block; font: 600 1.1875rem / 1.25 var(--font-serif); letter-spacing: -0.01em; }
-.sod .partners li span { display: block; max-inline-size: 28rem; color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
+.sod .partners li span { display: block; max-inline-size: 28rem; margin-block-start: 0.2rem; font-size: 0.9375rem; line-height: 1.45; opacity: 0.85; }
 .sod .partners img { display: block; inline-size: auto; block-size: clamp(2.875rem, 14.4cqi, 5rem); }
-@media (min-width: 48rem) { .sod .partners { grid-template-columns: repeat(5, minmax(0, 1fr)); } .sod .partners :is(ul, .go-row) { grid-column: 2 / -1; } .sod .partners ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 64rem) { .sod .partners { padding-inline: clamp(1.5rem, 2.3cqi, 2.25rem); } }
+@media (min-width: 48rem) {
+  .sod .partners { gap: 0.75rem 0; padding-inline: 0; }
+  .sod .partners :is(h2, li:first-child, .go-row) { padding-inline-start: var(--edge); }
+  .sod .partners ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+  .sod .partners li { padding-inline: 0.9rem; }
+}
+@media (min-width: 80rem) {
+  .sod .partners { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sod .partners :is(ul, .go-row) { grid-column: 2 / -1; }
+  .sod .partners li, .sod .partners li:first-child { padding-inline: clamp(0.9rem, 1.05cqi, 1.25rem); }
+}
 
 /* ── Questions ─────────────────────────────────────────────────────── */
 .sod .faq { display: grid; gap: 2rem; }

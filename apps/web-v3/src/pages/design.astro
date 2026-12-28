@@ -34,8 +34,8 @@ import { schools } from "@/data/schools";
 import type { Block } from "@/data/schools/types";
 
 const school = schools.find((s) => s.slug === "design")!;
-/** The running order, and the act each block belongs to. An `id` picks out one block where two share a kind; `last` puts it after the contact part. */
-const order: { kind: Block["kind"]; id?: string; act: "draw" | "make" | "show"; last?: true; C: any }[] = [
+/** The running order, and the act each block belongs to. An `id` picks out one block where two share a kind. */
+const order: { kind: Block["kind"]; id?: string; act: "draw" | "make" | "show"; C: any }[] = [
   { kind: "intro", act: "draw", C: About },
   { kind: "news", act: "draw", C: News },
   { kind: "programmes", act: "draw", C: Study },
@@ -48,7 +48,7 @@ const order: { kind: Block["kind"]; id?: string; act: "draw" | "make" | "show"; 
   { kind: "people", id: "industry", act: "show", C: Board },
   { kind: "partners", act: "show", C: Partners },
   { kind: "faq", act: "show", C: Faq },
-  { kind: "partners", id: "accreditations", act: "show", last: true, C: Accreditations },
+  { kind: "partners", id: "accreditations", act: "show", C: Accreditations },
 ];
 const placeOf = (s: Block) => order.find((o) => o.id === s.id) ?? order.find((o) => o.kind === s.kind && !o.id);
 const blocks = order.flatMap((o) => school.sections.filter((s) => !s.hidden && placeOf(s) === o).map((block) => ({ ...o, block })));
@@ -60,14 +60,10 @@ const studyId = blocks.find((b) => b.kind === "programmes")?.block.id ?? "study"
     <Hero school={school} studyId={studyId} />
     {careers?.recruiters?.length && <Placed block={careers} />}
     <Nav school={school} blocks={blocks.map((b) => b.block)} />
-    {[blocks.filter((b) => !b.last), blocks.filter((b) => b.last)].map((part, end) => (
-      <>
-        {!!end && <Closing school={school} />}
-        {part.map(({ C, act, kind, id, block }) => (
-          <section id={block.id} class:list={["sod-s", `s-${id ?? kind}`]} data-act={act} aria-labelledby={`${block.id}-title`}><C block={block} {...(kind === "intro" && { school, studyId })} /></section>
-        ))}
-      </>
+    {blocks.map(({ C, act, kind, id, block }) => (
+      <section id={block.id} class:list={["sod-s", `s-${id ?? kind}`]} data-act={act} aria-labelledby={`${block.id}-title`}><C block={block} {...(kind === "intro" && { school, studyId })} /></section>
     ))}
+    <Closing school={school} />
   </div>
 </Base>
 <script>import "@/components/design/page";</script>
