@@ -129,7 +129,7 @@ export function foldingSheet(host: HTMLElement, first: FormId) {
   };
   if (!still) host.closest("section")?.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; turn.px = (e.clientX / innerWidth - 0.5) * 0.9; ask(); }, { passive: true });
   const ro = new ResizeObserver(fit); ro.observe(host);
-  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { dirty = true; ask(); } }); io.observe(host);
+  const io = new IntersectionObserver((es) => { const e = es.at(-1)!; seen = e.isIntersecting; if (seen) { dirty = true; ask(); } }); io.observe(host);
   canvas.addEventListener("webglcontextlost", () => { delete host.dataset.gl; });
   addEventListener("pagehide", (e) => {
     if (e.persisted) return;

@@ -133,8 +133,8 @@ export function dyeCloth(section: HTMLElement) {
   }));
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); delete section.dataset.gl; near = false; });
   new ResizeObserver(size).observe(section);
-  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) ask(); }, { rootMargin: "60% 0px" }).observe(section);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) ask(); }, { threshold: 0.25 }).observe(photo);
+  new IntersectionObserver((es) => { const e = es.at(-1)!; near = e.isIntersecting; if (near) ask(); }, { rootMargin: "60% 0px" }).observe(section);
+  new IntersectionObserver((es) => { const e = es.at(-1)!; seen = e.isIntersecting; if (seen) ask(); }, { threshold: 0.25 }).observe(photo);
   section.dataset.gl = "";
   size();
 }

@@ -1,5 +1,5 @@
 /**
- * Logos of the companies that hire the school's students, one file per company in
+ * Logos of the companies where students have been placed or trained, one file each in
  * media/schools/design/logos, named after it ("Richa Global" is richa-global.svg).
  * A company without a file is set in type, so a name is never lost: to add a logo,
  * add the file.

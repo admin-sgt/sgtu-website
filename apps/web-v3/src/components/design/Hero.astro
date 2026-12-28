@@ -1,8 +1,8 @@
 ---
 /**
  * "Draw it, make it, show it." The headline runs from hairline to heavy while
- * the photograph beside it runs from pencil drawing to finished picture. The
- * tape measure under the picture moves the line between the two.
+ * the photograph beneath it runs from pencil drawing to finished picture.
+ * The tape measure along the bottom moves the line between the two.
  */
 import Icon from "@/components/Icon.astro";
 import Photo from "@/components/school/Photo.astro";
@@ -16,13 +16,15 @@ const { hero } = school;
 const phrases = hero.title.replaceAll("*", "").split(/(?<=,)\s+/);
 ---
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero-copy">
+  <div class="wrap-wide hero-top">
     <p class="hero-name"><strong>{school.name}</strong> SGT University</p>
     <h1 id="hero-title">{phrases.map((p, i) => <><span>{p}</span>{i < phrases.length - 1 && " "}</>)}</h1>
-    <p class="hero-lead">{hero.text}</p>
-    <div class="hero-actions">
-      <a class="act act-apply" href={site.applyUrl}>Apply for 2027-28 <Icon name="arrow-right" size={22} /></a>
-      <a class="act act-quiet" href={`#${studyId}`}>Explore Programmes <Icon name="arrow-down" size={20} /></a>
+    <div class="hero-lead">
+      <p>{hero.text}</p>
+      <div class="hero-actions">
+        <a class="act act-apply" href={site.applyUrl}>Apply for 2027-28 <Icon name="arrow-right" size={22} /></a>
+        <a class="act act-line" href={`#${studyId}`}>Explore Programmes <Icon name="arrow-down" size={20} /></a>
+      </div>
     </div>
   </div>
   <div class="hero-stage" data-hero-stage data-aia-avoid>
@@ -33,9 +35,12 @@ const phrases = hero.title.replaceAll("*", "").split(/(?<=,)\s+/);
     <div class="hero-photo"><Photo photo={hero.photo} class="hero-img" eager sizes="100vw" widths={[828, 1440, 2000]} /></div>
     <canvas aria-hidden="true"></canvas>
     <div class="hero-tape">
-      <Tape units={32} />
-      <input type="range" min="0" max="100" step="0.5" value="44" disabled aria-label="Move between the sketch and the finished photograph" />
+      <Tape units={48} />
+      <input type="range" min="0" max="100" step="0.5" value="47" disabled aria-label="Move between the sketch and the finished photograph" />
     </div>
   </div>
-  {hero.badges && <ul class="hero-facts" aria-label="Approvals and recognition">{hero.badges.map((b) => <li>{b}</li>)}</ul>}
+  <div class="wrap-wide hero-foot">
+    <p aria-hidden="true">Drag the tape: sketch to finished piece</p>
+    {hero.badges && <ul aria-label="Approvals and recognition">{hero.badges.map((b) => <li>{b}</li>)}</ul>}
+  </div>
 </section>

@@ -3,15 +3,15 @@
  * reach another page; the few masthead rules apply only while .sod is present.
  *
  * Calm     One heading, one idea and one object to a screen. Paper is the
- *          ground; colour marks an event: the runway, the dyed cloth, the
- *          studios' kraft, the gallery, the yellow end of the tape.
+ *          ground; colour marks an event: the rail of tags, the runway, the dyed
+ *          cloth, the studios' kraft, the gallery, the yellow end of the tape.
  * Type     Brand faces only. Fraunces gains weight as the page moves from Draw
  *          to Make to Show (--w). Inter for everything you read.
  * Yellow   Means "do this": Apply, wherever it appears, and the tape you drag.
  * Motion   Scroll-linked, so nothing runs when nothing moves. It is all inside
  *          "no-preference" and @supports: without it, things are simply finished.
  */
-@property --cut { syntax: "<percentage>"; inherits: true; initial-value: 44%; }
+@property --cut { syntax: "<percentage>"; inherits: true; initial-value: 47%; }
 @property --open { syntax: "<number>"; inherits: true; initial-value: 1; }
 
 /* One bar at a time: the masthead scrolls away here and the school's own bar takes its place. */
@@ -20,7 +20,7 @@
 @media (max-width: 47.99rem) { :root:has(.sod) .masthead .info-list { position: absolute; inset-block-start: calc(100% + 1px); } }
 
 .sod {
-  --paper: #f1f2ee;
+  --paper: #f4f5f2;
   --sheet: #fcfcfa;
   --ink: #06141d;
   --soft: #46545d;
@@ -66,25 +66,36 @@
 .sod .act-apply:hover { background: var(--ink); color: var(--tape); }
 .sod .act-apply svg { transition: transform 0.2s; }
 .sod .act-apply:hover svg { transform: translateX(5px); }
-.sod .act-quiet { gap: 0.4rem; color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
-.sod .act-quiet:hover { text-decoration-thickness: 5px; text-underline-offset: 0.25em; }
+.sod .act-line { padding-inline: 1.6rem; box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+.sod .act-line:hover { background: var(--ink); color: #fff; }
 .sod .tape { display: block; }
 .sod .stats { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-block-end: 2rem; }
 
 /* ── Hero ──────────────────────────────────────────────────────────── */
-.sod .hero { display: grid; grid-template: "copy" auto "stage" auto "facts" auto / minmax(0, 1fr); }
-.sod .hero-copy { grid-area: copy; padding: 1.5rem var(--edge) 1.25rem; }
+.sod .hero { display: flex; flex-direction: column; min-block-size: calc(100svh - 5.75rem); } /* the masthead above it is 5.75rem tall */
+.sod .hero-top { padding-block: clamp(1.25rem, 2.6vh, 2.25rem) clamp(1rem, 2.4vh, 2rem); }
+.sod .hero-name { font-size: 1rem; }
 .sod .hero-name strong { margin-inline-end: 0.5rem; padding-inline-end: 0.75rem; border-inline-end: 1px solid currentColor; font-weight: 700; }
-.sod h1 { margin: 1.1rem 0 1.25rem; color: var(--ink); font-size: 23cqi; line-height: 0.86; letter-spacing: -0.045em; }
+.sod h1 { margin: clamp(0.5rem, 1.6vh, 1.25rem) 0 clamp(0.75rem, 2vh, 1.5rem); color: var(--ink); font-size: 28cqi; line-height: 0.84; letter-spacing: -0.045em; }
 .sod h1 span { display: block; white-space: nowrap; font-weight: 420; }
 .sod h1 span:first-child { font-weight: 100; letter-spacing: -0.035em; }
-.sod h1 span:nth-child(2):not(:last-child) { text-indent: 0.35em; }
 .sod h1 span:last-child { font-weight: 900; }
-.sod .hero-lead { max-inline-size: 28rem; font-size: var(--text-lead); line-height: 1.45; text-wrap: pretty; }
-.sod .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2rem; margin-block-start: 1.5rem; }
-.sod .hero-facts { grid-area: facts; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 1.1rem var(--edge) 1.5rem; font-size: var(--text-sm); font-weight: 600; }
-.sod .hero-stage { --cut: 44%; grid-area: stage; position: relative; block-size: 25rem; overflow: hidden; background: var(--paper); isolation: isolate; }
-.sod .hero-stage .hero-img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 40% 30%; }
+.sod .hero-lead { display: grid; gap: 1.25rem; }
+.sod .hero-lead > p { max-inline-size: 40rem; font-size: var(--text-lead); line-height: 1.45; text-wrap: balance; }
+.sod .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.sod .hero-actions .act { min-block-size: 3.5rem; font-size: 1rem; }
+.sod .hero-actions .act { flex: 1 1 auto; }
+@media (min-width: 48rem) {
+  .sod h1 { display: flex; justify-content: space-between; font-size: min(10.9cqi, 11rem); line-height: 0.9; }
+  .sod .hero-actions .act { flex: 0 1 auto; }
+}
+@media (min-width: 64rem) {
+  .sod .hero-lead { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .sod .hero-actions { flex-wrap: nowrap; }
+}
+
+.sod .hero-stage { --cut: 47%; position: relative; flex: 1 1 auto; min-block-size: max(19rem, 34svh); overflow: hidden; background: var(--paper); isolation: isolate; }
+.sod .hero-stage .hero-img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 16%; }
 /* The drawing without WebGL: the photograph dodged by its own blurred negative leaves only its edges, as a pencil would. */
 .sod .hero-sketch { position: absolute; inset: 0; isolation: isolate; filter: contrast(1.25); mix-blend-mode: multiply; }
 .sod .hero-sketch .hero-img { filter: grayscale(1); }
@@ -95,26 +106,69 @@
 .sod .hero-stage[data-gl] .hero-sketch { visibility: hidden; }
 .sod .hero-tape { position: absolute; inset: auto 0 0; block-size: 3.5rem; overflow: hidden; background: var(--tape); color: var(--ink); }
 .sod .hero-tape input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; appearance: none; background: none; cursor: ew-resize; touch-action: pan-y; }
-/* The handle points both ways, so it needs no instructions. */
-.sod .hero-tape input::-webkit-slider-thumb { appearance: none; inline-size: 44px; block-size: 3.5rem; border: 0; border-radius: 0; background: var(--thumb); }
-.sod .hero-tape input::-moz-range-thumb { inline-size: 44px; block-size: 3.5rem; border: 0; border-radius: 0; background: var(--thumb); }
-.sod .hero-tape input { --thumb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='56' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='square'%3E%3Cpath d='m15 21-7 7 7 7M29 21l7 7-7 7M22 18v20'/%3E%3C/svg%3E") 50% / 44px 56px no-repeat var(--blue); }
+.sod .hero-tape input::-webkit-slider-thumb { appearance: none; inline-size: 44px; block-size: 3.5rem; border: 0; border-radius: 0; background: linear-gradient(90deg, #fff 0 0) 15px 50% / 2px 22px no-repeat, linear-gradient(90deg, #fff 0 0) 21px 50% / 2px 22px no-repeat, linear-gradient(90deg, #fff 0 0) 27px 50% / 2px 22px no-repeat, var(--blue); }
+.sod .hero-tape input::-moz-range-thumb { inline-size: 44px; block-size: 3.5rem; border: 0; border-radius: 0; background: linear-gradient(90deg, #fff 0 0) 15px 50% / 2px 22px no-repeat, linear-gradient(90deg, #fff 0 0) 21px 50% / 2px 22px no-repeat, linear-gradient(90deg, #fff 0 0) 27px 50% / 2px 22px no-repeat, var(--blue); }
 .sod .hero-tape input:disabled { opacity: 0; }
 .sod .hero-tape input:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
-@media (max-width: 29.99rem) { .sod .hero-actions .act-apply { inline-size: 100%; } }
-@media (min-width: 48rem) and (max-width: 63.99rem) {
-  .sod h1 { display: flex; justify-content: space-between; font-size: 10.6cqi; }
-  .sod h1 span:nth-child(2):not(:last-child) { text-indent: 0; }
-  .sod .hero-stage { block-size: 34rem; }
+.sod .hero-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 0.9rem; font-size: var(--text-sm); }
+.sod .hero-foot > p { color: var(--soft); }
+.sod .hero-foot ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; font-weight: 600; }
+@media (max-width: 47.99rem) {
+  .sod .hero-stage { flex: none; block-size: 24rem; }
+  .sod .hero-stage .hero-img { object-position: 34% 30%; }
+  .sod h1 span:nth-child(2):not(:last-child) { text-indent: 0.35em; }
 }
-@media (min-width: 64rem) {
-  .sod .hero { grid-template: "copy stage" 1fr "facts stage" auto / minmax(0, 5fr) minmax(0, 7fr); block-size: clamp(33rem, 100svh - 5.75rem, 64rem); }
-  .sod .hero-copy { display: flex; flex-direction: column; justify-content: center; padding: 1.5rem 2rem 1rem var(--edge); }
-  .sod .hero-stage { block-size: 100%; }
-  .sod .hero-stage .hero-img { object-position: 45% 30%; }
-  .sod h1 { margin-block: clamp(0.75rem, 2.4svh, 1.75rem) clamp(1rem, 3.2svh, 2.25rem); font-size: clamp(5.25rem, min(11cqi, 17svh), 13rem); }
-  .sod .hero-actions { margin-block-start: clamp(1rem, 3.4svh, 2.25rem); }
-  .sod .hero-facts { padding: 0 1rem 1.5rem var(--edge); }
+
+/* ── Placed ────────────────────────────────────────────────────────── */
+/* A rail of swing tags. Everything on a tag is measured in cqi of its own place on the rail, so the whole rail scales as one. */
+.sod .placed { position: relative; padding-block: clamp(3.25rem, 5.2vw, 5.5rem) clamp(2.5rem, 4.6vw, 5rem); background: radial-gradient(75% 90% at 50% 62%, #1d3a48, transparent), var(--ink); color: #fff; overflow: clip; }
+.sod .placed h2 { font-size: clamp(2.375rem, 1.3rem + 4.2vw, 3.5rem); font-weight: 200; }
+@media (min-width: 64rem) { .sod .placed h2 { font-size: min((100cqi - 2 * var(--edge)) / 20.4, 5rem); } } /* one line, margin to margin */
+.sod .placed h2 strong { font-weight: 850; }
+.sod .rail { position: relative; margin-block-start: clamp(2rem, 3.6vw, 3.5rem); }
+.sod .rail ul { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); --in: 0.0223 * (100cqi - 2 * var(--edge)); padding-inline: calc(var(--edge) + var(--in)); }
+.sod .rail ul::before { content: ""; position: absolute; inset: 0 0 auto; block-size: 0.5rem; background: linear-gradient(#f3f6f5, #aab6ba 45%, #5d6d74); }
+.sod .rail li { container-type: inline-size; }
+.sod .hang { --string: 2.5rem; position: relative; inline-size: 156cqi; margin-inline-start: -28cqi; padding-block-start: var(--string); perspective: 700px; transform-origin: 50% 0; }
+.sod .rail li:nth-child(4n + 3) .hang { --string: 3.75rem; }
+.sod .rail li:nth-child(even) .hang { --string: calc(4.5rem + 150cqi); }
+.sod .rail li:nth-child(4n) .hang { --string: calc(5.75rem + 150cqi); }
+/* The string, up to the knot. */
+.sod .hang::before { content: ""; position: absolute; inset: 0 auto auto calc(50% - 0.75px); inline-size: 1.5px; block-size: calc(var(--string) - 1.6rem); background: #e9e4d6; }
+.sod .tag { position: relative; transform-origin: 50% 1.15rem; filter: drop-shadow(0 16px 14px rgb(0 0 0 / 0.34)); }
+.sod .rail[data-swinging] :is(.hang, .tag) { will-change: transform; }
+.sod .tag-card { display: flex; flex-direction: column; min-block-size: 150cqi; padding: 2.4rem 0.9rem 0.9rem; background: linear-gradient(#fff, #f3f3ee); color: var(--ink); clip-path: polygon(1.5rem 0, calc(100% - 1.5rem) 0, 100% 1.5rem, 100% 100%, 0 100%, 0 1.5rem); mask: radial-gradient(circle 5.5px at 50% 1.15rem, transparent 97%, #000); }
+.sod .tag-eye { position: absolute; inset: calc(1.15rem - 46px) auto auto calc(50% - 20px); inline-size: 40px; block-size: 60px; overflow: visible; fill: none; stroke: #e9e4d6; stroke-width: 1.5; }
+.sod .tag-eye circle:first-child { stroke: #9aa7ac; stroke-width: 3; }
+.sod .tag-eye .knot { fill: #e9e4d6; }
+.sod .tag-logo { flex: 1; min-block-size: 68cqi; display: grid; place-items: center; font: 600 1.25rem / 1.1 var(--font-serif); text-align: center; }
+/* Each mark is sized by eye, so a tall one and a long one look equally big. */
+.sod .tag-logo img { display: block; inline-size: auto; block-size: auto; max-inline-size: min(100%, var(--long, 118cqi)); max-block-size: var(--high, 46cqi); mix-blend-mode: multiply; }
+.sod .tag-logo[data-logo="zara"] { --long: 104cqi; }
+.sod .tag-logo[data-logo="inditex"] { --long: 122cqi; }
+.sod .tag-logo[data-logo="reliance-ritu-kumar"] { --long: 118cqi; }
+.sod .tag-logo[data-logo="biba"] { --long: 112cqi; }
+.sod .tag-logo[data-logo="asmara"] { --high: 64cqi; }
+.sod .tag-logo[data-logo="richa-global"] { --long: 130cqi; }
+.sod .tag-logo[data-logo="newtimes-group"] { --long: 126cqi; }
+.sod .tag-logo[data-logo="flixstock"] { --high: 64cqi; }
+.sod .tag-logo[data-logo="navugam"] { --high: 60cqi; }
+.sod .tag-logo[data-logo="dhruv-kapoor"] { --high: 52cqi; }
+/* Its file has an off-white ground. */
+.sod .tag-logo[data-logo="reliance-ritu-kumar"] img { filter: brightness(1.06) contrast(1.12); }
+/* Navugam's file is white on black. */
+.sod .tag-logo[data-logo="navugam"] img { filter: invert(1); }
+/* The graduate who works there, below a tear-off line. */
+.sod .tag-grad { display: flex; align-items: center; gap: 0.6rem; margin: 0.5rem -0.9rem 0; padding: 0.8rem 0.75rem 0; border-block-start: 2px dashed #b9c1c3; font-size: 0.8125rem; line-height: 1.25; }
+.sod .tag-grad img { flex: none; inline-size: 2.75rem; block-size: 3.25rem; object-fit: cover; object-position: 50% 20%; }
+.sod .tag-grad strong { display: block; font-size: 0.875rem; line-height: 1.15; }
+@container (max-width: 5.4rem) { .sod .tag-grad { gap: 0.45rem; padding-inline: 0.55rem; } .sod .tag-grad img { inline-size: 1.75rem; block-size: 2.5rem; } }
+@media (max-width: 63.99rem) {
+  .sod .rail { overflow-x: auto; scrollbar-width: none; }
+  .sod .rail::-webkit-scrollbar { display: none; }
+  .sod .rail:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  .sod .rail ul { --in: 1.65rem; inline-size: max-content; grid-auto-columns: 5.9rem; padding-block-end: 2.5rem; }
+  .sod .placed { padding-block-end: 1rem; }
 }
 
 /* ── School bar ────────────────────────────────────────────────────── */
@@ -154,26 +208,21 @@
 .sod .about-copy p:first-child { color: var(--ink); font: 400 clamp(1.3125rem, 1.1rem + 0.7vw, 1.75rem) / 1.32 var(--font-serif); letter-spacing: -0.01em; }
 @media (min-width: 64rem) { .sod .about { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2.5rem, 4.5vw, 4.5rem) clamp(3rem, 7vw, 8rem); } .sod .about header { grid-column: 1 / -1; } }
 
-/* Four figures, one tape: each stands at its own mark. */
-.sod .facts { margin-block-start: clamp(3.5rem, 7vw, 7rem); }
-.sod .facts ul { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.25rem; }
-.sod .facts strong { display: block; font: 200 clamp(3.25rem, 2.4rem + 2.8vw, 5.25rem) / 0.9 var(--font-serif); letter-spacing: -0.04em; }
-.sod .facts li > span { display: block; margin-block-start: 0.6rem; font-weight: 600; line-height: 1.35; }
-.sod .facts small { display: block; margin-block-start: 0.15rem; color: var(--soft); font-size: var(--text-sm); font-weight: 400; }
-.sod .facts-strip { --run: 0px; block-size: 0.75rem; margin-block-end: 1.75rem; overflow: hidden; background: var(--tape); }
-.sod .facts-strip .tape { inline-size: 100%; block-size: 100%; }
-.sod .facts-strip text { display: none; }
+/* The tapes are pulled out from the edge of the screen. */
+.sod .measures { display: grid; inline-size: 100%; margin-block-start: clamp(5rem, 9vw, 10rem); }
+.sod .measures li { display: grid; padding-inline: var(--space-gutter); grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 1.1rem; padding-block: 0.5rem; }
+.sod .m-tape { grid-column: 1 / -1; display: block; margin-inline-start: calc(-1 * var(--space-gutter)); color: var(--ink); }
+.sod .m-tape .tape { background: var(--tape); inline-size: auto; block-size: calc((100vw - 2 * var(--space-gutter)) / 10 * 0.7); }
+.sod .m-tape text { display: none; }
+.sod .measures strong { font: 200 3.75rem / 1 var(--font-serif); letter-spacing: -0.04em; min-inline-size: 1.15em; }
+.sod .m-label { font-weight: 600; }
+.sod .m-label small { display: block; color: var(--soft); font-weight: 400; }
 @media (min-width: 64rem) {
-  .sod .facts:not(.facts-tape) ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  /* The tape runs in from the edge of the screen and ends at ten, level with the text. */
-  .sod .facts-strip { --run: calc(-1 * var(--edge)); position: relative; block-size: auto; margin: 0; overflow: visible; background: none; clip-path: inset(0 0 0 var(--run)); }
-  .sod .facts-strip::before { content: ""; position: absolute; inset: 0 0 0 var(--run); background: var(--tape); }
-  .sod .facts-strip .tape { position: relative; block-size: auto; overflow: visible; }
-  .sod .facts-strip text { display: inline; }
-  .sod .facts-tape ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; }
-  .sod .facts-tape li { padding: 1.5rem 0.9rem 0 0.5rem; border-inline-end: 2px solid var(--ink); text-align: end; text-wrap: balance; }
-  .sod [data-span="2"] { grid-column-end: span 2; } .sod [data-span="3"] { grid-column-end: span 3; } .sod [data-span="4"] { grid-column-end: span 4; } .sod [data-span="5"] { grid-column-end: span 5; }
-  .sod [data-span="6"] { grid-column-end: span 6; } .sod [data-span="7"] { grid-column-end: span 7; } .sod [data-span="8"] { grid-column-end: span 8; } .sod [data-span="9"] { grid-column-end: span 9; }
+  .sod .measures li { display: flex; gap: 0 1.5rem; padding-block: 0.4rem; }
+  .sod .m-tape { flex: none; } /* or the longest is cut short of its last unit */
+  .sod .m-tape .tape { block-size: min(4.9vw, 4.9rem); }
+  .sod .m-tape text { display: inline; }
+  .sod .measures strong { font-size: min(6vw, 5.75rem); line-height: 0.8; }
 }
 
 /* ── Programmes ────────────────────────────────────────────────────── */
@@ -421,31 +470,6 @@
 .sod .grad-name span { display: block; color: var(--soft); font-weight: 400; }
 @media (min-width: 64rem) { .sod .grads { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-grid); } .sod .grad-org { margin-inline-start: 1.25rem; padding-inline: 1.25rem; } .sod .grad-name { margin-inline-start: 1.25rem; } }
 
-/* Woven labels, sewn on by the corners. */
-.sod .labels { margin-block-start: clamp(3.5rem, 6vw, 6rem); }
-.sod .labels h3 { margin-block-end: 1.5rem; font: 600 1rem / 1.3 var(--font-sans); letter-spacing: 0; }
-.sod .labels ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-.sod .labels li { --st: #8fabbf; display: grid; place-items: center; min-block-size: 6.25rem; padding: 1rem 1.5rem;
-  background: linear-gradient(var(--st) 0 0) 7px 7px / 12px 2px, linear-gradient(var(--st) 0 0) 7px 7px / 2px 12px, linear-gradient(var(--st) 0 0) calc(100% - 7px) 7px / 12px 2px, linear-gradient(var(--st) 0 0) calc(100% - 7px) 7px / 2px 12px, linear-gradient(var(--st) 0 0) 7px calc(100% - 7px) / 12px 2px, linear-gradient(var(--st) 0 0) 7px calc(100% - 7px) / 2px 12px, linear-gradient(var(--st) 0 0) calc(100% - 7px) calc(100% - 7px) / 12px 2px, linear-gradient(var(--st) 0 0) calc(100% - 7px) calc(100% - 7px) / 2px 12px, #fff; background-repeat: no-repeat; }
-/* Each mark is sized by eye, so a tall one and a long one look equally big. */
-.sod .labels img { display: block; inline-size: auto; block-size: auto; max-inline-size: min(100%, var(--long, 8.5rem)); max-block-size: var(--high, 3rem); mix-blend-mode: multiply; }
-.sod .labels span { font: 600 1.25rem / 1.1 var(--font-serif); text-align: center; }
-.sod .labels [data-logo="zara"] { --long: 6.75rem; }
-.sod .labels [data-logo="inditex"] { --long: 8.25rem; }
-.sod .labels [data-logo="reliance-ritu-kumar"] { --long: 8rem; }
-.sod .labels [data-logo="biba"] { --long: 7.75rem; }
-.sod .labels [data-logo="asmara"] { --high: 4rem; }
-.sod .labels [data-logo="richa-global"] { --long: 9.75rem; }
-.sod .labels [data-logo="flixstock"] { --high: 4.1rem; }
-.sod .labels [data-logo="navugam"] { --high: 3.9rem; }
-.sod .labels [data-logo="dhruv-kapoor"] { --high: 3.25rem; }
-/* Its file has an off-white ground. */
-.sod .labels [data-logo="reliance-ritu-kumar"] img { filter: brightness(1.06) contrast(1.12); }
-/* Navugam's file is white on black. */
-.sod .labels [data-logo="navugam"] img { filter: invert(1); }
-@media (min-width: 48rem) { .sod .labels ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } .sod .labels li { min-block-size: 7rem; } }
-@media (min-width: 80rem) { .sod .labels ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-
 /* ── Industry ──────────────────────────────────────────────────────── */
 .sod .s-partners { background: var(--sheet); }
 .sod .industry header { margin-block-end: clamp(2.5rem, 4.5vw, 4.5rem); }
@@ -488,12 +512,12 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .sod .thread path { animation: sod-draw linear both; animation-timeline: view(); animation-range: entry 60% cover 58%; }
-    .sod .facts-strip { animation: sod-pull linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; }
+    .sod .m-tape { animation: sod-pull linear both; animation-timeline: view(); animation-range: entry 0% cover 13%; }
     .sod .ch-runway .ch-img { animation: sod-curtain linear both; animation-timeline: view(); animation-range: entry 5% entry 85%; }
     .sod .ch-board figure { animation: sod-open linear both; animation-timeline: view(); animation-range: entry 25% cover 42%; }
   }
 }
 @keyframes sod-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes sod-pull { from { clip-path: inset(0 92% 0 var(--run)); } to { clip-path: inset(0 0 0 var(--run)); } }
+@keyframes sod-pull { from { clip-path: inset(0 92% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes sod-curtain { from { clip-path: inset(0 38% 0 38%); } to { clip-path: inset(0 0 0 0); } }
 @keyframes sod-open { from { --open: 0; } to { --open: 1; } }

@@ -174,7 +174,7 @@ function start(canvas: HTMLCanvasElement, img: HTMLImageElement, cut: () => numb
     canvas.addEventListener("pointerleave", () => { lens.to = 0; ask(); });
   }
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); delete stage.dataset.gl; seen = false; });
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { dirty = true; ask(); } }).observe(canvas);
+  new IntersectionObserver((es) => { const e = es.at(-1)!; seen = e.isIntersecting; if (seen) { dirty = true; ask(); } }).observe(canvas);
   new ResizeObserver(size).observe(canvas);
   size();
   return () => { dirty = true; ask(); };

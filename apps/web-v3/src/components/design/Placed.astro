@@ -1,0 +1,44 @@
+---
+/**
+ * Where students have gone, straight after the hero: a clothes rail of swing
+ * tags, one for each company. A company's tag also names the graduate who works
+ * there, when we have one. tags.ts lets them swing.
+ */
+import Photo from "@/components/school/Photo.astro";
+import { logoFor, slug } from "./logos";
+import type { CareersBlock } from "@/data/schools/types";
+type Props = { block: CareersBlock };
+const { recruiters = [], alumni = [] } = Astro.props.block;
+/** "Biba Apparels" is Biba. */
+const tags = recruiters.map((name, at) => ({ at, name, logo: logoFor(name), grad: alumni.find((a) => a.org.startsWith(name)) }));
+/** Tags hang high and low in turn. Those that name a graduate are longer, so they take the low places. */
+const low = tags.filter((t) => t.grad), high = tags.filter((t) => !t.grad);
+while (high.length - low.length > 1) low.push(high.pop()!);
+low.sort((a, b) => a.at - b.at);
+const row = Array.from({ length: Math.max(high.length, low.length) }, (_, i) => [high[i], low[i]]).flat().filter(Boolean);
+---
+<section class="placed" aria-labelledby="placed-title">
+  <div class="wrap-wide"><h2 id="placed-title">Where our students have been <strong>placed or trained</strong></h2></div>
+  <div class="rail" data-rail role="group" aria-labelledby="placed-title">
+    <ul>
+      {row.map((t) => (
+        <li>
+          <div class="hang">
+            <div class="tag">
+              <div class="tag-card">
+                <p class="tag-logo" data-logo={t.logo && slug(t.name)}>{t.logo ? <img src={t.logo.src} width={t.logo.width} height={t.logo.height} alt={t.name} loading="lazy" decoding="async" /> : t.name}</p>
+                {t.grad && (
+                  <p class="tag-grad">
+                    {t.grad.photo && <Photo photo={{ ...t.grad.photo, alt: "" }} sizes="48px" widths={[96, 144]} />}
+                    <span><strong>{t.grad.name}</strong>{t.grad.role}</span>
+                  </p>
+                )}
+              </div>
+              <svg class="tag-eye" viewBox="0 0 40 60" aria-hidden="true"><circle cx="20" cy="46" r="7" /><path d="M20 0V14M20 14C13 24 13 36 19 45M20 14C27 24 27 36 21 45" /><circle class="knot" cx="20" cy="14" r="2.6" /></svg>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

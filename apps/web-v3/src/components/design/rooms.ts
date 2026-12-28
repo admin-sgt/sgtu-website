@@ -89,7 +89,7 @@ export function walkRooms(root: HTMLElement) {
   });
 
   /* The drawings are made shortly before they are needed. */
-  const near = new IntersectionObserver(([e]) => {
+  const near = new IntersectionObserver((es) => { const e = es.at(-1)!;
     if (!e.isIntersecting) return;
     near.disconnect();
     for (const r of rooms) {

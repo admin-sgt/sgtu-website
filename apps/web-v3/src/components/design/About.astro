@@ -1,17 +1,12 @@
 ---
-/** The school in three paragraphs, and its four figures read off one tape measure. */
+/** The school in three paragraphs. Its figures are measured out: each unit of tape is one subject, lab, programme or adviser. */
 import Photo from "@/components/school/Photo.astro";
 import Tape from "./Tape.astro";
 import { plain } from "./text";
 import type { IntroBlock } from "@/data/schools/types";
 type Props = { block: IntroBlock };
 const { block: b } = Astro.props;
-/** All the figures fit on a ten-unit tape when each is a different whole number up to ten; otherwise they stand in a row. */
-const marks = b.stats.map((s) => ({ ...s, at: /^\d+$/.test(s.value) ? Number(s.value) : 0 }));
-const taped = marks.every((m) => m.at > 0 && m.at <= 10) && new Set(marks.map((m) => m.at)).size === marks.length;
-if (taped) marks.sort((x, y) => x.at - y.at);
-/** The tape comes into view one unit before the first mark, which leaves every mark room for its words. */
-const from = taped ? marks[0].at - 1 : 0;
+const n = (v: string) => { const x = parseInt(v, 10); return x > 0 && x <= 12 ? x : 0; };
 ---
 <div class="wrap-wide about">
   <header>
@@ -24,14 +19,12 @@ const from = taped ? marks[0].at - 1 : 0;
     {b.badges && <ul>{b.badges.map((x) => <li>{x}</li>)}</ul>}
   </div>
 </div>
-<div class:list={["wrap-wide", "facts", taped && "facts-tape"]}>
-  {taped && <div class="facts-strip" aria-hidden="true"><Tape units={10 - from} unit={228} from={from} /></div>}
-  <ul>
-    {marks.map((s, i) => (
-      <li data-span={taped ? s.at - (marks[i - 1]?.at ?? from) : undefined}>
-        <strong>{s.value}</strong>
-        <span>{s.label}{s.note && <small>{s.note}</small>}</span>
-      </li>
-    ))}
-  </ul>
-</div>
+<ul class="wrap-wide measures">
+  {b.stats.map((s) => (
+    <li data-units={n(s.value) || undefined}>
+      <span class="m-tape" aria-hidden="true">{n(s.value) > 0 && <Tape units={n(s.value)} />}</span>
+      <strong>{s.value}</strong>
+      <span class="m-label">{s.label}{s.note && <small>{s.note}</small>}</span>
+    </li>
+  ))}
+</ul>

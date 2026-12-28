@@ -1,7 +1,6 @@
 ---
-/** Four graduates, each with the label they design for, then the companies' logos as sewn-in labels. */
+/** Graduates, each with the label they design for. The companies' logos hang under the hero (Placed.astro). */
 import Photo from "@/components/school/Photo.astro";
-import { logoFor, slug } from "./logos";
 import { plain } from "./text";
 import type { CareersBlock } from "@/data/schools/types";
 type Props = { block: CareersBlock };
@@ -25,14 +24,5 @@ const { block: b } = Astro.props;
       ))}
     </ul>
   )}
-  {b.recruiters && <div class="labels">
-    <h3>Where our students have been placed or trained</h3>
-    <ul>
-      {b.recruiters.map((name) => {
-        const logo = logoFor(name);
-        return <li data-logo={logo && slug(name)}>{logo ? <img src={logo.src} width={logo.width} height={logo.height} alt={name} loading="lazy" decoding="async" /> : <span>{name}</span>}</li>;
-      })}
-    </ul>
-  </div>}
   {b.links && <p class="go-row">{b.links.map((l) => <a class="go" href={l.href}>{l.label}</a>)}</p>}
 </div>

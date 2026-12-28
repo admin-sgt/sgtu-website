@@ -2,13 +2,18 @@
 import { dyeCloth } from "./dye-gl";
 import { heroPicture } from "./hero-gl";
 import { walkRooms } from "./rooms";
+import { swingTags } from "./tags";
 import type { FormId } from "./forms";
 
 /* 1. Hero: from sketch to photograph. */
 const stage = document.querySelector<HTMLElement>("[data-hero-stage]");
 if (stage) heroPicture(stage);
 
-/* 2. School menu: mark the part of the page on screen, and carry the site menu once the masthead has gone. */
+/* 2. Placed: the companies' tags. */
+const rail = document.querySelector<HTMLElement>("[data-rail]");
+if (rail) swingTags(rail);
+
+/* 3. School menu: mark the part of the page on screen, and carry the site menu once the masthead has gone. */
 const nav = document.querySelector<HTMLElement>("[data-bar]");
 if (nav) {
   const list = nav.querySelector("ul")!;
@@ -26,10 +31,10 @@ if (nav) {
   }, { rootMargin: "-40% 0px -55% 0px" });
   links.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
   const masthead = document.querySelector(".masthead");
-  if (masthead) new IntersectionObserver(([e]) => nav.toggleAttribute("data-alone", !e.isIntersecting)).observe(masthead);
+  if (masthead) new IntersectionObserver((es) => nav.toggleAttribute("data-alone", !es.at(-1)!.isIntersecting)).observe(masthead);
 }
 
-/* 3. Programmes: one level at a time, and a sheet that refolds for the programme being looked at. */
+/* 4. Programmes: one level at a time, and a sheet that refolds for the programme being looked at. */
 const levels = document.querySelector<HTMLElement>("[data-levels]");
 if (levels) {
   const tabs = [...levels.querySelectorAll<HTMLAnchorElement>(".study-levels a")];
@@ -84,7 +89,7 @@ if (sheet) {
   }
   const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   if (!saving && document.createElement("canvas").getContext("webgl2")) {
-    const near = new IntersectionObserver(async ([e]) => {
+    const near = new IntersectionObserver(async (es) => { const e = es.at(-1)!;
       if (!e.isIntersecting) return;
       near.disconnect();
       try {
@@ -98,14 +103,14 @@ if (sheet) {
   }
 }
 
-/* 4. Craft: dye the cloth. */
+/* 5. Craft: dye the cloth. */
 document.querySelectorAll<HTMLElement>("[data-cloth]").forEach(dyeCloth);
 
-/* 5. Studios: walk past the rooms. */
+/* 6. Studios: walk past the rooms. */
 const rooms = document.querySelector<HTMLElement>("[data-rooms]");
 if (rooms) walkRooms(rooms);
 
-/* 6. Studios: open a photograph at full size. Without JavaScript the link opens the image itself. */
+/* 7. Studios: open a photograph at full size. Without JavaScript the link opens the image itself. */
 const viewer = document.querySelector<HTMLDialogElement>("[data-viewer]");
 if (viewer) {
   const items = [...document.querySelectorAll<HTMLAnchorElement>("[data-view]")];
