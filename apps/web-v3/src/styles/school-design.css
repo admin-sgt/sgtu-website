@@ -226,10 +226,11 @@
 }
 
 /* ── Programmes ────────────────────────────────────────────────────── */
-.sod .s-programmes { background: var(--sheet); }
+/* The folding sheet is the size of the screen: the words above it start higher and keep to two lines, to leave it the room. */
+.sod .s-programmes { background: var(--sheet); padding-block-start: clamp(3rem, 3.3vw, 4rem); }
 .sod .study { display: grid; grid-template-columns: minmax(0, 1fr); }
 .sod .study .lead { margin-block-start: 1.25rem; color: var(--soft); }
-.sod .sheet { position: relative; block-size: 17rem; margin-block: 1rem; }
+.sod .sheet { position: relative; block-size: clamp(16rem, 34svh, 24rem); margin-block: 1rem; }
 .sod .sheet svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; color: var(--blue); opacity: 0; transition: opacity 0.3s; }
 .sod .sheet svg[data-on] { opacity: 0.8; }
 .sod .sheet canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity 0.6s; }
@@ -260,15 +261,26 @@
 }
 @media (max-width: 63.99rem) and (max-height: 38rem) { .sod .sheet { position: relative; inset: auto; } }
 @media (min-width: 64rem) {
-  .sod .study { grid-template: "head list" auto "sheet list" minmax(24rem, 1fr) ". docs" auto / minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(3rem, 6vw, 7rem); }
+  .sod .s-programmes { padding-block-end: clamp(2.5rem, 3vw, 4rem); }
+  .sod .study { grid-template: "head list" auto "sheet list" auto "sheet docs" 1fr / minmax(0, 1fr) minmax(0, 1fr); --gap: clamp(3rem, 6vw, 7rem); gap: 0 var(--gap); }
+  .sod .study h2 { font-size: min(5.25rem, 1.6rem + 3.6vw, (100cqi - 2 * var(--edge) - var(--gap)) / 16.2); } /* always one line */
+  .sod .study .lead { max-inline-size: none; margin-block-start: 0.9rem; }
   .sod .study header { grid-area: head; }
-  .sod .sheet { grid-area: sheet; block-size: auto; margin: 1.5rem 0 0 calc(-1 * var(--space-gutter)); }
-  .sod .study-list { grid-area: list; min-block-size: 40rem; }
+  .sod .sheet { grid-area: sheet; block-size: clamp(26rem, min(64svh, 44cqi), 46rem); margin: 0.75rem 0 0 calc(-1 * var(--space-gutter)); }
+  .sod .sheet canvas { inline-size: calc(100% + 0.85 * var(--gap)); max-inline-size: none; block-size: calc(100% + 2.5rem); } /* room for the shadows to end */
+  .sod .study-list { grid-area: list; container-type: inline-size; min-block-size: 37rem; } /* the five undergraduate rows, so the links below stay put between tabs */
+  .sod .study-levels a { margin-inline-end: 2.25rem; }
   .sod .study-docs { grid-area: docs; }
-  .sod .study-list li[data-form] a { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 1.5rem; padding-block: 1.15rem; }
   /* The subject you are on goes from drawn to made. */
-  .sod .study-list li strong { font-size: clamp(1.75rem, 2.45vw, 2.75rem); transition: font-weight 0.45s cubic-bezier(0.2, 0, 0, 1); }
+  .sod .study-list li strong { font-size: 1.75rem; transition: font-weight 0.45s cubic-bezier(0.2, 0, 0, 1); }
   .sod .study-list li[data-active] strong { font-weight: 850; }
+}
+@media (min-width: 80rem) {
+  .sod .study .lead { font-size: clamp(1.0625rem, 1.3vw, 1.3125rem); }
+  .sod .study-list { min-block-size: 34rem; }
+  .sod .study-list li[data-form] a { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 1.5rem; padding-block: 1.15rem; }
+  /* As large as the longest name allows once it is bold: if a name wrapped, the rows would move under the pointer. */
+  .sod .study-list li strong { font-size: min(2.75rem, (100cqi - 10rem) / 14.2); }
 }
 
 /* ── How you learn ─────────────────────────────────────────────────── */

@@ -102,15 +102,18 @@ export const pose: Record<FormId, [number, number]> = {
   fashion: [0.25, 0.16], communication: [-0.45, 0.28], interior: [-0.75, 0.24], product: [0.3, 0.3], animation: [-0.78, 0.34],
 };
 
-/** The form as a line drawing: an SVG path in a 400 × 400 box. */
-export function wire(id: FormId): string {
+/** The form as a line drawing: an SVG path, and the box round it that leaves the same margins as the 3D view (sheet.ts). */
+export function wire(id: FormId): { d: string; box: string } {
   const grid: Record<FormId, [number, number]> = { fashion: [48, 15], communication: [12, 9], interior: [10, 26], product: [36, 11], animation: [40, 4] };
   const [nu, nv] = grid[id], [ry, rx] = pose[id];
   const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+  let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
   const at = (u: number, v: number) => {
     const [x, y, z] = form(id, u, v);
     const X = x * cy + z * sy, Z = -x * sy + z * cy, Y = y * cx - Z * sx;
-    return `${Math.round(200 + X * 165)} ${Math.round(200 - Y * 165)}`;
+    const px = Math.round(200 + X * 165), py = Math.round(200 - Y * 165);
+    l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py);
+    return `${px} ${py}`;
   };
   const line = (n: number, p: (t: number) => string) => {
     const pts: string[] = [];
@@ -120,5 +123,6 @@ export function wire(id: FormId): string {
   let d = "";
   for (let i = 0; i <= nu; i++) d += line(id === "communication" ? 1 : 22, (t) => at(i / nu, t));
   for (let j = 0; j <= nv; j++) d += line(id === "communication" ? 6 : id === "interior" ? 8 : id === "product" ? 36 : 72, (t) => at(t, j / nv));
-  return d;
+  const w = (r - l) / 0.94, h = (b - t) / 0.895;
+  return { d, box: [l - w * 0.03, t - h * 0.03, w, h].map(Math.round).join(" ") };
 }
