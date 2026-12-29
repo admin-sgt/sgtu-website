@@ -1,0 +1,46 @@
+---
+/**
+ * The faculty's own menu, in the place every school has one: directly under the university
+ * masthead, its name on a darker plate, the page's sections, and Apply. It stays in view and
+ * marks the section being read. Only the colours and typeface are this faculty's.
+ */
+import { site } from "@/data/site";
+import { contents } from "./content";
+type Props = { name: string };
+const { name } = Astro.props;
+---
+<nav class="sub on-perm" aria-label={`${name} sections`} data-sub>
+  <div class="wrap-wide bar">
+    <a class="name" href="#main">{name}</a>
+    <ul>{contents.map((c) => <li><a href={`#${c.id}`}>{c.label}</a></li>)}</ul>
+    <a class="apply" href={site.applyUrl}>Apply</a>
+  </div>
+</nav>
+
+<style>
+  /* Sized in rem, like the masthead it belongs to, so it does not scale with the page. */
+  .sub { position: sticky; z-index: calc(var(--z-header) - 1); top: var(--masthead); height: var(--bar); border-bottom: 1px solid var(--rule); font-family: var(--text); font-weight: 550; font-size: 1.0625rem; line-height: 1; }
+  .bar { display: flex; align-items: center; gap: 1rem; height: 100%; }
+  .name { display: none; position: relative; flex: none; align-items: center; height: 100%; padding-right: 1.25rem; background: var(--deep); font: 700 1.1875rem / 1 var(--display); font-stretch: 104%; letter-spacing: -0.015em; text-decoration: none; white-space: nowrap; }
+  .name::before { content: ""; position: absolute; inset-block: 0; right: 100%; width: 100vw; background: inherit; }
+  .name:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  ul { display: flex; flex: 1; min-width: 0; height: 100%; margin-left: -0.625rem; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 1rem), transparent); }
+  ul::-webkit-scrollbar { display: none; }
+  ul a { display: flex; align-items: center; height: 100%; padding-inline: 0.625rem; text-decoration: none; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  ul a:hover { background: var(--perm-2); color: #fff; }
+  ul a[aria-current] { background: #fff; color: var(--ink); }
+  .apply { flex: none; display: flex; align-items: center; height: calc(100% - 0.75rem); padding-inline: 1.125rem; border-radius: 0.25rem; background: var(--sodium); color: var(--deep); font-weight: 650; text-decoration: none; }
+  .apply:hover { background: #ffd75c; color: var(--deep); }
+  a:focus-visible { outline-offset: -3px; }
+  .apply:focus-visible { outline-offset: 2px; }
+  @media (min-width: 48rem) {
+    .bar { padding-right: 12.75rem; } /* the masthead's Menu button hangs down over this end */
+    .name { display: flex; margin-right: 0.25rem; }
+  }
+  @media (min-width: 48rem) and (max-width: 92rem) { .sub { font-size: 0.9375rem; } .bar { gap: 0.75rem; } ul a { padding-inline: 0.4375rem; } .name { padding-right: 0.875rem; font-size: 1.0625rem; } }
+</style>
+
+<script>
+  import { follow } from "@/law/reading";
+  follow(document.querySelector<HTMLElement>("[data-sub] ul")!);
+</script>

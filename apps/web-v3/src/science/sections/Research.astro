@@ -1,0 +1,63 @@
+---
+/** Funded projects, each bar shows a grant on a scale of ₹100 lakh, then the faculty's record. */
+import { Image } from "astro:assets";
+import Contours from "../Contours.astro";
+import { departments, grants, professorUrl, record } from "../content";
+import { pic } from "../pic";
+const lakh = (v: string) => Number(v.replace(/[^\d.]/g, ""));
+const dept = (who: string) => departments.find((d) => who.endsWith(d.name))!.id;
+---
+<section class="research on-perm band" id="research" aria-labelledby="research-title">
+  <Contours />
+  <div class="cols">
+    <div class="lead">
+      <h2 class="title" id="research-title">Research</h2>
+      <p class="lede">From nanomaterials for storing energy to drug design, mathematical modelling, cyber forensics and the health risks of air pollution.</p>
+      <figure><Image class="fill" src={pic("centrifuge")} alt="Three researchers in white coats beside an open centrifuge" widths={[480, 1000]} sizes="(min-width: 60rem) 38vw, 100vw" /></figure>
+    </div>
+    <div>
+      <h3 class="head">Funded projects</h3>
+      <ol data-fill>
+        {grants.map((g, i) => (
+          <li data-d={dept(g.who)} style={`--v:${lakh(g.value)}%;--w:${(i * 0.14).toFixed(2)}s`}>
+            <b>{g.value}</b>
+            <span class="tube" aria-hidden="true"><i></i></span>
+            <div><h4>{g.title}</h4><p class="small soft">{g.by}. {g.note}. <a href={professorUrl(g.href)}>{g.who}</a></p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+  <ul>
+    {record.map((r) => <li><h3 class="head">{r.lead}</h3><p>{r.text}</p><p class="small soft"><a href={professorUrl(r.href)}>{r.who}</a></p></li>)}
+  </ul>
+</section>
+
+<style>
+  .research { position: relative; isolation: isolate; background: #210c2f; }
+  .cols { display: grid; grid-template-columns: 1fr 1.35fr; gap: 2.5rem calc(var(--g) * 1.4); }
+  .lead { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lead .lede { color: #eadff0; }
+  figure { flex: 1; min-height: 15rem; margin-top: 0.75rem; }
+  ol { display: grid; gap: 1rem; margin-top: 1rem; }
+  ol li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.5rem 1.25rem; align-items: center; }
+  ol b { font: 740 1.5em / 1 var(--display); font-stretch: 104%; letter-spacing: -0.03em; white-space: nowrap; }
+  ol div { grid-column: 2; }
+  .tube { height: .65rem; background: #ffffff24; overflow: hidden; }
+  .tube i { display: block; width: var(--v); height: 100%; background: var(--c); transition: transform 1.3s var(--w) var(--ease); transform-origin: left; }
+  .empty .tube i { transform: scaleX(0); }
+  .research li[data-d="forensic"] { --c: #a06cf0; } .research li[data-d="chemistry"] { --c: #f03aae; } 
+  h4 { font-weight: 640; line-height: 1.35; text-wrap: pretty; }
+  ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem var(--g); margin-top: clamp(2.5rem, 4.5vw, 4.25rem); }
+  ul li { display: grid; align-content: start; gap: 0.3rem; padding-top: 0.9rem; border-top: 3px solid var(--sodium); }
+  @media (max-width: 59.99rem) { .cols { grid-template-columns: minmax(0, 1fr); } figure { flex: none; aspect-ratio: 16 / 9; min-height: 0; } ul { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); } }
+  @media (max-width: 36rem) { ol li { grid-template-columns: minmax(0, 1fr); } ol div { grid-column: 1; } }
+
+  .research :global(.contours) { width: 46%; height: 34%; opacity: .22; mask-image: linear-gradient(90deg,black,transparent); }
+  .lead figure { position: relative; border-left: .5rem solid var(--sodium); }
+  .lead figure :global(img) { position: absolute; inset: 0; }
+  .title, ol b { color: var(--sodium); }
+  ul li { border-top: 1px solid #ffffff4a; }
+  ul h3 { color: #ffd866; }
+  @media (max-width:36rem) { ol li { gap: .55rem; } ul { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,48 @@
+---
+/** A small picture for each programme, in its tile's own ink. They move while the tile is pointed at or open. */
+type Props = { id: string };
+const { id } = Astro.props;
+const f = (n: number) => n.toFixed(1);
+const seq = (n: number) => Array.from({ length: n }, (_, i) => i);
+const line = (n: number, at: (i: number) => [number, number]) => "M" + seq(n).map((i) => at(i).map(f).join(" ")).join("L");
+const helix = (o: number) => line(41, (i) => [60 + 26 * Math.sin(i / 4 + o), 4 + i * 2.8]);
+const rose = line(241, (i) => { const t = (i / 240) * Math.PI * 6; return [60 + 34 * Math.cos(t) + 20 * Math.cos((5 / 3) * t), 60 + 34 * Math.sin(t) - 20 * Math.sin((5 / 3) * t)]; });
+const bell = (x: number) => 100 - 78 * Math.exp(-(((x - 60) / 21) ** 2));
+const net = [[18, [30, 60, 90]], [60, [18, 46, 74, 102]], [102, [42, 78]]] as [number, number[]][];
+---
+<svg class={`motif ${id}`} viewBox="0 0 120 120" aria-hidden="true">
+  {id === "Fs" && seq(7).map((i) => <path class="draw" pathLength="100" style={`--w:${i * 0.12}s`} d={line(41, (k) => { const t = (k / 40) * Math.PI * 2, r = 9 + i * 6.8, w = 1 + 0.05 * Math.sin(3 * t + i); return [60 + r * 0.8 * Math.cos(t) * w, 60 + r * 1.05 * Math.sin(t) * w]; })} />)}
+  {id === "Fm" && <g class="twist"><path d={helix(0)} /><path d={helix(Math.PI)} />{seq(13).map((i) => { const y = 10 + i * 8.4, s = 26 * Math.sin((y - 4) / 11.2); return <path d={`M${f(60 - s)} ${f(y)}H${f(60 + s)}`} />; })}</g>}
+  {id === "Di" && seq(30).map((i) => <text class="bit" x={12 + (i % 6) * 19.2} y={24 + Math.floor(i / 6) * 21} style={`--w:${-((i * 0.618) % 1) * 2}s`}>{(i * 7 + (i >> 2)) % 3 ? 1 : 0}</text>)}
+  {id === "Ac" && <>{[38, 52, 44, 60, 96, 50].map((h, i) => <rect class:list={["bar", { full: i === 4 }]} x={8 + i * 18} y={110 - h} width="12" height={h} style={`--w:${i * 0.07}s`} />)}<circle class="hunt" cx="86" cy="26" r="20" stroke-width="5" /></>}
+  {id === "Fr" && <><circle cx="60" cy="60" r="52" /><path d="M60 8V112" />{seq(7).map((i) => <path d={`M${f(60 - Math.sqrt(52 ** 2 - (24 + i * 12 - 60) ** 2))} ${24 + i * 12}H60`} />)}<g class="match">{seq(7).map((i) => <path d={`M60 ${24 + i * 12}H${f(60 + Math.sqrt(52 ** 2 - (24 + i * 12 - 60) ** 2) - 3)}`} />)}</g></>}
+  {id === "St" && <>{seq(9).map((i) => <rect class="bar" x={9 + i * 11.6} y={f(bell(15 + i * 11.4))} width="8.6" height={f(102 - bell(15 + i * 11.4))} style={`--w:${i * 0.06}s`} />)}<path class="draw" pathLength="100" d={line(61, (i) => [i * 2, bell(i * 2) - 6])} /></>}
+  {id === "Da" && <>{net.slice(0, 2).flatMap(([x, ys], c) => ys.flatMap((y) => net[c + 1]![1].map((v) => <path d={`M${x} ${y}L${net[c + 1]![0]} ${v}`} stroke-width="1.200" class="wire" pathLength="20" style={`--w:${-((y * v) % 7) / 4}s`} />)))}{net.flatMap(([x, ys]) => ys.map((y) => <circle cx={x} cy={y} r="7" class="full" />))}</>}
+  {id === "Ma" && <path class="draw" pathLength="100" d={rose} />}
+  {id === "Ph" && <><circle cx="60" cy="60" r="8" class="full" />{[0, 60, 120].map((a, i) => <g transform={`rotate(${a} 60 60)`}><ellipse cx="60" cy="60" rx="52" ry="19" /><circle r="5" class="full orbit" style={`--w:${-i * 0.8}s`} /></g>)}</>}
+  {id === "Ch" && <g class="ring"><path d="M60 12 101.600 36V84L60 108 18.400 84V36Z" /><circle cx="60" cy="60" r="27" stroke-dasharray="9 6" /></g>}
+  {id === "Es" && <><path d="M60 114V92M60 92C14 82 14 34 60 6c46 28 46 76 0 86Z" /><path class="draw" pathLength="100" d="M60 92V20M60 78 36 60M60 78 84 60M60 58 38 40M60 58 82 40M60 40 48 28M60 40 72 28" /></>}
+  {id === "Cr" && <><circle cx="60" cy="60" r="50" /><path d="M10 60H110M18 34H102M18 86H102" />{[0, 1, 2].map((i) => <ellipse class="globe" cx="60" cy="60" rx="50" ry="50" style={`--w:${-i * 1.1}s`} />)}</>}
+  {id === "En" && seq(4).map((i) => <ellipse class="ripple" cx="60" cy="72" rx="52" ry="24" style={`--w:${-i * 0.8}s`} />)}
+  {id === "En" && <path class="full" d="M60 8c13 18 18 26 18 36a18 18 0 0 1-36 0c0-10 5-18 18-36Z" />}
+</svg>
+
+<style>
+  .motif { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .motif * { animation-play-state: var(--run, paused); }
+  .full, .bar { fill: currentColor; stroke: none; }
+  .bar:not(.full) { fill-opacity: 0.55; }
+  text { fill: currentColor; stroke: none; font: 700 19px var(--display); }
+  .draw { stroke-dasharray: 100; animation: draw 3.2s var(--w, 0s) infinite ease-in-out; }
+  @keyframes draw { 0%, 45%, 100% { stroke-dashoffset: 0; } 46% { stroke-dashoffset: 100; } }
+  .twist { transform-origin: 60px 60px; animation: twist 3.6s infinite linear; } @keyframes twist { 50% { transform: scaleX(-1); } }
+  .bit { animation: bit 2s var(--w) infinite steps(1); } @keyframes bit { 50% { opacity: 0.25; } }
+  .bar { transform-box: fill-box; transform-origin: 50% 100%; animation: bar 2.6s var(--w) infinite ease-in-out; } @keyframes bar { 50% { transform: scaleY(0.4); } }
+  .hunt { animation: hunt 3.4s infinite ease-in-out; } @keyframes hunt { 50% { transform: translate(-54px, 34px); } }
+  .match { animation: match 3s infinite ease-in-out; } @keyframes match { 0%, 100% { transform: none; } 50% { transform: translateY(6px); } }
+  .wire { stroke-dasharray: 3 2; animation: wire 1.2s var(--w) infinite linear; } @keyframes wire { to { stroke-dashoffset: -10; } }
+  .orbit { offset-path: ellipse(52px 19px at 60px 60px); animation: orbit 2.4s var(--w) infinite linear; } @keyframes orbit { to { offset-distance: 100%; } }
+  .ring { transform-origin: 60px 60px; animation: ring 9s infinite linear; } @keyframes ring { to { transform: rotate(1turn); } }
+  .globe { transform-origin: 60px 60px; animation: globe 3.3s var(--w) infinite linear; } @keyframes globe { from { transform: scaleX(1); } to { transform: scaleX(-1); } }
+  .ripple { transform-origin: 60px 72px; animation: ripple 3.2s var(--w) infinite linear; } @keyframes ripple { from { transform: scale(0.15); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+</style>

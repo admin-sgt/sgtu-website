@@ -1,0 +1,38 @@
+---
+/** Training outside the timetable: visits, workshops and internships, as the placements page records them, passing in an endless row. Each photograph carries an evidence marker, as the ones the students are taught to place. */
+import { Image } from "astro:assets";
+import { field, placementsUrl } from "../content";
+import Loop from "../Loop.astro";
+import { pic } from "../pic";
+const order = ["exhumation", "polygraph", "evidence", "stereozoom", "jaipur", "tem", "air"];
+const shots = order.map((id) => field.find((f) => f.id === id)!);
+---
+<section class="fieldwork on-sodium band" id="fieldwork" aria-labelledby="fieldwork-title">
+  <div class="top">
+    <h2 class="title" id="fieldwork-title">Fieldwork and training</h2>
+    <p class="doors"><a class="link" href={placementsUrl}>All training</a></p>
+  </div>
+  <Loop label="Fieldwork photographs" lap="55s">
+    {shots.map((f, i) => (
+      <li>
+        <div class="shot"><Image src={pic(`field/${f.id}`)} alt={f.alt} widths={[360, 640, 900]} sizes="(min-width: 92rem) 20vw, 19rem" loading="lazy" /><i class="marker" aria-hidden="true">{i + 1}</i></div>
+        <b>{f.title}</b><span class="small soft">{f.text}</span>
+      </li>
+    ))}
+  </Loop>
+</section>
+
+<style>
+  .fieldwork { padding-inline: 0; padding-block: clamp(1.5rem, 2.4vw, 2.5rem); }
+  .top { align-items: center; margin-bottom: 1.25rem; padding-inline: var(--g); }
+  .title { font-size: clamp(1.875rem, 2.9vw, 3.25rem); }
+  /* Seven of these are always wider than the screen, so the row never runs out. */
+  li { flex: none; width: max(18.5rem, 20vw); margin-right: 1rem; }
+  .shot { position: relative; overflow: hidden; margin-bottom: 0.65rem; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 1.6; object-fit: cover; transition: scale .7s var(--ease); }
+  li:hover img { scale: 1.05; }
+  .marker { position: absolute; left: .75rem; bottom: 0; display: grid; place-items: center; width: 2.25rem; height: 2.5rem; background: var(--sodium); color: var(--ink); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); font: 760 1.2rem / 1 var(--display); }
+  b { display: block; font: 650 clamp(1.0625rem, 1.25vw, 1.375rem) / 1.2 var(--display); letter-spacing: -.02em; }
+  li .small { display: block; margin-top: .2rem; line-height: 1.35; }
+  @media (max-width: 36rem) { .top { gap: .75rem; } li { width: 15.5rem; margin-right: .75rem; } }
+</style>

@@ -1,0 +1,111 @@
+/*
+ * Faculty of Basic and Applied Sciences: a self-contained design system, limited to .sci.
+ * Its dark ground is potassium permanganate in solution, and each
+ * department has a reagent of its own, which also colours whole sections further down:
+ *   physics, the yellow of a sodium lamp;       chemistry, dilute permanganate;
+ *   mathematics, potassium dichromate;          forensic, ninhydrin, which shows up fingerprints;
+ *   environment, chlorophyll.
+ * An element with data-d takes its department's colour as --c, and --on for text on it.
+ */
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* The masthead keeps its own colours; it is only given room on two narrow ranges. */
+@media (max-width: 21.5rem) {
+  body:has(.sci) .masthead .menu-btn { flex-direction: column; justify-content: center; min-width: 2.75rem; }
+}
+@media (max-width: 23rem) {
+  body:has(.sci) .masthead .bar { gap: .25rem; padding-inline: .4rem; }
+  body:has(.sci) .masthead .primary .info-btn { padding-inline: .45rem; }
+  body:has(.sci) .masthead .menu-btn { gap: .15rem; padding-inline: .25rem; }
+}
+@media (min-width: 64rem) and (max-width: 70rem) {
+  body:has(.sci) .masthead .primary-links a { padding-inline: .35rem; }
+  body:has(.sci) .masthead .bar { gap: .75rem; }
+}
+
+.sci {
+  --perm: #4a1259;
+  --perm-2: #6b2180;
+  --deep: #300a3b;
+  --coat: #ffffff;
+  --tile: #f4eff6;
+  --sodium: #ffc20e;
+  --ink: #260b2e;
+
+  --text: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  --display: var(--text);
+
+  --g: clamp(1.25rem, 3.2vw, 3.5rem);
+  --air: clamp(3.5rem, 6vw, 6rem);
+  --gap: clamp(1rem, 1.7vw, 1.75rem);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+
+  position: relative;
+  background: var(--coat);
+  color: var(--ink);
+  font: 400 clamp(1.0625rem, 1.01rem + 0.24vw, 1.1875rem) / 1.55 var(--text);
+  color-scheme: light;
+}
+
+/* What stays at the top of the screen, as on the other schools' pages. */
+html:has(.sci) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthead) + var(--bar)); --room: calc(100svh - var(--collar)); scroll-padding-top: var(--collar); }
+@media (min-width: 48rem) and (max-height: 48rem) { html:has(.sci) { --bar: 2.625rem; } }
+
+/* Clear the university's element styles inside the page. */
+:where(.sci) :is(h1, h2, h3, h4) { font: inherit; color: inherit; letter-spacing: normal; }
+:where(.sci) :is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; }
+:where(.sci) :is(ul, ol) { list-style: none; }
+:where(.sci) a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+:where(.sci) a:hover { color: inherit; text-decoration-thickness: 2px; }
+:where(.sci) picture { display: contents; }
+:where(.sci) figure { min-height: 0; overflow: hidden; }
+.sci [id], .sci :target { scroll-margin-top: 0; }
+:where(.sci) .fill { display: block; width: 100%; height: 100%; object-fit: cover; }
+:where(.sci) ::selection { background: var(--perm); color: #fff; }
+:where(.sci) :focus-visible { outline: 3px solid var(--focus, var(--perm-2)); outline-offset: 3px; box-shadow: none; }
+:where(.sci) .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Reagents */
+.sci [data-d="physics"] { --c: #ffc20e; --on: #260b2e; }
+.sci [data-d="chemistry"] { --c: #b5177b; --on: #fff; }
+.sci [data-d="mathematics"] { --c: #f26a21; --on: #260b2e; }
+.sci [data-d="forensic"] { --c: #6a3bb0; --on: #fff; }
+.sci [data-d="environment"] { --c: #2e7d32; --on: #fff; }
+
+/* Grounds */
+:where(.sci) .on-coat { background: var(--coat); --rule: #260b2e2b; --soft: #5f4c67; }
+:where(.sci) .on-tile { background: var(--tile); --rule: #260b2e33; --soft: #5b4763; }
+:where(.sci) .on-perm { background: var(--perm); color: #fff; --rule: #ffffff3d; --soft: #dfcde6; --focus: #fff; }
+:where(.sci) .on-sodium { background: var(--sodium); --rule: #260b2e4d; --soft: #4a2f28; }
+:where(.sci) .on-orange { background: #f26a21; --rule: #260b2e4d; --soft: #3a1210; }
+:where(.sci) .on-green { background: #2e7d32; color: #fff; --rule: #ffffff59; --soft: #f4fbf1; --focus: #fff; }
+:where(.sci) :is(.on-sodium, .on-orange) .link:hover { background: var(--ink); }
+:where(.sci) .on-green .link:hover { background: #fff; color: var(--ink); }
+:where(.sci) .band { padding: var(--air) var(--g); }
+
+/* Type */
+:where(.sci) .title { font: 720 clamp(2.125rem, 4vw, 4.25rem) / 1.02 var(--display); font-stretch: 112%; letter-spacing: -0.03em; text-wrap: balance; }
+:where(.sci) .head { font: 680 clamp(1.1875rem, 1.45vw, 1.4375rem) / 1.25 var(--display); font-stretch: 106%; letter-spacing: -0.012em; text-wrap: balance; }
+:where(.sci) .lede { font-size: clamp(1.1875rem, 1.5vw, 1.5rem); line-height: 1.46; text-wrap: pretty; }
+:where(.sci) .small { font-size: clamp(0.9375rem, 0.92rem + 0.1vw, 1rem); line-height: 1.45; }
+:where(.sci) .soft { color: var(--soft); }
+:where(.sci) .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem var(--g); margin-bottom: clamp(1.5rem, 2.6vw, 2.5rem); }
+
+/* Actions */
+:where(.sci) :is(.button, .link) { display: inline-flex; align-items: center; justify-content: center; gap: 0.55em; min-height: 3rem; padding: 0.5rem 1.35rem; border-radius: 0.25rem; font-weight: 600; font-size: 1.0625rem; line-height: 1.15; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
+:where(.sci) .button { background: var(--sodium); color: var(--deep); }
+:where(.sci) .button:hover { background: #ffd75c; color: var(--deep); }
+:where(.sci) .link { box-shadow: inset 0 0 0 1.5px currentColor; }
+:where(.sci) .link:hover { background: var(--perm); color: #fff; }
+:where(.sci) .on-perm .link:hover { background: #fff; color: var(--ink); }
+:where(.sci) .doors { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+:where(.sci) summary { cursor: pointer; list-style: none; }
+:where(.sci) summary::-webkit-details-marker { display: none; }
+:where(.sci) .plus { flex: none; width: 0.9rem; height: 0.9rem; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat; transition: transform 0.3s var(--ease); }
+:where(.sci) details[open] > summary .plus { transform: rotate(45deg); }
+
+/* Loops run only while their section is on screen (motion.ts), and stop with the button in the hero. */
+.sci [data-live]:not(.live) *, .sci.still * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: no-preference) { html:has(.sci) { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { .sci *, .sci *::before, .sci *::after { transition: none !important; animation: none !important; } }

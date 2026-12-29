@@ -1,0 +1,162 @@
+---
+import { departments } from "../content";
+import { pic } from "../pic";
+import { programmes } from "../programmes";
+import { observations } from "../worlds/observations";
+---
+<section class="departments" id="departments" aria-labelledby="departments-title" data-departments>
+  <h2 class="sr" id="departments-title">Departments and laboratories</h2>
+  <div class="tabs" data-tabs>
+    {departments.map(d => <a href={`#${d.id}`} id={`tab-${d.id}`} data-tab={d.id} data-d={d.id}>{d.name}</a>)}
+  </div>
+  {departments.map(d => {
+    const photo = pic(`labs/${d.photo}`);
+    const courses = programmes.filter(p => p.dept === d.id);
+    const points = observations[d.id];
+    return (
+      <article id={d.id} data-d={d.id}>
+        <div class="copy">
+          <div class="intro">
+            <span class="label">{d.lab}</span>
+            <h3>{d.name}</h3>
+            <p>{d.studies.join(" · ")}</p>
+            <details>
+              <summary>Programmes ({courses.length})</summary>
+              <ul>{courses.map(p => <li><a href={`#p-${p.id}`} data-open>{p.degree} {p.subject} ↓</a></li>)}</ul>
+            </details>
+          </div>
+          <div class="guide">
+            <div class="controls">
+              <span class="label">Look closer</span>
+              <button type="button" aria-label="Previous detail" data-step="-1">←</button>
+              <span data-counter>1 / {points.length}</span>
+              <button type="button" aria-label="Next detail" data-step="1">→</button>
+            </div>
+            <div aria-live="polite">
+              {points.map(([x,y,title,note], i) => (
+                <div data-x={x} data-y={y} hidden={i !== 0}><h4>{title}</h4><p>{note}</p></div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <figure>
+          <img src={photo.src} alt={d.alt} width={photo.width} height={photo.height} loading="lazy" />
+          <div class="lens" aria-hidden="true"><img src={photo.src} alt="" loading="lazy" /></div>
+          <figcaption>Drag to inspect</figcaption>
+        </figure>
+      </article>
+    );
+  })}
+</section>
+<style>
+  .departments {
+    display: grid;
+    grid-template-rows: auto;
+    background: #faf8f2;
+    color: var(--ink);
+    --space: clamp(1.25rem, 3.5vw, 5rem);
+  }
+  .departments:has([role="tablist"]) {
+    height: calc(100dvh - var(--collar));
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .tabs { display: grid; grid-template-columns: repeat(5,1fr); background: var(--deep); --focus: white; }
+  .tabs a {
+    display: grid; place-items: center; padding: .85rem .35rem; color: white;
+    font: 620 clamp(.94rem,1.2vw,1.35rem)/1.15 var(--display);
+    text-decoration: none; text-align: center; border-right: 1px solid #ffffff30;
+  }
+  .tabs a:hover { background: var(--perm-2); }
+  .tabs a[aria-selected="true"] { background: var(--c); color: var(--on); --focus: currentColor; }
+  .tabs a:focus-visible { outline-offset: -5px; }
+  article:not([hidden]) { display: grid; grid-template-columns: 39% 61%; min-height: 0; }
+  .departments:not(:has([role="tablist"])) article { min-height: var(--room); }
+  .departments:not(:has([role="tablist"])) .guide, .copy:has(details[open]) .guide { display: none; }
+  .copy {
+    padding: clamp(1rem,5dvh,5rem) var(--space);
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: 1.5rem; overflow: auto;
+  }
+  .label { display: flex; align-items: center; gap: .75rem; font: 670 .8rem/1.25 var(--text); letter-spacing: .12em; text-transform: uppercase; }
+  .intro .label::before { content: ""; width: 2.4rem; height: .28rem; background: var(--c); }
+  h3 { font: 650 clamp(2rem,4.45vw,6rem)/.98 var(--display); letter-spacing: -.055em; margin: .3em 0; }
+  p { font: 430 clamp(1rem,1.16vw,1.35rem)/1.46 var(--text); color: #514957; max-width: 40ch; }
+  details { margin-top: 1.35rem; }
+  summary, button { cursor: pointer; font: 620 1rem/1.2 var(--text); color: inherit; }
+  summary { display: inline-flex; align-items: center; gap: 1.4rem; padding: .75rem 1rem; background: var(--deep); color: white; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 1.2rem; }
+  details[open] summary::after { content: "−"; }
+  summary:hover { background: var(--perm-2); }
+  li a { display: block; padding: .65rem 0; font-weight: 570; }
+  .guide { border-top: 1px solid #300a3b40; padding-top: 1.1rem; min-height: 13rem; }
+  .controls { display: flex; align-items: center; gap: .8rem; font-variant-numeric: tabular-nums; }
+  .controls .label { margin-right: auto; }
+  button { background: transparent; border: 1px solid #300a3b70; border-radius: 50%; width: 2.75rem; height: 2.75rem; font-size: 1.45rem; }
+  button:hover { background: var(--deep); color: white; }
+  h4 { margin: .75rem 0 .35rem; font: 640 clamp(1.3rem,1.8vw,2rem)/1.12 var(--display); letter-spacing: -.025em; }
+  figure { position: relative; isolation: isolate; background: #191719; }
+  figure img { position: absolute; inset: 0 auto auto 0; max-width: none; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .lens, figcaption { display: none; }
+  figure.ready { cursor: crosshair; touch-action: pan-y; }
+  .ready .lens {
+    display: block; position: absolute; overflow: hidden; border-radius: 50%;
+    outline: 2px solid white; box-shadow: 0 0 0 7px #14101455,0 10px 32px #0006;
+    touch-action: none; cursor: grab;
+  }
+  .ready figcaption {
+    display: block; position: absolute; top: 1rem; right: 1rem;
+    background: #120e16c9; color: white; padding: .45rem .75rem; font-size: .9rem; pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.sci:not(.still)) .ready:not(.drag) :is(img,.lens) { transition: transform .65s var(--ease); }
+  }
+  @media (max-height: 48rem), (max-width: 68rem) {
+    .copy { padding: 1.2rem var(--g); gap: 1rem; }
+    .guide { min-height: 0; padding-top: .7rem; }
+    details { margin-top: .8rem; }
+    p { font-size: .96rem; }
+    h3 { font-size: clamp(1.85rem,3.8vw,3.6rem); }
+  }
+  @media (max-width: 55rem) {
+    .tabs { grid-template-columns: repeat(6,1fr); }
+    .tabs a { grid-column: span 2; padding: .65rem .15rem; font-size: clamp(.77rem,3.45vw,1rem); }
+    .tabs a:nth-child(n+4) { grid-column: span 3; }
+  }
+  @media (max-width: 55rem) and (orientation: portrait) {
+    article:not([hidden]) { grid-template-columns: 100%; grid-template-rows: clamp(28%, 100% - 21rem, 48%) minmax(0,1fr); }
+    figure { grid-row: 1; }
+    .copy { display: block; padding: 1rem var(--g) 5rem; }
+    .intro .label, .intro p { display: none; }
+    h3 { font-size: clamp(1.5rem,6vw,2.7rem); margin: 0; }
+    summary { padding: .45rem .7rem; font-size: .9rem; }
+    .guide { margin-top: .85rem; padding-top: .4rem; }
+    h4 { margin-top: .3rem; }
+    p { max-width: none; }
+    .ready figcaption { top: .6rem; right: .6rem; font-size: .8rem; }
+  }
+  @media (max-width: 26rem) and (max-height: 46rem) {
+    .copy { padding-top: .6rem; }
+    details, .guide { margin-top: .4rem; }
+    p { font-size: .9rem; line-height: 1.32; }
+  }
+  @media (orientation: landscape) and (max-height: 34rem) {
+    .tabs { grid-template-columns: repeat(5,1fr); }
+    .tabs a:nth-child(n) { grid-column: auto; font-size: .8rem; padding: .4rem .1rem; }
+    .copy { display: block; padding: .55rem .85rem 5rem; }
+    .intro .label, .intro p { display: none; }
+    h3 { margin: 0; font-size: 1.25rem; }
+    details { margin-top: .3rem; }
+    summary { padding: .2rem .5rem; font-size: .82rem; }
+    .guide { margin-top: .4rem; padding-top: .3rem; }
+    .controls { gap: .4rem; }
+    .label { font-size: .65rem; }
+    button { width: 2rem; height: 2rem; }
+    h4 { margin: .2rem 0; font-size: 1.06rem; }
+    p { font-size: .84rem; line-height: 1.25; }
+  }
+</style>
+<script>
+  import "../worlds/tabs";
+  import "../worlds/lens";
+</script>

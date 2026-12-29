@@ -1,0 +1,47 @@
+---
+/** Every employer the faculty lists, passing in an endless row just under the opening. */
+import { Image } from "astro:assets";
+import { recruiters } from "../content";
+import Loop from "../Loop.astro";
+import { pic } from "../pic";
+
+// Balance compact seals and wide wordmarks without stretching either.
+const logos = recruiters.map(([file, name]) => {
+  const src = pic(`logos/${file}`), ratio = src.width / src.height;
+  return { src, name, ratio, height: Number(Math.min(4.4, Math.sqrt(19 / ratio)).toFixed(2)) };
+});
+---
+<section class="recruiters" aria-labelledby="recruiters-title">
+  <div class="plate" data-live>
+    <svg viewBox="0 0 160 160" aria-hidden="true">
+      <g>{Array.from({ length: 30 }, (_, i) => <ellipse cx="80" cy="80" rx="78" ry="31" transform={`rotate(${i * 6} 80 80)`} />)}</g>
+    </svg>
+    <h2 id="recruiters-title">Our <em>recruiters</em></h2>
+  </div>
+  <Loop label="Our recruiters" lap="130s">
+    {logos.map((l) => <li><Image src={l.src} alt={l.name} width={Math.round(l.height * 32 * l.ratio)} height={Math.round(l.height * 32)} style={`--height:${l.height}rem`} loading="eager" fetchpriority="low" /></li>)}
+  </Loop>
+</section>
+
+<style>
+  .recruiters { display: grid; grid-template-columns: clamp(17rem, 23vw, 24rem) minmax(0, 1fr); background: white; border-block: 1px solid #260b2e20; }
+  .plate { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; padding: 1rem 1rem 1rem var(--g); background: var(--deep); color: white; }
+  .plate svg { position: absolute; z-index: -1; width: 12rem; right: -6.5rem; top: 50%; translate: 0 -50%; fill: none; stroke: var(--sodium); stroke-width: .55; opacity: .55; mask-image: linear-gradient(90deg, transparent, black 46%); }
+  h2 { font: 640 clamp(1.55rem, 2.15vw, 2.5rem) / 1.1 var(--display); letter-spacing: -.04em; }
+  h2 em { font: italic 1.08em / 1 Georgia, serif; color: var(--sodium); }
+  .recruiters > :global(.loop) { mask-image: linear-gradient(90deg, transparent, #000 3rem calc(100% - 3rem), transparent); }
+  li { position: relative; display: grid; flex: none; place-items: center; min-width: 11.5rem; height: 9rem; padding-inline: 1.9rem; }
+  li::before { content: ""; position: absolute; inset: 28% auto 28% 0; border-left: 1px solid #260b2e22; }
+  img { display: block; width: auto; height: var(--height); max-width: none; transition: transform .35s var(--ease); }
+  li:hover img { transform: scale(1.1); }
+  @media (prefers-reduced-motion: no-preference) {
+    .plate g { transform-origin: 80px 80px; animation: turn 60s linear infinite; }
+    @keyframes turn { to { transform: rotate(1turn); } }
+  }
+  @media (max-width: 47.99rem) {
+    .recruiters { grid-template-columns: minmax(0, 1fr); }
+    .plate { padding-block: .8rem; }
+    li { min-width: 8.5rem; height: 6.5rem; padding-inline: 1.25rem; }
+    img { height: calc(var(--height) * .75); }
+  }
+</style>

@@ -241,6 +241,9 @@ importers:
       '@fontsource-variable/anek-latin':
         specifier: ^6.0.1
         version: 6.0.1
+      '@fontsource-variable/archivo':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource-variable/commissioner':
         specifier: ^6.0.1
         version: 6.0.1
@@ -596,6 +599,9 @@ packages:
 
   '@fontsource-variable/anek-latin@6.0.1':
     resolution: {integrity: sha512-ysir/2O2QJrUzVNodoqs8PBE2kfGS4NYR1kg+umPZckgE7hMoRz9EFwF87oEHzcGM1sPcNdZIlo7ibnw2xGWhw==}
+
+  '@fontsource-variable/archivo@6.0.1':
+    resolution: {integrity: sha512-e28Wt+ngitAEXLJ71rhouPdTuZx9NPD7rN8jOwEk4Y5ptb7dkXnnK6jsU3tGoN8HcGiFSBiSwPtW4UL7CQHyXw==}
 
   '@fontsource-variable/commissioner@6.0.1':
     resolution: {integrity: sha512-LYe7UY1g1UJ/oi25oN+fHmvcLeM/18v8rqrYVHDxOXDz0q0oey0WXW5F2WU+wGWNxFse4/y+yUIx3fXtb6OrTw==}
@@ -2784,6 +2790,8 @@ snapshots:
     optional: true
 
   '@fontsource-variable/anek-latin@6.0.1': {}
+
+  '@fontsource-variable/archivo@6.0.1': {}
 
   '@fontsource-variable/commissioner@6.0.1': {}
 

@@ -1,0 +1,57 @@
+---
+import Contours from "../Contours.astro";
+/** How to apply, and the questions people ask first. */
+
+import { contact, onlineSteps } from "@/data/admissions";
+import { session } from "@/data/admission-open";
+import { site } from "@/data/site";
+import { faqs, pages } from "../content";
+---
+<section class="admission on-perm band" id="admission" aria-labelledby="admission-title">
+  <Contours />
+  <div class="cols">
+    <div class="how">
+      <h2 class="title" id="admission-title">Admission <em>{session.replace("-", "–")}</em></h2>
+      <ol>{onlineSteps.map((s) => <li><b>{s.title}</b><span class="small soft">{s.text}</span></li>)}</ol>
+      <p class="doors"><a class="button" href={site.applyUrl}>Apply now</a><a class="link" href={site.admissionsUrl}>Admission guide</a></p>
+      <p class="talk"><a class="tel" href={contact.phoneHref}>{contact.phone}</a><span class="small soft">{contact.hours}. <a href={contact.whatsapp}>Chat on WhatsApp</a></span></p>
+    </div>
+    <div class="ask on-coat">
+      <h3 class="title">Before you apply</h3>
+      {faqs.map((f) => <details name="faq"><summary>{f.q}<i class="plus" aria-hidden="true"></i></summary><p>{f.a}</p></details>)}
+    </div>
+  </div>
+  <nav class="small" aria-label="More from the faculty"><ul>{pages.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul></nav>
+</section>
+
+<style>
+  .admission { position: relative; }
+  .cols { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2.5rem calc(var(--g) * 1.4); align-items: start; }
+  .how { display: grid; gap: 1.75rem; }
+  ol { counter-reset: s; }
+  ol li { counter-increment: s; position: relative; display: grid; gap: .2rem; padding: 0 0 1.2rem 3.5rem; line-height: 1.35; }
+  ol li:not(:last-child)::after { content: ""; position: absolute; top: 2.4rem; bottom: 0; left: 1.16rem; width: 1px; background: #ffc20e80; }
+  ol li::before { content: counter(s,decimal-leading-zero); position: absolute; display: grid; place-items: center; left: 0; top: 0; width: 2.35rem; height: 2.35rem; border: 1px solid var(--sodium); border-radius: 50%; color: var(--sodium); font: 600 1rem/1 var(--display); }
+  ol b { font-weight: 600; font-size: 1.0625em; }
+  .talk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  .tel { font: 560 clamp(1.5rem, 2.1vw, 2rem) / 1.1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
+  .ask { padding: clamp(1.5rem, 2.8vw, 2.75rem); color: var(--ink); --focus: var(--perm-2); }
+  .ask h3 { margin-bottom: 1rem; }
+  details { border-top: 1px solid var(--rule); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0; font-weight: 600; line-height: 1.35; }
+  summary:hover { color: var(--perm-2); }
+  .plus { color: #8a2aa3; }
+  details p { padding: 0 2rem 1.1rem 0; color: var(--soft); }
+  nav { margin-top: clamp(2.5rem, 4vw, 3.75rem); padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+  nav ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; }
+  @media (max-width: 59.99rem) { .cols { grid-template-columns: minmax(0, 1fr); } }
+
+  .admission { isolation: isolate; background: var(--deep); }
+  .admission :global(.contours) { inset: auto 0 0; height: 55%; mask-image: linear-gradient(90deg,transparent 18%,black); opacity: .22; }
+  .title em { color: var(--sodium); font-style: normal; }
+  .ask { border-top: .5rem solid var(--sodium); box-shadow: .65rem .65rem #6b2180; }
+  .ask h3 { font-size: clamp(1.7rem,2.7vw,3rem); }
+  details[open] summary { color: var(--perm-2); }
+  .how { gap: 1.35rem; }
+  .admission nav { padding-bottom: 3rem; }
+</style>
