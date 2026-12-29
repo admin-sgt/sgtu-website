@@ -1,0 +1,90 @@
+---
+/** The school's notice board: the latest three pinned large beside the title, then every story by year, with a filter by subject. */
+import { byYear } from "@/data/stories";
+import Shell from "@/education/Shell.astro";
+import PageSeo from "@/education/PageSeo.astro";
+import Crumbs from "@/education/Crumbs.astro";
+import Chalk from "@/education/Chalk.astro";
+import Card from "@/education/parts/Card.astro";
+import More from "@/education/parts/More.astro";
+import { newsUrl, pic } from "@/education/content";
+import { news, topics } from "@/education/stories";
+import "@/education/board.css";
+const trail = [{ label: "School of Education", href: "/education" }];
+/** Pinned beside the title: the newest stories that have a photograph of people, not a poster. */
+const big = news.filter((s) => s.photo && !s.photo.poster).slice(0, 2);
+const url = new URL(newsUrl, Astro.site).href;
+const description = "News and events from the School of Education, SGT University, Gurugram: community visits, workshops, conferences, awareness days and student life.";
+const about = [{ "@type": "CollectionPage", "@id": url, url, name: "News and events", description, inLanguage: "en-IN" }];
+---
+<Shell title="News and events, School of Education" description={description} path={newsUrl} within="news">
+  <PageSeo slot="head" path={newsUrl} crumbs={trail} photo={pic("conference")} alt="News and events" about={about} />
+  <Chalk />
+  <div class="wall" data-wall>
+    <header data-aia-avoid>
+      <div class="words">
+        <Crumbs trail={trail} />
+        <h1 class="chalk">News<br />and events</h1>
+        <svg class="line chalk" viewBox="0 0 520 34" aria-hidden="true"><path pathLength="1" d="M4 20C110 5 250 5 514 13C380 13 210 19 112 29" /></svg>
+        <p class="lede">Village visits, talks and workshops, awareness days and student life.</p>
+        <p class="hint small soft" data-hint>The papers are only pinned. Pick one up and move it.</p>
+      </div>
+      <ul class="latest">{big.map((s, i) => <Card story={s} index={i + 3} big />)}</ul>
+    </header>
+    <div class="topics" role="group" aria-label="Show news by subject" data-topics hidden>{["", ...topics].map((t) => <button type="button" data-topic={t} aria-pressed={t ? "false" : "true"}>{t || "All news"}</button>)}</div>
+    {byYear(news).map((y) => (
+      <section data-group aria-labelledby={`y${y.year}`}>
+        <h2 class="chalk" id={`y${y.year}`}>{y.year}</h2>
+        <ul class="papers">{y.items.filter((s) => !big.includes(s)).map((s, i) => <Card story={s} index={i} />)}</ul>
+      </section>
+    ))}
+  </div>
+  <More />
+</Shell>
+
+<style>
+  .wall { padding: 0.75rem var(--g) clamp(3.5rem, 6vw, 6rem); overflow: clip; border-bottom: 1rem solid; border-image: linear-gradient(#c98f58, #a56c3a 35%, #7d4d25) 1; }
+  header { display: grid; grid-template-columns: 5fr 7fr; align-items: center; gap: 2rem var(--g); padding-bottom: clamp(2rem, 3.4vw, 3.5rem); }
+  .words { display: grid; justify-items: start; gap: 0.9rem; }
+  h1 { font: 640 clamp(3.5rem, 8vw, 9rem) / 0.86 var(--display); letter-spacing: -0.03em; }
+  .line { width: min(100%, 27rem); margin-top: -0.4rem; fill: none; stroke: #ffd84d; stroke-width: 7; stroke-linecap: round; overflow: visible; }
+  .line path { stroke-dasharray: 1; }
+  .hint { display: none; }
+  .latest { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem clamp(1.25rem, 2.2vw, 2.25rem); align-items: start; padding-top: 1.25rem; }
+  .latest > :global(:nth-child(2)) { margin-top: 3.5rem; }
+  /* Written in a box of chalk; the one chosen is filled in. */
+  .topics:not([hidden]) { position: sticky; z-index: 4; top: calc(var(--collar) + 0.75rem); display: flex; flex-wrap: wrap; gap: 0.4rem; width: fit-content; max-width: 100%; margin-bottom: 1rem; padding: 0.4rem; border-radius: 0.3rem; background: #0a2e25; box-shadow: 0 0.6rem 1.4rem -0.3rem #0009; }
+  button { min-height: 2.75rem; padding: 0.5rem 1.1rem 0.35rem; border: 0; border-radius: 0.2rem; background: none; color: var(--chalk); font: 650 1.0625rem / 1.15 var(--text); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+  button:hover { background: #ffffff1f; }
+  button[aria-pressed="true"] { background: #ffd84d; color: var(--ink); }
+  section { position: relative; padding-top: clamp(4.5rem, 9vw, 9.5rem); }
+  section[hidden] { display: none; }
+  /* The year is chalked large on the board, and the papers are pinned over it. */
+  h2 { position: absolute; z-index: -1; top: 0.5rem; left: -0.04em; font: 640 clamp(8rem, 23vw, 26rem) / 0.8 var(--display); letter-spacing: -0.05em; color: #f6f4ea3d; }
+  section:nth-of-type(even) h2 { left: auto; right: 0; }
+  .papers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.75rem, 3vw, 3rem) clamp(1.25rem, 2.2vw, 2.25rem); align-items: start; }
+  @media (min-width: 72rem) { .papers > :global(:nth-child(4n + 2)) { margin-top: 2.75rem; } .papers > :global(:nth-child(4n + 3)) { margin-top: 0.75rem; } .papers > :global(:nth-child(4n)) { margin-top: 3.75rem; } }
+  @media (hover: hover) and (pointer: fine) { .hint { display: block; } }
+  @media (max-width: 71.99rem) { .papers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 59.99rem) { header { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 52rem) { .papers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 36rem) {
+    .papers { gap: 1.5rem 0.9rem; } .papers > :global(:nth-child(even)) { margin-top: 1.25rem; }
+    .latest { gap: 1rem; grid-template-columns: minmax(0, 1fr); } .latest > :global(:nth-child(2)) { display: none; }
+    .topics:not([hidden]) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } button { flex: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .line path { animation: draw 0.9s 0.5s var(--ease) backwards; }
+    @keyframes draw { from { stroke-dashoffset: 1; stroke-dasharray: 1; } }
+    .latest > :global(.pinned) { animation: hang 2.6s cubic-bezier(0.3, 0, 0.3, 1) both; } .latest > :global(:nth-child(2)) { animation-delay: 0.15s; }
+    @keyframes hang { 0% { transform: rotate(-16deg) translateY(-1.5rem); opacity: 0; } 12% { opacity: 1; } 22% { transform: rotate(9deg); } 42% { transform: rotate(-5deg); } 62% { transform: rotate(2.6deg); } 80% { transform: rotate(-1.1deg); } 100% { transform: none; } }
+  }
+</style>
+
+<script>
+  import "@/education/board";
+  import { initFilter } from "@/scripts/filter";
+  const bar = document.querySelector<HTMLElement>("[data-topics]")!;
+  // Chosen from further down the board, the papers are shown from the top of the list.
+  initFilter(bar, () => { const top = bar.nextElementSibling!.getBoundingClientRect().top; if (top < 0) scrollTo({ top: bar.parentElement!.offsetTop + bar.previousElementSibling!.clientHeight, behavior: "instant" }); });
+</script>

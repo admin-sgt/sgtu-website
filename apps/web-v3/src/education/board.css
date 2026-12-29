@@ -1,0 +1,14 @@
+/* The school's news hangs on the classroom's green board: chalk, pins and paper. */
+.wall { position: relative; isolation: isolate; color: var(--chalk); --rule: #f6f4ea47; --soft: #d3e2d8; --focus: #fff;
+  background: radial-gradient(60rem 26rem at 12% 6%, #ffffff12, transparent 70%), radial-gradient(50rem 30rem at 88% 40%, #ffffff0d, transparent 70%), radial-gradient(70rem 24rem at 30% 86%, #ffffff0f, transparent 70%), repeating-linear-gradient(101deg, #ffffff05 0 2px, transparent 2px 9px), var(--board); }
+/* Chalk: the edge of the letters is roughened, and the stroke has gaps in it. */
+.wall .chalk { filter: url(#chalk); }
+
+/* A sheet pinned to the board. It hangs from its pin, and swings when the page is pulled past it. */
+.pinned { --tilt: 0deg; position: relative; transform-origin: 50% 0.4rem; rotate: calc(var(--tilt) + var(--swing, 0) * var(--loose, 1) * 1deg); translate: var(--dx, 0) var(--dy, 0); transition: scale 0.35s var(--ease); touch-action: pan-y; }
+.pinned::before { content: ""; position: absolute; z-index: 2; left: calc(50% - 0.55rem); top: -0.45rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff 0 9%, transparent 22%), radial-gradient(circle at 50% 50%, var(--pin, #c9362b) 0 38%, color-mix(in srgb, var(--pin, #c9362b), #000 38%) 72%); box-shadow: 0.3rem 0.45rem 0.35rem #0007; }
+.pinned.held { z-index: 5; cursor: grabbing; }
+.pinned.landing { transition: rotate 0.4s var(--ease), scale 0.35s var(--ease); }
+.pinned.held a { pointer-events: none; }
+.sheet { display: block; background: #fffdf6; color: var(--ink); --soft: #4a5f57; box-shadow: 0 1px 1px #0004, 0.25rem 0.9rem 1.4rem -0.35rem #0009; }
+.shut { position: absolute; width: 0; height: 0; }

@@ -15,9 +15,8 @@ export const pic = (name: string): ImageMetadata => {
   return hit[1].default;
 };
 
-/** News stories and blogs are still on the live site; every other page of the school is here. */
-export const newsUrl = live("/education/news-and-events/");
-const news = (slug: string) => `${newsUrl}${slug}`;
+export const newsUrl = "/education/news-and-events";
+const news = (slug: string) => `${newsUrl}/${slug.toLowerCase()}`;
 /** A programme's own page here, from its address on the live site: ITEP degrees sit with the others. */
 export const programmeUrl = (href: string) => `/education/programmes/${href.split("/").pop()!.replace(/\.html$/, "")}`;
 export const udaanUrl = "https://udaan.sgtuniversity.ac.in/";
@@ -80,8 +79,8 @@ export const villages = [
   { name: "Gadoli Khurd", date: "6 May 2024", photo: pic("villages/gadoli"), alt: "Student teachers with a screening banner outside a government school gate", text: "59 trainees met families, doctors, anganwadi and ASHA workers. 15 children were screened, and their families told where to find help.", href: news("cbr-report-visit-to-gadoli-khurd-village") },
   { name: "Mundakhera", date: "3 May 2024", photo: pic("villages/mundakhera"), alt: "Student teachers sitting and talking with women and a child on a village porch", text: "45 trainees sat down with families and listened to what daily life is like when someone at home has a disability.", href: news("cbr-report-visit-to-mundakhera-village") },
   { name: "Kheda Khurampur", date: "26 April 2024", photo: pic("villages/kheda"), alt: "Student teachers under the painted gateway of Khurampur village", text: "43 students went door to door with anganwadi workers, 15 km from campus. They identified 20 children with special needs.", href: news("cbr-report-kheda-khurampur") },
-  { name: "Gubhana", date: "3 March 2023", photo: pic("villages/gubhana"), alt: "A large group of student teachers holding a banner beside the yellow university bus", text: "Nearly 80 students surveyed the village house by house, and marched to talk about work and training for people with disabilities.", href: news("report-on-community-rehabilitation-programme-3Mar") },
-  { name: "Badsa", date: "17 February 2023", photo: pic("villages/badsa"), alt: "Student teachers with notebooks talking to a woman in a village yard", text: "The first of the 2023 visits: nearly 80 students, a rally through the lanes and a survey at every door.", href: news("report-on-community-rehabilitation-programme") },
+  { name: "Gubhana", date: "3 March 2023", photo: pic("villages/gubhana"), alt: "A large group of student teachers holding a banner beside the yellow university bus", text: "Nearly 80 students surveyed the village house by house, and marched to talk about work and training for people with disabilities.", href: news("report-on-community-rehabilitation-programme-3-march-2023") },
+  { name: "Badsa", date: "17 February 2023", photo: pic("villages/badsa"), alt: "Student teachers with notebooks talking to a woman in a village yard", text: "The first of the 2023 visits: nearly 80 students, a rally through the lanes and a survey at every door.", href: news("report-on-community-rehabilitation-programme-17-february-2023") },
 ];
 
 /* ── Programmes: detail for data/programmes.ts, by id ──────────────── */
@@ -118,7 +117,7 @@ export const starts = [
 
 /* ── Talks, workshops and the conference ────────────────── */
 export const talks = [
-  { from: "International Conference on Envisioning Inclusive Futures", who: "With speakers from the University of Minnesota and Keele University", date: "Mar 2025", href: news("envisioning-inclusive-futures") },
+  { from: "International Conference on Envisioning Inclusive Futures", who: "With speakers from the University of Minnesota and Keele University", date: "Nov 2024", href: news("envisioning-inclusive-futures") },
   { from: "AI and Education: Preserving Human Agency in a World of Automation", who: "National webinar with CRC Chhatarpur", date: "Jan 2025", href: news("national-level-webinar") },
   { from: "Strategic Question Design, using Bloom’s Taxonomy", who: "Dr. Amit Ahuja, Guru Gobind Singh Indraprastha University", date: "Oct 2024", href: news("strategic-question-design") },
   { from: "Universal Design for Learning", who: "Christopher Johnstone, University of Minnesota", date: "Jan 2024", href: news("expert-talk-on-universal-design-for-learning") },
@@ -137,7 +136,7 @@ export const university = [
 
 /** News with a photograph of its own. */
 export const stories = [
-  { photo: pic("conference"), alt: "Delegates of the conference standing together in the auditorium", date: "3 March 2025", title: "International Conference on Envisioning Inclusive Futures", href: news("envisioning-inclusive-futures") },
+  { photo: pic("conference"), alt: "Delegates of the conference standing together in the auditorium", date: "22 November 2024", title: "International Conference on Envisioning Inclusive Futures", href: news("envisioning-inclusive-futures") },
   { photo: pic("news/question-design"), alt: "Three people on a stage, one of them receiving a framed memento from the School of Education", date: "4 October 2024", title: "Strategic Question Design, using Bloom’s Taxonomy", href: news("strategic-question-design") },
   { photo: pic("news/sparsh-centre"), alt: "Guests cutting a pink ribbon at the door of the new centre", date: "9 September 2024", title: "SPARSH Centre and library open in Makrola", href: news("inaugration-sparsh-centre-and-library-report") },
 ];
@@ -146,7 +145,7 @@ export const stories = [
 export const notices = [
   { date: "16 Sept 2025", title: "Hindi Diwas", href: news("hindi-diwas") },
   { date: "10 Sept 2025", title: "Empowering Excellence: Mastering the Art of Transformational Teaching", href: news("empowering-excellence") },
-  { date: "5 Sept 2025", title: "Bond Beyond Books: indoor games with teachers and students", href: news("bond-beyond-books") },
+  { date: "4 Sept 2025", title: "Bond Beyond Books: indoor games with teachers and students", href: news("bond-beyond-books") },
   { date: "2 June 2025", title: "Alumni Spotlight: Success Stories", href: news("alumni-spotlight-success-stories") },
   { date: "26 March 2025", title: "Community-Based Rehabilitation Programme in Sadhrana", href: news("cbr-programme-in-sadhrana") },
 ];

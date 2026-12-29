@@ -7,5 +7,5 @@ const { src, alt, sizes, class: cls = "fill", eager = false, quality = 68, max =
 const largest = Math.min(src.width, max);
 const widths = [...[320, 640, 960, 1400, 1900].filter((w) => w < largest * 0.92), largest];
 ---
-<Picture {src} {alt} {sizes} {widths} {quality} formats={["avif", "webp"]} class={cls}
+<Picture {src} {alt} {sizes} {widths} {quality} formats={["avif", "webp"]} fallbackFormat={src.format === "webp" ? "webp" : undefined} class={cls}
   loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} decoding={eager ? "sync" : "async"} />
