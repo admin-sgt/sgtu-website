@@ -1,0 +1,246 @@
+/*
+ * Integration overrides for the vendored engineering design.
+ * Loaded AFTER engineering.css so these win inside the `.eng-root` scope.
+ * Each rule counters a shared global from the site stylesheet (Base layout)
+ * leaking into the scoped design.
+ */
+
+/* The site stylesheet styles h1–h6, buttons and form controls with global
+ * element selectors. The design sets type on the page root and relies on
+ * inheritance, so re-assert it here (headline font = Archivo, colour inherited). */
+.eng-root h1,
+.eng-root h2,
+.eng-root h3,
+.eng-root h4,
+.eng-root h5,
+.eng-root h6 {
+  font-family: inherit;
+  color: inherit;
+}
+.eng-root button,
+.eng-root input,
+.eng-root select,
+.eng-root textarea {
+  font-family: inherit;
+}
+
+/* site.css sets `.wrap { width: min(100% - …, var(--container)) }`. The design's
+ * `.eng-root .wrap` only sets max-width, so the site's `width` leaked in and
+ * narrowed every container (extra space at the sides). Restore full width. */
+.eng-root .wrap {
+  width: auto;
+}
+
+/* site.css `.btn` sets a border + border-radius; the design's buttons are shaped
+ * with clip-path and set no border, so the site's border leaked onto them.
+ * Variants that need a border (e.g. .btn.line) set it themselves and still win. */
+.eng-root .btn {
+  border: 0;
+  border-radius: 0;
+}
+
+/* FAQ section (added content — reuses the design's section band + <details>
+ * accordion so it opens with the same interpolate-size animation and plus icon). */
+.eng-root .faq { padding-block: clamp(56px, 7vw, 110px); }
+.eng-root .faq h2 {
+  font-size: clamp(34px, 5vw, 74px);
+  font-stretch: 116%;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  margin-bottom: clamp(22px, 3vw, 40px);
+}
+.eng-root .faqlist { border-top: 1px solid var(--line); }
+.eng-root .faq .qa summary {
+  grid-template-columns: 1fr 26px;
+  gap: 24px;
+  align-items: center;
+  padding: 22px 0;
+  font-size: clamp(18px, 1.9vw, 26px);
+  font-weight: 560;
+  font-stretch: 108%;
+  line-height: 1.25;
+}
+.eng-root .faq .qa summary .ic { grid-row: auto; align-self: center; justify-self: end; }
+.eng-root .faq .qbody { padding: 0 0 26px; max-width: 72ch; }
+.eng-root .faq .qbody p { margin: 0; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.6; color: var(--steel); }
+
+/* ─── Requested refinements ─────────────────────────────────────────── */
+
+/* Recruiters: two continuous rows scrolling in opposite directions, no category
+ * labels, and no pause control. The base .mq marquee + .mq.rev (reverse) drive it. */
+.eng-root .rec .mqb { display: none; }
+.eng-root .rec .field { padding-block: clamp(22px, 3vw, 40px); display: grid; gap: clamp(6px, 1.2vw, 16px); }
+.eng-root .rec .co { height: clamp(88px, 10vw, 116px); }
+.eng-root .rec .recfoot { padding: clamp(16px, 2vw, 26px) var(--g) 0; }
+
+/* Why SGT Engineering: a clean 2x2 grid — the two headline figures (₹235L+ and
+ * 100%) on the top row, left and right, the two notes below, with hairline
+ * dividers between the quadrants. */
+@media (min-width: 48rem) {
+  .eng-root .whygrid { grid-template-columns: 1fr 1fr; }
+  .eng-root .whygrid > div { padding: clamp(30px, 3.4vw, 52px) clamp(26px, 3.4vw, 52px); }
+  .eng-root .w1, .eng-root .w2 { padding-left: 0; }
+  .eng-root .w1 { grid-column: 1; grid-row: 1; }
+  .eng-root .w3 { grid-column: 2; grid-row: 1; border-top: 0; border-left: 1px solid var(--line); }
+  .eng-root .w2 { grid-column: 1; grid-row: 2; border-top: 1px solid var(--line); }
+  .eng-root .w4 { grid-column: 2; grid-row: 2; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .eng-root .why .big { font-size: clamp(54px, 7vw, 104px); line-height: .92; letter-spacing: -0.03em; }
+  .eng-root .w1 > p + p, .eng-root .w3 > p + p { margin-top: 12px; color: var(--steel); max-width: 34ch; }
+}
+
+/* Centres built with industry: two cards in the first row, one in the second
+ * (two rows total) instead of three stacked full-width rows. */
+@media (min-width: 48rem) {
+  .eng-root .centres .wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 2vw, 30px); align-items: stretch; }
+  .eng-root .centres h2 { grid-column: 1 / -1; margin-bottom: 8px; }
+  .eng-root .centres article { display: flex; flex-direction: column; gap: 18px; border-top: 0; border: 1px solid var(--line); padding: clamp(20px, 2vw, 30px); }
+  .eng-root .centres .cart { aspect-ratio: 16 / 10; max-height: 150px; width: 100%; }
+  .eng-root .centres .cfig { order: 3; text-align: start; margin-top: clamp(12px, 1.5vw, 22px); }
+}
+
+/* Placements: keep where graduates went, drop the package numbers + bars. */
+.eng-root .place .pr { grid-template-columns: 1fr; }
+.eng-root .place .pr i, .eng-root .place .pr b { display: none; }
+.eng-root .place .pay > div > p { display: none; }
+
+/* Find your programme — name search (composes with the level/dept filters via
+ * the .searchhide class; the filter uses [hidden], so the two don't clash). */
+.eng-root .psearch { display: flex; gap: 10px; margin-top: 22px; max-width: 540px; }
+.eng-root .psearch input { flex: 1; min-width: 0; min-height: 50px; padding: 0 16px; border: 1px solid #0b122033; background: #fff; font: inherit; font-size: 16px; color: var(--ink); }
+.eng-root .psearch input:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+.eng-root .psearch button { flex: none; min-height: 50px; width: 56px; background: var(--ink); color: #fff; border: 0; cursor: pointer; display: grid; place-items: center; transition: background .25s; }
+.eng-root .psearch button:hover { background: var(--blue); }
+.eng-root .psearch button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.eng-root .plist details.searchhide { display: none !important; }
+
+/* Alumni initials avatar */
+.eng-root .aphoto { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(140deg, var(--blue), #0b1220); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 30px; font-stretch: 108%; margin-bottom: 18px; }
+
+
+/* From the Dean's desk — text left, portrait on the right */
+.eng-root .dean { padding-block: clamp(60px, 9vw, 128px); }
+.eng-root .dean .dgrid { display: grid; gap: clamp(32px, 5vw, 72px); align-items: center; }
+@media (min-width: 56rem) { .eng-root .dean .dgrid { grid-template-columns: 1.25fr 1fr; } }
+.eng-root .deyebrow { font-size: 16px; font-weight: 500; color: var(--steel); margin: 0 0 clamp(22px, 3vw, 36px); }
+.eng-root .dean blockquote { margin: 0 0 clamp(30px, 3.5vw, 48px); font-size: clamp(26px, 3vw, 46px); font-stretch: 108%; font-weight: 600; line-height: 1.14; letter-spacing: -0.02em; text-wrap: balance; }
+.eng-root .dmeta b { display: block; font-size: 20px; font-weight: 600; }
+.eng-root .dmeta span { display: block; color: var(--steel); margin-bottom: 10px; }
+.eng-root .dmeta p { max-width: 54ch; margin: 0; color: var(--steel); font-size: 16px; line-height: 1.6; }
+.eng-root .dphoto { margin: 0; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 5; width: 100%; max-width: 500px; justify-self: end; background: linear-gradient(140deg, var(--blue), #0b1220); }
+.eng-root .dphoto img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+
+/* Site-visits lede under the heading */
+.eng-root .vhead { flex-wrap: wrap; }
+.eng-root .vlede { flex-basis: 100%; order: 3; margin: 14px 0 0; max-width: 62ch; color: var(--steel); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; }
+
+.eng-root .vhead h2 { max-width: 18ch; text-wrap: balance; }
+
+/* Industry-visits label above the heading */
+.eng-root .veyebrow { flex-basis: 100%; order: -1; margin: 0 0 14px; font-size: 16px; font-weight: 500; color: var(--steel); }
+
+/* Alumni note shown as a direct quote */
+.eng-root .anote p::before { content: "\201C"; }
+.eng-root .anote p::after { content: "\201D"; }
+
+/* Global partnerships — university logo wall with country */
+.eng-root .world .wtext { width: 100%; }
+.eng-root .plogos { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 8px; }
+@media (min-width: 40rem) { .eng-root .plogos { grid-template-columns: repeat(4, 1fr); } }
+.eng-root .plogo { background: #fff; border-radius: 12px; padding: 18px 14px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.eng-root .plogo .pimg { height: 52px; display: grid; place-items: center; }
+.eng-root .plogo img { max-height: 52px; max-width: 100%; object-fit: contain; }
+.eng-root .plogo b { color: var(--ink); font-size: 14px; font-weight: 600; margin-top: 8px; line-height: 1.2; }
+.eng-root .plogo .pctry { color: #53617a; font-size: 12px; }
+
+
+
+/* Hero: fit within the viewport under the sticky site header so the Explore/Apply
+ * buttons are visible without scrolling, and scale the headline down to leave room. */
+.eng-root .hero { height: calc(100svh - 96px); min-height: 520px; }
+.eng-root .hero h1 { font-size: clamp(34px, min(7.4vw, 11vh), 104px); }
+@media (max-width: 47.99rem) { .eng-root .hero { height: calc(100svh - 120px); min-height: 420px; } .eng-root .hero h1 { font-size: clamp(32px, 9vw, 52px); } .eng-root .hero .cta { flex-direction: row; } }
+
+/* Recruiter logo wall: hide the text name where the logo itself is a wordmark
+ * (already shows the name); keep text only for icon-only logos. */
+.eng-root .co[data-n="Amazon"] .lk b,
+.eng-root .co[data-n="Tata Consultancy Services"] .lk b,
+.eng-root .co[data-n="Infosys"] .lk b,
+.eng-root .co[data-n="Flipkart"] .lk b,
+.eng-root .co[data-n="Samsung Electronics"] .lk b,
+.eng-root .co[data-n="Cognizant"] .lk b,
+.eng-root .co[data-n="IBM"] .lk b,
+.eng-root .co[data-n="Wipro"] .lk b,
+.eng-root .co[data-n="HCL Tech"] .lk b,
+.eng-root .co[data-n="Tech Mahindra"] .lk b,
+.eng-root .co[data-n="HPE India"] .lk b,
+.eng-root .co[data-n="American Express"] .lk b,
+.eng-root .co[data-n="Deloitte"] .lk b,
+.eng-root .co[data-n="Zomato"] .lk b,
+.eng-root .co[data-n="EY"] .lk b,
+.eng-root .co[data-n="Jio Platforms"] .lk b,
+.eng-root .co[data-n="MobiKwik"] .lk b,
+.eng-root .co[data-n="DLF"] .lk b,
+.eng-root .co[data-n="GMR Group"] .lk b,
+.eng-root .co[data-n="Maruti Suzuki"] .lk b,
+.eng-root .co[data-n="Infineon Technologies"] .lk b,
+.eng-root .co[data-n="Hitachi Air Conditioning"] .lk b,
+.eng-root .co[data-n="AVL"] .lk b,
+.eng-root .co[data-n="Honeywell UOP"] .lk b,
+.eng-root .co[data-n="Marelli"] .lk b,
+.eng-root .co[data-n="Medtronic"] .lk b { display: none; }
+
+
+/* Industry-visits label bigger, campus heading a bit smaller */
+.eng-root .veyebrow { font-size: clamp(20px, 2.4vw, 32px); font-weight: 600; color: var(--hot); font-stretch: 108%; margin-bottom: 10px; }
+.eng-root .vhead h2 { max-width: 16ch; font-size: clamp(30px, 4vw, 58px); }
+
+/* Alumni — polished testimonial cards */
+/* Alumni — one horizontal scrolling line of equal-size cards */
+.eng-root .alum .acards { display: flex; flex-wrap: nowrap; grid-template-columns: none; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; margin-top: clamp(28px, 3vw, 44px); padding-bottom: 14px; scroll-padding-left: 2px; }
+.eng-root .alum .acards .acard { flex: 0 0 clamp(270px, 22vw, 312px); scroll-snap-align: start; }
+.eng-root .alum .acards::-webkit-scrollbar { height: 8px; }
+.eng-root .alum .acards::-webkit-scrollbar-thumb { background: rgba(11,18,32,.18); border-radius: 99px; }
+.eng-root .alum .acards::-webkit-scrollbar-track { background: transparent; }
+@media (min-width: 64rem) { .eng-root .acard { padding: 26px 24px; gap: 16px; } .eng-root .acard blockquote { font-size: clamp(16px, 1vw, 18px); } }
+.eng-root .acard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 30px 28px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 2px 4px rgba(11,18,32,.05); transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.eng-root .acard:hover { transform: translateY(-5px); box-shadow: 0 22px 46px -18px rgba(11,18,32,.28); }
+.eng-root .acard blockquote { margin: 0; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.45; color: var(--ink); font-weight: 500; text-wrap: pretty; }
+.eng-root .acard blockquote::before { content: "\201C"; display: block; font-size: 58px; line-height: .35; color: var(--blue); opacity: .22; margin: 6px 0 14px; }
+.eng-root .acard blockquote::after { content: none; }
+.eng-root .acard .afoot { margin-top: auto; display: flex; align-items: center; gap: 14px; padding-top: 6px; border-top: 1px solid var(--line); }
+.eng-root .acard .ava { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(140deg, var(--blue), #0b1220); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 16px; flex: none; margin-top: 14px; }
+.eng-root .acard .awho { margin-top: 14px; }
+.eng-root .acard .awho b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.2; }
+.eng-root .acard .adeg { color: #53617a; font-size: 13px; }
+.eng-root .amore { margin-top: 26px; }
+
+/* Industry visits — larger label */
+.eng-root .veyebrow { font-size: clamp(30px, 4.6vw, 62px); font-weight: 650; font-stretch: 112%; letter-spacing: -0.02em; color: var(--hot); margin-bottom: 14px; line-height: 1.02; }
+
+
+/* Final CTA: drop the big heading's gap and blend the background into the blue footer */
+.eng-root .final { background: linear-gradient(180deg, #0b1220 0%, #0b1220 42%, #0063a8 100%); padding-block: clamp(64px, 10vw, 150px); }
+.eng-root .final .fend { margin-top: 0; }
+
+
+/* Working with — single-row flowing logo marquee (custom, self-contained) */
+.eng-root .industry .indmarquee { overflow: hidden; margin-top: clamp(26px, 3vw, 44px); -webkit-mask: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 60px), transparent); mask: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 60px), transparent); }
+.eng-root .industry .indtrack { display: flex; width: max-content; animation: indscroll 48s linear infinite; }
+.eng-root .industry .indtrack:hover { animation-play-state: paused; }
+.eng-root .industry .indco { flex: none; display: grid; place-items: center; background: #fff; border-radius: 10px; height: 92px; width: 168px; margin-right: 14px; padding: 16px; }
+.eng-root .industry .indco img { max-height: 46px; max-width: 100%; object-fit: contain; }
+@keyframes indscroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .eng-root .industry .indtrack { animation: none; } .eng-root .industry .indmarquee { overflow-x: auto; } }
+
+/* Intro: heading, then two images (left + right), then the copy below */
+.eng-root .intro .introgrid { display: flex; flex-direction: column; grid-template-columns: none; gap: clamp(28px, 4vw, 52px); }
+.eng-root .intro .words { grid-column: auto; max-width: 24ch; }
+.eng-root .introimgs { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 28px); }
+@media (max-width: 47.99rem) { .eng-root .introimgs { grid-template-columns: 1fr; } }
+.eng-root .iimg { margin: 0; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 10; background: #dfe6ee; }
+.eng-root .iimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.eng-root .intro .introcopy { grid-column: auto; align-self: flex-start; margin: 0; width: 100%; max-width: 74ch; display: grid; gap: 14px; justify-items: start; padding: 0; }
+
+/* Final CTA: bold the "Applications go through…" line */
+.eng-root .final .fend p { font-weight: 700; }
