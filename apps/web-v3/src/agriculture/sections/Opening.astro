@@ -1,0 +1,91 @@
+---
+/** The opening: a tree in a field, cut through at the surface so its roots show as they grow. */
+import { Image } from "astro:assets";
+import { site } from "@/data/site";
+import { mark } from "../content";
+---
+<section class="opening" data-opening data-aia-avoid aria-labelledby="page-title">
+  <div class="scene" aria-hidden="true"><canvas></canvas>
+    <svg class="flock" viewBox="0 0 240 120" fill="currentColor">
+      {[[23,78,.55,8,1.7],[71,48,.85,-7,0],[115,87,.65,-4,2.3],[155,57,.46,6,.6],[193,28,.6,-10,1.3]].map(([x,y,k,a,delay]) => (
+        <g transform={`translate(${x} ${y}) scale(${k}) rotate(${a})`} style={`--phase: -${delay}s`}>
+          <path d="M-12 4L-4 0Q0-2 5-1Q8-4 10-1L14 0L9 1Q4 4-4 2Z"/>
+          <g class="wings">
+            <path d="M-2 1Q-5-9-17-15C-11-14-7-15-3-11L4 0Z"/>
+            <path d="M-3 0Q2-10 8-9L18-7Q9-7 3 1Z"/>
+          </g>
+        </g>
+      ))}
+    </svg>
+  </div>
+  <div class="first">
+      <h1 id="page-title"><span>Faculty of</span> Agricultural <em>Sciences</em></h1>
+      <p class="lead">Agriculture degrees in Gurugram, from B.Sc. to Ph.D., taught in laboratories and on the university's own 75+ acre research farm.</p>
+      <p class="row"><a class="button" href="#study">Explore programmes</a><a class="button line" href={site.applyUrl}>Apply for 2027–28 ↗</a></p>
+      <div class="by small">
+        <p>Accredited by</p>
+        <p><Image src={mark("icar")} alt="" width={80} height={96} /><b>Indian Council of<br />Agricultural Research</b></p>
+      </div>
+  </div>
+</section>
+
+<style>
+  .opening { position: relative; background: linear-gradient(#fff3d8, #ffdfa0 70%, #81954a 82%, var(--soil) 85%); color: #183821; }
+  .scene { position: absolute; inset: 0; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
+  .live canvas { opacity: 1; }
+  .flock { position: absolute; width: 16%; left: 44%; top: 12%; color: #473e31; animation: glide 18s linear infinite; }
+  .wings { transform-origin: 0 0; transform: scaleY(.65); animation: beat 3.2s ease-in-out var(--phase) infinite; }
+  @keyframes beat {
+    0%, 28%, 56%, 100% { transform: scaleY(.9); }
+    14%, 42% { transform: scaleY(-.72); }
+    70%, 88% { transform: scaleY(.32); }
+  }
+  @keyframes glide {
+    0% { transform: translate(-9%, 30%); opacity: 0; }
+    14%, 80% { opacity: 1; }
+    100% { transform: translate(48%, -48%); opacity: 0; }
+  }
+  .first {
+    --size: clamp(4rem, min(7.35vw, 12svh), 9rem);
+    position: relative;
+    box-sizing: border-box;
+    min-height: max(var(--room), calc(28rem + 2.95 * var(--size)));
+    padding: clamp(2rem, 6svh, 6rem) 5vw 0;
+    display: grid;
+    align-content: start;
+    gap: clamp(1rem, 2.4svh, 2rem);
+  }
+  h1 { font-weight: 640; font-size: var(--size); line-height: .95; letter-spacing: -.05em; }
+  h1 span { display: block; margin-bottom: 1rem; font: 650 1rem/1.2 var(--text); text-transform: uppercase; letter-spacing: .22em; }
+  h1 em { display: block; position: relative; top: .12em; color: #47712b; font: italic 480 1.18em/.87 "STIX Two Text Variable", Georgia, serif; letter-spacing: -.055em; }
+  .first .lead { max-width: min(28em, 43vw); font-size: clamp(1rem, 1.35vw, 1.3rem); line-height: 1.45; }
+  .first .button { border-radius: 2rem; background: #214626; border-color: #214626; }
+  .first .button.line { background: transparent; }
+  .first .button:hover { background: #376024; color: white; }
+  .by { margin-top: .875rem; display: flex; align-items: center; gap: .8rem; font-size: .85rem; }
+  .by p:last-child { display: flex; align-items: center; gap: .65rem; line-height: 1.23; }
+  .by :global(img) { width: 2rem; height: auto; mix-blend-mode: multiply; }
+  @media (min-width: 54.01rem) and (max-height: 54rem) {
+    .first { --size: clamp(3.75rem, min(7.35vw, 11svh), 6rem); padding-top: 4svh; gap: .85rem; min-height: max(var(--room), calc(25rem + 3 * var(--size))); }
+    .first .lead { font-size: 1.0625rem; }
+  }
+  @media (max-width: 64rem) {
+    .first .button { padding-inline: .85rem; font-size: .9rem; }
+    .first .row { gap: .5rem; }
+  }
+  @media (max-width: 54rem), (max-aspect-ratio: 1/1) {
+    .first { --size: min(14vw, 5rem); padding-top: 2rem; min-height: max(var(--room), 52rem); gap: 1rem; }
+    .first .lead { max-width: 30em; }
+    .flock { left: 7%; width: 28%; top: 53%; }
+    h1 span { font-size: .8rem; margin-bottom: .75rem; }
+    .first .button { min-height: 2.75rem; font-size: clamp(.75rem, 3.5vw, .95rem); padding-inline: 2.5vw; }
+    .by { font-size: .78rem; }
+  }
+</style>
+
+<script>
+  import { startGround } from "../scripts/ground";
+  const root = document.querySelector<HTMLElement>("[data-opening]");
+  if (root) startGround(root);
+</script>

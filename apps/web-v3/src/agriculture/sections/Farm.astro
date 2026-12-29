@@ -1,0 +1,54 @@
+---
+/** The research farm, and the fruit trial at Kaliawas. */
+import Pic from "../Pic.astro";
+import { news } from "../content";
+---
+<section class="farm band" id="farm" aria-labelledby="farm-title">
+  <figure class="wide">
+    <Pic name="nursery" alt="Students watering rows of potted plants in the nursery" sizes="(min-width: 60rem) 62vw, 100vw" quality={86} />
+    <figcaption>
+      <p class="caption">Students at work in the nursery</p>
+      <h2 class="chapter" id="farm-title">The research farm <em>in action</em></h2>
+      <p>More than 75 acres for teaching, demonstration and field research.</p>
+    </figcaption>
+  </figure>
+  <div class="trial">
+    <div class="words">
+      <h3 class="title">Growing temperate fruit in <em>South Haryana</em></h3>
+      <p>In January 2025 the faculty planted low-chilling varieties of apple, pear, peach and plum at its Agriculture Research and Demonstration Farm in Kaliawas. The region was long considered unsuitable for these crops. Its fields are mostly wheat, mustard and millet.</p>
+      <p>The aim is to give local farmers high-value fruit crops to grow, and with them a better income.</p>
+      <p class="row"><a class="button line" href={news("sgt-university-revolutionizes-agriculture-in-south-haryana")}>About the project</a></p>
+    </div>
+    <figure><Pic name="orchard" alt="Scientists and students planting a young fruit tree at the Kaliawas farm" sizes="(min-width: 60rem) 34vw, 100vw" /><figcaption class="small">Planting at Kaliawas, January 2025</figcaption></figure>
+    <figure><Pic name="orchard-field" alt="The Dean with visiting experts beside a wheat field at the farm" sizes="(min-width: 60rem) 26vw, 100vw" /><figcaption class="small">At the Kaliawas farm</figcaption></figure>
+  </div>
+</section>
+<style>
+  .farm { padding-top: 0; background: var(--cream); }
+  /* The photograph is only 999px wide, so it is shown whole and beside the words, not stretched behind them. */
+  .wide { margin-inline: calc(50% - 50vw); display: grid; color: white; --agri-accent: #ffe29f; background: var(--forest); }
+  .wide :global(img) { height: auto; aspect-ratio: 999 / 610; }
+  .wide figcaption { padding: 1.75rem var(--g) 2.25rem; }
+  .wide h2 { margin: .7rem 0; font-size: clamp(2.5rem, 4.4vw, 5.25rem); text-wrap: balance; }
+  @media (min-width: 60rem) {
+    .wide { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); align-items: center; }
+    .wide :global(img) { grid-area: 1 / 2; }
+    .wide figcaption { grid-area: 1 / 1; padding-block: 2rem; padding-right: 2.5rem; }
+  }
+  .trial { display: grid; align-items: center; gap: 2rem; margin-top: var(--air); }
+  .trial figure { background: white; padding: .65rem; box-shadow: 0 6px 18px #513e171c; transform: rotate(-2deg); }
+  .trial figure:last-child { transform: rotate(3deg); margin-left: -12%; }
+  .trial figure :global(img) { aspect-ratio: 1.18; height: auto; }
+  .trial figcaption { text-align: center; padding: .65rem .25rem .1rem; font: italic 500 1.15rem/1.2 var(--display); }
+  .words { display: grid; gap: 1.125rem; align-content: start; }
+  .words .title { font-size: clamp(1.8rem, 2.8vw, 3rem); letter-spacing: -.035em; }
+  .words em { font: italic 500 1.1em/1 var(--display); color: var(--leaf); }
+  @media (min-width: 60rem) { .trial { grid-template-columns: 1.45fr 1fr .85fr; } }
+  @media (max-width: 59.99rem) {
+    .trial { grid-template-columns: 1fr 1fr; gap: 2rem .5rem; }
+    .words { grid-column: 1/-1; }
+    .trial figure { padding: .35rem; }
+    .trial figure:last-child { margin-left: 0; }
+    .trial figcaption { font-size: .94rem; }
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+/**
+ * Recruiters and partners, passing in an endless row near the top of the page. The row is set
+ * twice and slides by exactly one copy, so the join never shows. It rests under the pointer;
+ * with reduced motion it is an ordinary row to scroll by hand.
+ * A company's logo already carries its name; a partner's emblem has the name set beside it.
+ */
+import { Image } from "astro:assets";
+import { companies, mark, partners } from "../content";
+// Emblems are spread along the row, between the companies.
+const every = Math.ceil(companies.length / partners.length);
+const items = partners.flatMap((partner, i) => [
+  ...companies.slice(i * every, (i + 1) * every).map((c) => ({ ...c, emblem: false })),
+  { name: partner.name, src: mark(partner.mark), emblem: true },
+]);
+---
+<section class="recruiters" aria-labelledby="recruiters-title">
+  <div class="label">
+    <svg viewBox="0 0 64 60" width="60" aria-hidden="true">
+      <g fill="none" stroke="#e9bd62" stroke-width="2">
+        {Array.from({ length: 13 }, (_, i) => <path transform={`rotate(${i * 15} 32 32)`} d="M6 32H15" />)}
+      </g>
+      <path fill="#e9bd62" d="M19 31a13 13 0 0 1 26 0Z"/>
+      <path fill="#d0dfa4" d="M1 35Q33 32 52 51Q38 42 4 40ZM6 43Q30 43 47 53Q25 48 12 49ZM16 52Q28 51 42 55Q28 60 16 52ZM32 36Q45 33 63 35L60 40Q49 38 41 40ZM45 42Q52 41 59 43L54 49Z"/>
+    </svg>
+    <h2 id="recruiters-title">Recruiters <em>&amp; partners</em></h2>
+  </div>
+  <div class="loop" tabindex="0" role="group" aria-label="Recruiters and partners list">
+    <div class="track">
+      {[false, true].map((copy) => (
+        <ul aria-hidden={copy ? "true" : undefined}>
+          {items.map((m) => (
+            <li>
+              <svg viewBox="-10 -10 20 20" width="17" aria-hidden="true">
+                {Array.from({ length: 8 }, (_, i) => <ellipse transform={`rotate(${i * 45})`} cy="-5.7" rx="1.8" ry="4" />)}
+              </svg>
+              {m.src && <Image src={m.src} alt={m.emblem ? "" : m.name} width={m.src.width} height={m.src.height} loading="eager" />}
+              {(m.emblem || !m.src) && <span>{m.name}</span>}
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+  <button type="button" aria-label="Pause scrolling" aria-pressed="false" data-recruiters-pause>
+    <svg viewBox="0 0 20 20" width="18" fill="currentColor" aria-hidden="true">
+      <path class="pause" d="M5 4h3v12H5zm7 0h3v12h-3z"/>
+      <path class="play" d="M5 3l12 7-12 7z"/>
+    </svg>
+  </button>
+</section>
+<script>
+  document.querySelectorAll("[data-recruiters-pause]").forEach((button) => {
+    button.addEventListener("click", () => {
+      button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+    });
+  });
+</script>
+<style>
+  .recruiters {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    color: #214626;
+    background: #faf6e9;
+    border-bottom: 1px solid #e3dfce;
+  }
+  .label {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+    padding: .875rem 2.5rem .875rem var(--g);
+    background: #214626;
+    border-radius: 0 5rem 5rem 0;
+    color: white;
+  }
+  h2 { font: 630 1.25rem/1.1 var(--text); letter-spacing: -.025em; }
+  em { display: block; color: #e3ecb5; font: italic 500 1.16em/1 "STIX Two Text Variable", Georgia, serif; }
+  .loop { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 2rem calc(100% - 2rem), transparent); }
+  .track { display: flex; width: max-content; }
+  ul { display: flex; flex: none; }
+  li { display: flex; flex: none; align-items: center; gap: .75rem; height: 5.5rem; background: #faf6e9; font-weight: 600; font-size: clamp(1rem, 1.25vw, 1.25rem); line-height: 1.2; }
+  li svg { fill: #c59032; margin: 0 1.25rem 0 2rem; }
+  li span { max-width: 12em; text-wrap: pretty; }
+  li :global(img) { width: auto; height: auto; max-width: 9rem; max-height: 3.125rem; mix-blend-mode: multiply; }
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    margin-inline: .75rem var(--g);
+    border-radius: 50%;
+    border: 1px solid #21462666;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  button:hover { color: white; background: #214626; }
+  button[aria-pressed="true"] .pause, button[aria-pressed="false"] .play { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .track { animation: agri-loop 95s linear infinite; }
+    .loop:is(:hover, :focus-visible) .track, .recruiters:has([aria-pressed="true"]) .track { animation-play-state: paused; }
+    @keyframes agri-loop { to { transform: translateX(-50%); } }
+  }
+  @media (max-width: 47.99rem) {
+    .recruiters { grid-template-columns: 1fr auto; }
+    .label { padding: .5rem var(--g); gap: .65rem; }
+    .label svg { width: 2.3rem; }
+    h2 { font-size: 1.0625rem; }
+    em { display: inline; }
+    .loop { grid-column: 1 / -1; grid-row: 2; }
+    li { height: 4rem; font-size: .95rem; }
+    li span { max-width: 11em; }
+    li svg { margin: 0 .5rem 0 1.25rem; }
+    li :global(img) { max-width: 7rem; max-height: 2.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loop { overflow-x: auto; }
+    ul[aria-hidden], button { display: none; }
+  }
+</style>
