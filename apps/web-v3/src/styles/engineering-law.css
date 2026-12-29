@@ -1,0 +1,43 @@
+/**
+ * Engineering recolour of the School of Law design system.
+ *
+ * The B.Tech CSE programme page renders inside Law's `law.css` (its exact serif
+ * type scale, grounds, spacing and components) but adds the `.engblue` class.
+ * This file only remaps Law's palette tokens to the engineering blue identity —
+ * every ground (.on-cloth / .on-ledger / .on-leather) reads these variables, so
+ * recolouring the tokens recolours the whole page. Law's burgundy becomes a deep
+ * engineering navy, the sage ledger becomes a soft blue, and the crimson accent
+ * becomes the engineering #2457ff. Law's own pages never get `.engblue`, so they
+ * are untouched. The gold-foil and red-tape ornaments are neutralised here.
+ */
+
+.law.engblue {
+  --gown: #0a1222;
+  --gown-2: #1b2740;
+  --cloth: #f7f8fc;       /* clean near-white page ground */
+  --leather: #0f1b3d;     /* deep navy ink: headings & strong text (crisp, premium) */
+  --leather-2: #2457ff;   /* vibrant engineering blue: the only bright accent */
+  --ledger: #eef1f7;      /* neutral light panel (no washed-blue tint) */
+  --ledger-2: #dbe1ec;
+  --calf: #ff6a2b;        /* engineering orange spark */
+  --tape: #2457ff;        /* accent + selection */
+  --gold: #2457ff;        /* foil falls back to a flat blue */
+
+  /* Buttons take the vibrant engineering blue, darkening to navy on hover. */
+  --face: #2457ff;
+  --face-hover: #0f1b3d;
+  --on-face: #ffffff;
+  --on-face-hover: #ffffff;
+}
+
+/* No Law subheader on this page, so the sticky bar height is zero. */
+html:has(.engblue) { --bar: 0rem; }
+
+/* Recolour the hardcoded rule/soft tints baked into each ground. */
+.law.engblue .on-cloth { --rule: #0f1b3d24; --soft: #45506a; }
+.law.engblue .on-ledger { --ink: var(--leather); --rule: #0f1b3d2b; --soft: #3f4a66; }
+.law.engblue .on-leather { --ink: var(--cloth); --ground: var(--leather); --rule: #ffffff38; --soft: #b7c3e0; --focus: #fff; }
+
+/* Drop Law's gold tooling: flat blue text, no gradient, no tapering rules. */
+.law.engblue :is(.foil) { background: none; color: var(--leather); -webkit-text-fill-color: currentColor; }
+.law.engblue :is(.on-leather, .on-gown) .foil { color: #cfe0ff; -webkit-text-fill-color: currentColor; }
