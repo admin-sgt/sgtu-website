@@ -190,21 +190,19 @@
 .eng-root .co[data-n="Marelli"] .lk b,
 .eng-root .co[data-n="Medtronic"] .lk b { display: none; }
 
-/* Working with — real partner logos on white tiles */
-.eng-root .industry .indlogos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: clamp(26px, 3vw, 44px); }
-@media (min-width: 40rem) { .eng-root .industry .indlogos { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 64rem) { .eng-root .industry .indlogos { grid-template-columns: repeat(5, 1fr); } }
-.eng-root .industry .indlogo { background: #fff; border-radius: 10px; min-height: 96px; display: grid; place-items: center; padding: 18px; }
-.eng-root .industry .indlogo img { max-height: 48px; max-width: 100%; object-fit: contain; }
 
 /* Industry-visits label bigger, campus heading a bit smaller */
 .eng-root .veyebrow { font-size: clamp(20px, 2.4vw, 32px); font-weight: 600; color: var(--hot); font-stretch: 108%; margin-bottom: 10px; }
 .eng-root .vhead h2 { max-width: 16ch; font-size: clamp(30px, 4vw, 58px); }
 
 /* Alumni — polished testimonial cards */
-.eng-root .acards { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: clamp(28px, 3vw, 44px); }
-@media (min-width: 40rem) { .eng-root .acards { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 64rem) { .eng-root .acards { grid-template-columns: repeat(4, 1fr); } .eng-root .acard { padding: 24px 22px; gap: 16px; } .eng-root .acard blockquote { font-size: clamp(16px, 1vw, 18px); } }
+/* Alumni — one horizontal scrolling line of equal-size cards */
+.eng-root .alum .acards { display: flex; flex-wrap: nowrap; grid-template-columns: none; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; margin-top: clamp(28px, 3vw, 44px); padding-bottom: 14px; scroll-padding-left: 2px; }
+.eng-root .alum .acards .acard { flex: 0 0 clamp(270px, 22vw, 312px); scroll-snap-align: start; }
+.eng-root .alum .acards::-webkit-scrollbar { height: 8px; }
+.eng-root .alum .acards::-webkit-scrollbar-thumb { background: rgba(11,18,32,.18); border-radius: 99px; }
+.eng-root .alum .acards::-webkit-scrollbar-track { background: transparent; }
+@media (min-width: 64rem) { .eng-root .acard { padding: 26px 24px; gap: 16px; } .eng-root .acard blockquote { font-size: clamp(16px, 1vw, 18px); } }
 .eng-root .acard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 30px 28px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 2px 4px rgba(11,18,32,.05); transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
 .eng-root .acard:hover { transform: translateY(-5px); box-shadow: 0 22px 46px -18px rgba(11,18,32,.28); }
 .eng-root .acard blockquote { margin: 0; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.45; color: var(--ink); font-weight: 500; text-wrap: pretty; }
@@ -219,3 +217,30 @@
 
 /* Industry visits — larger label */
 .eng-root .veyebrow { font-size: clamp(30px, 4.6vw, 62px); font-weight: 650; font-stretch: 112%; letter-spacing: -0.02em; color: var(--hot); margin-bottom: 14px; line-height: 1.02; }
+
+
+/* Final CTA: drop the big heading's gap and blend the background into the blue footer */
+.eng-root .final { background: linear-gradient(180deg, #0b1220 0%, #0b1220 42%, #0063a8 100%); padding-block: clamp(64px, 10vw, 150px); }
+.eng-root .final .fend { margin-top: 0; }
+
+
+/* Working with — single-row flowing logo marquee (custom, self-contained) */
+.eng-root .industry .indmarquee { overflow: hidden; margin-top: clamp(26px, 3vw, 44px); -webkit-mask: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 60px), transparent); mask: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 60px), transparent); }
+.eng-root .industry .indtrack { display: flex; width: max-content; animation: indscroll 48s linear infinite; }
+.eng-root .industry .indtrack:hover { animation-play-state: paused; }
+.eng-root .industry .indco { flex: none; display: grid; place-items: center; background: #fff; border-radius: 10px; height: 92px; width: 168px; margin-right: 14px; padding: 16px; }
+.eng-root .industry .indco img { max-height: 46px; max-width: 100%; object-fit: contain; }
+@keyframes indscroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .eng-root .industry .indtrack { animation: none; } .eng-root .industry .indmarquee { overflow-x: auto; } }
+
+/* Intro: heading, then two images (left + right), then the copy below */
+.eng-root .intro .introgrid { display: flex; flex-direction: column; grid-template-columns: none; gap: clamp(28px, 4vw, 52px); }
+.eng-root .intro .words { grid-column: auto; max-width: 24ch; }
+.eng-root .introimgs { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 28px); }
+@media (max-width: 47.99rem) { .eng-root .introimgs { grid-template-columns: 1fr; } }
+.eng-root .iimg { margin: 0; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 10; background: #dfe6ee; }
+.eng-root .iimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.eng-root .intro .introcopy { grid-column: auto; align-self: flex-start; margin: 0; width: 100%; max-width: 74ch; display: grid; gap: 14px; justify-items: start; padding: 0; }
+
+/* Final CTA: bold the "Applications go through…" line */
+.eng-root .final .fend p { font-weight: 700; }
