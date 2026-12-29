@@ -1,0 +1,72 @@
+---
+/**
+ * The 21 departments as an anatomical atlas. Nine of them care for a region or a system of the body: a solid line joins each to its place
+ * in a figure of glass, where its organs take on their colours, and beside it the organ itself stands large with its parts named. The
+ * other twelve belong to no single organ and stand below in their three groups; for them the whole body lights up, with a photograph and the
+ * text beside it. The atlas goes through all 21 by itself.
+ *
+ * Figure and organs were rendered from BodyParts3D (media/schools/medicine/heart/LICENSE.txt says how). Without the script the figure is
+ * there and all departments are open below one another.
+ */
+import Icon from "@/components/Icon.astro";
+import { academic, bodily, type Bodily, type Department } from "@/data/schools/medicine-details";
+import { faculty } from "@/data/schools/medicine-people";
+import type { PeopleBlock } from "@/data/schools/types";
+import { here } from "@/medicine/pages";
+import { Image } from "astro:assets";
+import { media, model } from "./content";
+import Organ from "./Organ.astro";
+import Shot from "./Shot.astro";
+type Props = { people?: PeopleBlock };
+const { people } = Astro.props, first = bodily[0]!.id;
+/** The map is 560 by 726; the figure stands in it from 260 on, 300 wide. The names share the height equally. */
+const MAP = { w: 560, h: 726, from: 226, left: 260, k: 300 };
+const lines = bodily.map((d, i) => { const y = ((i + 0.5) / bodily.length) * MAP.h, x = MAP.left + d.at[0] * MAP.k, to = d.at[1] * MAP.h; return { id: d.id, d: `M${MAP.from} ${y.toFixed(1)}H250L${x.toFixed(1)} ${to.toFixed(1)}`, x, y: to }; });
+const open: (Department & Partial<Bodily>)[] = [...bodily, ...academic.flatMap((g) => g.items)];
+/** What lights up together for a department that cares for the whole body. */
+const whole = ["orthopaedics", "psychiatry", "general-medicine", "general-surgery"];
+const teachers = (d: Department) => faculty.filter((p) => p.area === d.area).length;
+---
+<section class="atlas dark" id="departments" aria-labelledby="departments-title" data-atlas>
+  <div class="in atlas-in">
+    <header class="atlas-head">
+      <h2 id="departments-title">The 21 departments</h2>
+      <p>Choose a department to see the organs it treats.</p>
+    </header>
+    <div class="atlas-map">
+      <ul role="list" class="atlas-names">
+        {bodily.map((d) => <li><button type="button" data-department={d.id} data-organ aria-pressed={d.id === first ? "true" : "false"}><strong>{d.name}</strong><span>{d.part}</span></button></li>)}
+      </ul>
+      <div class="atlas-figure">
+        <Image src={model("body", "base")} alt="The human body as a figure of glass, from the front, with skeleton, brain, lungs, heart, liver, stomach and intestines" widths={[310, 620]} sizes="(min-width: 64rem) 19rem, 60vw" quality={86} loading="lazy" />
+        {bodily.map((d) => <Image class="atlas-lit" src={model("body", d.id)} alt="" widths={[310, 620]} sizes="(min-width: 64rem) 19rem, 60vw" quality={86} loading="lazy" data-lit={d.id} data-whole={whole.includes(d.id) ? "" : undefined} data-on={d.id === first ? "" : undefined} />)}
+      </div>
+      <svg class="atlas-lines" viewBox={`0 0 ${MAP.w} ${MAP.h}`} aria-hidden="true">
+        {lines.map((l) => <g data-line={l.id} data-on={l.id === first ? "" : undefined}><path d={l.d} /><path class="hot" d={l.d} pathLength="1" /><circle cx={l.x.toFixed(1)} cy={l.y.toFixed(1)} r="6" /><circle class="hit" cx={l.x.toFixed(1)} cy={l.y.toFixed(1)} r="17" /></g>)}
+      </svg>
+    </div>
+    <div class="atlas-open" data-atlas-open>
+      {open.map((d) => (
+        <article class:list={["department", { "with-organ": d.organ }]} data-department-body={d.id} data-on={d.id === first ? "" : undefined} aria-labelledby={`department-${d.id}`}>
+          {d.organ && <Organ of={d as Bodily} />}
+          <div class="department-photo"><Shot src={media("photos", d.photo.file)} alt={d.photo.alt} at={d.photo.at} widths={[420, 640, 840, 1160]} sizes={d.organ ? "(min-width: 64rem) 18rem, 92vw" : "(min-width: 64rem) 36rem, 92vw"} /></div>
+          <div class="department-text">
+            <h3 id={`department-${d.id}`}>{d.name}</h3>
+            <p>{d.text}</p>
+            {d.facts && <ul role="list" class="points">{d.facts.map((f) => <li>{f}</li>)}</ul>}
+            <p class="department-ways"><a class="way" href={here(d.href)}>All about the department<Icon name="arrow-right" size={18} /></a>{people && <a class="way" href={`#${people.id}`} data-meet={d.area}>Its {teachers(d)} teachers</a>}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="atlas-groups">
+      {academic.map((g) => (
+        <div class="atlas-group">
+          <h3>{g.title}</h3>
+          <p>{g.note}</p>
+          <ul role="list">{g.items.map((d) => <li><button type="button" data-department={d.id} aria-pressed="false">{d.name}</button></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

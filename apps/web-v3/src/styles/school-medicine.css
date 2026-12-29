@@ -1,0 +1,655 @@
+/*
+ * Faculty of Medicine & Health Sciences (/medicine). Every rule is under .med, so nothing here can reach another page.
+ *
+ * Ground   Midnight navy where something is shown by its own light: the hero, the viewing box, the atlas, the last words. Porcelain, white
+ *          and pale blues where there is reading; the two take turns down the page.
+ * Crimson  Blood, what is chosen, and the one thing to do next: the heart, the way to a programme, the artery, the way to apply.
+ * Blue     Everything else that acts or counts. Cyan is light on navy and never a colour for text on white.
+ * Type     Source Serif 4, 650, for headings and figures; Plus Jakarta Sans for the rest. Both under the SIL Open Font License, kept
+ *          beside them in media/schools/medicine/fonts.
+ */
+@font-face { font-family: "Source Serif Medicine"; src: url("../media/schools/medicine/fonts/source-serif-4-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Serif Medicine"; src: url("../media/schools/medicine/fonts/source-serif-4-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Jakarta Medicine"; src: url("../media/schools/medicine/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Jakarta Medicine"; src: url("../media/schools/medicine/fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+
+:root:has(.med) { --header-height: 5.75rem; } /* what the masthead measures, for the parts that stay under it */
+
+.med {
+  --navy: #071d35;
+  --night: #0b2947;
+  --blue: #145da0;
+  --crimson: #b82542;
+  --cyan: #51d5e5;
+  --porcelain: #f5f8fc;
+  --pale: #e9f0f8;
+  --ice: #dfeaf5;
+  --ink: #12263a;
+  --soft: #45596e;
+  --accent: var(--blue);
+  --rule: color-mix(in srgb, var(--blue) 24%, transparent);
+  --serif: "Source Serif Medicine", Georgia, serif;
+  --sans: "Jakarta Medicine", var(--font-sans);
+  --in: min(100cqi - 2 * var(--space-gutter), 90rem);
+  --pad: clamp(4rem, 3rem + 3.2vw, 6.5rem);
+  --slow: cubic-bezier(0.22, 0.7, 0.2, 1);
+  container-type: inline-size;
+  background: var(--porcelain);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-x: clip;
+}
+.med .in { position: relative; inline-size: var(--in); margin-inline: auto; }
+.med .part { position: relative; padding-block: var(--pad); overflow: clip; }
+.med .white { background: #fff; }
+.med .porcelain { background: var(--porcelain); }
+.med .pale { background: var(--pale); }
+.med :is(.dark, .night) { --accent: var(--cyan); --soft: #b9cbdc; --rule: rgb(148 184 216 / 0.28); background: var(--navy); color: var(--porcelain); }
+.med .night { background: linear-gradient(100deg, #0a2746, #0d3158); }
+
+:where(.med) :is(ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; list-style: none; }
+:where(.med) p { margin: 0; }
+.med :is(h1, h2, h3, h4) { margin: 0; font-family: var(--serif); font-weight: 650; color: inherit; text-wrap: balance; }
+.med h2 { font-size: clamp(2.125rem, 1.6rem + 2vw, 3rem); line-height: 1.08; letter-spacing: -0.021em; }
+.med h3 { font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.8125rem); line-height: 1.2; letter-spacing: -0.012em; }
+.med .lead { font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem); line-height: 1.6; }
+.med picture { display: contents; }
+.med source { display: none; }
+.med img { display: block; }
+.med a { color: inherit; }
+.med [hidden] { display: none !important; }
+.med .sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.med :focus-visible { outline: 3px solid var(--crimson); outline-offset: 3px; box-shadow: none; }
+.med :is(.dark, .night) :focus-visible { outline-color: var(--cyan); }
+
+/* A photograph in its frame. --at is where to look. */
+.med .shot { position: relative; display: block; inline-size: 100%; block-size: 100%; overflow: hidden; }
+.med .shot img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; object-position: var(--at, 50% 50%); }
+
+/* Actions */
+.med .apply { display: inline-flex; align-items: center; gap: 0.875rem; min-block-size: 3.75rem; padding-inline: 1.75rem 1.5rem; border-radius: 4px; background: var(--crimson); color: #fff; font-size: 1.125rem; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: background-color 0.25s; }
+.med .apply:hover { background: #d02e4e; color: #fff; }
+.med .apply.blue { background: var(--blue); }
+.med .apply.blue:hover { background: #0e4a82; }
+.med .way { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 2.75rem; font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 0.4em; transition: color 0.2s; }
+.med .way:hover { color: var(--accent); text-decoration-color: currentColor; text-decoration-thickness: 2.5px; }
+.med .way.strong { color: var(--crimson); }
+.med :is(.apply, .way) svg { flex: none; transition: translate 0.3s var(--slow); }
+.med :is(.apply, .way):hover svg { translate: 0.25rem 0; }
+.med .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; }
+
+/* What opens: a line of text with a plus */
+.med summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 3.25rem; font: 700 1.0625rem/1.45 var(--sans); cursor: pointer; list-style: none; transition: color 0.2s; }
+.med summary::-webkit-details-marker { display: none; }
+.med summary i { position: relative; flex: none; inline-size: 1.125rem; block-size: 1.125rem; color: var(--accent); }
+.med summary i::before, .med summary i::after { content: ""; position: absolute; inset: calc(50% - 1px) 0; background: currentColor; transition: rotate 0.35s var(--slow); }
+.med summary i::after { rotate: 90deg; }
+.med details[open] > summary i::after { rotate: 0deg; }
+.med summary:hover { color: var(--accent); }
+.med .open-text { display: grid; gap: 1rem; padding-block: 0.25rem 1.25rem; }
+@supports (interpolate-size: allow-keywords) {
+  .med details { interpolate-size: allow-keywords; }
+  .med details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 0.45s var(--slow), opacity 0.35s, content-visibility 0.45s allow-discrete; }
+  .med details[open]::details-content { block-size: auto; opacity: 1; }
+}
+.med .points li { position: relative; padding-inline-start: 1.25rem; font-weight: 600; }
+.med .points li + li { margin-block-start: 0.25rem; }
+.med .points li::before { content: ""; position: absolute; inset: 0.72em auto auto 0; inline-size: 0.625rem; block-size: 3px; background: var(--crimson); }
+
+/* A drawing in the ground, in the section's own ink */
+.med .ground { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.med .ground-art { position: absolute; background: currentColor; -webkit-mask: var(--plate) 50% / contain no-repeat; mask: var(--plate) 50% / contain no-repeat; translate: 0 calc(var(--p, 0) * -4rem); }
+.med .of-heart { --plate: url("../media/schools/medicine/plates/heart.svg"); aspect-ratio: 780 / 960; }
+.med .of-section { --plate: url("../media/schools/medicine/plates/section.svg"); aspect-ratio: 5 / 3; }
+.med .at-about { inset: -6rem -20rem auto auto; inline-size: 68rem; opacity: 0.06; }
+.med .at-closing { inset: -3rem -8rem auto auto; inline-size: 46rem; color: var(--cyan); opacity: 0.06; }
+
+/* ── The hero ── */
+.med .hero { position: relative; overflow: clip; isolation: isolate; padding-block: 1.75rem 2rem; }
+.med .hero-light { position: absolute; z-index: -1; inset: 0; background:
+  radial-gradient(52rem 34rem at 82% 62%, rgb(40 118 176 / 0.6), transparent 74%),
+  linear-gradient(180deg, #051629, #09233f 60%, #071d35); }
+.med .hero-in { display: grid; gap: 1.5rem; }
+.med .hero h1 { font-size: clamp(2.5rem, 11.6cqi, 4.5rem); line-height: 1.02; letter-spacing: -0.032em; }
+.med .ecg { max-inline-size: none; inline-size: 100cqi; block-size: 4rem; margin-inline: calc(50% - 50cqi); overflow: visible; }
+.med .ecg path { fill: none; stroke: var(--cyan); stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.med .ecg .ecg-bed { stroke-width: 1.5; opacity: 0.24; }
+.med .ecg .ecg-line { stroke-width: 2.75; stroke: #a5f0f8; }
+.med .ecg .ecg-glow { stroke-width: 11; opacity: 0.24; }
+.med .ecg .ecg-halo { stroke-width: 22; opacity: 0.32; }
+.med .ecg .ecg-dot { stroke-width: 9; stroke: #e2fcff; }
+.med .hero-copy { position: relative; z-index: 1; display: grid; align-content: start; justify-items: start; gap: 1.5rem; }
+.med .hero-copy > p { max-inline-size: 32rem; font-size: 1.1875rem; line-height: 1.6; color: #dbe6f0; }
+.med .hero-copy > p a { font-weight: 700; color: #fff; text-decoration-color: var(--cyan); text-decoration-thickness: 1.5px; text-underline-offset: 0.3em; transition: color 0.2s; }
+.med .hero-copy > p a:hover { color: var(--cyan); }
+.med .hero-ways { display: grid; justify-items: start; }
+/* Who recognises the college. The marks are made for a white ground. */
+.med .hero-marks { display: grid; gap: 0.625rem; }
+.med .hero-marks > p { color: #a9bfd4; font-size: 0.9375rem; line-height: 1.4; }
+.med .hero-marks ul { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; }
+.med .hero-marks li { display: flex; align-items: center; gap: 0.5rem; }
+.med .hero-mark { flex: none; display: grid; place-items: center; inline-size: 3.625rem; block-size: 3.625rem; border-radius: 4px; background: #fff; }
+.med .hero-mark-name { inline-size: 5.625rem; color: #fff; font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
+/* The column is too narrow for the names here: they stay for those who listen to the page. */
+@media (min-width: 64rem) and (max-width: 84.99rem) { .med .hero-mark-name { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+.med .arteries { display: none; }
+.med .hero-heart { position: relative; order: 1; block-size: min(60cqi, 22rem); }
+.med .heart { position: absolute; inset: 50% auto auto 52%; block-size: 122%; aspect-ratio: 9 / 10; translate: -50% -50%; filter: brightness(0.86) saturate(0.86) drop-shadow(0 1.25rem 1.75rem rgb(2 8 18 / 0.55)); pointer-events: none; }
+.med .heart > :is(img, canvas) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; }
+.med .heart canvas { opacity: 0; }
+.med .heart[data-live] canvas { opacity: 1; }
+.med .heart[data-live] img { visibility: hidden; }
+.med .hero-photos { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.med .frame { position: relative; overflow: hidden; border-radius: 4px; background: #0d3158; aspect-ratio: 1; }
+.med .frame:first-child { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+/* The next one comes in over the last, so the frame is never empty in between */
+.med .frame-photo { position: absolute; inset: 0; opacity: 0; transition: opacity 0s 1s; }
+.med .frame-photo[data-on] { z-index: 1; opacity: 1; transition: opacity 1s ease; }
+.med .frame-photo .shot img { scale: 1.09; transition: scale 8s ease-out; }
+.med .frame-photo[data-on] .shot img { scale: 1; }
+.med .frame figcaption { position: absolute; inset: auto 0 0; padding: 2.5rem 1rem 0.75rem; background: linear-gradient(transparent, rgb(4 18 34 / 0.82)); color: #fff; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
+.med .frame:first-child figcaption { padding-inline: 1.25rem; font-size: 1.0625rem; }
+@media (min-width: 64rem) {
+  .med .hero { padding-block: 0; }
+  .med .hero-in { grid-template-columns: 26% minmax(0, 1fr) 44%; grid-template-rows: auto 4.25rem minmax(0, 1fr); gap: 0; block-size: clamp(42.5rem, 100svh - var(--header-height), 47.5rem); padding-block: 1.75rem 2.25rem; }
+  .med .hero h1 { grid-column: 1 / -1; font-size: calc(var(--in) / 17.5); line-height: 1.12; text-wrap: nowrap; white-space: nowrap; }
+  .med .ecg { grid-column: 1 / -1; block-size: 4.25rem; }
+  .med .hero-copy { grid-area: 3 / 1; align-self: center; gap: 1.75rem; }
+  .med .hero-heart { grid-area: 3 / 2; block-size: auto; }
+  .med .heart { block-size: 88%; }
+  .med .hero-photos { grid-area: 3 / 3; grid-template-rows: minmax(0, 1.62fr) minmax(0, 1fr); gap: 1.25rem; margin-block-start: 0.75rem; }
+  .med .frame, .med .frame:first-child { aspect-ratio: auto; }
+  .med .arteries { grid-area: 3 / 2 / 4 / 4; display: block; inline-size: 100%; block-size: calc(100% - 0.75rem); margin-block-start: 0.75rem; overflow: visible; }
+  .med .arteries path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .med .artery-wall path { stroke: #3d1023; stroke-width: 10; }
+  .med .artery-blood path { stroke: #8f1f38; stroke-width: 6.5; }
+  .med .artery-shine path { stroke: #c95468; stroke-width: 1.5; opacity: 0.6; }
+  .med .artery-beat path { stroke: url("#pulse"); stroke-width: 4; opacity: 0.6; }
+}
+
+/* ── Logos ── */
+.med .companies { position: relative; background: #fff; }
+.med .companies h2 { padding: 0.875rem var(--space-gutter); background: linear-gradient(90deg, #97172f, var(--crimson) 30% 70%, #97172f); color: #fff; font-size: 1.1875rem; line-height: 1.25; letter-spacing: -0.005em; text-align: center; }
+.med .drift { overflow-x: auto; scrollbar-width: none; }
+.med .drift::-webkit-scrollbar { display: none; }
+.med .drift-run { display: flex; inline-size: max-content; will-change: transform; }
+.med .drift-run ul { display: flex; align-items: center; gap: clamp(3rem, 6cqi, 5.5rem); padding-inline-end: clamp(3rem, 6cqi, 5.5rem); }
+.med .drift-run li { flex: none; }
+.med .drift-run img { max-inline-size: none; }
+.med .drift-run strong { display: block; max-inline-size: 15rem; font: 700 1.375rem/1.2 var(--sans); letter-spacing: -0.015em; color: var(--night); }
+.med .companies .drift-run ul { block-size: 8.5rem; }
+@media (min-width: 64rem) {
+  .med .companies h2 { inline-size: max-content; margin-inline: auto; padding: 0.875rem 7rem 1rem; font-size: 1.5rem; clip-path: url("#tab"); }
+  .med .companies .drift-run ul { block-size: 11.5rem; padding-block-end: 1rem; }
+}
+
+/* ── About ── */
+.med .about-head { display: grid; gap: 1.5rem; }
+.med .rooms { display: none; }
+.med .about-text { display: grid; align-content: start; gap: 1.25rem; }
+.med .about-text details { border-block: 1px solid var(--rule); }
+.med .cuts { position: absolute; }
+.med .band { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-block-start: 2.25rem; }
+.med .band .shot { aspect-ratio: 1; }
+.med .band .shot:first-child { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+/* A microscope slide: a frosted end with the label, clear glass, a green edge where the light goes through its length */
+.med .slide { position: relative; z-index: 1; display: grid; margin-block-start: -1.5rem; margin-inline: 0.75rem; border: 1px solid #fff; border-block-end: 4px solid #9fcfc2; border-radius: 5px; background: linear-gradient(172deg, rgb(255 255 255 / 0.86), rgb(238 247 248 / 0.76)); box-shadow: 0 0 0 1px rgb(116 160 170 / 0.28), 0 1.75rem 3rem -1.25rem rgb(12 45 80 / 0.42); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+.med .slide-label { display: grid; align-content: center; padding: 1.5rem; background: repeating-linear-gradient(118deg, rgb(255 255 255 / 0.3) 0 2px, transparent 2px 5px), #dce6ee; line-height: 1.45; }
+.med .slide-label strong { font: 650 4.5rem/1 var(--serif); letter-spacing: -0.04em; font-variant-numeric: lining-nums; color: var(--crimson); }
+.med .slide-label span { margin-block-start: 0.25rem; font-size: 1.125rem; font-weight: 700; }
+.med .slide-label small { font-size: 0.9375rem; color: var(--soft); }
+.med .slide-glass { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 0.75rem; padding: 1.5rem 0.75rem; }
+.med .slide-glass li { display: grid; align-content: start; justify-items: center; gap: 0.75rem; text-align: center; }
+.med .specimen { display: block; inline-size: min(100%, 13.5rem); aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(116 160 170 / 0.4), 0 0 0 7px rgb(255 255 255 / 0.7), 0 0 0 8px rgb(116 160 170 / 0.3); }
+.med .specimen img { inline-size: 100%; block-size: 100%; transition: scale 0.8s var(--slow); }
+.med .slide-glass li:hover .specimen img { scale: 1.7; }
+.med .slide-glass p { display: grid; }
+.med .slide-glass strong { font: 650 clamp(2.75rem, 2.2rem + 1.6vw, 3.75rem)/1.05 var(--serif); letter-spacing: -0.035em; font-variant-numeric: lining-nums; color: var(--night); }
+.med .slide-glass p span { font-weight: 700; }
+.med .slide-glass small { max-inline-size: 15rem; font-size: 0.9375rem; line-height: 1.45; color: var(--soft); }
+.med .slide-key { margin: 1.25rem 0.75rem 0; font-size: 0.9375rem; color: var(--soft); }
+@media (min-width: 64rem) {
+  .med .about-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 5rem; align-items: start; }
+  .med .about-head h2 { font-size: clamp(2.75rem, 3.6cqi, 3.25rem); }
+  /* The rooms take no height of their own: they fill exactly what the opened text beside them leaves free, and grow with it */
+  .med .about-side { display: flex; flex-direction: column; align-self: stretch; }
+  .med .rooms { flex: 1 1 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: 0.75rem; min-block-size: 0; margin-block-start: 1.75rem; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0s 0.3s; }
+  .med .about-head:has(details[open]) .rooms { visibility: visible; opacity: 1; transition: opacity 0.6s 0.15s, visibility 0s; }
+  .med .rooms figure { position: relative; min-block-size: 0; overflow: hidden; border-radius: 4px; }
+  .med .rooms .shot { position: absolute; inset: 0; }
+  .med .rooms figcaption { position: absolute; inset: auto 0 0; padding: 2.25rem 1rem 0.75rem; background: linear-gradient(transparent, rgb(4 18 34 / 0.82)); color: #fff; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
+  .med .band { position: relative; display: block; block-size: 23.75rem; margin-block-start: 3.5rem; }
+  .med .band .shot, .med .band .shot:first-child { position: absolute; inset-block: 0; block-size: 100%; aspect-ratio: auto; }
+  .med .band .shot:nth-child(1) { inset-inline-start: 0; inline-size: 41%; clip-path: url("#cut-1"); }
+  .med .band .shot:nth-child(2) { inset-inline-start: 35.1%; inline-size: 36.9%; clip-path: url("#cut-2"); }
+  .med .band .shot:nth-child(3) { inset-inline-start: 65.1%; inline-size: 34.9%; clip-path: url("#cut-3"); }
+  .med .band .shot:nth-child(3) img { object-position: 38% 15%; }
+  .med .slide { grid-template-columns: 16.5rem minmax(0, 1fr); margin: -2.75rem 2.5rem 0; }
+  .med .slide-label { padding: 2rem 1.75rem; }
+  .med .slide-label strong { font-size: 5.25rem; }
+  .med .slide-glass { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; padding: 2rem 1.75rem 1.75rem; }
+  .med .slide-key { margin-inline: 2.5rem; }
+}
+/* The wider the frame, the further the photograph moves out of the curve on its left, so that the child stays whole */
+@media (min-width: 80rem) { .med .band .shot:nth-child(3) img { object-position: 24% 15%; } }
+@media (min-width: 84rem) { .med .band .shot:nth-child(3) img { object-position: 8% 15%; } }
+@media (min-width: 88rem) { .med .band .shot:nth-child(3) img { object-position: 0% 15%; } }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+  .med .slide { translate: 7rem 0; transition: translate 1.4s var(--slow); }
+  .med .slide[data-in] { translate: none; }
+}
+
+/* ── News, events, student life: the viewing box ── */
+.med .news { position: relative; background: var(--navy); color: var(--porcelain); }
+.med .news > .life-more { --accent: var(--cyan); --rule: rgb(148 184 216 / 0.28); }
+.med .life-pin { position: relative; padding-block: 2.5rem 2rem; overflow: clip; background: radial-gradient(60rem 26rem at 50% 62%, rgb(94 164 214 / 0.34), transparent 75%), var(--navy); }
+.med .life-head { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-block-end: 1.5rem; }
+.med .life-go { display: flex; gap: 0.25rem; }
+.med .life-go button { display: grid; place-items: center; inline-size: 4rem; block-size: 2.75rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: opacity 0.25s, color 0.2s; }
+.med .life-go svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.35s var(--slow); }
+.med .life-go button:hover { color: var(--cyan); }
+.med .life-go button:hover svg { translate: 0.375rem 0; }
+.med .life-go button:first-child:hover svg { translate: -0.375rem 0; }
+.med .life-go button[data-end] { opacity: 0.3; }
+.med .life[data-pinned] .life-go { display: none; }
+.med .news :focus-visible { outline-color: var(--cyan); }
+/* The lit panel with its rail; the films hang from the rail and move along it */
+.med .box { position: relative; background: linear-gradient(180deg, #fff, #e8f3fb 45%, #f7fbfe); box-shadow: inset 0 0 3rem #fff, 0 0 4rem rgb(176 221 250 / 0.42); }
+.med .box::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; block-size: 1rem; background: linear-gradient(#eef2f5, #aab8c4 42%, #7d8d9b 60%, #c9d3db); box-shadow: 0 0.25rem 0.5rem rgb(7 29 53 / 0.3); pointer-events: none; }
+.med .box::after { content: ""; position: absolute; inset: auto 0 0; block-size: 0.5rem; background: linear-gradient(#c9d3db, #7d8d9b); pointer-events: none; }
+.med .life-row { --w: min(84cqi, 36.25rem); position: relative; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-gutter); }
+.med .life-row::-webkit-scrollbar { display: none; }
+.med .life-row > ul { display: flex; gap: 1.5rem; inline-size: max-content; padding-block: 0.5rem 1.75rem; padding-inline: var(--space-gutter); }
+.med .life-row li { flex: none; display: grid; inline-size: var(--w); scroll-snap-align: start; }
+.med .life-row a { position: relative; display: grid; grid-template-rows: auto 1fr; padding: 1.125rem 0.75rem 0; border-radius: 0.375rem; background: linear-gradient(160deg, #13283d, #0a1a2b 40%, #0c2034); color: #eaf3fa; box-shadow: 0 0.75rem 1.25rem -0.5rem rgb(7 29 53 / 0.42); text-decoration: none; }
+.med .life-row a:focus-visible { outline-offset: -4px; }
+.med .life-clip { position: absolute; z-index: 3; inset: -0.25rem 0 auto; display: flex; justify-content: space-between; block-size: 1.125rem; padding-inline: 18%; pointer-events: none; }
+.med .life-clip::before, .med .life-clip::after { content: ""; inline-size: 1.75rem; block-size: 1.25rem; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #8696a4, #f1f5f8 45%, #8c9ba8); box-shadow: 0 2px 4px rgb(4 16 30 / 0.5); }
+.med .life-photo { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 2px; }
+.med .life-photo img { transition: scale 0.9s var(--slow); }
+.med .life-row a:hover .life-photo img { scale: 1.035; }
+/* The films in view are in full colour (page.ts); those coming in or going out are in the blue of an X-ray */
+.med .life[data-xray] .life-photo::after { content: ""; position: absolute; inset: 0; background: #7fb2da; mix-blend-mode: color; pointer-events: none; transition: opacity 0.8s ease; }
+.med .life[data-xray] .life-photo img { filter: contrast(1.1) brightness(0.86); transition: filter 0.8s ease, scale 0.9s var(--slow); }
+.med .life[data-xray] li[data-lit] .life-photo::after { opacity: 0; }
+.med .life[data-xray] li[data-lit] .life-photo img { filter: none; }
+.med .life-cap { display: grid; align-content: start; gap: 0.125rem; padding: 0.875rem 0.375rem 1.125rem; }
+.med .life-cap time { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: #a5e6ef; }
+.med .life-title { display: -webkit-box; overflow: hidden; min-block-size: 2.6em; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font: 600 1.1875rem/1.3 var(--serif); }
+.med .life-row a:hover .life-title { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+.med .life-more { padding-block: 0.75rem 3.25rem; }
+.med .life-more details { border-block: 1px solid var(--rule); margin-block-end: 0.75rem; }
+.med .life-more details ul { display: grid; gap: 0 3.5rem; padding-block-end: 1.25rem; }
+.med .life-more li a { display: grid; padding-block: 0.625rem; line-height: 1.45; text-decoration: none; }
+.med .life-more li span { font-weight: 600; }
+.med .life-more li time { font-size: 0.9375rem; color: #a5e6ef; }
+.med .life-more li a:hover span { text-decoration: underline; text-underline-offset: 0.25em; }
+@media (min-width: 48rem) { .med .life-more details ul { grid-template-columns: 1fr 1fr; } .med .life-more li a { grid-template-columns: 10.5rem 1fr; } }
+@media (min-width: 64rem) {
+  .med .life-row { --w: calc((var(--in) - 3rem) / 3); scroll-snap-type: none; }
+  .med .life-row > ul { padding-inline: max(var(--space-gutter), (100cqi - 90rem) / 2); }
+  .med .life[data-pinned] .life-pin { position: sticky; inset-block-start: var(--header-height); }
+}
+/* A report in its own window */
+.med .sheet { inline-size: min(100vw - 2rem, 68rem); max-inline-size: none; max-block-size: calc(100dvh - 3rem); margin: auto; padding: 0; border: 0; border-radius: 4px; background: #fff; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+.med .sheet :focus-visible { outline-color: var(--crimson); }
+.med .sheet::backdrop { background: rgb(4 16 30 / 0.86); }
+.med .sheet[open] { animation: med-sheet 0.4s var(--slow); }
+@keyframes med-sheet { from { opacity: 0; translate: 0 1.5rem; } }
+.med .sheet [data-sheet-body] { padding: 0 clamp(1.25rem, 4vw, 3rem) 2.5rem; }
+.med .sheet [data-sheet-close] { position: sticky; z-index: 1; inset-block-start: 0.75rem; float: inline-end; display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; margin: 0.75rem 0.75rem 0.75rem 1rem; padding: 0; border: 0; border-radius: 50%; background: var(--navy); cursor: pointer; }
+.med .sheet [data-sheet-close]:hover { background: var(--crimson); }
+.med .sheet [data-sheet-close] span, .med .sheet [data-sheet-close] span::after { display: block; inline-size: 1.25rem; block-size: 2px; background: #fff; rotate: 45deg; }
+.med .sheet [data-sheet-close] span::after { content: ""; rotate: 90deg; }
+.med .sheet-photos { clear: both; display: grid; justify-items: center; gap: 1rem; }
+.med .sheet-photos img { inline-size: auto; max-inline-size: 100%; block-size: auto; max-block-size: 78dvh; }
+.med .sheet-text { display: grid; justify-items: start; gap: 0.875rem; max-inline-size: 46rem; margin: 1.75rem auto 0; overflow-wrap: anywhere; }
+.med .sheet-text h4 { margin-block-start: 0.5rem; font-size: 1.1875rem; line-height: 1.3; }
+.med .sheet-day { font-weight: 700; color: var(--blue); }
+@media (min-width: 48rem) { .med .sheet-photos.many { grid-template-columns: 1fr 1fr; align-items: center; } }
+
+/* ── Programmes ── */
+.med .study { display: grid; gap: 2rem; }
+.med .study > * { min-inline-size: 0; }
+.med .study-head { display: grid; gap: 0.75rem; }
+.med .study-head p { max-inline-size: 38rem; font-size: 1.125rem; color: var(--soft); }
+/* One nerve on the left passes every starting point; under each degree it branches, and a twig reaches every programme (page.ts draws it) */
+.med .routes { position: relative; display: grid; gap: 2.25rem; }
+.med .nerve { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
+.med .nerve path { fill: none; stroke: #b4cde4; stroke-width: 2.5; stroke-linejoin: round; }
+.med .nerve circle { fill: #fff; stroke: #7ba6cd; stroke-width: 3.5; }
+.med .nerve .nerve-lit { stroke: var(--crimson); stroke-width: 4; }
+.med .nerve .nerve-dot { fill: var(--crimson); stroke: #f3c3cc; stroke-width: 4; }
+.med .route { position: relative; }
+.med .route-from { padding-inline-start: 2.25rem; font: 650 1.375rem/1.25 var(--serif); }
+.med .route-from span { color: var(--soft); font-weight: 500; }
+.med .route-to { display: grid; gap: 1.5rem; margin-block-start: 1rem; padding-inline-start: 2.25rem; }
+.med .route-degree { scroll-margin-block-start: calc(var(--header-height) + 1.5rem); }
+.med .route-degree h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; font-size: 1.875rem; line-height: 1.15; color: var(--blue); }
+.med .route-degree h3 span { font: 500 1rem/1.4 var(--sans); letter-spacing: 0; color: var(--soft); }
+.med .route-degree ul { margin-block-start: 0.875rem; }
+.med .route-degree li { display: grid; padding-inline-start: 1.75rem; }
+.med .route-degree a { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; min-block-size: 2.75rem; padding: 0.5rem 0.5rem 0.5rem 0.25rem; color: var(--ink); font: 600 1rem/1.35 var(--sans); text-decoration: none; transition: color 0.2s; }
+.med .route-degree small { flex: none; font-size: 0.9375rem; font-weight: 500; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; }
+.med .route-degree a:hover { color: var(--crimson); }
+@media (max-width: 63.99rem) { .med .nerve :is(.nerve-lit, .nerve-dot) { display: none; } }
+@media (min-width: 40rem) { .med .route-degree ul.two { display: grid; grid-template-rows: repeat(var(--rows), auto); grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; column-gap: 1.25rem; } }
+
+.med .programme { display: grid; gap: 1.125rem; }
+.med .programme-photo { aspect-ratio: 2 / 1; }
+.med .programme h3 { font-size: clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem); }
+.med .fee { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; line-height: 1.4; }
+.med .fee strong { font: 650 1.5rem/1.2 var(--serif); font-variant-numeric: lining-nums; color: var(--accent); }
+.med .terms { display: grid; border-block-start: 1px solid var(--rule); font-size: 1rem; }
+.med .terms > div { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); gap: 0.75rem; padding-block: 0.625rem; border-block-end: 1px solid var(--rule); line-height: 1.5; }
+.med .terms dt { font-weight: 700; color: var(--accent); }
+.med .programme-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
+.med .programme-ways .apply { margin-inline-end: 0.5rem; }
+.med .study-all { justify-self: start; }
+@media (scripting: none) { .med .routes { display: none; } .med .study-open { display: grid; gap: 3.5rem; } .med .programme { max-inline-size: 44rem; } }
+@media (scripting: enabled) {
+  .med .programme:not([data-on]) { display: none; }
+  .med .programme[data-on] { animation: med-in 0.45s var(--slow); }
+}
+@media (scripting: enabled) and (max-width: 63.99rem) { .med .study-open { display: none; } }
+@keyframes med-in { from { opacity: 0; translate: 0.75rem 0; } }
+@media (min-width: 64rem) {
+  .med .study { grid-template-columns: minmax(0, 1fr) 29rem; column-gap: 4rem; row-gap: 2.5rem; align-items: start; }
+  .med .study-head { grid-column: 1 / -1; }
+  .med .study > .routes { grid-row: 2; }
+  .med .route-degree a { min-block-size: 2.5rem; padding-block: 0.375rem; }
+  .med .route-degree a[data-on] { color: var(--crimson); }
+  .med .route-degree a[data-on] small { color: inherit; }
+}
+@media (min-width: 64rem) and (scripting: enabled) {
+  .med .study-open { --accent: var(--cyan); --soft: #b9cbdc; --rule: rgb(148 184 216 / 0.28); position: sticky; inset-block-start: calc(var(--header-height) + 1rem); min-block-size: min(46rem, 100svh - var(--header-height) - 2rem); max-block-size: calc(100svh - var(--header-height) - 2rem); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3f6184 transparent; border-radius: 5px; background: linear-gradient(175deg, #0d3158, var(--navy) 60%); color: var(--porcelain); }
+  .med .study-open .programme { gap: 1rem; padding-block-end: 1.25rem; }
+  .med .study-open .programme > :not(.programme-photo) { margin-inline: 1.75rem; }
+  .med .study-open .terms { font-size: 0.9375rem; }
+  .med .study-open :focus-visible { outline-color: var(--cyan); outline-offset: -3px; }
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) { .med .study { grid-template-columns: minmax(0, 1fr) 23rem; column-gap: 2.25rem; } .med .route-degree ul.two { column-gap: 0.75rem; } .med .route-degree a { flex-direction: column; justify-content: center; gap: 0; } }
+
+/* ── Departments ── */
+.med .atlas { position: relative; padding-block: var(--pad); background: radial-gradient(46rem 44rem at 66% 34%, rgb(33 100 155 / 0.5), transparent 74%), linear-gradient(180deg, #061a31, #08223e); overflow: clip; }
+.med .atlas-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+.med .atlas-head { display: grid; gap: 0.5rem; }
+.med .atlas-head p { font-size: 1.125rem; color: #d3e0ec; }
+.med .atlas-map { display: grid; gap: 1.5rem; }
+.med .atlas-figure { position: relative; isolation: isolate; order: -1; block-size: 32rem; margin-inline: auto; aspect-ratio: 300 / 726; }
+.med .atlas-figure img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; }
+.med .atlas-lit { opacity: 0; transition: opacity 0.6s ease; }
+.med .atlas-lit[data-on] { opacity: 1; }
+.med .atlas-lit:not([data-lit="orthopaedics"]) { z-index: 1; } /* the organs lie before the bones */
+.med .atlas-names { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.25rem; }
+.med .atlas button { inline-size: 100%; border: 0; background: none; color: var(--porcelain); font: 700 1.0625rem/1.3 var(--sans); text-align: start; cursor: pointer; transition: color 0.2s; }
+.med .atlas-names button { display: grid; align-content: center; min-block-size: 3.5rem; padding: 0.375rem 0; }
+.med .atlas-names strong { font-weight: 700; }
+.med .atlas-names span { font-size: 0.875rem; font-weight: 500; line-height: 1.35; color: var(--soft); }
+.med .atlas button:hover { color: var(--cyan); }
+.med .atlas button[aria-pressed="true"] { color: #ff8b9d; }
+.med .atlas button[aria-pressed="true"] span { color: #ffc3cb; }
+.med .atlas-lines { display: none; }
+.med .atlas-open { min-inline-size: 0; scroll-margin-block: calc(var(--header-height) + 1rem) 1rem; }
+.med .department { display: grid; align-content: start; gap: 1.5rem 2rem; }
+.med .organ { position: relative; }
+.med .organ > img { inline-size: min(100%, 26rem); block-size: auto; margin-inline: auto; }
+.med .organ > svg { display: none; }
+.med .organ figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.125rem 1.25rem; margin-block-start: 0.75rem; font-size: 0.9375rem; font-weight: 600; color: #a5e6ef; }
+.med .department-photo { aspect-ratio: 3 / 2; }
+.med .department-text { display: grid; align-content: start; gap: 0.875rem; }
+.med .department-text > p { color: #dbe6f0; }
+.med .department-ways { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+@media (scripting: enabled) { .med .department:not([data-on]) { display: none; } .med .department[data-on] :is(.organ > img, .department-photo) { animation: med-organ 0.7s var(--slow); } .med .department[data-on] :is(.organ > svg, figcaption, .department-text) { animation: med-in 0.6s var(--slow) 0.12s backwards; } }
+@keyframes med-organ { from { opacity: 0; scale: 0.9; } }
+@media (scripting: none) { .med .atlas-open { display: grid; gap: 4rem; } }
+.med .atlas-groups { display: grid; gap: 2rem; }
+.med .atlas-group h3 { font-size: 1.375rem; }
+.med .atlas-group > p { font-size: 0.9375rem; line-height: 1.5; color: var(--soft); }
+/* A solid line from the heading down, with an arm to every department of the group */
+.med .atlas-group ul { margin-block-start: 0.75rem; }
+.med .atlas-group li { position: relative; padding-inline-start: 1.75rem; }
+.med .atlas-group li::before { content: ""; position: absolute; inset: 0 auto 0 0; inline-size: 3px; background: #3f7099; }
+.med .atlas-group li:last-child::before { inset-block-end: 50%; }
+.med .atlas-group li::after { content: ""; position: absolute; inset: calc(50% - 1.5px) auto auto 0; inline-size: 1.125rem; block-size: 3px; background: #3f7099; transition: background-color 0.25s; }
+.med .atlas-group li:has(button:hover)::after { background: var(--cyan); }
+.med .atlas-group li:has([aria-pressed="true"])::after { inset-block-start: calc(50% - 2px); block-size: 4px; background: #f0506d; }
+.med .atlas-group button { min-block-size: 2.75rem; padding: 0.375rem 0; }
+@media (min-width: 48rem) { .med .atlas-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; } .med .atlas-names { grid-template-columns: repeat(3, 1fr); } .med .department { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .med .organ { grid-column: 1 / -1; } }
+@media (min-width: 64rem) {
+  .med .atlas-in { grid-template-columns: 35rem minmax(0, 1fr); column-gap: 3.5rem; row-gap: 3rem; }
+  .med .atlas-head, .med .atlas-groups { grid-column: 1 / -1; }
+  .med .atlas-map { position: relative; display: block; block-size: 45.375rem; }
+  .med .atlas-names { position: absolute; z-index: 1; inset: 0 auto 0 0; inline-size: 14.5rem; grid-template-columns: 1fr; grid-template-rows: repeat(9, minmax(0, 1fr)); gap: 0; }
+  .med .atlas-names li { display: grid; align-items: center; }
+  .med .atlas-names button { min-block-size: 3.25rem; padding: 0.125rem 0.625rem 0.125rem 0; line-height: 1.25; text-align: end; }
+  .med .atlas-figure { position: absolute; inset: 0 auto auto 16.25rem; inline-size: 18.75rem; block-size: 100%; margin: 0; aspect-ratio: auto; }
+  .med .atlas-lines { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
+  .med .atlas-lines path { fill: none; stroke: #6fa3cc; stroke-width: 3; stroke-linejoin: round; }
+  .med .atlas-lines circle { fill: #cfe6f7; stroke: #0b2947; stroke-width: 2; transition: fill 0.2s; }
+  .med .atlas-lines .hit { fill: transparent; stroke: none; pointer-events: all; cursor: pointer; }
+  .med .atlas-lines .hot { stroke: #f0506d; stroke-width: 4.5; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.55s var(--slow), opacity 0.15s; }
+  .med .atlas-lines [data-on] .hot { stroke-dashoffset: 0; opacity: 1; }
+  .med .atlas-lines [data-on] circle:not(.hit) { fill: #f0506d; stroke: #fff; }
+  .med .atlas-open { min-block-size: 45.375rem; }
+  .med .department { grid-template-columns: minmax(0, 1fr) 18rem; }
+  .med .department:not(.with-organ) { grid-template-columns: minmax(0, 1fr); }
+  .med .department:not(.with-organ) .department-photo { inline-size: min(100%, 36.25rem); }
+  .med .department:not(.with-organ) .department-text { max-inline-size: 38rem; }
+  .med .department.with-organ .department-photo { order: 1; }
+  .med .organ { aspect-ratio: 768 / 430; }
+  .med .organ > img { position: absolute; inset: 0; inline-size: auto; block-size: 100%; margin-inline: auto; max-inline-size: none; aspect-ratio: 1; }
+  .med .organ > svg { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; }
+  .med .organ path { fill: none; stroke: #a5e6ef; stroke-width: 1.75; }
+  .med .organ path.under { stroke: rgb(5 24 44 / 0.75); stroke-width: 4.5; }
+  .med .organ circle { fill: #fff; stroke: #0b2947; stroke-width: 1.5; }
+  .med .organ figcaption { position: absolute; inset: 0; display: block; margin: 0; font-size: 1rem; line-height: 1.3; color: var(--porcelain); }
+  .med .organ figcaption span { position: absolute; inset-block-start: calc(var(--y) * 100%); padding-block-end: 0.25rem; white-space: nowrap; translate: 0 -100%; }
+  .med .organ figcaption .left { inset-inline-start: 0; }
+  .med .organ figcaption .right { inset-inline-end: 0; }
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) { .med .atlas-in { column-gap: 1.75rem; } .med .department { grid-template-columns: minmax(0, 1fr) 11rem; } .med .organ figcaption { font-size: 0.875rem; } }
+
+/* ── Training ── */
+.med .ice { background: linear-gradient(180deg, #eaf2f9, #f7fafd 30%, #eef4fa); }
+.med .learning { display: grid; }
+.med .learning > h2 { max-inline-size: 40rem; margin-block-end: 2.5rem; }
+/* The course lies above the hospital, so that the chest piece can rest on its edge */
+.med .course { position: relative; z-index: 1; margin-block-end: 3.5rem; }
+.med .scope { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
+.med .scope path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.med .scope .tube-shade { stroke: rgb(7 29 53 / 0.14); stroke-width: 14; translate: 0 5px; }
+.med .scope .tube-body { stroke: #14467a; stroke-width: 12; }
+.med .scope .tube-shine { stroke: #6fa3d3; stroke-width: 2.5; translate: -2px -2.5px; opacity: 0.75; }
+.med .scope .tube-sound { stroke: #a9f1fa; stroke-width: 5; }
+.med .scope .ear-arm { stroke: #91a1af; stroke-width: 6; }
+.med .scope .ear-yoke { stroke: #14467a; stroke-width: 10; }
+.med .scope .ear-tip { fill: #0b2947; }
+.med .scope .chest-rim { fill: url("#steel"); stroke: #64798c; stroke-width: 1.5; }
+.med .scope .chest-plate { fill: #eef3f7; stroke: #9fb0be; stroke-width: 2; }
+.med .scope .chest-mid { fill: url("#steel"); stroke: #8b9dac; stroke-width: 1; }
+.med .stages { position: relative; display: grid; gap: 2.75rem; padding-inline-start: 4.25rem; padding-block-start: 5rem; }
+.med .stages li { display: grid; align-content: start; justify-items: start; }
+.med .stage-photo { inline-size: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: #fff; box-shadow: 0 0 0 5px #fff, 0 1rem 1.75rem -0.75rem rgb(7 29 53 / 0.4); transition: box-shadow 0.5s; }
+.med .stage-photo .shot img { transition: scale 1.2s var(--slow); }
+.med .stages [data-now] .stage-photo { box-shadow: 0 0 0 5px var(--cyan), 0 1.25rem 2rem -0.75rem rgb(20 93 160 / 0.55); }
+.med .stages [data-now] .stage-photo .shot img { scale: 1.05; }
+.med .stages h3 { margin-block-start: 1.375rem; font-size: 1.5625rem; transition: color 0.4s; }
+.med .stages [data-now] h3 { color: var(--blue); }
+.med .stages p { margin-block-start: 0.5rem; }
+@media (min-width: 64rem) {
+  .med .stages { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6.5rem clamp(2.5rem, 5cqi, 4.5rem); padding: 0.5rem 5.5rem 0; }
+}
+.med .hospital { display: grid; gap: 2rem; padding: clamp(1.25rem, 0.75rem + 2.4vw, 2.75rem); border-radius: 5px; background: var(--navy); color: var(--porcelain); --accent: var(--cyan); --soft: #b9cbdc; }
+.med .hospital-photo { aspect-ratio: 3 / 2; }
+.med .hospital-text { display: grid; align-content: start; gap: 1.5rem; }
+.med .hospital dl { display: grid; gap: 1.25rem 2.5rem; }
+.med .hospital dt { font: 650 1.25rem/1.25 var(--serif); }
+.med .hospital dd { margin-block-start: 0.25rem; line-height: 1.55; color: var(--soft); }
+.med .hospital p { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+.med .hospital :focus-visible { outline-color: var(--cyan); }
+@media (min-width: 40rem) { .med .hospital dl { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) {
+  .med .hospital { grid-template-columns: 34rem minmax(0, 1fr); column-gap: 3.5rem; align-items: center; }
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) { .med .hospital { grid-template-columns: 24rem minmax(0, 1fr); column-gap: 2.5rem; } }
+
+/* ── Partners ── */
+.med .partners { display: grid; gap: 1.25rem; margin-block-start: 2.25rem; }
+.med .partners .drift-run ul { block-size: 7.5rem; }
+
+/* ── The Dean ── */
+.med .dean-wall { position: absolute; inset: 0 0 auto; block-size: 22rem; overflow: clip; background: linear-gradient(120deg, #0b2947, #123f6d); }
+.med .dean-wall .at-wall { inset: 50% auto auto 50%; block-size: 130%; margin-inline-start: -3rem; translate: 0 -50%; color: var(--cyan); opacity: 0.16; }
+.med .dean { display: grid; gap: 1.25rem; }
+.med .dean-photo { inline-size: min(100%, 22.5rem); aspect-ratio: 360 / 440; box-shadow: 0 1.5rem 2.5rem -1rem rgb(3 14 28 / 0.6); }
+/* Brushed steel, four screws, engraved letters */
+.med .plate { position: relative; inline-size: min(100%, 26rem); padding: 1.375rem 2rem 1.25rem; border-radius: 3px; background: radial-gradient(circle at 0.75rem 0.75rem, #6d7c89 2.5px, #fff 3px 3.5px, transparent 4px), radial-gradient(circle at calc(100% - 0.75rem) 0.75rem, #6d7c89 2.5px, #fff 3px 3.5px, transparent 4px), radial-gradient(circle at 0.75rem calc(100% - 0.75rem), #6d7c89 2.5px, #fff 3px 3.5px, transparent 4px), radial-gradient(circle at calc(100% - 0.75rem) calc(100% - 0.75rem), #6d7c89 2.5px, #fff 3px 3.5px, transparent 4px), linear-gradient(105deg, #dfe6ec, #f8fafb 32%, #cdd7df 58%, #eef2f5 84%, #d3dce3); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #9aa9b6, 0 0.75rem 1.5rem -0.5rem rgb(3 14 28 / 0.55); line-height: 1.45; }
+.med .plate h3 { font-size: 1.625rem; text-shadow: 0 1px 0 #fff; }
+.med .plate p { font-weight: 600; text-shadow: 0 1px 0 #fff; }
+.med .plate .plate-small { margin-block-start: 0.25rem; font-size: 0.9375rem; font-weight: 500; }
+/* The message as a letter: a white sheet with a second one under it, the drawn heart as its watermark */
+.med .letter { position: relative; isolation: isolate; display: grid; align-content: start; gap: 1.5rem; padding: 2rem 1.5rem 0; box-shadow: 0 0 0 1px rgb(20 93 160 / 0.1), 0 2rem 3.5rem -1.5rem rgb(7 29 53 / 0.42); }
+.med .letter::before { content: ""; position: absolute; z-index: -2; inset: 0.5rem -0.25rem -0.375rem 0.375rem; rotate: 0.7deg; background: #fdfefe; box-shadow: 0 0 0 1px rgb(20 93 160 / 0.12), 0 1.25rem 2rem -1rem rgb(7 29 53 / 0.3); }
+.med .letter::after { content: ""; position: absolute; z-index: -2; inset: 0; background: linear-gradient(170deg, #fff 55%, #f4f8fc); }
+.med .letter-mark { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.med .letter-mark span { position: absolute; z-index: 1; inset: -8% -5rem auto auto; block-size: 120%; background: var(--blue); -webkit-mask: var(--plate) 50% / contain no-repeat; mask: var(--plate) 50% / contain no-repeat; opacity: 0.085; }
+.med .letter h2 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.375rem); }
+.med .letter blockquote { position: relative; padding-block-start: 2.75rem; font: 500 clamp(1.5rem, 1.05rem + 1.5vw, 2.125rem)/1.38 var(--serif); letter-spacing: -0.012em; color: var(--night); text-wrap: pretty; }
+.med .letter blockquote::before { content: "\201C"; position: absolute; inset: 0 auto auto -0.375rem; block-size: 2.5rem; font: 700 7rem/0.92 var(--serif); color: var(--crimson); }
+.med .letter blockquote strong { font-weight: 650; color: var(--crimson); }
+.med .letter details { border-block-start: 1px solid var(--rule); }
+.med .dean-ways { display: grid; gap: 0 2.5rem; margin-inline: -1.5rem; padding: 0.875rem 1.5rem; background: var(--night); color: var(--porcelain); --accent: var(--cyan); --soft: #b9cbdc; }
+.med .dean-ways li { display: flex; align-items: center; gap: 0.875rem; padding-block: 0.5rem; }
+.med .dean-ways li > svg { flex: none; color: var(--cyan); }
+.med .dean-ways p { display: grid; line-height: 1.4; }
+.med .dean-ways p a { font-weight: 700; text-decoration-color: rgb(81 213 229 / 0.5); text-underline-offset: 0.3em; overflow-wrap: anywhere; }
+.med .dean-ways p a:hover { color: var(--cyan); }
+.med .dean-ways p span { font-size: 0.9375rem; color: var(--soft); }
+.med .dean-ways :focus-visible { outline-color: var(--cyan); }
+@media (min-width: 64rem) {
+  .med .dean-wall { inset: 0 auto 0 0; inline-size: calc((100cqi - var(--in)) / 2 + 35rem); block-size: auto; }
+  .med .dean-wall .at-wall { inset-inline-start: auto; inset-inline-end: -8rem; margin: 0; block-size: 112%; }
+  .med .dean { grid-template-columns: 26rem minmax(0, 1fr); column-gap: 4rem; align-items: start; }
+  .med .dean-photo { grid-area: 1 / 1; }
+  .med .plate { grid-area: 2 / 1; }
+  .med .letter { grid-area: 1 / 2 / 3 / 3; align-self: center; gap: 1.75rem; padding: 3rem 3.5rem 0; }
+  .med .dean-ways { display: flex; flex-wrap: wrap; justify-content: space-between; margin-inline: -3.5rem; padding: 1.125rem 3.5rem; }
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) { .med .dean-wall { inline-size: calc((100cqi - var(--in)) / 2 + 28rem); } .med .dean { grid-template-columns: 22.5rem minmax(0, 1fr); column-gap: 2.5rem; } .med .letter { padding-inline: 2.25rem; } .med .dean-ways { margin-inline: -2.25rem; padding-inline: 2.25rem; } }
+
+/* ── The teachers ── */
+.med .people-head { z-index: 3; display: grid; gap: 1.5rem; margin-block-end: 2.5rem; }
+.med .people-find { display: grid; gap: 1rem; }
+.med .people-find :is(label, .choice) { position: relative; display: grid; align-content: start; gap: 0.375rem; font-size: 0.9375rem; font-weight: 700; }
+.med .people-find :is(.choice-field, input) { inline-size: 100%; min-block-size: 3.25rem; padding-inline: 1.125rem; border: 1px solid #7f9ab5; border-radius: 4px; background-color: #fff; color: var(--ink); font: 500 1rem/1.3 var(--sans); }
+.med .people-find :is(.choice-field, input):hover { border-color: var(--blue); }
+.med .choice-field { display: flex; align-items: center; justify-content: space-between; gap: 1rem; text-align: start; cursor: pointer; }
+.med .choice-field span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.med .choice-field svg { flex: none; fill: none; stroke: var(--blue); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.25s var(--slow); }
+.med .choice-field[aria-expanded="true"] { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+.med .choice-field[aria-expanded="true"] svg { rotate: 180deg; }
+.med .choice-list { position: absolute; z-index: 5; inset: calc(100% + 0.375rem) 0 auto; max-block-size: 23rem; padding: 0.5rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #9cb6ce transparent; border: 1px solid #b7cbde; border-radius: 6px; background: #fff; box-shadow: 0 1.5rem 3rem -0.75rem rgb(7 29 53 / 0.36); font-size: 1rem; font-weight: 500; animation: med-drop 0.22s var(--slow); }
+@keyframes med-drop { from { opacity: 0; translate: 0 -0.5rem; } }
+.med .choice-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 2.75rem; padding: 0.375rem 0.75rem; border-radius: 4px; line-height: 1.3; cursor: pointer; }
+.med .choice-list li small { flex: none; font-size: 0.9375rem; font-variant-numeric: lining-nums tabular-nums; color: var(--soft); }
+.med .choice-list li[data-at] { background: var(--pale); }
+.med .choice-list li[aria-selected="true"] { background: var(--blue); color: #fff; font-weight: 700; }
+.med .choice-list li[aria-selected="true"] small { color: #d9e8f6; }
+.med .choice-list li[aria-selected="true"][data-at] { background: #0e4a82; }
+.med .people-row { position: relative; inline-size: 100cqi; margin-inline: calc(50% - 50cqi); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.med .people-row::-webkit-scrollbar { display: none; }
+.med .people-row > ul { display: flex; gap: 1.25rem; inline-size: max-content; min-block-size: 27.5rem; padding: 0.25rem max(var(--space-gutter), (100cqi - 90rem) / 2) 2.25rem; }
+.med .people-row li { --group: var(--blue); flex: none; display: grid; inline-size: 15.375rem; }
+.med .people-row li.of-pre { --group: #0f7484; }
+.med .people-row li.of-clinical { --group: var(--crimson); }
+.med .people-row a { display: grid; grid-template-rows: auto auto 1fr auto; overflow: hidden; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px rgb(20 93 160 / 0.13), 0 0.75rem 1.5rem -0.875rem rgb(7 29 53 / 0.3); line-height: 1.4; text-decoration: none; transition: translate 0.35s var(--slow), box-shadow 0.35s; }
+.med .people-row a:hover { translate: 0 -0.25rem; box-shadow: 0 0 0 1px rgb(20 93 160 / 0.2), 0 1.25rem 1.75rem -0.75rem rgb(7 29 53 / 0.4); }
+.med .people-row a:focus-visible { outline-offset: -3px; }
+/* The portrait stands before a plain ground, like the backdrop of an official photograph */
+.med .portrait { display: grid; place-items: end center; block-size: 17.375rem; padding: 1.125rem 1.125rem 0; background: linear-gradient(180deg, #dbe7f2, #f1f6fa); }
+.med .portrait img { inline-size: 13.125rem; block-size: 16.25rem; object-fit: cover; object-position: 50% 0; }
+.med .portrait.small { place-items: center; }
+.med .portrait.small img { inline-size: auto; block-size: auto; max-inline-size: 100%; }
+.med .people-row strong { margin: 1rem 1.125rem 0; font: 650 1.1875rem/1.25 var(--serif); }
+.med .people-row a:hover strong { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+.med .people-role { margin: 0.25rem 1.125rem 1rem; font-size: 0.9375rem; color: var(--soft); }
+.med .people-area { display: grid; align-items: center; min-block-size: 3.25rem; padding: 0.375rem 1.125rem; background: var(--group); color: #fff; font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+.med .people-none { padding: 2rem var(--space-gutter) 2rem; font-size: 1.125rem; text-align: center; }
+@media (min-width: 48rem) { .med .people-find { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) { .med .people-head { grid-template-columns: minmax(0, 1fr) minmax(0, 38rem); align-items: end; } }
+
+/* ── Alumni ── */
+.med .alumni { display: grid; gap: 1.75rem; }
+.med .convocation img { inline-size: 100%; block-size: auto; }
+.med .convocation figcaption { margin-block-start: 0.75rem; font-size: 0.9375rem; line-height: 1.5; color: var(--soft); }
+.med .voices li { padding-block: 1.5rem; }
+.med .voices li + li { border-block-start: 1px solid var(--rule); }
+.med .voices figure { display: grid; gap: 0.75rem; }
+.med .voices figcaption { display: grid; gap: 0.125rem; font-size: 0.9375rem; line-height: 1.5; color: var(--soft); }
+.med .voices strong { font: 650 1.5rem/1.2 var(--serif); letter-spacing: -0.012em; color: var(--ink); }
+.med .voices p { font: 400 1.1875rem/1.5 var(--serif); color: var(--soft); text-wrap: pretty; }
+.med .voices b { font-weight: 550; color: var(--ink); }
+.med .alumni .way { justify-self: start; }
+@media (min-width: 64rem) {
+  .med .alumni { grid-template-columns: min(46rem, 50cqi) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: clamp(2.5rem, 5.5cqi, 6rem); row-gap: 1.25rem; }
+  .med .alumni > :is(h2, .convocation, .way) { grid-column: 1; }
+  .med .alumni .voices { grid-row: 1 / span 3; grid-column: 2; align-self: center; }
+  .med .alumni .way { align-self: start; }
+}
+
+/* ── Questions ── */
+.med .faq { display: grid; gap: 2rem; justify-items: start; }
+.med .faq-columns { display: grid; inline-size: 100%; }
+.med .faq details { border-block-end: 1px solid var(--rule); }
+.med .faq-columns > div:first-child details:first-child { border-block-start: 1px solid var(--rule); }
+.med .faq summary { min-block-size: 4rem; padding-block: 0.875rem; }
+.med .faq details p { max-inline-size: 38rem; padding-block-end: 1.375rem; }
+@media (min-width: 64rem) { .med .faq-columns { grid-template-columns: 1fr 1fr; column-gap: 5rem; align-items: start; } .med .faq-columns > div details:first-child { border-block-start: 1px solid var(--rule); } }
+
+/* ── Recognition and the NMC ── */
+.med .marks-head { display: grid; gap: 0.75rem; }
+.med .marks-head p { max-inline-size: 44rem; font-size: 1.125rem; }
+.med .marks-band { display: grid; gap: 1.25rem; margin-block: 2.25rem 2rem; padding-block: 2rem; background: linear-gradient(180deg, #dce9f5, var(--pale)); }
+.med .marks-band .drift-run ul { align-items: stretch; gap: 1.25rem; padding-inline-end: 1.25rem; }
+.med .mark { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 0.75rem; inline-size: 15rem; padding: 1.375rem 1rem 1.125rem; border-radius: 4px; background: #fff; text-align: center; }
+.med .mark span { display: grid; place-items: center; min-block-size: 7.5rem; }
+.med .mark small { font-size: 1rem; font-weight: 600; line-height: 1.35; }
+/* A document: a sheet with its corner turned down */
+.med .paper { display: grid; inline-size: 17.5rem; }
+.med .paper a { position: relative; display: grid; align-content: start; gap: 0.25rem; min-block-size: 7rem; padding: 1.125rem 2.25rem 1.125rem 1.25rem; background: linear-gradient(225deg, transparent 1.0625rem, #fff 0); line-height: 1.35; text-decoration: none; }
+.med .paper a::before { content: ""; position: absolute; inset: 0 0 auto auto; inline-size: 1.5rem; block-size: 1.5rem; background: linear-gradient(45deg, #9dbfdd 50%, transparent 0); }
+.med .paper a:focus-visible { outline-offset: -3px; }
+.med .paper small { font-size: 0.875rem; font-weight: 600; color: var(--blue); }
+.med .paper strong { max-inline-size: none; font: 650 1.125rem/1.3 var(--serif); letter-spacing: 0; color: var(--ink); }
+.med .paper a:hover strong { color: var(--crimson); text-decoration: underline; text-underline-offset: 0.2em; }
+.med .marks-all { display: grid; gap: 1.5rem; scroll-margin-block-start: calc(var(--header-height) + 1rem); }
+.med .marks-all details { border-block: 1px solid var(--rule); }
+.med .nmc-docs { gap: 1.75rem 2.5rem; padding-block: 0.75rem 1.75rem; }
+.med .nmc-docs h3 { font: 700 1.0625rem/1.4 var(--sans); letter-spacing: 0; }
+.med .nmc-docs li { margin-block-start: 0.25rem; }
+.med .nmc-docs li a { display: inline-block; padding-block: 0.25rem; line-height: 1.45; text-decoration-color: color-mix(in srgb, var(--blue) 45%, transparent); text-underline-offset: 0.25em; }
+.med .nmc-docs li a:hover { color: var(--blue); text-decoration-color: currentColor; }
+.med .months ul { display: flex; flex-wrap: wrap; gap: 0 1.375rem; }
+.med .months p { margin-block-start: 0.5rem; font-weight: 600; color: var(--soft); }
+@media (min-width: 40rem) { .med .nmc-docs { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) { .med .nmc-docs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ── The end ── */
+.med .closing { position: relative; padding-block: var(--pad) 2rem; overflow: clip; }
+.med .closing-in { display: grid; gap: 3rem; }
+.med .closing-ask { display: grid; align-content: start; justify-items: start; gap: 1.25rem; }
+.med .closing-ask .acts { margin-block-start: 0.75rem; }
+.med .desk li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 1.125rem; padding-block: 1rem; border-block-start: 1px solid var(--rule); }
+.med .desk li > svg { margin-block-start: 0.25rem; color: var(--cyan); }
+.med .desk a { font-weight: 700; text-decoration-color: rgb(81 213 229 / 0.5); text-underline-offset: 0.28em; overflow-wrap: anywhere; }
+.med .desk a:hover { color: var(--cyan); }
+.med .desk :is(span, p > a + a) { display: block; }
+.med .desk span { font-size: 0.9375rem; color: var(--soft); }
+.med .desk span a { font-weight: 600; }
+.med .credit { font-size: 0.875rem; line-height: 1.5; color: #a9bdd0; }
+@media (min-width: 64rem) { .med .closing-in { grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); column-gap: 6rem; } .med .credit { grid-column: 1 / -1; } }
+
+@media (prefers-reduced-motion: reduce) { .med *, .med *::before, .med *::after { animation: none !important; transition: none !important; } }

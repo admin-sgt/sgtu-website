@@ -1,0 +1,7 @@
+---
+/** Documents and links in rows, each group under its name. */
+import type { Link } from "@/data/schools/types";
+type Props = { groups: { title: string; note?: string; items: Link[] }[] };
+const { groups } = Astro.props;
+---
+<dl class="i-docs">{groups.map((g) => <div><dt>{g.title}{g.note && <small>{g.note}</small>}</dt><dd>{g.items.map((l) => <><a href={l.href}>{l.label}</a> </>)}</dd></div>)}</dl>

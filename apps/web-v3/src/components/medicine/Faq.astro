@@ -1,0 +1,13 @@
+---
+/** Questions and official answers in two columns, all closed. */
+import type { FaqBlock } from "@/data/schools/types";
+import { live } from "@/data/site";
+import Icon from "@/components/Icon.astro";
+type Props = { block: FaqBlock };
+const { block: b } = Astro.props, half = Math.ceil(b.items.length / 2);
+---
+<div class="in faq">
+  <h2 id={`${b.id}-title`}>{b.title}</h2>
+  <div class="faq-columns">{[b.items.slice(0, half), b.items.slice(half)].map((part) => <div>{part.map((f) => <details><summary>{f.q}<i aria-hidden="true"></i></summary><p>{f.a}</p></details>)}</div>)}</div>
+  <a class="way" href={live("/faq.html")}>All questions on the official site<Icon name="arrow-right" size={18} /></a>
+</div>

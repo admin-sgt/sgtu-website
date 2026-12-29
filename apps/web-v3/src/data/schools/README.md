@@ -145,6 +145,21 @@ to settle is listed at the top of `ayurveda.ts`.
   - `articles.ts` and `more-events.ts`: the reports. A story in `ayurveda-stories.ts` gets its page by itself.
   - `hospital.ts`: the hospital's services and the documents for NCISM.
 
+`/medicine` (Faculty of Medicine & Health Sciences) has its own layout: `src/pages/medicine.astro`, `src/components/medicine/` and
+`src/styles/school-medicine.css`. Its content is `medicine.ts`, with `medicine-programmes.ts`, `medicine-details.ts` (departments,
+hospital, NMC documents), `medicine-people.ts` (the directory) and `medicine-stories.ts` (the news) beside it.
+- **Photographs** are in `src/media/schools/medicine/`: `photos/`, `stories/`, `faculty/` (named like the official profile). One that
+  is missing stops the build.
+- **Organs** are rendered from BodyParts3D; the credit in `Closing.astro` has to stay on every page that shows one.
+- **Inner pages** (`/medicine/programmes/…`, `departments/…`, `professors/…`, `news-and-events/…`, `our-team`, `meet-the-dean`,
+  `hospital`, `placements`, `nmc`) are in `src/pages/medicine/`, with their styles in `src/styles/school-medicine-pages.css`. Their
+  content and parts are in `src/medicine/`:
+  - `pages.ts`: `here()` turns an official address into our own page where there is one. Put every official link through it.
+  - `team.json`: what each teacher's official page says. Names, order and designations come from `medicine-people.ts`.
+  - `programme-texts.ts`, `department-texts.ts`: the longer texts. A new programme or department needs an entry in its own.
+  - `hospital.ts`, `nmc.ts`: the hospital's services; students admitted, timetables and results for the NMC.
+  - A story in `medicine-stories.ts` gets its page by itself.
+
 The page template (`src/pages/[school].astro`) is the same for every school. Coordinators change
 content, never layout.
 

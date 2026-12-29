@@ -1,0 +1,28 @@
+---
+/**
+ * The organ a department cares for, rendered from BodyParts3D, with its parts named at the sides. The credit in Closing.astro has to stay on
+ * every page that shows one.
+ */
+import type { Bodily } from "@/data/schools/medicine-details";
+import { Image } from "astro:assets";
+import { model } from "./content";
+type Props = { of: Bodily; eager?: boolean };
+const { of: d, eager } = Astro.props;
+/** The organ's stage is 768 by 430; its picture stands in the middle, as high as the stage. A name goes to the nearer side, never on top of another. */
+const STAGE = { w: 768, h: 430, left: 169 };
+function named(d: Bodily) {
+  const marks = d.labels.map(([text, x, y]) => ({ text, right: x >= 0.5, x: STAGE.left + x * STAGE.h, y: y * STAGE.h, at: 0 }));
+  for (const right of [false, true]) {
+    const side = marks.filter((m) => m.right === right).sort((a, z) => a.y - z.y), GAP = 52;
+    side.forEach((m, i) => { m.at = Math.max(m.y, 34, i ? side[i - 1]!.at + GAP : 0); });
+    for (let i = side.length - 1; i >= 0; i--) side[i]!.at = Math.min(side[i]!.at, i === side.length - 1 ? STAGE.h - 8 : side[i + 1]!.at - GAP);
+  }
+  return marks;
+}
+const names = named(d);
+---
+<figure class="organ">
+  <Image src={model("organs", d.id)} alt={d.organ} widths={[440, 660, 900]} sizes="(min-width: 64rem) 30rem, 92vw" quality={88} loading={eager ? "eager" : "lazy"} />
+  <svg viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true">{names.map((m) => { const from = m.right ? STAGE.w : 0, turn = m.right ? STAGE.w - 132 : 132, path = `M${from} ${m.at.toFixed(1)}H${m.right ? Math.max(turn, m.x + 14).toFixed(1) : Math.min(turn, m.x - 14).toFixed(1)}L${m.x.toFixed(1)} ${m.y.toFixed(1)}`; return <><path class="under" d={path} /><path d={path} /><circle cx={m.x.toFixed(1)} cy={m.y.toFixed(1)} r="4.5" /></>; })}</svg>
+  <figcaption>{names.map((m) => <span class={m.right ? "right" : "left"} style={`--y:${(m.at / STAGE.h).toFixed(4)}`}>{m.text}</span>)}</figcaption>
+</figure>

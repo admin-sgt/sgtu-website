@@ -1,0 +1,29 @@
+---
+/** The end of the page: apply or ask, and every way to reach the faculty. The credit for the anatomical models has to stay. */
+import Icon from "@/components/Icon.astro";
+import { contact as office } from "@/data/admissions";
+import { dean } from "@/data/schools/medicine-details";
+import type { School } from "@/data/schools/types";
+import { site } from "@/data/site";
+import Ground from "./Ground.astro";
+type Props = { school: School };
+const { school } = Astro.props, c = school.contact;
+---
+<section class="closing dark" id="contact" aria-labelledby="contact-title">
+  <Ground is="heart" at="closing" />
+  <div class="in closing-in">
+    <div class="closing-ask">
+      <h2 id="contact-title">{c.title}</h2>
+      <p class="lead">{c.text}</p>
+      <div class="acts"><a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a><a class="way" href="/admission-open#apply">Send an enquiry<Icon name="arrow-right" size={18} /></a></div>
+    </div>
+    <ul role="list" class="desk">
+      <li><Icon name="phone" size={22} /><p><a href={site.tollFreeHref}>{site.tollFree}</a><span>Admissions, toll-free. {office.hours}</span></p></li>
+      <li><Icon name="phone" size={22} /><p><a href={dean.phoneHref}>{dean.phone}</a><span>The faculty's office, extensions {dean.extensions}</span></p></li>
+      <li><Icon name="whatsapp" size={22} /><p><a href={site.whatsapp} rel="noopener">WhatsApp</a><span>Chat with a counsellor</span></p></li>
+      <li><Icon name="mail" size={22} /><p>{c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}<a href={`mailto:${dean.email}`}>{dean.email}</a></p></li>
+      <li><Icon name="map-pin" size={22} /><p><a href={site.directionsUrl} rel="noopener">{c.place}</a><span><a href={site.mapUrl}>Campus map (PDF)</a></span></p></li>
+    </ul>
+    <p class="credit">Heart, figure and organs adapted from <a href="https://lifesciencedb.jp/bp3d/" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a>.</p>
+  </div>
+</section>
