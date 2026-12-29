@@ -9,10 +9,12 @@ import {
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, SRGBColorSpace, Vector3, WebGLRenderer,
 } from "three";
 import { flat, form, formIds, pose, type FormId } from "./forms";
+import { reach } from "./headphones";
+import { headphones } from "./headphones-gl";
 
-/** Points across the sheet. 180 puts one on every crease of the leaflet and the lamp. */
+/** Points across the sheet. 180 puts one on every crease of the leaflet. */
 const NU = 180, NV = 96;
-export const stock: Record<FormId, string> = { fashion: "#fdda24", communication: "#0063a8", interior: "#cda673", product: "#ef426f", animation: "#0b1a24" };
+export const stock: Record<FormId, string> = { fashion: "#fdda24", communication: "#0063a8", interior: "#cda673", product: "#dc3a66", animation: "#0b1a24" };
 
 /** What is printed on the sheet: each subject's own working marks. */
 function print(id: FormId) {
@@ -44,8 +46,10 @@ function print(id: FormId) {
       g.stroke();
     }
   } else if (id === "product") {
-    g.strokeStyle = "rgb(255 255 255 / .5)"; g.lineWidth = 2;
-    for (let i = 0; i <= 18; i++) line((i / 18) * S, 0, (i / 18) * S, S);
+    // Covered on top, padded underneath, and stitched along both edges.
+    g.fillStyle = "#15232d"; g.fillRect(0, 0, S, S * 0.27); g.fillRect(0, S * 0.73, S, S * 0.27);
+    g.strokeStyle = "rgb(255 255 255 / .85)"; g.lineWidth = 5; g.setLineDash([9, 6]);
+    line(0, S * 0.34, S, S * 0.34); line(0, S * 0.66, S, S * 0.66);
   } else {
     const n = 12, w = S / n;
     for (let i = 0; i < n; i++) {
@@ -103,10 +107,20 @@ export function foldingSheet(host: HTMLElement, first: FormId) {
   let now: FormId = first, from = new Float32Array(target(first)), t = 1, last = 0, frame = 0, seen = false, dirty = true;
   const turn = { y: pose[first][0], ty: pose[first][0], px: 0 };
 
+  /* Product design is the one form with more to it than the sheet, which is the band of its headphones. The rest is made ready
+     while nothing else is going on. `stage` is how far it has come: 0 is not there, 1 is put together, 2 is taken apart. */
+  let phones: ReturnType<typeof headphones> | undefined, stage = 0;
+  const makePhones = () => {
+    if (phones) return;
+    scene.add((phones = headphones(renderer)).all);
+    phones.set(stage);
+    renderer.compileAsync(scene, camera).catch(() => {});
+  };
+
   /* Every form is framed to fill the host, whatever its proportions: how far to zoom in, how far to slide the picture, and
      where the ground is. The canvas may be larger than the host, to the right and below, so that shadows are not cut off. */
   type Frame = [zoom: number, x: number, y: number, ground: number];
-  const SWAY = 0.45, TOP = 0.03, BOTTOM = 0.075, SIDE = 0.03;
+  const SWAY = { fashion: 0.45, communication: 0.45, interior: 0.45, product: 0.3, animation: 0.45 }, TOP = 0.03, BOTTOM = 0.075, SIDE = 0.03;
   let frames: Partial<Record<FormId, Frame>> = {}, view: Frame = [1, 0, 0, -1], held: Frame = view;
   const q = new Vector3();
   /** Where a point of the sheet lands on the canvas, -1 to 1 each way, once the sheet is turned by `a`. */
@@ -116,8 +130,9 @@ export function foldingSheet(host: HTMLElement, first: FormId) {
     camera.zoom = 1; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     let l = Infinity, r = -Infinity, b = Infinity, t = -Infinity, low = 0;
     // Room for the form as the mouse turns it from side to side.
-    for (const by of [-SWAY, 0, SWAY]) for (let j = 0; j <= 16; j++) for (let i = 0; i <= 48; i++) {
-      const at = form(id, i / 48, j / 16);
+    const points = id === "product" ? [...reach] : [];
+    for (let j = 0; j <= 16; j++) for (let i = 0; i <= 48; i++) points.push(form(id, i / 48, j / 16));
+    for (const by of [-SWAY[id], 0, SWAY[id]]) for (const at of points) {
       land(...at, pose[id][0] + by);
       low = Math.min(low, at[1]);
       l = Math.min(l, q.x); r = Math.max(r, q.x); b = Math.min(b, q.y); t = Math.max(t, q.y);
@@ -137,7 +152,7 @@ export function foldingSheet(host: HTMLElement, first: FormId) {
   function tick(time: number) {
     frame = 0;
     const dt = Math.min(0.05, (time - last) / 1000 || 0.016); last = time;
-    const goal = turn.ty + turn.px;
+    const goal = turn.ty + turn.px * SWAY[now], due = now === "product" && t > 0.58 ? 2 : 0;
     if (Math.abs(goal - turn.y) > 0.0008) { turn.y += (goal - turn.y) * (1 - Math.exp(-dt * 5)); dirty = true; }
     if (t < 1) {
       t = Math.min(1, t + dt / 1.15);
@@ -163,8 +178,13 @@ export function foldingSheet(host: HTMLElement, first: FormId) {
       view = [view[0] * back, view[1] * back, view[2] * back, low];
       aim();
     }
-    if (dirty) { mesh.rotation.y = turn.y; renderer.render(scene, camera); dirty = false; }
-    if (t < 1 || Math.abs(goal - turn.y) > 0.0008) ask(); else last = 0;
+    if (stage !== due) {
+      if (due) makePhones();
+      stage = still ? due : due ? Math.min(due, stage + dt * (stage < 1 ? 2.2 : 0.95)) : Math.max(0, stage - dt * 5);
+      phones!.set(stage); dirty = true;
+    }
+    if (dirty) { mesh.rotation.y = turn.y; if (phones) phones.all.rotation.y = turn.y; renderer.render(scene, camera); dirty = false; }
+    if (t < 1 || stage !== due || Math.abs(goal - turn.y) > 0.0008) ask(); else last = 0;
   }
   const show = (id: FormId) => {
     if (id === now) return;
@@ -173,15 +193,16 @@ export function foldingSheet(host: HTMLElement, first: FormId) {
     if (still) turn.y = turn.ty;
     ask();
   };
-  if (!still) host.closest("section")?.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; turn.px = (e.clientX / innerWidth - 0.5) * 2 * SWAY; ask(); }, { passive: true });
+  if (!still) host.closest("section")?.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; turn.px = (e.clientX / innerWidth - 0.5) * 2; ask(); }, { passive: true });
   const ro = new ResizeObserver(fit); ro.observe(host);
   const io = new IntersectionObserver((es) => { const e = es.at(-1)!; seen = e.isIntersecting; if (seen) { dirty = true; ask(); } }); io.observe(host);
   canvas.addEventListener("webglcontextlost", () => { delete host.dataset.gl; });
   addEventListener("pagehide", (e) => {
     if (e.persisted) return;
     ro.disconnect(); io.disconnect(); cancelAnimationFrame(frame);
-    geo.dispose(); paper.dispose(); formIds.forEach((i) => prints[i]?.dispose()); renderer.dispose();
+    phones?.dispose(); geo.dispose(); paper.dispose(); formIds.forEach((i) => prints[i]?.dispose()); renderer.dispose();
   });
   fit();
+  (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 600)))(makePhones);
   return show;
 }

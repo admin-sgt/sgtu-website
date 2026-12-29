@@ -12,6 +12,16 @@ Each school's microsite home is one content file here:
 `/design` has its own layout: `src/pages/design.astro`, `src/components/design/` and
 `src/styles/school-design.css`. Its content is still `design.ts`, edited like any other school's; the asterisks in
 titles are ignored there, because that page sets its headings by weight instead of italics.
+- **News**: every event takes its turn, newest first, not only the latest 4. They are in `design-events.ts`; a new one needs
+  a line there and a photo in `src/media/schools/design/events/`.
+- **Careers**: everyone in `alumni` walks past in one line. A portrait less than 240 pixels wide is shown small and round.
+- **People**: everyone in the list walks past in one line, in its order. Someone photographed against a grey wall, or from further away than
+  the rest, has a cut-out in `src/media/schools/design/teachers/cut/`, 480 × 672 and named after them
+  (`mr-robin-singh.webp`). Without one the photo is shown as it is.
+- **Inner pages** (`/design/programmes/…`, `/design/professors/…`, `/design/news-and-events/…`, labs, placements and the rest)
+  are in `src/pages/design/`, with their styles in `src/styles/school-design-pages.css`. Their content is in `src/design/`:
+  `programmes.ts`, `team.json`, `articles.json`, `rooms.ts` and `experts.ts`. A new event needs an entry in `articles.json`
+  as well as its line in `design-events.ts`.
 
 `/business` has its own layout too: `src/pages/business.astro`, `src/components/business/` and
 `src/styles/school-business.css`. Its content is still `business.ts` and `data/programmes.ts`, edited as before.

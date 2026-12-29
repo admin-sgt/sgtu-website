@@ -3,10 +3,31 @@ import { dyeCloth } from "./dye-gl";
 import { heroPicture } from "./hero-gl";
 import { walkRooms } from "./rooms";
 import { swingTags } from "./tags";
+import { walkPast } from "./walk";
+import { runReel } from "./reel";
+import { pauseButton } from "./pause";
+import { schoolBar } from "./bar";
+import { swipeRows } from "./swipe";
+import { photoViewer } from "./viewer";
 import type { FormId } from "./forms";
 
 /* Where a reload has already put the reader, or 0; see the end. */
 const place = scrollY;
+
+/** Photos beyond the edge of a row would load only as they come into it. Once the row is near, this loads each of them a screen's width before that. */
+const loadEarly = (row: HTMLElement) => {
+  const soon = new IntersectionObserver((es) => es.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    (target as HTMLImageElement).loading = "eager";
+    soon.unobserve(target);
+  }), { root: row, rootMargin: "0px 100%" });
+  const near = new IntersectionObserver((es) => {
+    if (!es.at(-1)!.isIntersecting) return;
+    near.disconnect();
+    row.querySelectorAll("img").forEach((img) => soon.observe(img));
+  }, { rootMargin: "800px 0px" });
+  near.observe(row);
+};
 
 /* 1. Hero: from sketch to finished piece. */
 const stage = document.querySelector<HTMLElement>("[data-hero-stage]");
@@ -22,28 +43,8 @@ if (title) {
 const rail = document.querySelector<HTMLElement>("[data-rail]");
 if (rail) swingTags(rail);
 
-/* 3. School menu: mark the part of the page on screen, and carry the site menu once the masthead has gone. */
-const nav = document.querySelector<HTMLElement>("[data-bar]");
-if (nav) {
-  const list = nav.querySelector("ul")!;
-  const links = new Map([...nav.querySelectorAll<HTMLAnchorElement>("ul a")].map((a) => [a.hash.slice(1), a]));
-  /* On a narrow screen the list runs on under Apply: an entry reached with the keyboard comes fully into view. */
-  list.addEventListener("focusin", (e) => (e.target as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" }));
-  const visible = new Set<string>();
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id);
-    const first = [...links.keys()].find((id) => visible.has(id));
-    links.forEach((a, id) => {
-      if (id !== first) return a.removeAttribute("aria-current");
-      if (a.hasAttribute("aria-current")) return;
-      a.setAttribute("aria-current", "true");
-      list.scrollTo({ left: a.offsetLeft - list.offsetLeft - 24 });
-    });
-  }, { rootMargin: "-40% 0px -55% 0px" });
-  links.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
-  const masthead = document.querySelector(".masthead");
-  if (masthead) new IntersectionObserver((es) => nav.toggleAttribute("data-alone", !es.at(-1)!.isIntersecting)).observe(masthead);
-}
+/* 3. School menu. */
+schoolBar();
 
 /* 4. About's drawings and the accreditation box are made in front of you, and the lights go on over the advisory board, once, when they come into view. */
 const playWhenSeen = (els: HTMLElement[], when: IntersectionObserverInit) => {
@@ -66,6 +67,8 @@ if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
     const moves = tile.querySelector("svg")!.getAnimations({ subtree: true });
     if (moves.every((m) => m.playState === "finished")) moves.forEach((m) => { m.currentTime = 0; m.play(); });
   }));
+  /* So are the tools beside the chapters' points. */
+  playWhenSeen([...document.querySelectorAll<HTMLElement>(".points")], { threshold: 0.6 });
   /* The wall and the box can be taller than the screen, so they are judged by their top edges. */
   playWhenSeen([...document.querySelectorAll<HTMLElement>(".board, .approvals")], { rootMargin: "0px 0px -40% 0px" });
 }
@@ -161,57 +164,30 @@ document.querySelectorAll<HTMLElement>("[data-cloth]").forEach(dyeCloth);
 const rooms = document.querySelector<HTMLElement>("[data-rooms]");
 if (rooms) walkRooms(rooms);
 
-/* 8. Studios: open a photograph at full size. Without JavaScript the link opens the image itself. */
-const viewer = document.querySelector<HTMLDialogElement>("[data-viewer]");
-if (viewer) {
-  const items = [...document.querySelectorAll<HTMLAnchorElement>("[data-view]")];
-  const img = viewer.querySelector("img")!, title = viewer.querySelector("[data-title]")!, text = viewer.querySelector("[data-text]")!, place = viewer.querySelector("[data-place]")!;
-  let at = 0;
-  const open = (i: number) => {
-    at = (i + items.length) % items.length;
-    const a = items[at];
-    img.src = a.href; img.alt = a.dataset.alt ?? "";
-    title.textContent = a.dataset.title ?? ""; text.textContent = a.dataset.text ?? ""; place.textContent = `${at + 1} of ${items.length}`;
-    if (!viewer.open) viewer.showModal();
-  };
-  items.forEach((a, i) => a.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); open(i); }));
-  viewer.querySelector("[data-prev]")!.addEventListener("click", () => open(at - 1));
-  viewer.querySelector("[data-next]")!.addEventListener("click", () => open(at + 1));
-  viewer.querySelector("[data-close]")!.addEventListener("click", () => viewer.close());
-  viewer.addEventListener("click", (e) => { if (e.target === viewer) viewer.close(); });
-  viewer.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") open(at - 1); if (e.key === "ArrowRight") open(at + 1); });
-  viewer.addEventListener("close", () => { items[at].focus(); img.removeAttribute("src"); });
-}
+/* 8. Studios: open a photograph at full size. */
+photoViewer();
 
-/* 9. Alumni: the faces take turns. A ring is drawn round the one who is speaking for as long as the words take to read; when it closes, the next one speaks. */
+/* 9. News: one event after another. People and Careers: the teachers and the graduates walk past. */
+const reel = document.querySelector<HTMLElement>("[data-reel]");
+if (reel) runReel(reel);
+if (matchMedia("(prefers-reduced-motion: no-preference)").matches) document.querySelectorAll<HTMLElement>("[data-line]:has([data-walk])").forEach(walkPast);
+
+/* 10. Alumni: the faces take turns. A ring is drawn round the one who is speaking for as long as the words take to read; when it closes, the next one speaks. */
 const voices = document.querySelector<HTMLElement>("[data-voices]");
 if (voices && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
   const faces = [...voices.querySelectorAll<HTMLInputElement>("input")];
-  const pause = voices.querySelector<HTMLButtonElement>("[data-pause]")!;
   voices.addEventListener("animationend", (e) => {
     if (e.animationName === "sod-turn") faces[(faces.findIndex((f) => f.checked) + 1) % faces.length].checked = true;
   });
-  pause.addEventListener("click", () => pause.setAttribute("aria-label", voices.toggleAttribute("data-held") ? "Play the quotes" : "Pause the quotes"));
   /* The ring waits while the faces are off the screen. It also waits for someone choosing a face by keyboard (in the CSS). */
   new IntersectionObserver((es) => voices.toggleAttribute("data-away", !es.at(-1)!.isIntersecting), { rootMargin: "-35% 0px" }).observe(voices);
   voices.dataset.turns = voices.dataset.away = "";
-  pause.hidden = false;
+  pauseButton(voices);
 }
 
-/* 10. Industry: where the wall is longer than the screen, it can be scrolled from the keyboard, and the photos past the edge load with the rest instead of when they are swiped to. */
-const sitters = document.querySelector<HTMLElement>("[data-sitters]");
-if (sitters) {
-  new ResizeObserver(() => {
-    const longer = getComputedStyle(sitters).overflowX !== "visible" && sitters.scrollWidth > sitters.clientWidth + 1;
-    if (longer) sitters.tabIndex = 0; else sitters.removeAttribute("tabindex");
-  }).observe(sitters);
-  const near = new IntersectionObserver((es) => {
-    if (!es.at(-1)!.isIntersecting) return;
-    near.disconnect();
-    sitters.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
-  }, { rootMargin: "800px 0px" });
-  near.observe(sitters);
-}
+/* 11. The teachers, the graduates and the advisory board. */
+swipeRows();
+document.querySelectorAll<HTMLElement>("[data-swipe]").forEach(loadEarly);
 
 /* Safari returns to the reader's place before all this runs, and then "corrects" it as the parts above take their size. The place was right: go back to it. */
 const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];

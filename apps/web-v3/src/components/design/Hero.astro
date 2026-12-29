@@ -9,6 +9,7 @@
 import { getImage, Picture } from "astro:assets";
 import Icon from "@/components/Icon.astro";
 import Photo from "@/components/school/Photo.astro";
+import Cutout from "./Cutout.astro";
 import Tape from "./Tape.astro";
 import { pieces, subjectsOf } from "./subjects";
 import { site } from "@/data/site";
@@ -22,6 +23,9 @@ const bays = await Promise.all(subjectsOf(school).map(async (s) => {
   const piece = pieces[s.id];
   return { ...s, piece, model: piece && (await getImage({ src: piece.model, width: 640, format: "avif" })).src };
 }));
+/** The two that recognise the university, with their marks from the accreditations further down the page. */
+const approvals = school.sections.flatMap((s) => (s.kind === "partners" && s.id === "accreditations" ? s.groups.flatMap((g) => g.items) : []));
+const recognised = ["University Grants Commission", "Government of Haryana"].flatMap((name) => approvals.filter((a) => a.name === name && a.logo));
 const photo = { class: "hero-img", eager: true, sizes: "(min-width: 48rem) 50vw, 115vw", widths: [828, 1440, 2000] };
 /** The pieces load at once too, but the photograph goes first. */
 const pic = { alt: "", class: "piece", formats: ["avif", "webp"] as ("avif" | "webp")[], loading: "eager" as const, sizes: "(min-width: 64rem) 21vw, (min-width: 48rem) 36vw, 34vw", widths: [360, 540, 720, 1000] };
@@ -32,6 +36,12 @@ const pic = { alt: "", class: "piece", formats: ["avif", "webp"] as ("avif" | "w
     <h1 id="hero-title">{phrases.map((p, i) => <><span>{p}</span>{i < phrases.length - 1 && " "}</>)}</h1>
     <div class="hero-lead">
       <p>{hero.text}</p>
+      {recognised.length > 0 && (
+        <div class="hero-recognised">
+          <p id="recognised-by">Recognised by</p>
+          <ul aria-labelledby="recognised-by">{recognised.map((r) => <li><Cutout src={r.logo!} width={120} /><span>{r.name}</span></li>)}</ul>
+        </div>
+      )}
       <div class="hero-actions">
         <a class="act act-apply" href={site.applyUrl}>Apply for 2027-28 <Icon name="arrow-right" size={22} /></a>
         <a class="act act-line" href={`#${studyId}`}>Explore Programmes <Icon name="arrow-down" size={20} /></a>

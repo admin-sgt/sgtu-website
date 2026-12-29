@@ -1,33 +1,58 @@
 ---
-/** Shown work and events. The fashion show takes the wall; the rest are listed beside it, newest first. */
+/**
+ * Everything the school has put on or gone out to, newest first, one event after another: one on show, the next three
+ * in line beside it, and a ruler with a mark for each, which shows the place and can be dragged (reel.ts).
+ *
+ * Without JavaScript it is a row of all of them to scroll along.
+ */
 import Photo from "@/components/school/Photo.astro";
+import Pause from "./Pause.astro";
 import { plain } from "./text";
-import type { NewsBlock } from "@/data/schools/types";
+import { here } from "@/design/pages";
+import type { NewsBlock, Photo as Picture } from "@/data/schools/types";
 type Props = { block: NewsBlock };
 const { block: b } = Astro.props;
-const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-const items = [...b.items].sort((x, y) => y.date.localeCompare(x.date)).slice(0, 4);
-const lead = Math.max(0, items.findIndex((n) => /fashion show|paridhanam|exhibition/i.test(n.title)));
-const hung = [items[lead], ...items.filter((_, i) => i !== lead)];
+const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const items = [...b.items].sort((x, y) => y.date.localeCompare(x.date));
+/** Long titles are set smaller, so each fits the same room and the page never moves. */
+const size = (n: number) => (n < 46 ? "l" : n < 74 ? "m" : "s");
+/** Where to look in a picture that is much wider or higher than the frame: a long row of people, or people below a high wall. */
+const shape = ({ src, width = 3, height = 2 }: Picture) => {
+  const r = typeof src === "string" ? width / height : src.width / src.height;
+  return r > 1.9 ? "long" : r < 1.2 ? "tall" : undefined;
+};
+const year = (i: number) => items[i]?.date.slice(0, 4);
 ---
-<div class="wrap-wide news">
+<div class="wrap-wide news" data-reel>
   <header>
     <div>{b.kicker && <p class="kick">{b.kicker}</p>}
     <h2 id={`${b.id}-title`}>{plain(b.title)}</h2></div>
     {b.text && <p class="lead">{b.text}</p>}
-    {b.links?.map((l) => <a class="go" href={l.href}>{l.label}</a>)}
+    {b.links && <div class="news-links">{b.links.map((l) => <a class="go" href={here(l.href)}>{l.label}</a>)}</div>}
   </header>
-  <ul>
-    {hung.map((n, i) => (
-      <li>
-        <a href={n.href}>
-          {n.photo && <Photo photo={n.photo} class="news-img" sizes={i ? "(min-width: 64rem) 17vw, 43vw" : "(min-width: 64rem) 58vw, 100vw"} widths={i ? [240, 480, 720] : [640, 900, 1200]} />}
-          <span class="news-text">
-            <span class="news-meta">{n.tag}<time datetime={n.date}>{fmt(n.date)}</time></span>
-            <strong>{n.title}</strong>
-          </span>
-        </a>
-      </li>
-    ))}
-  </ul>
+  <div class="reel-room">
+    <ul class="reel">
+      {items.map((n, i) => (
+        <li data-at={i < 5 ? i : undefined} data-size={size(n.title.length)}>
+          <a href={here(n.href)}>
+            {n.photo && <span class="reel-pic" data-shape={shape(n.photo)}><Photo photo={n.photo} sizes="(min-width: 104rem) 58rem, (min-width: 64rem) 57vw, 96vw" widths={[480, 720, 960, 1280]} /></span>}
+            <span class="reel-text">
+              <span class="reel-meta">{n.tag}<time datetime={n.date}>{fmt(n.date)}</time></span>
+              <strong>{n.title}</strong>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    {items.length > 1 && (
+      <div class="reel-foot">
+        <div class="ruler" data-ruler style={`--last:${items.length - 1}`}>
+          <span class="ruler-marks" aria-hidden="true">{items.map((_, i) => <span data-year={year(i) !== year(i - 1) ? year(i) : undefined}><i style={`--i:${i}`} /></span>)}</span>
+          <b aria-hidden="true"></b>
+          <input type="range" min="0" max={items.length - 1} value="0" aria-label="Choose an event" />
+        </div>
+        <Pause what="the events" quiet />
+      </div>
+    )}
+  </div>
 </div>

@@ -1,8 +1,12 @@
 ---
 /** A subject's form as a line drawing (forms.ts). Decorative. */
-import { wire, type FormId } from "./forms";
+import Headphones from "./Headphones.astro";
+import { boxed, pose, wire, type FormId } from "./forms";
+import { view, type Place } from "./headphones-lines";
 type Props = { id: FormId; class?: string };
 const { id, class: cls, ...rest } = Astro.props;
-const { d, box } = wire(id);
+/** Product design's is more than one sheet, so it is drawn part by part. */
+const place: Place | undefined = id === "product" ? { turn: pose.product[0], down: pose.product[1], size: 165, at: [200, 200] } : undefined;
+const { d, box } = id === "product" ? { d: "", box: boxed(...view(place!).box) } : wire(id);
 ---
-<svg class={cls} viewBox={box} fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true" {...rest}><path vector-effect="non-scaling-stroke" d={d} /></svg>
+<svg class={cls} viewBox={box} fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true" {...rest}>{place ? <Headphones {...place} /> : <path vector-effect="non-scaling-stroke" d={d} />}</svg>
