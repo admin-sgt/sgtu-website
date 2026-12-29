@@ -1,0 +1,114 @@
+---
+/**
+ * The Dean first (Dean.astro), then the staff: photographs pinned along one red thread that passes
+ * without end. The row is set twice and slides by exactly one copy, so the join never shows. It rests
+ * under the pointer, or while a link in it has focus; "See all" lays everyone out at once.
+ */
+import { Image } from "astro:assets";
+import Dean from "./Dean.astro";
+import { distinguished, staff } from "../people";
+import { links } from "../content";
+import { pic } from "../pic";
+const people = staff.flatMap((s) => s.members);
+const photo = (id: string) => { try { return pic(`people/${id}`); } catch { return null; } };
+const initials = (name: string) => name.replace(/^\S+ /, "").split(" ").map((w) => w[0]).join("");
+---
+<section class="people" id="people" aria-label="Faculty" data-people>
+  <Dean />
+  <div class="staff">
+    <header>
+      <h2 class="title">Our faculty</h2>
+      <p class="doors"><button type="button" class="button" data-all aria-expanded="false" aria-controls="faculty-list" hidden>See all faculty</button></p>
+    </header>
+    <div class="passing" id="faculty-list" data-line>
+      <div class="track">
+        {[false, true].map((copy) => (
+          <ul aria-hidden={copy ? "true" : undefined}>
+            {people.map((p, i) => { const src = photo(p.id), Tag = p.page ? "a" : "div"; return (
+              <li class={`n${i % 5}`}>
+                <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1Q50 19 100 1" /></svg>
+                <Tag href={p.page} tabindex={copy && p.page ? -1 : undefined}>
+                  <span class="pin">{src ? <Image src={src} alt="" widths={[240, 400]} sizes="14rem" loading="lazy" /> : <b class="initials" aria-hidden="true">{initials(p.name)}</b>}</span>
+                  <span class="name">{p.name}</span>
+                  <span class="role">{p.role}</span>
+                  {p.studies && <span class="studies">{p.studies}</span>}
+                </Tag>
+              </li>
+            ); })}
+          </ul>
+        ))}
+      </div>
+    </div>
+    <div class="visitors">
+      <h3 class="head">Distinguished professors</h3>
+      <ul>{distinguished.map((d) => <li><b>{d.name}</b> {d.at}</li>)}</ul>
+      <p><a href={links.directory}>Full staff directory</a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .people { background: var(--wall); overflow-x: clip; }
+  .staff { padding: var(--air) var(--g); }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; }
+  .passing { margin: clamp(1.25rem, 2.4vw, 2.25rem) calc(var(--g) * -1) 0; overflow: hidden; }
+  .track { display: flex; width: max-content; padding-block: 1.1rem 1.5rem; }
+  .track ul { display: flex; flex: none; }
+  .track li { position: relative; flex: none; width: clamp(11.5rem, 16vw, 16rem); padding-inline: clamp(0.6rem, 1vw, 1rem); line-height: 1.25; }
+  /* The thread hangs from each pin to the next, so the pieces make one line. */
+  svg { position: absolute; left: 50%; top: 0; width: 100%; height: 1.5rem; overflow: visible; }
+  path { fill: none; stroke: #b3301a; stroke-width: 2.4; vector-effect: non-scaling-stroke; }
+  .track :is(a, div) { position: relative; display: block; text-decoration: none; }
+  .pin { position: relative; display: block; padding: 0.45rem; background: #fff; box-shadow: 0 1px 2px #0004, 0 0.9rem 1.2rem -0.4rem #1d14175c; transform-origin: 50% 0; transition: transform 0.5s var(--ease); }
+  .pin :global(img), .initials { width: 100%; aspect-ratio: 0.92; object-fit: cover; object-position: 50% 12%; }
+  .initials { display: grid; place-items: center; background: #d5cec3; font: 400 2.75rem / 1 var(--display); }
+  .pin::after { content: ""; position: absolute; left: 50%; top: -0.4rem; width: 0.95rem; height: 0.95rem; margin-left: -0.475rem; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ff9d80, #b3301a 45%, #6f1a0a); box-shadow: 0.15rem 0.4rem 0.35rem #0007; }
+  /* Each photograph hangs a little differently, and swings straight when pointed at. */
+  .n0 .pin { transform: rotate(-1.8deg); } .n1 .pin { transform: rotate(1.3deg); } .n2 .pin { transform: rotate(-0.6deg); } .n3 .pin { transform: rotate(2deg); } .n4 .pin { transform: rotate(-1.2deg); }
+  a:hover .pin { transform: rotate(0); }
+  a:hover .name { color: var(--leather); text-decoration: underline; }
+  .name { display: block; margin-top: 0.9rem; font: 400 1.25rem / 1.15 var(--display); }
+  .role, .studies { display: block; margin-top: 0.25rem; font-size: 1rem; }
+  .role { color: var(--soft); }
+
+  /* Everyone at once. */
+  .passing.all { overflow: visible; margin-inline: 0; }
+  .all .track { display: block; width: auto; animation: none; }
+  .all .track ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 42vw), 1fr)); gap: 2.25rem clamp(0.75rem, 1.6vw, 1.5rem); }
+  .all .track ul[aria-hidden], .all svg { display: none; }
+  .all .track li { width: auto; padding: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .track { animation: pass 95s linear infinite; }
+    .passing:hover .track, .passing:focus-within .track { animation-play-state: paused; }
+    @keyframes pass { to { transform: translateX(-50%); } }
+    .all li { animation: arrive 0.5s var(--ease) both; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(1.5rem); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .passing:not(.all) { overflow-x: auto; } .track ul[aria-hidden] { display: none; } }
+
+  .visitors { display: grid; grid-template-columns: 1fr 2.9fr; gap: 1rem calc(var(--g) * 1.2); margin-top: clamp(2.5rem, 4.4vw, 4.5rem); padding-top: 1.5rem; border-top: 2px solid var(--ink); }
+  .visitors ul { columns: 3; column-gap: 2rem; }
+  .visitors li { break-inside: avoid; padding-bottom: 0.9rem; line-height: 1.32; }
+  .visitors b { display: block; font-weight: 650; }
+  .visitors p { grid-column: 2; }
+  @media (max-width: 61.99rem) { .visitors { grid-template-columns: minmax(0, 1fr); } .visitors p { grid-column: 1; } .visitors ul { columns: 2; } }
+  @media (max-width: 47.99rem) { .visitors ul { columns: 1; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-people]")!, line = root.querySelector<HTMLElement>("[data-line]")!;
+  const all = root.querySelector<HTMLButtonElement>("[data-all]")!;
+  const moves = matchMedia("(prefers-reduced-motion: no-preference)");
+  all.hidden = false;
+  all.addEventListener("click", () => {
+    const on = line.classList.toggle("all");
+    line.scrollLeft = 0;
+    all.setAttribute("aria-expanded", String(on));
+    all.textContent = on ? "Show in one line" : "See all faculty";
+  });
+  // Tabbing to someone off to the side scrolls the row; it goes back once focus has left.
+  line.addEventListener("focusout", (e) => { if (moves.matches && !line.contains(e.relatedTarget as Node)) line.scrollLeft = 0; });
+  // The pictures are fetched together once the row is near, so none slides in empty.
+  new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); line.querySelectorAll("img").forEach((i) => (i.loading = "eager")); } }, { rootMargin: "900px" }).observe(line);
+</script>
