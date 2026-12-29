@@ -1,0 +1,33 @@
+---
+/**
+ * The programme as one scene. The letters of its name are cut from water, leaf, light and clay. In front of them students of the School sit at a
+ * desk (photos/students-cut.webp is photos/hospital-1.webp without its background; nobody in it is changed), and on the desk lies the sheet with what
+ * everyone asks first. `own`: on the programme's own page, where its name is the page's title.
+ */
+import { getImage } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { hero, programme as p } from "@/data/schools/naturopathy";
+import { media } from "./content";
+import { LETTERS } from "./letters";
+type Props = { own?: boolean };
+const { own = false } = Astro.props, Title = own ? "h1" : "h2";
+const letters = await Promise.all(LETTERS.map(async (l) => ({ ...l, src: (await getImage({ src: media(`nature/${l.of}.webp`), width: 1100, height: 550, format: "webp", quality: 78 })).src })));
+const group = media("photos/students-cut.webp"), people = await getImage({ src: group, width: group.width, height: group.height, format: "webp", quality: 88 });
+---
+<div class="bnys">
+  <svg class="bnys-letters" viewBox="0 0 2482 690" aria-hidden="true">
+    {letters.map((l, i) => (
+      <>
+        <clipPath id={`bnys-${i}`}><path transform={`translate(${l.x} 675) scale(1 -1)`} d={l.d} /></clipPath>
+        <g clip-path={`url(#bnys-${i})`}><image href={l.src} x={l.x} y="0" width={l.width} height="690" preserveAspectRatio={l.at} /></g>
+      </>
+    ))}
+  </svg>
+  <img class="bnys-people" src={people.src} width={group.width} height={group.height} alt="Five students of the School in white coats talk at a table" loading={own ? "eager" : "lazy"} decoding="async" />
+  <div class="case">
+    <Title id="programme-title"><span class="unseen">{p.short}, </span>{p.title}</Title>
+    <p>{p.lead}</p>
+    <dl>{p.facts.map((f) => <div><dt>{f.term}</dt><dd><b>{f.value}</b>{f.note}</dd></div>)}</dl>
+    <div class="acts"><a class="apply" href={hero.apply}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>{own ? <a class="way" href={p.links.syllabus}>Syllabus (PDF)</a> : <a class="way" href={p.links.page}>Programme page</a>}</div>
+  </div>
+</div>

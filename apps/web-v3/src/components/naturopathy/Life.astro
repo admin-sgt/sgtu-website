@@ -1,0 +1,45 @@
+---
+/**
+ * News, events and student life: one plain row of photographs, all of one size, three at a time on a wide screen. On a wide screen
+ * the section stays while the page scrolls and the row goes past; on a narrow one it is swiped, and moves on by itself. Each opens its story with all photographs and posters.
+ */
+import Icon from "@/components/Icon.astro";
+import { albums, news, pages, row } from "@/data/schools/naturopathy";
+import { media, written } from "./content";
+import Shot from "./Shot.astro";
+const all = [...news, ...albums], story = (id: string) => { const s = all.find((x) => x.id === id); if (!s) throw new Error(`No story ${id}`); return s; };
+---
+<div class="life-way" data-life-way>
+<div class="life-pin" data-life-pin>
+<div class="in life-head">
+  <h2 id="life-title">News, events and student life</h2>
+  <div class="life-go">
+    <button type="button" data-life-go="-1" aria-label="Previous photograph" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7" /></svg></button>
+    <button type="button" data-life-go="1" aria-label="Next photograph" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7" /></svg></button>
+  </div>
+</div>
+<div class="flow life" data-life role="group" aria-labelledby="life-title" tabindex="0">
+  <div class="flow-run">
+    <ul role="list">
+      {row.map((r) => {
+        const s = story(r.story);
+        return (
+          <li><a href={s.href} data-open={s.id}>
+            <Shot src={media(r.file)} alt={r.alt} at={r.at} widths={[440, 580, 880, 1160]} sizes="(min-width: 64rem) 31vw, (min-width: 40rem) 46vw, 80vw" />
+            {s.date ? <time datetime={s.date}>{written(s.date)}</time> : <time>{s.when ?? "Yoga Center"}</time>}
+            <strong>{s.short}</strong>
+          </a></li>
+        );
+      })}
+    </ul>
+  </div>
+</div>
+</div>
+</div>
+<div class="in opens">
+  <details>
+    <summary>All news and events<i aria-hidden="true"></i></summary>
+    <ul role="list" class="all-news">{all.map((s) => <li><a href={s.href} data-open={s.id}><strong>{s.short}</strong>{s.date ? <time datetime={s.date}>{written(s.date)}</time> : <span>{s.when ?? "Yoga Center and School"}</span>}</a></li>)}</ul>
+  </details>
+  <a class="way" href={pages.news}>News and events page<Icon name="arrow-right" size={18} /></a>
+</div>
