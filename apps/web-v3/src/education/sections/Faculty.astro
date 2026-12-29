@@ -3,7 +3,7 @@
 import { Image } from "astro:assets";
 import Loop from "../Loop.astro";
 import Pic from "../Pic.astro";
-import { advisers, dean, edu, faculty } from "../content";
+import { advisers, dean, faculty } from "../content";
 ---
 <section id="faculty" aria-labelledby="dean-title">
   <div class="dean on-page-2">
@@ -16,10 +16,10 @@ import { advisers, dean, edu, faculty } from "../content";
     </div>
   </div>
   <div class="on-page band">
-    <div class="top"><h2 class="title">Our faculty</h2><p><a class="link" href={edu("/about")}>Faculty profiles</a></p></div>
+    <div class="top"><h2 class="title">Our faculty</h2><p><a class="link" href="/education/our-team">Faculty profiles</a></p></div>
     <div class="people">
       <Loop>
-        {faculty.map((p) => <li><Image src={p.photo} alt="" quality={86} loading="eager" fetchpriority="low" /><h3 class="head">{p.name}</h3><p class="small soft">{p.role}</p></li>)}
+        {faculty.map((p) => <li><a href={p.href}><Image src={p.photo} alt="" quality={86} loading="eager" fetchpriority="low" /><h3 class="head">{p.name}</h3><p class="small soft">{p.role}</p></a></li>)}
       </Loop>
     </div>
     <div class="board">
@@ -41,6 +41,8 @@ import { advisers, dean, edu, faculty } from "../content";
   .people { --lap: 70s; margin-inline: calc(var(--g) * -1); }
   .people li { flex: none; width: clamp(12rem, 17vw, 18.5rem); padding-right: clamp(0.9rem, 1.6vw, 1.75rem); }
   .people :global(img) { display: block; width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; margin-bottom: 0.75rem; background: #d5e2d6; }
+  .people a { display: block; text-decoration: none; }
+  .people a:hover h3 { color: var(--red); text-decoration: underline; text-decoration-thickness: 2px; }
   .people .head { font-size: clamp(1.125rem, 1.3vw, 1.375rem); }
   /* Two full lines of four: the heading and three names, then the other four. */
   .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem clamp(1.5rem, 2.6vw, 3rem); margin-top: clamp(2rem, 3vw, 3rem); padding-top: 1.25rem; border-top: 2px solid var(--board); }

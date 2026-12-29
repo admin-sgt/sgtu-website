@@ -1,7 +1,7 @@
 ---
 /** Research: a workshop in session, beside the recent talks, webinars and the conference. */
 import Pic from "../Pic.astro";
-import { edu, pic, talks } from "../content";
+import { pic, talks } from "../content";
 ---
 <section class="research on-board" id="research" aria-labelledby="research-title">
   <figure>
@@ -11,7 +11,7 @@ import { edu, pic, talks } from "../content";
   <div class="words">
     <h2 class="title" id="research-title">Research and expert talks</h2>
     <ul>{talks.map((q) => <li><a href={q.href}><h3 class="head">{q.from}</h3><p class="small">{q.who}</p><span class="small">{q.date}</span></a></li>)}</ul>
-    <p class="doors"><a class="link" href={edu("/best-practices")}>Best practices</a><a class="link" href={edu("/centre-for-ability")}>Centre for Disability</a></p>
+    <p class="doors"><a class="link" href="/education/best-practices">Best practices</a><a class="link" href="/education/centre-for-ability">Centre for Disability</a></p>
   </div>
 </section>
 

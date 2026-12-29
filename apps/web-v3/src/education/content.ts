@@ -15,8 +15,11 @@ export const pic = (name: string): ImageMetadata => {
   return hit[1].default;
 };
 
-export const edu = (path = "") => live(`/education${path}`);
-const news = (slug: string) => edu(`/news-and-events/${slug}`);
+/** News stories and blogs are still on the live site; every other page of the school is here. */
+export const newsUrl = live("/education/news-and-events/");
+const news = (slug: string) => `${newsUrl}${slug}`;
+/** A programme's own page here, from its address on the live site: ITEP degrees sit with the others. */
+export const programmeUrl = (href: string) => `/education/programmes/${href.split("/").pop()!.replace(/\.html$/, "")}`;
 export const udaanUrl = "https://udaan.sgtuniversity.ac.in/";
 export const feeUrl = live("/assets/docs/fees/faculty-of-education.pdf");
 
@@ -40,15 +43,17 @@ export const contents = [
 ];
 
 export const schoolPages = [
-  { label: "About the school", href: edu("/about") },
-  { label: "Meet the dean", href: edu("/meet-the-dean") },
-  { label: "Best practices", href: edu("/best-practices") },
-  { label: "Centre for Disability", href: edu("/centre-for-ability") },
-  { label: "SGT ka SPARSH", href: live("/sgt-ka-sparsh") },
-  { label: "News and events", href: edu("/news-and-events/") },
-  { label: "Blogs", href: edu("/blogs/") },
-  { label: "Star alumni", href: edu("/star-alumni") },
-  { label: "ITEP documents", href: live("/itep/index") },
+  { label: "All programmes", href: "/education/programmes" },
+  { label: "The four-year ITEP", href: "/education/itep" },
+  { label: "Our team", href: "/education/our-team" },
+  { label: "Meet the dean", href: "/education/meet-the-dean" },
+  { label: "Best practices", href: "/education/best-practices" },
+  { label: "Udaan", href: "/education/udaan" },
+  { label: "Centre for Disability", href: "/education/centre-for-ability" },
+  { label: "SGT ka SPARSH", href: "/education/sgt-ka-sparsh" },
+  { label: "Star alumni", href: "/education/star-alumni" },
+  { label: "News and events", href: newsUrl },
+  { label: "Blogs", href: live("/education/blogs/") },
 ];
 
 /* ── About ─────────────────────────────────────────────────────────── */
@@ -96,7 +101,7 @@ export const details: Record<string, Detail> = {
   "education-b-ed-in-intellectual-disability": { teach: "Children with intellectual disability", entry: "55% in a bachelor’s degree. Reserved categories: 5% relaxation", fee: semFee, note: "30 places. The final-semester internship is compulsory and follows RCI standards." },
   "education-integrated-b-ed-m-ed": { teach: "Two degrees in three years, in intellectual disability", entry: "55% in a bachelor’s or master’s degree", fee: semFee, note: "One year shorter than taking the two degrees separately." },
   "education-m-ed": { teach: "Future teachers, and the people who run schools", entry: "55% in a B.Ed., BA B.Ed., B.Sc. B.Ed., B.El.Ed. or D.El.Ed.", fee: semFee, note: "50 places. You finish with a dissertation." },
-  "education-m-ed-in-hearing-impairment": { teach: "Teacher educators and specialists in hearing impairment", entry: "55% in a B.Ed., BA B.Ed., B.Sc. B.Ed., B.El.Ed. or D.El.Ed.", fee: semFee },
+  "education-m-ed-in-hearing-impairment": { teach: "Teacher educators and specialists in hearing impairment", entry: "50% in a B.Ed. in special education, or in a B.Ed. and a diploma in special education, with RCI registration", fee: semFee, note: "10 places, as the Rehabilitation Council of India’s approval allows." },
   "education-phd-in-education": { teach: "Original research in education", entry: "55% in a master’s degree in education", fee: phdFee },
   "education-phd-in-intellectual-disability": { teach: "Research in intellectual disability", entry: "55% in an M.Ed. in the same specialisation", fee: phdFee },
   "education-phd-in-hearing-impairment": { teach: "Research in hearing impairment", entry: "55% in an M.Ed. in the same specialisation", fee: phdFee },
@@ -149,7 +154,7 @@ export const notices = [
 /* ── People ────────────────────────────────────────────────────────── */
 export const dean = {
   name: "Dr. Neha Sharma",
-  role: "Dean, Faculty of Education",
+  role: "Officiating Dean, Faculty of Education",
   photo: pic("dean"),
   /** From the dean's message, word for word. */
   quote: "Our goal is to prepare educators who are not only competent professionals but also compassionate contributors to society.",
@@ -157,7 +162,7 @@ export const dean = {
     "We strongly believe that education goes beyond textbooks. Our curriculum encourages critical thinking, inclusivity, and the use of technology in meaningful ways. Through experiential learning, community engagement, and reflective practices, we strive to create opportunities for you to connect knowledge with real-life experiences.",
     "We consciously integrate Indian Knowledge Systems (IKS) with emerging developments such as Artificial Intelligence, ensuring that our teacher trainees are grounded in values while being equipped with modern skills.",
   ],
-  href: edu("/meet-the-dean"),
+  href: "/education/meet-the-dean",
 };
 export const advisers = [
   { name: "Dr. Anupama Ahuja", role: "Professor and Head of Learning Disability", at: "NCERT, New Delhi" },
@@ -168,9 +173,11 @@ export const advisers = [
   { name: "Dr. Dinesh Kumar", role: "Principal", at: "DIET, R.K. Puram, New Delhi" },
   { name: "Mr. Vijay Kumar", role: "Director", at: "Khushboo Welfare Society, Gurugram" },
 ];
-const person = (slug: string, name: string, role: string) => ({ slug, name, role, photo: pic(`faculty/${slug}`) });
+/** A profile keeps its address from the live site, title included: /professors/dr-sandeep-kumar. */
+const profile = (slug: string, name: string) => `/education/professors/${name.match(/^(Dr|Ms|Mr)\. /)?.[1].toLowerCase().concat("-") ?? ""}${slug}`;
+const person = (slug: string, name: string, role: string, href = profile(slug, name)) => ({ slug, name, role, href, photo: pic(`faculty/${slug}`) });
 export const faculty = [
-  person("neha-sharma", "Dr. Neha Sharma", "Dean, Associate Professor"),
+  person("neha-sharma", "Dr. Neha Sharma", "Officiating Dean, Associate Professor", "/education/meet-the-dean"),
   person("sandeep-kumar", "Dr. Sandeep Kumar", "Associate Dean, Associate Professor"),
   person("manita-devi", "Dr. Manita Devi", "Head of Department, Associate Professor"),
   person("ravinder-saini", "Dr. Ravinder Saini", "Head, Special Education, Assistant Professor"),

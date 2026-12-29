@@ -4,7 +4,7 @@ import { getImage } from "astro:assets";
 import crest from "@sgtu/design-system/assets/brand/crest.svg?url";
 import { site } from "@/data/site";
 import { programmes } from "@/data/programmes";
-import { details, faqs, pic, seo } from "./content";
+import { details, faqs, pic, programmeUrl, seo } from "./content";
 type Props = { path: string };
 const page = new URL(Astro.props.path, Astro.site).href;
 const root = new URL("/", Astro.site).href;
@@ -21,7 +21,7 @@ const graph = [
   { "@type": "ItemList", name: "Education programmes", itemListElement: programmes.filter((p) => p.school === "education").map((p, i) => {
     const years = p.duration.match(/^(\d+) years?$/)?.[1];
     const d = details[p.id];
-    return { "@type": "ListItem", position: i + 1, item: { "@type": "Course", name: p.name, description: d ? `${d.teach}. Entry: ${d.entry}.` : p.name, url: p.href.startsWith("http") ? p.href : new URL(p.href, "https://sgtuniversity.ac.in").href, educationalCredentialAwarded: p.degree, provider: { "@id": `${page}#school` }, ...(years && { timeRequired: `P${years}Y` }) } };
+    return { "@type": "ListItem", position: i + 1, item: { "@type": "Course", name: p.name, description: d ? `${d.teach}. Entry: ${d.entry}.` : p.name, url: new URL(programmeUrl(p.href), Astro.site).href, educationalCredentialAwarded: p.degree, provider: { "@id": `${page}#school` }, ...(years && { timeRequired: `P${years}Y` }) } };
   }) },
   { "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
 ];

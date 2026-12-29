@@ -1,11 +1,11 @@
 ---
 /** News: three stories with photographs, then the latest notices. */
 import Pic from "../Pic.astro";
-import { edu, notices, stories } from "../content";
+import { newsUrl, notices, stories } from "../content";
 const [lead, ...others] = stories;
 ---
 <section class="news on-page band" id="news" aria-labelledby="news-title">
-  <div class="top"><h2 class="title" id="news-title">News and events</h2><p><a class="link" href={edu("/news-and-events/")}>All news</a></p></div>
+  <div class="top"><h2 class="title" id="news-title">News and events</h2><p><a class="link" href={newsUrl}>All news</a></p></div>
   <div class="cols">
     <a class="lead" href={lead.href}><figure><Pic src={lead.photo} alt={lead.alt} sizes="(min-width: 60rem) 48vw, 100vw" /></figure><p class="small soft">{lead.date}</p><h3 class="head">{lead.title}</h3></a>
     {others.map((s) => <a href={s.href}><figure><Pic src={s.photo} alt={s.alt} sizes="(min-width: 60rem) 24vw, 100vw" /></figure><p class="small soft">{s.date}</p><h3 class="head">{s.title}</h3></a>)}

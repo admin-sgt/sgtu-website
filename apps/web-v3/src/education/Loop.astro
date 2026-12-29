@@ -22,3 +22,8 @@
   }
   @media (prefers-reduced-motion: reduce) { .loop { overflow-x: auto; } ul[aria-hidden] { display: none; } }
 </style>
+
+<script>
+  // The second copy is only for the eye: its links stay out of the keyboard's way.
+  for (const a of document.querySelectorAll<HTMLElement>(".loop ul[aria-hidden] a")) a.tabIndex = -1;
+</script>

@@ -1,0 +1,6 @@
+---
+import Profile from "@/education/Profile.astro";
+import { team } from "@/education/team";
+export const getStaticPaths = () => team.filter((p) => p.href.includes("/professors/")).map((p) => ({ params: { slug: p.href.split("/").pop()! }, props: { p } }));
+---
+<Profile person={Astro.props.p} />

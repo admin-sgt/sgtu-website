@@ -2,10 +2,10 @@
 /** Where graduates work, what two of them say, and the careers these degrees lead to. */
 import { Image } from "astro:assets";
 import Loop from "../Loop.astro";
-import { edu, face, graduates, roles, voices } from "../content";
+import { face, graduates, roles, voices } from "../content";
 ---
 <section class="alumni on-page-2 band" id="alumni" aria-labelledby="alumni-title">
-  <div class="top"><h2 class="title" id="alumni-title">Where our graduates are now</h2><p><a class="link" href={edu("/star-alumni")}>Star alumni</a></p></div>
+  <div class="top"><h2 class="title" id="alumni-title">Where our graduates are now</h2><p><a class="link" href="/education/star-alumni">Star alumni</a></p></div>
   <div class="people">
     <Loop>
       {graduates.flatMap((g) => g.people).map((p) => <li><Image src={face(p.face)} alt="" width={Math.min(224, face(p.face).width)} quality={88} loading="eager" fetchpriority="low" /><div><h3 class="head">{p.role}</h3><p class="small">{p.at}</p><p class="small soft">{p.name}</p></div></li>)}

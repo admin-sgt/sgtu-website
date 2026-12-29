@@ -8,8 +8,12 @@ import Base from "@/layouts/Base.astro";
 import Subheader from "./Subheader.astro";
 import "./education.css";
 
-type Props = { title: string; description: string; path: string; noindex?: boolean };
-const { title, description, path, noindex = false } = Astro.props;
+type Props = {
+  title: string; description: string; path: string; noindex?: boolean;
+  /** On the school's inner pages: the homepage section this page belongs to. */
+  within?: string;
+};
+const { title, description, path, within, noindex = false } = Astro.props;
 ---
 <Base title={title} description={description} path={path} noindex={noindex}>
   <Fragment slot="head">
@@ -17,7 +21,7 @@ const { title, description, path, noindex = false } = Astro.props;
     <slot name="head" />
   </Fragment>
   <div class="edu">
-    <Subheader name="School of Education" />
+    <Subheader name="School of Education" within={within} />
     <slot />
   </div>
 </Base>

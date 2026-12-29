@@ -2,18 +2,20 @@
 /**
  * The school's own menu, built as the School of Law's is: directly under the university
  * masthead, its name on a darker plate, the page's sections, and Apply. It stays in
- * view and marks the section being read. Only the colours and typeface are this school's.
+ * view and marks the section being read. On the school's inner pages it leads back to those
+ * sections and marks the one the page belongs to. Only the colours and typeface are this school's.
  */
 import { site } from "@/data/site";
 import { contents } from "./content";
 
-type Props = { name: string };
-const { name } = Astro.props;
+type Props = { name: string; within?: string };
+const { name, within } = Astro.props;
+const home = Astro.url.pathname.replace(/\.html$/, "") === "/education" ? "" : "/education";
 ---
 <nav class="sub on-board" aria-label={`${name} sections`} data-sub>
   <div class="wrap-wide bar">
-    <a class="name" href="#main">{name}</a>
-    <ul>{contents.map((c) => <li><a href={`#${c.id}`}>{c.label}</a></li>)}</ul>
+    <a class="name" href={home || "#main"}>{name}</a>
+    <ul>{contents.map((c) => <li><a href={`${home}#${c.id}`} aria-current={c.id === within ? "true" : undefined}>{c.label}</a></li>)}</ul>
     <a class="apply" href={site.applyUrl}>Apply</a>
   </div>
 </nav>
@@ -46,6 +48,10 @@ const { name } = Astro.props;
 </style>
 
 <script>
-  import { follow } from "@/law/reading";
-  follow(document.querySelector<HTMLElement>("[data-sub] ul")!);
+  import { centre, follow } from "@/law/reading";
+  const row = document.querySelector<HTMLElement>("[data-sub] ul")!;
+  const here = row.querySelector<HTMLElement>("[aria-current]");
+  // An inner page keeps its own section marked; the homepage follows the reader.
+  if (here) centre(row, here, false);
+  else if (row.querySelector("a")?.getAttribute("href")?.startsWith("#")) follow(row);
 </script>

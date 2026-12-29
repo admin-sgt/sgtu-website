@@ -5,16 +5,14 @@
  * height; on small screens each line opens in place. The tabs are radio buttons, so arrow
  * keys work and no script is needed for them.
  */
-import { live } from "@/data/site";
 import { programmes } from "@/data/programmes";
-import { details, feeUrl, starts } from "../content";
+import { details, feeUrl, programmeUrl, starts } from "../content";
 const byId = new Map(programmes.map((p) => [p.id, p]));
-const url = (href: string) => (href.startsWith("http") ? href : live(href));
 ---
 <section class="study on-page band" id="study" aria-labelledby="study-title" data-study>
   <div class="top">
     <h2 class="title" id="study-title">Programmes</h2>
-    <p class="doors"><a class="link" href={feeUrl}>Fees (PDF)</a><a class="link" href="/admissions">Scholarships</a></p>
+    <p class="doors"><a class="link" href="/education/programmes">Compare all 17</a><a class="link" href={feeUrl}>Fees (PDF)</a></p>
   </div>
   <fieldset>
     <legend>Where are you starting from?</legend>
@@ -35,7 +33,7 @@ const url = (href: string) => (href.startsWith("http") ? href : live(href));
                 <div><dt>Fee</dt><dd>{d.fee}</dd></div>
               </dl>
               {d.note && <p class="small soft">{d.note}</p>}
-              <p><a class="link" href={url(p.href)}>See this programme</a></p>
+              <p><a class="link" href={programmeUrl(p.href)}>See this programme</a></p>
             </div>
           </details>
         );

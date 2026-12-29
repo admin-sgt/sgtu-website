@@ -1,0 +1,69 @@
+---
+/** What the school is for, its two departments and its laboratories, and how it teaches. */
+import Page from "@/education/Page.astro";
+import Feature from "@/education/parts/Feature.astro";
+import Points from "@/education/parts/Points.astro";
+import { pic } from "@/education/content";
+import { live } from "@/data/site";
+import lecture from "@/media/education-lecture.jpg";
+/** From the school's brochure of March 2026. */
+const journey = [
+  { term: "2016", text: "The faculty opens with the B.Ed." },
+  { term: "2019", text: "The M.Ed. begins, and so does the Department of Special Education." },
+  { term: "2021", text: "The Ph.D. in Education begins." },
+  { term: "2022", text: "Special education grows to cover hearing, intellectual, visual and learning disability." },
+  { term: "2025", text: "The four-year ITEP and ISITEP degrees begin." },
+];
+const research = [
+  { term: "80", text: "books" }, { term: "64", text: "research papers" }, { term: "60", text: "book chapters" }, { term: "30", text: "conference proceedings" }, { term: "15", text: "patents" },
+];
+/** From the school's Innovative Pedagogy paper, one line for each. */
+const teaching = [
+  { term: "Competency-based learning", text: "Master one skill of teaching before moving to the next, and show it in a real classroom." },
+  { term: "Blended learning", text: "Online modules and digital platforms beside lessons in person." },
+  { term: "Learning communities", text: "Peer teaching, case studies and group projects." },
+  { term: "Reflective practice", text: "Journals, self-assessment and feedback from peers." },
+  { term: "Simulation", text: "Role play and microteaching before the first real class." },
+  { term: "Community engagement", text: "Field visits, service projects and work with local schools." },
+  { term: "Data-driven design", text: "Read assessment data, and change the lesson to match." },
+  { term: "Creative arts", text: "Music, drama, art and storytelling in every subject." },
+  { term: "Action research", text: "Study a real problem in your own classroom." },
+  { term: "Global perspective", text: "Education systems and curricula of other countries." },
+  { term: "Games and digital learning", text: "Design educational games, and teach with apps and learning platforms." },
+  { term: "Problem-based learning", text: "Work through real cases, from learning difficulties to conflict in class." },
+  { term: "Design thinking", text: "Understand the learner, try an idea, test it and improve it." },
+  { term: "Constructivist classrooms", text: "Guide pupils to explore and question, rather than lecture them." },
+  { term: "Inclusive pedagogy", text: "Adapt lessons, use assistive technology and know the law on disability." },
+];
+---
+<Page path="/education/about" name="About the school"
+  lede="We prepare teachers for every child: in the subjects they teach, in how children learn, and in special and inclusive education."
+  description="About the School of Education, SGT University, Gurugram: its two departments, its history since 2016, its research and how it prepares teachers."
+  photo={lecture} alt="A teacher speaking to a full class of student teachers">
+  <Feature title="Knowledge, built together" photo={pic("inner/theatre-group")} alt="Students in black shirts and red scarves standing together on the steps, one with a tambourine" text={[
+    "The faculty helps each person grow by building knowledge together, in an open environment and in the spirit of progressive teacher education.",
+    "The programmes develop the understanding and skill that practising teachers need. They also prepare future teachers to understand the psychological and social sides of a child’s development, and why children behave as they do.",
+    "To do well here you need sensitivity, a sense of responsibility to the profession and respect for knowledge. Course work and rigorous teaching practice then help you master the art of teaching, and to teach each student as an individual.",
+  ]} links={[{ label: "See the programmes", href: "/education/programmes" }]} />
+  <section class="years on-board band" aria-labelledby="years-title">
+    <h2 class="title" id="years-title">Since 2016</h2>
+    <ol>{journey.map((j) => <li><b>{j.term}</b><p>{j.text}</p></li>)}</ol>
+  </section>
+  <Points title="Fifteen ways we teach" intro="From the faculty’s own paper on innovative pedagogy." items={teaching} link={{ label: "Read the paper (PDF)", href: live("/education/docs/Innovative-pedagogy.pdf") }} />
+  <section class="work on-page-2 band" aria-labelledby="work-title">
+    <h2 class="title" id="work-title">Research by the faculty</h2>
+    <dl>{research.map((r) => <div><dt>{r.text}</dt><dd>{r.term}</dd></div>)}</dl>
+    <p class="small soft">From the school’s brochure, March 2026.</p>
+  </section>
+</Page>
+
+<style>
+  .years ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: 1.5rem clamp(1.25rem, 2.2vw, 2.25rem); margin-top: clamp(1.5rem, 2.6vw, 2.75rem); }
+  .years li { padding-top: 0.9rem; border-top: 2px solid var(--chalk); line-height: 1.4; }
+  .years b { display: block; margin-bottom: 0.2rem; font: 620 clamp(2rem, 3vw, 3rem) / 1.1 var(--display); }
+  .work { display: grid; gap: clamp(1.25rem, 2vw, 2rem); }
+  .work dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: 1.25rem clamp(1.25rem, 2.2vw, 2.25rem); }
+  .work dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding-top: 0.9rem; border-top: 2px solid var(--red); }
+  .work dd { font: 640 clamp(2.5rem, 4vw, 4rem) / 1 var(--display); }
+  @media (max-width: 40rem) { .work dl { grid-template-columns: 1fr 1fr; } }
+</style>

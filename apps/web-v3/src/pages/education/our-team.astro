@@ -1,0 +1,27 @@
+---
+/** Everyone who teaches here, and the advisory board. */
+import { Image } from "astro:assets";
+import Page from "@/education/Page.astro";
+import Points from "@/education/parts/Points.astro";
+import { advisers, pic } from "@/education/content";
+import { team } from "@/education/team";
+---
+<Page path="/education/our-team" within="faculty" name="Our team"
+  lede="Teacher educators, special educators, interpreters and rehabilitation professionals, in two departments: Education and Special Education."
+  description="The faculty of the School of Education, SGT University, Gurugram: qualifications, teaching and research interests, and the school’s advisory board."
+  photo={pic("conference")} alt="Faculty and delegates of the 2025 conference standing together in the auditorium">
+  <section class="people on-page band" aria-labelledby="people-title">
+    <h2 class="title" id="people-title">Faculty</h2>
+    <ul>{team.map((p) => <li><a href={p.href}><Image src={p.photo} alt="" quality={86} /><h3 class="head">{p.name}</h3><p class="small soft">{p.role}</p></a></li>)}</ul>
+  </section>
+  <Points title="Industrial Advisory Board" items={advisers.map((a) => ({ term: a.name, text: `${a.role}, ${a.at}` }))} ground="on-board" columns={4} />
+</Page>
+
+<style>
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14.5rem, 100%), 1fr)); gap: clamp(1.75rem, 2.6vw, 2.75rem) clamp(1rem, 1.8vw, 2rem); margin-top: clamp(1.5rem, 2.6vw, 2.75rem); }
+  a { display: block; text-decoration: none; }
+  a:hover h3 { color: var(--red); text-decoration: underline; text-decoration-thickness: 2px; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 0.75rem; background: #d5e2d6; }
+  @media (min-width: 72rem) { ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { ul { grid-template-columns: 1fr 1fr; } }
+</style>

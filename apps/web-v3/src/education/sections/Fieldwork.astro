@@ -2,7 +2,6 @@
 /** Fieldwork: the latest village camp in full, the five before it as a list. */
 import Pic from "../Pic.astro";
 import { villages } from "../content";
-import { live } from "@/data/site";
 const [first, ...rest] = villages;
 ---
 <section class="field on-page band" id="fieldwork" aria-labelledby="field-title">
@@ -16,7 +15,7 @@ const [first, ...rest] = villages;
         <figure><Pic src={first.photo} alt={first.alt} sizes="(min-width: 60rem) 48vw, 100vw" /></figure>
         <h3 class="head">{first.name}</h3><p class="small soft">{first.date}</p><p>{first.text}</p>
       </a>
-      <p><a class="link" href={live("/sgt-ka-sparsh")}>About SGT ka SPARSH</a></p>
+      <p><a class="link" href="/education/sgt-ka-sparsh">About SGT ka SPARSH</a></p>
     </div>
     <ul>
       {rest.map((v) => <li><a href={v.href}><figure><Pic src={v.photo} alt={v.alt} sizes="11rem" /></figure><div><h3 class="head">{v.name}</h3><p class="small soft">{v.date}</p><p class="small">{v.text}</p></div></a></li>)}

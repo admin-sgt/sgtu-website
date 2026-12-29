@@ -1,12 +1,12 @@
 ---
 /** Student life in six photographs. */
 import Pic from "../Pic.astro";
-import { edu, life } from "../content";
+import { life, newsUrl } from "../content";
 ---
 <section class="life on-board band" id="life" aria-labelledby="life-title">
   <div class="top"><h2 class="title" id="life-title">Student life</h2><p class="intro">Two student associations, Tutelage in Education and Qabil in Special Education, run events through the year.</p></div>
   <ul>{life.map((s) => <li><figure><div><Pic src={s.src} alt={s.alt} sizes="(min-width: 60rem) 40vw, 80vw" /></div><figcaption class="small">{s.text}</figcaption></figure></li>)}</ul>
-  <p class="end"><a class="link" href={edu("/news-and-events/")}>All events</a></p>
+  <p class="end"><a class="link" href={newsUrl}>All events</a></p>
 </section>
 
 <style>

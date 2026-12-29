@@ -1,0 +1,42 @@
+---
+/** The course on ruled paper: one sheet for each semester, or for each area where the council sets it out that way. */
+import type { Term } from "../programmes";
+type Props = { title: string; intro: string; terms: Term[]; note?: string; file?: { label: string; href: string } };
+const { title, intro, terms, note, file } = Astro.props;
+---
+<section class="terms on-page band" id="syllabus" aria-labelledby="syllabus-title">
+  <div class="top">
+    <div><h2 class="title" id="syllabus-title">{title}</h2><p>{intro}</p></div>
+    {file && <a class="link" href={file.href}>{file.label}</a>}
+  </div>
+  <ol class:list={{ four: terms.length % 4 === 0, three: terms.length % 3 === 0 && terms.length % 4 !== 0 }} tabindex="0" aria-label={title}>
+    {terms.map((t) => (
+      <li class="sheet">
+        <h3 class="head">{t.name}{t.credits && <span class="small">{t.credits} credits</span>}</h3>
+        <ul class="small">{t.papers.map((p) => <li>{p}</li>)}</ul>
+        {t.note && <p class="small soft">{t.note}</p>}
+      </li>
+    ))}
+  </ol>
+  {note && <p class="small soft after">{note}</p>}
+</section>
+
+<style>
+  .top p { max-width: 46rem; margin-top: 0.75rem; }
+  .top div { flex: 1 1 24rem; }
+  ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: clamp(1rem, 1.7vw, 1.75rem); }
+  /* An exercise-book page: the red margin line, and a rule under every entry. */
+  .sheet { position: relative; padding: 1.1rem 1.1rem 1.25rem 2.1rem; background: #fff; box-shadow: 0 0 0 1px var(--rule); }
+  .sheet::before { content: ""; position: absolute; inset-block: 0; left: 1.35rem; width: 1px; background: var(--red); opacity: 0.55; }
+  h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--board); }
+  h3 span { color: var(--red); font-family: var(--text); font-weight: 650; }
+  .sheet li { padding: 0.5rem 0 0.35rem; border-bottom: 1px solid #14312a1f; line-height: 1.25; }
+  .sheet p { padding-top: 0.75rem; }
+  .after { max-width: 52rem; margin-top: 1.5rem; }
+  @media (min-width: 72rem) { .four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Phones: the sheets lie side by side and are drawn past by hand. */
+  @media (max-width: 47.99rem) {
+    ol { display: flex; margin-inline: calc(var(--g) * -1); padding: 1px var(--g); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--g); scrollbar-width: none; }
+    .sheet { flex: none; width: min(80vw, 21rem); scroll-snap-align: start; }
+  }
+</style>

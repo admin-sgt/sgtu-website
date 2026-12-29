@@ -1,0 +1,37 @@
+---
+/** SGT ka SPARSH: what it is for, how it was set up, whom it reaches, and the village visits. */
+import Page from "@/education/Page.astro";
+import Feature from "@/education/parts/Feature.astro";
+import Photos from "@/education/parts/Photos.astro";
+import Points from "@/education/parts/Points.astro";
+import { newsUrl, pic, villages } from "@/education/content";
+const steps = [
+  { term: "Train the faculty", text: "Teachers learn to adapt material, use assistive technology and work with empathy." },
+  { term: "Study the villages", text: "A baseline study covers ten villages around the campus." },
+  { term: "Choose two", text: "Two villages are selected on several criteria." },
+  { term: "Meet the village", text: "Local government, schools, health workers, parents and people with disabilities discuss what is needed." },
+  { term: "Open in a school", text: "SPARSH is set up inside a village school, with educational support and training." },
+  { term: "Assess and plan", text: "A baseline of the pupils leads to individual learning plans." },
+];
+const reach = [
+  { term: "Pupils", text: "Personal learning plans, support services and room to build confidence." },
+  { term: "Teachers", text: "Training in inclusive teaching, disability awareness and communication." },
+  { term: "Non-teaching staff", text: "Help with accessible, caring support for every child." },
+  { term: "Parents and guardians", text: "Workshops, regular contact and guidance on services outside school." },
+  { term: "The community", text: "Awareness campaigns, open houses and chances to volunteer." },
+];
+---
+<Page path="/education/sgt-ka-sparsh" within="fieldwork" name="SGT ka SPARSH" sub="Spreading Positivity And Radiant Smiles Happily"
+  lede="Education, counselling and therapy, taken to people who would not otherwise reach them."
+  description="SGT ka SPARSH takes education, counselling and therapy from SGT University to village schools near Gurugram: its aims, how it works and the villages visited."
+  photo={pic("sparsh/village")} alt="A teacher clapping among villagers and a smiling child under a tree">
+  <Feature title="What it sets out to do" photo={pic("sparsh/hands")} alt="Two student teachers practising how to communicate by touch" text={["SPARSH helps children overcome barriers to learning. It also looks after the mental health of pupils, parents and school staff, through assessment, teaching, yoga, physiotherapy and entrepreneurial skills."]} list={["Find out what people need, and keep checking", "Give timely counselling, therapy and teaching", "Help everyone take part in society as equals", "Bring university students and villagers together"]} />
+  <Points title="How it was planned" items={steps} ground="on-board" numbered />
+  <Points title="Whom it is for" items={reach} ground="on-page-2" />
+  <Photos title="Learning to understand" intro="Student teachers practise what they will ask of others, such as finding their way without sight." items={[
+    { src: pic("sparsh/mobility"), alt: "A blindfolded student teacher learning orientation and mobility in a corridor, with an instructor beside", text: "Orientation and mobility" },
+    { src: pic("sparsh/exercise"), alt: "A student teacher waving an arm and speaking to the class, beside a seated classmate", text: "A classroom exercise" },
+    { src: villages[0].photo, alt: villages[0].alt, text: "Assessment camp, Makrola, May 2024" },
+  ]} />
+  <Points title="In the villages" intro="Reports of each visit, on the university’s news pages." items={villages.map((v) => ({ term: v.name, text: `${v.date}. ${v.text}`, href: v.href }))} link={{ label: "All news", href: newsUrl }} />
+</Page>

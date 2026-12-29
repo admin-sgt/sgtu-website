@@ -5,7 +5,7 @@
  * The tabs are radio buttons, so arrow keys work and no script is needed.
  */
 import Pic from "../Pic.astro";
-import { corridor, edu, glance, villages } from "../content";
+import { corridor, glance, villages } from "../content";
 import lecture from "@/media/education-lecture.jpg";
 const village = villages.find((v) => v.name === "Mundakhera")!;
 const places = [
@@ -26,7 +26,6 @@ const places = [
         <h2 class="title" id="about-title">You learn to teach by <span class="mark">teaching<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 11C60 4 150 3 297 7C210 8 120 11 62 17" /></svg></span></h2>
         <p class="lede">The School of Education prepares teachers for schools and for special education. Its degrees are recognised by the National Council for Teacher Education and the Rehabilitation Council of India.</p>
         <p>In the integrated degrees, school internships come in the third and fourth years.</p>
-        <p><a class="link" href={edu("/about")}>About the school</a></p>
       </div>
       <div class="words">
         <h3 class="title">Beside children at Udaan</h3>
