@@ -1,0 +1,36 @@
+---
+/**
+ * The dean, at the table. The photograph's own background is taken out and nothing
+ * else in it is changed (faculty/<photo>.cutout.webp), so the wall behind is the
+ * page's and the table stands in front. Without such a file the photograph is shown
+ * as it is. The words are a message where the school has one, otherwise its
+ * introduction.
+ */
+import { Picture } from "astro:assets";
+import table from "@/media/schools/business/room/table-front.webp";
+import type { LeaderBlock } from "@/data/schools/types";
+import { cutout } from "./content";
+import Go from "./Go.astro";
+import Shot from "./Shot.astro";
+import Still from "./Still.astro";
+type Props = { block: LeaderBlock };
+const { block: b } = Astro.props;
+const [opening, ...rest] = b.quote ? [undefined, ...(b.paragraphs ?? [])] : (b.paragraphs ?? []);
+const cut = cutout(b.photo);
+const shot = { widths: [400, 640, 960, 1240], sizes: "(min-width: 64rem) 34rem, (min-width: 48rem) 26rem, 80vw", formats: ["avif", "webp"] as ("avif" | "webp")[] };
+---
+<div class="in dean">
+  <div class="dean-wall" aria-hidden="true"></div>
+  <h2 id={`${b.id}-title`}>{b.title}</h2>
+  {b.photo && <div class:list={["dean-figure", { framed: !cut }]}>{cut ? <Picture src={cut} alt={b.photo.alt || b.name} {...shot} /> : <Shot photo={b.photo} sizes={shot.sizes} widths={shot.widths} />}</div>}
+  <div class="dean-table" aria-hidden="true">
+    <Still wide={table} narrow={table} sizes={["max(100vw, 120rem)", "80rem"]} widths={[[1650, 3300], [1650]]} />
+  </div>
+  {cut && <div class="dean-sheen" aria-hidden="true"><Picture src={cut} alt="" {...shot} /></div>}
+  <p class="dean-plate"><strong>{b.name}</strong><span>{b.role}</span></p>
+  <div class="dean-copy">
+    {b.quote ? <blockquote><p>{b.quote}</p></blockquote> : <p class="dean-opening">{opening}</p>}
+    {rest.map((p) => <p>{p}</p>)}
+    {b.link && <Go {...b.link} />}
+  </div>
+</div>

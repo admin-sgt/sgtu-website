@@ -23,8 +23,8 @@ import { schools } from "@/data/schools";
 import type { Block, School } from "@/data/schools/types";
 
 export function getStaticPaths() {
-  // Law has its own editorial layout and assets in law.astro.
-  return schools.filter(school => school.slug !== "law").map((school) => ({ params: { school: school.slug }, props: { school } }));
+  // /design and /business have their own layouts, in pages/design.astro and pages/business.astro.
+  return schools.filter((s) => s.slug !== "design" && s.slug !== "business").map((school) => ({ params: { school: school.slug }, props: { school } }));
 }
 
 const { school } = Astro.props as { school: School };

@@ -1,0 +1,53 @@
+---
+/**
+ * Hero. The page is a room: the headline and the photograph are on its wall,
+ * and the school's desks stand in front, a chair for every programme. They
+ * begin as a class and close up into one board table; one chair is offered.
+ */
+import Icon from "@/components/Icon.astro";
+import { titleHtml } from "@/data/schools/format";
+import type { School } from "@/data/schools/types";
+import { site } from "@/data/site";
+import boardNarrow from "@/media/schools/business/room/board-narrow.webp";
+import boardWide from "@/media/schools/business/room/board-wide.webp";
+import classNarrow from "@/media/schools/business/room/class-narrow.webp";
+import classWide from "@/media/schools/business/room/class-wide.webp";
+import { firstSeat, type Seat } from "./content";
+import Shot from "./Shot.astro";
+import Still from "./Still.astro";
+
+type Props = { school: School; studyId: string; seats: Seat[] };
+const { school, studyId, seats } = Astro.props;
+const { hero } = school;
+const first = seats[firstSeat(seats.length)];
+/**
+ * A short title is set as large as the wall allows: one line, or on a phone two, broken before the word in italics.
+ * The break is fixed, so nothing moves when the font arrives. A longer title is set smaller and wraps as it likes.
+ */
+const cut = hero.title.lastIndexOf(" ", hero.title.indexOf("*"));
+const lines = cut > 0 ? [hero.title.slice(0, cut), hero.title.slice(cut + 1)] : [];
+const short = lines.length === 2 && lines.every((l) => l.replace(/\*/g, "").length <= 11);
+---
+<section class="hero" aria-labelledby="hero-title" data-hero data-aia-avoid>
+  <div class="in hero-top">
+    <p class="hero-school">{school.name}<span>SGT University</span></p>
+    <h1 id="hero-title" class:list={{ short }} set:html={short ? lines.map(titleHtml).join(" <br>") : titleHtml(hero.title)} />
+    {hero.badges && <ul class="hero-marks" aria-label="Approvals and recognition">{hero.badges.map((b) => <li>{b}</li>)}</ul>}
+  </div>
+  <div class="in hero-wall">
+    <div class="hero-copy">
+      <p>{hero.text}</p>
+      <div class="acts">
+        <a class="act act-ink" href={`#${studyId}`}>Explore Programmes<Icon name="arrow-down" size={20} /></a>
+        <a class="act" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={20} /></a>
+      </div>
+    </div>
+    <Shot photo={hero.photo} class="hero-photo" eager sizes="(min-width: 96rem) 890px, (min-width: 48rem) 57vw, 100vw" widths={[480, 800, 1200, 1800]} />
+  </div>
+  <div class="hero-room" data-hero-room data-first={first?.seat}>
+    <Still wide={classWide} narrow={classNarrow} state="class" eager />
+    <Still wide={boardWide} narrow={boardNarrow} state="board" />
+    <canvas aria-hidden="true"></canvas>
+    {first && <a class="hero-seat" href={`#${first.row}`} data-seat-card><strong>{first.title}</strong><span>{first.degree}, {first.duration}</span></a>}
+  </div>
+</section>

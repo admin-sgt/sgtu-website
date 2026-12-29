@@ -1,0 +1,44 @@
+---
+/**
+ * The Industry Advisory Board: ten people in one studio, against the same
+ * backdrop and under the same light. The wall is a grid of squares; the board's
+ * name takes the first two. On a phone the wall is two rows high and is swiped along.
+ *
+ * Their photos come from ten different places, so each is shown cut out of its
+ * background: media/schools/design/advisory-board/cut, one file each, named after the
+ * person as below, eyes on one line and heads one size. The photos themselves are
+ * untouched, in the folder above. Someone without a cut-out is shown as photographed.
+ */
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Photo from "@/components/school/Photo.astro";
+import { slug } from "./logos";
+import { plain } from "./text";
+import type { PeopleBlock } from "@/data/schools/types";
+type Props = { block: PeopleBlock };
+const { block: b } = Astro.props;
+const cuts = import.meta.glob<{ default: ImageMetadata }>("../../media/schools/design/advisory-board/cut/*.webp", { eager: true });
+const cutOf = (name: string) => cuts[`../../media/schools/design/advisory-board/cut/${slug(name)}.webp`]?.default;
+const size = { sizes: "(min-width: 80rem) 17vw, (min-width: 48rem) 25vw, 11rem", widths: [360, 520, 675] };
+---
+<div class="board">
+  <header>
+    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
+    <div>
+      {b.kicker && <p class="board-who">{b.kicker}</p>}
+      {b.text && <p>{b.text}</p>}
+    </div>
+  </header>
+  <ul data-sitters aria-labelledby={`${b.id}-title`}>
+    {b.people.map((p) => {
+      const cut = cutOf(p.name);
+      return (
+        <li>
+          {cut ? <Picture src={cut} alt={p.photo?.alt ?? ""} class="sitter" loading="lazy" formats={["avif"]} fallbackFormat="webp" {...size} /> : p.photo && <Photo photo={p.photo} class="sitter" {...size} />}
+          <h3>{p.name}</h3>
+          <p>{p.role}</p>
+        </li>
+      );
+    })}
+  </ul>
+</div>

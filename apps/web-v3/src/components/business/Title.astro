@@ -1,0 +1,8 @@
+---
+/** A title that is a link. The arrow stays with the last word, so it never stands on a line of its own. */
+import Icon from "@/components/Icon.astro";
+type Props = { text: string; arrow?: boolean };
+const { text, arrow } = Astro.props;
+const cut = text.lastIndexOf(" ") + 1;
+---
+{arrow ? <>{text.slice(0, cut)}<span class="nb">{text.slice(cut)}<Icon name="arrow-right" size={20} /></span></> : text}

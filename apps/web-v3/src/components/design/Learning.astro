@@ -1,0 +1,61 @@
+---
+/**
+ * How you learn: one line through four steps, then three chapters. Each is its
+ * own scene: a runway behind curtains, a length of cloth you can dye, and a
+ * picture selected on an artboard.
+ */
+import Photo from "@/components/school/Photo.astro";
+import Thread from "./Thread.astro";
+import { plain } from "./text";
+import type { ChaptersBlock } from "@/data/schools/types";
+type Props = { block: ChaptersBlock };
+const { block: b } = Astro.props;
+const steps = ["an idea", "a material", "a prototype", "an audience"];
+const path = steps.every((s) => b.text?.includes(s));
+/** The scenes in order; any further chapter takes the last. */
+const ways = ["runway", "cloth", "board"];
+/** The dyes the students used. Offered only while the chapter's own text names them. */
+const dyes = [{ id: "marigold", label: "Marigold" }, { id: "tea", label: "Tea leaves" }, { id: "beetroot", label: "Beetroot peel" }];
+const named = (text: string) => dyes.filter((d) => text.toLowerCase().includes(d.label.toLowerCase()));
+---
+<header class="wrap-wide learn-head">
+  <div>{b.kicker && <p class="kick">{b.kicker}</p>}
+  <h2 id={`${b.id}-title`}>{plain(b.title)}</h2></div>
+  {b.text && <p class="lead">{b.text}</p>}
+</header>
+{path && (
+  <div class="wrap-wide learn-path" aria-hidden="true">
+    <Thread class="wide" size={[1400, 210]} at={[[130, 105], [500, 105], [880, 105], [1250, 105]]} />
+    <Thread class="tall" size={[360, 440]} at={[[90, 100], [272, 100], [90, 320], [268, 320]]} crowd={3} />
+    <ol>{steps.map((s) => <li>{s}</li>)}</ol>
+  </div>
+)}
+<ol class="chapters">
+  {b.items.map((c, i) => {
+    const way = ways[Math.min(i, 2)];
+    const px = typeof c.photo.src === "string" ? c.photo : c.photo.src;
+    const pots = way === "cloth" ? named(c.text) : [];
+    return (
+      <li class:list={["ch", `ch-${way}`]} data-cloth={way === "cloth" ? "" : undefined}>
+        {way === "cloth" && <canvas class="cloth-dye" aria-hidden="true"></canvas>}
+        <figure>
+          <Photo photo={c.photo} class="ch-img" sizes={way === "runway" ? "100vw" : "(min-width: 64rem) 52vw, 100vw"} widths={[640, 1000, 1600]} />
+          {way === "board" && <span class="ch-box" aria-hidden="true">{Array.from({ length: 8 }, () => <i></i>)}{px.width && <b>{px.width} × {px.height}</b>}</span>}
+          {pots.length > 1 && (
+            <fieldset class="dyes">
+              <legend>Dye the cloth</legend>
+              {pots.map((d, k) => <label><input type="radio" name="dye" value={d.id} checked={k === 0} /><span>{d.label}</span></label>)}
+            </fieldset>
+          )}
+        </figure>
+        <div class="ch-body" data-dye-text>
+          {c.kicker && <p class="kick">{c.kicker}</p>}
+          <h3>{c.title}</h3>
+          <p>{c.text}</p>
+          {c.points && <ul>{c.points.map((p) => <li>{p}</li>)}</ul>}
+          {c.link && <a class="go" href={c.link.href}>{c.link.label}</a>}
+        </div>
+      </li>
+    );
+  })}
+</ol>

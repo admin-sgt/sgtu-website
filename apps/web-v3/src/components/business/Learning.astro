@@ -1,0 +1,34 @@
+---
+/**
+ * How you learn, as one process: three steps cut from the same arrow, each fitting
+ * into the next, and one line through their numbers. On a phone the line runs down.
+ */
+import { titleHtml } from "@/data/schools/format";
+import type { ChaptersBlock } from "@/data/schools/types";
+import Go from "./Go.astro";
+import Shot from "./Shot.astro";
+type Props = { block: ChaptersBlock };
+const { block: b } = Astro.props;
+---
+<div class="in learn">
+  <header class="head">
+    {b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
+    {b.text && <p class="lead">{b.text}</p>}
+  </header>
+  <ol class="steps" data-steps>
+    {b.items.map((c, i) => (
+      <li class="step">
+        <Shot photo={c.photo} class="step-photo" sizes="(min-width: 64rem) 34vw, (min-width: 48rem) 40vw, 86vw" widths={[400, 640, 960]} />
+        <p class="step-no" aria-hidden="true">{i + 1}</p>
+        <div class="step-copy">
+          {c.kicker && <p class="step-kick">{c.kicker}</p>}
+          <h3>{c.title}</h3>
+          <p>{c.text}</p>
+          {c.points && <ul>{c.points.map((p) => <li>{p}</li>)}</ul>}
+          {c.link && <Go {...c.link} />}
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>

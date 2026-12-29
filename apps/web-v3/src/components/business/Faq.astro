@@ -1,0 +1,15 @@
+---
+/** Questions to open one at a time. The browser closes the last one as the next opens. */
+import { titleHtml } from "@/data/schools/format";
+import type { FaqBlock } from "@/data/schools/types";
+type Props = { block: FaqBlock };
+const { block: b } = Astro.props;
+---
+<div class="in faq">
+  <header>
+    {b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
+    {b.text && <p class="lead">{b.text}</p>}
+  </header>
+  <div>{b.items.map((f) => <details name={`${b.id}-one`}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+</div>

@@ -1,0 +1,17 @@
+---
+/** Who the school works with: a name and what they do together, or only a logo. */
+import Cutout from "./Cutout.astro";
+import { plain } from "./text";
+import type { PartnersBlock } from "@/data/schools/types";
+type Props = { block: PartnersBlock };
+const { block: b } = Astro.props;
+---
+<div class="partners">
+  <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
+  <ul>
+    {b.groups.flatMap((g) => g.items).map((it) => (
+      <li>{it.logo ? <Cutout src={it.logo} width={208} alt={it.name} /> : <strong>{it.name}</strong>}{it.note && <span>{it.note}</span>}</li>
+    ))}
+  </ul>
+  {b.links && <p class="go-row">{b.links.map((l) => <a class="go" href={l.href}>{l.label}</a>)}</p>}
+</div>

@@ -1,0 +1,8 @@
+---
+/** A subject's form as a line drawing (forms.ts). Decorative. */
+import { wire, type FormId } from "./forms";
+type Props = { id: FormId; class?: string };
+const { id, class: cls, ...rest } = Astro.props;
+const { d, box } = wire(id);
+---
+<svg class={cls} viewBox={box} fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true" {...rest}><path vector-effect="non-scaling-stroke" d={d} /></svg>

@@ -1,0 +1,15 @@
+---
+/** A length of tape measure: `units` long, numbered, eight ticks to the unit. Decorative. */
+type Props = { units: number; class?: string };
+const { units, class: cls } = Astro.props;
+const U = 80, H = 56;
+let long = "", short = "";
+for (let i = 0; i <= units * 8; i++) {
+  const x = (i * U) / 8, h = i % 8 === 0 ? 24 : i % 4 === 0 ? 17 : 9;
+  if (i % 4 === 0) long += `M${x} 0v${h}`; else short += `M${x} 0v${h}`;
+}
+---
+<svg class:list={["tape", cls]} width={units * U} height={H} viewBox={`0 0 ${units * U} ${H}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true">
+  <path d={long} stroke="currentColor" stroke-width="1.5" /><path d={short} stroke="currentColor" stroke-width="1" />
+  <g fill="currentColor" font-size="17" font-weight="600" text-anchor="end">{Array.from({ length: units }, (_, i) => <text x={(i + 1) * U - 6} y="42">{i + 1}</text>)}</g>
+</svg>

@@ -1,0 +1,30 @@
+---
+/** The end of the tape: how to begin. */
+import Icon from "@/components/Icon.astro";
+import Tape from "./Tape.astro";
+import { site } from "@/data/site";
+import type { School } from "@/data/schools/types";
+type Props = { school: School };
+const { school } = Astro.props;
+const c = school.contact;
+---
+<section id="contact" class="closing" aria-labelledby="contact-title">
+  <div class="wrap-wide closing-grid">
+    <h2 id="contact-title">{c.title}</h2>
+    <div class="closing-act">
+      <p class="lead">{c.text}</p>
+      <a class="act act-apply" href={site.applyUrl}>Apply for 2027-28 <Icon name="arrow-right" size={24} /></a>
+    </div>
+    <ul class="closing-ways">
+      <li><a href={site.tollFreeHref}><Icon name="phone" size={22} /><span><strong>{site.tollFree}</strong>Admissions, toll-free</span></a></li>
+      <li><a href={site.whatsapp} rel="noopener"><Icon name="whatsapp" size={22} /><span><strong>WhatsApp</strong>Chat with a counsellor</span></a></li>
+      {c.email && <li><a href={`mailto:${c.email}`}><Icon name="mail" size={22} /><span><strong>Email the school</strong>{c.email}</span></a></li>}
+      <li><a href={site.directionsUrl} rel="noopener"><Icon name="map-pin" size={22} /><span><strong>Visit</strong>{c.place}</span></a></li>
+    </ul>
+  </div>
+  <div class="closing-tape" aria-hidden="true"><Tape units={48} /></div>
+  <p class="wrap-wide closing-meta">
+    {c.coordinator && <span>This site is kept by {c.coordinator}.</span>}
+    <span>Content checked {school.updated}.</span>
+  </p>
+</section>

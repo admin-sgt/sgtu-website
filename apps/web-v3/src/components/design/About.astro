@@ -1,0 +1,47 @@
+---
+/**
+ * The school in three paragraphs, beside its five subjects at work: the
+ * photograph of pattern cutting, and a working drawing for each of the others.
+ * The figures are measured out: each unit of tape is one subject, lab, programme or adviser.
+ */
+import Photo from "@/components/school/Photo.astro";
+import Drawing from "./Drawing.astro";
+import Tape from "./Tape.astro";
+import { subjectsOf } from "./subjects";
+import { plain } from "./text";
+import type { IntroBlock, School } from "@/data/schools/types";
+type Props = { block: IntroBlock; school: School; studyId: string };
+const { block: b, school, studyId } = Astro.props;
+const n = (v: string) => { const x = parseInt(v, 10); return x > 0 && x <= 12 ? x : 0; };
+/** The photograph first, then the rest in their usual order. */
+const subjects = subjectsOf(school).sort((x, y) => Number(y.id === "fashion") - Number(x.id === "fashion"));
+---
+<div class="wrap-wide about">
+  <header>
+    {b.kicker && <p class="kick">{b.kicker}</p>}
+    <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
+  </header>
+  {b.photo && (
+    <ul class="about-set" aria-label="Design subjects" data-drawings>
+      {subjects.map((s) => (
+        <li data-bay={s.id}>
+          {s.id === "fashion" ? <Photo photo={b.photo!} class="about-img" sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 50vw, 100vw" widths={[480, 740]} /> : <Drawing id={s.id} />}
+          <a class="subject" href={`#${studyId}`} data-pick={s.id}><span>{s.name}</span></a>
+        </li>
+      ))}
+    </ul>
+  )}
+  <div class="about-copy">
+    {b.paragraphs.map((p) => <p>{p}</p>)}
+    {b.badges && <ul>{b.badges.map((x) => <li>{x}</li>)}</ul>}
+  </div>
+</div>
+<ul class="wrap-wide measures">
+  {b.stats.map((s) => (
+    <li data-units={n(s.value) || undefined}>
+      <span class="m-tape" aria-hidden="true">{n(s.value) > 0 && <Tape units={n(s.value)} />}</span>
+      <strong>{s.value}</strong>
+      <span class="m-label">{s.label}{s.note && <small>{s.note}</small>}</span>
+    </li>
+  ))}
+</ul>

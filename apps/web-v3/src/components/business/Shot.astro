@@ -1,0 +1,9 @@
+---
+/** One of the school's photographs, served from the copy kept with the page. */
+import Photo from "@/components/school/Photo.astro";
+import type { Photo as PhotoData } from "@/data/schools/types";
+import { local } from "./content";
+type Props = { photo: PhotoData; sizes?: string; class?: string; eager?: boolean; widths?: number[] };
+const { photo, widths = [400, 640, 960, 1440, 2000], ...rest } = Astro.props;
+---
+<Photo photo={local(photo)} widths={widths} {...rest} />

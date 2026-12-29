@@ -1,15 +1,21 @@
 /**
- * SGT Global Business School microsite (business.sgtuniversity.ac.in).
+ * School of Commerce and Management, /business.
  *
- * One microsite for everything the live site splits between /gbs (the four
- * MBAs) and /cm (BBA, B.Com., integrated BBA-MBA, Ph.D.): applicants see one
- * business school. Source: both sites, their tabs and the 2026 brochure, read
- * 9 Dec 2026. Reworded for the web; facts unchanged. INTERIM items need the
- * school's sign-off before launch:
- * - The live /gbs home page shows two deans (Prof. Nikhil Monga and Dr. Birajit Mohanty).
- *   We follow the "Meet the Dean" page (Prof. Monga) until the school confirms.
- * - The dean's quote is condensed from his published message: the dean's office to approve the wording.
- * - No placement figures are published, so the careers block shows recruiters and alumni, not numbers.
+ * Checked 28 Dec 2026 against the school's own pages, sgtuniversity.ac.in/cm (home,
+ * about, all 16 programmes, faculty, journal, news), its 2026 undergraduate brochure
+ * and, for the MBAs, the MBA brochure its pages link to. The live site also has an SGT
+ * Global Business School (/gbs, the same four MBAs); this page does not speak for it.
+ * Reworded for the web; facts unchanged. INTERIM items need the school's sign-off:
+ * - Dean: /cm names Dr. Birajit Mohanty and prints this introduction where a message
+ *   would be. Prof. Nikhil Monga, here before, now has a dean's page only under /gbs.
+ * - Prof. Tanushri Purohit is on the /gbs faculty page and in the school's journal, but
+ *   not on the /cm faculty page.
+ * - MBA entry: the four MBA pages ask for 55% in graduation and admit on merit, which is what we
+ *   say. The MBA brochure asks for 50% and a CAT, MAT, XAT or CMAT score.
+ * - No placement figures are published, so the page shows companies, not numbers.
+ *   Companies: the 24 logos on the school's home page, the brochures' recruiters, and where the
+ *   brochures' alumni work. Left out: the seal of the University of California, which the home page
+ *   shows among the companies.
  * - Akshay Mattas: the 2026 brochure says Consultant, MeitY; the alumni page says Genpact. We use the brochure.
  */
 import type { School } from "./types";
@@ -17,18 +23,17 @@ import { asset } from "./format";
 import { live } from "@/data/site";
 import { alumniUrl, placementsUrl } from "@/data/admissions";
 import hero from "@/media/management-discussion.jpg";
-import kent from "@/media/partners/university-of-kent.webp";
 import keele from "@/media/partners/keele-university.webp";
 
-const gbs = (p: string) => live(`/gbs/${p}`);
 const cm = (p: string) => live(`/cm/${p}`);
 const img = (p: string) => asset(`/assets/images/faculty/commerce-&-management/${p}`);
+const face = (file: string, alt: string) => ({ src: img(`about-us/professors/${file}`), alt });
 
 export const businessSchool: School = {
   slug: "business",
-  name: "SGT Global Business School",
-  shortName: "Business",
-  legacyPath: "/gbs/index",
+  name: "School of Commerce and Management",
+  shortName: "Commerce & Management",
+  legacyPath: "/cm/index.html",
   hue: "gold",
   hero: {
     title: "Lead with *judgement*.",
@@ -44,7 +49,7 @@ export const businessSchool: School = {
       kicker: "About the school",
       title: "Business, learned by *doing*.",
       paragraphs: [
-        "SGT Global Business School began with undergraduate commerce and management in 2013-14 and added master's and doctoral programmes in 2015. Today it teaches BBA, B.Com., MBA and Ph.D. in Gurugram, one of India's busiest corporate cities.",
+        "The School of Commerce and Management began with undergraduate programmes in 2013-14 and added master's and doctoral programmes in 2015. Today it teaches BBA, B.Com., MBA and Ph.D. in Gurugram, one of India's busiest corporate cities.",
         "Classes run on Harvard case studies and business simulations, live projects and workshops with practitioners, and every student has a mentor and a personal development plan.",
         "Because the school sits among 18 other faculties, you can take a healthcare MBA beside a teaching hospital, or pair analytics with engineers and data scientists.",
       ],
@@ -66,11 +71,12 @@ export const businessSchool: School = {
       schools: ["cm"],
       levelNotes: {
         ug: "Three- or four-year BBA and B.Com. degrees after Class 12, eight BBA programmes, and a five-year integrated BBA-MBA.",
-        pg: "Two-year MBAs. Apply with a graduation score of 50-55% and a CAT, MAT, XAT or CMAT score; selection is by interview.",
+        pg: "Two-year MBAs. Apply with at least 55% in graduation. Admission is merit-based, with a personal interview; CAT, MAT, XAT and CMAT scores are accepted.",
         phd: "Doctoral research in commerce and management, under UGC norms.",
       },
       links: [
-        { label: "Brochure 2026 (PDF)", href: live("/assets/brochures-2026/gbs.pdf") },
+        { label: "Undergraduate brochure (PDF)", href: live("/assets/brochures-2026/cm-ii.pdf") },
+        { label: "MBA brochure (PDF)", href: live("/assets/brochures-2026/gbs.pdf") },
         { label: "Fees and scholarships", href: "/admissions#money-title" },
       ],
     },
@@ -88,7 +94,7 @@ export const businessSchool: School = {
           text: "The MBA in FinTech is built with Deloitte, the MBA in Business Analytics with KPMG in India, and the MBA in Healthcare Management with SGT Hospital, a tertiary-care hospital on campus. You learn their tools, take their projects and meet their people.",
           points: ["SQL, Tableau, Power BI, advanced Excel and machine learning in Business Analytics", "Mandatory internships and live projects in FinTech"],
           photo: { src: img("home/cm-event5.webp"), alt: "SGT University and Deloitte at the MoU signing" },
-          link: { label: "Compare the MBAs", href: gbs("programmes/index") },
+          link: { label: "Compare the MBAs", href: cm("programmes/index.html") },
           hue: "gold",
         },
         {
@@ -113,15 +119,16 @@ export const businessSchool: School = {
     {
       kind: "leader",
       id: "dean",
-      title: "A message from the dean",
-      name: "Prof. (Dr.) Nikhil Monga",
-      role: "Professor and Dean, SGT Global Business School",
-      photo: { src: img("about-us/professors/nikhil-monga.webp"), alt: "Prof. (Dr.) Nikhil Monga" },
-      quote: "Management education is about character as much as competence. We want to graduate leaders who think critically, act ethically and serve society.",
+      title: "Meet the dean",
+      name: "Dr. Birajit Mohanty",
+      role: "Dean, School of Commerce and Management",
+      photo: { src: img("about-us/professors/dean-cm.jpg"), alt: "Dr. Birajit Mohanty" },
+      quote: "",
       paragraphs: [
-        "Prof. Monga has taught and researched international business, digital marketing, consumer behaviour and sustainability for over 15 years, with more than 40 papers and 19 doctoral scholars guided.",
+        "Dr. Birajit Mohanty is a Professor of Accounting and Finance, academic administrator, corporate trainer, and management consultant with approximately 27 years of experience in higher education, academic administration, training, research, and consultancy.",
+        "He has served with reputed institutions, including Manipal University Jaipur, Amity University, and KIIT University, Bhubaneswar.",
       ],
-      link: { label: "Meet the dean", href: gbs("meet-the-dean") },
+      link: { label: "About our dean", href: cm("professors/dr-birajit-mohanty.html") },
     },
     {
       kind: "cards",
@@ -129,14 +136,14 @@ export const businessSchool: School = {
       nav: "Student life",
       kicker: "Beyond the classroom",
       title: "Conclaves, clubs and a *fest*.",
-      text: "Debate the Union Budget with economists, pitch at the Entrepreneurship Conclave, run a club or put on AURA, the school's own fest.",
+      text: "Debate the Union Budget with economists, meet founders at the Entrepreneurship Conclave, run a club or put on AURA, the school's own fest.",
       items: [
         { photo: { src: img("home/cm-event.webp"), alt: "" }, meta: "Fest", title: "AURA", text: "The commerce and management fest: IPL auction, a fashion show, street theatre and more." },
         { photo: { src: asset("/assets/images/life-at-sgt/news-and-events/job-seekers2.webp"), alt: "" }, meta: "February 2026", title: "Union Budget Conclave", text: "From job seekers to job creators: the 2026 Budget and Viksit Bharat@2047.", href: live("/life-at-sgt/news-and-events/from-job-seekers-to-job-creators") },
         { photo: { src: img("home/cm-event7.webp"), alt: "" }, meta: "Industry visits", title: "Markets up close", text: "Visits to the Bombay Stock Exchange and companies across the NCR." },
         { photo: { src: img("news-and-events/unlocking.jpg"), alt: "" }, meta: "March 2026", title: "Global qualifications", text: "Sessions on ACCA and other professional certifications.", href: cm("news-and-events/unlocking-global-qualification-with-acca.html") },
         { icon: "users", title: "Clubs and the Corporate Connect Centre", text: "A finance club, HR meets and industry talks, run with students." },
-        { icon: "newspaper", title: "Journal of Management Insights", text: "The school's peer-reviewed journal, published twice a year.", href: gbs("journal_of_management_insights.html") },
+        { icon: "newspaper", title: "Journal of Management Insights", text: "The school's peer-reviewed journal, published twice a year.", href: cm("journal_of_management_insights.html") },
       ],
     },
     {
@@ -145,33 +152,65 @@ export const businessSchool: School = {
       nav: "People",
       kicker: "Faculty",
       title: "Teachers who have *managed*.",
-      text: "Faculty hold doctorates and bring an average of ten years' work experience to class.",
+      text: "Most of our faculty hold doctorates, and they bring an average of ten years' work experience to class.",
       people: [
-        { name: "Prof. (Dr.) Nikhil Monga", role: "Professor and Dean", area: "International business, marketing, sustainability", photo: { src: img("about-us/professors/nikhil-monga.webp"), alt: "Prof. (Dr.) Nikhil Monga" } },
-        { name: "Dr. Chand Prakash Saini", role: "Associate Dean" },
-        { name: "Prof. Suman Vij", role: "Professor; Director, IQAC" },
-        { name: "Prof. Tanushri Purohit", role: "Professor", area: "Editor-in-chief, Journal of Management Insights" },
-        { name: "Dr. Yogesh Mehta", role: "Professor" },
-        { name: "Dr. Rakhi Ahuja", role: "Associate Professor and Head of Department" },
-        { name: "Dr. Niyati Chaudhary", role: "Associate Professor and Head of Department" },
-        { name: "Dr. Amita Arora", role: "Associate Professor; Deputy Dean, Academics" },
+        { name: "Dr. Birajit Mohanty", role: "Dean", area: "Accounting and finance", photo: face("dean-cm.jpg", "Dr. Birajit Mohanty"), href: cm("professors/dr-birajit-mohanty.html") },
+        { name: "Dr. Chand Prakash Saini", role: "Associate Dean", photo: face("dr-chand-saini.webp", "Dr. Chand Prakash Saini"), href: cm("professors/dr-chand-prakash-saini.html") },
+        { name: "Prof. (Dr.) Suman Vij", role: "Professor; Director, IQAC", photo: face("Director_IQAC_2.jpg", "Prof. (Dr.) Suman Vij"), href: cm("professors/prof-suman-vij.html") },
+        { name: "Prof. Tanushri Purohit", role: "Professor", area: "Editor-in-chief, Journal of Management Insights", photo: face("tanu.webp", "Prof. Tanushri Purohit") },
+        { name: "Dr. Sunil Kumar Verma", role: "Associate Professor", photo: face("Dr-Sunil-Kumar-Verma.webp", "Dr. Sunil Kumar Verma"), href: cm("professors/dr-sunil-kumar-verma.html") },
+        { name: "Prof. Bart F. Norré", role: "Visiting Professor", photo: face("bart-norre.webp", "Prof. Bart F. Norré"), href: cm("professors/bart-norre.html") },
+        { name: "Mitin Krishan Kumar", role: "Professor of Practice", photo: face("Mitin-Krishna-Kumar.jpg", "Mitin Krishan Kumar"), href: cm("professors/mitin-krishna-kumar.html") },
+        { name: "Dr. Yogesh Mehta", role: "Professor", photo: face("Dr-Yogesh-Mehta.webp", "Dr. Yogesh Mehta"), href: cm("professors/dr-yogesh-mehta.html") },
+        { name: "Dr. Rakhi Ahuja", role: "Associate Professor and Head of Department", photo: face("dr-rakhi-ahuja.webp", "Dr. Rakhi Ahuja"), href: cm("professors/dr-rakhi-ahuja.html") },
+        { name: "Dr. Niyati Chaudhary", role: "Associate Professor and Head of Department", photo: face("DrNiyati.webp", "Dr. Niyati Chaudhary"), href: cm("professors/dr-niyati-chaudhary.html") },
+        { name: "Dr. Amita Arora", role: "Associate Professor; Deputy Dean, Academics", photo: face("amita-arora.webp", "Dr. Amita Arora"), href: cm("professors/dr-amita-arora.html") },
+        { name: "Dr. Tanu Manocha", role: "Associate Professor", photo: face("dr-tanu-manocha.webp", "Dr. Tanu Manocha"), href: cm("professors/dr-tanu-manocha.html") },
+        { name: "Dr. Mohan", role: "Assistant Professor", photo: face("Mr-Mohan.webp", "Dr. Mohan"), href: cm("professors/dr-mohan.html") },
+        { name: "Dr. Anjana Dash", role: "Assistant Professor", photo: face("Dr-Anjana-Dash.webp", "Dr. Anjana Dash"), href: cm("professors/dr-anjana-dash.html") },
+        { name: "Dr. Shipra Kumari", role: "Assistant Professor", photo: face("Ms-Shipra-Kumari.webp", "Dr. Shipra Kumari"), href: cm("professors/dr-shipra-kumari.html") },
+        { name: "Dr. Rajesh Poonia", role: "Assistant Professor", photo: face("rajesh-pooniya.jpg", "Dr. Rajesh Poonia"), href: cm("professors/rajesh-poonia.html") },
+        { name: "Ms. Namrata Yadav", role: "Assistant Professor", photo: face("Ms-Namrata-Yadav.webp", "Ms. Namrata Yadav"), href: cm("professors/ms-namrata-yadav.html") },
+        { name: "Dr. Manju Dagar", role: "Assistant Professor", photo: face("Dr-Manju-Dagar.webp", "Dr. Manju Dagar"), href: cm("professors/dr-manju-dagar.html") },
+        { name: "Dr. Priyadeep", role: "Assistant Professor", photo: face("dr-priyadeep.webp", "Dr. Priyadeep"), href: cm("professors/dr-priyadeep.html") },
+        { name: "Dr. Preeti Rustagi", role: "Assistant Professor", photo: face("dr-preeti-rustagi.webp", "Dr. Preeti Rustagi"), href: cm("professors/dr-preeti-rustagi.html") },
+        { name: "Dr. Nisha Chahal", role: "Assistant Professor", photo: face("dr-nisha-chahal.webp", "Dr. Nisha Chahal"), href: cm("professors/dr-nisha-chahal.html") },
+        { name: "Dr. Nidhi", role: "Assistant Professor", photo: face("dr-nidhi.webp", "Dr. Nidhi"), href: cm("professors/dr-nidhi.html") },
+        { name: "Dr. Nikhat Mushir", role: "Assistant Professor", photo: face("nikhat.jpg", "Dr. Nikhat Mushir"), href: cm("professors/dr-nikhat-mushir.html") },
+        { name: "Dr. Jyoti Chauhan", role: "Assistant Professor", photo: face("dr-jyoti-chauhan1.webp", "Dr. Jyoti Chauhan"), href: cm("professors/dr-jyoti-chauhan.html") },
+        { name: "Dr. Geetika Gahlot", role: "Assistant Professor", photo: face("geetika-gahlot.webp", "Dr. Geetika Gahlot"), href: cm("professors/dr-geetika-gahlot.html") },
+        { name: "Dr. Kapil Ahuja", role: "Assistant Professor", photo: face("mr-kapil-ahuja.webp", "Dr. Kapil Ahuja"), href: cm("professors/mr-kapil-ahuja.html") },
+        { name: "Dr. Priti Saini", role: "Assistant Professor", photo: face("mam.jpg", "Dr. Priti Saini"), href: cm("professors/dr-priti-saini.html") },
+        { name: "Dr. Manisha Kulshrestha", role: "Assistant Professor", photo: face("dr-manisha-kulshrestha.webp", "Dr. Manisha Kulshrestha"), href: cm("professors/dr-manisha-kulshrestha.html") },
+        { name: "Ms. Jyoti", role: "Assistant Professor", photo: face("mrs-jyoti.webp", "Ms. Jyoti"), href: cm("professors/ms-jyoti.html") },
+        { name: "Dr. Ankita", role: "Assistant Professor", photo: face("ankita.jpeg", "Dr. Ankita"), href: cm("professors/dr-ankita.html") },
+        { name: "Prof. Hemant Kaushik", role: "Professor of Practice", photo: face("hemant sir.jpg", "Prof. Hemant Kaushik"), href: cm("professors/hemant.html") },
+        { name: "Prof. (Dr.) Ankur Arora", role: "Professor", photo: face("Ankur Arora.jpg", "Prof. (Dr.) Ankur Arora"), href: cm("professors/ankur.html") },
       ],
-      links: [{ label: "All faculty", href: gbs("about") }],
+      links: [{ label: "All faculty", href: cm("about.html") }],
     },
     {
       kind: "careers",
       id: "careers",
       nav: "Careers",
       kicker: "Careers",
-      title: "Where our graduates *go*.",
+      title: "Where our students have been *placed or trained*",
       text: "Placement bootcamps, mock interviews and internships prepare you; recruiters come from consulting, banking, healthcare, technology and retail.",
       alumni: [
         { name: "Akshay Mattas", role: "Consultant", org: "Ministry of Electronics & IT", batch: "MBA" },
         { name: "Harshit Mishra", role: "Credit Manager", org: "Khatabook" },
         { name: "Priyancy Dhingra", role: "Director", org: "PROS Healthcare" },
         { name: "Pooja Tanwar", role: "Senior Executive, HR", org: "Experion" },
+        { name: "Sarvesh Yadav", role: "Co-founder and Director", org: "True Asset Consultancy" },
+        { name: "Abhishek", role: "Deputy Manager", org: "Max Healthcare" },
       ],
-      recruiters: ["Deloitte", "IBM", "HCL", "Wipro", "DLF", "Max Healthcare", "Medanta", "KPMG", "Grant Thornton", "IDFC First Bank", "Paytm", "Nagarro"],
+      recruiters: [
+        "Deloitte", "Amazon", "KPMG", "Accenture", "IBM", "Grant Thornton", "TCS", "Wipro",
+        "IDFC First Bank", "HCL", "CK Birla Group", "Medanta", "DLF", "Artemis Hospitals", "Paytm", "Cvent",
+        "Fortis", "Tech Mahindra", "M3M", "Max Healthcare", "BYJU'S", "Cipla", "SMC", "Paras Health",
+        "Nagarro", "Berger Paints", "Park Hospital", "vivo", "NSIC", "Urban Company", "QRG Health City", "Concentrix",
+        "Rivigo", "IndiaMART", "Kohinoor Hospital", "Indiabulls", "HikeEdu", "Learning Routes", "Lido", "SRVA Education",
+      ],
       links: [
         { label: "Corporate Resource Centre", href: placementsUrl },
         { label: "Alumni network", href: alumniUrl },
@@ -187,7 +226,7 @@ export const businessSchool: School = {
         {
           title: "Partner universities",
           items: [
-            { name: "University of Kent", note: "United Kingdom", logo: kent },
+            { name: "University of Kent", note: "United Kingdom" },
             { name: "Keele University", note: "United Kingdom", logo: keele },
             { name: "Utah Tech University", note: "United States" },
             { name: "Universiti Teknologi Malaysia", note: "Malaysia" },
@@ -224,22 +263,22 @@ export const businessSchool: School = {
       title: "Before you *apply*.",
       items: [
         { q: "Which MBA is right for me?", a: "Choose the Dual Specialisation MBA to combine two of marketing, finance, HR, operations, entrepreneurship and international business. Choose FinTech, Business Analytics or Healthcare Management if you already know your sector." },
-        { q: "What do I need to apply for an MBA?", a: "A bachelor's degree in any subject (50% for the Dual Specialisation MBA, 55% for the others) and a CAT, MAT, XAT or CMAT score. Selection includes a personal interview." },
+        { q: "What do I need to apply for an MBA?", a: "A bachelor's degree in any subject with at least 55% marks. Admission is merit-based and includes a personal interview. CAT, MAT, XAT and CMAT scores are accepted." },
         { q: "BBA or B.Com.?", a: "A BBA builds management skills, in eight flavours, from analytics to digital marketing. A B.Com. goes deeper into accounting and finance, including an international accounting track." },
         { q: "Are there scholarships?", a: "Merit scholarships of up to 100% are available, based on your marks, CUET percentile or sports." },
       ],
     },
   ],
   contact: {
-    title: "Talk to the Business School",
+    title: "Talk to the School of Commerce and Management",
     text: "Questions about a programme, the entrance test or scholarships? Our admissions team will help, or visit for a counselling session.",
     email: "dean.fcam@sgtuniversity.org",
     place: "SGT University, Budhera, Gurugram",
-    coordinator: "SGT Global Business School's web coordinator",
+    coordinator: "the School of Commerce and Management's web coordinator",
   },
-  updated: "9 Dec 2026",
+  updated: "28 Dec 2026",
   seo: {
-    title: "SGT Global Business School",
-    description: "BBA, B.Com., MBA and Ph.D. at SGT Global Business School, Gurugram: MBAs with Deloitte, KPMG in India and SGT Hospital, and partner universities in the UK, US and Malaysia.",
+    title: "School of Commerce and Management",
+    description: "BBA, B.Com., MBA and Ph.D. at the School of Commerce and Management, SGT University, Gurugram: MBAs with Deloitte, KPMG in India and SGT Hospital, and partner universities in the UK, US and Malaysia.",
   },
 };

@@ -1,0 +1,30 @@
+---
+/**
+ * Where students have gone, straight after the hero: a clothes rail of swing
+ * tags, each with one company's logo and nothing else. The graduates are in the
+ * careers section. tags.ts lets the tags swing.
+ */
+import { logoFor, slug } from "./logos";
+import type { CareersBlock } from "@/data/schools/types";
+type Props = { block: CareersBlock };
+const tags = (Astro.props.block.recruiters ?? []).map((name) => ({ name, logo: logoFor(name) }));
+---
+<section class="placed" aria-labelledby="placed-title">
+  <div class="wrap-wide"><h2 id="placed-title">Where our students have been <strong>placed or trained</strong></h2></div>
+  <div class="rail" data-rail role="group" aria-labelledby="placed-title">
+    <ul>
+      {tags.map((t) => (
+        <li>
+          <div class="hang">
+            <div class="tag">
+              <div class="tag-card">
+                <p class="tag-logo" data-logo={t.logo && slug(t.name)}>{t.logo ? <img src={t.logo.src} width={t.logo.width} height={t.logo.height} alt={t.name} loading="lazy" decoding="async" /> : t.name}</p>
+              </div>
+              <svg class="tag-eye" viewBox="0 0 40 60" aria-hidden="true"><circle cx="20" cy="46" r="7" /><path d="M20 0V14M20 14C13 24 13 36 19 45M20 14C27 24 27 36 21 45" /><circle class="knot" cx="20" cy="14" r="2.6" /></svg>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
