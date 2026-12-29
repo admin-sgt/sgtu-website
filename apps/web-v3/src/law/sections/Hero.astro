@@ -92,7 +92,9 @@ const pic = { ...courtroom, sizes: courtroomSizes.hero, loading: "eager" as cons
   .words { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(calc(1.5 * var(--u)), 7vh, calc(5 * var(--u))) var(--gutter) 0; opacity: calc(1 - var(--p) * 2.6); }
   .intro { max-width: min(calc(33 * var(--u)), 42vw); }
   .doors { display: flex; flex-wrap: wrap; align-items: center; gap: calc(0.75 * var(--u)) calc(1.75 * var(--u)); margin-top: calc(1.75 * var(--u)); }
-  .doors .link { min-height: calc(3.5 * var(--u)); }
+  /* Applying is what stands out, in the red of the Apply button in the bar above. */
+  .doors .link { min-height: calc(3.5 * var(--u)); border-color: var(--tape); background: var(--tape); color: #fff; }
+  .doors .link:hover { border-color: var(--cloth); background: var(--cloth); color: var(--leather); }
   .doors .button { --face: var(--cloth); --on-face: var(--gown); --face-hover: var(--ledger); --on-face-hover: var(--leather); }
   .recognised { margin-top: calc(1.75 * var(--u)); font-size: calc(1.0625 * var(--u)); line-height: 1.2; }
   .recognised p { color: var(--soft); }

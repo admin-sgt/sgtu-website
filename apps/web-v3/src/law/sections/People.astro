@@ -1,9 +1,9 @@
 ---
-/** Faculty: the dean's words, three Distinguished Professors, the full roll, and the boards. */
+/** Faculty: the dean's words and three Distinguished Professors. Everyone else is on /law/our-team. */
 import { Image, Picture } from "astro:assets";
 import { photoOptions } from "@/law/images";
-import { boards, dean } from "../content";
-import { groups, members } from "../team";
+import { dean } from "../content";
+import { members } from "../team";
 import deanPhoto from "../media/dean.jpg";
 /* The three profiles in one line each. */
 const lines: Record<string, string> = {
@@ -34,22 +34,7 @@ const lines: Record<string, string> = {
       </li>
     ))}
   </ul>
-  </div>
-
-  <div class="faculty screen">
-  <div class="roll">
-    <h3 class="title caps ruled">Our faculty</h3>
-    <div class="lists" tabindex="0" role="group" aria-label="Faculty by group">
-      {groups.map((g) => (
-        <div class={g.people.length > 10 ? "long" : undefined}>
-          <h4>{g.title}</h4>
-          <ul>{g.people.map((p) => <li><a href={p.href}>{p.name}</a>{p.note && <span class="soft">, {p.note}</span>}</li>)}</ul>
-        </div>
-      ))}
-    </div>
-  </div>
-  <ul class="boards">{boards.map((b) => <li><a href={b.href}><span class="title">{b.title}</span><span class="soft">{b.members.length} members</span><span class="goes" aria-hidden="true"></span></a></li>)}</ul>
-  <p class="profiles"><a class="link" href="/law/our-team">Meet the whole team</a></p>
+  <p class="everyone"><a class="button" href="/law/our-team">More faculty</a></p>
   </div>
 </section>
 
@@ -83,7 +68,6 @@ const lines: Record<string, string> = {
     .practice { padding-top: calc(0.5 * var(--u)); }
     .three li { display: block; width: calc(15.5 * var(--u)); }
     .three :global(img) { aspect-ratio: 1; margin-bottom: calc(0.75 * var(--u)); }
-    .faculty { padding-top: calc(0.5 * var(--u)); }
   }
   @media (min-width: 48rem) and (max-width: 59.99rem) { .practice { gap: calc(2.5 * var(--u)); } .three { gap: calc(2.5 * var(--u)); } .three li { grid-template-columns: calc(11.5 * var(--u)) 1fr; column-gap: calc(2 * var(--u)); } }
   @media (min-width: 60rem) {
@@ -97,29 +81,4 @@ const lines: Record<string, string> = {
 
   /* Short screens: the portraits are cropped less and stand on their own ground. */
   @media (min-width: 60rem) and (max-height: 48rem) { .three li:last-child :global(img) { object-fit: contain; object-position: 50% 100%; background: var(--ledger); } }
-
-  .faculty { display: grid; align-content: center; padding-inline: var(--gutter); }
-  .roll { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(1 * var(--u)); padding-bottom: calc(1.5 * var(--u)); }
-  /* Phones: the groups sit side by side and are swiped, like the judges' row. */
-  .lists { display: flex; gap: calc(1.75 * var(--u)); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; }
-  .lists > div { flex: 0 0 min(calc(17 * var(--u)), 76vw); scroll-snap-align: start; }
-  .lists > .long { flex-basis: calc(27 * var(--u)); }
-  .long ul { columns: 2; column-gap: calc(1.25 * var(--u)); }
-  h4 { margin-bottom: calc(0.4 * var(--u)); font-weight: 600; color: var(--leather); }
-  .lists li { padding-block: calc(0.17 * var(--u)); break-inside: avoid; }
-  .lists a { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-  .lists a:hover { color: var(--tape); }
-  @media (min-width: 48rem) and (max-width: 59.99rem) { .faculty { font-size: calc(1.0625 * var(--u)); line-height: 1.4; } .lists { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(1.25 * var(--u)) calc(1.5 * var(--u)); } .lists > .long { grid-column: span 2; } .long ul { columns: 2; } }
-  @media (min-width: 60rem) {
-    .lists { display: grid; grid-template-columns: 1.35fr 2.3fr 0.95fr 1.05fr 1.05fr; gap: calc(2 * var(--u)); overflow: visible; font-size: calc(1.125 * var(--u)); line-height: 1.4; }
-  }
-
-  .boards { border-bottom: 1px solid var(--rule); }
-  .boards a { display: flex; align-items: center; gap: calc(1 * var(--u)); min-height: 2.75rem; padding-block: calc(0.5 * var(--u)); border-top: 1px solid var(--rule); text-decoration: none; }
-  .boards .title { flex: 1; font-size: calc(1.2 * var(--u)); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-  .boards .soft { white-space: nowrap; }
-  .boards a:hover :is(.title, .goes) { color: var(--tape); }
-
-  .profiles { padding-top: calc(0.6 * var(--u)); }
-  @media (min-width: 48rem) { .boards .title { font-size: calc(1.35 * var(--u)); } }
 </style>
