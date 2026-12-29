@@ -42,24 +42,11 @@ const items = partners.flatMap((partner, i) => [
       ))}
     </div>
   </div>
-  <button type="button" aria-label="Pause scrolling" aria-pressed="false" data-recruiters-pause>
-    <svg viewBox="0 0 20 20" width="18" fill="currentColor" aria-hidden="true">
-      <path class="pause" d="M5 4h3v12H5zm7 0h3v12h-3z"/>
-      <path class="play" d="M5 3l12 7-12 7z"/>
-    </svg>
-  </button>
 </section>
-<script>
-  document.querySelectorAll("[data-recruiters-pause]").forEach((button) => {
-    button.addEventListener("click", () => {
-      button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
-    });
-  });
-</script>
 <style>
   .recruiters {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     color: #214626;
     background: #faf6e9;
@@ -84,27 +71,13 @@ const items = partners.flatMap((partner, i) => [
   li svg { fill: #c59032; margin: 0 1.25rem 0 2rem; }
   li span { max-width: 12em; text-wrap: pretty; }
   li :global(img) { width: auto; height: auto; max-width: 9rem; max-height: 3.125rem; mix-blend-mode: multiply; }
-  button {
-    display: grid;
-    place-items: center;
-    width: 2.6rem;
-    height: 2.6rem;
-    margin-inline: .75rem var(--g);
-    border-radius: 50%;
-    border: 1px solid #21462666;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-  }
-  button:hover { color: white; background: #214626; }
-  button[aria-pressed="true"] .pause, button[aria-pressed="false"] .play { display: none; }
   @media (prefers-reduced-motion: no-preference) {
     .track { animation: agri-loop 95s linear infinite; }
-    .loop:is(:hover, :focus-visible) .track, .recruiters:has([aria-pressed="true"]) .track { animation-play-state: paused; }
+    .loop:is(:hover, :focus-visible) .track { animation-play-state: paused; }
     @keyframes agri-loop { to { transform: translateX(-50%); } }
   }
   @media (max-width: 47.99rem) {
-    .recruiters { grid-template-columns: 1fr auto; }
+    .recruiters { grid-template-columns: minmax(0, 1fr); }
     .label { padding: .5rem var(--g); gap: .65rem; }
     .label svg { width: 2.3rem; }
     h2 { font-size: 1.0625rem; }
@@ -117,6 +90,6 @@ const items = partners.flatMap((partner, i) => [
   }
   @media (prefers-reduced-motion: reduce) {
     .loop { overflow-x: auto; }
-    ul[aria-hidden], button { display: none; }
+    ul[aria-hidden] { display: none; }
   }
 </style>

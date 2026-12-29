@@ -1,5 +1,5 @@
 ---
-/** The laboratories: choose one from the list to see it. */
+/** The laboratories, shown one after another. Choose one from the list to see it straight away. */
 import Pic from "../Pic.astro";
 import { labs } from "../content";
 ---
@@ -18,8 +18,8 @@ import { labs } from "../content";
   .list > p { margin: 0.75rem 0 1.5rem; }
   .list li { border-top: 1px solid var(--rule); }
   .list li:last-child { border-bottom: 1px solid var(--rule); }
-  button { display: flex; align-items: center; gap: 1rem; width: 100%; padding: .8rem .2rem; line-height: 1.2; color: var(--soft); transition: color 0.2s, padding 0.3s var(--ease); }
-  button:hover { color: var(--gold); }
+  .head { display: flex; align-items: center; gap: 1rem; width: 100%; padding: .8rem .2rem; line-height: 1.2; color: var(--soft); transition: color 0.2s, padding 0.3s var(--ease); }
+  @media (hover: hover) { .head:hover { color: var(--gold); } }
   small { font: italic 500 .95rem var(--display); color: var(--gold); }
   button[aria-pressed="true"]::after { content: "→"; margin-left: auto; }
   button[aria-pressed="true"] small { color: inherit; }
@@ -47,14 +47,30 @@ import { labs } from "../content";
   const root = document.querySelector<HTMLElement>("[data-labs]")!;
   const picks = [...root.querySelectorAll<HTMLButtonElement>("[data-lab-pick]")];
   const views = [...root.querySelectorAll<HTMLElement>("[data-lab-view]")];
+  const list = root.querySelector<HTMLElement>("ul")!;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const mouse = matchMedia("(hover: hover)");
+  let now = 0;
+  let visible = false;
+  let timer = 0;
   const show = (i: number) => {
+    now = i;
     views.forEach((v, k) => v.classList.toggle("now", k === i));
     picks.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
   };
+  // Move to the next laboratory every few seconds, but not while someone is using the list.
+  const update = () => {
+    clearInterval(timer);
+    if (!visible || calm.matches || list.querySelector(":focus-visible") || (mouse.matches && list.matches(":hover"))) return;
+    timer = window.setInterval(() => show((now + 1) % views.length), 3500);
+  };
   picks.forEach((b, i) => {
-    b.addEventListener("click", () => show(i));
-    if (matchMedia("(hover: hover)").matches) b.addEventListener("pointerenter", () => show(i));
+    b.addEventListener("click", () => { show(i); update(); });
+    b.addEventListener("pointerenter", () => { if (mouse.matches) show(i); });
   });
+  for (const event of ["pointerenter", "pointerleave", "focusin", "focusout"]) list.addEventListener(event, () => requestAnimationFrame(update));
+  calm.addEventListener("change", update);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; update(); }, { threshold: 0.25 }).observe(root.querySelector(".view")!);
   // Have every photograph ready before it is asked for.
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { root.querySelectorAll("img").forEach((img) => (img.loading = "eager")); o.disconnect(); } }, { rootMargin: "600px" }).observe(root);
 </script>

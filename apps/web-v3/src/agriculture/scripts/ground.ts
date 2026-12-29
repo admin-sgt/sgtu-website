@@ -1,11 +1,11 @@
 /**
- * Runs the opening scene: the tree comes into leaf and its roots grow down when the page loads.
+ * Runs the opening scene: the tree appears and its roots grow down when the page loads.
  * With reduced motion both are still and fully grown. Without WebGL the CSS ground remains.
  */
-import { drawRoots, drawTree } from "./grow";
+import { drawRoots } from "./grow";
 import { fragment, vertex } from "./ground.glsl";
 
-export function startGround(root: HTMLElement) {
+export async function startGround(root: HTMLElement) {
   const canvas = root.querySelector("canvas")!;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" });
@@ -32,9 +32,15 @@ export function startGround(root: HTMLElement) {
   const stacked = matchMedia("(max-width: 54rem), (max-aspect-ratio: 1/1)");
   const small = innerWidth < 760;
   const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
-  const tree = drawTree(Math.min(limit, small ? 1000 : 1500));
-  const sources = { uWood: tree.wood, uBack: tree.back, uFront: tree.front, uRoots: drawRoots(Math.min(limit, small ? 1000 : 1700)) };
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  const image = root.querySelector<HTMLImageElement>("[data-foliage]")!;
+  const sources = { uFoliage: image, uRoots: drawRoots(Math.min(limit, small ? 1000 : 1700)) };
+  try {
+    await image.decode();
+  } catch {
+    return; // Keep the CSS landscape if the image is unavailable.
+  }
+  if (!root.isConnected || gl.isContextLost()) return;
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   Object.entries(sources).forEach(([name, source], i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());

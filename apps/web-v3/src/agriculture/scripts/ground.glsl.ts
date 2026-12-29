@@ -1,11 +1,11 @@
-import { ROOTS, TREE } from "./grow";
+import { ROOTS } from "./grow";
 const f = (n: number) => n.toFixed(4);
 /** A tree in a field, cut through so its roots and the soil beneath show. World y is 0 at the surface. */
 export const vertex = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 export const fragment = `
 precision highp float;
 uniform vec2 uRes; uniform float uCam, uZoom, uT, uTree, uRoot, uX, uShade;
-uniform sampler2D uWood, uBack, uFront, uRoots;
+uniform sampler2D uFoliage, uRoots;
 
 float h1(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 vec2 h2(vec2 p){ float n = h1(p); return vec2(n, h1(p+n+17.1)); }
@@ -50,33 +50,27 @@ vec3 field(vec2 w){
   return col;
 }
 vec4 inBox(sampler2D t, vec2 w, vec4 b){ vec2 st=vec2((w.x-b.x)/b.z,(b.y-w.y)/b.w); if(st.x<0.||st.x>1.||st.y<0.||st.y>1.) return vec4(0.); return texture2D(t,st); }
-const vec4 TREE=vec4(${f(TREE.left)},${f(TREE.top)},${f(TREE.width)},${f(TREE.height)});
 const vec4 ROOTS=vec4(${f(ROOTS.left)},${f(ROOTS.top)},${f(ROOTS.width)},${f(ROOTS.height)});
-vec4 leaf(sampler2D t, vec2 w, float dim){ vec4 l=inBox(t,w,TREE);
-  float a=smoothstep(.35,.65,l.a)*smoothstep(0.,.05,uTree*1.06-l.g); float s=l.r*dim;
-  vec3 c=mix(vec3(.055,.13,.04),vec3(.19,.33,.1),smoothstep(.1,.52,s)); c=mix(c,vec3(.47,.59,.22),smoothstep(.46,.92,s));
-  return vec4(c*mix(vec3(.9,.96,1.05),vec3(1.14,1.02,.85),l.b),a); }
+// The 1254px square cutout has the tree above row 1070 and grass below row 1070.
+// Both use premultiplied alpha so the fine edges pick up the sky behind them.
 vec3 tree(vec2 w, vec3 col){
-  vec2 v=w-vec2(uX,0.); if(abs(v.x)>.6||v.y>.86||v.y<-.02) return col;
-  float up=max(v.y,0.); 
-  v.x+=(sin(uT*.8+up*2.)*.006+sin(uT*1.7+v.x*7.)*.0022)*up*up*2.;
-  vec2 q=v+vec2(noise(v*26.+uT*.9)-.5,noise(v*26.+9.-uT*.8)-.5)*.0034*smoothstep(.2,.5,up);
-  vec4 b=leaf(uBack,q,.72); col=mix(col,b.rgb,b.a);
-  vec4 t=inBox(uWood,v,TREE); float r=t.r*smoothstep(0.,.05,uTree*1.06-t.g);
-  if(r>.05){ float e=.0016; float rx=inBox(uWood,v+vec2(e,0.),TREE).r, ry=inBox(uWood,v+vec2(0.,e),TREE).r;
-    vec3 n=normalize(vec3((t.r-rx)*1.6,(t.r-ry)*1.6,1.)); float l=max(dot(n,normalize(vec3(-.6,.5,.6))),0.);
-    float bark=fbm(vec2(v.x*150.,v.y*30.)); vec3 c=mix(vec3(.13,.09,.06),vec3(.5,.4,.3),l*l)*(.62+.75*bark);
-    c*=1.-.42*smoothstep(.2,.42,v.y); col=mix(col,c,smoothstep(.16,.4,r)); }
-  vec4 fr=leaf(uFront,q,1.06); return mix(col,fr.rgb,fr.a);
+  vec2 v=w-vec2(uX,0.);
+  v.x+=.006*sin(uT*.85+v.y*2.)*v.y*v.y;
+  vec2 uv=vec2(v.x/.96+.5,(.80-v.y)/.82);
+  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return col;
+  vec4 t=texture2D(uFoliage,vec2(uv.x,uv.y*1070./1254.));
+  float reveal=smoothstep(0.,.55,uTree*1.1-.48*v.y);
+  return col*(1.-t.a*reveal)+t.rgb*reveal;
 }
-vec4 grass(vec2 w, float edge){ vec4 o=vec4(0.); if(w.y<edge-.02||w.y>edge+.06) return o;
-  for(int k=0;k<3;k++){ float fk=float(k); float s=150.-fk*26.; float x=w.x*s+fk*31.7;
-    for(int i=-2;i<=2;i++){ float id=floor(x)+float(i); float r=h1(vec2(id,fk+3.)), q=h1(vec2(id,fk+9.));
-      float hgt=mix(.012,.044,r*r)*(1.-.12*fk); float y=(w.y-edge+.007)/hgt; if(y<0.||y>1.) continue;
-      float lean=(q-.5)*3.4+sin(uT*1.3+id*.35)*.24; float c=id+.5+lean*y*y;
-      float in_=smoothstep(.0,.16,.42*(1.-y)-abs(x-c)); 
-      vec3 g=mix(vec3(.11,.19,.045),vec3(.5,.62,.2),y*.8+q*.24)*(.78+.12*fk); if(in_>0.) o=vec4(mix(o.rgb,g,in_),max(o.a,in_)); } }
-  return o; }
+vec3 grass(vec2 w, float edge, vec3 col){
+  float y=(w.y-edge+.009)/(.065+.018*noise(vec2(w.x*9.,1.)));
+  if(y<0.||y>1.) return col;
+  float x=w.x+.002*sin(uT*1.6+w.x*18.)*y*y;
+  float tile=abs(fract(x*.77+.28)*2.-1.);
+  vec4 g=texture2D(uFoliage,vec2(tile,1.-y*184./1254.));
+  float light=.82+.24*noise(vec2(w.x*6.,3.))-.35*exp(-8.*abs(w.x-uX));
+  return mix(col,col*(1.-g.a)+g.rgb*light,smoothstep(0.,.17,y));
+}
 
 // ---- Below ground
 float crumbs(vec2 p, float k){ vec2 i=floor(p), f=fract(p); float best=0.;
@@ -114,7 +108,7 @@ void main(){
   else { col=soil(w,edge); col*=mix(1.,mix(.34,1.,smoothstep(.12,.66,uv.x)),uShade); }
   // The foot of the scene settles into the plain brown of the band below.
   if(w.y<edge) col=mix(vec3(.173,.114,.075),col,smoothstep(0.,.05,uv.y));
-  vec4 g=grass(w,edge); col=mix(col,g.rgb,g.a);
+  col=grass(w,edge,col);
   col+=(h1(gl_FragCoord.xy*.71)-.5)*.02;
   gl_FragColor=vec4(col,1.);
 }`;
