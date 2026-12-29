@@ -1,0 +1,32 @@
+---
+/** The people of a centre: a row of portraits, swiped on phones. */
+import { Image } from "astro:assets";
+import { imageWidths } from "@/law/images";
+import type { Section } from "../cells";
+type Props = Extract<Section, { kind: "faces" }>;
+const { title, id, ground = "cloth", people } = Astro.props;
+---
+<section class:list={["faces", `on-${ground}`]} id={id}>
+  <h2 class="title flank">{title}</h2>
+  <ul class="swipe" tabindex="0" aria-label={title}>
+    {people.map((p) => (
+      <li>
+        <Image quality={89} src={p.photo} alt="" widths={imageWidths(p.photo, [180, 280], 512)} sizes="(min-width: 60rem) 12vw, (min-width: 48rem) 24vw, 46vw" />
+        {p.href ? <a class="head" href={p.href}>{p.name}</a> : <strong class="head">{p.name}</strong>}
+        {p.note && <span class="soft">{p.note}</span>}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .faces { padding: calc(2.25 * var(--u)) var(--gutter); }
+  .on-cloth .title { color: var(--leather); }
+  ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(2 * var(--u)) var(--gap); margin-top: calc(1.25 * var(--u)); }
+  li { display: grid; align-content: start; justify-items: start; line-height: 1.35; }
+  li :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 5; margin-bottom: calc(0.7 * var(--u)); object-fit: cover; object-position: 50% 0; }
+  a:hover { color: var(--tape); }
+  @media (max-width: 47.99rem) { li { width: 46%; } }
+  @media (min-width: 48rem) { .faces { padding-block: calc(3.5 * var(--u)); } ul { margin-top: calc(2 * var(--u)); } }
+  @media (min-width: 60rem) { ul { grid-template-columns: repeat(8, 1fr); gap: calc(1.25 * var(--u)); } .title { font-size: calc(3 * var(--u)); } .head { font-size: calc(1.2 * var(--u)); } .soft { font-size: calc(1 * var(--u)); } }
+</style>

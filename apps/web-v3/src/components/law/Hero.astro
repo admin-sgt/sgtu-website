@@ -1,0 +1,64 @@
+---
+import Photo from "../school/Photo.astro";
+import { site } from "@/data/site";
+import { titleHtml } from "@/data/schools/format";
+import type { School } from "@/data/schools/types";
+import campus from "@/media/law-students-steps.jpg";
+// SGT Moot Court Society, /assets/images/faculty/law/cells-clubs/Picture5.webp
+import hearing from "@/media/law-hearing.webp";
+
+type Props = { school: School; studyId?: string };
+const { school, studyId } = Astro.props;
+const { hero } = school;
+const photos = [
+  hero.photo,
+  { src: hearing, alt: "Students arguing before the panel at a moot court competition" },
+  { src: campus, alt: "Law students on the steps of the academic block" },
+];
+---
+<section class="law-hero" aria-labelledby="s-hero-title" data-aia-avoid>
+  <div class="scene">
+    {photos.map((photo, i) => (
+      <div class="slide" aria-hidden={i !== 0}>
+        <Photo photo={photo} eager={i === 0} widths={[480, 824, 1200, 1600]} sizes="(max-width: 700px) 100vw, 60vw" />
+      </div>
+    ))}
+  </div>
+  <div class="law-wrap hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">SGT University <span>Gurugram</span></p>
+      <h1 id="s-hero-title">{school.name === "School of Law" ? <>School <em>of</em> Law</> : school.name}</h1>
+      <p class="promise" set:html={titleHtml(hero.title)} />
+      <p class="hero-description">{hero.text}</p>
+      <div class="actions">
+        {studyId && <a class="action" href={`#${studyId}`}>Explore programmes <span aria-hidden="true">↓</span></a>}
+        <a class="text-link" href={site.applyUrl}>Apply for 2027–28</a>
+      </div>
+    </div>
+    <div class="hero-foot">
+      <ul>{hero.badges?.map(badge => <li>{badge}</li>)}</ul>
+      <div class="controls" hidden>
+        <span aria-live="polite" aria-atomic="true"><span class="position">01</span> / 03 <span class="visually-hidden">{hero.photo.alt}</span></span>
+        <button type="button" aria-label="Previous photograph">←</button>
+        <button type="button" aria-label="Next photograph">→</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const controls = document.querySelector<HTMLElement>(".law-hero .controls");
+  if (controls) {
+    const slides = [...document.querySelectorAll(".law-hero .slide")];
+    let index = 0;
+    controls.hidden = false;
+    controls.querySelectorAll("button").forEach((button, i) => {
+      button.addEventListener("click", () => {
+        index = (index + (i ? 1 : -1) + slides.length) % slides.length;
+        slides.forEach((slide, j) => slide.setAttribute("aria-hidden", String(j !== index)));
+        controls.querySelector(".position")!.textContent = String(index + 1).padStart(2, "0");
+        controls.querySelector(".visually-hidden")!.textContent = slides[index].querySelector("img")!.alt;
+      });
+    });
+  }
+</script>

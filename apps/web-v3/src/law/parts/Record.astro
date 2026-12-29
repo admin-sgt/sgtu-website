@@ -1,0 +1,33 @@
+---
+/** What happened when, entered like a register: the date, then the matter, then who. */
+import type { Section } from "../cells";
+type Props = Extract<Section, { kind: "record" }>;
+const { title, id, ground = "ledger", intro, rows } = Astro.props;
+---
+<section class:list={["record", `on-${ground}`]} id={id}>
+  <div class="open"><h2 class="title mast">{title}</h2>{intro && <p>{intro}</p>}</div>
+  <ol>
+    {rows.map((r) => <li><span class="when">{r.when}</span><span class="what"><strong>{r.what}</strong>{r.who && <span class="soft">{r.who}</span>}</span></li>)}
+  </ol>
+</section>
+
+<style>
+  .record { display: grid; gap: calc(1.1 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+  .on-cloth .title { color: var(--leather); }
+  ol { border-bottom: 1px solid var(--rule); }
+  li { display: grid; gap: calc(0.1 * var(--u)); padding-block: calc(0.7 * var(--u)); border-top: 1px solid var(--rule); }
+  .when { color: var(--soft); font-weight: 600; }
+  .what { display: grid; line-height: 1.35; }
+  strong { font-size: calc(1.1875 * var(--u)); line-height: 1.3; }
+  @media (min-width: 48rem) {
+    .record { padding-block: calc(3.5 * var(--u)); }
+    li { grid-template-columns: calc(13 * var(--u)) 1fr; align-items: baseline; gap: calc(1.5 * var(--u)); padding-block: calc(0.9 * var(--u)); }
+    strong { font-size: calc(1.35 * var(--u)); }
+  }
+  @media (min-width: 60rem) {
+    .record { grid-template-columns: 1fr 2fr; gap: calc(3 * var(--u)); }
+    .title { font-size: calc(3 * var(--u)); }
+    li { padding-block: calc(1.05 * var(--u)); }
+    li:first-child { border-top: 2px solid currentColor; }
+  }
+</style>

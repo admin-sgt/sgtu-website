@@ -1,0 +1,8 @@
+---
+import type { Stat } from "@/data/schools/types";
+type Props = { stats: Stat[] };
+const { stats } = Astro.props;
+---
+<ul class="figures">
+  {stats.map(s => <li><strong>{s.value}</strong>{s.label}{s.note && <small>{s.note}</small>}</li>)}
+</ul>

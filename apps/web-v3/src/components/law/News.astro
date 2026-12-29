@@ -1,0 +1,19 @@
+---
+import Photo from "../school/Photo.astro";
+import type { NewsBlock } from "@/data/schools/types";
+type Props = { block: NewsBlock };
+const { block } = Astro.props;
+const stories = [...block.items].sort((a, b) => b.date.localeCompare(a.date));
+const fmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+---
+<div class="stories">
+  {stories.map((story, i) => (
+    <a href={story.href}>
+      {story.photo && <div class="frame"><Photo photo={story.photo} sizes={i === 0 ? "(min-width: 900px) 42vw, 90vw" : "120px"} /></div>}
+      <div>
+        <p class="eyebrow">{story.tag}<time datetime={story.date}>{fmt.format(new Date(story.date))}</time></p>
+        <h3>{story.title}</h3>
+      </div>
+    </a>
+  ))}
+</div>

@@ -1,0 +1,39 @@
+---
+/** Someone's own words, the strongest sentence first and large. */
+import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
+import type { Section } from "../cells";
+type Props = Extract<Section, { kind: "message" }>;
+const { title, id, ground = "gown", photo, lead, text, name, role, href } = Astro.props;
+---
+<section class:list={["message", `on-${ground}`]} id={id}>
+  <h2 class="sr">{title}</h2>
+  {photo && <Picture {...photoOptions(photo.src, [400, 640, 900], 1200)} sizes="(min-width: 60rem) 30vw, 100vw" alt={photo.alt} />}
+  <figure>
+    <blockquote><p class="title">“{lead}”</p>{text.map((t) => <p>“{t}”</p>)}</blockquote>
+    <figcaption>{href ? <a class="head" href={href}>{name}</a> : <span class="head">{name}</span>}<span class="soft">{role}</span></figcaption>
+  </figure>
+</section>
+
+<style>
+  .message { display: grid; }
+  .message :global(img) { display: block; width: 100%; height: calc(16 * var(--u)); object-fit: cover; object-position: 50% 15%; }
+  figure { display: grid; align-content: center; gap: calc(1.25 * var(--u)); padding: calc(1.75 * var(--u)) var(--gutter) calc(2.25 * var(--u)); }
+  blockquote { display: grid; gap: calc(0.9 * var(--u)); }
+  figcaption { display: grid; justify-items: start; }
+  a:hover { color: var(--tape); }
+  .on-gown a:hover { color: inherit; }
+  @media (min-width: 48rem) {
+    .message { grid-template-columns: 2fr 3fr; }
+    .message :global(picture) { position: relative; min-height: calc(24 * var(--u)); }
+    .message :global(img) { position: absolute; inset: 0; height: 100%; }
+    figure { gap: calc(2 * var(--u)); padding: calc(3 * var(--u)) var(--gutter) calc(3 * var(--u)) var(--gap); }
+  }
+  @media (min-width: 60rem) {
+    .message { grid-template-columns: 30fr 70fr; }
+    .message :global(picture) { min-height: calc(31 * var(--u)); }
+    figure { padding: calc(3 * var(--u)) calc(6 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)); }
+    .title { font-size: calc(2.7 * var(--u)); line-height: 1.18; }
+    blockquote p:not(.title) { max-width: calc(46 * var(--u)); font-size: calc(1.3125 * var(--u)); }
+  }
+</style>

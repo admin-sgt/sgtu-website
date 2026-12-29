@@ -1,0 +1,127 @@
+---
+/** Programmes as a court ledger: one ruled line each, read across, opened for detail. */
+import { here } from "../pages";
+import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
+import { programmes } from "@/data/programmes";
+import type { ProgrammesBlock } from "@/data/schools/types";
+import { diplomas, programmeDetails } from "../content";
+import { programmeUrl } from "../programmes";
+
+type Props = { block?: ProgrammesBlock };
+const { block } = Astro.props;
+const rows = programmes.filter((p) => (block?.schools ?? ["law"]).includes(p.school));
+---
+<section id="study" class="study screen on-ledger" aria-labelledby="study-title">
+  <div class="top">
+    <h2 id="study-title" class="display rise">Five degrees, <span class="light">four ways in</span></h2>
+    <p class="lede">Start after school, after another degree, or carry on from the law degree you hold. Merit scholarships of up to 100% are open on every programme.</p>
+  </div>
+
+  <div class="ledger">
+    <p class="cols" aria-hidden="true"><span>Where you start</span><span>Degree</span><span>Full name</span><span>Length</span><span>Fee per semester</span></p>
+    {rows.map((p, i) => {
+      const d = programmeDetails[p.id];
+      const prev = i > 0 ? programmeDetails[rows[i - 1].id]?.entry : undefined;
+      return (
+        <details name="law-programme" id={p.id}>
+          <summary>
+            <span class:list={["entry", { same: d && d.entry === prev }]}>{d?.entry}</span>
+            <span class="degree">{p.degree.replace(/^BA /, "B.A. ")}</span>
+            <span class="name">{p.name}</span>
+            <span class="len">{p.duration === "As per UGC norms" ? "3 to 6 years" : p.duration}</span>
+            <span class="fee">{d?.fee}<span class="sr"> per semester</span></span>
+            <span class="sign" aria-hidden="true"></span>
+          </summary>
+          <div class="body">
+            {d && <Picture {...photoOptions(d.photo, [])} sizes="300px" alt={d.alt} />}
+            <div class="what">
+              <h3 class="head">{p.name}</h3>
+              {d && <p>{d.eligibility}</p>}
+              <a class="link" href={programmeUrl(p.href)}>Full programme details</a>
+            </div>
+            {d && (
+              <dl class="sidenotes">
+                <div><dt>You will study</dt><dd>{d.subjects.join(", ")}</dd></div>
+                <div><dt>It leads to</dt><dd>{d.careers.join(", ")}</dd></div>
+              </dl>
+            )}
+          </div>
+        </details>
+      );
+    })}
+  </div>
+
+  <div class="foot">
+    <p>{diplomas}</p>
+    <ul>{block?.links?.map((l) => <li><a class="link" href={here(l.href)}>{here(l.href) === l.href ? l.label : l.label.replace(" (PDF)", "")}</a></li>)}</ul>
+  </div>
+</section>
+
+<style>
+  .study { display: grid; align-content: center; gap: calc(1.1 * var(--u)); padding-inline: var(--gutter); }
+  .top { display: grid; gap: calc(0.75 * var(--u)) var(--gap); }
+  .top .lede { max-width: calc(38 * var(--u)); }
+  @media (min-width: 60rem) { .top .lede { font-size: calc(1.3 * var(--u)); } }
+
+  .cols { display: none; }
+  .ledger { border-bottom: 1px solid var(--leather); }
+  details { border-top: 1px solid var(--rule); }
+  .ledger > details:first-of-type { border-top-color: var(--leather); }
+  summary { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 calc(1 * var(--u)); padding: calc(0.45 * var(--u)) calc(2.4 * var(--u)) calc(0.4 * var(--u)) 0; line-height: 1.3; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .degree { order: -2; font-weight: 700; font-size: calc(1.6 * var(--u)); line-height: 1.15; letter-spacing: -0.01em; transition: transform 0.5s var(--ease), font-size 0.45s var(--ease); }
+  .fee { order: -1; text-align: right; }
+  .fee::after { content: " a semester"; }
+  .len { text-align: right; }
+  .name { display: none; }
+  .len, .fee { white-space: nowrap; }
+  .sign { position: absolute; right: 0; top: 50%; margin-top: calc(-0.95 * var(--u)); }
+  summary { transition: background-color 0.25s; }
+  summary:hover { background-color: #4c0f1b14; }
+
+  .body { display: grid; gap: calc(1 * var(--u)) var(--gap); padding: calc(0.4 * var(--u)) 0 calc(1.4 * var(--u)); }
+  .body :global(img) { width: min(100%, calc(18 * var(--u))); aspect-ratio: 3 / 2; object-fit: cover; }
+  .what { display: grid; gap: calc(0.35 * var(--u)); align-content: start; justify-items: start; }
+  .foot { display: grid; gap: calc(0.35 * var(--u)) var(--gap); }
+  @media (max-width: 47.99rem) { .study { gap: calc(0.7 * var(--u)); } .top { gap: calc(0.4 * var(--u)); } .top h2 { font-size: 7.5vw; white-space: nowrap; } .top .lede { font-size: calc(1.0625 * var(--u)); } summary { padding-block: calc(0.35 * var(--u)) calc(0.3 * var(--u)); } .foot p { font-size: calc(1 * var(--u)); line-height: 1.35; } }
+  .foot ul { display: flex; flex-wrap: wrap; gap: calc(0.5 * var(--u)); }
+
+  @media (min-width: 48rem) { .foot .link { min-height: calc(2.3 * var(--u)); padding-block: calc(0.25 * var(--u)); } }
+  @media (min-width: 48rem) and (max-width: 59.99rem) {
+    .study { gap: calc(1.75 * var(--u)); }
+    summary { padding-block: calc(1.15 * var(--u)) calc(1 * var(--u)); }
+    .degree { font-size: calc(2.6 * var(--u)); }
+    .body { grid-template-columns: calc(18 * var(--u)) 1fr; }
+    .body .sidenotes { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 60rem) {
+    .study { gap: calc(0.8 * var(--u)); }
+    .top { grid-template-columns: auto minmax(0, calc(30 * var(--u))); align-items: end; justify-content: space-between; padding-bottom: calc(0.7 * var(--u)); }
+    .top h2 { font-size: calc(4.2 * var(--u)); white-space: nowrap; }
+    .cols, summary { display: grid; grid-template-columns: calc(11.5 * var(--u)) calc(19 * var(--u)) minmax(0, 1fr) calc(7.5 * var(--u)) calc(8.5 * var(--u)) calc(2.2 * var(--u)); gap: calc(1.5 * var(--u)); }
+    .cols { padding-bottom: calc(0.5 * var(--u)); font-size: calc(1.0625 * var(--u)); color: var(--soft); }
+    summary { align-items: center; padding: calc(0.62 * var(--u)) 0 calc(0.42 * var(--u)); }
+    .degree { order: 0; font-size: calc(2.5 * var(--u)); line-height: 1.1; }
+    .entry, .len, .fee { order: 0; font-size: calc(1.25 * var(--u)); text-align: left; }
+    .name { display: block; font-weight: 700; font-size: calc(1.25 * var(--u)); line-height: 1.3; text-wrap: balance; }
+    .entry.same { opacity: 0; }
+    .fee::after { content: none; }
+    summary:hover .degree { transform: translateX(0.1em); }
+    /* Opening one line draws the others closer, so the ledger stays on one page. */
+    .ledger:has(details[open]) details:not([open]) .degree { font-size: calc(1.8 * var(--u)); }
+    .ledger:has(details[open]) details:not([open]) summary { padding-block: calc(0.45 * var(--u)) calc(0.25 * var(--u)); }
+    .body { grid-template-columns: calc(11.5 * var(--u)) calc(19 * var(--u)) minmax(0, 1fr); gap: calc(1.5 * var(--u)); padding: calc(0.2 * var(--u)) calc(2 * var(--u)) calc(1.1 * var(--u)) 0; align-items: start; }
+    .what .head { display: none; }
+    .body .sidenotes { grid-template-columns: 1fr 1fr; gap: calc(1.5 * var(--u)); }
+    .foot { grid-template-columns: minmax(0, calc(33 * var(--u))) auto; align-items: center; column-gap: calc(2.5 * var(--u)); padding-right: 24.5rem; }
+    .foot p { font-size: calc(1.0625 * var(--u)); line-height: 1.4; }
+  }
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      details { interpolate-size: allow-keywords; }
+      details::details-content { height: 0; overflow: clip; transition: height 0.55s var(--ease), content-visibility 0.55s allow-discrete; }
+      details[open]::details-content { height: auto; }
+    }
+  }
+</style>

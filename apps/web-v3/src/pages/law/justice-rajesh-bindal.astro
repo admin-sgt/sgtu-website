@@ -1,0 +1,101 @@
+---
+/** The school's Honorary Professor: his career on the bench and the work he is known for. */
+import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
+import Shell from "@/law/Shell.astro";
+import PageSeo from "@/law/PageSeo.astro";
+import Crumbs from "@/law/Crumbs.astro";
+import Foot from "@/law/parts/Foot.astro";
+import Points from "@/law/parts/Points.astro";
+import photo from "@/law/media/bindal.jpg";
+
+const path = "/law/justice-rajesh-bindal";
+const official = "https://www.sci.gov.in/judge/justice-rajesh-bindal/";
+const trail = [{ label: "School of Law", href: "/law" }, { label: "The bench", href: "/law#bench" }];
+const career = [
+  { year: "1985", text: "LL.B. from Kurukshetra University. Begins practice before the Punjab and Haryana High Court in September." },
+  { year: "2006", text: "Judge of the Punjab and Haryana High Court, from 22 March. Later serves in the High Courts of Jammu and Kashmir and Ladakh, and Calcutta, including as Acting Chief Justice." },
+  { year: "2021", text: "Chief Justice of the Allahabad High Court, from 11 October." },
+  { year: "2023", text: "Judge of the Supreme Court of India, from 13 February." },
+  { year: "2026", text: "Retires from the Supreme Court on 15 April." },
+];
+const topics = ["Constitutional and statutory interpretation", "Judicial reasoning", "Litigation", "Court administration", "Electronic evidence", "Alternative dispute resolution", "Professional ethics"];
+const about = [{
+  "@type": "Person", name: "Justice Rajesh Bindal", jobTitle: "Honorary Professor", birthDate: "1961-04-16", birthPlace: "Ambala City, Haryana",
+  description: "Former Judge of the Supreme Court of India", url: new URL(path, Astro.site).href, sameAs: official, worksFor: { "@id": `${new URL("/law", Astro.site).href}#school` },
+}];
+---
+<Shell title="Justice Rajesh Bindal, Honorary Professor of Law" description="Justice Rajesh Bindal, former Judge of the Supreme Court of India, is Honorary Professor at the School of Law, SGT University. His career and work." name="School of Law" path={path} within="bench">
+  <PageSeo slot="head" path={path} crumbs={trail} photo={photo} alt="Justice Rajesh Bindal" about={about} />
+
+  <section class="top on-ledger" data-aia-avoid aria-labelledby="judge">
+    <Picture {...photoOptions(photo, [640, 1000, 1600])} sizes="(min-width: 60rem) 55vw, 100vw" alt="Justice Rajesh Bindal speaking from the podium at SGT University’s convocation" loading="eager" fetchpriority="high" />
+    <div class="words">
+      <Crumbs trail={trail} />
+      <h1 id="judge" class="display">Justice Rajesh Bindal</h1>
+      <p class="lede">Former Judge of the Supreme Court of India, and Honorary Professor at the School of Law.</p>
+      <dl>
+        <div><dt>Born</dt><dd>16 April 1961, Ambala City, Haryana</dd></div>
+        <div><dt>Supreme Court</dt><dd>February 2023 to April 2026</dd></div>
+      </dl>
+      <a class="link" href={official}>Supreme Court profile</a>
+    </div>
+  </section>
+
+  <section class="career on-gown" aria-labelledby="career-title">
+    <h2 id="career-title" class="title">Forty years at the Bar and on the Bench</h2>
+    <ol>{career.map((c) => <li><span class="year">{c.year}</span><p>{c.text}</p></li>)}</ol>
+  </section>
+
+  <Points kind="points" title="Beyond the judgments" ground="cloth" columns={3} items={[
+    { term: "Electronic evidence", text: "Chaired the committee that prepared guidelines and draft rules on how electronic evidence is received, retrieved, authenticated and preserved." },
+    { term: "Technology in court", text: "Associated with MedLEaPR, a web platform for medico-legal and post-mortem reports, and guided a system for monitoring government litigation." },
+    { term: "Access to justice", text: "Work on inter-country removal of children, on technology for legal services authorities, and on stronger Lok Adalats and mediation." },
+  ]} />
+
+  <section class="talk on-ledger" aria-labelledby="talk-title">
+    <h2 id="talk-title" class="title">What students can learn from him</h2>
+    <ul>{topics.map((t) => <li>{t}</li>)}</ul>
+  </section>
+  <Foot path={path} />
+</Shell>
+
+<style>
+  .top { display: grid; }
+  .words { display: grid; align-content: start; justify-items: start; gap: calc(1 * var(--u)); padding: calc(0.75 * var(--u)) var(--gutter) calc(1.75 * var(--u)); }
+  .top :global(img) { display: block; width: 100%; height: calc(17 * var(--u)); object-fit: cover; object-position: 80% 25%; }
+  dl { display: grid; gap: 0 calc(1.25 * var(--u)); width: 100%; border-bottom: 1px solid var(--rule); }
+  dl > div { padding-block: calc(0.5 * var(--u)); border-top: 1px solid var(--rule); }
+  dt { font-size: calc(1 * var(--u)); line-height: 1.3; color: var(--soft); }
+  dd { font-weight: 700; font-size: calc(1.1875 * var(--u)); line-height: 1.3; }
+
+  .career { padding: calc(2.25 * var(--u)) var(--gutter); }
+  .career ol { display: grid; margin-top: calc(1.1 * var(--u)); }
+  .career li { display: grid; grid-template-columns: calc(4.5 * var(--u)) 1fr; align-items: baseline; gap: calc(0.75 * var(--u)); padding-block: calc(0.75 * var(--u)); border-top: 1px solid var(--rule); line-height: 1.4; }
+  .year { font-weight: 700; font-size: calc(1.6 * var(--u)); line-height: 1; letter-spacing: -0.02em; }
+
+  .talk { display: grid; gap: calc(1.1 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+  .talk li { padding-block: calc(0.55 * var(--u)); border-top: 1px solid var(--rule); font-weight: 600; font-size: calc(1.25 * var(--u)); line-height: 1.25; }
+
+  @media (min-width: 48rem) {
+    .top :global(img) { height: calc(28 * var(--u)); }
+    .career, .talk { padding-block: calc(3.5 * var(--u)); }
+    .career li { grid-template-columns: calc(9 * var(--u)) 1fr; gap: calc(1.5 * var(--u)); }
+    .year { font-size: calc(2.6 * var(--u)); }
+    .talk ul { columns: 2; column-gap: var(--gap); }
+    .talk li { break-inside: avoid; }
+  }
+  @media (min-width: 60rem) {
+    .top { grid-template-columns: 55fr 45fr; min-height: var(--page); }
+    .top :global(picture) { position: relative; }
+    .top :global(img) { position: absolute; inset: 0; height: 100%; object-position: 85% 50%; }
+    .words { align-content: space-between; padding: calc(1 * var(--u)) var(--gutter) calc(2.25 * var(--u)) calc(3 * var(--u)); }
+    .words h1 { font-size: calc(6 * var(--u)); }
+    .career .title, .talk .title { font-size: calc(3 * var(--u)); }
+    .career ol { grid-template-columns: repeat(5, 1fr); gap: calc(2 * var(--u)); margin-top: calc(2.25 * var(--u)); }
+    .career li { grid-template-columns: 1fr; align-content: start; gap: calc(0.9 * var(--u)); padding-top: calc(1 * var(--u)); border-top-width: 2px; }
+    .year { font-size: calc(4 * var(--u)); }
+    .talk { grid-template-columns: 1fr 2fr; gap: calc(3 * var(--u)); }
+    .talk li { padding-block: calc(0.85 * var(--u)); font-size: calc(1.5 * var(--u)); }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+/** An advisory board: everyone on it, with their photograph, their post and what ties them to the school. */
+import { Image } from "astro:assets";
+import { imageWidths } from "@/law/images";
+import Shell from "../Shell.astro";
+import PageSeo from "../PageSeo.astro";
+import Crumbs from "../Crumbs.astro";
+import Foot from "./Foot.astro";
+import { boards, type Board } from "../content";
+import campus from "../media/expert-talk.jpg";
+
+type Props = { b: Board };
+const { b } = Astro.props;
+const other = boards.find((o) => o !== b)!;
+const trail = [{ label: "School of Law", href: "/law" }, { label: "Our team", href: "/law/our-team" }];
+const about = [{
+  "@type": "ItemList", name: `${b.title}, School of Law`,
+  itemListElement: b.members.map((m, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "Person", name: m.name, description: m.note, image: new URL(m.photo.src, Astro.site).href } })),
+}];
+const names = b.members.slice(0, 3).map((m) => m.name).join(", ");
+---
+<Shell title={`${b.title}, School of Law`} description={`The ${b.members.length} members of the ${b.title} of the School of Law, SGT University, Gurugram, including ${names}.`} name="School of Law" path={b.href} within="people">
+  <PageSeo slot="head" path={b.href} crumbs={trail} photo={campus} alt={b.title} about={about} />
+  <section class="top on-ledger" data-aia-avoid aria-labelledby="board-title">
+    <Crumbs trail={trail} />
+    <h1 id="board-title" class="display">{b.title}</h1>
+    <p class="lede">{b.lede}</p>
+  </section>
+  <section class="members on-cloth" aria-label="Members">
+    <ul class={b.members.length > 6 ? "many" : "few"}>
+      {b.members.map((m, i) => (
+        <li>
+          <Image quality={89} src={m.photo} alt={`Portrait of ${m.name}`} widths={imageWidths(m.photo, [200, 360])} sizes="(min-width: 60rem) 24vw, (min-width: 48rem) 30vw, 32vw" loading={i < 4 ? "eager" : "lazy"} />
+          <div>
+            <h2 class="head">{m.name}</h2>
+            <p class="post">{m.note}</p>
+            {m.text && <p>{m.text}</p>}
+            {m.link && <a class="goes" href={m.link.href} aria-label={`${m.link.label}: ${m.name}`}>{m.link.label}</a>}
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="other"><a class="link" href={other.href}>{other.title}</a></p>
+  </section>
+  <Foot path={b.href} />
+</Shell>
+
+<style>
+  .top { display: grid; justify-items: start; gap: calc(0.9 * var(--u)); padding: calc(0.75 * var(--u)) var(--gutter) calc(1.75 * var(--u)); }
+  .lede { max-width: 32em; }
+  .members { padding: calc(1.25 * var(--u)) var(--gutter) calc(2 * var(--u)); }
+  li { display: grid; grid-template-columns: calc(7 * var(--u)) 1fr; gap: calc(1.1 * var(--u)); align-items: start; padding-block: calc(1 * var(--u)); border-bottom: 1px solid var(--rule); }
+  li :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 0; }
+  li > div { display: grid; justify-items: start; gap: calc(0.25 * var(--u)); min-width: 0; line-height: 1.4; }
+  h2 { color: var(--leather); }
+  .post { font-weight: 600; }
+  .goes { display: inline-flex; align-items: center; gap: 0.5em; min-height: 2.75rem; color: var(--leather); font-weight: 700; text-decoration-thickness: 2px; }
+  .goes:hover { color: var(--tape); }
+  .other { margin-top: calc(1.5 * var(--u)); }
+  @media (min-width: 48rem) {
+    .top { gap: calc(1.25 * var(--u)); padding-block: calc(1 * var(--u)) calc(2.75 * var(--u)); }
+    .members { padding-block: calc(3 * var(--u)); }
+    ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(2.5 * var(--u)) var(--gap); }
+    li { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; border: 0; }
+    .other { margin-top: calc(2.5 * var(--u)); }
+  }
+  @media (min-width: 60rem) {
+    .top h1 { font-size: calc(5.5 * var(--u)); }
+    .few { grid-template-columns: repeat(5, 1fr); gap: calc(1.75 * var(--u)); }
+    .many { grid-template-columns: repeat(4, 1fr); gap: calc(3 * var(--u)) calc(2 * var(--u)); }
+  }
+</style>

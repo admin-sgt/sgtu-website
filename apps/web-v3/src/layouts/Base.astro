@@ -9,10 +9,19 @@ import { site } from "@/data/site";
 type Props = {
   title?: string;
   description?: string;
+  /** Version 3 is still a draft, so pages stay out of search until they pass false. */
+  noindex?: boolean;
+  /** The page's public path, when the built file name ("/law.html") differs from it. */
+  path?: string;
 };
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, noindex = true, path = Astro.url.pathname } = Astro.props;
+  /** Allow search engines to index this page. Defaults to false (the rest of
+   *  this staging site stays `noindex`); pages ready to launch opt in. */
+  index?: boolean;
+};
+const { title, description = site.description, index = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, Gurugram | NAAC A+ Multidisciplinary University`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(path, Astro.site);
 ---
 
 <!doctype html>
@@ -27,7 +36,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="robots" content="noindex" />
+    <meta name="robots" content={index ? "index, follow" : "noindex"} />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

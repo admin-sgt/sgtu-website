@@ -1,0 +1,45 @@
+---
+/** After the degree: the alumni, five careers, one of their voices and where to get help. Little to read, on purpose. */
+import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
+import { pathways, voice } from "../content";
+import alumni from "../media/alumni.jpg";
+---
+<section id="after" class="after screen on-ledger" aria-labelledby="after-title">
+  <figure class="photo"><Picture {...photoOptions(alumni, [480, 1000])} sizes="(min-width: 60rem) 60vw, 100vw" alt="Five law alumni taking a photograph together at the school’s alumni meet" /></figure>
+  <div class="words">
+    <h2 id="after-title" class="lede">After law school, work as</h2>
+    <ul class="paths rise">{pathways.map((p) => <li>{p}</li>)}</ul>
+    <figure class="voice"><blockquote>“{voice.quote}”</blockquote><figcaption class="soft">{voice.name}</figcaption></figure>
+    <ul class="help">
+      <li><a class="link" href="/law/cells/internship-and-placement-cell">Internship and Placement Cell</a></li>
+      <li><a class="link" href="/law/cells/alumni-club">Alumni Club</a></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .after { display: grid; padding-block: 0; }
+  .photo { position: relative; }
+  .photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 30%; }
+  .words { display: grid; align-content: center; padding: calc(2.25 * var(--u)) var(--gutter); }
+  .paths { margin-top: calc(0.6 * var(--u)); font-weight: 700; font-size: calc(2.5 * var(--u)); line-height: 1.22; letter-spacing: -0.02em; }
+  .voice { margin-top: calc(2.25 * var(--u)); }
+  .voice blockquote { line-height: 1.4; text-wrap: balance; }
+  .help { display: flex; flex-wrap: wrap; gap: calc(0.6 * var(--u)); margin-top: calc(2.25 * var(--u)); }
+
+  @media (max-width: 47.99rem) {
+    .photo { height: calc(15.5 * var(--u)); }
+    .paths { font-size: calc(1.85 * var(--u)); }
+    .voice, .help { margin-top: calc(1.4 * var(--u)); }
+  }
+  @media (min-width: 48rem) and (max-width: 59.99rem) {
+    .after { grid-template-rows: 1fr auto; }
+    .paths { font-size: calc(3 * var(--u)); }
+    .words { padding-bottom: var(--dock); }
+  }
+  @media (min-width: 60rem) {
+    .after { grid-template-columns: 60fr 40fr; }
+    .words { padding: calc(2 * var(--u)) var(--gutter) var(--dock) calc(3 * var(--u)); }
+  }
+</style>

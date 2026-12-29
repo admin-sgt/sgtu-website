@@ -1,0 +1,152 @@
+---
+/** The SGTU Law Journal: two bound volumes, what is in each, and the board. The volumes themselves are PDFs. */
+import Shell from "@/law/Shell.astro";
+import PageSeo from "@/law/PageSeo.astro";
+import Crumbs from "@/law/Crumbs.astro";
+import Foot from "@/law/parts/Foot.astro";
+import Roll from "@/law/parts/Roll.astro";
+import { law } from "@/law/content";
+import { team } from "@/law/team";
+import share from "@/law/media/study-pair.jpg";
+
+const path = "/law/journal";
+const trail = [{ label: "School of Law", href: "/law" }, { label: "Centres", href: "/law#centres" }];
+const profile = (slug: string) => team.find((m) => m.slug === slug)!.href;
+/* Volume II as in its printed contents; Volume I, which has none, as in its editorial note. */
+const volumes = [
+  {
+    no: "II", year: "2025", href: law("docs/sgt-law-journel.pdf"), pages: "170 pages", articles: [
+      { title: "From Mining to Lifecycle Management: Legal and Policy Tools for Sustainable Critical Minerals Governance in India", by: "Riya, Dr. Vikesh Ram Tripathi and Dr. Zubair Ahmed Khan" },
+      { title: "From Medieval Endowments to Modern Governance: The Transformation of Waqf Institutions in India and the Impact of the Waqf (Amendment) Act, 2025", by: "Dr. Saleena U" },
+      { title: "Curtains before the Curtain Rises: Pre-Censorship and the Policing of Art under the Bombay Police Act", by: "Dr. Nandita Narayan" },
+      { title: "Mining the Heavens, Marginalising the Earth: The Global South and the New Space Race", by: "Aaditya Vikram Sharma" },
+      { title: "An Examination of Indian Laws on the Admissibility of Electronic Evidence", by: "Dr. Dhawal Shankar Srivastava" },
+      { title: "From Protection to Persecution: Analyzing Custodial Violence under Indian Law", by: "Dr. Vijay Pal Singh" },
+      { title: "Sustainability on a Global Stage: Corporate Responsibility across Nations", by: "Dr. Saiji J.S." },
+      { title: "The Adjournment Stalemate: Discrepancies between Law and Practice", by: "Kartikey Agarwaal, Prof. (Dr.) Anuj Goel and Dr. Pallavi Jain" },
+      { title: "An Overview and Analysis of the Causes for Acquittals in POCSO Cases in India", by: "Parvathy M. P." },
+      { title: "The Invisible Crime: Comparing the Dark Web and its Legal Implications in India", by: "Gaurika Sharma" },
+      { title: "Foreigners Tribunal in Assam: A Comprehensive Analysis", by: "Divya Darshan Singh" },
+      { title: "Case comment. In Re: “City Hounded by Strays, Kids Pay Price”", by: "Priya Bhardwaj" },
+    ],
+  },
+  {
+    no: "I", year: "2024", href: law("docs/SGTU%20Law%20Journal%20Vol.I%202024.pdf"), pages: "144 pages", articles: [
+      { title: "Understanding the Offence of Stalking and Voyeurism: An Analytical Study", by: "Parvesh Kumar Rajput and Ayush Tiwari" },
+      { title: "Role of Science in Policing and Processing of Crimes", by: "Rakesh P.S. and Dr. Harigovind P.C." },
+      { title: "Unethical Clinical Drug Trials in India: An Introspection into Human Rights Issues", by: "Dr. Nikhilesh N" },
+      { title: "Social Imagination and Same Sex Marriage in India", by: "Dr. Ashu Dhiman" },
+      { title: "Passive Euthanasia from P Rathinam to Common Cause: An Analysis", by: "Dr. Loveleen Sharma and Abhinav Singh" },
+      { title: "Laws on Disability and Employment: To What Extent are Employment Rights Guaranteed for Persons with Disabilities?", by: "Dr. Nidhi Dahiya" },
+      { title: "Navigating Climate Crisis: Strategies and Challenges for Achieving SDG 13", by: "Megha Garg" },
+      { title: "Transition in Legal Rights and Status of Senior Citizens from Ancient Bharat to Modern India", by: "Gaurav Kumar" },
+      { title: "The Need for Legal Recognition of Sexual Violence against Men in India", by: "Neeraj and Maninder Singh" },
+      { title: "Mediation: A Game Changer for Settling Claims in Insurance Cases", by: "Salil Paul" },
+      { title: "Case comment. Bilkis Yakub Rasool v. Union of India, 2024 INSC 24", by: "K.C. Mittal and Yugansh Mittal" },
+    ],
+  },
+];
+const about = [{
+  "@type": "Periodical", name: "SGTU Law Journal", issn: "3049-0537", inLanguage: "en", url: new URL(path, Astro.site).href, publisher: { "@id": `${new URL("/law", Astro.site).href}#school` },
+  hasPart: volumes.map((v) => ({ "@type": "PublicationVolume", volumeNumber: v.no, datePublished: v.year, url: v.href })),
+}];
+---
+<Shell title="SGTU Law Journal, School of Law" description="The SGTU Law Journal, ISSN 3049-0537: a peer-reviewed annual from the School of Law, SGT University. Read the 2024 and 2025 volumes free online." name="School of Law" path={path} within="centres">
+  <PageSeo slot="head" path={path} crumbs={trail} photo={share} alt="SGTU Law Journal" about={about} />
+
+  <section class="top on-ledger" data-aia-avoid aria-labelledby="journal-title">
+    <div class="words">
+      <Crumbs trail={trail} />
+      <h1 id="journal-title" class="display">SGTU Law Journal</h1>
+      <p class="lede">A peer-reviewed annual on the legal questions of the day, written by academics, policy makers, lawyers and students.</p>
+      <dl>
+        <div><dt>ISSN</dt><dd>3049-0537</dd></div>
+        <div><dt>Published</dt><dd>Once a year, since 2024</dd></div>
+        <div><dt>Review</dt><dd>Double peer review</dd></div>
+        <div><dt>Write to</dt><dd><a href="mailto:sgtulawjournal@sgtuniversity.org">sgtulawjournal@sgtuniversity.org</a></dd></div>
+      </dl>
+    </div>
+    <ul class="books">
+      {volumes.map((v) => (
+        <li><a class:list={["book", `v${v.no}`]} href={v.href}>
+          <span class="name">SGTU Law Journal</span>
+          <span class="no">{v.year}</span>
+          <span class="foot"><span>Volume {v.no}</span><span class="goes">Read (PDF)</span></span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+
+  {volumes.map((v, i) => (
+    <section class:list={["volume", i ? "on-ledger" : "on-cloth"]} aria-labelledby={`v-${v.year}`}>
+      <div class="open">
+        <h2 id={`v-${v.year}`} class="title">In Volume {v.no}, {v.year}</h2>
+        <a class="link" href={v.href}>Read all {v.pages} (PDF)</a>
+      </div>
+      <ol>{v.articles.map((a) => <li><strong>{a.title}</strong><span class="soft">{a.by}</span></li>)}</ol>
+    </section>
+  ))}
+
+  <Roll kind="roll" title="The editorial board" ground="cloth" lists={[
+    { title: "Editors", names: [
+      { name: "Prof. (Dr.) Richa Chaudhary", note: "Editor-in-Chief", href: "/law/meet-the-dean" },
+      { name: "Dr. Mahalingam Marimuthu", note: "Editor", href: profile("dr-mahalingam-m") },
+      { name: "Dr. Chippy G. Krishnan", note: "Co-Editor", href: profile("dr-chippy-g-krishnan") },
+    ] },
+    { title: "Members of the board", names: [
+      { name: "Prof. (Dr.) Dilip Ukey", note: "Vice Chancellor, MNLU Mumbai" },
+      { name: "Prof. (Dr.) Ahmad Ghouri", note: "University of Sussex, United Kingdom" },
+      { name: "Prof. (Dr.) M. Afzal Wani", note: "Pro Vice Chancellor, IILM University" },
+      { name: "Prof. (Dr.) S. Sivakumar", note: "Indian Law Institute" },
+      { name: "Prof. (Dr.) Anurag Deep", note: "Indian Law Institute" },
+      { name: "Prof. (Dr.) Lisa P. Lukose", note: "GGS Indraprastha University" },
+      { name: "Prof. (Dr.) Gigimon V.S.", note: "Amity Law School, Mumbai" },
+    ] },
+  ]} />
+  <Foot path={path} />
+</Shell>
+
+<style>
+  .top { display: grid; }
+  .words { display: grid; align-content: start; gap: calc(1 * var(--u)); padding: calc(0.75 * var(--u)) var(--gutter) calc(1.5 * var(--u)); }
+  dl { display: grid; width: 100%; border-bottom: 1px solid var(--rule); }
+  dl > div { padding-block: calc(0.5 * var(--u)); border-top: 1px solid var(--rule); }
+  dt { font-size: calc(1 * var(--u)); line-height: 1.3; color: var(--soft); }
+  dd { font-weight: 700; font-size: calc(1.1875 * var(--u)); line-height: 1.3; overflow-wrap: anywhere; }
+
+  .books { display: grid; grid-template-columns: 1fr 1fr; gap: calc(1 * var(--u)); padding: 0 var(--gutter) calc(2 * var(--u)); }
+  .book { display: grid; grid-template-rows: auto 1fr auto; gap: calc(0.5 * var(--u)); aspect-ratio: 3 / 4; padding: calc(1 * var(--u)) calc(0.8 * var(--u)) calc(0.8 * var(--u)) calc(1.5 * var(--u)); background: linear-gradient(90deg, #00000040 calc(0.7 * var(--u)), transparent 0), var(--board); color: #fff; font-weight: 700; line-height: 1.2; text-decoration: none; transition: transform 0.4s var(--ease); }
+  .book:hover { color: #fff; transform: translateY(calc(-0.5 * var(--u))); }
+  .vII { --board: #23405a; }
+  .vI { --board: #30493a; }
+  .no { align-self: center; font-size: calc(2.75 * var(--u)); line-height: 1; letter-spacing: -0.03em; }
+  .foot { display: grid; gap: calc(0.25 * var(--u)); font-size: calc(1 * var(--u)); }
+  .foot .goes { display: flex; align-items: center; gap: 0.5em; }
+
+  .volume { display: grid; gap: calc(1.1 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+  .volume.on-cloth .title { color: var(--leather); }
+  .open { display: grid; align-content: start; justify-items: start; gap: calc(1 * var(--u)); }
+  .volume li { display: grid; gap: calc(0.15 * var(--u)); padding-block: calc(0.7 * var(--u)); border-top: 1px solid var(--rule); line-height: 1.35; }
+  .volume strong { font-size: calc(1.125 * var(--u)); line-height: 1.3; }
+
+  @media (min-width: 48rem) {
+    dl { grid-template-columns: 1fr 1fr; gap: 0 calc(2 * var(--u)); }
+    .books { max-width: calc(46 * var(--u)); gap: calc(2 * var(--u)); }
+    .book { padding: calc(1.75 * var(--u)) calc(1.25 * var(--u)) calc(1.25 * var(--u)) calc(2.75 * var(--u)); background-image: linear-gradient(90deg, #00000040 calc(1.25 * var(--u)), transparent 0); font-size: calc(1.5 * var(--u)); }
+    .no { font-size: calc(6 * var(--u)); }
+    .foot { font-size: calc(1.25 * var(--u)); }
+    .volume { padding-block: calc(3.5 * var(--u)); }
+  }
+  @media (min-width: 60rem) {
+    .top { grid-template-columns: 1fr auto; min-height: calc(var(--page) - 4 * var(--u)); }
+    .words { align-content: space-between; padding-block: calc(1 * var(--u)) calc(2.5 * var(--u)); }
+    .words h1 { font-size: calc(6 * var(--u)); }
+    dl > div { padding-block: calc(0.75 * var(--u)); }
+    .books { align-content: center; width: calc(46 * var(--u)); max-width: none; padding-block: calc(2.5 * var(--u)); }
+    .volume { grid-template-columns: 1fr 2.4fr; gap: calc(3 * var(--u)); }
+    .volume .title { font-size: calc(3 * var(--u)); }
+    .volume ol { columns: 2; column-gap: calc(2.5 * var(--u)); }
+    .volume li { break-inside: avoid; }
+  }
+  @media (prefers-reduced-motion: reduce) { .book { transition: none; } }
+</style>

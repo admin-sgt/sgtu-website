@@ -1,0 +1,72 @@
+---
+/**
+ * The head of a page about a centre, cell or competition. `half` and `wide` let the
+ * photograph run to the edge; `inset` keeps a small one at the size it is good for;
+ * `type` has no photograph at all.
+ */
+import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
+import Crumbs from "../Crumbs.astro";
+import type { Cell } from "../cells";
+
+type Props = Pick<Cell, "name" | "lede" | "layout" | "photo" | "facts"> & { trail: { label: string; href: string }[] };
+const { name, lede, layout, photo, facts, trail } = Astro.props;
+const sizes = { half: "(min-width: 60rem) 50vw, 100vw", wide: "100vw", inset: "(min-width: 60rem) 44vw, 100vw", type: "" }[layout];
+---
+<section class:list={["top on-ledger", layout, { long: name.length > 34 }]} data-aia-avoid aria-labelledby="page-title">
+  <div class="words">
+    <Crumbs trail={trail} />
+    <h1 id="page-title" class="display">{name}</h1>
+    <p class="lede">{lede}</p>
+    <dl>{facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+  </div>
+  {layout !== "type" && (
+    <Picture {...photoOptions(photo.src, [480, 800, 1200, 1700], 2400)} sizes={sizes} alt={photo.alt} class:list={["photo", { high: photo.high }]} loading="eager" fetchpriority="high" />
+  )}
+</section>
+
+<style>
+  .top { display: grid; }
+  .words { display: grid; align-content: start; gap: calc(1 * var(--u)); padding: calc(0.75 * var(--u)) var(--gutter) calc(1.75 * var(--u)); }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(1.25 * var(--u)); width: 100%; border-bottom: 1px solid var(--rule); }
+  dl > div { padding-block: calc(0.5 * var(--u)); border-top: 1px solid var(--rule); }
+  dl > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  dt { font-size: calc(1 * var(--u)); line-height: 1.3; color: var(--soft); }
+  dd { font-weight: 700; font-size: calc(1.1875 * var(--u)); line-height: 1.3; }
+  .top :global(picture) { display: block; height: calc(15 * var(--u)); }
+  .top :global(.photo) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+  .top :global(.high) { object-position: 50% 0; }
+  @media (max-width: 59.99rem) { .top :global(picture) { order: -1; } .long h1 { font-size: calc(2.1 * var(--u)); } }
+  @media (min-width: 48rem) and (max-width: 59.99rem) { .top :global(picture) { height: calc(26 * var(--u)); } .long h1 { font-size: calc(3.2 * var(--u)); } }
+
+  @media (min-width: 60rem) {
+    h1 { font-size: calc(5 * var(--u)); }
+    .long h1 { font-size: calc(3.9 * var(--u)); }
+
+    .half { grid-template-columns: 1fr 1fr; min-height: var(--page); }
+    .half .words { align-content: space-between; padding-block: calc(1 * var(--u)) calc(2.25 * var(--u)); padding-right: calc(3 * var(--u)); }
+    .half dl > div { padding-block: calc(0.75 * var(--u)); }
+    .half :global(picture) { position: relative; height: auto; }
+    .half :global(.photo) { position: absolute; inset: 0; }
+
+    .wide { grid-template-rows: auto 1fr; min-height: var(--page); }
+    .wide .words { grid-template-columns: 7fr 5fr; gap: calc(0.5 * var(--u)) calc(4 * var(--u)); padding-block: calc(0.75 * var(--u)) calc(1.75 * var(--u)); }
+    .wide .words > :global(.crumbs) { grid-column: 1 / -1; }
+    .wide h1 { grid-row: 2 / 4; align-self: center; }
+    .wide dl { margin-top: calc(0.5 * var(--u)); }
+    .wide :global(picture) { position: relative; height: auto; min-height: calc(18 * var(--u)); }
+    .wide :global(.photo) { position: absolute; inset: 0; }
+
+    .inset { grid-template-columns: 1fr calc(40 * var(--u)); align-items: center; gap: calc(3 * var(--u)); min-height: calc(var(--page) - 6 * var(--u)); padding-right: var(--gutter); }
+    .inset .words { gap: calc(1.75 * var(--u)); padding-right: 0; }
+    .inset :global(picture) { height: auto; border: calc(0.75 * var(--u)) solid var(--cloth); }
+    .inset :global(.photo) { height: auto; }
+
+    .type .words { gap: calc(2 * var(--u)); padding-block: calc(1 * var(--u)) calc(3 * var(--u)); }
+    .type h1 { max-width: 14em; font-size: calc(6.25 * var(--u)); }
+    .type .lede { max-width: calc(50 * var(--u)); }
+    .type dl { grid-template-columns: repeat(4, 1fr); border: 0; }
+    .type dl > div { padding-top: calc(1 * var(--u)); }
+    .type dd { font-size: calc(1.6 * var(--u)); }
+  }
+</style>

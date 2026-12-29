@@ -1,0 +1,66 @@
+---
+/** Where the law is practised, in pictures, and how a paper is marked. */
+import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
+import type { Curriculum } from "../curriculum";
+type Props = NonNullable<Curriculum["practice"]> & { marks?: Curriculum["marks"] };
+const { title, intro, items, marks } = Astro.props;
+---
+<section id="practice" class="practice on-cloth" aria-labelledby="practice-title">
+  <div class="open"><h2 id="practice-title" class="display">{title}</h2>{intro && <p>{intro}</p>}</div>
+  <ul class:list={["swipe", `n${items.length}`]} tabindex="0" aria-label={title}>
+    {items.map((i) => (
+      <li>
+        <Picture {...photoOptions(i.photo.src, [360, 640, 900], 1200)} sizes="(min-width: 60rem) 24vw, (min-width: 48rem) 45vw, 76vw" alt={i.photo.alt} />
+        <h3 class="head">{i.title}</h3>
+        {i.when && <p class="soft">{i.when}</p>}
+        <p>{i.text}</p>
+        {i.link && <a class="goes" href={i.link.href}>{i.link.label}</a>}
+      </li>
+    ))}
+  </ul>
+  {marks && (
+    <div class="marks">
+      <div><h3 class="title">How you are marked</h3><p>{marks.intro}</p></div>
+      <ol class:list={`m${marks.parts.length}`}>{marks.parts.map((m) => <li><strong>{m.marks}</strong><span>{m.label}</span></li>)}</ol>
+    </div>
+  )}
+</section>
+
+<style>
+  .practice { display: grid; gap: calc(1.25 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+  .open { display: grid; gap: calc(0.7 * var(--u)); }
+  .open p { max-width: calc(38 * var(--u)); }
+  h2, h3 { color: var(--leather); }
+  ul { min-width: 0; }
+  ul li { display: grid; align-content: start; justify-items: start; gap: calc(0.25 * var(--u)); line-height: 1.4; }
+  ul :global(picture) { width: 100%; margin-bottom: calc(0.5 * var(--u)); }
+  ul :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 30%; }
+  .goes { display: inline-flex; align-items: center; gap: 0.5em; min-height: 2.75rem; font-weight: 700; color: var(--leather); text-decoration-thickness: 2px; }
+  .goes:hover { color: var(--tape); }
+  .marks { display: grid; gap: calc(0.9 * var(--u)); padding-top: calc(1.25 * var(--u)); border-top: 1px solid var(--rule); }
+  /* One paper as a bar of a hundred marks; each part is as long as it counts. */
+  ol { display: grid; gap: 2px; }
+  ol li { display: flex; align-items: baseline; gap: calc(0.7 * var(--u)); padding: calc(0.55 * var(--u)) calc(0.8 * var(--u)); background: var(--ledger); color: var(--leather); line-height: 1.2; }
+  ol li:first-child { background: var(--leather); color: var(--cloth); }
+  ol li:nth-child(2) { background: var(--leather-2); color: var(--cloth); }
+  .m4 li:nth-child(3) { background: var(--ledger-2); }
+  ol strong { min-width: 1.4em; font-size: calc(1.5 * var(--u)); line-height: 1; }
+  @media (max-width: 47.99rem) { ul li { width: 76%; } }
+  @media (min-width: 48rem) {
+    .practice { gap: calc(2.25 * var(--u)); padding-block: calc(3.25 * var(--u)); }
+    ul { display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--u)) var(--gap); }
+    .n3 { grid-template-columns: repeat(3, 1fr); }
+    .marks { padding-top: calc(2 * var(--u)); }
+    ol li { display: grid; align-content: space-between; gap: calc(1 * var(--u)); min-height: calc(6 * var(--u)); padding: calc(0.8 * var(--u)); font-size: calc(1.0625 * var(--u)); }
+    ol strong { font-size: calc(2.4 * var(--u)); }
+    .m4 { grid-template-columns: 4fr 3fr 2fr 1.35fr; }
+    .m2 { grid-template-columns: 6fr 4fr; }
+  }
+  @media (min-width: 60rem) {
+    .open { grid-template-columns: 1fr minmax(0, calc(30 * var(--u))); align-items: end; gap: calc(3 * var(--u)); }
+    .n4 { grid-template-columns: repeat(4, 1fr); }
+    .marks { grid-template-columns: calc(20 * var(--u)) 1fr; align-items: center; gap: calc(3 * var(--u)); }
+    .marks > div { display: grid; gap: calc(0.5 * var(--u)); }
+  }
+</style>

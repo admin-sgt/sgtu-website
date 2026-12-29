@@ -1,0 +1,135 @@
+---
+/**
+ * The centres, bound like a run of law reports and laid flat, so every title reads
+ * straight across. One volume is always open: beside the pile on wide screens, below
+ * it on tablets. Phones show the covers instead, side by side.
+ */
+import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
+import { volumes } from "../content";
+---
+<section id="centres" class="shelf screen on-gown" aria-labelledby="shelf-title" data-shelf>
+  <div class="open">
+    <h2 id="shelf-title" class="display rise plate">Take one off the shelf</h2>
+    <p class="lede">Seven centres and a law journal carry students past the syllabus, into the questions courts are only now being asked.</p>
+  </div>
+  <ul class="run swipe">
+    {volumes.map((v, i) => (
+      <li class:list={["volume", v.binding, { "is-out": i === 0 }]} data-volume>
+        <div class="stand"><button type="button" class="spine" aria-expanded={i === 0 ? "true" : "false"} aria-controls={`volume-${v.id}`}><span class="label">{v.spine}</span><span class="sign" aria-hidden="true"></span></button></div>
+        <div class="page on-cloth" id={`volume-${v.id}`}>
+          <div class="leaf">
+            {v.photo && <Picture {...photoOptions(v.photo, [440, 800, 1280])} sizes="(min-width: 60rem) 40rem, 92vw" alt={v.alt ?? ""} />}
+            <div class="text">
+              <h3 class="title">{v.title}</h3>
+              <p>{v.text}</p>
+              <a class="link" href={v.link.href}>{v.link.label}</a>
+            </div>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .shelf { display: grid; align-content: space-between; gap: calc(0.9 * var(--u)); padding-bottom: 0; overflow: clip; }
+  .open { display: grid; gap: calc(0.5 * var(--u)) var(--gap); padding-inline: var(--gutter); }
+  @media (min-width: 60rem) { .open { grid-template-columns: auto minmax(0, calc(30 * var(--u))); align-items: end; justify-content: space-between; } .open h2 { font-size: calc(3 * var(--u)); white-space: nowrap; } }
+
+  /* One rule for every binding: a dark board with the title in white. */
+  .volume { --board: #5e1523; --stamp: #fff; }
+  .ledger { --board: #30493a; }
+  .calf { --board: #6b4219; }
+  .black { --board: #3b3542; }
+  .cloth { --board: #23405a; }
+
+  .spine { position: relative; display: block; width: 100%; background: var(--board); color: var(--stamp); text-align: left; transition: filter 0.25s; }
+  .spine:hover { filter: brightness(1.15); }
+  .spine:focus-visible { outline-offset: -5px; z-index: 1; }
+  .label { font-weight: 700; font-size: calc(1.55 * var(--u)); line-height: 1.1; white-space: nowrap; }
+  .spine .sign { --ink: var(--cloth); --ground: var(--gown); }
+  .is-out .spine .sign { visibility: hidden; }
+  .page { overflow: hidden; }
+  .leaf :global(img) { width: 100%; object-fit: cover; }
+  .text { display: grid; gap: calc(1 * var(--u)); align-content: start; justify-items: start; }
+  .text .title { color: var(--leather); }
+
+  /* Phones: the books face forward. Each is a cover in its own binding, swiped along the shelf. */
+  @media (max-width: 47.99rem) {
+    .shelf { padding-top: calc(2.25 * var(--u)); gap: calc(1.1 * var(--u)); }
+    .run { --bleed: 0; border-bottom: calc(0.9 * var(--u)) solid #3a2119; }
+    .volume { display: flex; width: 80%; background: var(--board); color: var(--stamp); box-shadow: inset calc(0.6 * var(--u)) 0 0 #00000038; }
+    .stand { display: none; }
+    .page { flex: 1; min-width: 0; padding: calc(1 * var(--u)) calc(1 * var(--u)) calc(0.9 * var(--u)) calc(1.6 * var(--u)); background: none; color: inherit; --ink: var(--stamp); --ground: var(--board); --focus: currentColor; }
+    .leaf { display: flex; flex-direction: column; gap: calc(1 * var(--u)); height: 100%; }
+    .leaf :global(img) { aspect-ratio: 8 / 5; object-position: 50% 30%; }
+    .text { flex: 1; grid-template-rows: auto 1fr auto; gap: calc(0.6 * var(--u)); }
+    .text .title { font-size: calc(1.4 * var(--u)); color: inherit; }
+    .leaf:not(:has(img)) .title { font-size: calc(2.1 * var(--u)); }
+  }
+  /* From tablets up the books lie flat. The open one turns white and runs on into its page. */
+  @media (min-width: 48rem) {
+    .run { display: grid; padding-inline: var(--gutter); }
+    .volume { display: contents; }
+    .spine { display: flex; align-items: center; justify-content: space-between; gap: calc(1 * var(--u)); width: var(--long, 100%); height: 100%; padding: 0 calc(1 * var(--u)) 0 calc(2.6 * var(--u)); background: linear-gradient(90deg, transparent calc(1.1 * var(--u)), #ffffff59 0 calc(1.1 * var(--u) + 2px), transparent 0 calc(1.5 * var(--u)), #ffffff59 0 calc(1.5 * var(--u) + 2px), transparent 0), var(--board); box-shadow: inset 0 1px 0 #ffffff2e, inset 0 -3px 0 #00000052; transition: width 0.45s var(--ease), filter 0.25s; }
+    .is-out .spine { width: 100%; background: var(--cloth); color: var(--leather); box-shadow: none; filter: none; }
+    .page { visibility: hidden; opacity: 0; transition: opacity 0.35s, visibility 0.35s; }
+    .is-out .page { visibility: visible; opacity: 1; }
+  }
+  @media (min-width: 48rem) and (max-width: 59.99rem) {
+    .shelf { grid-template-rows: auto 1fr; }
+    .run { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, calc(4 * var(--u))) 1fr; column-gap: calc(0.5 * var(--u)); border-bottom: calc(0.8 * var(--u)) solid #3a2119; }
+    .page { grid-area: 5 / 1 / 6 / -1; }
+    .leaf { display: flex; flex-direction: column; height: 100%; }
+    .leaf :global(picture) { position: relative; flex: 1; min-height: calc(4.5 * var(--u)); }
+    .leaf :global(img) { position: absolute; inset: 0; height: 100%; object-position: 50% 30%; }
+    .text { padding: calc(1.75 * var(--u)); gap: calc(0.4 * var(--u)); }
+    .text .title { font-size: calc(1.9 * var(--u)); }
+    .leaf:not(:has(img)) { justify-content: center; }
+  }
+  @media (min-width: 60rem) {
+    .run { height: max(calc(31.5 * var(--u)), calc(var(--page) - calc(11.25 * var(--u)))); grid-template-columns: calc(25 * var(--u)) minmax(0, 1fr); grid-template-rows: repeat(8, minmax(0, 1fr)); border-bottom: calc(1.5 * var(--u)) solid #3a2119; }
+    .stand { grid-column: 1; min-height: 0; }
+    .volume { --long: 95%; }
+    .volume:nth-child(3n + 2) { --long: 90%; }
+    .volume:nth-child(4n + 3) { --long: 97%; }
+    .volume .spine:hover { width: 100%; }
+    .page { grid-area: 1 / 2 / -1 / 3; min-height: 0; }
+    .leaf { display: grid; grid-template-columns: 1.15fr 1fr; height: 100%; }
+    .leaf :global(img) { height: 100%; }
+    .leaf :global(picture) { min-height: 0; }
+    .text { align-content: center; padding: calc(1.5 * var(--u)) calc(1.75 * var(--u)) calc(var(--dock) - 1.5 * var(--u)); }
+    .text .title { font-size: calc(1.8 * var(--u)); }
+    .leaf:not(:has(img)) { grid-template-columns: 1fr; }
+    .leaf:not(:has(img)) .text { align-content: center; padding-left: calc(4 * var(--u)); }
+    .leaf:not(:has(img)) .title { font-size: calc(3.2 * var(--u)); }
+    .leaf:not(:has(img)) p { max-width: calc(32 * var(--u)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .spine, .page { transition: none; } }
+
+  /* Without JavaScript nothing can be taken down, so every volume is already open. */
+  @media (min-width: 48rem) {
+    :global(html:not(.js)) .run { display: block; height: auto; }
+    :global(html:not(.js)) .volume { display: flex; height: auto; min-height: calc(20 * var(--u)); }
+    :global(html:not(.js)) .stand { flex: 0 0 calc(22 * var(--u)); }
+    :global(html:not(.js)) .spine { width: 100%; }
+    :global(html:not(.js)) .page { flex: 1; height: auto; visibility: visible; opacity: 1; }
+  }
+</style>
+
+<script>
+  const shelf = document.querySelector<HTMLElement>("[data-shelf]");
+  if (shelf) {
+    const books = [...shelf.querySelectorAll<HTMLElement>("[data-volume]")];
+    const button = (b: HTMLElement) => b.querySelector<HTMLButtonElement>(".spine")!;
+    for (const book of books) {
+      button(book).addEventListener("click", () => {
+        for (const b of books) {
+          b.classList.toggle("is-out", b === book);
+          button(b).setAttribute("aria-expanded", String(b === book));
+        }
+      });
+    }
+  }
+</script>

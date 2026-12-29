@@ -7,7 +7,6 @@
  */
 import type { School } from "./types";
 import { businessSchool } from "./business";
-import { engineeringSchool } from "./engineering";
 import { lawSchool } from "./law";
 import { designSchool } from "./design";
 import { cmsSchools } from "@/lib/cms";

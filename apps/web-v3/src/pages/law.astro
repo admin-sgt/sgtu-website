@@ -1,0 +1,49 @@
+---
+/**
+ * School of Law homepage: its own design, in src/law/, inside the site's usual layout. The shared school content
+ * (data/schools/law.ts, or the CMS when STRAPI_URL is set) feeds the hero, intro,
+ * programmes, news, FAQs and contact; src/law/content.ts holds the rest.
+ */
+import type { Block } from "@/data/schools/types";
+import { schools } from "@/data/schools";
+import Shell from "@/law/Shell.astro";
+import Seo from "@/law/Seo.astro";
+import Hero from "@/law/sections/Hero.astro";
+import School from "@/law/sections/School.astro";
+import Standing from "@/law/sections/Standing.astro";
+import Study from "@/law/sections/Study.astro";
+import Courtroom from "@/law/sections/Courtroom.astro";
+import Wins from "@/law/sections/Wins.astro";
+import Bench from "@/law/sections/Bench.astro";
+import People from "@/law/sections/People.astro";
+import Shelf from "@/law/sections/Shelf.astro";
+import News from "@/law/sections/News.astro";
+import Life from "@/law/sections/Life.astro";
+import After from "@/law/sections/After.astro";
+import Graduates from "@/law/sections/Graduates.astro";
+import Recruiters from "@/law/sections/Recruiters.astro";
+import Admission from "@/law/sections/Admission.astro";
+
+const school = schools.find((s) => s.slug === "law")!;
+const path = `/${school.slug}`;
+const block = <K extends Block["kind"]>(kind: K) =>
+  school.sections.find((b): b is Extract<Block, { kind: K }> => b.kind === kind && !b.hidden);
+---
+<Shell title={school.seo.title} description={school.seo.description} name={school.name} path={path}>
+  <Seo slot="head" path={path} school={school} study={block("programmes")} faq={block("faq")} />
+  <Hero school={school} />
+  <Standing />
+  <School school={school} intro={block("intro")} />
+  <Study block={block("programmes")} />
+  <Courtroom />
+  <Wins />
+  <Bench />
+  <People />
+  <Shelf />
+  <After />
+  <Graduates />
+  <Recruiters />
+  <Life />
+  <News block={block("news")} />
+  <Admission school={school} faq={block("faq")} />
+</Shell>
