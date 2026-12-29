@@ -1,0 +1,33 @@
+---
+/** All of the faculty's news and events, year by year, joined as the years are on the faculty's page. The first photograph of a year is the largest. */
+import { Picture } from "astro:assets";
+import Shell from "@/pharmacy/Shell.astro";
+import Top from "@/pharmacy/Top.astro";
+import { article, articles, day, isCard } from "@/pharmacy/articles";
+const years = [...new Set(articles.map((a) => a.date.slice(0, 4)))].map((year) => {
+  const items = articles.filter((a) => a.date.startsWith(year)), first = items.find((a) => !isCard(a) && a.photo.width > 1000);
+  return { year, items: items.map((a) => ({ ...a, big: a === first, card: isCard(a) })) };
+});
+const lead = article("pharmapick-3-job-fest");
+---
+<Shell title="News and events" name="News and events" description="News and events of the Faculty of Pharmacy at SGT University, Gurugram: job fests, conferences, workshops, visits, agreements and awards, from 2023 to today." path="/pharmacy/news-and-events" photo={lead.photo}>
+  <Top title="News and events" text="Job fests, conferences, workshops, visits and agreements, newest first." />
+  <div class="part i-news">
+    <div class="in">
+      {years.map((y, n) => (
+        <section class="year" aria-labelledby={`year-${y.year}`}>
+          <h2 id={`year-${y.year}`}>{y.year}</h2>
+          <ul role="list">
+            {y.items.map((a, i) => (
+              <li data-big={a.big || undefined}>
+                <span class="year-photo" data-card={a.card || undefined}><Picture src={a.photo} alt="" formats={["avif", "webp"]} widths={[320, 480, 800, 1200].filter((w) => w < a.photo.width).concat(Math.min(a.photo.width, 1600))} sizes={a.big ? "(min-width: 64rem) 56vw, 92vw" : "(min-width: 64rem) 27vw, (min-width: 40rem) 46vw, 92vw"} loading={!n && i < 3 ? "eager" : "lazy"} /></span>
+                <h3><a href={a.href}>{a.title}</a></h3>
+                <p><time datetime={a.date}>{day(a.date)}</time></p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</Shell>

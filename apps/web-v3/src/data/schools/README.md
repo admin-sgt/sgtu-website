@@ -8,6 +8,7 @@ Each school's microsite home is one content file here:
 | `engineering.ts` | `/engineering` | engineering.sgtuniversity.ac.in |
 | `law.ts` | `/law` | law.sgtuniversity.ac.in |
 | `design.ts` | `/design` | design.sgtuniversity.ac.in |
+| `pharmacy.ts` | `/pharmacy` | pharmacy.sgtuniversity.ac.in |
 
 `/design` has its own layout: `src/pages/design.astro`, `src/components/design/` and
 `src/styles/school-design.css`. Its content is still `design.ts`, edited like any other school's; the asterisks in
@@ -61,6 +62,54 @@ titles are ignored there, because that page sets its headings by weight instead 
   credit needed); three hair files still carry the exporter's standard AGPL line. The blazer, tie and crest follow the
   photographs of the school. `room/students.bin` holds their shapes and poses, `room/students*.webp` what they are painted
   with, and `src/components/business/students.ts` reads them.
+
+`/pharmacy` has its own layout as well: `src/pages/pharmacy.astro`, `src/components/pharmacy/` and
+`src/styles/school-pharmacy.css`. Its content is `pharmacy.ts` and `data/programmes.ts`, with `pharmacy-details.ts` beside
+them for what the shared blocks have no place for: each programme's fee, eligibility, job profiles and papers, vision and
+mission, the laboratories' photographs, the photographs of student life, and the partners' agreements.
+- **Photographs** stay at their addresses on the live site; a copy under the same file name (spaces as hyphens, no commas)
+  in `src/media/schools/pharmacy/` is served in its place: `stories/`, `photos/`, `programmes/`. Without a copy a story's
+  picture loads from the live site; a programme's is left out. In `photos/`, `about-*`, `row-*` and
+  `step-pharmacopoeia-commission` are parts of official photographs, cut for their place on the page; `step-laboratory` is
+  all of `pharmacy-about-banner`, without the dark layer over it and turned the right way round. The whole ones are kept:
+  those of the stories in `stories/`, the others beside them.
+- **Logos** are found by name in `companies/`, `partners/` and `accreditations/` there (`Sun Pharma` is `sun-pharma.svg`), an
+  SVG before a WebP. All are shown at about the same area, and a WebP at no more than half its own width, so that it is sharp
+  on every screen: a larger file makes a small logo larger by itself. There was no better file than the live site's for
+  Systopic, Belco, NextGen Pharma, Dr. Nature Wellness, PCI, UGC, the Government of Haryana, QS I-GAUGE and ISO. A company or
+  partner without one is set in type.
+- **The figures** in About stand on the six atoms of a picture (`molecule/facts.avif`, on phones `facts-narrow.avif`, both at their final size and on the section's own ground), in the
+  order of the list, and the second must be short. More or fewer than six need another picture.
+- **Programmes**: each one is a flask of the molecule. Thirteen are placed (3 bachelor's, 8 master's, 1 Ph.D., 1 diploma) in
+  `tree` in `src/components/pharmacy/formations.ts`. A new programme needs a flask there, a new still picture, and its
+  photograph in the strip that the flasks open on (`molecule/programmes.webp`, in the order of `facts` in
+  `pharmacy-details.ts`); the list beside the molecule follows by itself. Pharm.D. is with the bachelor's and Pharm.D. (Post Baccalaureate) with the
+  master's, as in the faculty's own list.
+- **Partners**: two moving rows of logos. The first group's partners stand in the upper row, among the universities. A partner in
+  `agreements` is a link to the story of its agreement.
+- **Laboratories**: one name for each department in `departments`, which opens its photographs. They are in `labPhotos`, 2000 wide
+  or more, because a mouse enlarges them. Most of them come from the
+  page of the university's Department of Pharmaceutical Science and Research, so until the faculty confirms that they show
+  its own rooms their captions say only what is to be seen. `specialisations` ties a department to its master's programmes;
+  `shared` is what no source gives to one department.
+- **Faculty**: everyone, in the order of the list, grouped where the `role` changes. Each has a portrait in `portraits/` (640 by
+  720): the official photograph on one plain ground, the eyes at one height, the face as it is. Without one the official file
+  shows. For 23 teachers the official file is only 206 wide; a larger photograph should replace those. A further post from a
+  teacher's own profile goes in `posts`.
+- **Alumni**: six voices, one for each atom of the ring.
+- **Student life**: the row is `moments` in `pharmacy-details.ts`, newest first: students, never a poster. A photograph there opens
+  the story it belongs to. Every story in `news`, strictly by date, is in the list under the row; `morePhotos` has its further
+  photographs, and `again` the second page of one that the faculty posted twice. The hero's photo opens the row. In
+  the hero the five photographs in the molecule are parts of official ones, side by side in `molecule/students.webp`. When one of the hero's pictures changes, give the file a new name: browsers keep the old one.
+- **Inner pages** under `/pharmacy/` (programmes, teachers, dean, laboratories, placements, news and events) are in
+  `src/pages/pharmacy/`, their parts and texts in `src/pharmacy/` (`team.json`, `articles.json`, `programmes.ts`), their styles in
+  `src/styles/school-pharmacy-pages.css`. Links in the content stay official addresses: `here()` in `src/pharmacy/pages.ts`
+  turns them into ours where a page exists. A new story or teacher needs an entry in the JSON file as well.
+- **Still pictures** of the molecules are in `media/schools/pharmacy/molecule/`. The glass ones (`hero-*`, `behind`, `tree`,
+  `close*`) are the first thing seen and all that is seen without WebGL. They come from the same formulas as the live ones
+  (`glass.ts`), so they must be made again when a formation changes. The ball-and-stick models (`facts*`, `market`, `dean`,
+  `alumni`, `atom-*`) and the capsules of the mission (`aim-*`: a part of an
+  official photograph in each, named in the order of `mission` in `About.astro`) are pictures only. A sixth aim needs a new one. The scripts that drew them are not in the repository.
 
 The page template (`src/pages/[school].astro`) is the same for every school. Coordinators change
 content, never layout.

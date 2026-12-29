@@ -1,0 +1,57 @@
+---
+/** The five departments, each with its laboratories, its head and the master's programme that belongs to it, and what they all share. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { labPhotos, shared, specialisations } from "@/data/schools/pharmacy-details";
+import { pharmacySchool } from "@/data/schools/pharmacy";
+import { media } from "@/components/pharmacy/content";
+import Shell from "@/pharmacy/Shell.astro";
+import Top from "@/pharmacy/Top.astro";
+import { LABS, PLACEMENTS } from "@/pharmacy/pages";
+import { programme } from "@/pharmacy/programmes";
+import { heads } from "@/pharmacy/team";
+const block = pharmacySchool.sections.flatMap((s) => (s.kind === "cards" && s.id === "departments" ? [s] : []))[0];
+const short: Record<string, string> = { "Pharmaceutical Chemistry and Quality Assurance": "Chemistry and Quality" };
+const departments = block.items.map((d) => ({
+  title: d.title, id: d.title.toLowerCase().replace(/[^a-z]+/g, "-"), label: short[d.title] ?? d.title, labs: d.text.split("\n"),
+  head: heads.find((h) => h.area === d.title), photos: (labPhotos[d.title] ?? []).map((p) => ({ ...p, src: media("photos", p.file)! })), programmes: (specialisations[d.title] ?? []).map(programme),
+}));
+const equipment = ["Industrial-use fume hoods", "Rotatory evaporators", "High vacuum pumps", "Ventilated cabinets", "Fire-resistant cabinets"];
+const rotary = media("photos", "pharmacy-about2.webp")!, top = media("photos", "step-laboratory.webp")!;
+const jumps = [...departments.map((d) => ({ id: d.id, label: d.label })), { id: "shared", label: "For all" }];
+---
+<Shell title="Laboratories" name="Laboratories" description="The laboratories of the Faculty of Pharmacy at SGT University, Gurugram, by department: pharmacognosy, pharmaceutics, pharmacology, pharmacy practice, pharmaceutical chemistry and quality assurance." path={LABS} photo={departments[0].photos[0].src} jumps={jumps}>
+  <Top title="Laboratories" text="More than 13 pharmacy laboratories in five departments, from organic synthesis to neuropharmacology." photo={{ src: top, alt: "A student using a pipette beside shelves of reagents", at: "left" }} />
+  {departments.map((d) => (
+    <section id={d.id} class="part room" aria-labelledby={`${d.id}-title`}>
+      <div class="in room-in">
+        <figure class="room-photos" data-count={d.photos.length}>
+          {d.photos.map((p) => <span><Picture src={p.src} alt={p.alt} formats={["avif", "webp"]} widths={[480, 800, 1200, 1800]} sizes="(min-width: 64rem) 52vw, 92vw" quality={76} loading="lazy" data-file={p.file.replace(/\..*/, "")} /></span>)}
+        </figure>
+        <div class="room-text">
+          <h2 id={`${d.id}-title`}>{d.title}</h2>
+          <ul role="list" class="dots">{d.labs.map((l) => <li>{l}</li>)}</ul>
+          {d.head && (
+            <a class="head-of" href={d.head.href}>
+              <Picture src={d.head.photo} alt="" formats={["avif", "webp"]} widths={[120, 240]} sizes="5rem" loading="lazy" />
+              <span><small>Head of Department</small><strong>{d.head.name}</strong></span>
+            </a>
+          )}
+          {d.programmes.length > 0 && <p class="room-ways">{d.programmes.map((p) => <a class="way" href={p.href}>{p.title}<Icon name="arrow-right" size={18} /></a>)}</p>}
+        </div>
+      </div>
+    </section>
+  ))}
+  <section id="shared" class="part for-all dark" aria-labelledby="shared-title">
+    <div class="in for-all-in">
+      <div>
+        <h2 id="shared-title">For all departments</h2>
+        <ul role="list" class="dots">{shared.map((t) => <li>{t}</li>)}</ul>
+        <h3>What the laboratories are equipped with</h3>
+        <ul role="list" class="dots">{equipment.map((t) => <li>{t}</li>)}</ul>
+        <p class="ways"><a class="way" href={PLACEMENTS}>Placements and internships<Icon name="arrow-right" size={18} /></a></p>
+      </div>
+      <Picture src={rotary} alt="A student at a rotary evaporator" formats={["avif", "webp"]} widths={[480, 709]} sizes="(min-width: 64rem) 40rem, 92vw" loading="lazy" class="cut" />
+    </div>
+  </section>
+</Shell>

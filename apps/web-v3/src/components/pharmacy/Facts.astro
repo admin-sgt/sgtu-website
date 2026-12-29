@@ -1,0 +1,31 @@
+---
+/**
+ * The faculty in numbers: one ball-and-stick model whose six atoms carry the six figures. The model is a picture,
+ * drawn for these six (see data/schools/README.md); the figures and their names are text that stands on it. On a
+ * phone the same chain goes down the screen. It is no real compound.
+ */
+import type { Stat } from "@/data/schools/types";
+import tall from "@/media/schools/pharmacy/molecule/facts-narrow.avif";
+import wide from "@/media/schools/pharmacy/molecule/facts.avif";
+import { typeset } from "./content";
+type Props = { stats: Stat[]; title: string };
+const { stats, title } = Astro.props;
+---
+<div class="facts" data-facts>
+  <h3>{title}</h3>
+  <div class="facts-model">
+    {/* Made at their final size, so that nothing has to be worked out when they are asked for. */}
+    <picture>
+      <source media="(min-width: 48rem)" srcset={wide.src} width={wide.width} height={wide.height} />
+      <img src={tall.src} width={tall.width} height={tall.height} alt="" loading="lazy" decoding="async" />
+    </picture>
+    <dl>
+      {stats.map((s) => (
+        <div class="fact">
+          <dt>{s.label}</dt>
+          <dd><b>{s.value}</b>{s.note && <span>{typeset(s.note)}</span>}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</div>
