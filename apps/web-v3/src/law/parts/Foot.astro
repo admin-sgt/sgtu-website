@@ -5,7 +5,7 @@ import { cells, type Cell } from "../cells";
 import { boards } from "../content";
 type Props = { path: string; contact?: Cell["contact"] };
 const { path, contact } = Astro.props;
-const others = [...cells.map((c) => ({ label: c.short, href: c.path })), { label: "SGTU Law Journal", href: "/law/journal" }, { label: "Beacons of Bar and Bench", href: "/law/legal-luminaries" }, { label: "Justice Rajesh Bindal", href: "/law/justice-rajesh-bindal" }, { label: "Our team", href: "/law/our-team" }, ...boards.map((b) => ({ label: b.title, href: b.href }))].filter((o) => o.href !== path);
+const others = [...cells.map((c) => ({ label: c.short, href: c.path })), { label: "All programmes", href: "/law/programmes" }, { label: "News and events", href: "/law/news-and-events" }, { label: "SGTU Law Journal", href: "/law/journal" }, { label: "Beacons of Bar and Bench", href: "/law/legal-luminaries" }, { label: "Justice Rajesh Bindal", href: "/law/justice-rajesh-bindal" }, { label: "Our team", href: "/law/our-team" }, ...boards.map((b) => ({ label: b.title, href: b.href }))].filter((o) => o.href !== path);
 const phone = contact?.phone?.replace(/^(\+91)(\d{5})/, "$1 $2 ");
 ---
 <section class="ask on-leather" aria-labelledby="ask-title">

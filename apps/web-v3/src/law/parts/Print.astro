@@ -1,0 +1,27 @@
+---
+/** A photograph as a newspaper prints it, in black ink and dots. Colour spreads through it from where the pointer comes in. */
+import { Picture } from "astro:assets";
+import type { Photo } from "@/data/stories";
+import { photoOptions } from "../images";
+type Props = { photo: Photo; sizes: string; alt?: string; eager?: boolean; /** Cropped to fill its box; otherwise shown whole. */ fill?: boolean };
+const { photo, sizes, alt = "", eager = false, fill = false } = Astro.props;
+---
+<span class:list={["print", { fill, poster: photo.poster }]} data-print>
+  <Picture {...photoOptions(photo.src, [320, 560, 900, 1400], 1800)} sizes={sizes} alt={alt} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} />
+  <i></i><i></i>
+</span>
+
+<style is:global>
+  @property --r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+  .print { --x: 50%; --y: 50%; display: block; position: relative; isolation: isolate; overflow: hidden; background: #e2e0d6; --r: 0px; transition: --r 0.95s cubic-bezier(0.3, 0.6, 0.2, 1); }
+  .print.wet { --r: var(--to, 60rem); }
+  .print img { display: block; width: 100%; height: auto; }
+  .print.fill { height: 100%; }
+  .print.fill img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 50% 32%; }
+  .print.fill.poster img { object-fit: contain; }
+  /* One layer takes the colour out, the other lays the dots. Both have a hole that grows. */
+  .print i { position: absolute; inset: 0; pointer-events: none; mask-image: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r) - 2.5rem), #000 var(--r)); }
+  .print i:nth-of-type(1) { background: #7d7d7d; mix-blend-mode: saturation; }
+  .print i:nth-of-type(2) { background: radial-gradient(circle, #17131199 24%, transparent 30%) 0 0 / 4px 4px, #efe6cf; mix-blend-mode: multiply; opacity: 0.62; }
+  @media (forced-colors: active) { .print i { display: none; } }
+</style>

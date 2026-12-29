@@ -20,7 +20,7 @@ import { programmePages } from "@/law/programmes";
 export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 const { p } = Astro.props;
 const school = schools.find((s) => s.slug === "law")!;
-const trail = [{ label: "School of Law", href: "/law" }, { label: "Programmes", href: "/law#study" }];
+const trail = [{ label: "School of Law", href: "/law" }, { label: "Programmes", href: "/law/programmes" }];
 const others = programmePages.filter((o) => o.id !== p.id);
 const syllabus = p.documents.find((d) => d.label.startsWith("Syllabus"))!;
 const hasGraduates = graduates.some((g) => g.degree === p.degree);

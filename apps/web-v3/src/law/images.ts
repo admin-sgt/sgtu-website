@@ -11,6 +11,7 @@ export function photoOptions(src: ImageMetadata, steps: number[], limit?: number
   return {
     src,
     formats: ["avif", "webp"] as ("avif" | "webp")[],
+    ...(src.format === "webp" && { fallbackFormat: "webp" as const }),
     quality: src.width > 1600 ? 65 : 80,
     widths: imageWidths(src, steps, limit),
   };

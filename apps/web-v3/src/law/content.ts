@@ -36,7 +36,7 @@ const portrait = (file: string) => boardPhotos[`./media/board/${file}.jpg`].defa
 
 /** What the subheader lists: only the sections a visitor would look for by name. */
 export const contents = [
-  { id: "after", label: "Careers" },
+  { id: "graduates", label: "Careers" },
   { id: "study", label: "Programmes" },
   { id: "bench", label: "The bench" },
   { id: "people", label: "Faculty" },

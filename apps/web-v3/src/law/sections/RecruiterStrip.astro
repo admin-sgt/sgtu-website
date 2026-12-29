@@ -1,5 +1,5 @@
 ---
-/** The recruiters' marks under the opening: an endless row, with the scales swaying beside it. */
+/** The recruiters' marks under the rankings: an endless row, with the scales swaying beside it. */
 import Loop from "../parts/Loop.astro";
 import Scales from "../parts/Scales.astro";
 import { recruiters } from "../proof";
@@ -20,7 +20,7 @@ import { recruiters } from "../proof";
 </section>
 
 <style>
-  .strip { display: grid; grid-template-columns: auto minmax(0, 1fr); margin-block: clamp(2rem, 3.4vw, 4rem); background: #fff; color: var(--leather); border-block: 1px solid #d9d6d2; }
+  .strip { display: grid; grid-template-columns: auto minmax(0, 1fr); background: #fff; color: var(--leather); border-bottom: 1px solid #d9d6d2; }
   .label { display: grid; grid-template-columns: auto auto; column-gap: calc(1.25 * var(--u)); align-content: center; padding: calc(1.25 * var(--u)) calc(2.25 * var(--u)) calc(1.25 * var(--u)) var(--gutter); }
   h2 { font-size: clamp(1.5rem, 2.2vw, 2.75rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap; }
   h2 { align-self: end; }

@@ -56,6 +56,8 @@ const people = degree ? graduates.filter((g) => g.degree === degree) : graduates
   }
   @media (min-width: 48rem) { .graduates { gap: calc(1.75 * var(--u)); padding-block: calc(3 * var(--u)); } ul { grid-template-columns: 1fr 1fr; } li { grid-template-columns: calc(5 * var(--u)) 1fr; padding-block: calc(0.9 * var(--u)); } }
   @media (min-width: 60rem) { ul { grid-template-columns: repeat(3, 1fr); } }
+  /* On the homepage it follows the recruiters closely. */
+  .graduates:has(.passing) { gap: calc(1.1 * var(--u)); padding-block: calc(1.25 * var(--u)) calc(1.5 * var(--u)); }
   .heading { display: flex; align-items: end; gap: calc(1.25 * var(--u)); }
   h2 { flex: 1; min-width: 0; }
   .gavel { flex: none; width: clamp(5.5rem, 11vw, 12rem); }

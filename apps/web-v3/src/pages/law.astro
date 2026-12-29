@@ -31,10 +31,9 @@ const block = <K extends Block["kind"]>(kind: K) =>
 <Shell title={school.seo.title} description={school.seo.description} name={school.name} path={path}>
   <Seo slot="head" path={path} school={school} study={block("programmes")} faq={block("faq")} />
   <Hero school={school} />
-  <RecruiterStrip />
-  <After />
-  <Graduates loop />
   <Standing />
+  <RecruiterStrip />
+  <Graduates loop />
   <School school={school} intro={block("intro")} />
   <Study block={block("programmes")} />
   <Courtroom />
@@ -43,5 +42,6 @@ const block = <K extends Block["kind"]>(kind: K) =>
   <People />
   <Shelf />
   <News block={block("news")} />
+  <After />
   <Admission school={school} faq={block("faq")} />
 </Shell>
