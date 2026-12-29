@@ -56,7 +56,7 @@ const board = (await getImage({ src: pic("board"), format: "webp", quality: 82 }
   .hero { --p: 0; }
   .stage {
     /* The book: spine, outer edges, and how far the pages dip to the spine. In % of the stage. */
-    --spine: 73.5%; --reach: 23.5%; --head: 7%; --foot: 64%; --dip: 2.9%;
+    --spine: 73.5%; --reach: 23.5%; --head: 8.5%; --foot: 63.5%; --dip: 2.9%;
     --edge: 0.75%; --edge-y: 1.5%; --tilt: -2.2deg;
     --q: calc(1 - var(--p));
     position: sticky; top: var(--collar); height: var(--room); min-height: 34rem; overflow: hidden;
@@ -124,17 +124,19 @@ const board = (await getImage({ src: pic("board"), format: "webp", quality: 82 }
   .ribbon { position: absolute; left: calc(var(--spine) - 0.45rem); top: calc(var(--foot) + var(--dip)); width: 0.9rem; height: 4.2%; background: var(--red); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); opacity: calc(1 - var(--p) * 6); }
 
   .pane :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; transform: translate(calc(var(--dx) * var(--q)), calc(var(--dy) * var(--q))) scale(calc(1 - var(--z) * var(--q))); }
-  .pane { --dx: 18.2%; --dy: -12%; --z: 0.33; }
+  .pane { --dx: 18.2%; --dy: -11.5%; --z: 0.33; }
   /* The shade where the pages meet. */
   .pane::after { content: ""; position: absolute; inset-block: 0; left: calc(var(--spine) * var(--q) + 50% * var(--p) - 7%); width: 7%; background: linear-gradient(90deg, transparent, #ffffff2e 45%, #0a2e2526 72%, #0a2e2599); opacity: var(--q); }
   .pane.right::after { left: calc(var(--spine) * var(--q) + 50% * var(--p)); background: linear-gradient(270deg, transparent, #ffffff38 45%, #0a2e251a 72%, #0a2e2573); }
 
   .words { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(1.75rem, 7vh, 4.5rem) var(--g) clamp(2.75rem, 7.5vh, 4.75rem); opacity: calc(1 - var(--p) * 2.6); }
-  .intro { max-width: min(36rem, 41vw); }
+  /* Midway between the bar above and the name below, level with the book. */
+  .intro { max-width: min(36rem, 41vw); margin-block: auto; }
   .doors { margin-top: 1.6rem; }
   .doors > * { min-height: 3.375rem; }
-  .doors .button { background: var(--chalk); color: var(--ink); }
-  .doors .button:hover { background: #fff; color: var(--red); }
+  .doors .button { background: #0c0f0e; color: #fff; }
+  .doors .link { background: var(--red); box-shadow: none; color: #fff; }
+  .doors :is(.button, .link):hover { background: var(--chalk); color: var(--ink); }
   .recognised { margin-top: 1.6rem; font-size: 1.0625rem; line-height: 1.2; }
   .recognised p { color: var(--soft); }
   .recognised ul { display: flex; gap: 0.75rem 1.75rem; margin-top: 0.6rem; }
@@ -146,8 +148,8 @@ const board = (await getImage({ src: pic("board"), format: "webp", quality: 82 }
   .hero.is-open .caption { opacity: 1; transform: none; }
 
   @media (min-width: 60rem) and (max-height: 52rem) {
-    .stage { --foot: 57%; --dip: 2.6%; }
-    .pane { --dy: -15%; }
+    .stage { --head: 9%; --foot: 58.5%; --dip: 2.6%; }
+    .pane { --dy: -13.25%; }
     .words { padding-top: 1.5rem; }
     .doors, .recognised { margin-top: 1.1rem; }
     .seal { width: 3.4rem; height: 3.4rem; } .seal :global(img) { height: 2.3rem; }
@@ -159,7 +161,7 @@ const board = (await getImage({ src: pic("board"), format: "webp", quality: 82 }
     .pane { --dx: -2.6%; --dy: -29.5%; --z: 0.56; }
     .pane :global(img) { inset: 0 auto auto 50%; width: auto; height: 100%; max-width: none; aspect-ratio: 3 / 2; transform: translate(calc(-50% + var(--dx) * var(--q)), calc(var(--dy) * var(--q))) scale(calc(1 - var(--z) * var(--q))); }
     .words { justify-content: flex-end; gap: 1.1rem; padding-bottom: 3.4rem; }
-    .intro { order: 2; max-width: 40rem; }
+    .intro { order: 2; max-width: 40rem; margin-block: 0; }
     .intro .lede { font-size: clamp(1.0625rem, 2.6vw, 1.6rem); line-height: 1.35; }
     .doors { flex-wrap: nowrap; margin-top: 1rem; }
     .doors > * { flex: 1; min-height: 3.125rem; padding-inline: 0.4rem; font-size: 1.0625rem; white-space: nowrap; }

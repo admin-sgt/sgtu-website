@@ -42,13 +42,12 @@ import { advisers, dean, edu, faculty } from "../content";
   .people li { flex: none; width: clamp(12rem, 17vw, 18.5rem); padding-right: clamp(0.9rem, 1.6vw, 1.75rem); }
   .people :global(img) { display: block; width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; margin-bottom: 0.75rem; background: #d5e2d6; }
   .people .head { font-size: clamp(1.125rem, 1.3vw, 1.375rem); }
-  .board { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 1rem var(--g); margin-top: clamp(2.5rem, 4vw, 4rem); padding-top: 1.25rem; border-top: 2px solid var(--board); }
-  .board ul { columns: 3; column-gap: var(--g); }
-  .board li { break-inside: avoid; margin-bottom: 0.9rem; }
+  /* Two full lines of four: the heading and three names, then the other four. */
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem clamp(1.5rem, 2.6vw, 3rem); margin-top: clamp(2rem, 3vw, 3rem); padding-top: 1.25rem; border-top: 2px solid var(--board); }
+  .board ul { display: contents; }
   @media (max-width: 59.99rem) {
     .letter { grid-template-columns: minmax(0, 1fr); }
-    .board { grid-template-columns: minmax(0, 1fr); }
-    .board ul { columns: 2; }
+    .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   /* Phones: a small portrait beside the name, then the message. */
   @media (max-width: 39.99rem) {
@@ -59,5 +58,5 @@ import { advisers, dean, edu, faculty } from "../content";
     .dean figure { order: -2; min-height: 0; aspect-ratio: 1; }
     .words > .by { order: -1; grid-column: 2; align-content: center; padding: 0; border: 0; }
   }
-  @media (max-width: 47.99rem) { .board ul { columns: 1; } }
+  @media (max-width: 47.99rem) { .board { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; } }
 </style>
