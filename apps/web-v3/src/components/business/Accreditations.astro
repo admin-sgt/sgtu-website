@@ -1,0 +1,38 @@
+---
+/** Who accredits, rates and recognises the university: their marks, framed and hung in a row on the wall above the table that closes the page. */
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { titleHtml } from "@/data/schools/format";
+import type { Logo, PartnersBlock } from "@/data/schools/types";
+import Go from "./Go.astro";
+type Props = { block: PartnersBlock };
+const { block: b } = Astro.props;
+/** A mark is sized by its proportions, so that all look equally large in their frames. */
+const shape = (l: Logo) => { const r = typeof l === "string" ? 1 : l.width / l.height; return r < 0.85 ? "tall" : r < 1.15 ? "square" : "wide"; };
+---
+<div class="in approvals">
+  <header>
+    <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
+    {b.groups.length === 1 && <h3>{b.groups[0].title}</h3>}
+    {b.links && <ul class="goes">{b.links.map((l) => <li><Go {...l} /></li>)}</ul>}
+  </header>
+  {b.groups.map((g) => (
+    <>
+      {b.groups.length > 1 && <h3>{g.title}</h3>}
+      <ul class="frames">
+        {g.items.map((it) => (
+          <li>
+            {it.logo && (
+              <span data-shape={shape(it.logo)}>
+                {typeof it.logo === "string"
+                  ? <img src={it.logo} alt="" loading="lazy" decoding="async" />
+                  : <Picture src={("format" in it.logo ? it.logo : it.logo.src) as ImageMetadata} widths={[180, 360]} sizes="180px" width={360} height={Math.round((360 * it.logo.height) / it.logo.width)} formats={["avif"]} fallbackFormat="webp" alt="" loading="lazy" />}
+              </span>
+            )}
+            <p>{it.name}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
+</div>

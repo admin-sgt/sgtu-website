@@ -13,15 +13,16 @@ import { cutout } from "./content";
 import Go from "./Go.astro";
 import Shot from "./Shot.astro";
 import Still from "./Still.astro";
-type Props = { block: LeaderBlock };
-const { block: b } = Astro.props;
+type Props = { block: LeaderBlock; /** On the dean's own page, whose title this is. */ page?: boolean };
+const { block: b, page } = Astro.props;
+const H = page ? "h1" : "h2";
 const [opening, ...rest] = b.quote ? [undefined, ...(b.paragraphs ?? [])] : (b.paragraphs ?? []);
 const cut = cutout(b.photo);
 const shot = { widths: [400, 640, 960, 1240], sizes: "(min-width: 64rem) 34rem, (min-width: 48rem) 26rem, 80vw", formats: ["avif", "webp"] as ("avif" | "webp")[] };
 ---
 <div class="in dean">
   <div class="dean-wall" aria-hidden="true"></div>
-  <h2 id={`${b.id}-title`}>{b.title}</h2>
+  <H id={`${b.id}-title`}>{b.title}</H>
   {b.photo && <div class:list={["dean-figure", { framed: !cut }]}>{cut ? <Picture src={cut} alt={b.photo.alt || b.name} {...shot} /> : <Shot photo={b.photo} sizes={shot.sizes} widths={shot.widths} />}</div>}
   <div class="dean-table" aria-hidden="true">
     <Still wide={table} narrow={table} sizes={["max(100vw, 120rem)", "80rem"]} widths={[[1650, 3300], [1650]]} />

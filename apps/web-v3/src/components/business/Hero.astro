@@ -1,17 +1,19 @@
 ---
 /**
- * Hero. The page is a room: the headline and the photograph are on its wall,
- * and the school's desks stand in front, a chair for every programme. They
- * begin as a class and close up into one board table; one chair is offered.
+ * Hero. The page is a room: the headline and the photograph are on its wall, and
+ * the school's table stands in front, a chair for every programme and a student
+ * on every chair. One of them has the floor, and a name plate says what they study.
+ * The students are drawn (students.ts): portraits of nobody.
  */
+import { Image } from "astro:assets";
 import Icon from "@/components/Icon.astro";
 import { titleHtml } from "@/data/schools/format";
 import type { School } from "@/data/schools/types";
 import { site } from "@/data/site";
 import boardNarrow from "@/media/schools/business/room/board-narrow.webp";
 import boardWide from "@/media/schools/business/room/board-wide.webp";
-import classNarrow from "@/media/schools/business/room/class-narrow.webp";
-import classWide from "@/media/schools/business/room/class-wide.webp";
+import haryana from "@/media/schools/design/accreditations/government-of-haryana.webp";
+import ugc from "@/media/schools/design/accreditations/ugc.webp";
 import { firstSeat, type Seat } from "./content";
 import Shot from "./Shot.astro";
 import Still from "./Still.astro";
@@ -41,13 +43,21 @@ const short = lines.length === 2 && lines.every((l) => l.replace(/\*/g, "").leng
         <a class="act act-ink" href={`#${studyId}`}>Explore Programmes<Icon name="arrow-down" size={20} /></a>
         <a class="act" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={20} /></a>
       </div>
+      {/* The two of the marks under "Our Accreditations" that recognise the university, as on the School of Law's page. */}
+      <div class="hero-known">
+        <p id="hero-known">Recognised by</p>
+        <ul aria-labelledby="hero-known">
+          <li><span><Image src={ugc} alt="" height={120} loading="eager" /></span>University Grants <br />Commission</li>
+          <li><span><Image src={haryana} alt="" height={120} loading="eager" /></span>Government <br />of Haryana</li>
+        </ul>
+      </div>
     </div>
-    <Shot photo={hero.photo} class="hero-photo" eager sizes="(min-width: 96rem) 890px, (min-width: 48rem) 57vw, 100vw" widths={[480, 800, 1200, 1800]} />
+    <Shot photo={hero.photo} class="hero-photo" eager sizes="(min-width: 64rem) 62vw, 100vw" widths={[480, 800, 1200, 1800]} />
   </div>
   <div class="hero-room" data-hero-room data-first={first?.seat}>
-    <Still wide={classWide} narrow={classNarrow} state="class" eager />
-    <Still wide={boardWide} narrow={boardNarrow} state="board" />
+    <Still wide={boardWide} narrow={boardNarrow} eager />
     <canvas aria-hidden="true"></canvas>
     {first && <a class="hero-seat" href={`#${first.row}`} data-seat-card><strong>{first.title}</strong><span>{first.degree}, {first.duration}</span></a>}
+    <button class="hold hold-quiet" type="button" data-floor-hold hidden><Icon name="pause" size={18} /><span>Pause</span></button>
   </div>
 </section>

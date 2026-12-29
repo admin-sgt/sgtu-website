@@ -1,0 +1,11 @@
+---
+/** How an inner page opens: the way back up, the title, and one sentence across from it. */
+import Crumbs from "./Crumbs.astro";
+type Props = { title: string; text?: string; trail?: { label: string; href: string }[] };
+const { title, text, trail } = Astro.props;
+---
+<header class="in top">
+  <Crumbs trail={trail} />
+  <h1>{title}</h1>
+  {(text || Astro.slots.has("default")) && <div>{text && <p class="lead">{text}</p>}<slot /></div>}
+</header>

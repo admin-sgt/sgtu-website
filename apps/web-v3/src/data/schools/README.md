@@ -15,20 +15,42 @@ titles are ignored there, because that page sets its headings by weight instead 
 
 `/business` has its own layout too: `src/pages/business.astro`, `src/components/business/` and
 `src/styles/school-business.css`. Its content is still `business.ts` and `data/programmes.ts`, edited as before.
+- **Inner pages** (`/business/programmes/…`, `/business/professors/…`, `/business/news-and-events/…`, dean, teachers, placements,
+  journal) are in `src/pages/business/`, with their styles in `src/styles/school-business-pages.css`. Their content is in
+  `src/business/`: `programmes.ts`, `team.json`, `articles.json`. A new event is an entry in `articles.json` and photos in
+  `src/media/schools/business/events/`. `pages.ts` (`here`) turns an official address into the page here, where there is one.
 - **Companies**: the cards under the hero are the careers block's `recruiters` and the `org` of each of its `alumni`.
   A company's logo is matched by name in `src/components/business/logos.ts`; without one its name is set in type.
-- **Partners** show their logos only, found the same way; the name and note are in the logo's alternative text. A partner
-  university gets its line on the map once its place is in `src/components/business/world.ts`.
+- **Partners** show their logos only, found the same way, in two rows that keep moving; the logos go into the upper and the
+  lower row in turn. The name and note are in the logo's alternative text. The country in an item's `note` is lit on the map,
+  with a line to Gurugram, also when the partner has no logo and so is not in the rows. A second group with logos gets two rows
+  and its title of its own. A group without a single logo is the countries the university is linked with in another way:
+  they get a ring and no line. A country the map does not know yet goes into `src/components/business/world.ts`.
+  The map counts its countries itself, but the numbers in the block's title and text and in the hero's badge are typed:
+  change them together.
+- **Accreditations** is a second `partners` block, with the id `accreditations`. Its marks hang in frames above the contact
+  section.
 - **The figures** in About are beads on a counting frame, up to 20 on a rod; "100%" is a full rod. A larger number is
   shown without beads.
 - **Dean**: the cut-out at the table is `faculty/dean-cm.cutout.webp`, made from `dean-cm.jpg`. With a new photo and no
   `.cutout.webp` of the same name, the photo hangs on the wall as it is.
-- **Faculty** appear in the order of the list, in slides that follow from how many there are. Local copies of the
-  photographs are in `src/media/schools/business/faculty/`, under the live site's file names (spaces as hyphens).
-- **Student life** shows the student-life items and the news together, each story once.
-- **Programmes**: the plan is drawn from each programme's `duration`. If programmes are added or removed, the live hero
-  follows, but its still pictures in `src/media/schools/business/room/` show 11 undergraduate, 4 postgraduate and
-  1 doctoral place.
+- **Faculty** pass by in one moving row, in the order of the list. Local copies of the photographs are in
+  `src/media/schools/business/faculty/`, under the live site's file names (spaces as hyphens).
+- **How you learn**: each item of the `chapters` block is a folder of one file, in the order of the list. Its `kicker` is
+  on the folder's tab, its photograph and text are inside. One folder is open at a time.
+- **Student life** shows the student-life items and the news together, each story once, as a chart: small photographs on its
+  axis, in the order of the list, each starting as bars. An item's `more` is further photos of the same thing, shown beside the
+  first. Local copies are in `src/media/schools/business/`. How large a photo is and where to look in it is a line with its file
+  name under "Where to look in each photograph" in the stylesheet; without one it is as large as they get, 3 to 2. An item
+  without a photo is written on a ruled page.
+- **Programmes**: the plan is drawn from each programme's `duration`. The table in the hero has a chair for each programme
+  and seats up to 16 students; further chairs stay empty. The live tables follow the list, but their still pictures in
+  `src/media/schools/business/room/` (`board-*`, `head-*`) show 16 places.
+- **The students at the table** are drawn 3D figures in the school's uniform, portraits of nobody. Do not give them names.
+  They were made in Blender with MPFB from MakeHuman's asset packs, which list every part used as CC0 (free to use, no
+  credit needed); three hair files still carry the exporter's standard AGPL line. The blazer, tie and crest follow the
+  photographs of the school. `room/students.bin` holds their shapes and poses, `room/students*.webp` what they are painted
+  with, and `src/components/business/students.ts` reads them.
 
 The page template (`src/pages/[school].astro`) is the same for every school. Coordinators change
 content, never layout.
