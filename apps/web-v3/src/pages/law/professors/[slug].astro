@@ -1,0 +1,9 @@
+---
+/** A page for everyone in law/team.json, at the addresses the university already uses. */
+import Profile from "@/law/Profile.astro";
+import { team } from "@/law/team";
+
+export const getStaticPaths = () => team.filter((m) => m.group !== "dean").map((person) => ({ params: { slug: person.slug }, props: { person } }));
+const { person } = Astro.props;
+---
+<Profile person={person} />

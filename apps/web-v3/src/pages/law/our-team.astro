@@ -1,0 +1,137 @@
+---
+/** Our team: the dean, the Distinguished Professors, then everyone who teaches, by group. */
+import { Image, Picture } from "astro:assets";
+import { imageWidths, photoOptions } from "@/law/images";
+import Shell from "@/law/Shell.astro";
+import PageSeo from "@/law/PageSeo.astro";
+import Crumbs from "@/law/Crumbs.astro";
+import { dean, boards } from "@/law/content";
+import { groups, members, team, type Member } from "@/law/team";
+import deanPhoto from "@/law/media/dean.jpg";
+
+const path = "/law/our-team";
+const trail = [{ label: "School of Law", href: "/law" }];
+const id = (title: string) => title.toLowerCase().replace(/[^a-z]+/g, "-");
+/* The role is left out where the group's own title already says it. */
+const line = (m: Member, title: string) => m.note ?? (m.group !== "professors" && title.toLowerCase().startsWith(m.role.toLowerCase()) ? undefined : m.role);
+const about = [{
+  "@type": "ItemList", name: "School of Law faculty",
+  itemListElement: team.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: m.name, url: new URL(m.href, Astro.site).href })),
+}];
+---
+<Shell title="Our team, School of Law" description="Meet the dean, Distinguished Professors, professors, global and visiting faculty who teach law at SGT University, Gurugram." name="School of Law" path={path} within="people">
+  <PageSeo slot="head" path={path} crumbs={trail} photo={deanPhoto} alt="Our team" about={about} />
+
+  <section class="top on-ledger" data-aia-avoid aria-labelledby="team-title">
+    <div class="words">
+      <Crumbs trail={trail} />
+      <h1 id="team-title" class="display">Our team</h1>
+      <p class="lede">Advocates, researchers and mediators. Choose a name to read their profile.</p>
+      <ul class="jump" aria-label="Jump to">
+        {[{ title: "Distinguished Professors" }, ...groups].map((g) => <li><a href={`#${id(g.title)}`}>{g.title}</a></li>)}
+      </ul>
+    </div>
+    <figure>
+      <Picture {...photoOptions(deanPhoto, [640, 1100, 1700, 2400])} sizes="(min-width: 60rem) 58vw, 100vw" alt="Dean Richa Chaudhary at her desk" loading="eager" fetchpriority="high" />
+      <figcaption class="on-cloth"><span class="head">{dean.name}</span><span class="soft">{dean.role}</span><a class="link" href={dean.href}>Meet the dean</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="seniors on-cloth" id={id("Distinguished Professors")} aria-labelledby="distinguished-title">
+    <h2 id="distinguished-title" class="title">Distinguished Professors</h2>
+    <ul>
+      {members("distinguished").map((m) => (
+        <li>
+          <a href={m.href}>
+            <Image quality={89} src={m.photo} alt="" width={512} height={512} />
+            <span class="head">{m.name}</span>
+            <span>{m.note}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {groups.map((g) => (
+    <section class="group on-cloth" id={id(g.title)} aria-labelledby={`${id(g.title)}-title`}>
+      <h2 id={`${id(g.title)}-title`} class="title">{g.title}</h2>
+      <ul>
+        {g.people.map((m) => (
+          <li>
+            <a href={m.href}>
+              <Image quality={89} src={m.photo} alt="" widths={imageWidths(m.photo, [160, 240, 400], 512)} sizes="(min-width: 60rem) 12vw, (min-width: 48rem) 20vw, 72px" />
+              <span class="who"><span class="name">{m.name}</span>{line(m, g.title) && <span class="soft">{line(m, g.title)}</span>}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section class="boards on-ledger" aria-labelledby="boards-title">
+    <h2 id="boards-title" class="title">The school is also guided by two advisory boards</h2>
+    <p>{boards.map((b) => `${b.members.length} members on the ${b.title}`).join(" and ")}, from universities, law firms and the Bar.</p>
+    <p class="doors">{boards.map((b) => <a class="link" href={b.href}>{b.title}</a>)}</p>
+  </section>
+</Shell>
+
+<style>
+  .top { display: grid; }
+  .words { display: grid; align-content: center; justify-items: start; gap: calc(0.9 * var(--u)); padding: calc(0.75 * var(--u)) var(--gutter) calc(1.75 * var(--u)); }
+  .words .lede { max-width: 24em; }
+  .jump { display: flex; flex-wrap: wrap; gap: 0 calc(1.25 * var(--u)); }
+  .jump a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+  .jump a:hover { color: var(--tape); }
+  figure { position: relative; display: grid; }
+  .top :global(picture) { height: calc(17 * var(--u)); }
+  .top :global(picture img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 28% 50%; }
+  figcaption { display: grid; justify-items: start; padding: calc(1 * var(--u)) var(--gutter) calc(0.5 * var(--u)); }
+  figcaption .link { margin-top: calc(0.6 * var(--u)); }
+
+  .seniors, .group { padding: calc(2 * var(--u)) var(--gutter) 0; }
+  .seniors h2, .group h2 { color: var(--leather); }
+  .seniors ul { display: grid; gap: calc(1.25 * var(--u)); margin-top: calc(1 * var(--u)); }
+  .seniors a { display: grid; grid-template-columns: calc(7 * var(--u)) 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: calc(1.1 * var(--u)); text-decoration: none; }
+  .seniors a > span { grid-column: 2; }
+  .seniors a > .head { grid-row: 2; }
+  .seniors a > .head + span { grid-row: 3; }
+  .seniors :global(img) { grid-row: 1 / -1; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 0; }
+
+  .group ul { margin-top: calc(0.75 * var(--u)); border-bottom: 1px solid var(--rule); }
+  .group li { border-top: 1px solid var(--rule); }
+  .group a { display: flex; align-items: center; gap: calc(1 * var(--u)); padding-block: calc(0.5 * var(--u)); text-decoration: none; }
+  .group :global(img) { flex: none; display: block; width: calc(4 * var(--u)); height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 0; }
+  .who { display: grid; line-height: 1.3; }
+  .name, .seniors .head { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .name { font-size: calc(1.1875 * var(--u)); }
+  a:hover :is(.name, .head) { color: var(--tape); }
+  .boards { display: grid; justify-items: start; gap: calc(0.75 * var(--u)); margin-top: calc(3 * var(--u)); padding: calc(2.5 * var(--u)) var(--gutter); }
+  .boards .title { max-width: 20em; }
+  .doors { display: flex; flex-wrap: wrap; gap: calc(0.75 * var(--u)); }
+
+  @media (min-width: 48rem) {
+    .seniors, .group { padding-top: calc(3.25 * var(--u)); }
+    .seniors ul { grid-template-columns: repeat(3, 1fr); gap: calc(2.5 * var(--u)); }
+    .seniors a { display: grid; grid-template-columns: 1fr; grid-template-rows: auto; row-gap: 0; }
+    .seniors a > span, .seniors a > .head, .seniors a > .head + span { grid-column: 1; grid-row: auto; }
+    .seniors :global(img) { grid-row: auto; margin-bottom: calc(0.9 * var(--u)); }
+    .group ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(2 * var(--u)) calc(1.5 * var(--u)); margin-top: calc(1.25 * var(--u)); border: 0; }
+    .group li { border: 0; }
+    .group a { display: grid; align-content: start; gap: calc(0.7 * var(--u)); padding: 0; }
+    .group :global(img) { width: 100%; }
+    .boards { margin-top: calc(4.5 * var(--u)); padding-block: calc(3.5 * var(--u)); }
+  }
+  @media (min-width: 60rem) {
+    .top { grid-template-columns: 5fr 7fr; min-height: var(--page); }
+    .words { align-content: space-between; padding-block: calc(1 * var(--u)) calc(2.5 * var(--u)); padding-right: calc(2.5 * var(--u)); }
+    .words h1 { margin-top: auto; font-size: calc(6.5 * var(--u)); }
+    .jump { display: grid; margin-top: calc(1.5 * var(--u)); }
+    .jump a { min-height: calc(2.4 * var(--u)); font-size: calc(1.25 * var(--u)); }
+    .top :global(picture) { position: absolute; inset: 0; height: auto; }
+    figcaption { position: absolute; left: 0; bottom: 0; padding: calc(1.25 * var(--u)) calc(2 * var(--u)) calc(1.5 * var(--u)); }
+    .seniors, .group { display: grid; grid-template-columns: 1fr 5fr; gap: calc(2.5 * var(--u)); padding-top: calc(4.5 * var(--u)); }
+    .seniors ul, .group ul { margin-top: 0; }
+    .group ul { grid-template-columns: repeat(6, 1fr); gap: calc(2.25 * var(--u)) calc(1.5 * var(--u)); }
+    .seniors h2, .group h2 { position: sticky; top: calc(var(--collar) + 2 * var(--u)); align-self: start; }
+  }
+</style>

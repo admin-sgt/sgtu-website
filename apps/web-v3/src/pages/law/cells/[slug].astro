@@ -1,0 +1,8 @@
+---
+import CellPage from "@/law/parts/CellPage.astro";
+import { cells } from "@/law/cells";
+
+export const getStaticPaths = () => cells.filter((c) => c.path.startsWith("/law/cells/")).map((c) => ({ params: { slug: c.path.slice("/law/cells/".length) }, props: { c } }));
+const { c } = Astro.props;
+---
+<CellPage c={c} />

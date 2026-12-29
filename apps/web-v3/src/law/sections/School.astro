@@ -1,0 +1,71 @@
+---
+/** The preamble: three verbs stepped in like the clauses of a section, the story, and its side notes. */
+import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
+import type { School, IntroBlock } from "@/data/schools/types";
+import { notes, partners } from "../content";
+import pair from "../media/study-pair.jpg";
+
+type Props = { school: School; intro?: IntroBlock };
+const { school, intro } = Astro.props;
+const verbs = school.hero.title.replace(/\*/g, "").split(/\s+/);
+---
+<section id="school" class="school on-cloth" aria-labelledby="school-title">
+  <div class="first screen">
+  <h2 id="school-title" class="rise">{verbs.map((v) => <span>{v}{" "}</span>)}</h2>
+  <figure><Picture {...photoOptions(pair, [480, 800, 1200, 1700])} sizes="(min-width: 60rem) 65vw, 100vw" alt="Two law students in court dress reading from a laptop" /></figure>
+  <p class="lede">{intro?.paragraphs[0]}</p>
+  </div>
+  <div class="second screen">
+  <div class="story">{intro?.paragraphs.slice(1).map((p) => <p>{p}</p>)}</div>
+  <dl class="sidenotes swipe" tabindex="0">
+    {notes.map((n) => <div><dt>{n.term}</dt><dd>{n.text}</dd></div>)}
+    <div><dt>In partnership with</dt><dd>{partners.join("; ")}. <a href="/law/partners">All partners</a></dd></div>
+  </dl>
+  </div>
+</section>
+
+<style>
+  .school { overflow: clip; }
+  h2 { font-weight: 600; line-height: 1; letter-spacing: -0.025em; color: var(--leather); }
+  h2 span { display: block; }
+  h2 span:nth-child(2) { margin-left: 0.3em; }
+  h2 span:nth-child(3) { margin-left: 0.6em; }
+  figure { position: relative; }
+  figure :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 30%; }
+  .story { display: grid; gap: calc(1.1 * var(--u)); align-content: start; }
+  .sidenotes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(0.9 * var(--u)) var(--gap); padding-top: calc(1.1 * var(--u)); border-top: 1px solid var(--rule); }
+  .sidenotes > :last-child { grid-column: 1 / -1; }
+  .sidenotes a { font-weight: 700; }
+
+  /* Phones: headline and picture side by side, the story, then the facts as a strip. */
+  @media (max-width: 47.99rem) {
+    .first { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(1.1 * var(--u)) calc(1 * var(--u)); padding: calc(1.75 * var(--u)) var(--gutter) 0; }
+    h2 { font-size: 13.5vw; }
+    figure { margin: 0 calc(-1 * var(--gutter)) 0 0; }
+    figure :global(img) { object-position: 27% 30%; }
+    .first .lede { grid-column: 1 / -1; }
+    .second { padding: calc(0.9 * var(--u)) var(--gutter) calc(2 * var(--u)); }
+    .story { gap: calc(0.8 * var(--u)); margin-bottom: calc(1.25 * var(--u)); }
+    .sidenotes { border-top: 1px solid var(--rule); padding-top: calc(0.9 * var(--u)); }
+    .sidenotes > div { width: calc(10.5 * var(--u)); }
+    .sidenotes > :last-child { width: calc(17 * var(--u)); }
+  }
+  @media (min-width: 48rem) {
+    .school { display: grid; gap: calc(1.5 * var(--u)) var(--gap); min-height: var(--page); padding: calc(2 * var(--u)) var(--gutter); grid-template-columns: 1fr 1fr; grid-template-rows: minmax(auto, 1fr) auto auto; }
+    .first, .second { display: contents; }
+    h2 { font-size: calc(4.4 * var(--u)); }
+    h2 { align-self: center; }
+    figure { margin: calc(-2 * var(--u)) calc(-1 * var(--gutter)) 0 0; }
+    .sidenotes { grid-column: 1 / -1; }
+  }
+  @media (min-width: 60rem) {
+    .school { grid-template-columns: calc(26 * var(--u)) minmax(0, 27fr) minmax(0, 28fr); grid-template-rows: auto 1fr auto; column-gap: calc(2.5 * var(--u)); }
+    h2 { grid-row: 1 / 3; align-self: center; font-size: calc(6.5 * var(--u)); }
+    .school .lede { grid-column: 2; grid-row: 1; }
+    .story { grid-column: 2; grid-row: 2; }
+    figure { grid-column: 3; grid-row: 1 / 3; margin-top: 0; }
+    .sidenotes { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.8fr); }
+    .sidenotes > :last-child { grid-column: auto; }
+  }
+</style>

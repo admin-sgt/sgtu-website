@@ -1,0 +1,34 @@
+---
+/** What the students have won: the trophies, all at one height, uncropped. */
+import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
+import { wins } from "../proof";
+---
+<section class="wins on-cloth" id="wins" aria-labelledby="wins-title">
+  <h2 id="wins-title" class="display flank">What our students bring home</h2>
+  <ul class="swipe" tabindex="0" aria-label="Moot court wins">
+    {wins.map((w, i) => (
+      <li data-i={i}>
+        <Picture {...photoOptions(w.photo, [360])} sizes="(min-width: 48rem) 26vw, 76vw" alt={w.alt} />
+        <strong class="head">{w.result}</strong><span>{w.of}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .wins { display: grid; gap: calc(1.1 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+  h2 { color: var(--leather); }
+  ul { min-width: 0; }
+  li { line-height: 1.35; }
+  li :global(img) { display: block; width: 100%; height: auto; margin-bottom: calc(0.7 * var(--u)); }
+  li > * { display: block; }
+  @media (max-width: 47.99rem) { li { width: 74%; } li :global(img) { aspect-ratio: 1; object-fit: cover; object-position: 50% 20%; } }
+  @media (min-width: 48rem) {
+    .wins { gap: calc(2 * var(--u)); padding-block: calc(3.25 * var(--u)); }
+    ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(1.75 * var(--u)) var(--gap); }
+  }
+  @media (min-width: 48rem) and (max-width: 59.99rem) { li :global(img) { aspect-ratio: 7 / 6; object-fit: cover; object-position: 50% 20%; } }
+  /* Side by side, each column is as wide as its photograph's shape, so all four stand equally tall. (No aspect-ratio here: it would undo the space the width and height attributes hold.) */
+  @media (min-width: 60rem) { ul { grid-template-columns: 1.145fr 1.032fr 1.248fr 0.949fr; gap: calc(1.25 * var(--u)); } }
+</style>

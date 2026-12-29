@@ -1,0 +1,44 @@
+---
+/** A page about one centre, cell, society or competition: its head, its sections, its foot. */
+import Shell from "../Shell.astro";
+import PageSeo from "../PageSeo.astro";
+import type { Cell } from "../cells";
+import { contents } from "../content";
+import Top from "./Top.astro";
+import Points from "./Points.astro";
+import Feature from "./Feature.astro";
+import Record from "./Record.astro";
+import Roll from "./Roll.astro";
+import Message from "./Message.astro";
+import Faces from "./Faces.astro";
+import Photos from "./Photos.astro";
+import Wins from "../sections/Wins.astro";
+import Graduates from "../sections/Graduates.astro";
+import Recruiters from "../sections/Recruiters.astro";
+import Foot from "./Foot.astro";
+
+type Props = { c: Cell };
+const { c } = Astro.props;
+const section = contents.find((s) => s.id === c.within);
+const trail = [{ label: "School of Law", href: "/law" }, ...(section ? [{ label: section.label, href: `/law#${section.id}` }] : [])];
+const about = [{
+  "@type": "Organization", name: c.name, description: c.description, url: new URL(c.path, Astro.site).href,
+  parentOrganization: { "@id": `${new URL("/law", Astro.site).href}#school` }, ...(c.contact?.email && { email: c.contact.email }), ...(c.contact?.phone && { telephone: c.contact.phone }),
+}];
+---
+<Shell title={`${c.name}, SGT University`} description={c.description} name="School of Law" path={c.path} within={c.within}>
+  <PageSeo slot="head" path={c.path} crumbs={trail} photo={c.photo.src} alt={c.name} about={about} />
+  <Top {...c} trail={trail} />
+  {c.sections.map((s) =>
+    s.kind === "points" ? <Points {...s} />
+    : s.kind === "feature" ? <Feature {...s} />
+    : s.kind === "record" ? <Record {...s} />
+    : s.kind === "roll" ? <Roll {...s} />
+    : s.kind === "message" ? <Message {...s} />
+    : s.kind === "faces" ? <Faces {...s} />
+    : s.kind === "photos" ? <Photos {...s} />
+    : s.kind === "wins" ? <Wins />
+    : s.kind === "graduates" ? <Graduates />
+    : <Recruiters link={false} />)}
+  <Foot path={c.path} contact={c.contact} />
+</Shell>

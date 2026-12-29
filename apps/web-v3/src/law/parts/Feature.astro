@@ -1,0 +1,41 @@
+---
+/** A photograph to one edge of the page and a few lines beside it. */
+import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
+import type { Section } from "../cells";
+type Props = Extract<Section, { kind: "feature" }>;
+const { title, id, ground = "cloth", photo, text, flip } = Astro.props;
+---
+<section class:list={["feature", `on-${ground}`, { flip, small: photo.src.width < 700 }]} id={id}>
+  <Picture {...photoOptions(photo.src, [480, 800, 1200, 1700])} sizes={photo.src.width < 700 ? "(min-width: 60rem) 40vw, 100vw" : "(min-width: 60rem) 55vw, 100vw"} alt={photo.alt} />
+  <div class="text">
+    <h2 class="title">{title}</h2>
+    {text.map((t) => <p>{t}</p>)}
+  </div>
+</section>
+
+<style>
+  .feature { display: grid; }
+  .feature :global(img) { display: block; width: 100%; height: 100%; max-height: calc(17 * var(--u)); object-fit: cover; object-position: 50% 35%; }
+  .text { display: grid; align-content: center; gap: calc(0.8 * var(--u)); padding: calc(1.5 * var(--u)) var(--gutter) calc(2 * var(--u)); }
+  .on-cloth .title { color: var(--leather); }
+  @media (min-width: 48rem) and (max-width: 59.99rem) { .feature :global(img) { max-height: calc(26 * var(--u)); } .text { padding-block: calc(2.5 * var(--u)) calc(3 * var(--u)); } }
+  @media (min-width: 60rem) {
+    .feature { grid-template-columns: 55fr 45fr; }
+    .feature :global(picture) { position: relative; min-height: calc(30 * var(--u)); }
+    .feature :global(img) { position: absolute; inset: 0; max-height: none; }
+    .flip { grid-template-columns: 45fr 55fr; }
+    .flip :global(picture) { order: 1; }
+    .text { gap: calc(1.25 * var(--u)); padding: calc(3 * var(--u)) var(--gutter) calc(3 * var(--u)) calc(4 * var(--u)); font-size: calc(1.3125 * var(--u)); }
+    .flip .text { padding: calc(3 * var(--u)) calc(4 * var(--u)) calc(3 * var(--u)) var(--gutter); }
+    .title { font-size: calc(3 * var(--u)); }
+    .text p { max-width: calc(34 * var(--u)); }
+    /* A small photograph is framed at the size it is good for. */
+    .small { grid-template-columns: calc(38 * var(--u)) 1fr; align-items: center; padding: calc(3 * var(--u)) var(--gutter); }
+    .small.flip { grid-template-columns: 1fr calc(38 * var(--u)); }
+    .small :global(picture) { min-height: 0; }
+    .small :global(img) { position: static; height: auto; }
+    .small .text { padding: 0 0 0 calc(4 * var(--u)); }
+    .small.flip .text { padding: 0 calc(4 * var(--u)) 0 0; }
+  }
+</style>

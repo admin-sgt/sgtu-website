@@ -1,0 +1,43 @@
+---
+/** The specialisations side by side, each with the papers it is made of and the semester they fall in. */
+import type { Curriculum } from "../curriculum";
+type Props = NonNullable<Curriculum["tracks"]>;
+const { title, intro, list } = Astro.props;
+---
+<section id="specialisations" class="tracks on-gown" aria-labelledby="tracks-title">
+  <div class="open"><h2 id="tracks-title" class="display foil">{title}</h2><p>{intro}</p></div>
+  <ul class:list={["swipe", `t${list.length}`]} tabindex="0" aria-label="Specialisations">
+    {list.map((t) => (
+      <li class="track">
+        <h3 class="head">{t.name}</h3>
+        <ol>{t.papers.map((p) => <li><span class="soft"><span class="sr">Semester </span>{p.semester}</span>{p.name}</li>)}</ol>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .tracks { display: grid; gap: calc(1.1 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+  .open { display: grid; gap: calc(0.7 * var(--u)); }
+  .open p { max-width: calc(38 * var(--u)); }
+  ul { min-width: 0; }
+  .track { display: grid; align-content: start; }
+  h3 { padding-bottom: calc(0.7 * var(--u)); border-bottom: 2px solid currentColor; line-height: 1.15; }
+  /* Positioned, so the read-aloud "Semester" scrolls with its row and does not widen the page. */
+  ol li { position: relative; display: grid; grid-template-columns: calc(2.5 * var(--u)) 1fr; align-items: baseline; padding-block: calc(0.45 * var(--u)); border-bottom: 1px solid var(--rule); line-height: 1.3; }
+  ol .soft { font-weight: 600; font-size: calc(1 * var(--u)); }
+  @media (max-width: 47.99rem) { .track { width: 82%; } }
+  @media (min-width: 48rem) {
+    .tracks { gap: calc(2.25 * var(--u)); padding-block: calc(3.25 * var(--u)); }
+    ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(2 * var(--u)) var(--gap); }
+    .t4 { grid-template-columns: 1fr 1fr; }
+    /* Headings of one and two lines share a line of rules. */
+    .track { grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+    h3 { align-self: end; }
+  }
+  @media (min-width: 60rem) {
+    .open { grid-template-columns: 1fr minmax(0, calc(30 * var(--u))); align-items: end; gap: calc(3 * var(--u)); }
+    .t4 { grid-template-columns: repeat(4, 1fr); }
+    h3 { font-size: calc(1.6 * var(--u)); }
+  }
+</style>

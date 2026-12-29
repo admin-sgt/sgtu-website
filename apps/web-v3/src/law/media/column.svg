@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400" fill="none" stroke="#efc27c" stroke-width=".85">
+  <defs>
+    <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path d="M0 3 3 0" stroke-width=".55"/>
+    </pattern>
+    <pattern id="flute" width="16" height="300" patternUnits="userSpaceOnUse" y="115">
+      <path d="M1 300V9C1-2 15-2 15 9V300M4 300V9Q4 3 9 1"/>
+      <path d="M12 300V9Q12 2 8 1" stroke-width=".4"/>
+    </pattern>
+    <pattern id="eggs" width="16" height="20" patternUnits="userSpaceOnUse" x="12" y="71">
+      <path d="M0 0Q8 35 16 0M3 0Q8 25 13 0ZM0 10 2 15 0 19-2 15Z"/>
+    </pattern>
+    <g id="scroll">
+      <path fill="url(#hatch)" d="M100 43H40C-5 43-3 105 36 105 73 105 72 54 38 55L100 57"/>
+      <path d="M100 47H40C0 47 3 101 36 101 66 101 68 58 38 58 10 58 14 94 36 94 58 94 59 65 38 65 21 65 21 87 36 87 49 87 49 71 38 71 31 71 29 80 36 80"/>
+      <circle cx="37" cy="78" r="3"/>
+      <path d="M100 51H40C6 51 9 98 36 98 62 98 64 62 38 62 16 62 17 90 36 90 53 90 54 68 38 68"/>
+    </g>
+  </defs>
+  <path d="M0 3H200M3 8H197V15H3ZM8 15Q8 26 17 30V36H183V30Q192 26 192 15ZM16 30H184M14 36H186V42H14Z"/>
+  <path fill="url(#hatch)" d="M8 16H192L187 24H13Z"/>
+  <path d="M56 57H144V70H56ZM62 61H138M64 67H136M64 71H136V91H64Z"/>
+  <path fill="url(#eggs)" d="M64 71H136V91H64Z"/>
+  <path d="M59 92H141V96H59ZM54 96H146V102H54ZM47 103H153Q159 110 153 113H47Q41 110 47 103Z"/>
+  <path fill="url(#hatch)" d="M47 108H153V113H47Z"/>
+  <path fill="url(#flute)" d="M48 115H152V400H48Z"/>
+  <use href="#scroll"/>
+  <use href="#scroll" transform="translate(200) scale(-1 1)"/>
+</svg>

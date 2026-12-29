@@ -1,0 +1,140 @@
+---
+/** One person's page: the portrait stands across the ledger band that carries their name. */
+import { Image } from "astro:assets";
+import { imageWidths } from "@/law/images";
+import Shell from "./Shell.astro";
+import PageSeo from "./PageSeo.astro";
+import Crumbs from "./Crumbs.astro";
+import { deanMessage, team, type Member } from "./team";
+import { dean } from "./content";
+
+type Props = { person: Member };
+const { person: p } = Astro.props;
+const isDean = p.group === "dean";
+const trail = [{ label: "School of Law", href: "/law" }, { label: "Our team", href: "/law/our-team" }];
+
+const facts = [
+  { term: "Qualifications", text: p.qualification },
+  { term: "Work experience", text: p.experience },
+  { term: "Recent publications", text: p.publications },
+  { term: "Conferences, seminars and workshops", text: p.conferences },
+  { term: "Awards", text: p.awardCount },
+].filter((f) => f.text);
+
+const at = team.indexOf(p);
+const beside = [
+  { label: "Previous", person: team[(at - 1 + team.length) % team.length] },
+  { label: "Next", person: team[(at + 1) % team.length] },
+];
+
+const role = p.note && !p.role.startsWith(p.note) ? `${p.role}, ${p.note}` : p.role;
+const first = p.bio[0]?.match(/^.{60,190}?[a-z)]\.(?= )/)?.[0] ?? p.bio[0]?.slice(0, 155);
+const description = `${p.name}, ${role} at the School of Law, SGT University, Gurugram.${p.teaching ? ` Teaches ${p.teaching.slice(0, 2).join(" and ")}.` : ""}`;
+const about = [{
+  "@type": "ProfilePage",
+  url: new URL(p.href, Astro.site).href,
+  mainEntity: {
+    "@type": "Person", name: p.name, jobTitle: role, description: first, image: new URL(p.photo.src, Astro.site).href,
+    worksFor: { "@id": `${new URL("/law", Astro.site).href}#school` },
+    ...(p.teaching || p.research ? { knowsAbout: [...new Set([...(p.teaching ?? []), ...(p.research ?? [])])] } : {}),
+    ...(p.awards && { award: p.awards }),
+  },
+}];
+---
+<Shell title={`${p.name}, School of Law`} description={description} name="School of Law" path={p.href} within="people" noindex={!p.bio.length}>
+  <PageSeo slot="head" path={p.href} crumbs={trail} photo={p.photo} alt={p.name} about={about} />
+  <article class="profile on-cloth" data-aia-avoid>
+    <header class="band on-ledger">
+      <Crumbs trail={trail} />
+      <h1 class="display">{p.name}</h1>
+      <p class="lede">{role}</p>
+    </header>
+    <div class:list={["side", { alone: !facts.length && !p.email }]}>
+      <Image quality={89} src={p.photo} alt={`Portrait of ${p.name}`} widths={imageWidths(p.photo, [240, 400, 640])} sizes="(min-width: 60rem) 26vw, (min-width: 48rem) 34vw, 45vw" loading="eager" fetchpriority="high" />
+      {(facts.length > 0 || p.email) && (
+        <div class="facts">
+          <dl>{facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+          {p.email && <a class="link" href={`mailto:${p.email}`} aria-label={`Email ${p.name}`}>Email</a>}
+        </div>
+      )}
+    </div>
+    <div class="body">
+      {isDean && <blockquote><p>{dean.quote}</p></blockquote>}
+      {(p.teaching || p.research) && (
+        <div class="fields">
+          {p.teaching && <section><h2 class="head">Teaches</h2><ul>{p.teaching.map((t) => <li>{t}</li>)}</ul></section>}
+          {p.research && <section><h2 class="head">Researches</h2><ul>{p.research.map((t) => <li>{t}</li>)}</ul></section>}
+        </div>
+      )}
+      {p.awards && <section class="awards"><h2 class="head">Recognition</h2><ul>{p.awards.map((a) => <li>{a}</li>)}</ul></section>}
+      {p.bio.length > 0 && (
+        <section class="bio">
+          <h2 class="title">{isDean ? "About the dean" : "Profile"}</h2>
+          {p.bio.map((t) => <p>{t}</p>)}
+        </section>
+      )}
+      {isDean && (
+        <section class="bio">
+          <h2 class="title">A message to students</h2>
+          {deanMessage.map((t) => <p>{t}</p>)}
+        </section>
+      )}
+    </div>
+  </article>
+
+  <nav class="beside on-cloth" aria-label="More of the team">
+    {beside.map((b) => (
+      <a href={b.person.href} rel={b.label === "Next" ? "next" : "prev"}>
+        <Image quality={89} src={b.person.photo} alt="" width={192} height={240} fit="cover" position="top" />
+        <span><span class="small soft">{b.label}</span><span class="head">{b.person.name}</span></span>
+      </a>
+    ))}
+    <p><a class="link" href="/law/our-team">Everyone who teaches here</a></p>
+  </nav>
+</Shell>
+
+<style>
+  .profile { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .band { display: grid; align-content: end; justify-items: start; padding: calc(0.75 * var(--u)) var(--gutter) calc(1.5 * var(--u)); }
+  .band h1 { margin-top: calc(0.75 * var(--u)); }
+  .band .lede { margin-top: calc(0.6 * var(--u)); font-weight: 500; }
+  .side { display: grid; grid-template-columns: 9fr 10fr; gap: calc(1.25 * var(--u)); align-items: start; padding: calc(1.5 * var(--u)) var(--gutter) 0; }
+  @media (max-width: 47.99rem) { .alone { grid-template-columns: minmax(0, calc(15 * var(--u))); } }
+  .side :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 0; }
+  .facts { display: grid; justify-items: start; gap: calc(1.1 * var(--u)); min-width: 0; }
+  dl { display: grid; gap: calc(0.65 * var(--u)); width: 100%; }
+  dt { font-size: calc(1 * var(--u)); line-height: 1.3; color: var(--soft); }
+  dd { font-weight: 600; font-size: calc(1.125 * var(--u)); line-height: 1.3; overflow-wrap: break-word; }
+  .body { display: grid; align-content: start; gap: calc(2 * var(--u)); padding: calc(2 * var(--u)) var(--gutter) calc(3 * var(--u)); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: calc(1.25 * var(--u)); }
+  .fields ul { margin-top: calc(0.4 * var(--u)); }
+  .fields li { padding-block: calc(0.3 * var(--u)); line-height: 1.3; }
+  .fields .head, .awards .head, .bio .title { color: var(--leather); }
+  .bio { display: grid; gap: calc(0.9 * var(--u)); max-width: 40em; }
+  .bio p { text-wrap: pretty; hyphens: manual; }
+  blockquote { max-width: 24em; font-weight: 500; font-size: calc(1.6 * var(--u)); line-height: 1.22; letter-spacing: -0.01em; color: var(--leather); text-wrap: balance; }
+  blockquote p::before { content: "“"; } blockquote p::after { content: "”"; }
+
+  .beside { display: grid; gap: calc(1.25 * var(--u)); margin-inline: var(--gutter); padding-block: calc(1.5 * var(--u)) calc(2.5 * var(--u)); border-top: 1px solid var(--rule); }
+  .beside > a { display: flex; align-items: center; gap: calc(1 * var(--u)); text-decoration: none; }
+  .beside :global(img) { flex: none; width: calc(4.5 * var(--u)); height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  .beside > a > span { display: grid; }
+  .beside > a .head { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .beside > a:hover .head { color: var(--tape); }
+
+  @media (min-width: 48rem) {
+    .profile { --pic: calc(21 * var(--u)); --between: calc(3 * var(--u)); grid-template-columns: calc(var(--gutter) + var(--pic)) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .band { grid-column: 1 / -1; grid-row: 1; min-height: calc(17 * var(--u)); align-content: space-between; padding: calc(1 * var(--u)) var(--gutter) calc(2 * var(--u)) calc(var(--gutter) + var(--pic) + var(--between)); }
+    .band h1 { margin-top: auto; max-width: 14em; }
+    .side { position: relative; grid-column: 1; grid-row: 1 / 3; grid-template-columns: minmax(0, 1fr); align-content: start; gap: calc(1.5 * var(--u)); padding: calc(2 * var(--u)) 0 calc(3 * var(--u)) var(--gutter); }
+    .body { grid-column: 2; grid-row: 2; gap: calc(2.25 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter) calc(4 * var(--u)) var(--between); }
+    .fields { gap: calc(2.5 * var(--u)); max-width: 46em; }
+    .fields ul { margin-top: calc(0.5 * var(--u)); }
+    blockquote { font-size: calc(2.1 * var(--u)); }
+    .beside { grid-template-columns: 1fr 1fr auto; align-items: center; gap: calc(2.5 * var(--u)); }
+  }
+  @media (min-width: 60rem) {
+    .profile { --pic: calc(24 * var(--u)); --between: calc(4.5 * var(--u)); }
+    .beside { padding-right: calc(var(--dock) + 1rem); }
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+/** Things of equal weight, in columns. On phones each keeps to a line or two, one under another. */
+import type { Section } from "../cells";
+type Props = Extract<Section, { kind: "points" }>;
+const { title, id, ground = "cloth", intro, items, columns = 3, numbered } = Astro.props;
+const Tag = numbered ? "ol" : "ul";
+---
+<section class:list={["points", `on-${ground}`]} id={id}>
+  <div class="open"><h2 class="title ruled">{title}</h2>{intro && <p>{intro}</p>}</div>
+  <Tag class:list={[`by-${columns}`, { numbered }]}>
+    {items.map((i) => (
+      <li>
+        <h3 class="head">{i.term}</h3>
+        {i.text && <p>{i.text}</p>}
+        {i.by && <p class="by soft">{i.by.href ? <a href={i.by.href}>{i.by.name}</a> : <strong>{i.by.name}</strong>}{i.by.note && <span>{i.by.note}</span>}</p>}
+      </li>
+    ))}
+  </Tag>
+</section>
+
+<style>
+  .points { padding: calc(2.25 * var(--u)) var(--gutter); }
+  .open { display: grid; gap: calc(0.6 * var(--u)); }
+  .open p { max-width: calc(46 * var(--u)); }
+  .on-cloth .title { color: var(--leather); }
+  ol, ul { display: grid; margin-top: calc(1.1 * var(--u)); border-bottom: 1px solid var(--rule); }
+  ol { counter-reset: n; }
+  li { display: grid; align-content: start; gap: calc(0.25 * var(--u)); padding-block: calc(0.75 * var(--u)); border-top: 1px solid var(--rule); }
+  li p { line-height: 1.4; }
+  .numbered li { grid-template-columns: calc(2 * var(--u)) 1fr; counter-increment: n; }
+  .numbered li > * { grid-column: 2; }
+  .numbered li::before { content: counter(n); grid-row: 1; font-weight: 700; font-size: calc(1.5 * var(--u)); line-height: 1.1; }
+  .by { display: grid; font-size: calc(1 * var(--u)); line-height: 1.3; }
+  .by a { justify-self: start; font-weight: 700; color: var(--ink); text-decoration-thickness: 2px; }
+  @media (min-width: 48rem) {
+    .points { padding-block: calc(3.5 * var(--u)); }
+    ol, ul { grid-template-columns: 1fr 1fr; gap: calc(2 * var(--u)) var(--gap); margin-top: calc(2 * var(--u)); border: 0; }
+    li { gap: calc(0.5 * var(--u)); padding-block: calc(1 * var(--u)) 0; border-top: 2px solid currentColor; }
+    .numbered li { grid-template-columns: 1fr; }
+    .numbered li > * { grid-column: 1; }
+    .numbered li::before { margin-bottom: calc(0.4 * var(--u)); font-size: calc(3 * var(--u)); line-height: 1; }
+    .by { margin-top: calc(0.4 * var(--u)); }
+  }
+  @media (min-width: 60rem) {
+    .by-3 { grid-template-columns: repeat(3, 1fr); }
+    .by-4 { grid-template-columns: repeat(4, 1fr); }
+    .by-3, .by-4 { row-gap: calc(2.5 * var(--u)); }
+    .head { font-size: calc(1.6 * var(--u)); line-height: 1.15; }
+  }
+</style>

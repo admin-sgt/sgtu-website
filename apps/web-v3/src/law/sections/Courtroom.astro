@@ -1,0 +1,136 @@
+---
+/**
+ * One photograph, five places to stand, one page each. The moot court stays pinned while the
+ * camera moves to the lectern, the floor, the table, the gallery and the bench,
+ * and each place tells what students do there. On phones the places are swiped.
+ */
+import { Picture } from "astro:assets";
+import { photoOptions } from "@/law/images";
+import { positions } from "../content";
+import { courtroom, courtroomSizes } from "../courtroom";
+---
+<section id="courtroom" class="court on-gown" aria-labelledby="court-title" data-court>
+  <div class="floor">
+    <div class="room" aria-hidden="true" data-room>
+      <Picture {...courtroom} sizes={courtroomSizes.walk} loading="lazy" alt="" />
+    </div>
+    <ol class="swipe" data-places>
+      <li class="left" data-x="0.5" data-y="0.5" data-zoom="1">
+        <article class="entrance on-gown">
+          <h2 id="court-title" class="display rise"><span class="light">Take your place in the</span> <span class="foil">courtroom</span></h2>
+          <p class="lede">Every position in this room is part of the training here. Walk it once as a visitor.</p>
+          <ul class="places">{positions.map((p) => <li><a href={`#${p.id}`}><span>{p.place}</span><strong class="goes">{p.title}</strong></a></li>)}</ul>
+        </article>
+      </li>
+      {positions.map((p) => (
+        <li id={p.id} class={p.side} data-x={p.focus.x} data-y={p.focus.y} data-zoom={p.focus.zoom}>
+          <article class="on-cloth">
+            <Picture {...photoOptions(p.photo, [480, 900])} sizes="(min-width: 60rem) 40vw, 62vw" alt={p.alt} />
+            <div class="text">
+              <p class="place">{p.place}</p>
+              <h3 class="title">{p.title}</h3>
+              <p>{p.text}</p>
+              <dl class="sidenotes">{p.facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+              <a class="link" href={p.link.href}>{p.link.label}</a>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* The room fills the page and stays put; each sheet gets a page of its own over it. */
+  .floor { position: relative; }
+  .room { position: sticky; z-index: 0; top: var(--collar); height: var(--page); overflow: hidden; background: var(--gown); }
+  .room :global(img) { position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transform-origin: 0 0; will-change: transform; }
+  .room.is-ready :global(img) { object-fit: fill; }
+  @media (prefers-reduced-motion: no-preference) { .room.is-moving :global(img) { transition: transform 1.5s cubic-bezier(0.6, 0, 0.15, 1); } }
+
+  ol { position: relative; z-index: 1; }
+  ol > li { display: flex; }
+  article { width: 100%; }
+  .entrance { display: grid; gap: calc(1 * var(--u)); align-content: start; padding: calc(1.5 * var(--u)) calc(1.25 * var(--u)); }
+  .places { display: none; }
+  article :global(img) { display: none; width: 100%; object-fit: cover; }
+  .text { display: grid; gap: calc(0.6 * var(--u)); padding: calc(1.25 * var(--u)) calc(1.25 * var(--u)) calc(1.1 * var(--u)); justify-items: start; }
+  .place { color: var(--soft); }
+  .text h3 { color: var(--leather); }
+  .sidenotes { width: 100%; gap: calc(0.6 * var(--u)) calc(1.25 * var(--u)); padding-top: calc(0.75 * var(--u)); border-top: 1px solid var(--rule); }
+  .sidenotes dt, .sidenotes dd { font-size: calc(1 * var(--u)); line-height: 1.32; }
+
+  /* Phones: the room above, the places below it as cards. Swipe, and the camera follows. */
+  @media (max-width: 47.99rem) {
+    .floor { padding-bottom: calc(1.75 * var(--u)); }
+    .room { position: relative; top: 0; height: calc(15.5 * var(--u)); }
+    ol { --bleed: 0; margin-top: calc(-1.75 * var(--u)); }
+    ol > li { width: 86%; scroll-margin-top: calc(13.75 * var(--u)); }
+    .entrance { grid-template-rows: auto 1fr auto; border: 1px solid var(--rule); }
+    .entrance h2 { font-size: calc(2.2 * var(--u)); }
+    .places { display: block; align-self: end; }
+    .places li { display: block; border-top: 1px solid var(--rule); }
+    .places a { display: flex; justify-content: space-between; gap: calc(0.5 * var(--u)); padding-block: calc(0.7 * var(--u)); text-decoration: none; }
+    .places strong { display: inline-flex; align-items: center; gap: 0.5em; font-weight: 700; white-space: nowrap; }
+    .places span { color: var(--soft); }
+  }
+  @media (min-width: 48rem) {
+    ol { margin-top: calc(-1 * var(--page)); }
+    ol > li { align-items: center; min-height: var(--page); padding: calc(1.5 * var(--u)) var(--gutter); }
+    ol > li + li { margin-top: 28svh; }
+    ol > li.right { justify-content: flex-end; }
+    article { width: min(calc(34 * var(--u)), 62vw); }
+    article :global(img) { display: block; height: calc(11.5 * var(--u)); object-position: 50% 35%; }
+    .entrance { gap: calc(1.5 * var(--u)); padding: calc(2.75 * var(--u)) calc(2.25 * var(--u)) calc(2.5 * var(--u)); }
+    .text { gap: calc(0.8 * var(--u)); padding: calc(1.4 * var(--u)) calc(1.75 * var(--u)) calc(1.1 * var(--u)); }
+    .text h3 { font-size: calc(2.4 * var(--u)); }
+    .sidenotes { grid-template-columns: repeat(auto-fit, minmax(calc(9 * var(--u)), 1fr)); padding-top: calc(0.9 * var(--u)); }
+  }
+  @media (min-width: 48rem) and (max-width: 59.99rem) { article :global(img) { height: calc(17 * var(--u)); } }
+  @media (min-width: 60rem) and (max-height: 48rem) { ol > li { padding-block: calc(0.75 * var(--u)); } article :global(img) { height: calc(9 * var(--u)); } }
+</style>
+
+<script>
+  const court = document.querySelector<HTMLElement>("[data-court]");
+  const room = court?.querySelector<HTMLElement>("[data-room]");
+  const img = room?.querySelector("img");
+  if (court && room && img) {
+    const stops = [...court.querySelectorAll<HTMLElement>("[data-zoom]")];
+    const ratio = Number(img.getAttribute("width")) / Number(img.getAttribute("height"));
+    let current = stops[0];
+
+    /** Look at one stop: size the photograph to cover, zoom, and keep its edges out of frame. */
+    const look = () => {
+      const w = room.clientWidth, h = room.clientHeight;
+      const wide = w >= 768;
+      const cover = Math.max(w, h * ratio);
+      // Tall frames already crop hard, so they need less zoom.
+      const zoom = Math.max(1, Number(current.dataset.zoom) * (wide && h > w ? 0.72 : wide || current === stops[0] ? 1 : 1.25));
+      const W = cover * zoom, H = W / ratio;
+      // On wide screens the subject stands clear of the sheet of text beside it.
+      const ax = wide ? (current.classList.contains("left") ? 0.72 : 0.28) : 0.5;
+      const at = (size: number, frame: number, focus: number, anchor: number) => Math.min(0, Math.max(frame - size, frame * anchor - size * focus));
+      const x = at(W, w, Number(current.dataset.x), ax);
+      const y = at(H, h, Number(current.dataset.y), wide ? 0.46 : 0.42);
+      img.style.width = `${cover}px`;
+      img.style.height = `${cover / ratio}px`;
+      img.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${zoom})`;
+    };
+    room.classList.add("is-ready");
+    look();
+    requestAnimationFrame(() => requestAnimationFrame(() => room.classList.add("is-moving")));
+    new ResizeObserver(look).observe(room);
+    // The place in view: read down the page on wide screens, across the row of cards on phones.
+    const phone = matchMedia("(max-width: 47.99rem)");
+    let watch: IntersectionObserver | undefined;
+    const follow = () => {
+      watch?.disconnect();
+      watch = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting && e.target !== current) { current = e.target as HTMLElement; look(); }
+      }, phone.matches ? { root: court.querySelector("[data-places]"), rootMargin: "0px -49% 0px -49%" } : { rootMargin: "-62% 0px -37% 0px" });
+      for (const s of stops) watch.observe(s);
+    };
+    follow();
+    phone.addEventListener("change", follow);
+  }
+</script>
