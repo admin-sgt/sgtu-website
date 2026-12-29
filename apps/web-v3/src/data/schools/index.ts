@@ -11,7 +11,9 @@ import { lawSchool } from "./law";
 import { designSchool } from "./design";
 import { cmsSchools } from "@/lib/cms";
 
-const local: School[] = [businessSchool, engineeringSchool, lawSchool, designSchool];
+// `engineering` has its own dedicated page (src/pages/engineering.astro), so it
+// is intentionally not registered with the generic [school] template here.
+const local: School[] = [businessSchool, lawSchool, designSchool];
 const fromCms = new Map(cmsSchools.map((s) => [s.slug, s]));
 
 export const schools: School[] = [
