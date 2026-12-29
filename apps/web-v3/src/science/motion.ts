@@ -13,11 +13,3 @@ if (!calm) {
   const fill = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove("empty"); fill.unobserve(e.target); } }), { threshold: 0.35 });
   page.querySelectorAll("[data-fill]").forEach((e) => { if (e.getBoundingClientRect().top > innerHeight * 0.9) { e.classList.add("empty"); fill.observe(e); } });
 }
-
-const stop = page.querySelector<HTMLButtonElement>("[data-stop]")!;
-stop.hidden = calm;
-stop.addEventListener("click", () => {
-  const still = page.classList.toggle("still");
-  stop.title = still ? "Play animation" : "Pause animation";
-  stop.setAttribute("aria-label", stop.title);
-});

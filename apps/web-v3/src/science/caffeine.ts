@@ -23,4 +23,4 @@ for (const [index, angle] of [[3,150],[5,-90],[6,72]] as const) {
   }
 }
 export const radii = { C: .55, N: .52, O: .49, H: .33 };
-export const finish = { C: "#373532", N: "#b48a61", O: "#8e482d", H: "#f4efe5" };
+export const finish = { C: "#4a4f51", N: "#12a594", O: "#e0402f", H: "#f4f3ee" };

@@ -1,13 +1,21 @@
 /**
- * The faculty's 13 programmes: names, durations and links from the site's shared list
+ * The faculty's 13 programmes: names and durations from the site's shared list
  * (data/programmes.ts); eligibility, subjects, fees and careers from each programme's own
  * page on sgtuniversity.ac.in/science/programmes, read 29 Dec 2026.
  */
 import { programmes as all } from "@/data/programmes";
-import { live } from "@/data/site";
 import type { DeptId } from "./content";
+import { courses, type Course } from "./courses";
 
 type Detail = { dept: DeptId; fee: string; eligibility: string; subjects: string[]; careers: string[] };
+/** Each programme's moving picture, in Motif.astro. */
+const motifs: Record<string, string> = {
+  "bsc-in-forensic-science": "Fs", "msc-in-forensic-science": "Fm", "msc-digital-forensics": "Di",
+  "mba-forensic-accounting-and-fraud-investigation": "Ac", "phd-in-forensic-science": "Fr",
+  "bsc-in-statistics-with-data-science": "St", "msc-in-data-science": "Da", "phd-in-mathematics": "Ma",
+  "phd-in-physics": "Ph", "phd-in-chemistry": "Ch", "msc-in-environmental-science": "Es",
+  "pg-diploma-in-environmental-sustainability-and-climate-resilience": "Cr", "phd-in-environmental-science": "En",
+};
 const msc = "A Master of Science in the subject with at least 55%, and a 5% relaxation for SC, ST and EWS candidates.";
 const detail: Record<string, Detail> = {
   "science-bsc-in-forensic-science": { dept: "forensic", fee: "₹1,75,000", eligibility: "10+2 with physics, chemistry and biology or mathematics, and at least 60%. English as a main subject.", subjects: ["Crime scene management", "Forensic chemistry and toxicology", "Biology and serology", "Digital forensics", "Legal aspects"], careers: ["Forensic scientist", "Crime scene investigator", "Crime laboratory analyst", "Forensic auditor"] },
@@ -25,10 +33,13 @@ const detail: Record<string, Detail> = {
   "science-pg-diploma-in-environmental-sustainability-and-climate-resilience": { dept: "environment", fee: "₹1,00,000", eligibility: "A degree in any discipline from a recognised university. Science and non-science graduates are both welcome.", subjects: ["Climate science", "ESG frameworks", "Carbon accounting and markets", "Environmental law", "Resilience planning"], careers: ["ESG analyst", "Climate policy advisor", "Carbon market analyst", "Climate risk analyst"] },
 };
 
-export type Programme = Detail & { id: string; level: "ug" | "pg" | "phd" | "short"; degree: string; subject: string; duration: string; note?: string; href: string };
+export type Programme = Detail & Omit<Course, "careers"> & { /** All of them; `careers` has the first few. */ leads: string[]; motif: string; id: string; level: "ug" | "pg" | "phd" | "short"; degree: string; subject: string; duration: string; note?: string; href: string };
 export const programmes: Programme[] = all
   .filter((p) => p.school === "science" && detail[p.id])
-  .map((p) => ({ id: p.id.replace("science-", ""), level: p.level as Programme["level"], degree: p.degree, subject: p.subject, duration: p.duration, note: p.tags?.[0], href: live(p.href), ...detail[p.id] }));
+  .map((p) => {
+    const id = p.id.replace("science-", "");
+    return { id, level: p.level as Programme["level"], degree: p.degree, subject: p.subject, duration: p.duration, note: p.tags?.[0], href: `/science/programmes/${id}`, motif: motifs[id], ...courses[id], leads: courses[id].careers, ...detail[p.id] };
+  });
 
 export const levels = [
   { id: "ug", label: "Bachelor's" },

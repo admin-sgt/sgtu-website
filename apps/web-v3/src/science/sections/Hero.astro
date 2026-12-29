@@ -7,7 +7,7 @@ import { departments } from "../content";
 import { atoms, bonds, finish, radii } from "../caffeine";
 const portrait = pic("labs/environmental");
 ---
-<section class="hero on-perm" aria-labelledby="hero-title" data-hero>
+<section class="hero on-bench" aria-labelledby="hero-title" data-hero>
   <div class="stage">
     <div class="portrait" data-live>
       <img src={portrait.src} width={portrait.width} height={portrait.height} alt="A student preparing a sample in the environmental science laboratory" fetchpriority="high" />
@@ -30,12 +30,6 @@ const portrait = pic("labs/environmental");
       </div>
       <figcaption>
         <span>Caffeine <span class="formula">C₈H₁₀N₄O₂</span></span>
-        <button type="button" data-stop hidden aria-label="Pause animation" title="Pause animation">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"/>
-            <path class="play" d="M4 2l10 6-10 6z"/>
-          </svg>
-        </button>
       </figcaption>
     </figure>
   </div>
@@ -44,12 +38,12 @@ const portrait = pic("labs/environmental");
   </nav>
 </section>
 <style>
-  .hero { position: relative; isolation: isolate; background: radial-gradient(ellipse at 79% 44%,#62306e 0%,#300c40 39%,#190923 80%); }
+  .hero { position: relative; isolation: isolate; background: radial-gradient(ellipse at 79% 44%,#2f3436 0%,#17191a 39%,#121415 80%); }
   .stage { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 53% 47%; align-items: center; min-height: clamp(32rem,calc(var(--room) - 5.25rem),52rem); margin: auto; padding: 1rem 4.5vw; }
   .say { padding-block: 2rem; }
   h1 { font: 600 clamp(3rem,5.55vw,6.2rem)/1.04 var(--display); letter-spacing: -.055em; }
   h1 span { display: block; margin-bottom: 1.15rem; color: var(--sodium); font: 620 clamp(.85rem,1vw,1.06rem)/1 var(--text); letter-spacing: .17em; text-transform: uppercase; }
-  .say p { font-size: clamp(1.06rem,1.34vw,1.38rem); max-width: 28em; color: #ebdeef; margin: 1.4rem 0 1.85rem; }
+  .say p { font-size: clamp(1.06rem,1.34vw,1.38rem); max-width: 28em; color: #dcdfde; margin: 1.4rem 0 1.85rem; }
   .hero .link { box-shadow: inset 0 0 0 1px #ffffff90; }
   figure { position: relative; width: clamp(14rem,22vw,24rem); align-self: end; overflow: visible; margin-bottom: 3vh; }
   .model { position: relative; aspect-ratio: 1; width: 100%; }
@@ -58,19 +52,14 @@ const portrait = pic("labs/environmental");
   canvas.ready { cursor: grab; touch-action: pan-y; }
   canvas:active { cursor: grabbing; }
   canvas.ready + svg { display: none; }
-  figcaption { display: flex; align-items: center; justify-content: center; gap: 1rem; min-height: 2.6rem; font-size: .93rem; color: #f6edf9; }
+  figcaption { display: flex; align-items: center; justify-content: center; gap: 1rem; min-height: 2.6rem; font-size: .93rem; color: #eceeed; }
   .formula { padding-left: .65rem; margin-left: .5rem; border-left: 1px solid #92897e; }
-  button { width: 2.35rem; height: 2.35rem; border: 1px solid #988e82; border-radius: 50%; cursor: pointer; background: transparent; color: inherit; }
-  button:not([hidden]) { display: grid; place-items: center; }
-  button:hover { background: var(--ink); color: white; }
-  .play, :global(.still) .pause { display: none; }
-  :global(.still) .play { display: block; }
   nav { display: flex; align-items: stretch; padding-inline: var(--g); background: white; color: var(--ink); --focus: var(--ink); }
   nav a { display: flex; flex: auto; align-items: center; justify-content: space-between; gap: .65rem; padding: 1rem 1.55vw; min-height: 5.25rem; font-size: clamp(1rem,1.2vw,1.3rem); line-height: 1.25; font-weight: 570; text-decoration: none; }
-  nav a + a { border-left: 1px solid #e2ded8; }
-  nav span { color: currentColor; font-size: 1.15em; }
+  nav a + a { border-left: 1px solid #dfe1df; }
+  nav span { color: var(--c); font-size: 1.15em; }
   nav a { box-shadow: inset 0 4px var(--c); transition: background-color .25s; }
-  nav a:hover { background: var(--c); color: var(--on); }
+  nav a:hover { background: var(--tile); }
   @media (max-width: 59.99rem) {
     .stage { grid-template-columns: 1fr; padding: 0 var(--g) 1rem; }
     .say { padding: 2.25rem 0 0; }
@@ -82,7 +71,7 @@ const portrait = pic("labs/environmental");
     nav { display: grid; grid-template-columns: 1fr 1fr; }
     nav a { padding: .8rem .45rem; min-height: 3.25rem; font-size: .92rem; }
     nav a:nth-child(odd) { border-left: none; }
-    nav a:nth-child(n+3) { border-top: 1px solid #e2ded8; }
+    nav a:nth-child(n+3) { border-top: 1px solid #dfe1df; }
     nav a:last-child { grid-column: 1/-1; }
   }
 
@@ -94,30 +83,28 @@ const portrait = pic("labs/environmental");
   }
   .portrait::after {
     content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg,#190923 0%,#230b30fa 17%,#330e3ddd 32%,#290b3644 57%,transparent 71%),
-      linear-gradient(0deg,#180820c9,transparent 42%);
+    background: linear-gradient(90deg,#121415 0%,#131516fa 17%,#1c1f20dd 32%,#171a1b44 57%,transparent 71%),
+      linear-gradient(0deg,#0e1011c9,transparent 42%);
   }
   @keyframes focus-in { to { transform: scale(1.065); } }
-  .stage { background: #190923; }
+  .stage { background: #121415; }
   .hero :global(.contours) { mask-image: linear-gradient(90deg,transparent 29%,black 55%,transparent 76%); top: 30%; height: 73%; }
   h1 em { color: var(--sodium); font-style: normal; }
   .model { isolation: isolate; }
   .model::after { content: ""; position: absolute; z-index: -1; inset: 8%; border: 1px solid #ffffff55; outline: 1px dashed #ffffff66; outline-offset: .7rem; border-radius: 50%; }
-  figcaption { text-shadow: 0 1px 4px #190923; }
-  button { background: #19092399; border-color: #ffffff80; }
+  figcaption { text-shadow: 0 1px 4px #121415; }
   @media(max-width:59.99rem) {
     .stage { grid-template-rows: auto min(78vw,26rem); }
     .portrait { inset: auto 0 0; height: min(90vw,31rem); }
     .portrait img { width: 122%; object-position: 58% 34%; }
-    .portrait::after { background: linear-gradient(#190923,transparent 27%),linear-gradient(90deg,#190923ed,transparent 69%),linear-gradient(0deg,#1909239e,transparent 32%); }
+    .portrait::after { background: linear-gradient(#121415,transparent 27%),linear-gradient(90deg,#121415ed,transparent 69%),linear-gradient(0deg,#1214159e,transparent 32%); }
     .hero :global(.contours) { top: auto; bottom: 0; height: 39%; mask-image: linear-gradient(90deg,black,transparent 72%); }
     figcaption { gap: .55rem; font-size: .83rem; justify-content: flex-start; white-space: nowrap; }
     .formula { margin-left: .2rem; padding-left: .4rem; }
-    button { flex: none; }
   }
 </style>
 <script>
   import { mount } from "../molecule";
   const canvas = document.querySelector<HTMLCanvasElement>("[data-molecule]");
-  if (canvas) mount(canvas,canvas.closest<HTMLElement>(".sci")!);
+  if (canvas) mount(canvas);
 </script>

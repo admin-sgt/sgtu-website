@@ -38,27 +38,27 @@ const staff = [...people].sort((a, b) => order.indexOf(a.dept) - order.indexOf(b
 </section>
 
 <style>
-  .dean { display: grid; grid-template-columns: 1fr 2fr; background: var(--perm); color: #fff; --focus: #fff; }
+  .dean { display: grid; grid-template-columns: 1fr 2fr; background: var(--bench); color: #fff; --focus: #fff; }
   .dean figure { position: relative; min-height: 30rem; }
   .dean figure :global(img) { position: absolute; inset: 0; object-position: 50% 12%; }
   blockquote { align-self: center; display: grid; gap: 1.25rem; padding: var(--air) var(--g) var(--air) calc(var(--g) * 1.4); }
   .quote { font: 480 clamp(1.5rem, 2.35vw, 2.375rem) / 1.32 var(--display); letter-spacing: -0.018em; text-wrap: pretty; }
-  blockquote > p:not(.quote) { max-width: 46rem; color: #e4d6ea; }
+  blockquote > p:not(.quote) { max-width: 46rem; color: #d5d9d8; }
   footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 0.5rem; padding-top: 1.25rem; border-top: 1px solid #ffffff3d; }
   footer .link:hover { background: #fff; color: var(--ink); }
   .filter { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .filter i { width: 0.7rem; height: 1.1rem; border-radius: 0 0 0.35rem 0.35rem; background: var(--c); }
-  .filter button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 1rem; border: 1px solid #260b2e59; border-radius: 0.25rem; background: none; color: inherit; font: 550 1rem / 1.2 var(--text); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+  .filter button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 1rem; border: 1px solid #191c1d59; border-radius: 0.25rem; background: none; color: inherit; font: 550 1rem / 1.2 var(--text); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
   .filter button:hover { background: #fff; }
-  .filter button[aria-pressed="true"] { border-color: transparent; background: var(--c, var(--perm)); color: var(--on, #fff); }
+  .filter button[aria-pressed="true"] { border-color: transparent; background: var(--bench); color: #fff; }
   .filter [aria-pressed="true"] i { background: currentColor; }
   .staff { padding: clamp(2rem, 3.4vw, 3.5rem) var(--g); }
-  .title em { font: italic 1.04em / 1 Georgia, serif; color: var(--perm-2); }
+  .title em { font: italic 1.04em / 1 Georgia, serif; color: var(--bench-2); }
   .row { margin: 1.25rem calc(var(--g) * -1) 0; }
   .row :global(.member) { width: 13rem; margin-right: 0.875rem; }
   /* The row gives way to the full list. */
   .staff:has(details[open]) .row { display: none; }
-  summary.button { width: fit-content; margin: 1.5rem auto 0; background: var(--perm); color: #fff; } summary.button:hover { background: var(--perm-2); color: #fff; }
+  summary.button { width: fit-content; margin: 1.5rem auto 0; background: var(--bench); color: #fff; } summary.button:hover { background: var(--bench-2); color: #fff; }
   .shut, details[open] .open { display: none; } details[open] .shut { display: inline; }
   details[open] summary { margin: 1.25rem 0 0; }
   .filter { margin: 1.25rem 0; } .filter[hidden] { display: none; }

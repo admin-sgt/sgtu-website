@@ -1,0 +1,6 @@
+---
+import Profile from "@/science/Profile.astro";
+import { people } from "@/science/faculty";
+export const getStaticPaths = () => people.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+---
+<Profile person={Astro.props.p} />

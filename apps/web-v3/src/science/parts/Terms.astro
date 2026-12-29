@@ -1,0 +1,44 @@
+---
+/** The courses, semester by semester, on a line that fills like a burette as you go. */
+import type { Course } from "../courses";
+type Props = { terms: NonNullable<Course["terms"]>; credits?: string; notes?: Course["notes"]; file?: { label: string; href: string } };
+const { terms, credits, notes, file } = Astro.props;
+---
+<section class="terms on-tile band" id="courses" aria-labelledby="courses-title">
+  <div class="top">
+    <div><h2 class="title" id="courses-title">What you <em>study</em></h2>{credits && <p class="soft">{credits}</p>}</div>
+    {file && <p class="doors"><a class="link" href={file.href}>{file.label}</a></p>}
+  </div>
+  <ol data-count={terms.length}>
+    {terms.map((t) => (
+      <li>
+        <h3 class="head">{t.title}{t.credits && <span class="small soft">{t.credits} credits</span>}</h3>
+        <ul>{t.items.map((c) => <li>{c}</li>)}</ul>
+        {t.choose && <div class="choose"><b class="small">{t.choose.label}</b><ul class="small">{t.choose.items.map((c) => <li>{c}</li>)}</ul></div>}
+      </li>
+    ))}
+  </ol>
+  {notes && <dl>{notes.map((n) => <div><dt class="small soft">{n.term}</dt><dd>{n.text}</dd></div>)}</dl>}
+</section>
+
+<style>
+  .terms { padding-block: clamp(2.25rem, 3.9vw, 4rem); }
+  .title em { font: italic 1.04em / 1 Georgia, serif; color: var(--bench-2); }
+  .top p { margin-top: 0.5rem; }
+  ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.625rem; }
+  ol[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } ol[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  ol > li { display: flex; flex-direction: column; padding: 1.1rem 1.25rem 1.25rem; border-top: 0.3rem solid var(--c); border-radius: 0 0 0.3rem 0.3rem; background: #fff; }
+  ol > li:nth-child(even) { border-color: var(--c2); }
+  h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; margin-bottom: 0.65rem; }
+  h3 .small { font-weight: 450; letter-spacing: 0; }
+  ul li { padding: 0.5rem 0; border-top: 1px solid var(--rule); line-height: 1.32; }
+  .choose { margin-top: auto; padding-top: 0.9rem; }
+  .choose b { display: block; padding-bottom: 0.35rem; }
+  .choose ul { padding: 0.3rem 0.9rem; background: var(--tile); }
+  .choose li:first-child { border-top: 0; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem var(--gap); margin-top: clamp(1.5rem, 2.6vw, 2.5rem); }
+  dl div { padding-top: 0.75rem; border-top: 2px solid var(--bench); }
+  dd { font-weight: 620; line-height: 1.35; }
+  @media (max-width: 71.99rem) { ol, ol[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { ol, ol[data-count] { grid-template-columns: minmax(0, 1fr); } }
+</style>

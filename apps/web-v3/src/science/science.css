@@ -1,11 +1,9 @@
 /*
  * Faculty of Basic and Applied Sciences: a self-contained design system, limited to .sci.
- * Its dark ground is potassium permanganate in solution, and each
- * department has a reagent of its own, which also colours whole sections further down:
- *   physics, the yellow of a sodium lamp;       chemistry, dilute permanganate;
- *   mathematics, potassium dichromate;          forensic, ninhydrin, which shows up fingerprints;
- *   environment, chlorophyll.
- * An element with data-d takes its department's colour as --c, and --on for text on it.
+ * The page itself is neutral: the graphite of a lab bench, white, and a pale grey. Colour is
+ * kept for small things and for whatever moves. An element with data-d takes its department's
+ * pair, --c and --c2, for its symbol, a thin line or a bar, never for a whole tile or section.
+ * The yellow of a sodium lamp marks the main buttons.
  */
 @import "@fontsource-variable/archivo/wdth.css";
 
@@ -24,13 +22,13 @@
 }
 
 .sci {
-  --perm: #4a1259;
-  --perm-2: #6b2180;
-  --deep: #300a3b;
+  --bench: #24282a;
+  --bench-2: #51585b;
+  --deep: #17191a;
   --coat: #ffffff;
-  --tile: #f4eff6;
+  --tile: #f2f3f1;
   --sodium: #ffc20e;
-  --ink: #260b2e;
+  --ink: #191c1d;
 
   --text: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
   --display: var(--text);
@@ -61,26 +59,21 @@ html:has(.sci) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthead
 :where(.sci) figure { min-height: 0; overflow: hidden; }
 .sci [id], .sci :target { scroll-margin-top: 0; }
 :where(.sci) .fill { display: block; width: 100%; height: 100%; object-fit: cover; }
-:where(.sci) ::selection { background: var(--perm); color: #fff; }
-:where(.sci) :focus-visible { outline: 3px solid var(--focus, var(--perm-2)); outline-offset: 3px; box-shadow: none; }
+:where(.sci) ::selection { background: var(--bench); color: #fff; }
+:where(.sci) :focus-visible { outline: 3px solid var(--focus, var(--bench-2)); outline-offset: 3px; box-shadow: none; }
 :where(.sci) .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Reagents */
-.sci [data-d="physics"] { --c: #ffc20e; --on: #260b2e; }
-.sci [data-d="chemistry"] { --c: #b5177b; --on: #fff; }
-.sci [data-d="mathematics"] { --c: #f26a21; --on: #260b2e; }
-.sci [data-d="forensic"] { --c: #6a3bb0; --on: #fff; }
-.sci [data-d="environment"] { --c: #2e7d32; --on: #fff; }
+/* Departments */
+.sci [data-d="physics"] { --c: #e09b00; --c2: #d8432f; }
+.sci [data-d="chemistry"] { --c: #0b9484; --c2: #e09b00; }
+.sci [data-d="mathematics"] { --c: #e8622a; --c2: #0b9484; }
+.sci [data-d="forensic"] { --c: #cf3548; --c2: #e09b00; }
+.sci [data-d="environment"] { --c: #43994a; --c2: #0b9484; }
 
 /* Grounds */
-:where(.sci) .on-coat { background: var(--coat); --rule: #260b2e2b; --soft: #5f4c67; }
-:where(.sci) .on-tile { background: var(--tile); --rule: #260b2e33; --soft: #5b4763; }
-:where(.sci) .on-perm { background: var(--perm); color: #fff; --rule: #ffffff3d; --soft: #dfcde6; --focus: #fff; }
-:where(.sci) .on-sodium { background: var(--sodium); --rule: #260b2e4d; --soft: #4a2f28; }
-:where(.sci) .on-orange { background: #f26a21; --rule: #260b2e4d; --soft: #3a1210; }
-:where(.sci) .on-green { background: #2e7d32; color: #fff; --rule: #ffffff59; --soft: #f4fbf1; --focus: #fff; }
-:where(.sci) :is(.on-sodium, .on-orange) .link:hover { background: var(--ink); }
-:where(.sci) .on-green .link:hover { background: #fff; color: var(--ink); }
+:where(.sci) .on-coat { background: var(--coat); --rule: #191c1d2b; --soft: #565c5e; }
+:where(.sci) .on-tile { background: var(--tile); --rule: #191c1d33; --soft: #505658; }
+:where(.sci) .on-bench { background: var(--bench); color: #fff; --rule: #ffffff3d; --soft: #d0d4d3; --focus: #fff; }
 :where(.sci) .band { padding: var(--air) var(--g); }
 
 /* Type */
@@ -96,16 +89,16 @@ html:has(.sci) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthead
 :where(.sci) .button { background: var(--sodium); color: var(--deep); }
 :where(.sci) .button:hover { background: #ffd75c; color: var(--deep); }
 :where(.sci) .link { box-shadow: inset 0 0 0 1.5px currentColor; }
-:where(.sci) .link:hover { background: var(--perm); color: #fff; }
-:where(.sci) .on-perm .link:hover { background: #fff; color: var(--ink); }
+:where(.sci) .link:hover { background: var(--bench); color: #fff; }
+:where(.sci) .on-bench .link:hover { background: #fff; color: var(--ink); }
 :where(.sci) .doors { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 :where(.sci) summary { cursor: pointer; list-style: none; }
 :where(.sci) summary::-webkit-details-marker { display: none; }
 :where(.sci) .plus { flex: none; width: 0.9rem; height: 0.9rem; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat; transition: transform 0.3s var(--ease); }
 :where(.sci) details[open] > summary .plus { transform: rotate(45deg); }
 
-/* Loops run only while their section is on screen (motion.ts), and stop with the button in the hero. */
-.sci [data-live]:not(.live) *, .sci.still * { animation-play-state: paused !important; }
+/* Loops run only while their section is on screen (motion.ts). */
+.sci [data-live]:not(.live) * { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: no-preference) { html:has(.sci) { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { .sci *, .sci *::before, .sci *::after { transition: none !important; animation: none !important; } }

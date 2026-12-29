@@ -7,7 +7,7 @@ import { pic } from "../pic";
 const lakh = (v: string) => Number(v.replace(/[^\d.]/g, ""));
 const dept = (who: string) => departments.find((d) => who.endsWith(d.name))!.id;
 ---
-<section class="research on-perm band" id="research" aria-labelledby="research-title">
+<section class="research on-bench band" id="research" aria-labelledby="research-title">
   <Contours />
   <div class="cols">
     <div class="lead">
@@ -34,10 +34,10 @@ const dept = (who: string) => departments.find((d) => who.endsWith(d.name))!.id;
 </section>
 
 <style>
-  .research { position: relative; isolation: isolate; background: #210c2f; }
+  .research { position: relative; isolation: isolate; background: #17191a; }
   .cols { display: grid; grid-template-columns: 1fr 1.35fr; gap: 2.5rem calc(var(--g) * 1.4); }
   .lead { display: flex; flex-direction: column; gap: 1.1rem; }
-  .lead .lede { color: #eadff0; }
+  .lead .lede { color: #dcdfde; }
   figure { flex: 1; min-height: 15rem; margin-top: 0.75rem; }
   ol { display: grid; gap: 1rem; margin-top: 1rem; }
   ol li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.5rem 1.25rem; align-items: center; }
@@ -46,7 +46,7 @@ const dept = (who: string) => departments.find((d) => who.endsWith(d.name))!.id;
   .tube { height: .65rem; background: #ffffff24; overflow: hidden; }
   .tube i { display: block; width: var(--v); height: 100%; background: var(--c); transition: transform 1.3s var(--w) var(--ease); transform-origin: left; }
   .empty .tube i { transform: scaleX(0); }
-  .research li[data-d="forensic"] { --c: #a06cf0; } .research li[data-d="chemistry"] { --c: #f03aae; } 
+  .research li[data-d="chemistry"] { --c: #2cc0ae; } .research li[data-d="forensic"] { --c: #f0596a; }
   h4 { font-weight: 640; line-height: 1.35; text-wrap: pretty; }
   ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem var(--g); margin-top: clamp(2.5rem, 4.5vw, 4.25rem); }
   ul li { display: grid; align-content: start; gap: 0.3rem; padding-top: 0.9rem; border-top: 3px solid var(--sodium); }
@@ -56,8 +56,7 @@ const dept = (who: string) => departments.find((d) => who.endsWith(d.name))!.id;
   .research :global(.contours) { width: 46%; height: 34%; opacity: .22; mask-image: linear-gradient(90deg,black,transparent); }
   .lead figure { position: relative; border-left: .5rem solid var(--sodium); }
   .lead figure :global(img) { position: absolute; inset: 0; }
-  .title, ol b { color: var(--sodium); }
+  .title { color: var(--sodium); }
   ul li { border-top: 1px solid #ffffff4a; }
-  ul h3 { color: #ffd866; }
   @media (max-width:36rem) { ol li { gap: .55rem; } ul { grid-template-columns: 1fr; } }
 </style>

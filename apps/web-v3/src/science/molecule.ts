@@ -3,7 +3,7 @@ import { CylinderGeometry, DirectionalLight, Group, Mesh, MeshStandardMaterial, 
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { atoms, bonds, finish, radii } from "./caffeine";
 
-export function mount(canvas: HTMLCanvasElement, page: HTMLElement) {
+export function mount(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!context) return;
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
@@ -59,7 +59,7 @@ export function mount(canvas: HTMLCanvasElement, page: HTMLElement) {
   };
   const sync = () => {
     cancelAnimationFrame(frame);
-    if (visible && pointer < 0 && !calm.matches && !page.classList.contains("still")) {
+    if (visible && pointer < 0 && !calm.matches) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     }
@@ -75,7 +75,6 @@ export function mount(canvas: HTMLCanvasElement, page: HTMLElement) {
     canvas.classList.add("ready");
   }).observe(canvas);
   new IntersectionObserver(([entry]) => { visible = entry!.isIntersecting; sync(); }).observe(canvas);
-  new MutationObserver(sync).observe(page,{attributes:true,attributeFilter:["class"]});
   calm.addEventListener("change",sync);
   canvas.addEventListener("pointerdown", e => {
     if (!e.isPrimary || e.button !== 0) return;

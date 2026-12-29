@@ -34,14 +34,13 @@ const seen = news.filter((n) => n.image), rest = news.filter((n) => !n.image);
   li b { font-weight: 600; }
   @media (max-width: 59.99rem) { .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); } li a { grid-template-columns: minmax(0, 1fr); } }
 
-  .news { background: #fcf8ef; }
   .top { border-top: .35rem solid var(--deep); padding-top: 1.2rem; }
   .grid a { position: relative; }
   .grid img { transition: scale .55s var(--ease); }
   .grid a:hover img { scale: 1.04; }
-  .grid time { font-weight: 630; color: var(--perm-2); }
+  .grid time { font-weight: 630; color: var(--bench-2); }
   .grid a:first-child h3 { font: 560 clamp(1.9rem,2.55vw,3.2rem)/1.08 Georgia,serif; letter-spacing: -.035em; }
-  li time { color: var(--perm-2); font-weight: 620; }
+  li time { color: var(--bench-2); font-weight: 620; }
   @media(min-width:60rem) {
     .grid { grid-template-columns: 1.1fr 1fr; gap: 1.6rem var(--g); }
     .grid a:first-child { grid-row: span 2; }

@@ -1,0 +1,64 @@
+---
+/** The five departments: what each studies, its laboratory, programmes and people. */
+import { Image } from "astro:assets";
+import Page from "@/science/Page.astro";
+import Motif from "@/science/Motif.astro";
+import { departments, professorUrl, type DeptId } from "@/science/content";
+import { people } from "@/science/faculty";
+import { pic } from "@/science/pic";
+import { programmes } from "@/science/programmes";
+const motif: Record<DeptId, string> = { physics: "Ph", chemistry: "Ch", mathematics: "Ma", forensic: "Fs", environment: "En" };
+/** The departments' own descriptions on the live site, in plain English. */
+const text: Record<DeptId, string> = {
+  physics: "From its start the department has put students’ learning first, and it has grown into a centre for teaching and research. Its laboratories and qualified lab staff bring students close to the latest physics research and industrial development.",
+  chemistry: "The department teaches and does advanced research in the frontier areas of chemistry, and where chemistry meets other disciplines. Well-equipped laboratories and trained staff support students’ practical work, and the research facilities grow every year.",
+  mathematics: "The department teaches from undergraduate to doctoral level, with experienced faculty and a computer laboratory that supports both classes and research.",
+  forensic: "The department trains forensic science professionals from B.Sc. to Ph.D., with complete knowledge of the subject and of how it serves justice in a court of law. Teaching, training and research go together.",
+  environment: "The department prepares professionals for the scientific, legal, social, economic and policy questions of managing the environment. Its programmes are interdisciplinary, with sustainable development at their centre.",
+};
+---
+<Page path="/science/departments" within="departments" name="Departments" motif="Ph"
+  lede="Physics, chemistry, mathematics, forensic science and environmental science, each with a laboratory of its own."
+  description="The departments of physics, chemistry, mathematics, forensic science and environmental science at SGT University, Gurugram: laboratories, programmes and faculty."
+  photo="field/tem" alt="A student operates a transmission electron microscope, with a micrograph on the screen" at="70% 50%">
+  <p slot="top" class="doors">{departments.map((d) => <a class="link" href={`#${d.id}`}>{d.name}</a>)}</p>
+  {departments.map((d, i) => {
+    const staff = people.filter((p) => p.dept === d.id), head = staff.find((p) => /Head$/.test(p.role));
+    return (
+      <section class:list={["dept", i % 2 ? "on-tile flip" : "on-coat"]} id={d.id} data-d={d.id} data-live aria-labelledby={`${d.id}-title`}>
+        <figure><Image class="fill" src={pic(`labs/${d.photo}`)} alt={d.alt} widths={[480, 900, 1400]} sizes="(min-width: 60rem) 46vw, 100vw" loading="lazy" style={`object-position:${d.at}`} /><figcaption class="small">{d.lab}</figcaption></figure>
+        <div class="words">
+          <div class="name"><h2 class="title" id={`${d.id}-title`}>{d.name}</h2><span class="emblem"><Motif id={motif[d.id]} /></span></div>
+          <p>{text[d.id]}</p>
+          <dl>
+            <div><dt>Studies</dt><dd>{d.studies.join(", ")}</dd></div>
+            {head && <div><dt>Head</dt><dd><a href={professorUrl(head.slug)}>{head.name}</a></dd></div>}
+            <div><dt>Programmes</dt><dd><ul>{programmes.filter((p) => p.dept === d.id).map((p) => <li><a href={p.href}>{p.degree} {p.subject}</a></li>)}</ul></dd></div>
+          </dl>
+          <p class="doors"><a class="link" href={`/science/our-team#${d.id}`}>Meet the faculty</a></p>
+        </div>
+      </section>
+    );
+  })}
+</Page>
+
+<style>
+  .doors .link { min-height: 2.75rem; padding-inline: 1rem; }
+  .dept { display: grid; grid-template-columns: 46% minmax(0, 1fr); }
+  .flip { grid-template-columns: minmax(0, 1fr) 46%; } .flip figure { order: 1; }
+  figure { position: relative; min-height: 30rem; }
+  figure :global(img) { position: absolute; inset: 0; }
+  figcaption { position: absolute; left: 0; bottom: 0; padding: 0.55rem 1rem; border-left: 0.35rem solid var(--c); background: var(--deep); color: #fff; }
+  .words { display: grid; align-content: center; gap: 1.1rem; padding: clamp(2rem, 3.8vw, 3.75rem) var(--g) clamp(2rem, 3.8vw, 3.75rem) calc(var(--g) * 1.2); }
+  .flip .words { padding-inline: var(--g) calc(var(--g) * 1.2); }
+  .name { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .emblem { flex: none; width: clamp(4.5rem, 7vw, 7rem); color: var(--c); --run: running; }
+  .emblem :global(svg) { width: 100%; height: auto; }
+  .title { font-size: clamp(2rem, 3.4vw, 3.75rem); }
+  dl div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0.25rem 1rem; padding: 0.7rem 0; border-top: 1px solid var(--rule); line-height: 1.4; }
+  dt { font-weight: 660; }
+  dd li + li { margin-top: 0.3rem; }
+  dd a { text-decoration-color: var(--c); text-decoration-thickness: 2px; }
+  @media (max-width: 59.99rem) { .dept, .flip { grid-template-columns: minmax(0, 1fr); } .flip figure { order: 0; } figure { min-height: 0; aspect-ratio: 16 / 10; } .words, .flip .words { padding-inline: var(--g); } }
+  @media (max-width: 36rem) { dl div { grid-template-columns: minmax(0, 1fr); } }
+</style>

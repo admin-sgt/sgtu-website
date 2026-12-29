@@ -1,0 +1,52 @@
+---
+/** The periodic table, all 118 elements. The gap at the top holds the atom of whichever one is chosen. */
+import Intro from "./Intro.astro";
+import { elements } from "./elements";
+const start = elements[28]!; // copper, whose compounds colour half the shelf
+const families = [...new Set(elements.map((e) => e.family))];
+---
+<article class="world chemistry" id="chemistry" data-d="chemistry" data-elements={JSON.stringify(elements.map((e) => [e.name, e.family, e.shells]))}>
+  <Intro id="chemistry" />
+  <div class="scroll">
+    <div class="chart" role="group" aria-label="Periodic table. Move with the arrow keys.">
+      <div class="atom">
+        <svg viewBox="-100 -100 200 200" aria-hidden="true" data-atom data-live></svg>
+        <p aria-live="off"><span data-z>{start.z}</span><b data-name>{start.name}</b><span data-family>{start.family}</span><span>Electrons in shells: <span data-shells>{start.shells.join(", ")}</span></span></p>
+      </div>
+      {elements.map((e) => <button type="button" tabindex={e.z === start.z ? 0 : -1} data-el={e.z} data-f={families.indexOf(e.family)} class:list={{ on: e.z === start.z }} style={`grid-area:${e.row}/${e.col};--n:${e.row + e.col}`} aria-label={`${e.name}, ${e.z}`}><small>{e.z}</small>{e.symbol}</button>)}
+      <i class="gap" aria-hidden="true"></i>
+    </div>
+  </div>
+</article>
+
+<style>
+
+  .chemistry { --night: #180d18; }
+  .scroll { grid-area: 1/2; overflow: auto; padding: 3vh 2vw 5.5rem 0; }
+  .chart { display: grid; grid-template: repeat(7,minmax(0,1fr)) .45rem repeat(2,minmax(0,1fr)) / repeat(18,minmax(0,1fr)); gap: 3px; height: 100%; min-height: 17rem; min-width: 37rem; }
+  button { position: relative; display: grid; place-items: center; padding: .5em 0 0; border: 1px solid color-mix(in srgb,var(--tone) 42%, transparent); border-radius: 2px; background: color-mix(in srgb,var(--tone) 14%, #100b16ce); color: var(--tone,#ffe7d2); font: 630 clamp(.9rem,1.25vw,1.65rem)/1 var(--display); cursor: pointer; transition: transform .25s var(--ease); }
+  [data-f="0"],[data-f="1"] { --tone: #a5eafa; }
+  [data-f="2"],[data-f="3"] { --tone: #ffb5d6; }
+  [data-f="4"],[data-f="5"] { --tone: #ffe4a1; }
+  [data-f="6"],[data-f="7"] { --tone: #c5efbd; }
+  [data-f="8"],[data-f="9"] { --tone: #d9c0ff; }
+  small { position: absolute; top: 2px; left: 3px; font-size: .63rem; font-weight: 450; }
+  button:is(.on,:hover) { z-index: 1; background: var(--tone); color: var(--ink); transform: scale(1.12); }
+  .atom { grid-area: 1/3/4/13; display: flex; align-items: center; justify-content: center; gap: .75rem; min-height: 0; }
+  .atom svg { width: 36%; height: 94%; filter: drop-shadow(0 0 5px #ffca7588); }
+  .atom p { display: grid; font-size: clamp(.73rem,1vw,1.1rem); line-height: 1.25; }
+  .atom b { font-size: 1.35em; }
+  .atom :global(.ring) { fill: none; stroke: #ffffff80; stroke-width: 1; }
+  .atom :global(.core) { fill: var(--sodium); }
+  .atom :global(.sym) { fill: var(--ink); font: 760 17px var(--display); text-anchor: middle; }
+  .atom :global(.shell) { animation: spin var(--s) infinite linear; }
+  .atom :global(.shell circle) { fill: #fff; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+
+  @media (max-width: 55rem) and (orientation: portrait) {
+    .scroll { grid-area: 2/1; padding: .25rem .75rem; }
+    .chart { min-width: 34rem; }
+  }
+  @media (max-height: 43rem) { .scroll { padding-top: .35rem; } small { display: none; } button { padding: 0; } }
+
+</style>

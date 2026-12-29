@@ -1,5 +1,5 @@
 ---
-/** A small picture for each programme, in its tile's own ink. They move while the tile is pointed at or open. */
+/** A small picture for each programme, in its department's two colours. They move while the tile is pointed at or open. */
 type Props = { id: string };
 const { id } = Astro.props;
 const f = (n: number) => n.toFixed(1);
@@ -31,6 +31,9 @@ const net = [[18, [30, 60, 90]], [60, [18, 46, 74, 102]], [102, [42, 78]]] as [n
   .motif { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
   .motif * { animation-play-state: var(--run, paused); }
   .full, .bar { fill: currentColor; stroke: none; }
+  /* The second colour goes to one moving part of each picture. */
+  .orbit, .bar.full, .wire + .full, .bit:nth-child(3n) { fill: var(--c2, currentColor); }
+  .hunt, .match, .ripple, .globe, .ring circle, .twist path:nth-child(2), .Es .draw, .St .draw, .Fs .draw:nth-child(3n) { stroke: var(--c2, currentColor); }
   .bar:not(.full) { fill-opacity: 0.55; }
   text { fill: currentColor; stroke: none; font: 700 19px var(--display); }
   .draw { stroke-dasharray: 100; animation: draw 3.2s var(--w, 0s) infinite ease-in-out; }

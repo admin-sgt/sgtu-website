@@ -1,0 +1,48 @@
+---
+/** The dean: message, record and work. */
+import Page from "@/science/Page.astro";
+import { dean } from "@/science/content";
+import { profiles } from "@/science/profiles";
+import Contours from "@/science/Contours.astro";
+const r = profiles["prof-dr-bhoopesh-kumar-sharma"]!;
+const facts = [["Experience", r.years], ["Publications", r.papers], ["Conferences and workshops", r.meetings], ["Awards", r.awards]];
+const url = new URL(dean.href, Astro.site).href;
+const about = [{ "@type": "ProfilePage", url, mainEntity: { "@type": "Person", name: dean.name, jobTitle: "Dean (officiating) and Professor, Forensic Science", worksFor: { "@id": `${new URL("/science", Astro.site).href}#school` }, knowsAbout: r.teaches } }];
+---
+<Page path={dean.href} within="faculty" name="Meet the dean" title={dean.name} dept="forensic" about={about}
+  lede="Dean (officiating) and Professor, Forensic Science"
+  description={`${dean.name}, officiating dean of Basic and Applied Sciences at SGT University, Gurugram: a forensic expert with over 19 years of teaching and research.`}
+  photo="dean-portrait" alt={dean.name} at="50% 14%">
+  <Fragment slot="top">
+    <dl>{facts.map(([t, n]) => <div><dt class="small soft">{t}</dt><dd>{n}</dd></div>)}</dl>
+    <p><a class="link" href={`mailto:${r.mail}`} aria-label={`Email ${dean.name}`}>Email</a></p>
+  </Fragment>
+  <div data-d="forensic">
+    <section class="message on-coat band" aria-labelledby="message-title">
+      <Contours />
+      <h2 class="head" id="message-title">From the dean</h2>
+      <blockquote><p class="quote">“{dean.quote}”</p><p class="lede">{dean.more}</p></blockquote>
+    </section>
+    <section class="record on-tile band" aria-label="Record">
+      <div class="bio">{r.bio.map((t) => <p>{t}</p>)}</div>
+      <div><h2 class="head">Qualifications</h2><ul>{r.degrees.map((t) => <li>{t}</li>)}</ul></div>
+      <div><h2 class="head">Teaches</h2><ul>{r.teaches.map((t) => <li>{t}</li>)}</ul></div>
+      <div><h2 class="head">Researches</h2><ul>{r.researches!.map((t) => <li>{t}</li>)}</ul></div>
+    </section>
+  </div>
+</Page>
+
+<style>
+  dl { display: flex; flex-wrap: wrap; gap: 0.75rem 2.25rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  dl dd { font: 700 clamp(1.625rem, 2.4vw, 2.5rem) / 1.1 var(--display); letter-spacing: -0.03em; }
+  .message { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 3fr; gap: 1.25rem var(--g); }
+  .message > :global(.contours) { opacity: 0.35; mask-image: linear-gradient(90deg, #000, transparent 45%); }
+  blockquote { display: grid; gap: 1.25rem; }
+  .quote { font: italic clamp(1.7rem, 2.8vw, 3.1rem) / 1.22 Georgia, serif; text-wrap: pretty; }
+  .record { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem var(--g); }
+  .bio { grid-column: 1 / -1; display: grid; gap: 1rem; max-width: 58rem; }
+  .record h2::before { content: ""; display: block; width: 2.5rem; height: 0.3rem; margin-bottom: 0.7rem; background: var(--c); }
+  .record h2 { margin-bottom: 0.7rem; }
+  .record li { padding: 0.6rem 0; border-top: 1px solid var(--rule); line-height: 1.35; }
+  @media (max-width: 59.99rem) { .message, .record { grid-template-columns: minmax(0, 1fr); } }
+</style>

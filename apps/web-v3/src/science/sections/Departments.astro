@@ -52,7 +52,7 @@ import { observations } from "../worlds/observations";
   .departments {
     display: grid;
     grid-template-rows: auto;
-    background: #faf8f2;
+    background: var(--coat);
     color: var(--ink);
     --space: clamp(1.25rem, 3.5vw, 5rem);
   }
@@ -66,8 +66,8 @@ import { observations } from "../worlds/observations";
     font: 620 clamp(.94rem,1.2vw,1.35rem)/1.15 var(--display);
     text-decoration: none; text-align: center; border-right: 1px solid #ffffff30;
   }
-  .tabs a:hover { background: var(--perm-2); }
-  .tabs a[aria-selected="true"] { background: var(--c); color: var(--on); --focus: currentColor; }
+  .tabs a:hover { background: var(--bench-2); }
+  .tabs a[aria-selected="true"] { background: var(--coat); color: var(--ink); box-shadow: inset 0 .3rem var(--c); --focus: currentColor; }
   .tabs a:focus-visible { outline-offset: -5px; }
   article:not([hidden]) { display: grid; grid-template-columns: 39% 61%; min-height: 0; }
   .departments:not(:has([role="tablist"])) article { min-height: var(--room); }
@@ -80,36 +80,36 @@ import { observations } from "../worlds/observations";
   .label { display: flex; align-items: center; gap: .75rem; font: 670 .8rem/1.25 var(--text); letter-spacing: .12em; text-transform: uppercase; }
   .intro .label::before { content: ""; width: 2.4rem; height: .28rem; background: var(--c); }
   h3 { font: 650 clamp(2rem,4.45vw,6rem)/.98 var(--display); letter-spacing: -.055em; margin: .3em 0; }
-  p { font: 430 clamp(1rem,1.16vw,1.35rem)/1.46 var(--text); color: #514957; max-width: 40ch; }
+  p { font: 430 clamp(1rem,1.16vw,1.35rem)/1.46 var(--text); color: #505658; max-width: 40ch; }
   details { margin-top: 1.35rem; }
   summary, button { cursor: pointer; font: 620 1rem/1.2 var(--text); color: inherit; }
   summary { display: inline-flex; align-items: center; gap: 1.4rem; padding: .75rem 1rem; background: var(--deep); color: white; }
   summary::-webkit-details-marker { display: none; }
   summary::after { content: "+"; font-size: 1.2rem; }
   details[open] summary::after { content: "−"; }
-  summary:hover { background: var(--perm-2); }
+  summary:hover { background: var(--bench-2); }
   li a { display: block; padding: .65rem 0; font-weight: 570; }
-  .guide { border-top: 1px solid #300a3b40; padding-top: 1.1rem; min-height: 13rem; }
+  .guide { border-top: 1px solid #17191a40; padding-top: 1.1rem; min-height: 13rem; }
   .controls { display: flex; align-items: center; gap: .8rem; font-variant-numeric: tabular-nums; }
   .controls .label { margin-right: auto; }
-  button { background: transparent; border: 1px solid #300a3b70; border-radius: 50%; width: 2.75rem; height: 2.75rem; font-size: 1.45rem; }
+  button { background: transparent; border: 1px solid #17191a70; border-radius: 50%; width: 2.75rem; height: 2.75rem; font-size: 1.45rem; }
   button:hover { background: var(--deep); color: white; }
   h4 { margin: .75rem 0 .35rem; font: 640 clamp(1.3rem,1.8vw,2rem)/1.12 var(--display); letter-spacing: -.025em; }
-  figure { position: relative; isolation: isolate; background: #191719; }
+  figure { position: relative; isolation: isolate; background: #161718; }
   figure img { position: absolute; inset: 0 auto auto 0; max-width: none; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .lens, figcaption { display: none; }
   figure.ready { cursor: crosshair; touch-action: pan-y; }
   .ready .lens {
     display: block; position: absolute; overflow: hidden; border-radius: 50%;
-    outline: 2px solid white; box-shadow: 0 0 0 7px #14101455,0 10px 32px #0006;
+    outline: 2px solid white; box-shadow: 0 0 0 7px #10111255,0 10px 32px #0006;
     touch-action: none; cursor: grab;
   }
   .ready figcaption {
     display: block; position: absolute; top: 1rem; right: 1rem;
-    background: #120e16c9; color: white; padding: .45rem .75rem; font-size: .9rem; pointer-events: none;
+    background: #101112c9; color: white; padding: .45rem .75rem; font-size: .9rem; pointer-events: none;
   }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.sci:not(.still)) .ready:not(.drag) :is(img,.lens) { transition: transform .65s var(--ease); }
+    .ready:not(.drag) :is(img,.lens) { transition: transform .65s var(--ease); }
   }
   @media (max-height: 48rem), (max-width: 68rem) {
     .copy { padding: 1.2rem var(--g); gap: 1rem; }

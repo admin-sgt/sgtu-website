@@ -7,7 +7,7 @@ import { session } from "@/data/admission-open";
 import { site } from "@/data/site";
 import { faqs, pages } from "../content";
 ---
-<section class="admission on-perm band" id="admission" aria-labelledby="admission-title">
+<section class="admission on-bench band" id="admission" aria-labelledby="admission-title">
   <Contours />
   <div class="cols">
     <div class="how">
@@ -35,12 +35,12 @@ import { faqs, pages } from "../content";
   ol b { font-weight: 600; font-size: 1.0625em; }
   .talk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
   .tel { font: 560 clamp(1.5rem, 2.1vw, 2rem) / 1.1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
-  .ask { padding: clamp(1.5rem, 2.8vw, 2.75rem); color: var(--ink); --focus: var(--perm-2); }
+  .ask { padding: clamp(1.5rem, 2.8vw, 2.75rem); color: var(--ink); --focus: var(--bench-2); }
   .ask h3 { margin-bottom: 1rem; }
   details { border-top: 1px solid var(--rule); }
   summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0; font-weight: 600; line-height: 1.35; }
-  summary:hover { color: var(--perm-2); }
-  .plus { color: #8a2aa3; }
+  summary:hover { color: var(--bench-2); }
+  .plus { color: #51585b; }
   details p { padding: 0 2rem 1.1rem 0; color: var(--soft); }
   nav { margin-top: clamp(2.5rem, 4vw, 3.75rem); padding-top: 1.1rem; border-top: 1px solid var(--rule); }
   nav ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; }
@@ -49,9 +49,9 @@ import { faqs, pages } from "../content";
   .admission { isolation: isolate; background: var(--deep); }
   .admission :global(.contours) { inset: auto 0 0; height: 55%; mask-image: linear-gradient(90deg,transparent 18%,black); opacity: .22; }
   .title em { color: var(--sodium); font-style: normal; }
-  .ask { border-top: .5rem solid var(--sodium); box-shadow: .65rem .65rem #6b2180; }
+  .ask { border-top: .5rem solid var(--sodium); box-shadow: .65rem .65rem #51585b; }
   .ask h3 { font-size: clamp(1.7rem,2.7vw,3rem); }
-  details[open] summary { color: var(--perm-2); }
+  details[open] summary { color: var(--bench-2); }
   .how { gap: 1.35rem; }
   .admission nav { padding-bottom: 3rem; }
 </style>
