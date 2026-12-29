@@ -1,0 +1,31 @@
+---
+/** The end of the page: apply, or reach the faculty. */
+import Icon from "@/components/Icon.astro";
+import Corners from "./Corners.astro";
+import Ground from "./Ground.astro";
+import { contact as office } from "@/data/admissions";
+import { officeEmail } from "@/data/schools/ayurveda-details";
+import type { School } from "@/data/schools/types";
+import { site } from "@/data/site";
+type Props = { school: School };
+const { school } = Astro.props, c = school.contact;
+---
+<section class="closing dark" id="contact" aria-labelledby="contact-title">
+  <Ground is="aloe" />
+  <div class="in closing-in">
+    <div>
+      <h2 id="contact-title">{c.title}</h2>
+      <p class="lead">{c.text}</p>
+      <a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>
+    </div>
+    <div class="reach">
+      <Corners />
+      <ul role="list" class="desk">
+        <li><Icon name="phone" size={22} /><p><a href={site.tollFreeHref}>{site.tollFree}</a><span>Admissions, toll-free. {office.hours}</span></p></li>
+        <li><Icon name="whatsapp" size={22} /><p><a href={site.whatsapp} rel="noopener">WhatsApp</a><span>Chat with a counsellor</span></p></li>
+        <li><Icon name="mail" size={22} /><p>{c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}<a href={`mailto:${officeEmail}`}>{officeEmail}</a></p></li>
+        <li><Icon name="map-pin" size={22} /><p><a href={site.directionsUrl} rel="noopener">{c.place}</a><span><a href={site.mapUrl}>Campus map (PDF)</a></span></p></li>
+      </ul>
+    </div>
+  </div>
+</section>

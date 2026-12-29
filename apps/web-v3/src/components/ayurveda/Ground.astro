@@ -1,0 +1,5 @@
+---
+/** A plate that enters a section from its edge, very faint, and moves a little with the page. `is` names it in the stylesheet. */
+type Props = { is: string };
+---
+<div class="ground" aria-hidden="true"><span class={`ground-art of-${Astro.props.is}`} data-ground></span></div>

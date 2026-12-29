@@ -1,0 +1,8 @@
+---
+/** A teacher's leaf: the portrait, the name as the directory prints it, and the designation. */
+import Portrait from "./Portrait.astro";
+import type { Member } from "./team";
+type Props = { person: Member; heading?: "h2" | "h3" };
+const { person: p, heading: Name = "h3" } = Astro.props;
+---
+<li class="i-leaf"><a href={p.href}><Portrait src={p.photo.src} name={p.photo.name} /><Name>{p.listed}</Name><span>{p.role}</span></a></li>

@@ -9,6 +9,7 @@ Each school's microsite home is one content file here:
 | `law.ts` | `/law` | law.sgtuniversity.ac.in |
 | `design.ts` | `/design` | design.sgtuniversity.ac.in |
 | `pharmacy.ts` | `/pharmacy` | pharmacy.sgtuniversity.ac.in |
+| `ayurveda.ts` | `/ayurveda` | not decided |
 
 `/design` has its own layout: `src/pages/design.astro`, `src/components/design/` and
 `src/styles/school-design.css`. Its content is still `design.ts`, edited like any other school's; the asterisks in
@@ -110,6 +111,39 @@ mission, the laboratories' photographs, the photographs of student life, and the
   (`glass.ts`), so they must be made again when a formation changes. The ball-and-stick models (`facts*`, `market`, `dean`,
   `alumni`, `atom-*`) and the capsules of the mission (`aim-*`: a part of an
   official photograph in each, named in the order of `mission` in `About.astro`) are pictures only. A sixth aim needs a new one. The scripts that drew them are not in the repository.
+
+`/ayurveda` (Faculty of Indian Medical System) has its own layout: `src/pages/ayurveda.astro`, `src/components/ayurveda/` and
+`src/styles/school-ayurveda.css`. Its content is `ayurveda.ts` and `data/programmes.ts`, with `ayurveda-details.ts` (departments,
+BAMS facts and documents, hospital documents, albums) and `ayurveda-stories.ts` (the news) beside them. What the faculty still has
+to settle is listed at the top of `ayurveda.ts`.
+- **Photographs** are in `src/media/schools/ayurveda/`: `stories/`, `photos/`, `departments/`, `faculty/`. `at` is where to look in
+  one, `zoom` how close. A story or department whose file is missing stops the build.
+- **News**: every story is in the row, in the order of the list. `poster: true` shows its title; the poster opens.
+- **Manuscript in the hero**: its six pages (photograph, drawing, words, and where each stands) are in `components/ayurveda/folios.ts`.
+  The 3D book and the pages for phones and reduced motion are both made from them.
+- **Departments**: each is one of the fourteen parts of the drawn plant, the first half on the left. The plate is drawn for seven to a
+  side. `area` is the department's name in the teachers' list and ties the two together.
+- **Drawings** are in `src/media/schools/ayurveda/plates/`, made by `plants.ts` and `botany.ts`. After a change there run
+  `node src/components/ayurveda/draw.mjs` in `apps/web-v3`; never edit the files by hand. The departments' section uses the
+  pictures in `plates/atlas/`, made from the drawings by the same script.
+  The figures, the years of BAMS and the leaves in Learning are pictures in `plates/figures/` (`Drawing.astro`): printed into the page
+  as SVG they made it four times as heavy.
+- **Speed**: a logo or photograph always goes through Astro's `Picture` or `getImage` (`Logo.astro`, `Shot.astro`), never `<img src={file.src}>`:
+  the build does not publish the original of a file it has resized, so such an image is missing on the published site though it shows in
+  the preview. A picture that a stylesheet uses has a file of its own for the same reason (`sprig.avif`). Pages of the manuscript, plates
+  in the grounds and departments load only when `page.ts` marks them `data-ready` or `data-near`.
+- **Learning**: two stages to a scene. Where to look in a stage's photograph is in `Learning.astro`, by the stage's title.
+- **Teachers**: `faces.ts` says where the face is in each portrait, so that all heads stand at the same height. A new portrait needs
+  a line there; without one the middle of the upper part is taken.
+- **Logos** are shown at their own size at most. Those of companies are in `companies/`, those of universities in `src/media/partners/`.
+- **Inner pages** (`/ayurveda/programmes/…`, `departments/…`, `professors/…`, `news-and-events/…`, `our-team`, `meet-the-dean`,
+  `hospital`, `placements`, `ncism-credentials`) are in `src/pages/ayurveda/`, with their styles in
+  `src/styles/school-ayurveda-pages.css`. Their content and parts are in `src/ayurveda/`:
+  - `pages.ts`: `here()` turns an official address into our own page where there is one. Put every official link through it.
+  - `team.json`: what each teacher's official page says. Names, order and designations still come from the list in `ayurveda.ts`.
+    The rows of `our-team.astro` pair departments so that each row is full; a new department needs a place there.
+  - `articles.ts` and `more-events.ts`: the reports. A story in `ayurveda-stories.ts` gets its page by itself.
+  - `hospital.ts`: the hospital's services and the documents for NCISM.
 
 The page template (`src/pages/[school].astro`) is the same for every school. Coordinators change
 content, never layout.

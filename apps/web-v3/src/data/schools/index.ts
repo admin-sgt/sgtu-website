@@ -10,11 +10,12 @@ import { businessSchool } from "./business";
 import { lawSchool } from "./law";
 import { designSchool } from "./design";
 import { pharmacySchool } from "./pharmacy";
+import { ayurvedaSchool } from "./ayurveda";
 import { cmsSchools } from "@/lib/cms";
 
 // `engineering` has its own dedicated page (src/pages/engineering.astro), so it
 // is intentionally not registered with the generic [school] template here.
-const local: School[] = [businessSchool, lawSchool, designSchool, pharmacySchool];
+const local: School[] = [businessSchool, lawSchool, designSchool, pharmacySchool, ayurvedaSchool];
 const fromCms = new Map(cmsSchools.map((s) => [s.slug, s]));
 
 export const schools: School[] = [

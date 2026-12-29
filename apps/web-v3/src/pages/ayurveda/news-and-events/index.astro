@@ -1,0 +1,39 @@
+---
+/** Every report of the faculty: the latest large, then the rest year by year, down to the entries of 2022 that have no report. */
+import Card from "@/ayurveda/Card.astro";
+import Crumbs from "@/ayurveda/Crumbs.astro";
+import Shell from "@/ayurveda/Shell.astro";
+import { articles, cut, day, NEWS } from "@/ayurveda/articles";
+import { earlier } from "@/ayurveda/more-events";
+import { media } from "@/components/ayurveda/content";
+import Shot from "@/components/ayurveda/Shot.astro";
+const lead = articles.find((a) => a.photo && !a.poster && a.photo.src.width >= 1200)!;
+const cards = [...articles.filter((a) => a !== lead), ...earlier.map((e) => ({ ...e, href: undefined, photo: e.photo && { ...e.photo, src: media("stories", e.photo.file) } }))];
+const years = [...new Set(cards.map((a) => a.date.slice(0, 4)))].map((y) => ({ y, items: cards.filter((a) => a.date.startsWith(y)) }));
+---
+<Shell title="News and events" name="News and events" description="Educational visits, guest lectures, medical camps and celebrations at the Faculty of Indian Medical System (Ayurveda), SGT University, Gurugram." path={NEWS} photo={lead.photo!.src}>
+  <header class="i-front dark">
+    <div class="ground" aria-hidden="true"><span class="ground-shade"></span></div>
+    <div class="in">
+      <Crumbs />
+      <h1>News and events</h1>
+      <ul class="i-years" role="list" aria-label="Year">{years.map(({ y }) => <li><a href={`#y${y}`}>{y}</a></li>)}</ul>
+      <article class="i-lead">
+        <figure><Shot src={lead.photo!.src} alt={lead.photo!.alt} at={lead.photo!.at} widths={[640, 1000, 1500]} sizes="(min-width: 64rem) 56vw, 92vw" eager /></figure>
+        <div>
+          <time datetime={lead.date}>{day(lead.date)}</time>
+          <h2><a href={lead.href}>{lead.title}</a></h2>
+          <p>{cut(lead.first, 280)}</p>
+        </div>
+      </article>
+    </div>
+  </header>
+  <div class="part paper">
+    {years.map(({ y, items }) => (
+      <section class="in i-year" id={`y${y}`} aria-labelledby={`y${y}-title`}>
+        <h2 id={`y${y}-title`}>{y}</h2>
+        <ul class="i-cards" role="list">{items.map((a) => <Card title={a.title} date={a.date} href={a.href} photo={a.photo} poster={a.poster} />)}</ul>
+      </section>
+    ))}
+  </div>
+</Shell>
