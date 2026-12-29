@@ -1,0 +1,45 @@
+---
+/** Udaan: the school on campus where student teachers practise. */
+import Pic from "../Pic.astro";
+import { corridor as c, services, udaanUrl } from "../content";
+const rooms = [
+  { ...c.desks, text: "A writing lesson" },
+  { ...c.movement, text: "Movement class" },
+  { ...c.craft, text: "Making paper flowers" },
+  { ...c.computers, text: "At the computers" },
+];
+---
+<section class="udaan on-board" id="udaan" aria-labelledby="udaan-title">
+  <div class="lead">
+    <div class="words">
+      <h2 class="title" id="udaan-title">Udaan, a school on our campus</h2>
+      <p class="lede">Student teachers work here beside Udaan’s own educators, teaching children with special needs.</p>
+      <p>What began as an outpatient department opened as a school on 5 December 2024, under the guidance of the Rehabilitation Council of India.</p>
+      <h3 class="head">What it offers children</h3>
+      <ul>{services.map((s) => <li>{s}</li>)}</ul>
+      <p><a class="link" href={udaanUrl}>Visit Udaan</a></p>
+    </div>
+    <figure><Pic src={c.signing.src} alt={c.signing.alt} sizes="(min-width: 60rem) 56vw, 100vw" /></figure>
+  </div>
+  <ul class="rooms">{rooms.map((r) => <li><figure><Pic src={r.src} alt={r.alt} sizes="(min-width: 60rem) 25vw, 70vw" /><figcaption class="small">{r.text}</figcaption></figure></li>)}</ul>
+</section>
+
+<style>
+  .lead { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 14fr); }
+  .words { display: grid; align-content: center; gap: 1.1rem; padding: var(--air) clamp(1.75rem, 4vw, 4.5rem) var(--air) var(--g); }
+  .words ul { columns: 2; column-gap: 2rem; }
+  .words li { break-inside: avoid; }
+  h3 { margin: 0.5rem 0 -0.6rem; }
+  .lead figure { position: relative; min-height: 30rem; }
+  .lead figure :global(img) { position: absolute; inset: 0; object-position: 55% 50%; }
+  .rooms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.75rem, 1.4vw, 1.5rem); padding: clamp(0.75rem, 1.4vw, 1.5rem) var(--g) var(--air); }
+  .rooms :global(img) { aspect-ratio: 3 / 2; height: auto; }
+  figcaption { padding-top: 0.5rem; }
+  @media (max-width: 59.99rem) {
+    .lead { grid-template-columns: minmax(0, 1fr); }
+    .lead figure { order: -1; min-height: 0; aspect-ratio: 3 / 2; }
+    .words { padding: 2.5rem var(--g) 1.75rem; }
+    .rooms { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--g); scrollbar-width: none; padding-bottom: 3rem; }
+    .rooms li { flex: none; width: min(72vw, 22rem); scroll-snap-align: start; }
+  }
+</style>

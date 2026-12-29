@@ -1,0 +1,130 @@
+---
+/**
+ * About the school, as a book you can leaf through: three places where student teachers
+ * learn. Index tabs along the top, or the folded corner of a photograph, turn the page.
+ * The tabs are radio buttons, so arrow keys work and no script is needed.
+ */
+import Pic from "../Pic.astro";
+import { corridor, edu, glance, villages } from "../content";
+import lecture from "@/media/education-lecture.jpg";
+const village = villages.find((v) => v.name === "Mundakhera")!;
+const places = [
+  { id: "class", tab: "In class", src: lecture, alt: "A student teacher at a screen presenting to a class, seen from the back row" },
+  { id: "campus", tab: "At Udaan", src: corridor.craft.src, alt: corridor.craft.alt },
+  { id: "village", tab: "In the villages", src: village.photo, alt: village.alt },
+];
+---
+<section class="about on-page-2 band" id="about" aria-labelledby="about-title">
+  <div class="book">
+    <fieldset>
+      <legend class="hidden">Turn to a page</legend>
+      {places.map((p, i) => <label><input type="radio" name="about-page" id={`page-${p.id}`} checked={i === 0} /><span>{p.tab}</span></label>)}
+    </fieldset>
+
+    <div class="spread">
+      <div class="words">
+        <h2 class="title" id="about-title">You learn to teach by <span class="mark">teaching<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 11C60 4 150 3 297 7C210 8 120 11 62 17" /></svg></span></h2>
+        <p class="lede">The School of Education prepares teachers for schools and for special education. Its degrees are recognised by the National Council for Teacher Education and the Rehabilitation Council of India.</p>
+        <p>In the integrated degrees, school internships come in the third and fourth years.</p>
+        <p><a class="link" href={edu("/about")}>About the school</a></p>
+      </div>
+      <div class="words">
+        <h3 class="title">Beside children at Udaan</h3>
+        <p class="lede">Udaan is the school for children with special needs on our own campus. Student teachers practise here with the children and Udaan’s own educators.</p>
+        <p><a class="link" href="#udaan">See Udaan</a></p>
+      </div>
+      <div class="words">
+        <h3 class="title">With families in the villages</h3>
+        <p class="lede">Student teachers visit villages around the campus, look for children who need support and tell families where to find it.</p>
+        <p>In {village.name}, in May 2024, {village.text.charAt(0).toLowerCase() + village.text.slice(1)}</p>
+        <p><a class="link" href="#fieldwork">See the fieldwork</a></p>
+      </div>
+      {places.map((p, i) => (
+        <figure>
+          <Pic src={p.src} alt={p.alt} sizes="(min-width: 60rem) 48vw, 100vw" />
+          {places[i + 1] && <label class="corner" for={`page-${places[i + 1].id}`} title={`Turn to: ${places[i + 1].tab}`} aria-hidden="true"></label>}
+        </figure>
+      ))}
+    </div>
+  </div>
+  <dl class="small">{glance.map((g) => <div><dt>{g.term}</dt><dd>{g.text}</dd></div>)}</dl>
+</section>
+
+<style>
+  .about { padding-block: clamp(2.5rem, 4.2vw, 4.25rem); }
+  .book { --turn: 1s cubic-bezier(0.45, 0.05, 0.2, 1); }
+
+  /* Index tabs. The open one is the same paper as the page below it. */
+  fieldset { display: flex; justify-content: flex-end; align-items: flex-end; gap: 0.35rem; min-width: 0; margin: 0; padding: 0 clamp(0.75rem, 1.6vw, 1.75rem); border: 0; }
+  .hidden, input { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  fieldset label { position: relative; cursor: pointer; }
+  fieldset span { display: flex; align-items: center; min-height: 3rem; padding: 0.35rem 1.35rem 0.15rem; background: var(--board); color: var(--chalk); font-weight: 650; font-size: 1.125rem; line-height: 1.1; white-space: nowrap; transition: padding 0.25s var(--ease), background-color 0.25s, color 0.25s; }
+  fieldset label:hover span { padding-bottom: 0.45rem; }
+  fieldset input:checked + span { position: relative; z-index: 1; margin-bottom: -1px; padding-bottom: 0.65rem; background: var(--page); color: var(--red); box-shadow: 0 -1px 0 #14312a1f, 1px 0 0 #14312a1f, -1px 0 0 #14312a1f; }
+  fieldset input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 3px; }
+
+  .spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; perspective: 200rem; background: var(--page); box-shadow: 0 0 0 1px #14312a1f, 0.4rem 0.4rem 0 #fff, 0.4rem 0.4rem 0 1px #14312a29, 0.8rem 0.8rem 0 #fff, 0.8rem 0.8rem 0 1px #14312a29; }
+  /* The fold */
+  .spread::after { content: ""; position: absolute; z-index: 5; inset-block: 0; left: calc(50% - 3.5rem); width: 7rem; background: linear-gradient(90deg, transparent, #14312a2e 48%, #14312a4d 50%, #14312a1f 53%, transparent); pointer-events: none; }
+
+  /*
+   * One sheet is a photograph on its front and the next page's words on its back. Both
+   * turn on the fold together; each is hidden once it faces away.
+   */
+  .words, figure { grid-row: 1; min-width: 0; backface-visibility: hidden; transition: transform var(--turn), visibility 0s; }
+  .words { grid-column: 1; display: grid; align-content: center; justify-items: start; gap: 1.25rem; padding: clamp(2rem, 4.4vw, 4.75rem) clamp(2.75rem, 5vw, 5.5rem) clamp(2rem, 4.4vw, 4.75rem) clamp(1.5rem, 3.6vw, 4rem); background: var(--page); transform-origin: 100% 50%; }
+  figure { grid-column: 2; position: relative; min-height: 26rem; background: var(--page); transform-origin: 0 50%; }
+  figure :global(img) { position: absolute; inset: 0; object-position: 40% 50%; }
+  .words:nth-of-type(2) { z-index: 1; }
+  .words:nth-of-type(3) { z-index: 2; }
+  figure:nth-of-type(1) { z-index: 4; }
+  figure:nth-of-type(2) { z-index: 3; }
+  .book:has(label:nth-of-type(1) input:checked) .words:nth-of-type(n + 2),
+  .book:has(label:nth-of-type(2) input:checked) .words:nth-of-type(3) { transform: rotateY(180deg); visibility: hidden; transition: transform var(--turn), visibility 0s 1s; }
+  .book:has(label:nth-of-type(2) input:checked) figure:nth-of-type(1),
+  .book:has(label:nth-of-type(3) input:checked) figure:nth-of-type(-n + 2) { transform: rotateY(-180deg); visibility: hidden; transition: transform var(--turn), visibility 0s 1s; }
+  /* Pages lying under the open one stay out of reach of the keyboard and screen readers. */
+  .book:has(label:nth-of-type(2) input:checked) .words:nth-of-type(1),
+  .book:has(label:nth-of-type(3) input:checked) .words:nth-of-type(-n + 2),
+  .book:has(label:nth-of-type(1) input:checked) figure:nth-of-type(n + 2),
+  .book:has(label:nth-of-type(2) input:checked) figure:nth-of-type(3) { visibility: hidden; transition: transform var(--turn), visibility 0s 1s; }
+
+  /* The folded corner */
+  .corner { --fold: clamp(3.25rem, 4.6vw, 5rem); position: absolute; top: 0; right: 0; width: var(--fold); height: var(--fold); cursor: pointer; background: linear-gradient(45deg, #fffdf6 0 34%, #ddd5bd 49%, var(--page-2) 50%); box-shadow: -0.3rem 0.3rem 0.7rem #0a2e2566; transition: width 0.35s var(--ease), height 0.35s var(--ease); }
+  .corner:hover { width: calc(var(--fold) * 1.35); height: calc(var(--fold) * 1.35); }
+
+  /* The teacher's red pen */
+  .mark { position: relative; white-space: nowrap; }
+  .mark svg { position: absolute; left: -1%; top: 88%; width: 102%; height: 0.24em; overflow: visible; }
+  .mark path { fill: none; stroke: var(--red); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+  dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem var(--g); margin-top: clamp(2.5rem, 4vw, 4rem); padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  dt { font-weight: 650; }
+  dd { color: var(--soft); }
+
+  /* Narrow screens: a single page, photograph above words, turning on its left edge. */
+  @media (max-width: 59.99rem) {
+    .about { overflow-x: clip; }
+    .book { margin-right: 0.5rem; }
+    fieldset { justify-content: flex-start; padding-inline: 0; gap: 0.25rem; }
+    fieldset span { padding-inline: 0.9rem; font-size: 1.0625rem; }
+    .spread { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .spread::after { display: none; }
+    .words { grid-area: 2 / 1; align-content: start; padding: 1.75rem 1.4rem; transform-origin: 0 50%; }
+    figure { grid-area: 1 / 1; min-height: 0; aspect-ratio: 3 / 2; }
+    .words:nth-of-type(1) { z-index: 2; }
+    .words:nth-of-type(2) { z-index: 1; }
+    .words:nth-of-type(3) { z-index: 0; }
+    .book:has(label:nth-of-type(n) input:checked) .words:nth-of-type(n) { transform: none; }
+    .book:has(label:nth-of-type(2) input:checked) .words:nth-of-type(1),
+    .book:has(label:nth-of-type(3) input:checked) .words:nth-of-type(-n + 2) { transform: rotateY(-180deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .book { --turn: 0s; } .words, figure { transition: none !important; } }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .mark path { stroke-dasharray: 1; animation: edu-underline linear both; animation-timeline: view(); animation-range: cover 30% cover 48%; }
+      @keyframes edu-underline { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    }
+  }
+</style>

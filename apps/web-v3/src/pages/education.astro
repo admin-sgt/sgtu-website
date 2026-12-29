@@ -1,0 +1,40 @@
+---
+/**
+ * School of Education homepage. Its own design, in src/education/, inside the site's usual
+ * layout, with a subheader like the School of Law's. Everything it says is in src/education/content.ts,
+ * except the programme list, admission steps and contact details, which it shares with the site.
+ */
+import Shell from "@/education/Shell.astro";
+import Seo from "@/education/Seo.astro";
+import { seo } from "@/education/content";
+import Hero from "@/education/sections/Hero.astro";
+import Recruiters from "@/education/sections/Recruiters.astro";
+import Facts from "@/education/sections/Facts.astro";
+import About from "@/education/sections/About.astro";
+import Study from "@/education/sections/Study.astro";
+import Udaan from "@/education/sections/Udaan.astro";
+import Fieldwork from "@/education/sections/Fieldwork.astro";
+import Faculty from "@/education/sections/Faculty.astro";
+import Research from "@/education/sections/Research.astro";
+import News from "@/education/sections/News.astro";
+import Alumni from "@/education/sections/Alumni.astro";
+import Life from "@/education/sections/Life.astro";
+import Admission from "@/education/sections/Admission.astro";
+const path = "/education";
+---
+<Shell title={seo.title} description={seo.description} path={path}>
+  <Seo slot="head" path={path} />
+  <Hero />
+  <Recruiters />
+  <Facts />
+  <About />
+  <Study />
+  <Udaan />
+  <Fieldwork />
+  <Faculty />
+  <Research />
+  <News />
+  <Alumni />
+  <Life />
+  <Admission />
+</Shell>

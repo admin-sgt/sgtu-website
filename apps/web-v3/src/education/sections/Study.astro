@@ -1,0 +1,115 @@
+---
+/**
+ * Programmes, one tab for each starting point. On wide screens the list stays on the left
+ * and the chosen programme's focus, entry and fee show beside it, so the section keeps its
+ * height; on small screens each line opens in place. The tabs are radio buttons, so arrow
+ * keys work and no script is needed for them.
+ */
+import { live } from "@/data/site";
+import { programmes } from "@/data/programmes";
+import { details, feeUrl, starts } from "../content";
+const byId = new Map(programmes.map((p) => [p.id, p]));
+const url = (href: string) => (href.startsWith("http") ? href : live(href));
+---
+<section class="study on-page band" id="study" aria-labelledby="study-title" data-study>
+  <div class="top">
+    <h2 class="title" id="study-title">Programmes</h2>
+    <p class="doors"><a class="link" href={feeUrl}>Fees (PDF)</a><a class="link" href="/admissions">Scholarships</a></p>
+  </div>
+  <fieldset>
+    <legend>Where are you starting from?</legend>
+    {starts.map((s, i) => <label><input type="radio" name="study-start" checked={i === 0} /><span>{s.heading}</span></label>)}
+  </fieldset>
+  {starts.map((s, i) => (
+    <div class="panel" role="group" aria-label={s.heading}>
+      {s.ids.map((id, k) => {
+        const p = byId.get(id)!, d = details[id];
+        return (
+          <details name={`programme-${i}`} open={k === 0}>
+            <summary><b class="head">{p.degree}</b><span>{p.subject}</span><i class="plus" aria-hidden="true"></i></summary>
+            <div class="info">
+              <dl class="small">
+                <div><dt>Focus</dt><dd>{d.teach}</dd></div>
+                <div><dt>You need</dt><dd>{d.entry}</dd></div>
+                <div><dt>Duration</dt><dd>{p.duration}</dd></div>
+                <div><dt>Fee</dt><dd>{d.fee}</dd></div>
+              </dl>
+              {d.note && <p class="small soft">{d.note}</p>}
+              <p><a class="link" href={url(p.href)}>See this programme</a></p>
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  ))}
+</section>
+
+<style>
+  .study { padding-block: clamp(2.5rem, 4.2vw, 4.25rem); }
+  .top { margin-bottom: clamp(1.25rem, 1.8vw, 2rem); }
+
+  fieldset { display: flex; align-items: flex-end; gap: 0.35rem; min-width: 0; margin: 0; padding: 0; border: 0; border-bottom: 2px solid var(--board); }
+  legend, input { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  label { position: relative; cursor: pointer; }
+  label span { display: flex; align-items: center; min-height: 3rem; padding: 0.4rem 1.35rem 0.2rem; background: var(--page-2); font-weight: 650; font-size: 1.125rem; line-height: 1.1; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  label:hover span { color: var(--red); }
+  input:checked + span { background: var(--board); color: #fff; }
+  input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 3px; }
+
+  .panel { display: none; }
+  .study:has(label:nth-of-type(1) input:checked) .panel:nth-of-type(2),
+  .study:has(label:nth-of-type(2) input:checked) .panel:nth-of-type(3),
+  .study:has(label:nth-of-type(3) input:checked) .panel:nth-of-type(4),
+  .study:has(label:nth-of-type(4) input:checked) .panel:nth-of-type(5) { display: block; }
+
+  summary { display: flex; align-items: baseline; gap: 0.9rem; padding: 0.7rem 1rem 0.5rem 0; border-bottom: 1px solid var(--rule); line-height: 1.25; }
+  summary b { flex: none; width: 8.75rem; }
+  summary span { flex: 1; }
+  summary:hover { color: var(--red); }
+  .plus { align-self: center; color: var(--red); }
+  .info { display: grid; gap: 1.1rem; align-content: start; padding: 1.4rem 1.6rem 1.5rem; background: var(--page-2); }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem var(--g); }
+  dt { color: var(--soft); }
+  dd { font-weight: 600; }
+
+  @media (min-width: 60rem) {
+    /* The open line and the sheet beside it are one piece of paper. */
+    .panel { --list: 54%; position: relative; min-height: 23.5rem; }
+    details { width: var(--list); }
+    summary { padding-left: 1rem; }
+    details[open] > summary { background: var(--page-2); color: var(--red); cursor: default; }
+    .plus { display: none; }
+    .info { position: absolute; inset: 0 0 0 var(--list); gap: 0.9rem; padding: 1.4rem 1.75rem; overflow: auto; }
+    dl { grid-template-columns: 1fr 1.25fr; gap: 0.8rem 1.75rem; }
+  }
+  @media (min-width: 60rem) and (max-width: 79.99rem) { .panel { min-height: 25rem; } summary b { width: 7.75rem; } summary span { font-size: 1.0625rem; } }
+  @media (max-width: 47.99rem) {
+    fieldset { display: grid; grid-template-columns: 1fr 1fr; }
+    label span { justify-content: center; padding-inline: 0.5rem; font-size: 1.0625rem; text-align: center; white-space: normal; }
+    summary { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding-right: 0; }
+    summary b { width: auto; }
+    summary span { grid-row: 2; font-size: 1.0625rem; }
+    .plus { grid-area: 1 / 2 / 3; }
+    .info { padding: 1.25rem; }
+  }
+</style>
+
+<script>
+  const study = document.querySelector<HTMLElement>("[data-study]");
+  if (study) {
+    const wide = matchMedia("(min-width: 60rem)");
+    const panels = [...study.querySelectorAll<HTMLElement>(".panel")];
+    // Beside the list something is always chosen; stacked, every line starts closed.
+    const settle = () => panels.forEach((panel) => {
+      const lines = [...panel.querySelectorAll("details")];
+      if (!wide.matches) lines.forEach((line) => (line.open = false));
+      else if (!lines.some((line) => line.open)) lines[0].open = true;
+    });
+    settle();
+    wide.addEventListener("change", settle);
+    study.addEventListener("click", (e) => {
+      const line = (e.target as Element).closest("summary")?.parentElement as HTMLDetailsElement | null;
+      if (wide.matches && line?.open) e.preventDefault();
+    });
+  }
+</script>

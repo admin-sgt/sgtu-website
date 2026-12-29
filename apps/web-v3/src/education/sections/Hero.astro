@@ -1,0 +1,221 @@
+---
+/**
+ * A green board with the school's name on it, and a book. On arrival the cover swings
+ * open and the pages turn to a photograph printed across two pages; as the page scrolls,
+ * that spread grows until it fills the screen.
+ *
+ * Scroll progress is one custom property (--p, 0 to 1); CSS does the rest. With no
+ * JavaScript, or with reduced motion, the book simply lies open on the board.
+ */
+import { Image, getImage } from "astro:assets";
+import Pic from "../Pic.astro";
+import { pic } from "../content";
+import { site } from "@/data/site";
+const photo = { src: pic("method"), sizes: "100vw", quality: 76, max: 2000, eager: true };
+const board = (await getImage({ src: pic("board"), format: "webp", quality: 82 })).src;
+---
+<section class="hero on-board" id="top" aria-labelledby="hero-title" data-hero data-aia-avoid>
+  <div class="stage">
+    <img class="board" src={board} alt="" />
+    <div class="book">
+      <i class="shade" aria-hidden="true"></i>
+      <!-- Lying on the right: the back cover, its pages, and the right half of the picture. -->
+      <div class="leaf" aria-hidden="true"><i class="right cloth"></i><i class="right stack"></i><i class="right stack two"></i><i class="right paper"></i></div>
+      <div class="leaf" aria-hidden="true"><div class="pane right"><Pic {...photo} alt="" /></div></div>
+      <!-- What turns. Each sheet has a front, seen while it lies on the right, and a back, seen once it has come over. -->
+      <div class="leaf back" data-n="0" aria-hidden="true"><i class="left cloth"></i><i class="left stack"></i><i class="left stack two"></i></div>
+      <div class="leaf back" data-n="1" aria-hidden="true"><i class="left paper lined"></i></div>
+      <div class="leaf back" data-n="2" aria-hidden="true"><i class="left paper lined"></i></div>
+      <div class="leaf back last" data-n="3"><i class="left paper"></i><div class="pane left"><Pic {...photo} alt="Student teachers around a long table with the teaching models they have made, a solar system, a globe and a map of India, while their teacher holds up a circuit board" /></div></div>
+      <div class="leaf front" data-n="3" aria-hidden="true"><i class="right paper lined"></i></div>
+      <div class="leaf front" data-n="2" aria-hidden="true"><i class="right paper lined"></i></div>
+      <div class="leaf front" data-n="1" aria-hidden="true"><i class="right paper lined"></i></div>
+      <div class="leaf front" data-n="0" aria-hidden="true"><i class="right cloth"></i><p class="cover"><span>School of Education</span></p></div>
+      <i class="ribbon" aria-hidden="true"></i>
+    </div>
+
+    <div class="words">
+      <div class="intro">
+        <p class="lede">Teacher education in Gurugram: integrated B.Ed., B.Ed., M.Ed., special education and Ph.D. degrees, with teaching practice in real classrooms.</p>
+        <p class="doors"><a class="button" href="#study">See the programmes</a><a class="link" href={site.applyUrl}>Apply for 2027–28</a></p>
+        <div class="recognised">
+          <p id="recognised-by">Recognised by</p>
+          <ul aria-labelledby="recognised-by">
+            <li><span class="seal"><Image src={pic("marks/ncte")} alt="" height={200} loading="eager" /></span>National Council for <br />Teacher Education</li>
+            <li><span class="seal"><Image src={pic("marks/rci")} alt="" height={200} loading="eager" /></span>Rehabilitation <br />Council of India</li>
+          </ul>
+        </div>
+      </div>
+      <h1 id="hero-title">School of <span>Education</span></h1>
+    </div>
+    <p class="caption" aria-hidden="true">Student teachers with the models they made to teach with</p>
+  </div>
+</section>
+
+<style>
+  .hero { --p: 0; }
+  .stage {
+    /* The book: spine, outer edges, and how far the pages dip to the spine. In % of the stage. */
+    --spine: 73.5%; --reach: 23.5%; --head: 7%; --foot: 64%; --dip: 2.9%;
+    --edge: 0.75%; --edge-y: 1.5%; --tilt: -2.2deg;
+    --q: calc(1 - var(--p));
+    position: sticky; top: var(--collar); height: var(--room); min-height: 34rem; overflow: hidden;
+  }
+  .board { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  /*
+   * The book. Every layer fills the stage and is cut to its page by a clip path, so the
+   * same shapes can lie on the board and grow to the edges of the screen. --e and --ey are
+   * how far a layer shows beyond the picture: page margin, page edges, then the cover.
+   */
+  .book, .leaf, .leaf > i, .pane { position: absolute; inset: 0; }
+  .book { perspective: 170vw; perspective-origin: var(--spine) 42%; transform-origin: var(--spine) 40%; rotate: calc(var(--tilt) * var(--q)); }
+  .leaf { transform-origin: var(--spine) 50%; backface-visibility: hidden; }
+  .left, .right { --e: 0%; --ey: 0%; --lap: 0%; }
+  /* The left picture laps the fold a hair, and the paper goes, so no seam shows once it is full size. */
+  .pane.left { --lap: 0.2%; }
+  .leaf > i { opacity: calc(var(--q) * 12); }
+  .left {
+    clip-path: polygon(
+      calc((var(--spine) - (var(--reach) + var(--e)) * 1) * var(--q) + 0.0% * var(--p)) calc((var(--head) + var(--dip) * 0 - var(--ey)) * var(--q)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0.78) * var(--q) + 11.01% * var(--p)) calc((var(--head) + var(--dip) * -0.42 - var(--ey)) * var(--q)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0.52) * var(--q) + 24.02% * var(--p)) calc((var(--head) + var(--dip) * -0.6 - var(--ey)) * var(--q)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0.28) * var(--q) + 36.04% * var(--p)) calc((var(--head) + var(--dip) * -0.42 - var(--ey)) * var(--q)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0.12) * var(--q) + 44.04% * var(--p)) calc((var(--head) + var(--dip) * 0.1 - var(--ey)) * var(--q)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0.04) * var(--q) + 48.05% * var(--p)) calc((var(--head) + var(--dip) * 0.62 - var(--ey)) * var(--q)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0) * var(--q) + 50% * var(--p) + var(--lap)) calc((var(--head) + var(--dip) * 1 - var(--ey)) * var(--q)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0) * var(--q) + 50% * var(--p) + var(--lap)) calc((var(--foot) + var(--dip) * 1 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0.04) * var(--q) + 48.05% * var(--p)) calc((var(--foot) + var(--dip) * 0.62 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0.12) * var(--q) + 44.04% * var(--p)) calc((var(--foot) + var(--dip) * 0.1 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0.28) * var(--q) + 36.04% * var(--p)) calc((var(--foot) + var(--dip) * -0.42 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0.52) * var(--q) + 24.02% * var(--p)) calc((var(--foot) + var(--dip) * -0.6 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 0.78) * var(--q) + 11.01% * var(--p)) calc((var(--foot) + var(--dip) * -0.42 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) - (var(--reach) + var(--e)) * 1) * var(--q) + 0.0% * var(--p)) calc((var(--foot) + var(--dip) * 0 + var(--ey)) * var(--q) + 100% * var(--p))
+    );
+  }
+  .right {
+    clip-path: polygon(
+      calc((var(--spine) + (var(--reach) + var(--e)) * 1) * var(--q) + 100% * var(--p)) calc((var(--head) + var(--dip) * 0 - var(--ey)) * var(--q)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0.78) * var(--q) + 89.0% * var(--p)) calc((var(--head) + var(--dip) * -0.42 - var(--ey)) * var(--q)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0.52) * var(--q) + 76.0% * var(--p)) calc((var(--head) + var(--dip) * -0.6 - var(--ey)) * var(--q)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0.28) * var(--q) + 64.0% * var(--p)) calc((var(--head) + var(--dip) * -0.42 - var(--ey)) * var(--q)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0.12) * var(--q) + 56.0% * var(--p)) calc((var(--head) + var(--dip) * 0.1 - var(--ey)) * var(--q)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0.04) * var(--q) + 52.0% * var(--p)) calc((var(--head) + var(--dip) * 0.62 - var(--ey)) * var(--q)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0) * var(--q) + 50% * var(--p)) calc((var(--head) + var(--dip) * 1 - var(--ey)) * var(--q)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0) * var(--q) + 50% * var(--p)) calc((var(--foot) + var(--dip) * 1 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0.04) * var(--q) + 52.0% * var(--p)) calc((var(--foot) + var(--dip) * 0.62 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0.12) * var(--q) + 56.0% * var(--p)) calc((var(--foot) + var(--dip) * 0.1 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0.28) * var(--q) + 64.0% * var(--p)) calc((var(--foot) + var(--dip) * -0.42 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0.52) * var(--q) + 76.0% * var(--p)) calc((var(--foot) + var(--dip) * -0.6 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 0.78) * var(--q) + 89.0% * var(--p)) calc((var(--foot) + var(--dip) * -0.42 + var(--ey)) * var(--q) + 100% * var(--p)),
+      calc((var(--spine) + (var(--reach) + var(--e)) * 1) * var(--q) + 100% * var(--p)) calc((var(--foot) + var(--dip) * 0 + var(--ey)) * var(--q) + 100% * var(--p))
+    );
+  }
+  .cloth { --e: calc(var(--edge) * 1.9); --ey: calc(var(--edge-y) * 1.75); background: #7c231b; }
+  .stack { --e: calc(var(--edge) * 1.45); --ey: calc(var(--edge-y) * 1.3); background: #cfc6ab; }
+  .stack.two { --e: calc(var(--edge) * 1.2); --ey: calc(var(--edge-y) * 1.12); background: #ece6d3; }
+  .paper { --e: var(--edge); --ey: var(--edge-y); background: #fffdf6; }
+  .lined { background: repeating-linear-gradient(#fffdf6 0 1.55rem, #a9c3c8 0 calc(1.55rem + 1px)); }
+  /* The order the leaves turn in. */
+  .leaf { --n: 0; } [data-n="1"] { --n: 1; } [data-n="2"] { --n: 2; } [data-n="3"] { --n: 3; }
+  .front, .last ~ .front { visibility: hidden; }
+  .cover { position: absolute; left: calc(var(--spine) + var(--reach) * 0.13); width: calc(var(--reach) * 0.78); top: calc(var(--head) + 9%); height: calc(var(--foot) - var(--head) - 16%); display: grid; place-items: center; border: 2px solid #e9c987; outline: 1px solid #e9c987; outline-offset: -9px; color: #f0d59b; font: 600 clamp(1.25rem, 2.5vw, 2.75rem) / 1.05 var(--display); text-align: center; }
+  .cover span { max-width: 7em; }
+  .shade { position: absolute; left: calc(var(--spine) - var(--reach)); width: calc(var(--reach) * 2); top: calc(var(--head) + 4%); height: calc(var(--foot) - var(--head) - 3%); box-shadow: 0 1.4rem 1.6rem 0.4rem #04170fb3; opacity: calc(1 - var(--p) * 3); transform-origin: 100% 50%; }
+  .ribbon { position: absolute; left: calc(var(--spine) - 0.45rem); top: calc(var(--foot) + var(--dip)); width: 0.9rem; height: 4.2%; background: var(--red); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); opacity: calc(1 - var(--p) * 6); }
+
+  .pane :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; transform: translate(calc(var(--dx) * var(--q)), calc(var(--dy) * var(--q))) scale(calc(1 - var(--z) * var(--q))); }
+  .pane { --dx: 18.2%; --dy: -12%; --z: 0.33; }
+  /* The shade where the pages meet. */
+  .pane::after { content: ""; position: absolute; inset-block: 0; left: calc(var(--spine) * var(--q) + 50% * var(--p) - 7%); width: 7%; background: linear-gradient(90deg, transparent, #ffffff2e 45%, #0a2e2526 72%, #0a2e2599); opacity: var(--q); }
+  .pane.right::after { left: calc(var(--spine) * var(--q) + 50% * var(--p)); background: linear-gradient(270deg, transparent, #ffffff38 45%, #0a2e251a 72%, #0a2e2573); }
+
+  .words { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(1.75rem, 7vh, 4.5rem) var(--g) clamp(2.75rem, 7.5vh, 4.75rem); opacity: calc(1 - var(--p) * 2.6); }
+  .intro { max-width: min(36rem, 41vw); }
+  .doors { margin-top: 1.6rem; }
+  .doors > * { min-height: 3.375rem; }
+  .doors .button { background: var(--chalk); color: var(--ink); }
+  .doors .button:hover { background: #fff; color: var(--red); }
+  .recognised { margin-top: 1.6rem; font-size: 1.0625rem; line-height: 1.2; }
+  .recognised p { color: var(--soft); }
+  .recognised ul { display: flex; gap: 0.75rem 1.75rem; margin-top: 0.6rem; }
+  .recognised li { display: flex; align-items: center; gap: 0.7rem; font-weight: 600; white-space: nowrap; }
+  .seal { display: grid; place-items: center; flex: none; width: 4.25rem; height: 4.25rem; border-radius: 50%; background: #fff; }
+  .seal :global(img) { width: auto; max-width: none; height: 2.9rem; }
+  h1 { margin-left: -0.03em; font: 600 min(11.1vw, 27svh) / 0.8 var(--display); letter-spacing: -0.045em; white-space: nowrap; }
+  .caption { position: absolute; left: 0; bottom: 0; padding: 0.9rem 1.5rem 0.7rem var(--g); background: var(--page); color: var(--ink); font-size: 1.0625rem; opacity: 0; transform: translateY(100%); transition: transform 0.6s var(--ease), opacity 0.3s; }
+  .hero.is-open .caption { opacity: 1; transform: none; }
+
+  @media (min-width: 60rem) and (max-height: 52rem) {
+    .stage { --foot: 57%; --dip: 2.6%; }
+    .pane { --dy: -15%; }
+    .words { padding-top: 1.5rem; }
+    .doors, .recognised { margin-top: 1.1rem; }
+    .seal { width: 3.4rem; height: 3.4rem; } .seal :global(img) { height: 2.3rem; }
+  }
+
+  /* Portrait screens: the book lies across the top, and the name stands under it. */
+  @media (max-aspect-ratio: 1/1) {
+    .stage { --size: min(19.5vw, 13svh); --spine: 50%; --reach: 44%; --head: 4.4%; --foot: 35%; --dip: 1.4%; --edge: 1.3%; --edge-y: 0.75%; --tilt: -1.4deg; min-height: 36rem; }
+    .pane { --dx: -2.6%; --dy: -29.5%; --z: 0.56; }
+    .pane :global(img) { inset: 0 auto auto 50%; width: auto; height: 100%; max-width: none; aspect-ratio: 3 / 2; transform: translate(calc(-50% + var(--dx) * var(--q)), calc(var(--dy) * var(--q))) scale(calc(1 - var(--z) * var(--q))); }
+    .words { justify-content: flex-end; gap: 1.1rem; padding-bottom: 3.4rem; }
+    .intro { order: 2; max-width: 40rem; }
+    .intro .lede { font-size: clamp(1.0625rem, 2.6vw, 1.6rem); line-height: 1.35; }
+    .doors { flex-wrap: nowrap; margin-top: 1rem; }
+    .doors > * { flex: 1; min-height: 3.125rem; padding-inline: 0.4rem; font-size: 1.0625rem; white-space: nowrap; }
+    .doors .link::after { content: none; }
+    .recognised { margin-top: 1rem; font-size: 0.9375rem; line-height: 1.15; }
+    .recognised p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .recognised ul { gap: 1rem; margin: 0; }
+    .recognised li { gap: 0.5rem; }
+    .seal { width: 2.75rem; height: 2.75rem; } .seal :global(img) { height: 1.85rem; }
+    h1 { font-size: var(--size); line-height: 0.88; }
+    h1 span { display: block; }
+  }
+
+  @media (max-aspect-ratio: 1/1) and (min-width: 40rem) { .pane { --z: 0.42; --dx: -3.5%; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero.moves { height: 200svh; }
+    @media (max-width: 47.99rem) { .hero.moves { height: 160svh; } }
+    /* Opening: the cover comes over, two pages follow, and the picture settles last. */
+    .book { animation: edu-slide 1.7s 0.35s cubic-bezier(0.5, 0, 0.15, 1) backwards; }
+    @keyframes edu-slide { from { translate: calc(var(--from, -11%)) 0; } }
+    .front, .last ~ .front { visibility: visible; animation: edu-lift 1.15s calc(0.35s + var(--n) * 0.19s) cubic-bezier(0.45, 0.05, 0.2, 1) both; }
+    .back { animation: edu-land 1.15s calc(0.35s + var(--n) * 0.19s) cubic-bezier(0.45, 0.05, 0.2, 1) both; }
+    @keyframes edu-lift { from { transform: rotateY(0); } to { transform: rotateY(-180deg); visibility: hidden; } }
+    @keyframes edu-land { from { transform: rotateY(180deg); } to { transform: none; } }
+    .shade { animation: edu-spread 0.65s 0.85s var(--ease) backwards; }
+    @keyframes edu-spread { from { transform: scaleX(0.5); } }
+    .ribbon { animation: edu-drop 0.6s 1.75s var(--ease) backwards; transform-origin: 50% 0; }
+    @keyframes edu-drop { from { transform: scaleY(0); } }
+    .intro { animation: edu-come 0.9s 0.5s var(--ease) backwards; }
+    @keyframes edu-come { from { opacity: 0; } }
+    h1 { animation: edu-chalk 1.2s 0.1s var(--ease) both; }
+    @keyframes edu-chalk { from { clip-path: inset(-10% 100% -20% -2%); } to { clip-path: inset(-10% -2% -20% -2%); } }
+  }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  if (hero && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    hero.classList.add("moves");
+    const words = hero.querySelector<HTMLElement>(".words")!;
+    let queued = false;
+    const draw = () => {
+      queued = false;
+      const run = hero.offsetHeight - innerHeight;
+      // Fully open just before the page moves on, so scrolling never seems to stall.
+      const t = Math.min(1, Math.max(0, scrollY / run / 0.95));
+      const p = t * t * (3 - 2 * t);
+      hero.style.setProperty("--p", p.toFixed(4));
+      hero.classList.toggle("is-open", p > 0.96);
+      words.style.pointerEvents = p > 0.3 ? "none" : "";
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    words.addEventListener("focusin", () => { if (scrollY > innerHeight * 0.3) scrollTo(0, 0); });
+    draw();
+  }
+</script>

@@ -238,6 +238,12 @@ importers:
 
   apps/web-v3:
     dependencies:
+      '@fontsource-variable/anek-latin':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource-variable/eczar':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource-variable/stix-two-text':
         specifier: ^6.0.0
         version: 6.0.0
@@ -585,6 +591,12 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
+  '@fontsource-variable/anek-latin@6.0.1':
+    resolution: {integrity: sha512-ysir/2O2QJrUzVNodoqs8PBE2kfGS4NYR1kg+umPZckgE7hMoRz9EFwF87oEHzcGM1sPcNdZIlo7ibnw2xGWhw==}
+
+  '@fontsource-variable/eczar@6.0.0':
+    resolution: {integrity: sha512-kgk0zKhFOKMc3kaVUfEbFcdFoS80bKOMIrNRBHK3hmKMYfYit0q4JbAqy0cAfzHKFfvSIQdbI6sQh0pFNJ1f1g==}
+
   '@fontsource-variable/fraunces@5.3.0':
     resolution: {integrity: sha512-9BYGySn4AHEJdgp9Z28tQ3X+laJMEOITXkQarZXeloWQZDq5oOvXJ3kDA8c7MGIfpogIaZfjrQBqmda8POOCKA==}
 
@@ -593,6 +605,7 @@ packages:
 
   '@fontsource-variable/stix-two-text@6.0.0':
     resolution: {integrity: sha512-6RkO6cesPLQ2oodNorqighawG5T94jUmv3FwobcnP7jVxfhR2akVZP5oQP2J9Xiu4lV6VEsho/PIMIdBJQJ8YQ==}
+
   '@fontsource/big-shoulders-display@5.3.1':
     resolution: {integrity: sha512-ZHUcNr1424r9Rmwm48gEBizQn9iP30ZpTUUYwg2QJ/mluEBDU66XcN93MQACR9ONCIORa2P+XzVJO8XAHPhcKw==}
 
@@ -2764,11 +2777,16 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
+  '@fontsource-variable/anek-latin@6.0.1': {}
+
+  '@fontsource-variable/eczar@6.0.0': {}
+
   '@fontsource-variable/fraunces@5.3.0': {}
 
   '@fontsource-variable/inter@5.3.0': {}
 
   '@fontsource-variable/stix-two-text@6.0.0': {}
+
   '@fontsource/big-shoulders-display@5.3.1': {}
 
   '@img/colour@1.1.0':

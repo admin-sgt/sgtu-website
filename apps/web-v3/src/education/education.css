@@ -1,0 +1,87 @@
+/*
+ * School of Education: a self-contained design system. Every rule is limited to
+ * .edu, the wrapper in education/Shell.astro. The masthead, footer and assistant
+ * are the site's own and are left alone.
+ *
+ * Two things every teacher works with: the green board and the book. Dark sections
+ * are the board, lettered in chalk white; light sections are book pages. The red is
+ * the margin line of an exercise book, and marks what can be clicked.
+ * Type: Eczar for headings, Anek Latin for reading. Both were drawn in India.
+ */
+@import "@fontsource-variable/anek-latin/wght.css";
+@import "@fontsource-variable/eczar/wght.css";
+
+.edu {
+  --board: #124a3c;
+  --board-2: #1b5f4e;
+  --slate: #0a2e25;
+  --chalk: #f6f4ea;
+  --page: #fbf9f2;
+  --page-2: #efeadb;
+  --red: #b4281f;
+  --wood: #a56c3a;
+  --ink: #14312a;
+
+  --text: "Anek Latin Variable", "Helvetica Neue", Arial, sans-serif;
+  --display: "Eczar Variable", Georgia, serif;
+
+  --g: clamp(1.25rem, 3.2vw, 3.5rem);
+  --air: clamp(3.5rem, 6.4vw, 6.5rem);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+
+  position: relative;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 clamp(1.125rem, 1.04rem + 0.32vw, 1.3125rem) / 1.5 var(--text);
+  color-scheme: light;
+}
+
+/* What stays at the top of the screen, as on the School of Law page. */
+html:has(.edu) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthead) + var(--bar)); --room: calc(100svh - var(--collar)); scroll-padding-top: var(--collar); }
+@media (min-width: 48rem) and (max-height: 48rem) { html:has(.edu) { --bar: 2.625rem; } }
+
+/* Clear the university's element styles inside the page. */
+:where(.edu) :is(h1, h2, h3, h4) { font: inherit; color: inherit; letter-spacing: normal; }
+:where(.edu) :is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; }
+:where(.edu) :is(ul, ol) { list-style: none; }
+:where(.edu) a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; }
+:where(.edu) a:hover { color: inherit; text-decoration-thickness: 3px; }
+:where(.edu) picture { display: contents; }
+.edu [id], .edu :target { scroll-margin-top: 0; }
+:where(.edu) .fill { display: block; width: 100%; height: 100%; object-fit: cover; }
+:where(.edu) ::selection { background: var(--red); color: #fff; }
+:where(.edu) :focus-visible { outline: 3px solid var(--focus, var(--red)); outline-offset: 4px; box-shadow: none; }
+:where(.edu) .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Grounds */
+:where(.edu) .on-page { background: var(--page); --rule: #14312a33; --soft: #4a5f57; }
+:where(.edu) .on-page-2 { background: var(--page-2); --rule: #14312a3d; --soft: #46594f; }
+:where(.edu) .on-board { background: var(--board); color: var(--chalk); --rule: #f6f4ea47; --soft: #d3e2d8; --focus: #fff; }
+:where(.edu) .band { padding: var(--air) var(--g); }
+
+/* Type */
+:where(.edu) .title { font: 620 clamp(2.125rem, 3.7vw, 4rem) / 1.02 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+:where(.edu) .head { font: 620 clamp(1.25rem, 1.55vw, 1.625rem) / 1.2 var(--display); letter-spacing: -0.005em; }
+:where(.edu) .lede { font-size: clamp(1.25rem, 1.6vw, 1.6875rem); line-height: 1.4; text-wrap: pretty; }
+:where(.edu) .small { font-size: clamp(1rem, 0.97rem + 0.12vw, 1.0938rem); line-height: 1.4; }
+:where(.edu) .soft { color: var(--soft); }
+:where(.edu) .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem var(--g); margin-bottom: clamp(1.5rem, 2.6vw, 2.75rem); }
+
+/* Actions */
+:where(.edu) :is(.button, .link) { display: inline-flex; align-items: center; justify-content: center; gap: 0.55em; min-height: 3.125rem; padding: 0.5rem 1.4rem 0.35rem; font-weight: 650; font-size: 1.125rem; line-height: 1.15; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
+:where(.edu) .button { background: var(--red); color: #fff; }
+:where(.edu) .button:hover { background: var(--slate); color: #fff; }
+:where(.edu) .on-board .button:hover { background: var(--chalk); color: var(--ink); }
+:where(.edu) .link { box-shadow: inset 0 0 0 2px currentColor; }
+:where(.edu) .link::after { content: ""; flex: none; width: 0.95em; height: 0.7em; margin-top: -0.15em; background: currentColor; clip-path: polygon(0 41%, 74% 41%, 48% 10%, 60% 0, 100% 50%, 60% 100%, 48% 90%, 74% 59%, 0 59%); transition: transform 0.25s var(--ease); }
+:where(.edu) .link:hover::after { transform: translateX(0.2em); }
+:where(.edu) .link:hover { background: var(--board); color: #fff; }
+:where(.edu) .on-board .link:hover { background: var(--chalk); color: var(--ink); }
+:where(.edu) .doors { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+:where(.edu) summary { cursor: pointer; list-style: none; }
+:where(.edu) summary::-webkit-details-marker { display: none; }
+:where(.edu) .plus { flex: none; width: 1.05rem; height: 1.05rem; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat; transition: transform 0.35s var(--ease); }
+:where(.edu) details[open] > summary .plus { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: no-preference) { html:has(.edu) { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { .edu *, .edu *::before, .edu *::after { transition: none !important; animation: none !important; } }
