@@ -1,0 +1,28 @@
+---
+import { Image } from "astro:assets";
+import { conference } from "../content";
+import { pic } from "../pic";
+---
+<section class="about on-plaster" id="about" aria-labelledby="about-title">
+  <figure>
+    <Image src={pic("photo/spine-model")} alt="Four students in white coats compare a model of the spine with the back of a volunteer lying face down" widths={[640, 1000, 1500, 2000]} sizes="(min-width: 64rem) 58vw, 100vw" class="fill" />
+  </figure>
+  <div class="say">
+    <h2 class="title" id="about-title">Taught in the laboratory, tested on the ward</h2>
+    <p class="lead">The faculty opened in 2013. It trains physiotherapists from their first year to a doctorate, with clinical practice at SGT Hospital, a multi-specialty hospital of more than 800 beds.</p>
+    <p>Students work with patients in six departments and go out to health centres, villages and sports grounds. The faculty is a member of the Haryana State Council of Physiotherapy.</p>
+    <p class="meet"><a class="go" href={conference.href}>{conference.title}</a> {conference.text}. {conference.when}.</p>
+  </div>
+</section>
+
+<style>
+  .about { display: grid; }
+  figure { overflow: hidden; aspect-ratio: 16 / 10; }
+  figure :global(img) { object-position: 50% 30%; }
+  .say { display: grid; align-content: center; gap: 0.9rem; padding: 2rem var(--g) 2.25rem; }
+  .say p { max-width: 38em; font-size: 1.0625rem; line-height: 1.5; }
+  .say .lead { font-size: 1.1875rem; }
+  .title { font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.9rem); }
+  .meet { margin-top: 0.4rem; padding: 0.15rem 0 0.15rem 1.1rem; border-left: 4px solid var(--muscle); }
+  @media (min-width: 64rem) { .about { grid-template-columns: 1fr 1fr; } figure { position: relative; aspect-ratio: auto; min-height: 27rem; } figure :global(img) { position: absolute; inset: 0; } .say { padding-left: clamp(2rem, 4vw, 4rem); } }
+</style>

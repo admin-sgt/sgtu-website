@@ -1,0 +1,31 @@
+---
+/**
+ * One row that passes by on its own, without an end. Give it a single list.
+ * `speed` is in pixels a second, and below zero the row runs the other way.
+ */
+interface Props { label: string; speed?: number }
+const { label, speed = 48 } = Astro.props;
+---
+<div class="passing" role="region" tabindex="0" aria-label={label} data-band data-speed={speed}>
+  <div class="run"><slot /></div>
+</div>
+
+<style>
+  .passing { overflow-x: auto; scrollbar-width: thin; }
+  .passing:focus-visible { outline-offset: -3px; }
+  .run { display: flex; width: max-content; }
+  .run > :global(ul), .run > :global(ol) { --between: clamp(1rem, 2vw, 2rem); position: relative; display: flex; flex: none; gap: var(--between); padding-right: var(--between); }
+  .run :global(li) { flex: none; }
+  .run :global(li[hidden]) { display: none; }
+  .run :global(img) { user-select: none; }
+  .passing:not(.live) .run > :global(*), .short .run > :global(*) { padding-inline: var(--g); }
+  .live { overflow: hidden; touch-action: pan-y pinch-zoom; cursor: grab; }
+  .live.held { cursor: grabbing; user-select: none; }
+  .live .run { will-change: transform; }
+  .short { cursor: auto; }
+</style>
+
+<script>
+  import { pass } from "./scripts/passing";
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll<HTMLElement>("[data-band]").forEach(pass);
+</script>
