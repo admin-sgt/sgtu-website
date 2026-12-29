@@ -204,7 +204,7 @@
 /* Alumni — polished testimonial cards */
 .eng-root .acards { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: clamp(28px, 3vw, 44px); }
 @media (min-width: 40rem) { .eng-root .acards { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 64rem) { .eng-root .acards { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 64rem) { .eng-root .acards { grid-template-columns: repeat(4, 1fr); } .eng-root .acard { padding: 24px 22px; gap: 16px; } .eng-root .acard blockquote { font-size: clamp(16px, 1vw, 18px); } }
 .eng-root .acard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 30px 28px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 2px 4px rgba(11,18,32,.05); transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
 .eng-root .acard:hover { transform: translateY(-5px); box-shadow: 0 22px 46px -18px rgba(11,18,32,.28); }
 .eng-root .acard blockquote { margin: 0; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.45; color: var(--ink); font-weight: 500; text-wrap: pretty; }
