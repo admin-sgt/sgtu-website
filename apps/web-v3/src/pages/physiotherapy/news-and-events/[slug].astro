@@ -1,0 +1,38 @@
+---
+import Image from "@/components/Photo.astro";
+import Shell from "@/physiotherapy/Shell.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import Prose from "@/physiotherapy/parts/Prose.astro";
+import type { Dated } from "@/data/stories";
+import { newsPath, stories } from "@/physiotherapy/data/stories";
+import { steps } from "@/lib/steps";
+export const getStaticPaths = () => stories.map((s) => ({ params: { slug: s.slug }, props: { s, others: [...stories.filter((o) => o !== s && o.topic === s.topic), ...stories.filter((o) => o !== s && o.topic !== s.topic)].slice(0, 3) } }));
+type Props = { s: Dated; others: Dated[] };
+const { s, others } = Astro.props;
+const photo = s.photo!, url = new URL(s.href, Astro.site).href, gallery = s.gallery ?? [];
+---
+<Shell title={s.title} description={s.summary} path={s.href} within="life" photo={photo.src} alt={photo.alt} trail={[{ label: "News and events", href: newsPath }]} about={[{ "@type": "NewsArticle", "@id": url, url, headline: s.title, description: s.summary, datePublished: s.date, image: new URL(photo.src.src, Astro.site).href }]}>
+  <article>
+    <header class:list={["on-drape", photo.poster && "whole"]}>
+      <div><Crumbs trail={[{ label: "News and events", href: newsPath }]} /><h1>{s.title}</h1><p class="when">{s.when} / {s.topic}</p></div>
+      <Image src={photo.src} alt={photo.alt} widths={steps(700, 1200, 1700).filter((w) => w <= photo.src.width).concat(photo.src.width < 700 ? [photo.src.width] : [])} sizes="(min-width: 64rem) 60vw, 100vw" loading="eager" fetchpriority="high" />
+    </header>
+    <div class="body on-sheet"><p class="stand">{s.summary}</p><Prose text={s.text} /></div>
+    {gallery.length > 0 && <section class="gallery on-tray" aria-label="Photographs">{gallery.map((g) => <Image src={g.src} alt={g.alt} widths={[500, Math.min(1200, g.src.width)]} sizes="(min-width: 48rem) 33vw, 100vw" class:list={[g.poster && "poster"]} style={`--r:${g.src.width / g.src.height}`} />)}</section>}
+  </article>
+  <section class="others on-plaster" aria-labelledby="others-title">
+    <div class="row"><h2 class="head" id="others-title">More from the faculty</h2><a class="go" href={newsPath}>All news and events</a></div>
+    <ul>{others.map((o) => <li><Image src={o.photo!.src} alt="" widths={steps(300, 600)} sizes="(min-width: 48rem) 30vw, 40vw" /><div><p class="when">{o.when}</p><h3><a href={o.href}>{o.title}</a></h3></div></li>)}</ul>
+  </section>
+  <More />
+</Shell>
+<style>
+  header { display: grid; } header > div { display: grid; gap: 1rem; align-content: space-between; padding: 1.25rem var(--g) 1.5rem; } header > :global(picture > img) { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 3 / 2; } .whole > :global(picture > img) { object-fit: contain; background: var(--deep); }
+  h1 { font: 500 clamp(2.2rem, 1.2rem + 3.6vw, 4.9rem) / 1.02 var(--display); letter-spacing: -0.042em; text-wrap: balance; } .when { color: var(--soft); font-weight: 600; font-size: 1rem; }
+  .body { display: grid; gap: 1.5rem var(--gap); padding: clamp(2.25rem, 4.5vw, 4rem) var(--g); } .stand { font: 480 clamp(1.35rem, 1.1rem + 0.9vw, 2rem) / 1.25 var(--display); letter-spacing: -0.02em; color: var(--muscle); text-wrap: balance; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-block: 0.5rem; } .gallery :global(img) { flex: var(--r) 1 calc(var(--r) * 15rem); min-width: 0; object-fit: cover; } .gallery :global(.poster) { object-fit: contain; }
+  .others { padding: clamp(2rem, 3.5vw, 3rem) var(--g); } .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1.1rem; } .others ul { display: grid; gap: 1.25rem var(--gap); } .others li { position: relative; display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; align-items: center; } .others li :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; } h3 { font: 560 1.3rem / 1.2 var(--display); letter-spacing: -0.02em; } h3 a { text-decoration: none; } h3 a::after { content: ""; position: absolute; inset: 0; } h3 a:hover { text-decoration: underline; }
+  @media (min-width: 48rem) { .others ul { grid-template-columns: repeat(3, 1fr); } .others li { grid-template-columns: 1fr; align-content: start; } }
+  @media (min-width: 64rem) { header { grid-template-columns: 40fr 60fr; height: min(calc(var(--room) - 4rem), 42rem); } header > :global(picture > img) { min-height: 0; aspect-ratio: auto; } .body { grid-template-columns: 4fr 7fr; } .stand { position: sticky; top: calc(var(--collar) + 2rem); align-self: start; max-width: 15em; } }
+</style>

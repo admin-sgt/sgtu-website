@@ -1,0 +1,10 @@
+---
+import type { Block } from "@/data/stories";
+type Props = { text: Block[] };
+const { text } = Astro.props;
+---
+<div class="reading">{text.map((b, i) => typeof b === "string" ? <p class:list={[i === 0 && "lead"]}>{b}</p> : "h" in b ? <h2>{b.h}</h2> : <ul>{b.ul.map((l) => <li>{l}</li>)}</ul>)}</div>
+<style>
+  .reading { display: grid; gap: 1.1rem; align-content: start; max-width: 40rem; } h2 { margin-top: 0.75rem; font: 560 clamp(1.4rem, 1.2rem + 0.7vw, 1.9rem) / 1.2 var(--display); letter-spacing: -0.02em; }
+  li { position: relative; padding: 0.55rem 0 0.55rem 1.4rem; border-top: 1px solid var(--rule); } li::before { content: ""; position: absolute; left: 0; top: 1.15em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--muscle); } li:last-child { border-bottom: 1px solid var(--rule); }
+</style>

@@ -1,0 +1,20 @@
+---
+/** A low band between two sections with one machine at work in it and one thing said about it. */
+import Machine from "./Machine.astro";
+interface Props { id: "dynamometer" | "diathermy"; name: string; title: string; text: string; alt: string; side?: "left" | "right" }
+const { id, name, title, text, alt, side = "right" } = Astro.props;
+---
+<section class:list={["show", "on-drape", side]} aria-labelledby={`show-${id}`}>
+  <div class="say"><h2 id={`show-${id}`}>{title}</h2><p>{text}</p></div>
+  <div class="on"><Machine id={id} name={name} alt={alt} sizes="(min-width: 64rem) 46rem, 100vw" /></div>
+</section>
+
+<style>
+  .show { position: relative; z-index: 1; display: grid; align-items: center; gap: 0 var(--gap); padding: 0 var(--g); overflow: clip; background: radial-gradient(60% 90% at var(--lit) 46%, #2c746b 0%, #1d554f 48%, var(--drape) 100%); color: var(--bone); --lit: 72%; }
+  .left { --lit: 28%; }
+  h2 { max-width: 8.5em; font: 480 clamp(2.5rem, 5.6vw, 5.75rem) / 1 var(--display); letter-spacing: -0.035em; text-wrap: balance; }
+  p { max-width: 29em; margin-top: 1.5rem; font-size: clamp(1.0625rem, 1.3vw, 1.3125rem); line-height: 1.5; }
+  .on :global(.machine) { height: clamp(24rem, 38vw, 36rem); margin-inline: auto; }
+  @media (min-width: 64rem) { .show { grid-template-columns: 1fr 1.05fr; } .left { grid-template-columns: 1.05fr 1fr; } .left .say { order: 1; } .on { padding-block: 0.75rem; } }
+  @media (max-width: 63.99rem) { .show { --lit: 50%; padding-top: 3rem; } .on { margin-inline: calc(var(--g) * -1); } .on :global(.machine) { height: auto; width: min(100%, 38rem); } #show-diathermy { max-width: none; } .on:has([data-exhibit="diathermy"]) :global(.machine) { width: min(84%, 30rem); } }
+</style>

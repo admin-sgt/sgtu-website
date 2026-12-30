@@ -1,0 +1,59 @@
+---
+/**
+ * An anatomical plate: one standing figure with names led off to either side. A line passes over it and back,
+ * and turns muscle to bone as it goes. On a phone the names become a numbered key beneath the figure.
+ */
+import Image from "@/components/Photo.astro";
+import { pic } from "../pic";
+import type { Mark } from "../data/courses";
+import { steps } from "@/lib/steps";
+type Props = { marks: Mark[]; tag?: "h2" | "h3"; /** The figure is seen at once. */ first?: boolean };
+const { marks, tag: Tag = "h3", first } = Astro.props;
+const muscle = pic("render/plate-muscle"), bone = pic("render/plate-bone");
+const key = [...marks].sort((a, b) => a.y - b.y);
+---
+<div class="plate">
+  <div class="body">
+    <Image src={muscle} alt="A standing anatomical figure, half in muscle and half in bone" widths={steps(420, 700, 1012)} sizes="(min-width: 64rem) 25rem, (min-width: 30rem) 21rem, 74vw" loading={first ? "eager" : "lazy"} fetchpriority={first ? "high" : undefined} />
+    <div class="under" aria-hidden="true"><Image src={bone} alt="" widths={steps(420, 700, 1012)} sizes="(min-width: 64rem) 25rem, (min-width: 30rem) 21rem, 74vw" loading={first ? "eager" : "lazy"} /></div>
+    <i class="edge" aria-hidden="true"></i>
+    {key.map((m, i) => <i class:list={["dot", m.side]} style={`--x:${m.x}%;--y:${m.y}%;--i:${i}`} aria-hidden="true"><b>{i + 1}</b></i>)}
+  </div>
+  <ol>{key.map((m, i) => (
+    <li class={m.side} style={`--y:${m.y}%;--i:${i}`}><span class="n" aria-hidden="true">{i + 1}</span><div><Tag class="t">{m.href ? <a href={m.href}>{m.t}</a> : m.t}</Tag>{m.note && <p>{m.note}</p>}</div></li>
+  ))}</ol>
+</div>
+<style>
+  .plate { --fig: min(74vw, 22rem); position: relative; }
+  .body { position: relative; width: var(--fig); aspect-ratio: 1012 / 1590; margin-inline: auto; }
+  .body :global(img), .under { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* The muscle is cut away exactly where the bone is shown, so neither shows through the other. */
+  .body > :global(picture > img) { clip-path: inset(0 0 0 50%); animation: strip 13s ease-in-out infinite alternate; }
+  .under { clip-path: inset(0 50% 0 0); animation: bare 13s ease-in-out infinite alternate; }
+  .edge { position: absolute; top: -1%; bottom: 0; left: 50%; width: 1px; background: linear-gradient(transparent, var(--bone) 8% 92%, transparent); opacity: 0.55; animation: edge 13s ease-in-out infinite alternate; }
+  @keyframes strip { 0%, 8% { clip-path: inset(0 0 0 0); } 92%, 100% { clip-path: inset(0 0 0 100%); } }
+  @keyframes bare { 0%, 8% { clip-path: inset(0 100% 0 0); } 92%, 100% { clip-path: inset(0 0 0 0); } }
+  @keyframes edge { 0%, 8% { left: 0; } 92%, 100% { left: 100%; } }
+  .dot { position: absolute; left: var(--x); top: var(--y); }
+  .dot b { position: absolute; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; margin: -0.8rem; border-radius: 50%; background: var(--bone); color: var(--ink); font: 700 0.8125rem / 1 var(--text); font-variant-numeric: lining-nums; }
+  ol { display: grid; margin-top: 1.5rem; }
+  li { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.8rem; padding-block: 0.7rem; border-top: 1px solid var(--rule); }
+  .n { font: 700 0.9375rem / 1.6 var(--text); color: var(--soft); font-variant-numeric: lining-nums; }
+  .t { font: 560 1.2rem / 1.25 var(--display); letter-spacing: -0.015em; } .t a { text-decoration-thickness: 1px; }
+  li p:not(.t) { margin-top: 0.15rem; font-size: 0.9375rem; line-height: 1.4; color: var(--soft); }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .plate { display: grid; grid-template-columns: 20rem 1fr; gap: 2rem; align-items: center; } .plate { --fig: 20rem; } ol { margin: 0; } }
+  @media (min-width: 64rem) {
+    .plate { --fig: min(30rem, calc((var(--room) - 9rem) * 0.636)); --arm: 3.5rem; }
+    .body { position: relative; }
+    ol { position: absolute; inset: 0; display: block; margin: 0; }
+    li { position: absolute; top: var(--y); display: block; width: calc(50% - var(--fig) / 2 - var(--arm) - 0.9rem); padding: 0; border: 0; transform: translateY(-50%); }
+    li.l { left: 0; text-align: right; } li.r { right: 0; }
+    .n, .dot b { display: none; }
+    .t { font-size: clamp(1.25rem, 0.9rem + 0.85vw, 1.85rem); }
+    .dot::before { content: ""; position: absolute; width: 9px; height: 9px; margin: -4.5px; border: 2px solid var(--bone); border-radius: 50%; background: var(--ground, var(--deep)); }
+    .dot::after { content: ""; position: absolute; top: -0.5px; height: 1px; background: var(--bone); }
+    .dot.l { left: 0; width: var(--x); } .dot.l::before { left: 100%; } .dot.l::after { right: 7px; left: calc(-1 * var(--arm)); }
+    .dot.r { right: 0; } .dot.r::before { left: 0; } .dot.r::after { left: 7px; right: calc(-1 * var(--arm)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .body > :global(picture > img), .under, .edge { animation: none; } }
+</style>

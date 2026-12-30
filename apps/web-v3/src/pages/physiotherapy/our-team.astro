@@ -1,0 +1,57 @@
+---
+/** Everyone who teaches here: the dean and heads first, then the faculty, narrowed by field. */
+import Image from "@/components/Photo.astro";
+import Shell from "@/physiotherapy/Shell.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import { path } from "@/physiotherapy/content";
+import { fields } from "@/physiotherapy/people";
+import { team } from "@/physiotherapy/data/profiles";
+import { pic } from "@/physiotherapy/pic";
+const heads = team.slice(0, 6), rest = team.slice(6);
+---
+<Shell title="Our team" description={`Meet the ${team.length} members of the Faculty of Physiotherapy at SGT University: the Dean, heads of department and teachers, with their fields and research.`} path={`${path}/our-team`} within="faculty">
+  <section class="lead-team on-drape" aria-labelledby="page-title">
+    <header><div><Crumbs /><h1 class="title" id="page-title">The hands that teach</h1></div><p class="lead">{team.length} physiotherapists who treat, research and teach.</p></header>
+    <ul>{heads.map((p, i) => <li style={`--i:${i}`}><a href={p.href}><Image src={pic(`people/${p.photo}`)} alt="" width={360} height={360} loading="eager" /><h2>{p.name}</h2></a><p class="role">{p.role}</p></li>)}</ul>
+  </section>
+  <section class="all on-sheet" aria-labelledby="all-title" data-team>
+    <header><h2 class="title" id="all-title">Faculty</h2>
+      <div class="pick" role="group" aria-label="Show one field" hidden><button type="button" data-field="" aria-pressed="true">All</button>{fields.map((f) => <button type="button" data-field={f} aria-pressed="false">{f}</button>)}<span class="sr" role="status"></span></div>
+    </header>
+    <ul>{rest.map((p) => <li data-fields={p.fields.join("|")}><a href={p.href}><Image src={pic(`people/${p.photo}`)} alt="" width={360} height={360} /><h3>{p.name}</h3></a><p class="role">{p.role}</p><p class="soft">{p.interests}</p></li>)}</ul>
+  </section>
+  <More />
+</Shell>
+<style>
+  .lead-team { padding: 1.25rem 0 2.25rem; background: linear-gradient(#1b514b, var(--drape) 60%); overflow: hidden; }
+  header { display: grid; gap: 0.75rem var(--gap); padding-inline: var(--g); } h1.title { margin-top: 0.6rem; font-size: clamp(2.4rem, 1rem + 5vw, 6rem); letter-spacing: -0.045em; }
+  .lead { max-width: 20em; color: var(--soft); }
+  .lead-team ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; margin-top: 1.75rem; padding-inline: var(--g); }
+  li a { text-decoration: none; } li :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform 0.5s var(--ease); } li a:hover :global(img) { transform: translateY(-0.4rem); } li a:hover :is(h2, h3) { text-decoration: underline; text-underline-offset: 0.18em; }
+  li h2, li h3 { margin-top: 0.7rem; font: 560 1.2rem / 1.2 var(--display); letter-spacing: -0.015em; } .role { margin-top: 0.2rem; font-size: 0.9375rem; line-height: 1.4; } .lead-team .role { color: var(--soft); } li .soft { font-size: 0.9375rem; line-height: 1.4; }
+  .all { padding-block: clamp(2.25rem, 4vw, 3.5rem); } .all .title { font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.9rem); }
+  .pick { display: flex; gap: 0.25rem; margin-inline: calc(-1 * var(--g)); padding-inline: calc(var(--g) - 0.75rem); overflow-x: auto; scrollbar-width: none; } .pick[hidden] { display: none; }
+  .pick button { min-height: 2.75rem; padding-inline: 0.75rem; font-size: 1rem; font-weight: 600; white-space: nowrap; color: var(--soft); border-bottom: 3px solid transparent; } .pick button:hover, .pick [aria-pressed="true"] { color: var(--ink); } .pick [aria-pressed="true"] { border-color: var(--muscle); } .pick button:focus-visible { outline-offset: -3px; }
+  .all ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 1rem; margin-top: 1.5rem; padding-inline: var(--g); }
+  @media (min-width: 40rem) { .lead-team ul { grid-template-columns: repeat(3, 1fr); } .all ul { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 64rem) {
+    header { grid-template-columns: 1fr auto; align-items: end; } .lead { padding-bottom: 0.5rem; }
+    /* The line-up steps down from the Dean, as a hand opens. */
+    .lead-team ul { grid-template-columns: 1.75fr 1.4fr 1.2fr 1.1fr 1.1fr 1.1fr; align-items: end; gap: 1.25rem; } .lead-team li:first-child h2 { font-size: 1.9rem; } .lead-team li:nth-child(2) h2 { font-size: 1.5rem; } .lead-team li p { min-height: 5.5rem; }
+    .all ul { grid-template-columns: repeat(5, 1fr); gap: 2rem var(--gap); }
+  }
+  @media (prefers-reduced-motion: reduce) { li :global(img) { transition: none; } }
+</style>
+<script>
+  const box = document.querySelector<HTMLElement>("[data-team]")!, bar = box.querySelector<HTMLElement>(".pick")!, keys = [...bar.querySelectorAll("button")], rows = [...box.querySelectorAll<HTMLElement>("[data-fields]")], say = bar.querySelector("[role=status]")!;
+  bar.hidden = false;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  keys.forEach((b) => b.addEventListener("click", () => {
+    const f = b.dataset.field!, was = new Map(rows.filter((r) => !r.hidden).map((r) => [r, r.getBoundingClientRect()])); let n = 0;
+    keys.forEach((k) => k.setAttribute("aria-pressed", String(k === b)));
+    for (const r of rows) { r.hidden = !!f && !r.dataset.fields!.split("|").includes(f); if (!r.hidden) n++; }
+    say.textContent = `${n} shown`; if (calm) return;
+    for (const r of rows) if (!r.hidden) { const a = was.get(r), z = r.getBoundingClientRect(); r.animate(a ? [{ transform: `translate(${a.left - z.left}px, ${a.top - z.top}px)` }, { transform: "none" }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "cubic-bezier(.3,.7,.1,1)" }); }
+  }));
+</script>

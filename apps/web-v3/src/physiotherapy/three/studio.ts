@@ -7,7 +7,8 @@ import * as THREE from "three";
 const phone = matchMedia("(max-width: 47.99rem)").matches;
 export const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let shared: { gl: THREE.WebGLRenderer; room: THREE.Texture; bench: THREE.Texture } | undefined;
+const views = new Set<View>();
+let shared: { gl: THREE.WebGLRenderer; room: THREE.Texture; bench: THREE.Texture; clinic: THREE.Texture } | undefined;
 /** Softboxes in a dark room, which is what the wet highlights on muscle and the edges of steel reflect. */
 function room(gl: THREE.WebGLRenderer, bright = false) {
   const s = new THREE.Scene(); s.background = bright ? new THREE.Color(0.42, 0.45, 0.44) : new THREE.Color(0.075, 0.095, 0.092);
@@ -20,13 +21,27 @@ function room(gl: THREE.WebGLRenderer, bright = false) {
   else { box(-4.5, 4.5, 5, 4.2, 4.2, [1, 0.93, 0.84], 9); box(6, 3, -3.5, 3, 5, [0.86, 0.94, 1], 11); box(-6, 1.5, -4.5, 1.6, 6, [0.86, 0.95, 1], 6); box(4.5, -0.5, 6.5, 2.4, 2.4, [1, 0.92, 0.84], 1.6); box(0, 8, 0, 5, 5, [1, 1, 1], 2.4); box(0, -6, 0, 9, 9, [0.75, 0.86, 0.82], 0.35); }
   const p = new THREE.PMREMGenerator(gl), t = p.fromScene(s, 0.02).texture; p.dispose(); return t;
 }
+/** A treatment room by day: panels in the ceiling, tall windows on one side and a door-dark end. White enamel shows all of it. */
+function clinic(gl: THREE.WebGLRenderer) {
+  const s = new THREE.Scene(), add = (w: number, h: number, d: number, x: number, y: number, z: number, c: string, k: number, side: THREE.Side = THREE.DoubleSide) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side })); m.position.set(x, y, z); s.add(m); };
+  add(14, 7, 16, 0, 2.5, 0, "#8fa8a2", 0.34, THREE.BackSide); add(14, 0.1, 16, 0, -0.95, 0, "#24443f", 0.35);
+  for (const x of [-3.6, 0, 3.6]) for (const z of [-4.5, 0, 4.5]) add(1.1, 0.1, 3.2, x, 5.9, z, "#fffaf0", 6.5);
+  for (const z of [-4.6, -1.4, 1.8, 5]) add(0.1, 3.8, 2.3, -6.9, 2.6, z, "#f4f8ff", 5.2); add(0.1, 5, 3, 6.9, 1.6, 2.4, "#10201e", 0.4); add(5, 3, 0.1, 2.5, 2.8, 7.9, "#fff1dd", 2.4); add(3, 5, 0.1, -3.6, 1.6, 7.9, "#0e1b19", 0.4); add(0.1, 1.6, 6, 6.9, 3.4, -3.5, "#e6f1ff", 4);
+  const p = new THREE.PMREMGenerator(gl), t = p.fromScene(s, 0.008).texture; p.dispose(); return t;
+}
 /** The renderer, or nothing where the browser has no WebGL. */
 export function studio() {
   if (shared) return shared;
   const gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
   gl.setClearColor(0, 0); gl.toneMapping = THREE.AgXToneMapping; gl.toneMappingExposure = 1.5;
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.setPixelRatio(1); gl.autoClear = true;
-  return (shared = { gl, room: room(gl), bench: room(gl, true) });
+  const make = () => ({ gl, room: room(gl), bench: room(gl, true), clinic: clinic(gl) }); shared = make();
+  // If the browser takes the context away, each canvas keeps its last picture. When it returns, the lights are made again.
+  gl.domElement.addEventListener("webglcontextrestored", () => {
+    const old = shared!; shared = make();
+    for (const v of views) { v.scene.environment = v.scene.environment === old.bench ? shared.bench : v.scene.environment === old.clinic ? shared.clinic : shared.room; v.draw(); }
+  });
+  return shared;
 }
 
 export function lights(size: number, at: THREE.Vector3, o: { key?: number; rim?: number; shadow?: number; low?: boolean } = {}) {
@@ -41,13 +56,15 @@ export function lights(size: number, at: THREE.Vector3, o: { key?: number; rim?:
 export class View {
   readonly scene = new THREE.Scene(); readonly camera: THREE.PerspectiveCamera; readonly canvas: HTMLCanvasElement;
   private out: CanvasRenderingContext2D; private frame = 0; private seen = false; private dirty = true;
+  /** Draws the picture in place of the plain way, for a model with a finish of its own. */
+  paint?: (w: number, h: number) => void;
   /** Runs before each picture; return true to keep moving. */
   tick?: (dt: number) => boolean | void; private last = 0;
   constructor(canvas: HTMLCanvasElement, fov: number) {
     this.canvas = canvas; this.out = canvas.getContext("2d")!; this.camera = new THREE.PerspectiveCamera(fov, 1, 0.02, 200);
     this.scene.environment = studio().room; this.scene.environmentIntensity = 0.62;
     new ResizeObserver(() => this.fit()).observe(canvas); new IntersectionObserver(([e]) => { this.seen = e!.isIntersecting; if (this.seen && this.dirty) this.draw(); }, { rootMargin: "60px" }).observe(canvas);
-    this.fit();
+    views.add(this); this.fit();
   }
   get visible() { return this.seen; }
   private fit() {
@@ -66,9 +83,9 @@ export class View {
   };
   render() {
     const { width: w, height: h } = this.canvas; if (!w || !h) return;
-    const { gl } = studio(), d = gl.domElement;
+    const { gl } = studio(), d = gl.domElement; if (gl.getContext().isContextLost()) return;
     if (d.width < w || d.height < h) gl.setSize(Math.max(d.width, w), Math.max(d.height, h), false);
-    gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); gl.setScissorTest(true); gl.render(this.scene, this.camera);
+    gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); gl.setScissorTest(true); if (this.paint) this.paint(w, h); else gl.render(this.scene, this.camera);
     this.out.clearRect(0, 0, w, h); this.out.drawImage(d, 0, d.height - h, w, h, 0, 0, w, h); this.dirty = false;
   }
   /** Builds the materials off the main thread, so the first picture does not hold up a scroll. */

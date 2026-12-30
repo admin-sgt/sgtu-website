@@ -1,0 +1,24 @@
+---
+import Image from "@/components/Photo.astro";
+import Shell from "@/physiotherapy/Shell.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import { articles, blogPath } from "@/physiotherapy/data/articles";
+import { pic } from "@/physiotherapy/pic";
+import { steps } from "@/lib/steps";
+---
+<Shell title="Articles" description="Articles from the Faculty of Physiotherapy at SGT University on balance training, heart health, falls in older people and studying physiotherapy." path={blogPath} within="research">
+  <section class="desk on-deep" aria-labelledby="page-title">
+    <Crumbs /><h1 id="page-title">Articles</h1>
+    <ul>{articles.map((a) => <li><Image src={pic(`render/dept-${a.model}-still`)} alt="" widths={steps(400, 800)} sizes="(min-width: 64rem) 25vw, 45vw" loading="eager" /><div><p class="kind">{a.topic}</p><h2><a href={a.href}>{a.title}</a></h2><p>{a.summary}</p><p class="kind">{a.when}</p></div></li>)}</ul>
+  </section>
+  <More anatomy />
+</Shell>
+<style>
+  .desk { padding: 1.25rem 0 0; background: radial-gradient(70rem 40rem at 50% 40%, #1c4d47, var(--deep) 78%); } .desk > :global(.crumbs), h1 { padding-inline: var(--g); } h1 { margin-top: 0.5rem; font: 500 clamp(2.8rem, 1.2rem + 6vw, 7rem) / 0.98 var(--display); letter-spacing: -0.05em; }
+  li { position: relative; display: grid; grid-template-columns: 38% 1fr; gap: 1rem; align-items: center; padding: 1rem var(--g); border-top: 1px solid var(--rule); transition: background-color 0.3s; } li:hover { background: var(--drape); }
+  li :global(img) { width: 100%; height: 13rem; object-fit: contain; transition: transform 0.8s var(--ease); } li:hover :global(img) { transform: scale(1.07) rotate(-1.5deg); }
+  ul { margin-top: 1.25rem; } .kind { color: var(--soft); font-size: 0.9375rem; } h2 { margin-block: 0.25rem 0.5rem; font: 500 clamp(1.45rem, 1.1rem + 0.95vw, 2.1rem) / 1.1 var(--display); letter-spacing: -0.03em; text-wrap: balance; } h2 a { text-decoration: none; } h2 a::after { content: ""; position: absolute; inset: 0; } li p { font-size: 1rem; line-height: 1.45; } li p.kind:last-child { margin-top: 0.6rem; }
+  @media (min-width: 64rem) { ul { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule); } li { grid-template-columns: 1fr; align-content: start; gap: 0.75rem; padding: 1.25rem 1.5rem 2rem; border-top: 0; } li + li { border-left: 1px solid var(--rule); } li:first-child { padding-left: var(--g); } li:last-child { padding-right: var(--g); } li :global(img) { height: calc(var(--room) * 0.42); } }
+  @media (prefers-reduced-motion: reduce) { li :global(img) { transition: none; } li:hover :global(img) { transform: none; } }
+</style>

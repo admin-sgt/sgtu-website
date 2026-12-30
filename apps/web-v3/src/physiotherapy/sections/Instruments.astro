@@ -1,8 +1,9 @@
 ---
 /** A tray of three instruments that turn under the hand, then the faculty's own equipment, photographed. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { equipment, instruments, labPhotos } from "../content";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 ---
 <section class="instruments on-tray" id="instruments" aria-labelledby="instruments-title">
   <div class="drape on-drape">
@@ -14,7 +15,7 @@ import { pic } from "../pic";
     {instruments.map((t) => (
       <li class={t.id}>
         <div class="model" data-tool={t.id} data-name={t.name}>
-          <Image src={pic(`render/tool-${t.id}-still`)} alt={t.text} widths={[480, 900]} sizes="(min-width: 48rem) 40vw, 90vw" />
+          <Image src={pic(`render/tool-${t.id}-still`)} alt={t.text} widths={steps(480, 900)} sizes="(min-width: 48rem) 35vw, 91vw" />
           <canvas hidden></canvas>
           {t.id === "goniometer" && <p class="reading" aria-hidden="true" data-reading></p>}
         </div>
@@ -32,7 +33,7 @@ import { pic } from "../pic";
     <div class="shots">
       {labPhotos.map((l) => (
         <figure class={l.id}>
-          <Image src={pic(`photo/${l.id}`)} alt={l.alt} widths={[400, 640, 960]} sizes="(min-width: 64rem) 32vw, 90vw" class="fill" />
+          <Image src={pic(`photo/${l.id}`)} alt={l.alt} widths={steps(400, 640, 960)} sizes="(min-width: 64rem) max(34rem, 32vw), (min-width: 48rem) 60vw, 91vw" class="fill" />
           <figcaption class="note">{l.text}</figcaption>
         </figure>
       ))}
@@ -77,10 +78,11 @@ import { pic } from "../pic";
 </style>
 
 <script>
+  import { heavy } from "@/scripts/slow";
   const near = new IntersectionObserver((all) => all.forEach((e) => {
     if (!e.isIntersecting) return; near.unobserve(e.target);
     const box = e.target as HTMLElement, canvas = box.querySelector("canvas")!, reading = box.querySelector("[data-reading]");
-    import("../three/tray").then(async ({ instrument }) => {
+    heavy(() => import("../three/tray")).then(async ({ instrument }) => {
       canvas.hidden = false; const m = await instrument(canvas, box.dataset.tool as Parameters<typeof instrument>[1], box.dataset.name!, (d) => { reading!.textContent = `${d}°`; });
       m.view.settle(); box.classList.add("ready"); m.enter();
     }).catch(() => { canvas.hidden = true; }); // no WebGL: the still picture stays

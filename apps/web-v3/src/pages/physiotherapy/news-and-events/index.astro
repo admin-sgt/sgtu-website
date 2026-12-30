@@ -1,0 +1,54 @@
+---
+import Image from "@/components/Photo.astro";
+import Shell from "@/physiotherapy/Shell.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import { byYear } from "@/data/stories";
+import { newsPath, stories, topics } from "@/physiotherapy/data/stories";
+import { spread, steps, vw } from "@/lib/steps";
+const [lead, ...rest] = stories, years = byYear(rest);
+---
+<Shell title="News and events" description="Health camps, workshops, international talks and World Physiotherapy Day at the Faculty of Physiotherapy, SGT University." path={newsPath} within="life" photo={lead!.photo!.src} alt={lead!.photo!.alt}>
+  <section class="first on-drape" aria-labelledby="page-title">
+    <div class="say">
+      <Crumbs /><h1 id="page-title">News and events</h1>
+      <article><p class="when">{lead!.when}</p><h2><a href={lead!.href}>{lead!.title}</a></h2><p>{lead!.summary}</p></article>
+    </div>
+    <Image src={lead!.photo!.src} alt={lead!.photo!.alt} widths={steps(600, 1200)} sizes="(min-width: 64rem) max(58rem, 56vw), 100vw" loading="eager" fetchpriority="high" />
+  </section>
+  <section class="log on-plaster" aria-label="Earlier news">
+    <div class="topics" role="group" aria-label="Show one topic" data-topics data-wait><button type="button" data-topic="" aria-pressed="true">All</button>{topics.map((t) => <button type="button" data-topic={t} aria-pressed="false">{t}</button>)}</div>
+    {years.map((y) => (
+      <div class="year" data-group>
+        <h2>{y.year}</h2>
+        <ul>{y.items.map((s) => (
+          <li data-of={s.topic}>
+            <Image src={s.photo!.src} alt={s.photo!.alt} widths={steps(400, 800)} sizes={`(min-width: 40rem) ${Math.ceil(20 * spread(s.photo!.src, 1.5))}rem, ${vw(s.photo!.src, 90, 1.5)}`} class:list={[s.photo!.poster && "poster"]} />
+            <div><p class="when">{s.when} <span>{s.topic}</span></p><h3><a href={s.href}>{s.title}</a></h3><p>{s.summary}</p></div>
+          </li>
+        ))}</ul>
+      </div>
+    ))}
+  </section>
+  <More />
+</Shell>
+<style>
+  .first { display: grid; } .first > :global(picture > img) { order: -1; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .say { display: grid; gap: 1.25rem; align-content: space-between; padding: 1.25rem var(--g) 1.75rem; } h1 { font: 500 clamp(2.6rem, 1.2rem + 5.4vw, 6.6rem) / 0.95 var(--display); letter-spacing: -0.05em; }
+  .when { color: var(--soft); font-weight: 600; font-size: 1rem; } .when span { font-weight: 400; } .when span::before { content: "/ "; opacity: 0.6; }
+  .first h2 { margin-block: 0.25rem 0.5rem; font: 500 clamp(1.7rem, 1.2rem + 1.7vw, 2.9rem) / 1.08 var(--display); letter-spacing: -0.03em; } .first article { padding-top: 1rem; border-top: 1px solid var(--rule); } .first article p:last-child { max-width: 32em; } h2 a, h3 a { text-decoration-color: transparent; } h2 a:hover, h3 a:hover { text-decoration-color: currentColor; }
+  .log { padding: 1rem var(--g) clamp(2.5rem, 4.5vw, 4rem); }
+  .topics { display: flex; gap: 0.25rem; margin-inline: calc(-1 * var(--g)); padding-inline: calc(var(--g) - 0.75rem); overflow-x: auto; scrollbar-width: none; } .topics[hidden] { display: none; } .topics button { min-height: 2.75rem; padding-inline: 0.75rem; font-size: 1rem; font-weight: 600; white-space: nowrap; color: var(--soft); border-bottom: 3px solid transparent; } .topics button:hover, .topics [aria-pressed="true"] { color: var(--ink); } .topics [aria-pressed="true"] { border-color: var(--muscle); } .topics button:focus-visible { outline-offset: -3px; }
+  .year { display: grid; gap: 0.5rem var(--gap); margin-top: 1.5rem; } .year > h2 { font: 480 clamp(3rem, 1.6rem + 5vw, 7rem) / 0.9 var(--display); letter-spacing: -0.06em; color: var(--muscle); font-variant-numeric: lining-nums; }
+  li { position: relative; display: grid; gap: 0.75rem 1.5rem; padding-block: 1.25rem; border-top: 1px solid var(--rule); } li :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; } li :global(.poster) { object-fit: contain; background: var(--tray); }
+  h3 { margin-block: 0.15rem 0.35rem; font: 500 clamp(1.4rem, 1.1rem + 1.1vw, 2.2rem) / 1.12 var(--display); letter-spacing: -0.028em; text-wrap: balance; } h3 a::after { content: ""; position: absolute; inset: 0; } li div > p:last-child { max-width: 34em; }
+  @media (min-width: 40rem) { li { grid-template-columns: 15rem 1fr; align-items: center; } }
+  @media (min-width: 64rem) { .first { grid-template-columns: 44fr 56fr; height: min(calc(var(--room) - 3rem), 44rem); } .first > :global(picture > img) { order: 0; min-height: 0; aspect-ratio: auto; } .year { grid-template-columns: 3fr 9fr; } .year > h2 { position: sticky; top: calc(var(--collar) + 1.25rem); align-self: start; padding-top: 1.25rem; } li { grid-template-columns: 20rem 1fr; } }
+  /* Shown by the script. Its room is kept until then, so nothing below it moves. */
+  [data-wait] { visibility: hidden; }
+  @media (scripting: none) { [data-wait] { display: none !important; } }
+</style>
+<script>
+  import { initFilter } from "@/scripts/filter";
+  initFilter(document.querySelector<HTMLElement>("[data-topics]")!);
+</script>
