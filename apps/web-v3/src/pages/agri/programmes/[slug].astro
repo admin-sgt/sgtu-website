@@ -1,0 +1,144 @@
+---
+/** One page for each of the faculty's 18 programmes. Content: agriculture/programmes.ts and curriculum.ts. */
+import type { InferGetStaticPropsType } from "astro";
+import { contact, scholarshipPolicyUrl } from "@/data/admissions";
+import { site } from "@/data/site";
+import Shell from "@/agriculture/Shell.astro";
+import PageSeo from "@/agriculture/PageSeo.astro";
+import Top from "@/agriculture/parts/Top.astro";
+import Jumps from "@/agriculture/parts/Jumps.astro";
+import Courses from "@/agriculture/parts/Courses.astro";
+import Faq from "@/agriculture/parts/Faq.astro";
+import More from "@/agriculture/parts/More.astro";
+import { feesPdf } from "@/agriculture/content";
+import { groups, programmes, scholarship } from "@/agriculture/programmes";
+export const getStaticPaths = () => programmes.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { p } = Astro.props;
+const trail = [{ label: "Agricultural Sciences", href: "/agri" }, { label: "Programmes", href: "/agri/programmes" }];
+const facts = [
+  { term: "Length", text: p.length, note: p.lengthNote }, { term: "Fee", text: p.fee, note: "a semester" }, { term: "Study", text: "Full time", note: "On campus" },
+];
+const jumps = [
+  { id: "overview", label: "Overview" }, ...(p.curriculum ? [{ id: "courses", label: "Courses" }] : []), ...(p.outcomes ? [{ id: "outcomes", label: "Outcomes" }] : []),
+  { id: "fees", label: "Fees" }, { id: "apply", label: "Apply" }, { id: "careers", label: "Careers" }, { id: "questions", label: "Questions" },
+];
+const others = groups.find((g) => g.id === p.level)!.items.filter((x) => x !== p);
+const next = others.length ? others : programmes.filter((x) => x.level === "pg");
+const url = new URL(p.href, Astro.site).href;
+const about = [
+  { "@type": "Course", "@id": `${url}#course`, name: p.title, description: p.lede, url, educationalCredentialAwarded: p.degree, provider: { "@id": `${new URL("/agri", Astro.site).href}#school` }, ...(p.years && { timeRequired: `P${p.years}Y` }) },
+  { "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Shell title={`${p.title}, SGT University`} description={`${p.title} at SGT University, Gurugram. ${p.length}, ${p.fee} a semester. ${p.lede}`} path={p.href} within="study">
+  <PageSeo slot="head" path={p.href} name={p.title} crumbs={trail} photo={p.photo} about={about} />
+  <Top trail={trail} title={p.title} lede={p.lede} photo={p.photo} alt={p.alt} focus={p.focus}>
+    <dl class="facts">{facts.map((f) => <div><dt class="small soft">{f.term}</dt><dd><b>{f.text}</b><span class="small soft">{f.note}</span></dd></div>)}</dl>
+    <p class="row"><a class="button" href={site.applyUrl}>Apply now</a>{p.documents[0] && <a class="button line" href={p.documents[0].href}>{p.documents[0].label}</a>}</p>
+  </Top>
+  <Jumps items={jumps} />
+
+  <section class="band two" id="overview" aria-labelledby="overview-title">
+    <div class="prose"><h2 class="title" id="overview-title">About <em>the programme</em></h2>{p.about.map((t) => <p>{t}</p>)}</div>
+    <div><h3 class="head">{p.topicsTitle ?? "What you study"}</h3><ul class="lines">{p.topics.map((t) => <li>{t}</li>)}</ul></div>
+  </section>
+
+  {p.curriculum && (
+    <section class="band on-pale courses" id="courses" aria-labelledby="courses-title">
+      <div class="top"><h2 class="title" id="courses-title">{p.isPhd ? <>Course work <em>and research</em></> : <>Courses <em>and credits</em></>}</h2>
+        {p.documents.length > 0 && <p class="row">{p.documents.map((d) => <a class="button line" href={d.href}>{d.label}</a>)}</p>}</div>
+      <div class="split"><Courses curriculum={p.curriculum} /></div>
+    </section>
+  )}
+
+  {p.outcomes && (
+    <section class="band" id="outcomes" aria-labelledby="outcomes-title">
+      <h2 class="title" id="outcomes-title">What you will <em>be able to do</em></h2>
+      <ul class="outcomes">{p.outcomes.map((t) => <li>{t}</li>)}</ul>
+    </section>
+  )}
+
+  <section class="band cream two" id="fees" aria-labelledby="fees-title">
+    <div>
+      <h2 class="title" id="fees-title">Fees</h2>
+      <table><tbody>{p.fees.map((f) => <tr><th scope="row">{f.term}</th><td>{f.text}</td></tr>)}</tbody></table>
+      <p class="soft">{p.isPhd ? "The fee is payable each semester until you submit your thesis." : "These figures are the programme fee."} Any other charges are in the fee structure.</p>
+      <p class="row"><a class="button line" href={feesPdf}>Fee structure (PDF)</a></p>
+    </div>
+    <div>
+      <h2 class="title">Scholarships</h2>
+      {p.merit ? (
+        <>
+          <table><thead><tr><th scope="col" class="small soft">Marks in your last qualification</th><td class="small soft">Tuition waived</td></tr></thead><tbody>{scholarship.slabs.map((s) => <tr><th scope="row">{s.marks}</th><td>{s.waiver}</td></tr>)}</tbody></table>
+          <p class="soft">{scholarship.rule}{p.sport && " There is also a waiver for outstanding performance in sport."} These are the terms for 2026-27, so confirm yours with admissions.</p>
+          <p class="row"><a class="button line" href={scholarshipPolicyUrl}>Scholarship policy (PDF)</a></p>
+        </>
+      ) : p.isPhd ? (
+        <p class="soft">The university’s table of merit scholarships is for undergraduate and postgraduate programmes. Ask admissions what support is open to research scholars this year.</p>
+      ) : (
+        <><p class="soft">The university’s 2026-27 scholarship policy does not cover this programme.</p><p class="row"><a class="button line" href={scholarshipPolicyUrl}>Scholarship policy (PDF)</a></p></>
+      )}
+    </div>
+  </section>
+
+  <section class="band on-soil two" id="apply" aria-labelledby="apply-title">
+    <div>
+      <h2 class="title" id="apply-title">Who can apply</h2>
+      <ul class="lines">{p.entry.map((t) => <li>{t}</li>)}</ul>
+      <p class="row"><a class="button" href={site.applyUrl}>Apply now</a><a class="button line" href={site.admissionsUrl}>Admission guide</a></p>
+      <p class="small soft">Questions? Call <a href={contact.phoneHref}>{contact.phone}</a> ({contact.hours}) or <a href={contact.whatsapp}>chat on WhatsApp</a>.</p>
+    </div>
+    <div><h2 class="title">How to apply</h2><ol class="steps">{p.steps.map((s) => <li><b>{s.term}</b><span class="soft">{s.text}</span></li>)}</ol></div>
+  </section>
+
+  <section class="band" id="careers" aria-labelledby="careers-title">
+    <h2 class="title" id="careers-title">Where it <em>can take you</em></h2>
+    <div class:list={["careers", { one: p.careers.length === 1 }]}>{p.careers.map((c) => <div>{c.title && <h3 class="head">{c.title}</h3>}<ul class="lines">{c.items.map((t) => <li>{t}</li>)}</ul></div>)}</div>
+  </section>
+
+  <section class="band cream split" id="questions" aria-labelledby="questions-title">
+    <h2 class="title" id="questions-title">Questions <em>people ask</em></h2>
+    <Faq items={p.faq} />
+  </section>
+
+  <nav class="band on-pale" aria-labelledby="others-title">
+    <div class="top"><h2 class="title" id="others-title">{others.length ? `Other ${p.isPhd ? "Ph.D." : "postgraduate"} programmes` : "What you can study next"}</h2><p class="row"><a class="button line" href="/agri/programmes">All 18 programmes</a></p></div>
+    <ul class="others">{next.map((x) => <li><a href={x.href}>{x.title}</a></li>)}</ul>
+  </nav>
+  <More />
+</Shell>
+
+<style>
+  em { font: italic 480 1.06em/1 var(--display); color: var(--leaf); }
+  .cream { background: var(--cream); }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.75rem clamp(1.5rem, 2.6vw, 2.75rem); }
+  .facts div { padding-top: 0.6rem; border-top: 1px solid var(--rule); min-width: 7rem; }
+  .facts b { display: block; font-size: 1.375rem; line-height: 1.25; }
+  .two, .split { display: grid; gap: 2.25rem calc(var(--g) * 1.5); align-items: start; }
+  .prose { display: grid; gap: 1.1rem; line-height: 1.65; }
+  .prose .title { margin-bottom: 0.35rem; }
+  .lines li { padding-block: 0.6rem; border-top: 1px solid var(--rule); line-height: 1.4; }
+  .two > div > .title { margin-bottom: 1rem; }
+  .two > div:not(.prose) > :is(p, table) + p { margin-top: 1.1rem; }
+  .two > div > ul + p { margin-top: 1.5rem; }
+  .prose + div h3 { margin-bottom: 0.6rem; }
+  .outcomes { display: grid; gap: 0 calc(var(--g) * 1.5); margin-top: clamp(1.25rem, 2.2vw, 2rem); }
+  .outcomes li { padding: 0.85rem 0; border-top: 1px solid var(--rule); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 0.7rem 0; border-top: 1px solid var(--rule); font-weight: 400; text-align: left; }
+  td { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  thead :is(th, td) { border-top: 0; font-weight: 400; }
+  .steps { counter-reset: step; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; padding-block: 0.8rem; border-top: 1px solid var(--rule); }
+  .steps li::before { content: counter(step); grid-row: span 2; color: var(--gold); font-weight: 600; }
+  .careers { display: grid; gap: 2rem var(--g); margin-top: clamp(1.25rem, 2.2vw, 2rem); grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
+  .careers h3 { margin-bottom: 0.6rem; }
+  .careers.one ul { columns: 18rem; column-gap: calc(var(--g) * 1.5); }
+  .careers.one li { break-inside: avoid; }
+  .others { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr)); column-gap: calc(var(--g) * 1.5); }
+  .others a { display: flex; align-items: center; min-height: 3.25rem; padding-block: 0.6rem; border-top: 1px solid var(--rule); font-weight: 600; line-height: 1.35; text-decoration: none; }
+  .others a:hover { color: var(--leaf); text-decoration: underline; }
+  @media (min-width: 48rem) { .outcomes { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 60rem) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .split { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } #overview { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+</style>

@@ -1,0 +1,61 @@
+---
+/** One body walking, recorded at every stride and a half: bones to the left of the line, muscle to the right. */
+import { Image } from "astro:assets";
+import { session } from "@/data/admission-open";
+import { site } from "@/data/site";
+import { file, pic } from "../pic";
+---
+<section class="hero on-drape" aria-labelledby="hero-title">
+  <div class="stage" data-walk={file("walk.mp4")} data-small={file("walk-s.mp4")}>
+    <h1 id="hero-title"><span class="of">Faculty of</span> <span class="word">Physiotherapy</span></h1>
+    <div class="walkers">
+      <Image src={pic("render/walk-still")} alt="Anatomical figures of one person walking: skeletons on the left, the same body with its muscles on the right" widths={[960, 1440]} sizes="max(100vw, 72rem)" loading="eager" fetchpriority="high" />
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="line" aria-hidden="true"><span>Bone</span><span>Muscle</span></div>
+    <input class="grip" type="range" min="2" max="98" value="50" aria-label="Move the line between bone and muscle" data-line />
+  </div>
+  <div class="base">
+    <p class="lead">Learn how the body moves, and how to give movement back.</p>
+    <div class="doors">
+      <a class="act" href="#study">See the programmes</a>
+      <a class="go" href={site.applyUrl}>Apply for {session.replace("-", "–")}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; overflow: clip; }
+  .stage { position: relative; isolation: isolate; height: clamp(26rem, calc(var(--room) - 7rem), 60rem); overflow: clip; background: radial-gradient(90% 80% at 32% 38%, #24645d 0%, #1b514b 42%, var(--drape) 78%); touch-action: pan-y; }
+  h1 { position: absolute; z-index: 0; inset: clamp(1.5rem, 6vh, 4.5rem) 0 auto; text-align: center; color: var(--bone); font: 480 min(13.1vw, 34vh) / 0.9 var(--display); letter-spacing: -0.052em; }
+  .of { display: block; margin: 0 0 0.35em 0.2em; font-size: clamp(1.15rem, 0.17em, 2.2rem); line-height: 1; letter-spacing: -0.01em; text-align: left; padding-left: var(--g); }
+  .word { display: block; white-space: nowrap; }
+  /* The film is 16:9; it always reaches both sides and stands on the floor of the stage. */
+  .walkers { position: absolute; z-index: 1; bottom: -5.5%; left: 50%; width: max(100%, calc(clamp(26rem, var(--room) - 7rem, 60rem) * 1.62)); aspect-ratio: 16 / 9; transform: translateX(-50%); pointer-events: none; mask-image: linear-gradient(#000 82%, transparent 94%); }
+  .walkers > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  canvas { opacity: 0; }
+  .ready canvas { opacity: 1; }
+  .ready .walkers img { visibility: hidden; }
+  .line { position: absolute; z-index: 2; inset-block: 0; left: var(--line, 50%); width: 1px; background: linear-gradient(transparent 4%, #f3ecdd 30%, #f3ecdd 82%, transparent); display: none; pointer-events: none; }
+  .live .line { display: block; }
+  .line span { position: absolute; bottom: 1.1rem; font: 560 1.0625rem / 1 var(--display); color: var(--bone); }
+  .line span:first-child { right: 0.9rem; } .line span:last-child { left: 0.9rem; }
+  .grip { position: absolute; z-index: 3; inset: auto 0 0; width: 100%; height: 1.5rem; margin: 0; opacity: 0; pointer-events: none; }
+  .stage:has(.grip:focus-visible) { outline: 3px solid var(--bone); outline-offset: -6px; }
+  .live { cursor: ew-resize; }
+
+  .base { display: grid; gap: 1.25rem var(--gap); align-items: center; min-height: 7rem; padding: 0.75rem var(--g) 1.25rem; background: var(--drape); }
+  .base .lead { max-width: 34em; font-weight: 450; }
+  .doors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; }
+  /* The site's floating help buttons cover the right end of this strip, so the links stand at its left. */
+  @media (min-width: 64rem) { .base { grid-template-columns: auto minmax(0, 19em); justify-content: start; column-gap: 3rem; } .doors { order: -1; } .base .lead { font-size: 1.25rem; } }
+  @media (max-width: 47.99rem) {
+    .stage { height: clamp(22rem, calc(var(--room) - 14.5rem), 40rem); }
+    .walkers { width: max(100%, calc(clamp(22rem, var(--room) - 14.5rem, 40rem) * 1.7)); }
+    h1 { font-size: 12.9vw; inset-block-start: 1.25rem; }
+    .of { margin-bottom: 0.4em; }
+    .base { padding-block: 1.25rem 1.75rem; }
+  }
+</style>
+
+<script>import "../scripts/walk";</script>

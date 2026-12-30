@@ -1,0 +1,29 @@
+---
+/** Everyone who teaches here, by department. */
+import Page from "@/science/Page.astro";
+import Member from "@/science/Member.astro";
+import { departments } from "@/science/content";
+import { people } from "@/science/faculty";
+---
+<Page path="/science/our-team" within="faculty" name="Our team" title="Our faculty" motif="Fm" dept="forensic"
+  lede="Physicists, chemists, mathematicians, forensic experts and environmental scientists, with their research and what they teach."
+  description="The teachers of physics, chemistry, mathematics, forensic science and environmental science at SGT University, Gurugram, with their qualifications and research."
+  photo="anatomy" alt="A teacher explains a human skeleton to four students in a laboratory" at="60% 35%">
+  <p slot="top" class="doors">{departments.map((d) => <a class="link" href={`#${d.id}`}>{d.name}</a>)}</p>
+  {departments.map((d, i) => (
+    <section class:list={["band", i % 2 ? "on-coat" : "on-tile"]} id={d.id} data-d={d.id} aria-labelledby={`${d.id}-title`}>
+      <h2 class="title" id={`${d.id}-title`}>{d.name}</h2>
+      <ul>{people.filter((p) => p.dept === d.id).map((p) => <Member person={p} />)}</ul>
+    </section>
+  ))}
+</Page>
+
+<style>
+  section { padding-block: clamp(2.25rem, 3.8vw, 3.75rem); }
+  .doors .link { min-height: 2.75rem; padding-inline: 1rem; }
+  .title { font-size: clamp(1.875rem, 3vw, 3.125rem); }
+  .title::before { content: ""; display: block; width: 3rem; height: 0.35rem; margin-bottom: 0.8rem; background: var(--c); }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .on-coat ul :global(.cell) { background: var(--tile); }
+  @media (max-width: 36rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; } }
+</style>

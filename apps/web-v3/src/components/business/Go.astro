@@ -1,7 +1,8 @@
 ---
 /** A text link with an arrow. */
 import Icon from "@/components/Icon.astro";
+import { here } from "@/business/pages";
 type Props = { href: string; label: string; class?: string };
 const { href, label, class: cls } = Astro.props;
 ---
-<a class:list={["go", cls]} href={href}>{label}<Icon name="arrow-right" size={20} /></a>
+<a class:list={["go", cls]} href={here(href)}>{label}<Icon name="arrow-right" size={20} /></a>

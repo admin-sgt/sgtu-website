@@ -31,7 +31,7 @@ const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", ti
       </div>
     ))}
     </div>
-    {block?.links?.map((l) => <p class="all"><a class="link" href={l.href}>{l.label}</a></p>)}
+    {block?.links?.map((l) => <p class="all"><a class="link" href={here(l.href)}>{l.label}</a></p>)}
   </div>
 </section>
 

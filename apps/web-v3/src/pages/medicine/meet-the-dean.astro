@@ -1,0 +1,55 @@
+---
+/** The Dean: the whole message as a letter beside the portrait and the door plate, as on the faculty's page, and then who they are. */
+import { media } from "@/components/medicine/content";
+import { getImage } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Shot from "@/components/medicine/Shot.astro";
+import { medicineSchool } from "@/data/schools/medicine";
+import { dean } from "@/data/schools/medicine-details";
+import type { LeaderBlock } from "@/data/schools/types";
+import Beside from "@/medicine/Beside.astro";
+import Crumbs from "@/medicine/Crumbs.astro";
+import Facts from "@/medicine/Facts.astro";
+import { departmentPage, HOSPITAL } from "@/medicine/pages";
+import Shell from "@/medicine/Shell.astro";
+import { DEAN, TEAM, team } from "@/medicine/team";
+import Way from "@/medicine/Way.astro";
+const b = medicineSchool.sections.find((s): s is LeaderBlock => s.kind === "leader")!;
+const p = team.find((m) => m.dean)!, photo = p.photo ?? media("photos", "ward-round");
+const [greeting, ...message] = b.paragraphs!;
+const helpers = ["dr-mukesh-sharma", "dr-rana-anil-kumar-singh"].map((slug) => team.find((m) => m.slug === slug)!);
+const about = [{
+  "@type": "ProfilePage", url: new URL(DEAN, Astro.site).href,
+  mainEntity: { "@type": "Person", name: b.name, jobTitle: b.role, image: new URL((await getImage({ src: photo, width: Math.min(photo.width, 800), format: "webp" })).src, Astro.site).href, worksFor: { "@id": `${new URL("/medicine", Astro.site).href}#school` }, knowsAbout: [...(p.teaching ?? []), ...(p.research ?? [])] },
+}];
+---
+<Shell title="Meet the Dean" name={b.name} description={`${b.name}, ${b.role}, SGT University, Gurugram: message, qualifications, teaching and research, and how to reach the Dean's office.`} path={DEAN} photo={photo} about={about}>
+  <section class="part porcelain i-dean" aria-labelledby="dean-title">
+    <div class="dean-wall" aria-hidden="true"><span class="ground-art of-heart at-wall"></span></div>
+    <div class="in i-dean-crumbs dark"><Crumbs /></div>
+    <div class="in dean">
+      <figure class="dean-photo"><Shot src={photo} alt={`Portrait of ${b.name}`} at="50% 0%" widths={[360, 512]} sizes="22.5rem" eager /></figure>
+      <div class="plate"><h2>{b.name}</h2><p>{b.role}</p><p class="plate-small">{dean.credentials}</p></div>
+      <div class="letter">
+        <span class="letter-mark" aria-hidden="true"><span class="of-heart"></span></span>
+        <h1 id="dean-title">{b.title}</h1>
+        <div class="i-message"><p>{greeting}</p>{message.map((t) => <p>{t}</p>)}</div>
+        <ul role="list" class="dean-ways">
+          <li><Icon name="phone" size={22} /><p><a href={dean.phoneHref}>{dean.phone}</a><span>Extensions {dean.extensions}</span></p></li>
+          <li><Icon name="mail" size={22} /><p><a href={`mailto:${dean.email}`}>{dean.email}</a><span>The Dean’s office</span></p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="part white" aria-labelledby="about-title">
+    <div class="in i-words">
+      <div><h2 id="about-title">About the Dean</h2><Facts person={p} /></div>
+      <div class="i-fields">
+        <section><h3>Teaches</h3><ul class="points" role="list">{p.teaching?.map((t) => <li>{t}</li>)}</ul></section>
+        <section><h3>Researches</h3><ul class="points" role="list">{p.research?.map((t) => <li>{t}</li>)}</ul></section>
+        <p class="acts"><Way href={departmentPage(p.department)} label={`Department of ${p.department.name}`} /><Way href={HOSPITAL} label="SGT Hospital" /></p>
+      </div>
+    </div>
+  </section>
+  <Beside items={helpers.map((m) => ({ label: m.role, title: m.name, href: m.href, photo: m.photo, at: "50% 8%" }))} all={{ label: "Everyone who teaches here", href: TEAM }} name="More teachers" />
+</Shell>

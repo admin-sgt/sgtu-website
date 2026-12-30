@@ -1,0 +1,37 @@
+---
+/** Every page of the Faculty of Indian Medical System below its own home page: the university's layout, the faculty's bar, and the way to reach it at the end. */
+import type { ImageMetadata } from "astro";
+import Base from "@/layouts/Base.astro";
+import "@/styles/school-ayurveda.css";
+import "@/styles/school-ayurveda-pages.css";
+import Closing from "@/components/ayurveda/Closing.astro";
+import { ayurvedaSchool } from "@/data/schools/ayurveda";
+import sans from "@/media/schools/ayurveda/fonts/manrope-latin-wght-normal.woff2?url";
+import serif from "@/media/schools/ayurveda/fonts/fraunces-latin-opsz-normal.woff2?url";
+import Bar from "./Bar.astro";
+import PageSeo from "./PageSeo.astro";
+
+type Link = { label: string; href: string };
+type Props = {
+  title: string; description: string; path: string;
+  /** Pages above this one, after the faculty's home page. */
+  trail?: Link[];
+  /** This page's name in the trail, and the picture of its link preview. */
+  name: string; photo: ImageMetadata; about?: Record<string, unknown>[];
+  /** On a programme: its parts, in the bar. */
+  jumps?: { id: string; label: string }[];
+};
+const { title, description, path, trail = [], name, photo, about = [], jumps } = Astro.props;
+---
+<Base title={title.length > 40 ? title : `${title}, Faculty of Indian Medical System`} description={description} path={path} index>
+  <Fragment slot="head">
+    {[serif, sans].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <PageSeo path={path} crumbs={[{ label: ayurvedaSchool.name, href: "/ayurveda" }, ...trail]} name={name} photo={photo} about={about} />
+  </Fragment>
+  <div class="ayu inn" id="top">
+    <Bar path={path} jumps={jumps} />
+    <slot />
+    <Closing school={ayurvedaSchool} />
+  </div>
+</Base>
+<script>import "@/ayurveda/inner";</script>

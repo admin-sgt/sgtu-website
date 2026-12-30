@@ -1,0 +1,64 @@
+---
+/** One news story or blog post: what happened, its photographs, and the stories either side of it. */
+import Shell from "./Shell.astro";
+import PageSeo from "./PageSeo.astro";
+import Crumbs from "./Crumbs.astro";
+import Pic from "./Pic.astro";
+import More from "./parts/More.astro";
+import { news, type Dated } from "./stories";
+type Props = { story: Dated; blog?: boolean };
+const { story: s, blog = false } = Astro.props;
+const trail = [{ label: "Agricultural Sciences", href: "/agri" }, { label: "News and events", href: "/agri/news-and-events" }];
+const at = news.findIndex((n) => n.slug === s.slug);
+const others = blog ? news.slice(0, 3) : [1, 2, 3].map((n) => news[(at + n) % news.length]);
+const description = s.summary.length > 158 ? `${s.summary.slice(0, 155).replace(/\s+\S*$/, "")}…` : s.summary;
+const url = new URL(s.href, Astro.site).href;
+const about = [{ "@type": blog ? "BlogPosting" : "NewsArticle", url, headline: s.title, datePublished: s.date, description, publisher: { "@id": `${new URL("/agri", Astro.site).href}#school` } }];
+---
+<Shell title={`${s.title}, Agricultural Sciences`} description={description} path={s.href} within="year">
+  <PageSeo slot="head" path={s.href} name={s.title} crumbs={trail} photo={s.photo.src} about={about} article />
+  <article>
+    <header data-aia-avoid>
+      <Crumbs trail={trail} />
+      <h1>{s.title}</h1>
+      <p class="soft"><time datetime={s.date}>{s.when}</time></p>
+    </header>
+    <figure class="main"><Pic name={s.photo.src} alt={s.photo.alt} sizes="(min-width: 75rem) 72rem, 100vw" quality={82} class="whole" eager /></figure>
+    <div class="text">
+      {s.blocks.map((b) => b.h ? (b.n === 3 ? <h3 class="head">{b.h}</h3> : <h2 class="title">{b.h}</h2>)
+        : b.ul ? <ul>{b.ul.map((t) => <li>{t}</li>)}</ul>
+        : b.link ? <p><a href={b.link}>{b.text}</a></p> : <p>{b.p}</p>)}
+    </div>
+    {s.gallery.length > 0 && (
+      <div class="gallery" data-count={s.gallery.length}>{s.gallery.map((g) => <figure><Pic name={g.src} alt={g.alt} sizes="(min-width: 60rem) 24rem, (min-width: 40rem) 50vw, 100vw" quality={80} /></figure>)}</div>
+    )}
+  </article>
+  <nav class="next on-pale band" aria-labelledby="next-title">
+    <div class="top"><h2 class="title" id="next-title">{blog ? "Latest news" : "More news"}</h2><p class="row"><a class="button line" href="/agri/news-and-events">All news and events</a></p></div>
+    <ul>{others.map((o) => <li><a href={o.href}><span class="shot"><Pic name={o.photo.src} alt="" sizes="(min-width: 48rem) 30vw, 100vw" /></span><span class="small soft">{o.when}</span><b class="head">{o.title}</b></a></li>)}</ul>
+  </nav>
+  <More />
+</Shell>
+
+<style>
+  article { max-width: 72rem; margin-inline: auto; padding: 0.75rem var(--g) var(--air); }
+  header { display: grid; justify-items: start; gap: 0.75rem; padding-bottom: clamp(1.5rem, 2.6vw, 2.25rem); }
+  h1 { max-width: 54rem; font-weight: 620; font-size: clamp(1.875rem, 3.1vw, 3rem); line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+  .main :global(.whole) { display: block; width: auto; max-width: 100%; height: auto; max-height: 40rem; margin-inline: auto; }
+  .text { display: grid; gap: 1.1rem; max-width: 46rem; margin-inline: auto; padding-top: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.7; }
+  .text .title { margin-top: 1rem; font-size: clamp(1.375rem, 1.9vw, 1.75rem); }
+  .text .head { margin-top: 0.35rem; }
+  .text ul { display: grid; gap: 0.6rem; }
+  .text li { position: relative; padding-left: 1.2rem; }
+  .text li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--leaf); }
+  .text a { font-weight: 600; color: var(--leaf); }
+  .gallery { display: grid; gap: 0.75rem; padding-top: clamp(1.75rem, 3vw, 2.75rem); }
+  .gallery figure { aspect-ratio: 3 / 2; overflow: hidden; background: var(--leaf-pale); }
+  @media (min-width: 40rem) { .gallery { grid-template-columns: repeat(2, 1fr); } .gallery[data-count="1"] { grid-template-columns: minmax(0, 46rem); justify-content: center; } .gallery[data-count="3"] figure:first-child { grid-column: 1 / -1; aspect-ratio: 2 / 1; } }
+  @media (min-width: 60rem) { .gallery[data-count="3"] { grid-template-columns: repeat(3, 1fr); } .gallery[data-count="3"] figure:first-child { grid-column: auto; aspect-ratio: 3 / 2; } }
+  .next ul { display: grid; gap: 1.75rem clamp(1rem, 2vw, 2rem); }
+  .next a:not(.button) { display: grid; gap: 0.4rem; text-decoration: none; }
+  .next a:hover b { text-decoration: underline; }
+  .shot { display: block; aspect-ratio: 3 / 2; overflow: hidden; margin-bottom: 0.4rem; background: #fff; }
+  @media (min-width: 48rem) { .next ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

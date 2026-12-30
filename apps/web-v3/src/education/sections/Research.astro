@@ -1,0 +1,36 @@
+---
+/** Research: a workshop in session, beside the recent talks, webinars and the conference. */
+import Pic from "../Pic.astro";
+import { pic, talks } from "../content";
+---
+<section class="research on-board" id="research" aria-labelledby="research-title">
+  <figure>
+    <Pic src={pic("research-workshop")} alt="A full room listening to a speaker at a research writing workshop, some with laptops open" sizes="(min-width: 60rem) 48vw, 100vw" />
+    <figcaption class="small">Workshop on writing up research, November 2023</figcaption>
+  </figure>
+  <div class="words">
+    <h2 class="title" id="research-title">Research and expert talks</h2>
+    <ul>{talks.map((q) => <li><a href={q.href}><h3 class="head">{q.from}</h3><p class="small">{q.who}</p><span class="small">{q.date}</span></a></li>)}</ul>
+    <p class="doors"><a class="link" href="/education/best-practices">Best practices</a><a class="link" href="/education/centre-for-ability">Centre for Disability</a></p>
+  </div>
+</section>
+
+<style>
+  .research { display: grid; grid-template-columns: minmax(0, 12fr) minmax(0, 13fr); }
+  figure { position: relative; min-height: 26rem; }
+  figure :global(img) { position: absolute; inset: 0; object-position: 45% 50%; }
+  figcaption { position: absolute; left: 0; bottom: 0; padding: 0.75rem 1.4rem 0.55rem var(--g); background: var(--page); color: var(--ink); }
+  .words { display: grid; align-content: center; gap: clamp(1.25rem, 1.8vw, 1.75rem); padding: clamp(2.5rem, 4.2vw, 4.25rem) var(--g) clamp(2.5rem, 4.2vw, 4.25rem) clamp(1.75rem, 3.6vw, 4rem); }
+  a { text-decoration: none; }
+  li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 1.5rem; padding: 0.8rem 0 0.65rem; border-top: 1px solid var(--rule); }
+  li:last-child a { border-bottom: 1px solid var(--rule); }
+  li .head { font-size: clamp(1.1875rem, 1.4vw, 1.4375rem); }
+  li p { grid-row: 2; color: var(--soft); line-height: 1.35; }
+  li span { color: var(--soft); white-space: nowrap; }
+  li a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  @media (max-width: 59.99rem) {
+    .research { grid-template-columns: minmax(0, 1fr); }
+    figure { min-height: 0; aspect-ratio: 3 / 2; }
+    .words { padding-inline: var(--g); }
+  }
+</style>

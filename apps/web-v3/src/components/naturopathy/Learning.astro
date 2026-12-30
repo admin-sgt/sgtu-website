@@ -1,0 +1,35 @@
+---
+/**
+ * From the classroom to the internship. On a wide screen the section stays while the page scrolls, and the way moves past, two places at a
+ * time; one line joins the photographs from the first to the last and fills as one goes, and the ground grows lighter on the way. On a narrow screen the places stand under each other.
+ */
+import Icon from "@/components/Icon.astro";
+import { learning } from "@/data/schools/naturopathy";
+import { curve, media } from "./content";
+import Shot from "./Shot.astro";
+/** Each place has a square of 600 for itself. The photograph is 480 by 320, high in one and low in the next. */
+const S = 600, n = learning.stages.length, points: [number, number][] = [[-60, 300]];
+learning.stages.forEach((_, i) => { const y = i % 2 ? 412 : 178, x = i * S; points.push([x + 40, y + (i % 2 ? 26 : -26)], [x + 260, y + (i % 2 ? 34 : -34)], [x + 520, y + (i % 2 ? -8 : 8)], [x + 580, 295]); });
+points.push([n * S + 60, 330]);
+const line = curve(points);
+---
+<div class="walk-pin" data-walk-pin>
+  <div class="in"><h2 id="learning-title">{learning.title}</h2></div>
+  <div class="walk-window">
+    <div class="walk" data-walk style={`--n:${n}`}>
+      <svg class="walk-line" viewBox={`0 0 ${n * S} ${S}`} aria-hidden="true"><path d={line} /><path class="walk-gone" d={line} pathLength="1" /></svg>
+      <ol role="list">
+        {learning.stages.map((s, i) => (
+          <li data-low={i % 2 ? "" : undefined}>
+            <figure class="lens"><Shot src={media(s.photo)} alt={s.alt} at={s.at} widths={[480, 720, 960, 1200]} sizes="(min-width: 64rem) 480px, 84vw" /></figure>
+            <div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              {s.href && <a class="way" href={s.href}>{s.link}<Icon name="arrow-right" size={18} /></a>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</div>

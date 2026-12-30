@@ -1,0 +1,110 @@
+---
+/** One news story as an observation: its department's wave runs across the bench, the photograph is scanned in, and a lens can be passed over it. */
+import { Image } from "astro:assets";
+import { short, type Dated, type Photo } from "@/data/stories";
+import Crumbs from "./Crumbs.astro";
+import Motif from "./Motif.astro";
+import PageSeo from "./PageSeo.astro";
+import Shell from "./Shell.astro";
+import More from "./parts/More.astro";
+import { deptName, name as faculty, newsUrl, type DeptId } from "./content";
+import { pic } from "./pic";
+import { news } from "./stories";
+type Props = { story: Dated };
+const { story: s } = Astro.props;
+const trail = [{ label: faculty, href: "/science" }, { label: "News and events", href: newsUrl }];
+const at = news.findIndex((n) => n.slug === s.slug);
+const others = [1, 2, 3].map((n) => news[(at + n) % news.length]!);
+const dept = (topic: string) => (topic === "faculty" ? "physics" : topic);
+const motif: Record<string, string> = { physics: "Ph", chemistry: "Ch", mathematics: "Ma", forensic: "Fs", environment: "En", faculty: "Ph" };
+const about = [{ "@type": "NewsArticle", url: new URL(s.href, Astro.site).href, headline: s.title, datePublished: s.date, description: short(s.summary), publisher: { "@id": `${new URL("/science", Astro.site).href}#school` } }];
+const plates: Photo[] = s.gallery ?? [];
+const ratio = (p: Photo) => `--ratio:${p.src.width / p.src.height}`;
+---
+<Shell title={`${s.title}, ${faculty}`} description={short(s.summary)} path={s.href} within="news">
+  <PageSeo slot="head" path={s.href} name={s.title} crumbs={trail} photo={s.photo?.src ?? pic("labs/forensic")} about={about} article />
+  <article data-d={dept(s.topic)}>
+    <header class:list={{ bare: !s.photo }} data-aia-avoid>
+      <canvas data-wave={s.topic} data-echoes="7" aria-hidden="true"></canvas>
+      <Crumbs trail={trail} />
+      <h1>{s.title}</h1>
+      <p class="lede">{s.summary}</p>
+    </header>
+    {s.photo && <figure class="plate main" style={ratio(s.photo)} data-lens><Image src={s.photo.src} alt={s.photo.alt} widths={[480, 900, 1400, 2000]} sizes="(min-width: 75rem) 72rem, 100vw" quality={84} loading="eager" fetchpriority="high" /><i class="scan"></i></figure>}
+    <div class="report">
+      <aside data-live>
+        <span class="mark"><Motif id={motif[s.topic]!} /></span>
+        <time class="head" datetime={s.date}>{s.when}</time>
+        <span class="soft">{s.topic === "faculty" ? "Whole faculty" : deptName[s.topic as DeptId]}</span>
+      </aside>
+      <div class="text">{s.text.map((b) => typeof b === "string" ? <p>{b}</p> : "h" in b ? <h2>{b.h}</h2> : <ul>{b.ul.map((t) => <li>{t}</li>)}</ul>)}</div>
+    </div>
+    {plates.map((g) => <figure class="plate" style={ratio(g)} data-lens><Image src={g.src} alt={g.alt} widths={[420, 800, 1400]} sizes="(min-width: 60rem) 60rem, 100vw" loading="lazy" /></figure>)}
+  </article>
+  <nav class="next on-bench" aria-labelledby="next-title">
+    <div class="top"><h2 class="title" id="next-title">Next <em>readings</em></h2><p class="doors"><a class="link" href={newsUrl}>All news</a></p></div>
+    <ul>{others.map((o) => (
+      <li data-d={dept(o.topic)}><a href={o.href}>
+        <canvas data-wave={o.topic} aria-hidden="true"></canvas>
+        <span class="shot">{o.photo ? <Image src={o.photo.src} alt="" widths={[360, 640, 900]} sizes="(min-width: 60rem) 30vw, 100vw" loading="lazy" /> : <span class="none" data-live><Motif id={motif[o.topic]!} /></span>}</span>
+        <time class="small soft" datetime={o.date}>{o.when}</time><b class="head">{o.title}</b><span class="soft">{o.summary}</span>
+      </a></li>
+    ))}</ul>
+  </nav>
+  <More />
+</Shell>
+
+<style>
+  article { --over: clamp(8rem, 17vw, 17rem); padding-bottom: var(--air); background: linear-gradient(#191c1d0b 1px, transparent 1px) 0 0 / 100% 1.5rem, linear-gradient(90deg, #191c1d0b 1px, transparent 1px) 0 0 / 1.5rem 100%, var(--tile); --rule: #191c1d2b; --soft: #505658; }
+  header { position: relative; isolation: isolate; display: grid; justify-items: start; gap: 1.1rem; padding: 0.75rem var(--g) calc(var(--over) + clamp(7rem, 11vw, 11rem)); background: linear-gradient(#ffffff0a 1px, transparent 1px) 0 0 / 100% 1.5rem, linear-gradient(90deg, #ffffff0a 1px, transparent 1px) 0 0 / 1.5rem 100%, var(--deep); color: #fff; --focus: #fff; }
+  header canvas { position: absolute; z-index: -1; left: 0; bottom: calc(var(--over) - 2.5rem); width: 100%; height: clamp(11rem, 17vw, 17rem); }
+  h1 { max-width: 17em; font: 740 clamp(2.375rem, 6vw, 6.75rem) / 0.94 var(--display); font-stretch: 110%; letter-spacing: -0.045em; text-wrap: balance; }
+  .lede { max-width: 36rem; }
+  /* A plate: the photograph with a scale along two sides. */
+  .plate { position: relative; overflow: visible; width: min(100% - 2 * var(--g), 78rem, 46rem * var(--ratio)); margin: clamp(2.5rem, 4vw, 4rem) auto 0; padding: 1.25rem 0 0 1.25rem; background: repeating-linear-gradient(90deg, #24282a 0 1px, transparent 1px 0.75rem) 1.25rem 0.75rem / 100% 0.5rem no-repeat, repeating-linear-gradient(90deg, #24282a 0 1px, transparent 1px 3.75rem) 1.25rem 0.25rem / 100% 1rem no-repeat, repeating-linear-gradient(#24282a 0 1px, transparent 1px 0.75rem) 0.75rem 1.25rem / 0.5rem 100% no-repeat, repeating-linear-gradient(#24282a 0 1px, transparent 1px 3.75rem) 0.25rem 1.25rem / 1rem 100% no-repeat, #fff; box-shadow: 0 1.5rem 3.5rem -1.5rem #000a; }
+  .plate img { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio); }
+  .main { margin-top: calc(-1 * var(--over)); }
+  .scan { position: absolute; inset: 1.25rem auto 0 1.25rem; width: 3px; background: var(--c); box-shadow: 0 0 1.75rem 0.6rem var(--c); opacity: 0; pointer-events: none; }
+  :global(.lens) { position: absolute; z-index: 2; left: 0; top: 0; width: 13rem; height: 13rem; margin: -6.5rem 0 0 -6.5rem; border: 4px solid var(--bench); border-radius: 50%; outline: 3px solid var(--c); background-color: #fff; background-repeat: no-repeat; box-shadow: 0 1rem 2.5rem #0008, inset 0 0 1.5rem #0006; opacity: 0; scale: 0.5; transition: opacity 0.2s, scale 0.3s var(--ease); pointer-events: none; }
+  :global(.lens.up) { opacity: 1; scale: 1; }
+  .report { display: grid; grid-template-columns: 15rem minmax(0, 46rem); justify-content: center; gap: 2rem clamp(2rem, 5vw, 5.5rem); padding: clamp(2.25rem, 4vw, 4rem) var(--g) 0; }
+  .bare + .report { padding-top: 3rem; } .bare { --over: 3rem; }
+  aside { display: grid; align-content: start; gap: 0.2rem; position: sticky; top: calc(var(--collar) + 2rem); align-self: start; }
+  .mark { width: 9.5rem; margin-bottom: 0.75rem; padding: 1.25rem; border-bottom: 0.35rem solid var(--c); background: #fff; color: var(--c); --run: running; } .mark :global(svg) { display: block; width: 100%; height: auto; }
+  .text { display: grid; gap: 1.2rem; font-size: 1.08em; line-height: 1.68; }
+  .text > p:first-child { font-size: 1.28em; line-height: 1.5; letter-spacing: -0.012em; }
+  .text h2 { margin-top: 1rem; font: 720 clamp(1.625rem, 2.3vw, 2.375rem) / 1.1 var(--display); font-stretch: 110%; letter-spacing: -0.03em; }
+  .text li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: 0.9rem; padding: 0.7rem 0; border-top: 1px solid var(--rule); line-height: 1.45; }
+  .text li::before { content: ""; width: 1.1rem; height: 1.25rem; margin-top: 0.12rem; background: var(--c); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); } .text li:nth-child(even)::before { background: var(--c2); }
+  .next { padding: clamp(2.5rem, 4vw, 4rem) var(--g) clamp(3rem, 5vw, 5rem); }
+  .title em { font: italic 1.04em / 1 Georgia, serif; color: var(--sodium); }
+  .next ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 0; }
+  .next li a { display: grid; align-content: start; gap: 0.3rem; padding-right: var(--gap); text-decoration: none; line-height: 1.4; }
+  .next li canvas { width: calc(100% + var(--gap)); height: 5rem; }
+  .next .shot { display: block; aspect-ratio: 1.6; overflow: hidden; margin-bottom: 0.5rem; background: #101213; } .next .shot img { display: block; width: 100%; height: 100%; object-fit: contain; transition: scale 0.7s var(--ease); }
+  .next a:hover img { scale: 1.05; } .next a:hover .head { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  .none { display: grid; place-items: center; height: 100%; color: var(--c); --run: running; } .none :global(svg) { width: 40%; height: auto; }
+  @media (max-width: 59.99rem) { .report { grid-template-columns: minmax(0, 1fr); } aside { position: static; grid-template-columns: auto 1fr; column-gap: 1.1rem; align-items: end; } .mark { grid-row: 1 / span 2; width: 5.5rem; margin: 0; padding: 0.8rem; } aside .soft { align-self: start; } .next ul { grid-template-columns: minmax(0, 1fr); } .plate { padding: 0.9rem 0 0 0.9rem; background-position: 0.9rem 0.4rem, 0.9rem 0, 0.4rem 0.9rem, 0 0.9rem, 0 0; } .scan { inset: 0.9rem auto 0 0.9rem; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .main img { animation: read 1.5s 0.5s cubic-bezier(0.5, 0, 0.3, 1) backwards; }
+    @keyframes read { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+    .scan { animation: scan 1.5s 0.5s cubic-bezier(0.5, 0, 0.3, 1); }
+    @keyframes scan { 0% { left: 1.25rem; opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  }
+</style>
+
+<script>
+  import "./waves";
+  // A lens for the mouse: the same photograph, twice as large, under the glass.
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) document.querySelectorAll<HTMLElement>("[data-lens]").forEach((plate) => {
+    const img = plate.querySelector("img")!, lens = document.createElement("span"), zoom = 2.2; lens.className = "lens"; lens.ariaHidden = "true"; plate.append(lens);
+    plate.addEventListener("pointermove", (e) => {
+      const r = img.getBoundingClientRect(), p = plate.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, half = lens.clientWidth / 2;
+      lens.classList.toggle("up", x > 0 && y > 0 && x < r.width && y < r.height);
+      if (!lens.style.backgroundImage) lens.style.backgroundImage = `url("${img.currentSrc}")`;
+      lens.style.left = `${e.clientX - p.left}px`; lens.style.top = `${e.clientY - p.top}px`;
+      lens.style.backgroundSize = `${r.width * zoom}px ${r.height * zoom}px`; lens.style.backgroundPosition = `${half - x * zoom}px ${half - y * zoom}px`;
+    });
+    plate.addEventListener("pointerleave", () => lens.classList.remove("up"));
+  });
+</script>

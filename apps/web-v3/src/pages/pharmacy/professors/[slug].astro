@@ -1,0 +1,7 @@
+---
+import Profile from "@/pharmacy/Profile.astro";
+import { withPage } from "@/pharmacy/team";
+export const getStaticPaths = () => withPage.map((person) => ({ params: { slug: person.slug }, props: { person } }));
+const { person } = Astro.props;
+---
+<Profile person={person} />

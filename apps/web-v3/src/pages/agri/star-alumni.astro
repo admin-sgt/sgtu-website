@@ -1,0 +1,35 @@
+---
+/** Graduates the faculty names as its star alumni, and what others say about their time here. */
+import Page from "@/agriculture/Page.astro";
+import Pic from "@/agriculture/Pic.astro";
+import { graduates, voices } from "@/agriculture/content";
+---
+<Page path="/agri/star-alumni" within="graduates" name="Star alumni"
+  lede="Our graduates work in agricultural companies, study at universities abroad and serve in government."
+  description="Star alumni of the Faculty of Agricultural Sciences, SGT University, Gurugram: where graduates work and study, in India, Australia and Canada."
+  photo="prize" alt="Four members of the SGT team holding their medals and certificates" focus="top">
+  <section class="band" aria-labelledby="alumni-title">
+    <h2 class="title" id="alumni-title">Where they <em>are now</em></h2>
+    <ul class="people">{graduates.map((g) => <li><span class="face"><Pic name={`alumni/${g.id}`} alt={`Portrait of ${g.name}`} sizes="(min-width: 64rem) 15rem, 46vw" quality={82} /></span><h3 class="head">{g.name}</h3><p>{g.what}<br /><b>{g.place}</b></p><p class="small soft">Batch of {g.batch}</p></li>)}</ul>
+  </section>
+  <section class="band green" aria-labelledby="voices-title">
+    <h2 class="title" id="voices-title">In their <em>own words</em></h2>
+    <div class="voices">{voices.map((v) => <blockquote><p>“{v.text}”</p><footer class="small"><b>{v.name}</b>, {v.role}</footer></blockquote>)}</div>
+  </section>
+</Page>
+
+<style>
+  em { font: italic 480 1.06em/1 var(--display); color: var(--leaf); }
+  .people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(0.9rem, 1.8vw, 1.75rem); margin-top: clamp(1.25rem, 2vw, 1.75rem); }
+  .people li { display: grid; gap: 0.35rem; align-content: start; line-height: 1.4; overflow-wrap: anywhere; }
+  .people .head { font-size: 1.125rem; }
+  .face { display: block; aspect-ratio: 1; border-radius: 50%; overflow: hidden; margin-bottom: 0.5rem; background: var(--leaf-pale); }
+  .face :global(img) { object-position: 50% 20%; scale: 1.07; }
+  .green { background: var(--forest); color: #fff; }
+  .green em, .green b { color: var(--gold); }
+  .voices { display: grid; gap: 2.25rem calc(var(--g) * 1.5); margin-top: clamp(1.5rem, 2.6vw, 2.5rem); }
+  blockquote p { font: italic 450 clamp(1.2rem, 1.55vw, 1.6rem)/1.32 var(--display); }
+  blockquote footer { margin-top: 0.75rem; }
+  @media (min-width: 48rem) { .people { grid-template-columns: repeat(3, minmax(0, 1fr)); } .voices { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 64rem) { .people { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+</style>

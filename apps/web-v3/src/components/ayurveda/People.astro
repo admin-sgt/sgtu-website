@@ -1,0 +1,43 @@
+---
+/** Every entry of the teachers' directory in one moving row, each printed on a leaf of the manuscript, under the name of the department. The leaf shows through the white of the photograph; the photograph itself is unchanged. */
+import { here } from "@/ayurveda/pages";
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import type { PeopleBlock, Person } from "@/data/schools/types";
+import { face } from "./content";
+import { faces } from "./faces";
+type Props = { block: PeopleBlock };
+const { block: b } = Astro.props;
+const groups: { area: string; people: Person[] }[] = [];
+for (const p of b.people) { const g = groups.at(-1); if (g && g.area === p.area) g.people.push(p); else groups.push({ area: p.area ?? "", people: [p] }); }
+/**
+ * The same head at the same height in every frame, 220 by 270: the photograph is laid so that the face is 70 pixels wide and its middle
+ * 108 below the upper edge, as far as the photograph reaches. It is never enlarged beyond its own size unless it would not fill the frame.
+ */
+const W = 220, H = 270;
+function frame(src: ImageMetadata, name?: string) {
+  const [fx, fy, fw] = (name && faces[name]) || [0.5, 0.2, 0.3], cover = Math.max(W / src.width, H / src.height), k = Math.max(cover, Math.min(1, 70 / (fw * src.width)));
+  const w = src.width * k, h = src.height * k, hold = (v: number, size: number, box: number) => Math.min(0, Math.max(box - size, v)), pc = (v: number, of: number) => `${((v / of) * 100).toFixed(1)}%`;
+  return { width: Math.round(w), style: `width:${pc(w, W)};left:${pc(hold(W / 2 - fx * w, w, W), W)};top:${pc(hold(108 - fy * h, h, H), H)}` };
+}
+---
+<div class="in people-top"><h2 id={`${b.id}-title`}>{b.title}</h2>{b.links?.map((l) => <a class="way" href={here(l.href)}>{l.label}<Icon name="arrow-right" size={18} /></a>)}</div>
+<div class="people">
+  <div class="drift" data-drift="42" role="region" aria-labelledby={`${b.id}-title`} tabindex="0">
+    <div class="drift-run">
+      <ul role="list">
+        {groups.map((g) => (
+          <li class="people-group">
+            <h3><span>{g.area}</span></h3>
+            <ul role="list">
+              {g.people.map((p) => {
+                const found = face(p.photo), f = found && frame(found.src, found.name);
+                return <li><a href={p.href && here(p.href)}><span class="portrait">{found && f && <Picture src={found.src} alt="" style={f.style} width={Math.min(found.src.width, f.width * 2)} height={Math.round((Math.min(found.src.width, f.width * 2) * found.src.height) / found.src.width)} formats={["avif"]} fallbackFormat="webp" loading="lazy" />}</span><strong>{p.name}</strong><span class="people-role">{p.role}</span></a></li>;
+              })}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</div>

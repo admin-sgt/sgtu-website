@@ -1,0 +1,54 @@
+---
+/** One teacher: the portrait before a green cloth, what is on record on a sheet of paper, and what they teach and research as two piles of books. */
+import Icon from "@/components/Icon.astro";
+import { media } from "@/components/naturopathy/content";
+import Shot from "@/components/naturopathy/Shot.astro";
+import { pages } from "@/data/schools/naturopathy";
+import Beside from "@/naturopathy/Beside.astro";
+import Cards from "@/naturopathy/Cards.astro";
+import Crumbs from "@/naturopathy/Crumbs.astro";
+import Papers from "@/naturopathy/Papers.astro";
+import Pile from "@/naturopathy/Pile.astro";
+import Shell from "@/naturopathy/Shell.astro";
+import { team, type Person } from "@/naturopathy/team";
+export const getStaticPaths = () => team.map((person) => ({ params: { slug: person.slug }, props: { person } }));
+const { person: p } = Astro.props as { person: Person };
+const trail = [{ label: "Teachers", href: pages.team }];
+const facts = [
+  { term: "Work experience", text: p.years }, { term: "Recent publications", text: p.papers }, { term: "Books published", text: p.books }, { term: "Conferences, seminars and workshops", text: p.meetings },
+].filter((f): f is { term: string; text: string } => !!f.text);
+const at = team.findIndex((t) => t.slug === p.slug), near = (by: number) => team[(at + by + team.length) % team.length];
+const beside = ([["Previous", "prev", near(-1)], ["Next", "next", near(1)]] as const).map(([label, rel, t]) => ({ label, rel, title: t.name, href: t.href, photo: t.file, at: t.at }));
+const dean = p.role.endsWith("Dean"), src = media(p.file);
+const about = [{
+  "@type": "ProfilePage", url: new URL(p.href, Astro.site).href,
+  mainEntity: { "@type": "Person", name: p.name, jobTitle: p.role, image: new URL(src.src, Astro.site).href, worksFor: { "@id": `${new URL(pages.home, Astro.site).href}#school` }, knowsAbout: [...new Set([...p.teaches, ...p.studies])] },
+}];
+---
+<Shell title={p.name} name={p.name} description={`${p.name}, ${p.role} at the School of Naturopathy & Yogic Sciences, SGT University, Gurugram. Teaches ${p.teaches.slice(0, 2).join(" and ")}.`} path={p.href} trail={trail} photo={src} about={about}>
+  <article>
+    <div class="i-who shady">
+      <div class="in">
+        <Crumbs trail={trail} />
+        <div class="i-who-in">
+          <div class="dean-portrait"><figure class="lens"><Shot src={src} alt={`Portrait of ${p.name}`} at={p.at} widths={[320, 640]} sizes="20rem" eager /></figure></div>
+          <header>
+            <h1>{p.name}</h1>
+            <p class="i-post">{p.role}</p>
+            <ul role="list" class="i-has" aria-label="Qualifications">{p.degrees.map((d) => <li>{d}</li>)}</ul>
+            {p.mail && <a class="way" href={`mailto:${p.mail}`}><Icon name="mail" size={18} />{p.mail}</a>}
+            {dean && <a class="way" href={pages.dean}>The Dean’s message and biography<Icon name="arrow-right" size={18} /></a>}
+          </header>
+          {facts.length > 0 && <div class="case i-sheet"><dl>{facts.map((f) => <div><dt>{f.term}</dt><dd><b>{f.text}</b></dd></div>)}</dl></div>}
+        </div>
+        {p.text && <p class="i-text i-told">{p.text}</p>}
+      </div>
+    </div>
+    <div class="i-desk dark">
+      <div class="in i-piles" data-books><Pile title="Teaches" items={p.teaches} /><Pile title="Researches" items={p.studies} from={2} /></div>
+    </div>
+    {p.listed.length > 0 && <section class="part mist" aria-labelledby="listed-title"><div class="in"><h2 id="listed-title">In the School’s list of publications</h2><Papers items={p.listed} self={p.name} /><a class="way" href={pages.research}>All publications of the School<Icon name="arrow-right" size={18} /></a></div></section>}
+    {p.events.length > 0 && <section class="part" aria-labelledby="events-title"><div class="in"><h2 id="events-title">At the School’s events</h2><Cards items={p.events} /></div></section>}
+  </article>
+  <Beside items={beside} all={{ label: "All teachers", href: pages.team }} name="More teachers" people />
+</Shell>

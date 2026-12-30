@@ -1,0 +1,119 @@
+---
+/** The school's newspaper. It spins in and unfolds; the front page has the latest four stories, then there is an edition for every year. */
+import { byYear } from "@/data/stories";
+import Shell from "@/law/Shell.astro";
+import PageSeo from "@/law/PageSeo.astro";
+import Crumbs from "@/law/Crumbs.astro";
+import Foot from "@/law/parts/Foot.astro";
+import Entry from "@/law/parts/Entry.astro";
+import Print from "@/law/parts/Print.astro";
+import { news, topics } from "@/law/stories";
+import "@/law/paper.css";
+const path = "/law/news-and-events";
+const trail = [{ label: "School of Law", href: "/law" }];
+const [lead, ...rest] = news;
+const front = rest.slice(0, 3);
+const opening = lead!.text.filter((b): b is string => typeof b === "string").slice(0, 2);
+/** Rows of the edition: a feature and two columns, then threes and pairs, so that every row is full. */
+const place = (n: number, i: number): "feature" | "column" | "third" | "half" => {
+  if (i < 3) return i ? "column" : "feature";
+  const left = n - 3, pairs = left % 3 === 0 ? 0 : left % 3 === 2 ? 2 : 4;
+  return i - 3 < left - pairs ? "third" : "half";
+};
+const editions = byYear(news).map((y) => {
+  const fresh = y.items.filter((s) => s !== lead && !front.includes(s));
+  return { ...y, fresh: fresh.length, items: y.items.map((s) => ({ s, again: !fresh.includes(s), size: fresh.includes(s) ? place(fresh.length, fresh.indexOf(s)) : "third" as const })) };
+});
+const about = [{ "@type": "ItemList", name: "School of Law news and events", itemListElement: news.map((n, i) => ({ "@type": "ListItem", position: i + 1, name: n.title, url: new URL(n.href, Astro.site).href })) }];
+---
+<Shell title="News and events, School of Law" description="News and events from the School of Law, SGT University, Gurugram: moot courts, trial advocacy competitions, expert lectures, partnerships and student life." name="School of Law" path={path} within="news">
+  <PageSeo slot="head" path={path} crumbs={trail} photo={lead!.photo!.src} alt="News and events" about={about} />
+  <div class="desk" data-desk>
+    <div class="front">
+      <section class="sheet upper" data-aia-avoid aria-labelledby="page-title">
+        <div class="folio"><Crumbs trail={trail} /><span>{news.length} stories since 2023</span></div>
+        <h1 id="page-title">News and events</h1>
+        <div class="topics" role="group" aria-label="Show news by subject" data-topics hidden>{["", ...topics].map((t) => <button type="button" data-topic={t} aria-pressed={t ? "false" : "true"}>{t || "All news"}</button>)}</div>
+        <a class="lead" href={lead!.href}>
+          <span class="shot"><Print photo={lead!.photo!} alt={lead!.photo!.alt} sizes="(min-width: 60rem) 58vw, 100vw" eager fill /></span>
+          <span class="says">
+            <time class="small" datetime={lead!.date}>{lead!.when}</time>
+            <strong>{lead!.title}</strong>
+            <span class="lede">{lead!.summary}</span>
+            <span class="copy">{opening.map((t) => <span>{t}</span>)}</span>
+          </span>
+        </a>
+      </section>
+      <section class="sheet lower" aria-label="Also on the front page"><ul class="columns">{front.map((s) => <Entry story={s} size="third" />)}</ul></section>
+    </div>
+    {editions.map((y) => (
+      <section class:list={["sheet edition", { again: !y.fresh }]} data-group aria-labelledby={`y${y.year}`}>
+        <h2 id={`y${y.year}`}>{y.year}</h2>
+        <ul class="columns">{y.items.map(({ s, again, size }) => <Entry story={s} size={size} again={again} />)}</ul>
+      </section>
+    ))}
+  </div>
+  <Foot path={path} />
+</Shell>
+
+<style>
+  .front { position: relative; transform-style: preserve-3d; }
+  .upper { padding-bottom: calc(1.5 * var(--u)); }
+  .lower { padding-top: calc(1.5 * var(--u)); border-top: 1px solid #0000001f; }
+  h1 { padding-block: calc(0.5 * var(--u)) calc(0.9 * var(--u)); border-bottom: 5px double var(--gown); font-weight: 700; font-size: clamp(2.7rem, 11.2vw, calc(11 * var(--u))); line-height: 0.92; letter-spacing: -0.045em; text-align: center; white-space: nowrap; }
+  .topics { min-height: 2.75rem; border-bottom: 1px solid var(--gown); }
+  .topics:not([hidden]) { display: flex; justify-content: center; }
+  button { min-height: 2.75rem; padding: 0.35rem calc(1.4 * var(--u)); border: 0; background: none; color: inherit; font: 700 calc(1.0625 * var(--u)) / 1.2 var(--text); cursor: pointer; }
+  button + button { border-left: 1px solid var(--rule); }
+  button:hover { color: var(--tape); }
+  button[aria-pressed="true"] { background: var(--gown); color: #fff; }
+  .lead { display: grid; gap: calc(1.5 * var(--u)) var(--col); padding-top: calc(1.5 * var(--u)); text-decoration: none; }
+  .lead .shot { min-height: calc(15 * var(--u)); }
+  .lead .says { display: grid; align-content: start; gap: calc(0.8 * var(--u)); }
+  .lead time { color: var(--tape); font-weight: 700; }
+  .lead strong { font-weight: 700; font-size: clamp(calc(2.2 * var(--u)), 3.5vw, calc(3.6 * var(--u))); line-height: 0.99; letter-spacing: -0.03em; text-wrap: balance; }
+  .lead:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.1em; }
+  .lead .lede { font-weight: 600; line-height: 1.3; }
+  .copy { display: grid; gap: 0.6em; padding-top: calc(0.8 * var(--u)); border-top: 1px solid var(--rule); line-height: 1.48; }
+  .copy > :first-child::first-letter { float: left; padding: 0.06em 0.08em 0 0; font-weight: 700; font-size: 3.35em; line-height: 0.78; }
+
+  .edition { margin-top: calc(2.5 * var(--u)); }
+  .edition[hidden] { display: none; }
+  .edition.again { display: none; }
+  [data-chosen] .edition.again:not([hidden]) { display: block; }
+  [data-chosen] :is(.lead, .lower) { display: none; }
+  /* The year in newspaper dots, as if seen through a glass. */
+  h2 { margin-bottom: calc(1.5 * var(--u)); padding-bottom: 0.03em; border-block: 5px double var(--gown); border-top-width: 1px; font-weight: 700; font-size: clamp(6.5rem, 18vw, 21rem); line-height: 0.8; letter-spacing: -0.055em; text-align: center; font-feature-settings: "lnum"; color: transparent; background: radial-gradient(circle, var(--gown) 34%, transparent 40%) 0 0 / 0.62rem 0.62rem, radial-gradient(circle, var(--gown) 34%, transparent 40%) 0.31rem 0.31rem / 0.62rem 0.62rem; background-clip: text; }
+  @media (forced-colors: active) { h2 { background: none; color: CanvasText; } }
+  .edition:nth-of-type(even) h2 { --gown: #8d1a31; }
+
+  @media (min-width: 60rem) {
+    .lead { grid-template-columns: 7fr 5fr; }
+    .lead .shot { min-height: calc(27 * var(--u)); }
+  }
+  @media (max-width: 47.99rem) {
+    .topics:not([hidden]) { justify-content: start; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--u)); }
+    button { flex: none; }
+    .copy > :nth-child(2) { display: none; }
+    h2 { background-size: 0.42rem 0.42rem; background-position: 0 0, 0.21rem 0.21rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .front { animation: arrive 0.95s cubic-bezier(0.15, 0.7, 0.2, 1) both; }
+    .lower { transform-origin: 50% 0; backface-visibility: hidden; animation: unfold 0.75s 0.72s cubic-bezier(0.3, 0.1, 0.3, 1.25) backwards; }
+    @keyframes arrive { from { transform: scale(0.08) rotate(-760deg); } }
+    @keyframes unfold { from { transform: rotateX(179deg); filter: brightness(0.55); } }
+    @supports (animation-timeline: view()) {
+      .edition { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+      .edition:nth-of-type(even) { --way: -1; }
+      @keyframes settle { from { transform: translate(calc(var(--way, 1) * 7vw), 5rem) rotate(calc(var(--way, 1) * 4deg)); } }
+    }
+  }
+</style>
+
+<script>
+  import "@/law/print";
+  import { initFilter } from "@/scripts/filter";
+  const desk = document.querySelector<HTMLElement>("[data-desk]")!;
+  // A chosen topic is searched for in every edition, the front page included.
+  initFilter(desk.querySelector<HTMLElement>("[data-topics]")!, (topic) => desk.toggleAttribute("data-chosen", !!topic));
+</script>

@@ -1,0 +1,23 @@
+---
+/** The companies, then every graduate and intern the school names, each with the company they work for. */
+import Placed from "@/components/design/Placed.astro";
+import Shell from "@/design/Shell.astro";
+import Top from "@/design/Top.astro";
+import Graduates from "@/design/Graduates.astro";
+import { designSchool } from "@/data/schools/design";
+import { placementsUrl } from "@/data/admissions";
+import patternCutting from "@/media/schools/design/pattern-cutting.jpg";
+import type { CareersBlock } from "@/data/schools/types";
+const careers = designSchool.sections.find((s): s is CareersBlock => s.kind === "careers")!;
+---
+<Shell title="Placements and training" name="Placements and training" description="Where graduates and interns of the School of Design at SGT University, Gurugram, work: fashion labels, exporters, retail groups and interior firms." path="/design/placements" photo={patternCutting} act="show">
+  <Top title="Where vision becomes reality" text={careers.text} />
+  <Placed block={careers} />
+  <section class="sod-s in-grads" aria-labelledby="grads-title">
+    <div class="wrap-wide">
+      <h2 id="grads-title">Our graduates and interns</h2>
+      <Graduates />
+      <p class="go-row"><a class="go" href="/design#alumni">Hear from our alumni</a><a class="go" href={placementsUrl}>Corporate Resource Centre</a></p>
+    </div>
+  </section>
+</Shell>

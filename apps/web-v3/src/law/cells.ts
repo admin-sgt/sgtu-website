@@ -38,7 +38,7 @@ export type Section =
 
 export type Cell = {
   path: string; name: string; short: string; /** Its place in the school's menu, if it has one. */
-  within?: "centres" | "after";
+  within?: "centres" | "graduates";
   layout: "half" | "wide" | "inset" | "type";
   lede: string; description: string; photo: Photo; facts: { term: string; text: string }[];
   sections: Section[];
@@ -481,7 +481,7 @@ export const cells: Cell[] = [
   },
   {
     path: "/law/cells/internship-and-placement-cell",
-    name: "Internship and Placement Cell", short: "Internships and placements", within: "after", layout: "half",
+    name: "Internship and Placement Cell", short: "Internships and placements", within: "graduates", layout: "half",
     lede: "The way from the classroom to chambers: internships while you study, and help finding work when you finish.",
     description: "Internships and placements for law students at SGT University: recruitment drives, CV workshops, mock interviews, mentoring and career counselling.",
     photo: { src: pic("cells/internship"), alt: "Two men holding a potted plant between them in a university office" },
@@ -510,7 +510,7 @@ export const cells: Cell[] = [
   },
   {
     path: "/law/cells/alumni-club",
-    name: "Alumni Club", short: "Alumni", within: "after", layout: "half",
+    name: "Alumni Club", short: "Alumni", within: "graduates", layout: "half",
     lede: "Graduates stay part of the school: they come back to teach, to mentor, and to help the next batch find its feet.",
     description: "The School of Law Alumni Club at SGT University: reunions, mentoring, career guidance, guest lectures and the annual alumni meet.",
     photo: { src: pic("cells/alumni-group"), alt: "Law alumni and faculty gathered on stage at the alumni meet" },

@@ -1,0 +1,39 @@
+---
+/** Everything the National Medical Commission asks a medical college to publish, in one place, with what the official site spreads over sub-pages. */
+import { media } from "@/components/medicine/content";
+import { nmc } from "@/data/schools/medicine-details";
+import Beside from "@/medicine/Beside.astro";
+import Docs from "@/medicine/Docs.astro";
+import { admitted, leaders, results, timetable } from "@/medicine/nmc";
+import { DEAN, here, NMC, PROGRAMMES } from "@/medicine/pages";
+import Shell from "@/medicine/Shell.astro";
+import { team } from "@/medicine/team";
+import Top from "@/medicine/Top.astro";
+const heads = ["dr-satya-vrat-arya", "dr-mukesh-sharma", "dr-rana-anil-kumar-singh"].map((slug) => { const m = team.find((x) => x.slug === slug); if (!m) throw new Error(`No ${slug}`); return m; });
+/** What has a section of its own below is not listed twice. */
+const groups = nmc.groups.map((g) => ({ ...g, items: g.items.filter((l) => !here(l.href).startsWith(`${NMC}#`)).map((l) => ({ ...l, href: here(l.href) })) }));
+const jumps = [{ id: "documents", label: "Documents" }, { id: "heads", label: "Dean and Superintendent" }, { id: "students", label: "Students admitted" }, { id: "timetable", label: "Timetable" }, { id: "results", label: "Results" }, { id: "committees", label: "Committees" }, { id: "hospital-data", label: "Clinical material" }];
+---
+<Shell title="NMC information" name="NMC information" description="Information of SGT Medical College, Hospital & Research Institute, Gurugram, for the National Medical Commission: faculty, students, results, timetables, committees, publications and clinical material." path={NMC} photo={media("photos", "microscopy-lab")}>
+  <Top title="NMC information" text="The documents that the National Medical Commission asks every medical college to publish." >
+    <ul class="i-years" role="list" aria-label="On this page">{jumps.map((j) => <li><a href={`#${j.id}`}>{j.label}</a></li>)}</ul>
+  </Top>
+  <section class="part white" id="documents" aria-labelledby="documents-title"><div class="in"><h2 id="documents-title">College, teachers and research</h2><Docs groups={groups} /></div></section>
+  <section class="part pale" id="heads" aria-labelledby="heads-title">
+    <div class="in">
+      <h2 id="heads-title">Dean and Medical Superintendent</h2>
+      <ul class="i-heads" role="list">{heads.map((m) => <li><h3><a href={m.href}>{m.name}</a></h3><p>{m.role}</p></li>)}</ul>
+      <Docs groups={[{ title: "Affiliated university", items: leaders }]} />
+    </div>
+  </section>
+  <section class="part white" aria-label="Students">
+    <div class="in i-halves">
+      <div id="students"><h2>Students admitted</h2><Docs groups={admitted} /></div>
+      <div id="timetable"><h2>Curriculum timetable</h2><Docs groups={[{ title: "MBBS", items: timetable }]} /></div>
+    </div>
+  </section>
+  <section class="part porcelain" id="results" aria-labelledby="results-title"><div class="in"><h2 id="results-title">Results of examinations</h2><Docs groups={results} /></div></section>
+  <section class="part pale" id="committees" aria-labelledby="committees-title"><div class="in"><h2 id="committees-title">Committees</h2><ul class="i-names" role="list">{nmc.committees.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul></div></section>
+  <section class="part white" id="hospital-data" aria-labelledby="clinical-title"><div class="in"><h2 id="clinical-title">Clinical material of the hospital, month by month</h2><Docs groups={nmc.reports.map((y) => ({ title: y.year, items: y.items }))} /></div></section>
+  <Beside items={[{ label: "The Dean", title: heads[0]!.name, href: DEAN, photo: heads[0]!.photo, at: "50% 8%" }, { label: "Fees and eligibility", title: "All 34 programmes", href: PROGRAMMES, photo: media("photos", "student-doctors"), at: "50% 22%" }]} all={{ label: "The page on the official site", href: nmc.page }} name="More of the faculty" />
+</Shell>

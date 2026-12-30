@@ -1,0 +1,26 @@
+---
+/** The list of programmes, and then the one there is: the scene with its name and what everyone asks first, the shelf with its syllabus, and the rest to open. */
+import { programme as p } from "@/data/schools/naturopathy";
+import Courses from "./Courses.astro";
+import Scene from "./Scene.astro";
+import Shelf from "./Shelf.astro";
+---
+<Courses />
+<Scene />
+
+<Shelf level="h3" />
+
+<div class="in">
+  <div class="opens two">
+    <div>
+      <details><summary>About the programme<i aria-hidden="true"></i></summary><div><p>{p.overview}</p></div></details>
+      <details><summary>Learning outcomes<i aria-hidden="true"></i></summary><div><ul>{p.outcomes.map((o) => <li>{o}</li>)}</ul></div></details>
+      <details><summary>Careers<i aria-hidden="true"></i></summary><div><ul>{p.careers.map((c) => <li>{c.replace("Research/ ", "Research / ")}</li>)}</ul></div></details>
+    </div>
+    <div>
+      <details><summary>Syllabus and exam scheme<i aria-hidden="true"></i></summary><div><p>{p.research}</p><p class="links"><a class="way" href={p.links.syllabus}>Syllabus 2026 (PDF)</a><a class="way" href={p.links.scheme}>Exam scheme from 2025-26 (PDF)</a></p></div></details>
+      <details><summary>Scholarships<i aria-hidden="true"></i></summary><div><p>Scholarships follow the university’s policy.</p><a class="way" href={p.links.scholarships}>Scholarship policy 2026-27 (PDF)</a></div></details>
+      <details><summary>Admission<i aria-hidden="true"></i></summary><div><p>Eligibility: 10+2 with 50% aggregate in Physics, Chemistry and Biology taken together, with English as one of the main subjects.</p><a class="way" href={p.links.procedure}>How to apply</a></div></details>
+    </div>
+  </div>
+</div>

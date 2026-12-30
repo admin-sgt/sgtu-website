@@ -1,0 +1,20 @@
+---
+/** The one before and the one after, at the foot of a page. */
+import type { ImageMetadata } from "astro";
+import Shot from "@/components/medicine/Shot.astro";
+import Way from "./Way.astro";
+type Item = { label: string; rel?: string; title: string; href: string; photo?: ImageMetadata; at?: string };
+type Props = { items: Item[]; all: { label: string; href: string }; name: string };
+const { items, all, name } = Astro.props;
+---
+<nav class="i-beside white" aria-label={name}>
+  <div class="in">
+    {items.map((i) => (
+      <a href={i.href} rel={i.rel}>
+        {i.photo && <span class="i-beside-photo"><Shot src={i.photo} alt="" at={i.at} widths={[120, 240]} sizes="7rem" /></span>}
+        <span><small>{i.label}</small><strong>{i.title}</strong></span>
+      </a>
+    ))}
+    <Way {...all} />
+  </div>
+</nav>

@@ -1,0 +1,29 @@
+---
+/** The Dean, and the way to the rest of the faculty. */
+import Pic from "../Pic.astro";
+import { deanPage } from "../content";
+---
+<section class="people band" id="people" aria-labelledby="people-title">
+  <div class="dean">
+    <div class="shot"><Pic name="dean" alt="Dr. Pooja Pant at her desk" sizes="(min-width: 60rem) 40vw, 100vw" /></div>
+    <div class="words">
+      <h2 class="caption" id="people-title">From the Dean</h2>
+      <blockquote class="title">“I assure you that we will help you to achieve objectives and goals in your life.”</blockquote>
+      <p><b>Dr. Pooja Pant</b><br />Dean, Faculty of Agricultural Sciences</p>
+      <p class="soft">Dr. Pant holds a Ph.D. in Horticulture and has 12 years of experience and four published patents. She has developed low-cost hydroponic units and ways to turn waste flowers into incense and herbal colours, and leads a herbal garden project supported by the National Medicinal Plants Board.</p>
+      <p class="row"><a class="button line" href={deanPage}>Meet the Dean</a><a class="button line" href="/agri/our-team">See other faculty</a></p>
+    </div>
+  </div>
+</section>
+<style>
+  .people { background: var(--cream); }
+  .dean { background: #203f2b; color: white; --soft: #e5ebdb; --focus: var(--gold); padding: clamp(1.15rem,3vw,3rem); display: grid; gap: 1.75rem clamp(2rem, 4vw, 4rem); align-items: center;  }
+  .shot { aspect-ratio: 1.3; border-radius: 50% 50% 0 0 / 30% 30% 0 0; overflow: hidden; }
+  .shot :global(img) { object-position: 50% 30%; }
+  .caption, .words b { color: var(--gold); }
+  .words .soft { font-size: 1rem; }
+  .dean .button:hover { background: white; color: var(--forest); }
+  .words { display: grid; gap: 1rem; }
+  .words .title { font: italic 500 clamp(1.6rem, 2.6vw, 2.9rem)/1.1 var(--display); }
+  @media (min-width: 60rem) { .dean { grid-template-columns: 1fr 1.15fr; } }
+</style>

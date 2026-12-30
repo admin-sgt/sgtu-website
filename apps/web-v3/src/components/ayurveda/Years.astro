@@ -1,0 +1,14 @@
+---
+/** The years of BAMS as one plant that grows, the internship year in flower. */
+import { bams } from "@/data/schools/ayurveda-details";
+import Drawing from "./Drawing.astro";
+const [duration] = bams.facts;
+const years = [{ name: "1st year" }, { name: "2nd year" }, { name: "3rd year" }, { name: "4th year" }, { name: "Half year", half: true }];
+---
+<figure class="years" data-seen aria-label={`${duration.label}: ${duration.value}. ${duration.note}.`}>
+  <ol role="list">
+    {years.map((y, i) => <li class={y.half ? "half" : undefined} style={`--i:${i}`}><Drawing name={`year-${y.half ? 5 : i + 1}`} frame={[130, 222]} shown={131} /><span>{y.name}</span></li>)}
+    <li class="intern" style="--i:5"><Drawing name="year-bloom" frame={[130, 222]} shown={131} /><span>Internship</span></li>
+  </ol>
+  <figcaption><p><b>4½ years</b>of study</p><p><b>1 year</b>of compulsory internship</p></figcaption>
+</figure>

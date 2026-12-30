@@ -8,6 +8,7 @@
  */
 import Icon from "@/components/Icon.astro";
 import Cutout from "./Cutout.astro";
+import Pause from "./Pause.astro";
 import { plain } from "./text";
 import type { CardsBlock, Photo } from "@/data/schools/types";
 type Props = { block: CardsBlock };
@@ -20,7 +21,7 @@ const face = ({ src, width, height }: Photo) => (typeof src === "string" && widt
 <div class="wrap-wide">
   <h2 id={`${b.id}-title`}>{plain(b.title)}</h2>
   <div class="voices" role="radiogroup" aria-labelledby={`${b.id}-title`} data-voices>
-    <button class="key pause" type="button" aria-label="Pause the quotes" data-pause hidden><Icon name="pause" size={22} /><Icon name="play" size={22} /></button>
+    <Pause what="the quotes" />
     {b.items.map((c, i) => (
       <div class="voice" data-hue={c.hue} data-size={size(c.text.length)}>
         <label class="face">

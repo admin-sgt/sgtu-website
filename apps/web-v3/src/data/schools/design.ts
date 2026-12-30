@@ -2,21 +2,23 @@
  * School of Design microsite (design.sgtuniversity.ac.in).
  *
  * Source: sgtuniversity.ac.in/fashion (home, about, meet the dean, placements,
- * news and events), read 28 Dec 2026, and the school's own FAQ document
+ * news and events), read 28 and 29 Dec 2026, and the school's own FAQ document
  * (web-v2/src/data/faqs.json). Reworded for the web; facts unchanged. The
  * faculty's slug in data/programmes.ts and data/site.ts is still "fashion".
- * Photos are the school's own, copied into src/media/schools/design.
+ * Photos are the school's own, copied into src/media/schools/design. The events
+ * are in design-events.ts.
  * INTERIM items need the school's sign-off before launch:
  * - The dean's quote is verbatim, but it talks about fashion only; the school now teaches five design subjects.
  * - Dr. Singh is "Officiating Dean" on the live site. Update the role when a dean is confirmed.
  * - No placement figures are published, so the careers block shows graduates and recruiters, not numbers.
- * - "Navugam" is read from a logo on the placements page: confirm the company's name.
+ * - "Navugam" is read from a logo on the placements page; a poster there says "Navugam Interio". Confirm the company's name.
  * - Mohit Mehta is listed as "B.Design" on the live site, but his words are about an MBA: confirm which.
  * - The advisers' jobs are as the live site gives them, with its "Limite" read as "Limited" and its dashes as commas: confirm Mr. Bhattacharjee's.
  * - The three organisations are off the page for now. The live site doesn't say what they are to the school (fdci.org lists it as a
  *   member): confirm before they come back. Sharper copies of their logos come from fdci.org, nha.bg and silkmarkindia.com.
  */
 import type { School } from "./types";
+import { events } from "./design-events";
 import { live } from "@/data/site";
 import { placementsUrl } from "@/data/admissions";
 import hero from "@/media/schools/design/hero-fitting.jpg";
@@ -31,10 +33,6 @@ import entrepreneur from "@/media/schools/design/lab-entrepreneur.jpg";
 import merchandising from "@/media/schools/design/lab-visual-merchandising.jpg";
 import lifestyle from "@/media/schools/design/lab-lifestyle.jpg";
 import designForLife from "@/media/schools/design/design-for-life.jpg";
-import naturalDyeing from "@/media/schools/design/news-natural-dyeing.jpg";
-import paridhanam from "@/media/schools/design/news-paridhanam-2026.jpg";
-import handloom from "@/media/schools/design/news-handloom-day.jpg";
-import sketching from "@/media/schools/design/news-sketching.jpg";
 import sukhvir from "@/media/schools/design/sukhvir-singh.jpg";
 import pooja from "@/media/schools/design/pooja-gaba-adlakha.jpg";
 import harwinder from "@/media/schools/design/harwinder-singh-sandhu.jpg";
@@ -44,10 +42,34 @@ import geetanjali from "@/media/schools/design/geetanjali-solanki.jpg";
 import swati from "@/media/schools/design/swati-sharma.jpg";
 import tamanna from "@/media/schools/design/tamanna-sharma.jpg";
 import vaani from "@/media/schools/design/vaani-walecha.jpg";
+import robin from "@/media/schools/design/teachers/robin-singh.jpg";
+import sonakshi from "@/media/schools/design/teachers/sonakshi-pundir.jpg";
+import ruby from "@/media/schools/design/teachers/ruby.jpg";
 import prakriti from "@/media/schools/design/alum-prakriti.jpg";
 import khushi from "@/media/schools/design/alum-khushi.jpg";
 import isha from "@/media/schools/design/alum-isha.jpg";
 import sweety from "@/media/schools/design/alum-sweety.jpg";
+import sanjivaniGrad from "@/media/schools/design/graduates/sanjivani-soni.webp";
+import vanshika from "@/media/schools/design/graduates/vanshika-kaloniya.webp";
+import kirtiBhardwaj from "@/media/schools/design/graduates/kirti-bhardwaj.webp";
+import jyoti from "@/media/schools/design/graduates/jyoti-chugh.webp";
+import vaaniGrad from "@/media/schools/design/graduates/vaani-walecha.webp";
+import kirtiJangra from "@/media/schools/design/graduates/kirti-jangra.webp";
+import mahimaGauba from "@/media/schools/design/graduates/mahima-gauba.webp";
+import soumya from "@/media/schools/design/graduates/soumya-garg.webp";
+import komal from "@/media/schools/design/graduates/komal-chauhan.webp";
+import sneha from "@/media/schools/design/graduates/sneha-mahiwal.webp";
+import latasha from "@/media/schools/design/graduates/latasha-nayak.webp";
+import shruti from "@/media/schools/design/graduates/shruti.webp";
+import khorong from "@/media/schools/design/graduates/khorong-rumundoi-chiru.webp";
+import bhawna from "@/media/schools/design/graduates/bhawna.webp";
+import muskan from "@/media/schools/design/graduates/muskan.webp";
+import arpita from "@/media/schools/design/graduates/arpita.jpg";
+import mehak from "@/media/schools/design/graduates/mehak-mittal.png";
+import mahima from "@/media/schools/design/graduates/mahima.webp";
+import tanya from "@/media/schools/design/graduates/tanya.webp";
+import sameeksha from "@/media/schools/design/graduates/sameeksha.webp";
+import pratibha from "@/media/schools/design/graduates/pratibha.webp";
 import iirf from "@/media/schools/design/accreditations/iirf.webp";
 import ugc from "@/media/schools/design/accreditations/ugc.webp";
 import haryana from "@/media/schools/design/accreditations/government-of-haryana.webp";
@@ -143,11 +165,10 @@ export const designSchool: School = {
       schools: ["fashion"],
       levelNotes: {
         ug: "Four years, after Class 12 in any stream with 50% and English.",
-        pg: "Two years. M.Des. after a design or related degree with 50%; MBA Fashion Management after any degree with 50%.",
+        pg: "Two years. M.Des. after a design or related degree with 55%; MBA Fashion Management after any degree with 55%.",
         phd: "After a relevant master's degree with 55%, through the university's entrance test and an interview.",
       },
       links: [
-        { label: "Brochure 2026 (PDF)", href: live("/assets/brochures-2026/design.pdf") },
         { label: "Fee structure (PDF)", href: live("/assets/docs/fees/fashion-design.pdf") },
         { label: "Scholarships", href: "/admissions#money-title" },
       ],
@@ -184,6 +205,7 @@ export const designSchool: School = {
           text: "Interior students model rooms in AutoCAD, SketchUp and Revit. Product designers prototype in Rhino and SolidWorks. Communication designers work in Adobe Creative Suite and Figma, and animators in Maya, Blender and Nuke.",
           points: ["CAD lab and a video, gaming and comics lab", "Portfolio sessions with the University of the Arts London and Leeds Arts University"],
           photo: { src: cad, alt: "Students working at computers in the CAD lab" },
+          link: { label: "Visiting experts", href: "/design/visiting-experts" },
           hue: "sky",
         },
       ],
@@ -195,6 +217,7 @@ export const designSchool: School = {
       kicker: "Studios and labs",
       title: "Rooms made for *work*.",
       text: "Seven labs, and a brand of our own to design for.",
+      links: [{ label: "See all ten rooms", href: "/design/labs" }],
       layout: "compact",
       items: [
         { photo: { src: garmentLab, alt: "" }, title: "Garment Construction Lab", text: "Industrial sewing machines for cutting, stitching and finishing." },
@@ -227,7 +250,9 @@ export const designSchool: School = {
       kicker: "Faculty",
       title: "Taught by designers and *makers*.",
       text: "Our teachers work across textiles, fashion, interiors and architecture.",
+      // All twelve under "Meet Your Professors" on the live site's about page, in its order.
       people: [
+        { name: "Dr. Sukhvir Singh", role: "Professor and Officiating Dean", photo: { src: sukhvir, alt: "" } },
         { name: "Dr. Pooja Gaba Adlakha", role: "Associate Professor and Associate Dean", photo: { src: pooja, alt: "" } },
         { name: "Dr. Harwinder Singh Sandhu", role: "Associate Professor", photo: { src: harwinder, alt: "" } },
         { name: "Mr. Anand Kumar Choudhary", role: "Associate Professor", photo: { src: anand, alt: "" } },
@@ -236,6 +261,9 @@ export const designSchool: School = {
         { name: "Ar. Swati Sharma", role: "Assistant Professor", photo: { src: swati, alt: "" } },
         { name: "Ms. Tamanna Sharma", role: "Assistant Professor", photo: { src: tamanna, alt: "" } },
         { name: "Ms. Vaani Walecha", role: "Assistant Professor", photo: { src: vaani, alt: "" } },
+        { name: "Mr. Robin Singh", role: "Assistant Professor", photo: { src: robin, alt: "" } },
+        { name: "Ms. Sonakshi Pundir", role: "Assistant Professor", photo: { src: sonakshi, alt: "" } },
+        { name: "Ms. Ruby", role: "Guest Faculty", photo: { src: ruby, alt: "" } },
       ],
       links: [{ label: "Everyone who teaches here", href: design("about.html") }],
     },
@@ -246,15 +274,39 @@ export const designSchool: School = {
       kicker: "Careers",
       title: "Where our designers *work*.",
       text: "Internships are part of every bachelor's degree, and good ones often lead to a job offer. Recent graduates design and merchandise for fashion labels, exporters and retail groups.",
+      // Everyone on the live site's placements page: its 21 graduates, mixed so that one company's people are not side by side,
+      // then the four interns on its congratulation posters, whose portraits are cut from those posters. Arpita's and Mehak
+      // Mittal's jobs are not given there, only their companies.
       alumni: [
         { name: "Prakriti Adhikari", role: "Designing", org: "Biba Apparels", batch: "2021-25", photo: { src: prakriti, alt: "" } },
         { name: "Isha", role: "Designing", org: "Dhruv Kapoor Designs", batch: "2023-25", photo: { src: isha, alt: "" } },
         { name: "Khushi Maan", role: "Designing", org: "PDS Ltd", batch: "2022-26", photo: { src: khushi, alt: "" } },
         { name: "Sweety", role: "Assistant Designer", org: "Richa Global Exports", batch: "2020-24", photo: { src: sweety, alt: "" } },
+        { name: "Soumya Garg", role: "Merchandising", org: "Newtimes Development", batch: "2023-25", photo: { src: soumya, alt: "" } },
+        { name: "Vanshika Kaloniya", role: "Fashion Associate", org: "Flixstock India", batch: "2020-24", photo: { src: vanshika, alt: "" } },
+        { name: "Latasha Nayak", role: "Merchandising", org: "PDS Ltd", batch: "2022-26", photo: { src: latasha, alt: "" } },
+        { name: "Komal Chauhan", role: "Designing", org: "Infinity Designs", batch: "2021-25", photo: { src: komal, alt: "" } },
+        { name: "Kirti Jangra", role: "Digital Marketing", org: "SGT University", batch: "2023-25", photo: { src: kirtiJangra, alt: "" } },
+        { name: "Sanjivani Soni", role: "Assistant Merchandiser", org: "Richa Global Exports", batch: "2022-24", photo: { src: sanjivaniGrad, alt: "" } },
+        { name: "Jyoti Chugh", role: "PD Merchant", org: "Ravels Apparels", batch: "2020-24", photo: { src: jyoti, alt: "" } },
+        { name: "Khorong Rumundoi Chiru", role: "Merchandising", org: "PDS Ltd", batch: "2022-26", photo: { src: khorong, alt: "" } },
+        { name: "Vaani Walecha", role: "Merchandising", org: "Concept Clothing", batch: "2023-25", photo: { src: vaaniGrad, alt: "" } },
+        { name: "Arpita", role: "", org: "Amara & Co", batch: "2024-25", photo: { src: arpita, alt: "" } },
+        { name: "Kirti Bhardwaj", role: "Fashion Associate", org: "Flixstock India", batch: "2020-24", photo: { src: kirtiBhardwaj, alt: "" } },
+        { name: "Sneha Mahiwal", role: "Designing", org: "PDS Ltd", batch: "2022-26", photo: { src: sneha, alt: "" } },
+        { name: "Bhawna", role: "Admissions and Marketing", org: "SGT University", batch: "2022-26", photo: { src: bhawna, alt: "" } },
+        { name: "Mahima Gauba", role: "Designing", org: "Richa Global Exports", batch: "2023-25", photo: { src: mahimaGauba, alt: "" } },
+        { name: "Mehak Mittal", role: "", org: "ORNAMAAS & Ojasvita Clothing", batch: "2024-25", photo: { src: mehak, alt: "" } },
+        { name: "Shruti", role: "Merchandising", org: "PDS Ltd", batch: "2022-26", photo: { src: shruti, alt: "" } },
+        { name: "Muskan", role: "Marketing", org: "SGT University", batch: "2022-26", photo: { src: muskan, alt: "" } },
+        { name: "Mahima", role: "Internship, Furniture & Interior Design", org: "Navugam Interio", photo: { src: mahima, alt: "" } },
+        { name: "Tanya", role: "Internship, Fashion Design", org: "Reliance Ritu Kumar", photo: { src: tanya, alt: "" } },
+        { name: "Sameeksha", role: "Internship, Fashion Management", org: "SK Overseas", photo: { src: sameeksha, alt: "" } },
+        { name: "Pratibha", role: "Internship, Fashion Design", org: "Reliance Ritu Kumar", photo: { src: pratibha, alt: "" } },
       ],
       recruiters: ["Zara", "Inditex", "Reliance Ritu Kumar", "Biba", "Asmara", "Richa Global", "PDS", "Newtimes Group", "Flixstock", "Navugam", "Dhruv Kapoor", "Concept Clothing"],
       links: [
-        { label: "More graduates and where they work", href: design("placements.html") },
+        { label: "Placements and training", href: design("placements.html") },
         { label: "Corporate Resource Centre", href: placementsUrl },
       ],
     },
@@ -284,6 +336,7 @@ export const designSchool: School = {
       kicker: "Advised by people who do it.",
       title: "Industry Advisory Board",
       text: "The Industry Advisory Board helps shape the curriculum, and partners bring projects and workshops to campus.",
+      links: [{ label: "What the board asked for", href: "/design/industry-advisory-board" }],
       people: [
         { name: "Mr. Nitesh Mittal", role: "Founder and CEO at Brawntex Industries Pvt Ltd", photo: { src: niteshMittal, alt: "" } },
         { name: "Mr. Rikhil Nagpal", role: "Founder and Design Evangelist, LWRN Studio, Sirsa", photo: { src: rikhilNagpal, alt: "" } },
@@ -334,13 +387,8 @@ export const designSchool: School = {
       nav: "News",
       kicker: "News and events",
       title: "Lately at the *school*.",
-      items: [
-        { title: "Colors of Nature: natural dyeing project wins a special award at Synergy 2026", date: "2026-11-20", tag: "Achievement", href: design("news-and-events/colors-of-nature-natural-dyeing-project-synergy-2026.html"), photo: { src: naturalDyeing, alt: "" } },
-        { title: "Paridhanam 2026: fashion beyond boundaries", date: "2026-09-28", tag: "Event", href: design("news-and-events/paridhanam-2026-annual-fashion-show.html"), photo: { src: paridhanam, alt: "" } },
-        { title: "Threads of Innovation: National Handloom Day", date: "2026-08-12", tag: "Event", href: design("news-and-events/threads-of-innovation-reimagining-indias-handloom-heritage.html"), photo: { src: handloom, alt: "" } },
-        { title: "Lines to Life: a beginner's sketching journey", date: "2026-01-30", tag: "Event", href: design("news-and-events/lines-to-life-beginners-sketching-journey.html"), photo: { src: sketching, alt: "" } },
-      ],
-      links: [{ label: "All news and events", href: design("news-and-events/index.html") }],
+      items: events,
+      links: [{ label: "All news and events", href: design("news-and-events/index.html") }, { label: "Paridhanam, the fashion show", href: "/design/paridhanam" }],
     },
     {
       kind: "faq",
@@ -362,7 +410,7 @@ export const designSchool: School = {
     place: "SGT University, Budhera, Gurugram",
     coordinator: "the School of Design's web coordinator",
   },
-  updated: "28 Dec 2026",
+  updated: "29 Dec 2026",
   seo: {
     title: "School of Design",
     description: "B.Des. (Hons.), M.Des., MBA Fashion Management and Ph.D. at SGT University's School of Design, Gurugram: fashion, interiors, products, communication and animation.",

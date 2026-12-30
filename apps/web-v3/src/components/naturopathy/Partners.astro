@@ -1,0 +1,37 @@
+---
+/**
+ * Three relations of three kinds. The membership comes first and largest: its certificate can be read as it lies there. Then the research council, set
+ * in type because no logo file of it could be found, and the exchange, with a photograph of its first day.
+ */
+import { Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { partners as p } from "@/data/schools/naturopathy";
+import { media, sized } from "./content";
+import Shot from "./Shot.astro";
+const wnf = media("partners/world-naturopathic-federation.png"), utah = media("partners/utah-tech-university.webp"), paper = media("partners/wnf-membership-certificate.webp"), a = sized(wnf, 19000), b = sized(utah, 15000);
+---
+<div class="in ties">
+  <h2 id="partners-title">{p.title}</h2>
+  <div class="tie-wnf">
+    <a class="paper" href={p.certificate}><Image src={paper} alt="Membership certificate of the World Naturopathic Federation for SGT University, Faculty of Naturopathy & Yogic Sciences, educational member since 2023" widths={[480, 720, 1100]} sizes="(min-width: 64rem) 40rem, 86vw" loading="lazy" /></a>
+    <span class="tie-seal"><Image src={wnf} alt="" width={a.width} height={a.height} densities={[1, 2, 3]} loading="lazy" /></span>
+    <div>
+      <h3>{p.wnf.name}</h3>
+      <p>{p.wnf.text}</p>
+      <a class="way" href={p.certificate}>Certificate (PDF)<Icon name="arrow-right" size={18} /></a>
+    </div>
+  </div>
+  <div class="tie-two">
+    <div class="tie-ccryn">
+      <span class="tie-word" aria-hidden="true">CCRYN</span>
+      <h3>{p.ccryn.name}</h3><p>{p.ccryn.text}</p>
+    </div>
+    <div class="tie-utah">
+      <figure class="lens"><Shot src={media("photos/nys5.webp")} alt="Students from Utah Tech University, welcomed with garlands on the stage" at="50% 55%" widths={[420, 640, 960]} sizes="(min-width: 64rem) 26rem, 92vw" /></figure>
+      <div>
+        <Image src={utah} alt="" width={b.width} height={b.height} densities={[1, 2, 3]} loading="lazy" />
+        <h3>{p.utah.name}</h3><p>{p.utah.text}</p><a class="way" href={p.utah.href}>About the exchange<Icon name="arrow-right" size={18} /></a>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,30 @@
+---
+/** Every news story and event, by year, then the faculty's blog posts. */
+import Page from "@/agriculture/Page.astro";
+import Pic from "@/agriculture/Pic.astro";
+import { blogs, news } from "@/agriculture/stories";
+const years = [...new Set(news.map((s) => s.date.slice(0, 4)))].map((year) => ({ id: `y${year}`, title: year, items: news.filter((s) => s.date.startsWith(year)) }));
+const groups = [...years, { id: "blogs", title: "From the blog", items: blogs }];
+---
+<Page path="/agri/news-and-events" within="year" name="News and events"
+  lede="Farmers’ workshops, flower shows, field visits, awards and research partnerships."
+  description="News and events from the Faculty of Agricultural Sciences, SGT University, Gurugram: farmers’ programmes, Basant Utsav, educational visits, awards and partnerships."
+  photo="kisan" alt="A speaker addressing a hall of farmers at the Kisan Mela">
+  {groups.map((g, i) => (
+    <section class:list={["band", { "on-pale": i % 2 }]} id={g.id} aria-labelledby={`${g.id}-title`}>
+      <h2 class="title" id={`${g.id}-title`}>{g.title}</h2>
+      <ul>{g.items.map((s) => <li><a href={s.href}><span class="shot"><Pic name={s.photo.src} alt="" sizes="(min-width: 64rem) 23vw, (min-width: 40rem) 46vw, 100vw" /></span><span class="small soft"><time datetime={s.date}>{s.when}</time></span><b class="head">{s.title}</b></a></li>)}</ul>
+    </section>
+  ))}
+</Page>
+
+<style>
+  section { padding-block: clamp(2.5rem, 4vw, 4rem); }
+  ul { display: grid; gap: 2rem clamp(1rem, 1.8vw, 1.75rem); margin-top: clamp(1.25rem, 2vw, 1.75rem); }
+  a { display: grid; gap: 0.35rem; text-decoration: none; }
+  a:hover b { text-decoration: underline; }
+  .head { font-size: 1.125rem; }
+  .shot { display: block; aspect-ratio: 3 / 2; overflow: hidden; margin-bottom: 0.4rem; background: #fff; }
+  @media (min-width: 40rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

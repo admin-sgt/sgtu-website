@@ -1,0 +1,113 @@
+---
+/**
+ * A chart recorder. As the page scrolls, three pens draw across the paper; the years that
+ * mattered are marked on the strip, as an experimenter marks an event. Below it, the faculty in two lines.
+ */
+import { getImage } from "astro:assets";
+import { chronology } from "../content";
+import { pic } from "../pic";
+const paper = (await getImage({ src: pic("materials/paper"), format: "webp", quality: 70 })).src;
+
+/** One pen's line: a slow rhythm, a fast one, and a burst wherever something happened. */
+const W = 1600, marks = [0.04, 0.26, 0.47, 0.67];
+const trace = (y: number, slow: number, fast: number, burst: number, seed: number) => {
+  let s = seed, out = "";
+  const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280 - 0.5);
+  for (let x = 0; x <= W; x += 3) {
+    const near = marks.reduce((a, m) => { const d = x / W - m - 0.012; return d > 0 ? a + Math.exp(-d * 26) : a; }, 0);
+    out += `${x ? "L" : "M"}${x} ${(y + Math.sin(x / 31 + seed) * slow + Math.sin(x / 7.3 + seed * 2) * fast + r() * fast * 1.5 + r() * burst * near + Math.sin(x / 3.4) * burst * 0.4 * near).toFixed(1)}`;
+  }
+  return out;
+};
+const lines = [trace(56, 7, 3, 58, 5), trace(150, 12, 2, 40, 19), trace(238, 4, 5, 46, 41)];
+---
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="say">
+    <h2 class="title" id="about-title">We study what people do, and why</h2>
+    <p class="lede">Behaviour can be observed, recorded and measured. Since 2014 the faculty has taught students to do that carefully, and to use what they learn to help people, in hospitals, schools, workplaces and communities.</p>
+  </div>
+
+  <div class="recorder" data-recorder>
+    <div class="strip">
+      <img src={paper} alt="" loading="lazy" />
+      <svg viewBox={`0 0 ${W} 290`} preserveAspectRatio="none" aria-hidden="true">
+        {lines.map((d) => <path d={d} />)}
+      </svg>
+      <ol>{chronology.map((c, i) => <li class={`m${i}`}><b>{c.year}</b><span>{c.text}</span></li>)}</ol>
+      <div class="pens" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Three departments</dt><dd>Psychology, Clinical Psychology and Cognitive Sciences</dd></div>
+    <div><dt>Twelve programmes</dt><dd>From a first degree to a doctorate</dd></div>
+  </dl>
+</section>
+
+<style>
+  .about { padding-top: var(--air); overflow-x: clip; }
+  .say { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--gap) calc(var(--g) * 1.5); align-items: end; padding-inline: var(--g); }
+  .recorder { --p: 0.94; --t: 4.1rem; margin-top: clamp(2rem, 3.4vw, 3.25rem); padding-block: 0.6rem; background: linear-gradient(#3c4446, #707b7d 0.3rem, #4d5658 0.5rem, #4d5658 calc(100% - 0.5rem), #7e898b calc(100% - 0.3rem), #333a3c); box-shadow: 0 1.4rem 2rem -1rem #1d141766; }
+  .strip { position: relative; height: clamp(9.5rem, 3.65rem + 8.7vw, 12rem); overflow: hidden; box-shadow: inset 0 0.8rem 1rem -0.6rem #0008, inset 0 -0.8rem 1rem -0.6rem #0006; }
+  .strip > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+  .strip { isolation: isolate; }
+  /* The printed grid of chart paper, and its sprocket holes. */
+  .strip::before { content: ""; position: absolute; inset: 1.05rem 0; background: repeating-linear-gradient(90deg, #a83d1f47 0 1px, transparent 1px 5rem), repeating-linear-gradient(90deg, #a83d1f1f 0 1px, transparent 1px 1rem), repeating-linear-gradient(#a83d1f1f 0 1px, transparent 1px 1rem); }
+  .strip::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #33393a 0.24rem, transparent 0.27rem) 0 0.12rem / 1.6rem 0.8rem repeat-x, radial-gradient(circle at 50% 50%, #33393a 0.24rem, transparent 0.27rem) 0 calc(100% - 0.12rem) / 1.6rem 0.8rem repeat-x; }
+  svg { position: absolute; left: 0; bottom: 1.15rem; width: 100%; height: var(--t); clip-path: inset(-20% calc(100% - var(--p) * 100%) -20% 0); }
+  path { fill: none; stroke: var(--ink); stroke-width: 1.7; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  path:nth-child(2) { stroke: var(--leather); }
+  path:nth-child(3) { stroke: #2c5a63; }
+  ol { position: absolute; inset: 1.05rem 0; }
+  li { position: absolute; top: 0; bottom: 0; width: 20%; padding: 0.3rem 0 0 0.75rem; border-left: 2px solid var(--ink); }
+  li b { display: block; font: 400 clamp(1.625rem, 2.5vw, 2.375rem) / 1 var(--display); letter-spacing: -0.02em; }
+  li span { display: block; margin-top: 0.15rem; font: 400 1.0625rem / 1.2 var(--typed); letter-spacing: -0.02em; }
+  .m0 { left: 4%; } .m1 { left: 26%; } .m2 { left: 47%; } .m3 { left: 67%; width: 23%; }
+  /* The pen carriage: a steel bar across the paper, and three pens on arms. */
+  .pens { position: absolute; z-index: 1; inset: 0 auto 0 calc(var(--p) * 100%); width: 1.4rem; translate: 5.2rem 0; background: linear-gradient(90deg, #6a7577, #e8eded 28%, #9aa5a7 52%, #5b6668); box-shadow: -0.7rem 0 1rem #0003; }
+  .pens i { position: absolute; right: 60%; width: 5rem; height: 0.32rem; background: linear-gradient(#f3f6f6, #7b8688); box-shadow: 0 0.5rem 0.4rem #0002; clip-path: polygon(0 50%, 14% 0, 100% 0, 100% 100%, 14% 100%); }
+/* Each pen rests at its own line's height within the drawing. */
+  .pens i { bottom: calc(0.99rem + var(--y) * var(--t)); } .pens i:nth-child(1) { --y: 0.807; } .pens i:nth-child(2) { --y: 0.483; } .pens i:nth-child(3) { --y: 0.179; }
+  .recorder.run li { opacity: 0; transition: opacity 0.5s; }
+  .recorder.run li.on { opacity: 1; }
+
+  .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 clamp(1.5rem, 3vw, 3rem); padding: clamp(2.75rem, 4.4vw, 4.5rem) var(--g); }
+  .facts div { padding-top: 0.85rem; border-top: 2px solid var(--ink); }
+  dt { font: 400 clamp(1.375rem, 1.9vw, 1.75rem) / 1.2 var(--display); }
+  dd { margin-top: 0.2rem; color: var(--soft); }
+  @media (max-width: 61.99rem) { .say { grid-template-columns: 1fr; } }
+  @media (min-width: 48rem) and (max-width: 79.99rem) { .recorder { --t: 3rem; } li { padding-left: 0.6rem; } li span { font-size: 1rem; letter-spacing: -0.035em; } }
+  @media (min-width: 48rem) and (max-width: 61.99rem) { .strip { height: 13.25rem; } }
+  @media (max-width: 47.99rem) {
+    /* On a phone the years are read in order, one to a row, and the pens draw beneath them. */
+    .recorder { --t: 3.1rem; }
+    .strip { height: auto; padding: 1.4rem var(--g) 4.4rem; }
+    ol { position: static; display: grid; gap: 0.4rem; }
+    li { position: static; width: auto !important; display: grid; grid-template-columns: 3.9rem minmax(0, 1fr); align-items: baseline; padding: 0; border: 0; }
+    li b { font-size: 1.5rem; }
+    li span { margin: 0; font-size: 1rem; letter-spacing: -0.03em; }
+    .recorder.run li { opacity: 1; }
+    .pens { top: auto; height: 4.6rem; translate: 3.2rem 0; width: 1rem; }
+    .pens i { width: 3.2rem; }
+  }
+  @media (max-width: 47.99rem) { .facts { grid-template-columns: 1fr; gap: 1.25rem; } }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>("[data-recorder]")!;
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    const marks = [...box.querySelectorAll("li")], at = [0.04, 0.26, 0.47, 0.67];
+    let shown = 0, goal = 0, going = false;
+    box.classList.add("run");
+    const step = () => {
+      shown += (goal - shown) * 0.1;
+      box.style.setProperty("--p", shown.toFixed(4));
+      marks.forEach((m, i) => m.classList.toggle("on", shown >= at[i]));
+      if (Math.abs(goal - shown) > 0.0005) requestAnimationFrame(step); else going = false;
+    };
+    // The paper is full by the time the strip is just past the middle of the window. The pens never go back.
+    const look = () => { const r = box.getBoundingClientRect(); goal = Math.max(goal, Math.min(1 - 105 / r.width, Math.max(0, (innerHeight * 0.92 - r.top) / (innerHeight * 0.36)))); if (!going) { going = true; requestAnimationFrame(step); } };
+    addEventListener("scroll", look, { passive: true });
+    look();
+  }
+</script>

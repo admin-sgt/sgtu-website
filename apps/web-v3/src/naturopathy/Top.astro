@@ -1,0 +1,17 @@
+---
+/** How an inner page opens: the way back up, its name and a sentence on clay plaster in the shade of the bamboo, and a photograph that reaches the page's edge. */
+import Shot from "@/components/naturopathy/Shot.astro";
+import { media } from "@/components/naturopathy/content";
+import Crumbs from "./Crumbs.astro";
+type Props = { title: string; text?: string; photo?: { file: string; alt: string; at?: string }; trail?: { label: string; href: string }[] };
+const { title, text, photo, trail } = Astro.props;
+---
+<header class="i-top shady" data-photo={photo ? "" : undefined}>
+  <div class="in">
+    <Crumbs trail={trail} />
+    <h1>{title}</h1>
+    {text && <p class="lead">{text}</p>}
+    <slot />
+  </div>
+  {photo && <figure><Shot src={media(photo.file)} alt={photo.alt} at={photo.at} widths={[640, 1000, 1600, 2000]} sizes="(min-width: 64rem) 56vw, 100vw" eager /></figure>}
+</header>

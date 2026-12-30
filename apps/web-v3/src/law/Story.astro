@@ -1,0 +1,107 @@
+---
+/** One news story, as a page of the school's newspaper: the picture is printed in black and develops into colour, and the page is stamped with its date. */
+import { short, type Dated } from "@/data/stories";
+import Shell from "./Shell.astro";
+import PageSeo from "./PageSeo.astro";
+import Crumbs from "./Crumbs.astro";
+import Foot from "./parts/Foot.astro";
+import Print from "./parts/Print.astro";
+import { news } from "./stories";
+import "./paper.css";
+type Props = { story: Dated };
+const { story: s } = Astro.props;
+const trail = [{ label: "School of Law", href: "/law" }, { label: "News and events", href: "/law/news-and-events" }];
+const at = news.findIndex((n) => n.slug === s.slug);
+const others = [1, 2, 3].map((n) => news[(at + n) % news.length]!);
+const photo = s.photo!;
+/** A short story sits beside its picture; a long one runs in columns under it. */
+const long = s.text.map((b) => typeof b === "string" ? b : "h" in b ? b.h : b.ul.join(" ")).join(" ").length > 760 || photo.src.width / photo.src.height > 2;
+const [day, month, year] = s.when.split(" ");
+const about = [{ "@type": "NewsArticle", url: new URL(s.href, Astro.site).href, headline: s.title, datePublished: s.date, description: short(s.summary), publisher: { "@id": `${new URL("/law", Astro.site).href}#school` } }];
+---
+<Shell title={`${s.title}, School of Law`} description={short(s.summary)} name="School of Law" path={s.href} within="news">
+  <PageSeo slot="head" path={s.href} crumbs={trail} photo={photo.src} alt={s.title} about={about} />
+  <div class="desk">
+    <article class:list={["sheet", { long }]}>
+      <header data-aia-avoid>
+        <div class="folio"><Crumbs trail={trail} /><time datetime={s.date}>{s.when}</time></div>
+        <h1>{s.title}</h1>
+        <p class="lede">{s.summary}</p>
+      </header>
+      <div class="body">
+        <figure data-develop style={`--ratio:${photo.src.width / photo.src.height}`}>
+          <Print photo={photo} alt={photo.alt} sizes="(min-width: 60rem) 60vw, 100vw" eager />
+          <svg class="stamp" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="ring" d="M100 100m-73 0a73 73 0 1 1 146 0a73 73 0 1 1-146 0" /></defs>
+            <circle cx="100" cy="100" r="94" /><circle cx="100" cy="100" r="60" />
+            <text><textPath href="#ring" textLength="450">SCHOOL OF LAW ★ SGT UNIVERSITY ★</textPath></text>
+            <text class="day" x="100" y="113">{day}</text><text class="month" x="100" y="136">{month!.slice(0, 3).toUpperCase()} {year}</text><text class="month" x="100" y="73">NEWS</text>
+          </svg>
+        </figure>
+        <div class="text">{s.text.map((b) => typeof b === "string" ? <p>{b}</p> : "h" in b ? <h2>{b.h}</h2> : <ul>{b.ul.map((t) => <li>{t}</li>)}</ul>)}</div>
+      </div>
+      {s.gallery && <div class="gallery" data-count={s.gallery.length}>{s.gallery.map((g) => <figure tabindex="-1"><Print photo={g} alt={g.alt} sizes="(min-width: 60rem) 40vw, 100vw" /></figure>)}</div>}
+    </article>
+    <nav class="next" aria-labelledby="next-title">
+      <div class="over"><h2 id="next-title" class="title">More from the paper</h2><a class="link" href="/law/news-and-events">All news</a></div>
+      <ul>{others.map((o) => (
+        <li><a href={o.href}>
+          <span class="shot"><Print photo={o.photo!} sizes="(min-width: 60rem) 28vw, 100vw" fill /></span>
+          <time class="small" datetime={o.date}>{o.when}</time><strong>{o.title}</strong><span class="soft">{o.summary}</span>
+        </a></li>
+      ))}</ul>
+    </nav>
+  </div>
+  <Foot path={s.href} />
+</Shell>
+
+<style>
+  article { max-width: 92rem; }
+  h1 { padding-block: calc(1.5 * var(--u)) calc(1 * var(--u)); border-top: 5px double var(--gown); font-weight: 700; font-size: clamp(calc(2.4 * var(--u)), 6vw, calc(6 * var(--u))); line-height: 0.96; letter-spacing: -0.035em; text-align: center; text-wrap: balance; }
+  .lede { max-width: 34em; margin-inline: auto; padding-bottom: calc(1.25 * var(--u)); font-weight: 600; text-align: center; text-wrap: balance; }
+  .body { display: grid; gap: calc(1.75 * var(--u)) var(--col); padding-top: calc(1.5 * var(--u)); border-top: 1px solid var(--gown); }
+  .body figure { position: relative; justify-self: center; width: 100%; }
+  .long .body figure { width: min(100%, calc(44 * var(--u) * var(--ratio))); }
+  .body :global(img) { aspect-ratio: var(--ratio); }
+  .stamp { position: absolute; right: calc(1 * var(--u)); bottom: calc(-2.5 * var(--u)); width: calc(11 * var(--u)); fill: none; stroke: #b8213f; stroke-width: 4; color: #b8213f; rotate: -14deg; overflow: visible; filter: drop-shadow(0 0 0.5px #b8213f); }
+  .stamp text { fill: currentColor; stroke: none; font: 700 18.5px var(--text); } .stamp .day { font-size: 54px; text-anchor: middle; letter-spacing: -0.04em; } .stamp .month { font-size: 17px; text-anchor: middle; }
+  .stamp circle:first-of-type { fill: #f4f0e4eb; }
+  .text { line-height: 1.58; }
+  .text > * + * { margin-top: calc(0.9 * var(--u)); }
+  .text > p:first-child::first-letter { float: left; padding: 0.07em 0.09em 0 0; color: var(--tape); font-weight: 700; font-size: 4.7em; line-height: 0.74; }
+  .text h2 { padding-top: calc(0.6 * var(--u)); border-top: 1px solid var(--gown); font-weight: 700; font-size: calc(1.5 * var(--u)); line-height: 1.15; break-after: avoid; }
+  .text li { padding: calc(0.45 * var(--u)) 0; border-top: 1px solid var(--rule); line-height: 1.4; break-inside: avoid; }
+  .gallery { display: grid; gap: calc(1.5 * var(--u)); margin-top: calc(3 * var(--u)); padding-top: calc(2 * var(--u)); border-top: 5px double var(--gown); }
+  .gallery figure { align-self: center; padding: calc(0.6 * var(--u)); background: #fff; box-shadow: 0 1px 2px #0005, 0 0.75rem 1.5rem -0.5rem #0006; transition: transform 0.6s var(--ease); }
+  .gallery figure:nth-child(odd) { transform: rotate(-1.6deg); } .gallery figure:nth-child(even) { transform: rotate(1.3deg); }
+  .gallery figure:hover { transform: scale(1.03); z-index: 1; }
+
+  .next { max-width: 92rem; margin: calc(4 * var(--u)) auto 0; color: var(--cloth); --ink: var(--cloth); --ground: var(--leather); --focus: #fff; }
+  .over { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: calc(1.75 * var(--u)); }
+  .next ul { display: grid; gap: calc(2 * var(--u)); }
+  /* Cuttings, torn off along the bottom. */
+  .next li { filter: drop-shadow(0 0.9rem 1rem #0007); transition: transform 0.5s var(--ease); }
+  .next li a { display: grid; align-content: start; gap: calc(0.4 * var(--u)); height: 100%; padding: calc(1 * var(--u)) calc(1 * var(--u)) calc(2 * var(--u)); background: #f4f0e4; color: var(--gown); text-decoration: none; clip-path: polygon(0 0, 100% 0, 100% 97%, 95% 99%, 89% 97.2%, 82% 100%, 74% 97.8%, 67% 99.4%, 58% 97%, 50% 99.2%, 42% 97.4%, 33% 100%, 25% 98%, 17% 99.5%, 8% 97.3%, 0 99.2%); }
+  .next .shot { aspect-ratio: 16 / 10; margin-bottom: calc(0.4 * var(--u)); }
+  .next time { color: var(--tape); font-weight: 700; }
+  .next strong { font-weight: 700; font-size: calc(1.6 * var(--u)); line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; }
+  .next a :global(.soft) { line-height: 1.4; }
+  @media (min-width: 48rem) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gallery[data-count="1"] { grid-template-columns: minmax(0, 46rem); justify-content: center; } }
+  @media (min-width: 60rem) {
+    article:not(.long) .body { grid-template-columns: 7fr 5fr; align-items: start; }
+    .long .text { columns: 3; column-gap: var(--col); column-rule: 1px solid var(--rule); }
+    .gallery[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .next ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .next li:nth-child(1) { transform: rotate(-1.8deg); } .next li:nth-child(2) { transform: translateY(1rem) rotate(0.9deg); } .next li:nth-child(3) { transform: rotate(2deg); }
+    .next li:is(:hover, :focus-within) { transform: translateY(-0.6rem); }
+  }
+  @media (max-width: 47.99rem) { .stamp { width: calc(7.5 * var(--u)); bottom: calc(-2 * var(--u)); right: 0; } h1 { text-align: left; } .lede { margin: 0; text-align: left; } }
+  @media (prefers-reduced-motion: no-preference) {
+    article { transform-origin: 50% 0; animation: drop 0.8s var(--ease) both; }
+    @keyframes drop { from { transform: translateY(4rem) rotate(2.5deg) scale(1.04); opacity: 0; } }
+    .stamp { animation: stamp 0.42s 1.5s cubic-bezier(0.6, 0, 1, 1) backwards; }
+    @keyframes stamp { from { transform: scale(3.2) rotate(18deg); opacity: 0; } }
+  }
+</style>
+
+<script>import "./print";</script>

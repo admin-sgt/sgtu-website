@@ -1,0 +1,30 @@
+---
+/** Recruiters and partners, passing in the same endless row the School of Education uses. */
+import { Image } from "astro:assets";
+import Loop from "@/education/Loop.astro";
+import { recruiters } from "../content";
+import { pic } from "../pic";
+---
+<section class="recruiters" aria-labelledby="recruiters-title">
+  <h2 id="recruiters-title">Recruiters and partners</h2>
+  <Loop>
+    {recruiters.map((r) => <li><span class="logo"><Image src={pic(`marks/${r.logo}`)} alt="" quality={92} loading="eager" /></span><span class="who">{r.name}</span></li>)}
+  </Loop>
+</section>
+
+<style>
+  .recruiters { --lap: 75s; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; background: #fff; border-bottom: 1px solid var(--rule); }
+  h2 { width: calc(8.5em + var(--g) + 2rem); padding: 1rem 2rem 1rem var(--g); font: 400 1.5rem / 1.12 var(--display); }
+  .recruiters > :global(.loop) { mask-image: linear-gradient(90deg, transparent, #000 3.5rem calc(100% - 3.5rem), transparent); }
+  li { display: flex; flex: none; align-items: center; gap: 0.9rem; padding: 1.1rem clamp(1.25rem, 2vw, 2.25rem); }
+  .logo { display: grid; place-items: center; height: 4.25rem; }
+  .logo :global(img) { width: auto; height: auto; max-width: 9rem; max-height: 4.25rem; }
+  .who { max-width: 12em; font-size: 1.125rem; font-weight: 600; line-height: 1.18; }
+  @media (max-width: 47.99rem) {
+    .recruiters { grid-template-columns: minmax(0, 1fr); }
+    h2 { width: auto; padding: 1rem var(--g) 0; font-size: 1.375rem; }
+    li { padding: 0.8rem 1.1rem 1rem; }
+    .logo { height: 3.5rem; } .logo :global(img) { max-width: 7.5rem; max-height: 3.5rem; }
+    .who { font-size: 1.0625rem; }
+  }
+</style>

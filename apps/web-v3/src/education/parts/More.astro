@@ -1,0 +1,18 @@
+---
+/** The foot of an inner page: the school's other pages, and Apply. */
+import { site } from "@/data/site";
+import { schoolPages } from "../content";
+const here = Astro.url.pathname.replace(/\.html$/, "");
+---
+<nav class="more-pages on-page-2" aria-labelledby="more-title">
+  <div class="top"><h2 class="title" id="more-title">More from the school</h2><p class="doors"><a class="button" href={site.applyUrl}>Apply now</a></p></div>
+  <ul>{schoolPages.filter((p) => p.href !== here).map((p) => <li><a class="head" href={p.href}>{p.label}</a></li>)}</ul>
+</nav>
+
+<style>
+  .more-pages { padding: clamp(2.5rem, 4vw, 4rem) var(--g) clamp(3rem, 4.6vw, 4.75rem); border-top: 2px solid var(--board); }
+  .title { font-size: clamp(1.75rem, 2.5vw, 2.75rem); }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 0 clamp(1.5rem, 2.8vw, 3rem); }
+  a.head { display: block; padding: 0.85rem 0 0.7rem; border-top: 1px solid var(--rule); text-decoration: none; }
+  a.head:hover { color: var(--red); text-decoration: underline; text-decoration-thickness: 2px; }
+</style>

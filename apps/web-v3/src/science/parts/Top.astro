@@ -1,0 +1,43 @@
+---
+/** The opening of an inner page: its name on the bench, the photograph beside it, and a moving picture between the two. */
+import { Image } from "astro:assets";
+import Contours from "../Contours.astro";
+import Crumbs from "../Crumbs.astro";
+import Motif from "../Motif.astro";
+import type { DeptId } from "../content";
+import { pic } from "../pic";
+type Props = { trail: { label: string; href: string }[]; title: string; sub?: string; lede?: string; photo: string; alt: string; at?: string; dept?: DeptId; motif?: string };
+const { trail, title, sub, lede, photo, alt, at = "50% 45%", dept = "physics", motif } = Astro.props;
+---
+<header class="opening" data-d={dept} data-live data-aia-avoid>
+  <div class="words">
+    <Contours />
+    <Crumbs trail={trail} />
+    <h1>{sub ? <><span>{title}</span> {sub}</> : title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+  <figure>
+    <Image class="fill" src={pic(photo)} alt={alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 60rem) 44vw, 100vw" quality={82} loading="eager" fetchpriority="high" style={`object-position:${at}`} />
+    {motif && <span class="mark"><Motif id={motif} /></span>}
+  </figure>
+</header>
+
+<style>
+  .opening { display: grid; grid-template-columns: minmax(0, 1fr) 44%; background: var(--deep); color: #fff; --rule: #ffffff3d; --soft: #d0d4d3; --focus: #fff; }
+  .words { position: relative; isolation: isolate; display: grid; align-content: center; justify-items: start; gap: 1.15rem; padding: clamp(1rem, 1.6vw, 1.75rem) clamp(1.75rem, 3.4vw, 4rem) clamp(1.75rem, 3vw, 3rem) var(--g); }
+  .words > :global(.contours) { opacity: 0.16; mask-image: linear-gradient(200deg, #000, transparent 60%); }
+  h1 { font: 720 clamp(2.375rem, 4.3vw, 4.75rem) / 1 var(--display); font-stretch: 108%; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: break-word; }
+  h1 span { display: block; margin-bottom: 0.15em; color: var(--sodium); font-size: 0.62em; }
+  .lede { max-width: 38rem; }
+  figure { position: relative; min-height: clamp(24rem, 34vw, 36rem); overflow: visible; }
+  figure :global(.fill) { position: absolute; inset: 0; }
+  .mark { position: absolute; left: 0; bottom: 0; display: grid; place-items: center; width: clamp(6rem, 9vw, 9.5rem); aspect-ratio: 1; padding: 1.1rem; background: #fff; color: var(--c); --run: running; }
+  .mark :global(svg) { width: 100%; height: auto; }
+  @media (max-width: 59.99rem) {
+    .opening { grid-template-columns: minmax(0, 1fr); }
+    .words { padding: 0.75rem var(--g) 1.75rem; }
+    figure { min-height: 0; aspect-ratio: 16 / 10; }
+    .mark { width: 5.5rem; padding: 0.75rem; }
+  }
+</style>

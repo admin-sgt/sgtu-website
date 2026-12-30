@@ -1,0 +1,23 @@
+---
+/** The Dean's portrait at its own size on a leaf of the manuscript, the heart of the message beside it, and the whole message to open. */
+import { here } from "@/ayurveda/pages";
+import Icon from "@/components/Icon.astro";
+import { deanEmail } from "@/data/schools/ayurveda-details";
+import type { LeaderBlock } from "@/data/schools/types";
+import Corners from "./Corners.astro";
+import Ground from "./Ground.astro";
+import Shot from "./Shot.astro";
+type Props = { block: LeaderBlock };
+const { block: b } = Astro.props;
+---
+<Ground is="amla" />
+<div class="in dean">
+  {b.photo && typeof b.photo.src !== "string" && <figure><Corners /><Shot src={b.photo.src} alt={b.photo.alt} at="50% 0%" widths={[300]} sizes="300px" /></figure>}
+  <div>
+    <h2 id={`${b.id}-title`}>{b.title}</h2>
+    <blockquote><p>{b.quote}</p></blockquote>
+    <p class="dean-name"><strong>{b.name}</strong>{b.role}</p>
+    <details class="more-text"><summary>Read the whole message<i aria-hidden="true"></i></summary><div>{b.paragraphs?.map((p) => <p>{p}</p>)}</div></details>
+    <p class="dean-ways">{b.link && <a class="way" href={here(b.link.href)}>{b.link.label}<Icon name="arrow-right" size={18} /></a>}<a class="way" href={`mailto:${deanEmail}`}>{deanEmail}</a></p>
+  </div>
+</div>

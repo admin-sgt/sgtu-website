@@ -1,0 +1,98 @@
+---
+/**
+ * What each department leads to, as five elements of a periodic table, and where graduates work
+ * now. The careers are the ones each programme's own page names, taken from its programmes in turn.
+ */
+import { Image } from "astro:assets";
+import Contours from "../Contours.astro";
+import { departments, graduates, placementsUrl, voice, type DeptId } from "../content";
+import Loop from "../Loop.astro";
+import Motif from "../Motif.astro";
+import { pic } from "../pic";
+import { programmes } from "../programmes";
+const symbol: Record<DeptId, string> = { physics: "Ph", chemistry: "Ch", mathematics: "Ma", forensic: "Fs", environment: "En" };
+const leads = (id: DeptId) => {
+  const lists = programmes.filter((p) => p.dept === id).map((p) => p.careers);
+  const turn = Array.from({ length: Math.max(...lists.map((l) => l.length)) }, (_, i) => lists.map((l) => l[i])).flat().filter((c): c is string => !!c);
+  return [...new Set(turn)].slice(0, 4);
+};
+---
+<section class="careers band" id="careers" aria-labelledby="careers-title">
+  <div class="top">
+    <h2 class="title" id="careers-title">Careers <em>in science</em></h2>
+    <p class="doors"><a class="link" href={placementsUrl}>All placements</a></p>
+  </div>
+
+  <ul class="table" data-fill data-live>
+    {departments.map((d, i) => (
+      <li data-d={d.id} style={`--i:${i}`}>
+        <a href={`#${d.id}`}>
+          <span class="symbol" aria-hidden="true">{symbol[d.id]}</span>
+          <span class="motion"><Motif id={symbol[d.id]} /></span>
+          <h3>{d.name}</h3>
+          <span class="jobs">{leads(d.id).map((c) => <span>{c}</span>)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <h3 class="head now">Where our graduates work</h3>
+  <div class="bleed">
+    <Loop label="Where our graduates work" lap="60s" back>
+      {graduates.map((g) => (
+        <li class="grad">
+          <span class="face"><Image src={pic(`grads/${g.id}`)} alt="" width={240} height={240} loading="lazy" /></span>
+          <div><b>{g.at}</b>{g.role && <span>{g.role}</span>}<span class="small soft">{g.name}, {g.batch.replace("-", "–")}</span></div>
+        </li>
+      ))}
+    </Loop>
+  </div>
+
+  <blockquote><Contours /><p>“{voice.text}”</p><footer class="small">{voice.name}, {voice.role}</footer></blockquote>
+</section>
+
+<style>
+  .careers { padding-top: clamp(1.25rem, 2.2vw, 2.25rem); --soft: #505658; background: var(--tile); }
+  .title em { font: italic 1.04em / 1 Georgia, serif; color: var(--bench-2); }
+
+  /* Five tiles, dealt face up one after another. */
+  .table { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.625rem; perspective: 90rem; }
+  .table li { transition: transform 0.8s calc(var(--i) * 0.11s) var(--ease), opacity 0.4s calc(var(--i) * 0.11s); }
+  .table.empty li { opacity: 0; transform: rotateY(-88deg); }
+  .table a { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 24rem; padding: 1.1rem 1.25rem 1.35rem; overflow: hidden; border-radius: 0.3rem; background: #fff; color: var(--ink); text-decoration: none; transition: transform 0.45s var(--ease), box-shadow 0.45s, background-color 0.3s, color 0.3s; }
+  .symbol { position: relative; z-index: 1; }
+  .motion { color: var(--c); }
+  .table a:hover { background: var(--bench); color: #fff; transform: translateY(-0.6rem); box-shadow: 0 1.4rem 2rem -1rem #191c1d99; }
+  .symbol { font: 780 clamp(4rem, 6.6vw, 7.5rem) / 0.86 var(--display); font-stretch: 104%; letter-spacing: -0.06em; }
+  .motion { position: absolute; right: 0.4rem; top: 3rem; width: clamp(4.25rem, 5.9vw, 7.75rem); opacity: 0.9; transition: opacity 0.4s, transform 0.7s var(--ease); --run: running; }
+  .motion :global(.motif) { width: 100%; height: auto; stroke-width: 2.4; }
+  .table a:hover .motion { opacity: 1; transform: scale(1.1) rotate(-6deg); }
+  .table h3 { position: relative; margin: auto 0 0.6rem; padding-top: 3.5rem; font: 700 clamp(1.25rem, 1.65vw, 1.75rem) / 1.08 var(--display); font-stretch: 104%; letter-spacing: -0.025em; }
+  .jobs { position: relative; display: grid; font-size: 1rem; line-height: 1.32; }
+  .jobs span { padding-block: 0.32rem; border-top: 1px solid color-mix(in srgb, currentColor 34%, transparent); }
+
+  .now { margin: clamp(2.25rem, 3.6vw, 3.5rem) 0 1rem; }
+  .bleed { margin-inline: calc(var(--g) * -1); }
+  .grad { display: flex; flex: none; align-items: center; gap: 1.1rem; width: 24rem; margin-right: 0.75rem; padding: 1rem 1.25rem 1rem 1rem; border-radius: 0.3rem; background: #fff; }
+  .grad div { display: grid; gap: 0.12rem; line-height: 1.28; }
+  .grad b { font-weight: 680; font-size: 1.125rem; letter-spacing: -0.02em; text-wrap: balance; }
+  .face { flex: none; width: 6.25rem; height: 7rem; padding: 4px; background: var(--sodium); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .grad:nth-child(4n + 2) .face { background: #0b9484; } .grad:nth-child(4n + 3) .face { background: #e8622a; } .grad:nth-child(4n) .face { background: #43994a; }
+  .face :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: inherit; background: var(--tile); }
+
+  blockquote { position: relative; isolation: isolate; margin-top: 1.5rem; padding: clamp(1.5rem, 2.8vw, 3rem) clamp(1.5rem, 3.4vw, 4rem); border-left: 0.55rem solid var(--sodium); background: var(--deep); color: #fff; }
+  blockquote :global(.contours) { mask-image: linear-gradient(90deg, transparent 50%, #000); }
+  blockquote p { max-width: 43em; font: italic clamp(1.35rem, 1.95vw, 2rem) / 1.32 Georgia, serif; text-wrap: pretty; }
+  blockquote footer { margin-top: 0.6rem; color: var(--sodium); }
+
+  @media (max-width: 71.99rem) {
+    .table { grid-template-columns: repeat(6, 1fr); } .table li { grid-column: span 2; } .table li:nth-child(n + 4) { grid-column: span 3; }
+    .table a { min-height: 19rem; } .motion { width: 7.5rem; top: 1.25rem; }
+  }
+  @media (max-width: 47.99rem) {
+    /* On a phone the tiles are a row to swipe. */
+    .table { display: flex; margin-inline: calc(var(--g) * -1); padding: 0 var(--g) 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--g); scrollbar-width: none; }
+    .table li { flex: 0 0 72%; scroll-snap-align: start; } .table a { min-height: 21rem; } .motion { width: 6.5rem; top: 1.25rem; }
+    .grad { width: 19.5rem; } .face { width: 5rem; height: 5.6rem; }
+  }
+</style>

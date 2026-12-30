@@ -2,6 +2,7 @@
 /** The dean's message: portrait and words side by side, on the same paper as the teachers who follow. */
 import Photo from "@/components/school/Photo.astro";
 import { plain } from "./text";
+import { here } from "@/design/pages";
 import type { LeaderBlock } from "@/data/schools/types";
 type Props = { block: LeaderBlock };
 const { block: b } = Astro.props;
@@ -16,7 +17,7 @@ const { block: b } = Astro.props;
     </figure>
     <div class="dean-more">
       {b.paragraphs?.map((p) => <p>{p}</p>)}
-      {b.link && <a class="go" href={b.link.href}>{b.link.label}</a>}
+      {b.link && <a class="go" href={here(b.link.href)}>{b.link.label}</a>}
     </div>
   </div>
 </div>

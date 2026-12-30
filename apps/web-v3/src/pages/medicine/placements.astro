@@ -1,0 +1,37 @@
+---
+/** What comes after the degree: who recruits at the university, what each degree can lead to, and where former students work. The official site gives no figures for the faculty. */
+import Alumni from "@/components/medicine/Alumni.astro";
+import Companies from "@/components/medicine/Companies.astro";
+import { media } from "@/components/medicine/content";
+import Shot from "@/components/medicine/Shot.astro";
+import { placementsUrl } from "@/data/admissions";
+import { medicineSchool } from "@/data/schools/medicine";
+import { groups } from "@/data/schools/medicine-programmes";
+import type { CardsBlock, CareersBlock } from "@/data/schools/types";
+import { HOSPITAL, PLACEMENTS } from "@/medicine/pages";
+import { programmePages } from "@/medicine/programmes";
+import Shell from "@/medicine/Shell.astro";
+import Top from "@/medicine/Top.astro";
+import Way from "@/medicine/Way.astro";
+const careers = medicineSchool.sections.find((s): s is CareersBlock => s.kind === "careers")!, alumni = medicineSchool.sections.find((s): s is CardsBlock => s.kind === "cards")!;
+const photo = media("photos", "resident-trio"), mbbs = programmePages.find((p) => p.group === "MBBS")!;
+const after = groups.filter((g) => ["MD", "MS", "MSc", "MPH"].includes(g.id)).map((g) => ({ g, items: programmePages.filter((p) => p.group === g.id && p.careers.length) }));
+---
+<Shell title="After your degree" name="Placements" description="Healthcare employers who recruit at SGT University, careers after MBBS, MD, MS, Medical M.Sc. and MPH, and alumni of the Faculty of Medicine & Health Sciences on their years here." path={PLACEMENTS} photo={photo}>
+  <Top title="After your degree" text="Hospitals and health companies that recruit at the university, and what each programme can lead to." photo={{ src: photo, alt: "Three young doctors of the faculty in white coats", at: "50% 22%" }} />
+  <Companies block={{ ...careers, id: "companies" }} />
+  <section class="part pale" aria-labelledby="mbbs-title">
+    <div class="in i-side">
+      <figure><Shot src={media("photos", "bedside-care")} alt="A doctor and a nurse attend to a patient at the bedside" at="50% 35%" widths={[480, 760, 1000, 1400]} sizes="(min-width: 64rem) 46vw, 92vw" /></figure>
+      <div><h2 id="mbbs-title">After the MBBS</h2><p class="lead">The course ends with a mandatory internship of one year. Then the ways part.</p><ul class="i-names two" role="list">{mbbs.careers.map((c) => <li>{c}</li>)}</ul><p class="acts i-after"><Way href={mbbs.href} label="All about the MBBS" /><Way href={HOSPITAL} label="The teaching hospital" /></p></div>
+    </div>
+  </section>
+  <section class="part white" aria-labelledby="after-title">
+    <div class="in">
+      <h2 id="after-title">After a postgraduate degree</h2>
+      {after.map(({ g, items }) => <div class="i-degree"><h3>{g.label} <span>{g.title}</span></h3><dl class="i-leads">{items.map((p) => <div><dt><a href={p.href}>{p.subject}</a></dt><dd>{p.careers.slice(0, 4).join(", ")}</dd></div>)}</dl></div>)}
+      <p class="acts i-after"><Way href={placementsUrl} label="The university’s Corporate Resource Centre" /></p>
+    </div>
+  </section>
+  <section class="part white" id={alumni.id} aria-labelledby={`${alumni.id}-title`}><Alumni block={alumni} /></section>
+</Shell>

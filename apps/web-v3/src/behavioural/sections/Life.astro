@@ -1,0 +1,84 @@
+---
+/**
+ * A slide show. The room is dark, one slide is on the screen, and the rest lie in their mounts on
+ * the light box below. Choosing a slide drops it into the projector.
+ */
+import { Image } from "astro:assets";
+import { events, lead, links } from "../content";
+import { pic } from "../pic";
+const find = (t: string) => events.find((e) => e.title.includes(t))!;
+const slides = [
+  { ...lead, src: "photos/family-therapy", alt: "A visiting therapist speaks to participants seated around tables in the family therapy workshop" },
+  { ...find("Suicide"), src: "photos/street-play", alt: "Students sit and stand in a wide circle outdoors, watching a street play" },
+  { ...find("Debate"), src: "photos/debate", alt: "An audience on red sofas listens to speakers at the National Debate Competition" },
+  { ...find("Trauma"), src: "photos/trauma-workshop", alt: "A visiting speaker talks to a full room of students seated on the floor" },
+  { ...find("Holistic"), src: "photos/anniversary", alt: "Five dancers in red and green on stage at the faculty’s tenth anniversary" },
+];
+const conclave = find("Conclave");
+---
+<section class="life" id="life" aria-labelledby="life-title" data-life>
+  <header>
+    <h2 class="title" id="life-title">Student life, slide by slide</h2>
+    <p>PSYCA, the students’ academic club, runs workshops and talks. <em>Scripting</em> is the magazine students write and edit.</p>
+  </header>
+  <div class="show">
+    <div class="screen" data-screen>
+      {slides.map((s, i) => <figure class:list={[{ on: i === 0 }]} data-slide><Image src={pic(s.src)} alt={s.alt} widths={[700, 1200, 1500]} sizes="(max-width: 62rem) 92vw, 64vw" class="fill" /><figcaption><b>{s.title}</b><span class="when">{s.date}</span><span>{s.text}</span><a href={s.href}>More<span class="sr"> about {s.title}</span></a></figcaption></figure>)}
+    </div>
+  </div>
+  <div class="box" role="group" aria-label="Choose a slide">
+    {slides.map((s, i) => (
+      <button type="button" class={`mount r${i}`} aria-pressed={i === 0 ? "true" : "false"} data-mount>
+        <span class="film"><Image src={pic(s.src)} alt="" width={420} height={280} /></span><span class="t">{s.title}</span>
+      </button>
+    ))}
+  </div>
+  <p class="also"><b>{conclave.date}</b> {conclave.title}. {conclave.text} <a href={conclave.href}>Details</a> <a href={links.events}>All events</a></p>
+</section>
+
+<style>
+  .life { position: relative; padding: var(--air) var(--g); overflow: hidden; background: radial-gradient(90rem 40rem at 38% 34%, #35302c, #1b1917 60%, #121110); color: #f6f1ea; --focus: #fff; --rule: #ffffff40; }
+  header { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1rem calc(var(--g) * 1.5); align-items: end; }
+  .show { position: relative; margin-top: clamp(1.75rem, 3.4vw, 3.25rem); }
+  .screen { position: relative; }
+  figure { display: grid; grid-template-columns: 2.05fr 1fr; gap: 0 clamp(1.5rem, 3vw, 3.25rem); align-items: end; }
+  /* Light on a screen: bright in the middle, soft at the edge, a little out of square. */
+  figure :global(img) { aspect-ratio: 1.6; clip-path: polygon(0.5% 0, 99.6% 0.7%, 100% 99.4%, 0 100%); box-shadow: 0 0 0 1px #fff2; filter: contrast(1.04) saturate(1.05) drop-shadow(0 0 2.6rem #ffdf9f3d); }
+  figcaption { display: grid; gap: 0.7rem; justify-items: start; padding-bottom: 0.5rem; }
+  figcaption b { font: 400 clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem) / 1.08 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+  .when { font: 400 1.125rem / 1.3 var(--typed); color: var(--lamp); }
+  figcaption a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 650; }
+  @media (scripting: enabled) { figure:not(.on) { display: none; } }
+  .box { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(0.7rem, 1.8vw, 2rem); margin-top: clamp(2rem, 4vw, 4rem); padding: clamp(1rem, 2.2vw, 2.25rem); border: 0.8rem solid #33302d; border-color: #45413c #2a2724 #1a1816 #393531; background: radial-gradient(ellipse at 50% 45%, #fffdf4, #fdf3d9 70%, #efdfba); box-shadow: 0 0 5rem #ffe9b84a, inset 0 0 1rem #b98f4a5e; }
+  .mount { padding: 11% 9% 5%; border-radius: 0.35rem; background: linear-gradient(135deg, #fff, #e9e6e0); color: var(--ink); box-shadow: 0 1px 1px #0005, 0 0.45rem 0.7rem -0.15rem #5a42188c; line-height: 1.15; text-align: left; transition: transform 0.4s var(--ease), box-shadow 0.4s; --focus: var(--leather); }
+  .film { display: block; padding: 0; background: #17120e; box-shadow: 0 0 0 0.2rem #17120e, 0 0 0 0.28rem #0003; border-radius: 0.1rem; overflow: hidden; }
+  .film :global(img) { width: 100%; height: auto; }
+  .t { display: block; margin-top: 0.8rem; font: 400 1rem / 1.18 var(--typed); }
+  .r0 { transform: rotate(-1.5deg); } .r1 { transform: rotate(1deg) translateY(0.4rem); } .r2 { transform: rotate(-0.6deg); } .r3 { transform: rotate(1.8deg) translateY(0.2rem); } .r4 { transform: rotate(-1deg); }
+  .mount:hover { transform: translateY(-0.5rem); box-shadow: 0 1px 1px #0004, 0 1.2rem 1.2rem -0.3rem #5a42188c; }
+  /* The slide in the projector has left its place on the box. */
+  .mount[aria-pressed="true"] { background: none; box-shadow: inset 0 0 0 2px #a83d1f; }
+  .mount[aria-pressed="true"] .film { opacity: 0.28; }
+  .also { margin-top: 2rem; } .also b { color: var(--lamp); font: 400 1.125rem / 1.3 var(--typed); margin-right: 0.5rem; } .also a { margin-left: 0.75rem; font-weight: 650; white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .go figure.on :global(img) { animation: drop 0.62s steps(1) both, focus 1s 0.3s var(--ease) both; }
+    @keyframes drop { 0% { opacity: 0; } 30% { opacity: 1; translate: 0 -5%; } 38% { translate: 0 1.5%; } 46% { translate: 0 0; } 100% { opacity: 1; } }
+    @keyframes focus { from { filter: blur(9px) brightness(1.5); } to { filter: contrast(1.04) saturate(1.05) drop-shadow(0 0 2.6rem #ffdf9f3d); } }
+  }
+  @media (max-width: 61.99rem) { header, figure { grid-template-columns: minmax(0, 1fr); } figcaption { padding-top: 1.25rem; } }
+  @media (max-width: 47.99rem) { .box { margin-inline: calc(var(--g) * -1); grid-template-columns: repeat(5, 9.5rem); overflow-x: auto; border-inline: 0; padding-block: 1.4rem; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-life]")!;
+  const slides = [...root.querySelectorAll<HTMLElement>("[data-slide]")], mounts = [...root.querySelectorAll<HTMLButtonElement>("[data-mount]")];
+  // Pictures not shown yet are fetched once the section is near, so none arrives late.
+  new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); root.querySelectorAll<HTMLImageElement>("img[loading=lazy]").forEach((i) => (i.loading = "eager")); } }, { rootMargin: "900px" }).observe(root);
+  mounts.forEach((m, i) => m.addEventListener("click", () => {
+    root.classList.add("go");
+    mounts.forEach((x) => x.setAttribute("aria-pressed", String(x === m)));
+    slides.forEach((s, n) => s.classList.toggle("on", n === i));
+    const top = slides[i].getBoundingClientRect().top, bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 140;
+    if (top < bar - 60) scrollBy({ top: top - bar - 16 });
+  }));
+</script>

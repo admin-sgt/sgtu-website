@@ -1,0 +1,63 @@
+---
+/** What the faculty is, with its two counts read off measuring cylinders, all on one scale. */
+import { Image } from "astro:assets";
+import { departments } from "../content";
+import { pic } from "../pic";
+import { programmes } from "../programmes";
+const facts = [
+  { n: departments.length, label: "departments", d: "physics" },
+  { n: programmes.length, label: "programmes", d: "mathematics" },
+];
+/** 40 is the top of the scale, 200 units up from the foot at y = 236. */
+const y = (n: number) => 236 - n * 5;
+---
+<section class="about on-coat" id="about" aria-labelledby="about-title">
+  <figure><Image class="fill" src={pic("anatomy")} alt="A teacher explains a human skeleton to four students in a laboratory" widths={[480, 900, 1400]} sizes="(min-width: 60rem) 46vw, 100vw" /></figure>
+  <div class="text">
+    <h2 class="title" id="about-title">Science taught <em>in the laboratory</em></h2>
+    <p class="lede">Students work with spectrometers, analyse evidence and model data across five departments.</p>
+    <p class="soft">Programmes combine flexible coursework with industrial training and research opportunities under the National Education Policy 2020.</p>
+    <dl data-fill>
+      {facts.map((f, i) => (
+        <div data-d={f.d} style={`--w:${i * 0.18}s`}>
+          <svg viewBox="0 0 96 262" aria-hidden="true">
+            <defs><clipPath id={`cy${i}`}><path d="M22 14h48v222H22Z" /></clipPath></defs>
+            <g clip-path={`url(#cy${i})`}><g class="level" style={`--from:${f.n * 5 + 8}px`}><rect x="22" y={y(f.n)} width="48" height="240" /><ellipse cx="46" cy={y(f.n)} rx="24" ry="4.500" class="top" /></g></g>
+            <path d="M14 12l8 4v220h48V16h6" class="glass" /><path d="M10 250q0-14 12-14h48q12 0 12 14v4H10Z" class="foot" />
+            {Array.from({ length: 41 }, (_, n) => <path d={`M70 ${y(n)}h${n % 10 ? (n % 5 ? -7 : -12) : -18}`} class="tick" />)}
+            <path d="M29 24v204" class="shine" />
+          </svg>
+          <dt>{f.label}</dt><dd>{f.n}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .about { display: grid; grid-template-columns: 1fr 1.08fr; }
+  figure { position: relative; min-height: 30rem; }
+  figure :global(img) { position: absolute; inset: 0; object-position: 60% 50%; }
+  .text { display: grid; gap: 1.25rem; align-content: center; padding: var(--air) var(--g) var(--air) calc(var(--g) * 1.3); }
+  .text > p { max-width: 42rem; }
+  dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-block: 0.75rem; }
+  dl div { display: grid; grid-template: "g n" auto "g l" 1fr / auto 1fr; gap: 0.25rem 0.6rem; }
+  svg { grid-area: g; width: auto; height: clamp(6rem, 8vw, 9rem); }
+  dd { grid-area: n; align-self: end; margin-top: .55rem; font: 760 clamp(2.5rem, 4.4vw, 4.5rem) / 0.9 var(--display); font-stretch: 110%; letter-spacing: -0.05em; color: var(--bench); }
+  dt { grid-area: l; font-size: 1rem; line-height: 1.3; }
+  .level { fill: var(--c); transition: transform 1.8s var(--w) cubic-bezier(0.3, 0.1, 0.2, 1); }
+  .empty .level { transform: translateY(var(--from)); }
+  .top { fill: #fff; fill-opacity: 0.45; }
+  .glass { fill: #24282a08; stroke: #6b7274; stroke-width: 2.5; stroke-linejoin: round; }
+  .foot { fill: #6b7274; }
+  .tick { stroke: #191c1d; stroke-width: 1.2; stroke-opacity: 0.75; }
+  .shine { stroke: #fff; stroke-width: 5; stroke-linecap: round; opacity: 0.75; }
+  @media (max-width: 59.99rem) { .about { grid-template-columns: minmax(0, 1fr); } figure { min-height: 0; aspect-ratio: 3 / 2; } .text { padding-inline: var(--g); } }
+  @media (max-width: 36rem) { dl { gap: 0.5rem; } dl div { grid-template: "g" "n" "l" / 1fr; } dd { margin-top: 0.4rem; } dt { font-size: 0.9375rem; } svg { height: 6rem; } }
+
+  .title em { display: block; font: italic 1.06em/1 Georgia,serif; color: var(--bench-2); }
+  figure::after { content: ""; position: absolute; inset: auto 0 0 auto; width: 22%; aspect-ratio: 1; background: var(--sodium); clip-path: polygon(100% 0,100% 100%,0 100%); }
+  dl { border-block: 1px solid var(--rule); padding-block: 1rem; margin: 0; }
+  .text { padding-block: clamp(2rem,4vw,4.5rem); gap: 1rem; }
+  @media (min-width:60rem) and (max-width:72rem) { dl div { grid-template: "g n" "l l" / auto 1fr; } }
+</style>

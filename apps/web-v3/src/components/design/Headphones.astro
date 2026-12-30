@@ -1,0 +1,58 @@
+---
+/**
+ * The headphones as a line drawing, the right cup taken apart: each part as it looks from where you stand, the farthest
+ * first, so that every part covers what is behind it. Goes inside an <svg>, which colours it by class.
+ */
+import { EAR, parts, type Part } from "./headphones";
+import { view, type Place } from "./headphones-lines";
+type Props = Place;
+const { X, wide, high, wall, opening, axis, band, cover, stitches, forks, arm, flat } = view(Astro.props);
+const { size } = Astro.props;
+const E = EAR.x;
+const out = Object.fromEntries(parts.map((p) => [p.name, p.out])) as Record<Part["name"], number>;
+/** Where a part of the right cup is, and how far that is from where it belongs. */
+const [baffle, driver, ring, shell] = (["baffle", "driver", "ring", "shell"] as const).map((name) => ({ s: E + out[name], from: `--from:${X(-out[name])}px` }));
+/** A circle on the axis, and a circle of small holes round it. */
+const at = (s: number, r: number) => ({ cx: X(s), rx: wide(r), ry: high(r) });
+const holes = (s: number, r: number, count: number, width: number) => {
+  const a = wide(r), b = high(r), round = Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)));
+  return { ...at(s, r), "stroke-width": width, "stroke-dasharray": `0 ${(round / count).toFixed(2)}` };
+};
+/** The line they are all centred on, as far as the next part. */
+const line = (from: number, to: number) => `M${X(from)} 0H${X(to)}`;
+---
+<g transform={axis}><path class="tint" d={wall(-E - 0.19, 0.42, -E - 0.07, 0.47)} /><path class="fill" d={wall(-E - 0.07, 0.47, -E + 0.07, 0.47)} /></g>
+<path class="fill" d={forks.left} />
+<g transform={axis}>
+  <path class="ink" d={wall(-E + 0.09, 0.45, -E + 0.2, 0.474)} /><path class="ink" d={wall(-E + 0.2, 0.474, -E + 0.28, 0.44)} />
+  <ellipse class="shine" {...at(-E + 0.29, 0.36)} /><ellipse class="tint" {...at(-E + 0.22, 0.225)} />
+</g>
+<text class="ear" transform={flat(-E + 0.22)} y={(0.11 * size).toFixed(1)} style={`font-size:${(0.32 * size).toFixed(1)}px`}>L</text>
+<path class="fill" d={arm(1)} /><path class="fill" d={arm(-1)} />
+<path class="ink" d={band} /><path class="tint" d={cover} /><path class="stitch" d={stitches} />
+<g transform={axis}>
+  <path class="ink" d={wall(E - 0.29, 0.44, E - 0.2, 0.474)} /><path class="ink" d={wall(E - 0.2, 0.474, E - 0.09, 0.45)} />
+  <ellipse class="shine" {...at(E - 0.085, 0.36)} /><ellipse class="tint" {...at(E - 0.09, 0.235)} />
+</g>
+<path class="fill" d={forks.right} />
+<g transform={axis}>
+  <g class="part" style={baffle.from}>
+    <path class="fill" d={wall(baffle.s - 0.1, 0.43, baffle.s - 0.066, 0.43)} /><ellipse {...at(baffle.s - 0.05, 0.25)} /><ellipse class="thin" {...at(baffle.s - 0.03, 0.21)} />
+    <ellipse class="holes" {...holes(baffle.s - 0.062, 0.385, 26, 0.024 * size)} /><ellipse class="holes" {...holes(baffle.s - 0.058, 0.32, 20, 0.024 * size)} />
+  </g>
+  <path class="thin axis late" d={line(baffle.s - 0.05, driver.s - 0.05)} />
+  <g class="part" style={driver.from}>
+    <path class="fill" d={wall(driver.s - 0.05, 0.33, driver.s - 0.028, 0.33)} /><ellipse {...at(driver.s - 0.008, 0.29)} /><ellipse class="holes" {...holes(driver.s - 0.008, 0.246, 14, 0.048 * size)} />
+    <path class="fill" d={wall(driver.s, 0.15, driver.s + 0.085, 0.13)} /><ellipse class="ink" {...at(driver.s + 0.085, 0.03)} />
+  </g>
+  <path class="thin axis late" d={line(driver.s + 0.085, shell.s)} />
+  <g class="part" style={ring.from}>
+    <path class="fill" fill-rule="evenodd" d={wall(ring.s - 0.07, 0.47, ring.s + 0.07, 0.47) + opening(ring.s - 0.07, ring.s + 0.07, 0.395)} />
+    <ellipse {...at(ring.s + 0.07, 0.47)} /><ellipse {...at(ring.s + 0.07, 0.4)} />
+  </g>
+  <g class="part" style={shell.from}>
+    <path class="tint" d={wall(shell.s + 0.075, 0.47, shell.s + 0.15, 0.465)} /><ellipse class="tint" {...at(shell.s + 0.185, 0.4)} /><ellipse class="deep" {...at(shell.s + 0.18, 0.262)} />
+    <path class="fill" d={wall(shell.s + 0.165, 0.2, shell.s + 0.236, 0.19)} /><ellipse class="fill" {...at(shell.s + 0.236, 0.19)} />
+  </g>
+  <path class="thin axis late" d={line(shell.s + 0.236, shell.s + 0.45)} />
+</g>

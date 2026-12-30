@@ -1,0 +1,20 @@
+---
+/**
+ * Four former students in their own words. Every five seconds each portrait moves on by one place, and whoever comes to the
+ * front is the one who speaks. Without the script all four texts are there to read.
+ */
+import { alumni } from "@/data/schools/naturopathy";
+import { media } from "./content";
+import Shot from "./Shot.astro";
+---
+<div class="in alumni">
+  <div class="faces" data-faces aria-hidden="true">
+    {alumni.voices.map((v, i) => <span class="lens face" data-place={i}><Shot src={media(v.file)} alt="" at={v.at} widths={[340, 680]} sizes="(min-width: 64rem) 340px, 56vw" /></span>)}
+  </div>
+  <div>
+    <h2 id="alumni-title">{alumni.title}</h2>
+    <div class="voices" data-voices role="group" aria-labelledby="alumni-title">
+      {alumni.voices.map((v, i) => <figure data-on={i ? undefined : ""}><blockquote><p>“{v.text}”</p></blockquote><figcaption>{v.name}</figcaption></figure>)}
+    </div>
+  </div>
+</div>

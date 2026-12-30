@@ -1,0 +1,30 @@
+---
+/** Head data for the faculty's inner pages: link preview, breadcrumbs and what the page is about. */
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { site } from "@/data/site";
+import { seo } from "./content";
+
+type Props = { path: string; name: string; crumbs: { label: string; href: string }[]; photo: ImageMetadata; about: Record<string, unknown>[]; article?: boolean };
+const { path, name, crumbs, photo, about, article = false } = Astro.props;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const portrait = photo.height >= photo.width;
+const size = portrait ? { width: 800, height: 1000 } : { width: 1200, height: 630 };
+const image = abs((await getImage({ src: photo, ...size, fit: "cover", format: "jpg", quality: 88 })).src);
+// "<" is escaped so no text can close the script element.
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "CollegeOrUniversity", "@id": `${abs("/science")}#school`, name: `${seo.title}, ${site.name}`, url: abs("/science") },
+    { "@type": "BreadcrumbList", itemListElement: [{ label: site.name, href: "/" }, ...crumbs, { label: name, href: path }].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, item: abs(c.href) })) },
+    ...about.map((a) => (article ? { ...a, image } : a)),
+  ],
+}).replace(/</g, "\\u003c");
+---
+<meta property="og:locale" content="en_IN" />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content={String(size.width)} />
+<meta property="og:image:height" content={String(size.height)} />
+<meta property="og:image:alt" content={name} />
+<meta name="twitter:card" content={portrait ? "summary" : "summary_large_image"} />
+<script is:inline type="application/ld+json" set:html={jsonLd} />

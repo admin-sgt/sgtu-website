@@ -1,0 +1,97 @@
+---
+/**
+ * The programmes. Where there is room they are one molecule to explore, with an index of all thirteen beside it: a row
+ * and its flask light up together, and the one that is chosen comes to the front, turns amber and opens on its
+ * photograph, while the index gives way to all there is to know about it. A phone, or a page without its script, has
+ * the same index as a chain to go down, and every programme opens in its place.
+ */
+import { getImage, Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import type { ProgrammesBlock } from "@/data/schools/types";
+import { site } from "@/data/site";
+import strip from "@/media/schools/pharmacy/molecule/programmes.webp";
+import treeStill from "@/media/schools/pharmacy/molecule/tree.webp";
+import { media, taught, typeset, type Course } from "./content";
+import { tree } from "./formations";
+import { here } from "@/pharmacy/pages";
+import { PROGRAMMES } from "@/pharmacy/programmes";
+type Props = { block: ProgrammesBlock };
+const { block: b } = Astro.props;
+const groups = taught(b.schools), total = groups.reduce((n, g) => n + g.items.length, 0);
+const faces = await getImage({ src: strip, format: "webp", quality: 88 });
+const atomOf = (id: string) => tree.atoms.findIndex((a) => a.id === id);
+const many = (n: number) => `${n} programme${n === 1 ? "" : "s"}`;
+/** How long it takes: the years large, and what they are made of small. */
+const time = (c: Course) => { const [years, more] = c.terms?.includes("+") ? c.terms.split(/\s*\+\s*/) : []; return more ? { value: years, note: `+ ${more}` } : { value: c.duration, note: c.terms }; };
+---
+<div class="study dark" data-study>
+  <canvas aria-hidden="true" data-study-canvas></canvas>
+  <div class="in study-in">
+    <header class="study-top">
+      <h2 id={`${b.id}-title`}>{b.title}</h2>
+      <p>{many(total)}, from Diploma to Ph.D.</p>
+    </header>
+    <div class="study-stage" data-study-stage data-photos={faces.src} aria-hidden="true">
+      <Picture src={treeStill} alt="" formats={["avif", "webp"]} widths={[700, 1000, 1400, 2000]} sizes="(min-width: 80rem) 60vw, (min-width: 48rem) 56vw, 100vw" loading="lazy" />
+      <i class="study-ring" data-study-ring="hot"></i><i class="study-ring" data-study-ring="one"></i>
+      {groups.map((g) => (
+        <>
+          <button type="button" tabindex="-1" class="name-group" data-name-group={g.id} data-alone={g.items.length === 1 ? g.items[0].row : undefined}>{g.title}</button>
+          {g.items.length > 1 && g.items.map((c, i) => <button type="button" tabindex="-1" class="name" data-name={c.row} data-atom={atomOf(`${g.id}-${i}`)}>{c.short}</button>)}
+        </>
+      ))}
+      <p class="study-hint">Choose a flask or a name</p>
+    </div>
+    <div class="study-list" data-study-list>
+      <div class="study-go" data-study-go hidden>
+        <button type="button" class="step-go" data-go="-1" aria-label="Previous programme"><Icon name="arrow-left" size={22} /></button>
+        <button type="button" class="step-go" data-go="1" aria-label="Next programme"><Icon name="arrow-right" size={22} /></button>
+      </div>
+      <p class="visually-hidden" role="status" data-study-said></p>
+      {groups.map((g) => (
+        <section id={g.id} class="group" data-group={g.id} aria-labelledby={`${g.id}-title`}>
+          <h3 id={`${g.id}-title`} tabindex="-1">{g.title}{g.items.length > 1 && <small>{many(g.items.length)}</small>}</h3>
+          {g.items.map((c, i) => {
+            const long = time(c), face = c.portrait && media("programmes", `${c.portrait}.webp`);
+            return (
+              <details id={c.row} data-course={g.id} data-atom={atomOf(`${g.id}-${i}`)} data-face={c.face}>
+                <summary>
+                  <span class="course-back"><Icon name="arrow-left" size={18} />All programmes</span>
+                  <span class="course-short">{c.short}</span>
+                  <span class="course-name">{c.title}</span>
+                  <span class="course-time">{c.duration}</span>
+                  {c.fee && <span class="course-fee">{c.fee} a year</span>}
+                </summary>
+                <div class="course">
+                  {face && <Picture src={face} alt="" formats={["avif", "webp"]} widths={[220, 426]} sizes="13rem" loading="lazy" />}
+                  <dl class="course-key">
+                    <div><dt>Duration</dt><dd><b>{long.value}</b>{long.note && <span>{long.note}</span>}</dd></div>
+                    {c.fee && <div><dt>Fee</dt><dd><b>{c.fee}</b><span>a year</span></dd></div>}
+                    {c.intake && <div><dt>Annual intake</dt><dd><b>{c.intake}</b><span>students</span></dd></div>}
+                  </dl>
+                  {c.about && <p class="course-about">{c.about}</p>}
+                  <dl class="course-more">
+                    {c.eligibility && <div><dt>Eligibility</dt><dd>{typeset(c.eligibility)}</dd></div>}
+                    {c.admission && <div><dt>Admission</dt><dd>{c.admission}</dd></div>}
+                    {c.jobs && <div><dt>Top job profiles</dt><dd>{c.jobs}</dd></div>}
+                  </dl>
+                  {c.starred && <p class="course-star">* The faculty lists this programme with an asterisk. Please confirm its current approval and admission status with Admissions on <a href={site.tollFreeHref}>{site.tollFree}</a>.</p>}
+                  <div class="course-acts">
+                    <a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>
+                    <ul role="list">
+                      <li><a class="way" href={here(c.href)}>Programme details<Icon name="arrow-right" size={18} /></a></li>
+                      {c.syllabus && <li><a class="way" href={c.syllabus}>Syllabus (PDF)<Icon name="download" size={18} /></a></li>}
+                      {c.scheme && <li><a class="way" href={c.scheme}>Examination scheme (PDF)<Icon name="download" size={18} /></a></li>}
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            );
+          })}
+        </section>
+      ))}
+      <a class="way study-sheet" href={PROGRAMMES}>Compare all programmes<Icon name="arrow-right" size={18} /></a>
+      {b.links?.map((l) => <a class="way study-sheet" href={l.href}>{l.label}<Icon name="download" size={18} /></a>)}
+    </div>
+  </div>
+</div>

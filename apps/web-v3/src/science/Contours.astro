@@ -1,0 +1,13 @@
+---
+/** Fine interference lines derived from the programme panel's wave. */
+const lines = Array.from({length: 42}, (_,i) =>
+  `M-10 ${202+i*5}C320 ${600-i*7} 540 ${-210+i*13} 830 ${190+i*5}S1170 ${380-i*9} 1440 ${60+i*3}`
+);
+---
+<svg class="contours" viewBox="0 0 1400 500" preserveAspectRatio="none" aria-hidden="true">
+  {lines.map(d => <path d={d} />)}
+</svg>
+<style>
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--sodium); stroke-width: .8; opacity: .42; pointer-events: none; z-index: -1; }
+  path { vector-effect: non-scaling-stroke; }
+</style>

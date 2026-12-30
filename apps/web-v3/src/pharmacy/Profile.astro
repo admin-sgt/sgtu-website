@@ -1,0 +1,65 @@
+---
+/** One teacher: the portrait before the studio ground it has everywhere, what they have done, and what they teach and research. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Beside from "./Beside.astro";
+import Crumbs from "./Crumbs.astro";
+import Shell from "./Shell.astro";
+import { LABS, TEAM } from "./pages";
+import { withPage } from "./team";
+
+type Props = { person: (typeof withPage)[number] };
+const { person: p } = Astro.props;
+const trail = [{ label: "Teachers", href: TEAM }];
+const facts = [
+  { term: "Work experience", text: p.experience },
+  { term: "Recent publications", text: p.publications },
+  { term: "Conferences, seminars and workshops", text: p.conferences },
+  { term: "Awards", text: p.awardCount },
+  { term: "Ph.D. scholars", text: p.scholars },
+].filter((f): f is { term: string; text: string } => !!f.text);
+const same = p.teaching.length > 0 && p.teaching.join() === p.research.join();
+const fields = [
+  { title: same ? "Teaches and researches" : "Teaches", items: p.teaching },
+  { title: "Researches", items: same ? [] : p.research },
+  { title: "Specialises in", items: p.areas ?? [] },
+  { title: "Awards", items: p.awards ?? [] },
+  { title: "Professional associations", items: p.bodies ?? [] },
+].filter((f) => f.items.length);
+const at = withPage.indexOf(p), near = (by: number) => withPage[(at + by + withPage.length) % withPage.length];
+const beside = [{ label: "Previous", rel: "prev", m: near(-1) }, { label: "Next", rel: "next", m: near(1) }].map(({ m, ...r }) => ({ ...r, title: m.name, href: m.href, photo: m.photo }));
+const of = p.area ? `${p.post}, ${p.area}` : p.post, subjects = (p.teaching.length ? p.teaching : p.areas ?? []).slice(0, 2).join(" and ");
+const about = [{
+  "@type": "ProfilePage", url: new URL(p.href, Astro.site).href,
+  mainEntity: {
+    "@type": "Person", name: p.name, jobTitle: p.post, image: new URL(p.photo.src, Astro.site).href,
+    worksFor: { "@id": `${new URL("/pharmacy", Astro.site).href}#school` },
+    knowsAbout: [...new Set([...p.teaching, ...p.research, ...(p.areas ?? [])])], ...(p.awards && { award: p.awards }),
+  },
+}];
+---
+<Shell title={p.name} name={p.name} description={`${p.name}, ${of}, at the Faculty of Pharmacy, SGT University, Gurugram.${subjects ? ` Teaches ${subjects}.` : ""}`} path={p.href} trail={trail} photo={p.photo} about={about}>
+  <article>
+    <div class="who">
+      <div class="in who-in">
+        <figure class="who-photo"><Picture src={p.photo} alt={`Portrait of ${p.name}`} formats={["avif", "webp"]} widths={[320, 480, 640].filter((w) => w < p.photo.width).concat(p.photo.width)} sizes="(min-width: 64rem) 25rem, (min-width: 40rem) 18rem, 72vw" quality={84} loading="eager" fetchpriority="high" /></figure>
+        <header>
+          <Crumbs trail={trail} />
+          <h1>{p.name}</h1>
+          <p class="who-post">{p.post}</p>
+          {p.area && <p class="who-area">{p.role === "Head of Department" ? <a href={LABS}>{p.area}</a> : p.area}</p>}
+          {p.motto && <p class="who-motto">{p.motto}</p>}
+        </header>
+        <div class="who-facts">
+          <dl>{facts.map((f) => <div data-long={f.text.length > 12 || undefined}><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+          {p.email && <a class="way" href={`mailto:${p.email}`}><Icon name="mail" size={18} />{p.email}</a>}
+        </div>
+      </div>
+    </div>
+    <div class="in who-more">
+      <section><h2>Qualifications</h2><ul role="list" class="dots">{p.qualification.map((q) => <li>{q}</li>)}</ul></section>
+      {fields.map((f) => <section><h2>{f.title}</h2><ul role="list" class="dots">{f.items.map((t) => <li>{t}</li>)}</ul></section>)}
+    </div>
+  </article>
+  <Beside items={beside} all={{ label: "All teachers", href: TEAM }} name="More teachers" kind="people" />
+</Shell>

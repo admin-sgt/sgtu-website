@@ -1,0 +1,33 @@
+---
+/** The faculty's twenty questions, all closed until one is chosen. The answers keep their lines: "• " begins a point, "◦ " a point under it, and a line that ends in a colon heads what follows. Which of the questions repeat each other is noted in data/schools/pharmacy.ts. */
+import type { FaqBlock } from "@/data/schools/types";
+import { typeset } from "./content";
+type Props = { block: FaqBlock };
+const { block: b } = Astro.props;
+type Part = { list: true; items: { text: string; under: boolean }[] } | { list: false; text: string; head: boolean };
+const parts = (a: string) => a.split("\n").reduce<Part[]>((all, line) => {
+  const point = /^([•◦])\s*(.+)$/.exec(line), last = all.at(-1);
+  if (!point) all.push({ list: false, text: line, head: /:$/.test(line) && line.length < 80 });
+  else if (last?.list) last.items.push({ text: point[2], under: point[1] === "◦" });
+  else all.push({ list: true, items: [{ text: point[2], under: point[1] === "◦" }] });
+  return all;
+}, []);
+const half = Math.ceil(b.items.length / 2), columns = [b.items.slice(0, half), b.items.slice(half)];
+---
+<div class="in asked">
+  <h2 id={`${b.id}-title`}>{b.title}</h2>
+  <div class="asked-all">
+    {columns.map((items) => (
+      <div>
+        {items.map((f) => (
+          <details>
+            <summary><h3>{typeset(f.q)}</h3><i aria-hidden="true"></i></summary>
+            <div class="asked-answer">
+              {parts(typeset(f.a)).map((p) => (p.list ? <ul>{p.items.map((x) => <li class={x.under ? "under" : undefined}>{x.text}</li>)}</ul> : <p class={p.head ? "head" : undefined}>{p.text}</p>))}
+            </div>
+          </details>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>

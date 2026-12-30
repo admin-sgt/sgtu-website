@@ -9,6 +9,7 @@ import { schools } from "@/data/schools";
 import Shell from "@/law/Shell.astro";
 import Seo from "@/law/Seo.astro";
 import Hero from "@/law/sections/Hero.astro";
+import RecruiterStrip from "@/law/sections/RecruiterStrip.astro";
 import School from "@/law/sections/School.astro";
 import Standing from "@/law/sections/Standing.astro";
 import Study from "@/law/sections/Study.astro";
@@ -18,10 +19,8 @@ import Bench from "@/law/sections/Bench.astro";
 import People from "@/law/sections/People.astro";
 import Shelf from "@/law/sections/Shelf.astro";
 import News from "@/law/sections/News.astro";
-import Life from "@/law/sections/Life.astro";
 import After from "@/law/sections/After.astro";
 import Graduates from "@/law/sections/Graduates.astro";
-import Recruiters from "@/law/sections/Recruiters.astro";
 import Admission from "@/law/sections/Admission.astro";
 
 const school = schools.find((s) => s.slug === "law")!;
@@ -33,6 +32,8 @@ const block = <K extends Block["kind"]>(kind: K) =>
   <Seo slot="head" path={path} school={school} study={block("programmes")} faq={block("faq")} />
   <Hero school={school} />
   <Standing />
+  <RecruiterStrip />
+  <Graduates loop />
   <School school={school} intro={block("intro")} />
   <Study block={block("programmes")} />
   <Courtroom />
@@ -40,10 +41,7 @@ const block = <K extends Block["kind"]>(kind: K) =>
   <Bench />
   <People />
   <Shelf />
-  <After />
-  <Graduates />
-  <Recruiters />
-  <Life />
   <News block={block("news")} />
+  <After />
   <Admission school={school} faq={block("faq")} />
 </Shell>

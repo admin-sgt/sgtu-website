@@ -1,0 +1,32 @@
+---
+/** Every page of the School below its own home page: the university's layout, the School's bar, and the way to reach it at the end. Hidden from search engines, as the home page is, until it is given `index`. */
+import type { ImageMetadata } from "astro";
+import Base from "@/layouts/Base.astro";
+import "@/styles/school-naturopathy.css";
+import "@/styles/school-naturopathy-pages.css";
+import Closing from "@/components/naturopathy/Closing.astro";
+import display from "@/media/schools/naturopathy/fonts/bricolage-latin.woff2?url";
+import text from "@/media/schools/naturopathy/fonts/source-sans-latin.woff2?url";
+import Bar from "./Bar.astro";
+import PageSeo from "./PageSeo.astro";
+type Props = {
+  title: string; description: string; path: string;
+  /** Pages above this one, after the School's home page. */
+  trail?: { label: string; href: string }[];
+  /** This page's name in the trail, and the picture of its link preview. */
+  name: string; photo: ImageMetadata; about?: Record<string, unknown>[];
+};
+const { title, description, path, trail = [], name, photo, about = [] } = Astro.props;
+---
+<Base title={title.length > 40 ? title : `${title}, School of Naturopathy & Yogic Sciences`} description={description} path={path} index>
+  <Fragment slot="head">
+    {[display, text].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <PageSeo path={path} crumbs={[{ label: "School of Naturopathy & Yogic Sciences", href: "/naturopathy" }, ...trail]} name={name} photo={photo} about={about} />
+  </Fragment>
+  <div class="nat inn" id="top">
+    <Bar path={path} />
+    <slot />
+    <section id="contact" class="part dark closing" aria-labelledby="contact-title"><Closing /></section>
+  </div>
+</Base>
+<script>import "@/naturopathy/inner";</script>

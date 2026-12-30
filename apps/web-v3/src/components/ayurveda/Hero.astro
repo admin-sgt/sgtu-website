@@ -1,0 +1,58 @@
+---
+/**
+ * An open manuscript on a dark green table, in the light that falls through leaves. The pages are set in HTML (Folio.astro) and are
+ * there at once; on a wide screen manuscript.ts lays the same pages on the leaves of a modelled book, in the same place, and turns them.
+ */
+import { getImage } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import type { School } from "@/data/schools/types";
+import { site } from "@/data/site";
+import haryana from "@/media/schools/ayurveda/accreditations/Govt-of-Haryana.webp";
+import ncism from "@/media/schools/ayurveda/accreditations/NCISM.webp";
+import corner from "@/media/schools/ayurveda/plates/corner.svg";
+import foliage from "@/media/schools/ayurveda/plates/foliage.avif";
+import paper from "@/media/schools/ayurveda/plates/paper.webp";
+import herbarium from "@/media/schools/ayurveda/plates/pippali-line.avif";
+import Folio from "./Folio.astro";
+import { spreads } from "./folios";
+import Logo from "./Logo.astro";
+import type { Sheet } from "./leaf-page";
+import { photo, plate } from "./sizes";
+type Props = { school: School; studyId: string };
+const { school, studyId } = Astro.props, h = school.hero;
+/** "Indian Medical System (Ayurveda)" in three lines; another title is set as it is. */
+const words = /^(\S+) (\S+ \S+) \((.+)\)$/.exec(h.title);
+const sheets: Sheet[] = await Promise.all(spreads.flatMap((s) => s.pages).map(async (p) => {
+  const { formats: [format], ...art } = plate(p);
+  return { ...p, photo: { box: p.photo.box, at: p.photo.at, src: (await getImage(photo(p))).src }, art: { ...p.art, src: (await getImage({ ...art, format })).src } };
+}));
+---
+<section class="hero dark" aria-labelledby="hero-title" data-hero data-aia-avoid data-sheets={JSON.stringify(sheets)} data-corner={corner.src} data-foliage={foliage.src} data-paper={paper.src} data-herbarium={herbarium.src}>
+  <div class="hero-light" aria-hidden="true"></div>
+  <div class="hero-scene" data-hero-scene>
+    <div class="book" data-book role="group" aria-label="From the faculty">
+      {spreads.map((s, i) => <div class="spread" data-spread data-on={i === 0 ? "" : undefined} data-ready={i === 0 ? "" : undefined} role="group" aria-label={s.name}>{s.pages.map((p) => <Folio page={p} eager={i === 0} />)}</div>)}
+    </div>
+  </div>
+  <div class="in hero-in">
+    <div class="hero-copy">
+      <h1 id="hero-title"><small>Faculty of</small> {words ? <><span>{words[1]}</span> <span>{words[2]}</span> <span class="hero-last">{words[3]}</span></> : h.title}</h1>
+      <p>{h.text}</p>
+      <div class="acts">
+        <a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>
+        <a class="way" href={`#${studyId}`}>See the BAMS programme<Icon name="arrow-down" size={18} /></a>
+      </div>
+      <div class="recognised">
+        <h2 id="recognised-by">Recognised by</h2>
+        <ul role="list" aria-labelledby="recognised-by">
+          <li><span class="seal"><Logo file={ncism} size={{ width: 53, height: 50 }} alt="" /></span><span class="full">National Commission for <br />Indian System of Medicine</span><abbr title="National Commission for Indian System of Medicine">NCISM</abbr></li>
+          <li><span class="seal"><Logo file={haryana} size={{ width: 40, height: 55 }} alt="" /></span><span>Government <br />of Haryana</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="hero-turn" data-turns hidden>
+    <button type="button" data-turn="-1" aria-label="Previous pages of the manuscript"><svg viewBox="0 0 48 16" width="48" height="16" aria-hidden="true"><path d="M47 8H2M9 1 2 8l7 7" /></svg></button>
+    <button type="button" data-turn="1" aria-label="Next pages of the manuscript"><svg viewBox="0 0 48 16" width="48" height="16" aria-hidden="true"><path d="M1 8h45M39 1l7 7-7 7" /></svg></button>
+  </div>
+</section>

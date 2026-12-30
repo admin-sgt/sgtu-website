@@ -1,0 +1,45 @@
+---
+/**
+ * The hero. The sculpture and its three photographs stand in one space with the School's name: one dark water runs under both. The still
+ * picture is there at once; the moving sculpture (sculpture.ts) takes over from it in the same place. Everything
+ * loaded here is made ready by still.mjs and sent as it is. Without WebGL, or with reduced motion, the picture stays.
+ */
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { hero } from "@/data/schools/naturopathy";
+import { media, sized } from "./content";
+import { PHOTOS } from "./photos.mjs";
+const made = import.meta.glob<{ default: ImageMetadata }>("../../media/schools/naturopathy/hero/*.{webp,avif}", { eager: true });
+const file = (name: string) => made[`../../media/schools/naturopathy/hero/${name}`].default;
+const set = (type: string) => [800, 1500].map((w) => `${file(`sculpture-${w}.${type}`).src} ${w}w`).join(", ");
+const large = file("sculpture-1500.webp"), sizes = "(min-width: 64rem) 62vw, 108vw";
+const plates = Object.fromEntries(Object.keys(PHOTOS).map((name) => [name, file(`${name}.webp`).src]));
+const marks = hero.recognised.map((r) => { const src = media(r.file); return { name: r.name, src, ...sized(src, r.area, r.tallest) }; });
+---
+<section class="hero" aria-labelledby="hero-title" data-hero data-aia-avoid data-plates={JSON.stringify(plates)}>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-scene" data-hero-scene></div>
+  <div class="hero-in">
+    <div class="hero-copy">
+      <h1 id="hero-title"><small>School of</small> <span>Naturopathy</span> <span class="hero-second">&amp; Yogic Sciences</span></h1>
+      <p>{hero.text}</p>
+      <div class="acts">
+        <a class="apply" href={hero.apply}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>
+        <a class="way" href="#programme">Explore BNYS</a>
+        <a class="way" href={hero.syllabus}>Syllabus (PDF)</a>
+      </div>
+      <div class="known">
+        <h2 id="known-by">Recognition and membership</h2>
+        <ul role="list" aria-labelledby="known-by">{marks.map((m) => <li><span class="known-mark"><Image src={m.src} alt="" width={m.width} height={m.height} densities={[1, 2, 3]} loading="eager" /></span><span>{m.name[0]} <br />{m.name[1]}</span></li>)}</ul>
+      </div>
+    </div>
+    <div class="hero-stage" data-hero-stage>
+      <picture>
+        <source type="image/avif" srcset={set("avif")} sizes={sizes} />
+        <source type="image/webp" srcset={set("webp")} sizes={sizes} />
+        <img src={large.src} width={large.width} height={large.height} fetchpriority="high" alt={`A sculpture of translucent ribbons in the shape of a person in a crescent lunge, above water, with leafy shoots growing beside it. They run round three photographs of the School. ${Object.values(PHOTOS).map((p) => p.alt).join(". ")}.`} />
+      </picture>
+    </div>
+  </div>
+</section>

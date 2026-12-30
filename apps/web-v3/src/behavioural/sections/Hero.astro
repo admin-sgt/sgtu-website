@@ -1,0 +1,147 @@
+---
+/**
+ * An ink blot on a card on a leather desk. The ink spreads from the fold when the page opens, and
+ * the people in it are the faculty's own students in their auditorium. The ink follows the
+ * pointer, the button makes a new blot, and scrolling floods the screen until only the photograph is left.
+ *
+ * blot.ts draws it. With no JavaScript, no WebGL or reduced motion, a blot drawn earlier lies on the card.
+ */
+import { Image, getImage } from "astro:assets";
+import { site } from "@/data/site";
+import { pic } from "../pic";
+const photo = (await getImage({ src: pic("photos/audience"), width: 2000, format: "webp", quality: 78 })).src;
+const leather = (await getImage({ src: pic("materials/leather"), format: "webp", quality: 72 })).src;
+const paper = (await getImage({ src: pic("materials/paper"), format: "webp", quality: 70 })).src;
+---
+<section class="hero" id="top" aria-labelledby="hero-title" data-hero data-aia-avoid>
+  <div class="stage">
+    <img class="desk" src={leather} alt="" />
+    <div class="plate" data-card>
+      <img class="paper" src={paper} alt="" />
+      <i class="fold" aria-hidden="true"></i>
+      <Image src={pic("figures/blot")} alt="An ink blot, the same on both sides of a fold. In the ink are the faces of Behavioural Sciences students, listening in an auditorium" widths={[700, 1400]} sizes="(max-aspect-ratio: 1/1) 90vw, 50vw" loading="eager" class="still" data-still />
+      <span class="no" aria-hidden="true">Card <b data-no>1</b></span>
+    </div>
+    <canvas aria-hidden="true" data-photo={photo}></canvas>
+
+    <div class="words">
+      <div class="intro">
+        <p class="lede">Psychology, clinical psychology and cognitive science in Gurugram, from bachelor’s to Ph.D., taught in the laboratory and beside patients.</p>
+        <p class="doors"><a class="button card" href="#study">See the programmes</a><a class="button" href={site.applyUrl}>Apply for 2027–28</a></p>
+        <p class="seal"><span><Image src={pic("marks/rci")} alt="" height={180} loading="eager" /></span>Clinical degrees recognised by the <br />Rehabilitation Council of India</p>
+      </div>
+      <p class="ask" data-ask hidden>What do you see? <button type="button" data-again>Fold another card</button></p>
+      <h1 id="hero-title"><small>Faculty of</small> Behavioural Sciences</h1>
+    </div>
+    <p class="caption" aria-hidden="true">People. Our students, in the auditorium</p>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; color: #fff; background: var(--leather); }
+  .stage { --h1: min(9.15vw, 25svh); --w: min(47vw, calc((var(--room) - var(--h1) * 1.3 - 6.2rem) * 1.42)); --x: calc(100% - var(--g) - var(--w) / 2 - 1vw); --y: calc(1.9rem + var(--w) / 2.84); position: sticky; top: var(--collar); height: var(--room); min-height: 35rem; overflow: hidden; }
+  .desk, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .desk { object-fit: cover; }
+  canvas { pointer-events: none; }
+  .plate { position: absolute; left: var(--x); top: var(--y); width: var(--w); aspect-ratio: 1.42; transform: translate(-50%, -50%) rotate(-1.6deg); box-shadow: 0 1px 1px #0005, 0 0.6rem 1rem #3a0f0566, 0 2.2rem 3.5rem #3a0f0573; }
+  .paper { width: 100%; height: 100%; object-fit: cover; }
+  .fold { position: absolute; inset: 0 50% 0 auto; width: 2.6rem; translate: 50% 0; background: linear-gradient(90deg, transparent, #7a5f4a1f 46%, #5d45333d 49.5%, #fff9 50.5%, #fff0); }
+  .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .live .still { opacity: 0; }
+  .no { position: absolute; right: 1.1rem; bottom: 0.7rem; color: #54443e; font: 400 1rem / 1 var(--typed); }
+
+  .words { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(1.75rem, 6svh, 4.5rem) var(--g) 0; }
+  .intro { max-width: min(27rem, 34vw); }
+  .intro .doors { margin-top: 1.5rem; }
+  .seal { display: flex; align-items: center; gap: 0.9rem; margin-top: 1.75rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
+  .seal span { display: grid; place-items: center; flex: none; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: #fff; }
+  .seal img { width: auto; height: 2.9rem; }
+  h1 { margin: 0 0 0.06em -0.03em; font: 400 var(--h1) / 1.02 var(--display); letter-spacing: -0.04em; white-space: nowrap; text-shadow: 0 0.02em 0.25em #3a0f0580; }
+  h1 small { display: block; margin: 0 0 0 0.12em; font-size: 0.24em; letter-spacing: -0.01em; line-height: 1; }
+  .ask { position: absolute; left: var(--x); top: calc(var(--y) + var(--w) / 2.84 + 1.1rem); transform: translateX(-50%); font-weight: 600; white-space: nowrap; }
+  .ask button { min-height: 2.75rem; margin-left: 0.4rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  .ask button:hover { text-decoration-color: var(--lamp); }
+  .caption { position: absolute; left: 0; bottom: 0; padding: 0.85rem 1.5rem 0.9rem var(--g); background: var(--card); color: var(--ink); font: 400 1.0625rem / 1.3 var(--typed); opacity: 0; transform: translateY(100%); transition: transform 0.6s var(--ease), opacity 0.3s; }
+  .open .caption { opacity: 1; transform: none; }
+
+  .hero.live { height: 230svh; }
+
+  @media (max-aspect-ratio: 1/1) {
+    .stage { --x: 50%; --w: min(90vw, calc((var(--room) - 31.5rem) * 1.42)); --y: calc(1.2rem + var(--w) / 2.84); min-height: 42rem; }
+    .words { justify-content: flex-end; padding-bottom: clamp(1.25rem, 3svh, 3rem); }
+    h1 { order: -1; margin-bottom: 0.18em; font-size: min(15.2vw, 6.5rem); line-height: 0.95; white-space: normal; }
+    h1 small { font-size: 0.36em; margin-bottom: 0.15em; }
+    .intro { max-width: 36rem; }
+    .intro .doors { margin-top: 1.1rem; }
+    .intro .doors { gap: 0.5rem; }
+    .intro .button { flex: 1 1 auto; padding-inline: 0.5rem; font-size: 1rem; white-space: nowrap; }
+    .intro .lede { font-size: 1.125rem; line-height: 1.35; }
+    .seal { margin-top: 1rem; font-size: 1rem; }
+    .seal span { width: 3.25rem; height: 3.25rem; }
+    .seal img { height: 2.1rem; }
+    .ask { top: calc(var(--y) + var(--w) / 2.84 + 0.35rem); }
+    .hero.live { height: 180svh; }
+  }
+</style>
+
+<script>
+  import { makeBlot } from "../blot";
+  const hero = document.querySelector<HTMLElement>("[data-hero]")!;
+  const q = <T extends Element>(s: string) => hero.querySelector<T>(s)!;
+  const canvas = q<HTMLCanvasElement>("canvas"), card = q<HTMLElement>("[data-card]"), stage = q<HTMLElement>(".stage"), words = q<HTMLElement>(".words"), ask = q<HTMLElement>("[data-ask]"), no = q<HTMLElement>("[data-no]");
+  const ease = (t: number) => 1 - (1 - t) ** 3;
+
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    const photo = new Image();
+    photo.src = canvas.dataset.photo!;
+    photo.decode().then(() => {
+      const blot = makeBlot(canvas, photo);
+      if (!blot) return;
+      hero.classList.add("live");
+      ask.hidden = false;
+      const SEEDS = [8, 11, 3];
+      let turn = 0, wet = 0, from = performance.now(), drying = 0, clear = 0;
+      let press = 0, want = 0, mx = 0, my = 0, tx = 0, ty = 0, running = false;
+      let W = 0, H = 0, cx = 0, cy = 0, s = 0;
+      const measure = () => {
+        W = stage.clientWidth; H = stage.clientHeight; blot.size(W, H);
+        const h = card.offsetHeight; // offsetLeft and offsetTop are the card's centre: its transform moves it back by half.
+        cx = card.offsetLeft; cy = card.offsetTop; s = h / 2 / 0.86;
+      };
+      const scroll = () => { const run = hero.offsetHeight - stage.offsetHeight; const t = Math.min(1, Math.max(0, (scrollY / run) / 0.92)); return t * t * (3 - 2 * t); };
+      const frame = (now: number) => {
+        const p = scroll();
+        if (drying) {
+          const t = Math.min(1, (now - drying) / 480); wet = 1 - t * t * 1.35;
+          if (t === 1) { drying = 0; turn++; blot.seed(SEEDS[turn % SEEDS.length]); no.textContent = String((turn % SEEDS.length) + 1); from = now; }
+        } else { const t = Math.min(1, (now - from) / 2400); wet = ease(t) * 1.35 - 0.35; clear = ease(Math.min(1, Math.max(0, (now - from - 500) / 1900))); }
+        press += (want - press) * 0.09; mx += (tx - mx) * 0.12; my += (ty - my) * 0.12;
+        // The photograph lies behind the whole screen from the start, a little closer than it ends. The ink is a window on it.
+        const ar = photo.width / photo.height, k = 1 - p;
+        const bw = Math.max(W, H * ar) * (1 + 0.16 * k), bh = bw / ar;
+        // On a phone the card is small, so the picture starts smaller, about the card, to hold more than one face.
+        const tall = W < H, near = tall ? k ** 4 : 0, z = 1 - 0.42 * near;
+        const x0 = (W - bw) * (tall ? 0.8 : (cx / W) * k + 0.5 * p), y0 = (H - bh) * 0.5;
+        const box: [number, number, number, number] = [x0 + (cx - bw * z * 0.74 - x0) * near, y0 + (cy - bh * z * 0.46 - y0) * near, bw * z, bh * z];
+        blot.draw({ cx, cy, s, wet, p, press: press * k, mx, my, clear: Math.max(clear, p), box });
+        words.style.opacity = String(Math.max(0, 1 - p * 3));
+        words.style.visibility = p > 0.34 ? "hidden" : "";
+        hero.classList.toggle("open", p > 0.97);
+        const busy = drying || now - from < 2500 || Math.abs(want - press) > 0.004 || Math.abs(tx - mx) + Math.abs(ty - my) > 0.002;
+        if (busy) requestAnimationFrame(frame); else running = false;
+      };
+      const go = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+      measure(); blot.seed(SEEDS[0]); go();
+      addEventListener("scroll", go, { passive: true });
+      new ResizeObserver(() => { measure(); go(); }).observe(stage);
+      stage.addEventListener("pointermove", (e) => {
+        const r = stage.getBoundingClientRect();
+        tx = Math.abs((e.clientX - r.left - cx) / s); ty = (e.clientY - r.top - cy) / s;
+        want = tx < 1.25 && Math.abs(ty) < 0.9 ? 1 : 0; go();
+      });
+      stage.addEventListener("pointerleave", () => { want = 0; go(); });
+      q<HTMLButtonElement>("[data-again]").addEventListener("click", () => { if (!drying) { drying = performance.now(); clear = 1; go(); } });
+      words.addEventListener("focusin", () => { if (scrollY > innerHeight * 0.3) scrollTo(0, 0); });
+    }).catch(() => {});
+  }
+</script>

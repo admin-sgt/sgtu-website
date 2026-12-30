@@ -1,0 +1,134 @@
+---
+/** One programme: what it is, what is studied, how to get in, what it costs, where it leads and who teaches it. */
+import { site } from "@/data/site";
+import Page from "@/science/Page.astro";
+import Member from "@/science/Member.astro";
+import Terms from "@/science/parts/Terms.astro";
+import { deptName, feeUrl } from "@/science/content";
+import { people } from "@/science/faculty";
+import { programmes } from "@/science/programmes";
+
+export const getStaticPaths = () => programmes.map((p) => ({ params: { slug: p.id }, props: { p } }));
+const { p } = Astro.props;
+const name = `${p.degree} ${p.subject}`;
+const research = p.level === "phd";
+const yearly = Number(p.fee.replace(/\D/g, ""));
+const semester = `₹${(yearly / 2).toLocaleString("en-IN")}`;
+const file = p.files?.[0];
+const start = { ug: "After Class 12", pg: "After graduation", short: "After graduation", phd: "After a master’s degree" }[p.level];
+const facts = [
+  { term: "Length", text: research ? "As per UGC norms" : p.duration }, { term: "Fee", text: `${p.fee} a year` },
+  { term: "You can start", text: start }, { term: "Department", text: deptName[p.dept] },
+];
+const staff = people.filter((x) => x.dept === p.dept).slice(0, 5);
+const others = programmes.filter((o) => o.id !== p.id).sort((a, b) => Number(b.dept === p.dept) - Number(a.dept === p.dept)).slice(0, 6);
+const url = new URL(p.href, Astro.site).href;
+const about = [
+  { "@type": "Course", name, description: p.overview[0], url, provider: { "@id": `${new URL("/science", Astro.site).href}#school` }, educationalCredentialAwarded: p.degree, coursePrerequisites: p.eligibility, ...(p.fields && { teaches: p.fields }) },
+  { "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const alts: Record<string, string> = {
+  "labs/forensic": "A student in a white coat and gloves crouches beside an evidence marker behind crime scene tape", "labs/mathematics": "Rows of students working at computers in the mathematics laboratory",
+  "field/evidence": "A student in a hair net places numbered evidence markers on a tiled floor", centrifuge: "Three students in white coats prepare samples beside a centrifuge",
+  "field/polygraph": "A volunteer sits connected to a polygraph while students take readings", "labs/forensic-team": "Students photograph and examine a mock crime scene with a magnifying glass",
+  "news/ai-sessions": "Four men in front of the title slide of a session on AI, one of them holding a memento", "labs/physics": "A student looks through the eyepiece of a spectrometer in a dark laboratory",
+  "labs/chemistry": "Students in white coats working along the benches of the chemistry laboratory", "news/ramanujan": "Guests on stage with a young student at the Ramanujan’s Legacy conference",
+  "labs/environmental": "A student prepares a sample beside a flame photometer", "field/stereozoom": "Students stand around a colleague using a stereozoom microscope", "field/air": "Students gather around air quality monitoring instruments outdoors",
+};
+---
+<Page path={p.href} within="study" name={name} title={p.degree} sub={p.subject} lede={p.overview[0]} crumbs={[{ label: "Programmes", href: "/science/programmes" }]}
+  description={`${name} at SGT University, Gurugram: ${research ? "research areas" : `${p.duration}, courses`}, eligibility, fees (${p.fee} a year) and careers.`}
+  photo={p.seen} alt={alts[p.seen]!} dept={p.dept} motif={p.motif} about={about}>
+  <Fragment slot="top">
+    <dl class="facts">{facts.map((f) => <div><dt class="small soft">{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+    <p class="doors"><a class="button" href={site.applyUrl}>Apply now</a>{file && <a class="link" href={file.href}>{file.label}</a>}</p>
+  </Fragment>
+
+  <div data-d={p.dept}>
+    <section class="entry on-coat band" aria-label="Eligibility and fees">
+      <div>
+        {p.overview[1] && <p class="lede">{p.overview[1]}</p>}
+        <h2 class="head">Who can apply</h2>
+        <p>{p.eligibility}</p>
+      </div>
+      <div class="fee">
+        <h2 class="head">Fees and scholarships</h2>
+        <p class="sum"><b>{semester}</b> a semester</p>
+        <p>{p.fee} a year. Fees may change for the next session.</p>
+        <p>Merit scholarships cover up to 100%{p.level === "ug" ? ", on Class 12 marks, CUET percentile or achievement in sport" : ""}. <a href={feeUrl}>Fee structure (PDF)</a></p>
+      </div>
+    </section>
+
+    {p.terms && <Terms terms={p.terms} credits={p.credits} notes={p.notes} file={file} />}
+    {p.fields && (
+      <section class="fields on-tile band" aria-labelledby="fields-title">
+        <h2 class="title" id="fields-title">What you can <em>research</em></h2>
+        <ul data-count={p.fields.length}>{p.fields.map((f) => <li class="head">{f}</li>)}</ul>
+      </section>
+    )}
+
+    <section class="after on-coat band" aria-labelledby="after-title">
+      <div><h2 class="title" id="after-title">What you will be <em>able to do</em></h2><ul class="able">{p.outcomes.map((o) => <li>{o}</li>)}</ul></div>
+      <div><h2 class="title">Where it <em>can lead</em></h2><ul class="leads">{p.leads.map((c) => <li>{c}</li>)}</ul></div>
+    </section>
+
+    <section class="staff on-tile band" aria-labelledby="staff-title">
+      <div class="top"><h2 class="title" id="staff-title">Your <em>teachers</em></h2><p class="doors"><a class="link" href="/science/our-team">All faculty</a></p></div>
+      <ul>{staff.map((x) => <Member person={x} />)}</ul>
+    </section>
+
+    <section class="questions on-coat band" aria-labelledby="questions-title">
+      <h2 class="title" id="questions-title">Before <em>you apply</em></h2>
+      <div>{p.faq.map((f) => <details name="faq"><summary>{f.q}<i class="plus" aria-hidden="true"></i></summary><p>{f.a}</p></details>)}</div>
+    </section>
+  </div>
+
+  <nav class="others on-tile band" aria-labelledby="others-title">
+    <div class="top"><h2 class="title" id="others-title">Other programmes</h2><p class="doors"><a class="link" href="/science/programmes">All programmes</a></p></div>
+    <ul>{others.map((o) => <li data-d={o.dept}><a href={o.href}><b class="head"><span>{o.degree}</span> {o.subject}</b><span class="small soft">{o.fee} a year</span></a></li>)}</ul>
+  </nav>
+</Page>
+
+<style>
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.75rem; width: 100%; max-width: 40rem; border-bottom: 1px solid var(--rule); }
+  .facts div { padding: 0.6rem 0 0.55rem; border-top: 1px solid var(--rule); line-height: 1.3; }
+  .facts dd { font-weight: 640; }
+  .title { font-size: clamp(1.875rem, 3vw, 3.125rem); }
+  .title em { font: italic 1.04em / 1 Georgia, serif; color: var(--bench-2); }
+
+  .band { padding-block: clamp(2.25rem, 3.9vw, 4rem); }
+  .entry { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2rem calc(var(--g) * 1.4); align-items: start; }
+  .entry > div { display: grid; gap: 0.75rem; }
+  .entry .lede { margin-bottom: 0.75rem; }
+  .fee { padding: clamp(1.25rem, 2.2vw, 2rem); border-left: 0.35rem solid var(--c); background: var(--tile); }
+  .sum { font-size: 1.125rem; } .sum b { font: 740 clamp(2.25rem, 3.6vw, 3.5rem) / 1 var(--display); letter-spacing: -0.04em; }
+
+  .fields ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.625rem; margin-top: clamp(1.5rem, 2.6vw, 2.5rem); }
+  .fields li { padding: 1.25rem; border-top: 0.3rem solid var(--c); background: #fff; } .fields li:nth-child(even) { border-color: var(--c2); }
+
+  .fields [data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); } .fields [data-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 71.99rem) { .fields ul[data-count] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 36rem) { .fields ul[data-count] { grid-template-columns: minmax(0, 1fr); } }
+
+  .after { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2.5rem calc(var(--g) * 1.4); }
+  .after .title { margin-bottom: 1.25rem; }
+  .able li { position: relative; padding: 0.8rem 0 0.8rem 1.6rem; border-top: 1px solid var(--rule); line-height: 1.4; }
+  .able li::before { content: ""; position: absolute; left: 0; top: 1.3rem; width: 0.7rem; height: 0.7rem; background: var(--c); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .leads { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .leads li { padding: 0.55rem 0.95rem; border-radius: 0.25rem; background: var(--tile); font-weight: 600; line-height: 1.25; }
+
+  .staff ul { display: grid; grid-template-columns: repeat(5, minmax(0, 13.5rem)); gap: 0.875rem; }
+
+  .questions { display: grid; grid-template-columns: 1fr 1.9fr; gap: 1.25rem var(--g); }
+  details { border-top: 1px solid var(--rule); } details:last-child { border-bottom: 1px solid var(--rule); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; font-weight: 600; line-height: 1.35; }
+  summary:hover { color: var(--bench-2); }
+  details p { max-width: 46rem; padding-bottom: 1.1rem; color: var(--soft); }
+
+  .others ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
+  .others li a { display: grid; align-content: space-between; gap: 0.75rem; height: 100%; padding: 1.1rem 1.25rem; border-left: 0.35rem solid var(--c); background: #fff; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
+  .others li a:hover { background: var(--bench); color: #fff; --soft: #d0d4d3; }
+  @media (max-width: 71.99rem) { .staff ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); } .others ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 59.99rem) { .entry, .after, .questions { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 40rem) { .others ul { grid-template-columns: minmax(0, 1fr); } .staff ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; } }
+</style>

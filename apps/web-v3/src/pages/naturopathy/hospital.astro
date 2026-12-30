@@ -1,0 +1,64 @@
+---
+/** The Naturopathy and Yoga Wellness Center: what it is, its eight services on strips of linen beside a treatment, when it is open, and its camps. */
+import Icon from "@/components/Icon.astro";
+import { media } from "@/components/naturopathy/content";
+import Shot from "@/components/naturopathy/Shot.astro";
+import { pages, places } from "@/data/schools/naturopathy";
+import { site } from "@/data/site";
+import Cards from "@/naturopathy/Cards.astro";
+import Shell from "@/naturopathy/Shell.astro";
+import { story } from "@/naturopathy/team";
+import Top from "@/naturopathy/Top.astro";
+const h = places.find((p) => p.id === "wellness-center")!;
+const [welcome, whole, art, green] = h.text;
+const rooms = [
+  { file: "photos/065a2731.jpg", alt: "A physician explains a treatment room of the Wellness Center to visiting students", at: "50% 50%" },
+  { file: "photos/065a2724.jpg", alt: "Students in white coats and visitors in the garden of the Wellness Center", at: "50% 60%" },
+  { file: "photos/yogic-science-about.webp", alt: "A therapist supports a patient’s neck during manipulative therapy", at: "42% 50%" },
+];
+const camps = ["health-camp-navjyoti", "camp-new-palam-vihar", "camp-ismailpur", "camp-daulatabad", "camp-heartsong", "camp-farukhnagar"].map(story);
+---
+<Shell title="Naturopathy and Yoga Wellness Center" name="Wellness Center" description="The SGT Naturopathy and Yoga Wellness Center in Gurugram: hydrotherapy, massage, packs and fomentation, chromotherapy, magnetotherapy, diet treatments, acupuncture and yoga therapy. Consultation on weekdays, 9 am to 4 pm." path={pages.hospital} photo={media("photos/hospital-5.webp")}>
+  <Top title={h.title} text="The School’s own hospital, where patients are treated and BNYS students have their clinical training." photo={{ file: "photos/hospital-5.webp", alt: "Students in white coats on the steps of the SGT Naturopathy and Yoga Hospital", at: "56% 50%" }} />
+
+  <section class="part" aria-labelledby="welcome-title">
+    <div class="in i-pair i-even">
+      <h2 id="welcome-title">Treating the cause, not only the symptoms</h2>
+      <div><p class="i-text">{welcome}</p><p class="i-text">{whole}</p></div>
+    </div>
+    <ul role="list" class="in i-rooms">{rooms.map((r) => <li><Shot src={media(r.file)} alt={r.alt} at={r.at} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 44vw, 92vw" /></li>)}</ul>
+  </section>
+
+  <section class="mist i-services" aria-labelledby="services-title">
+    <h2 class="in" id="services-title">Services</h2>
+    <div class="claims">
+      <figure><Shot src={media("photos/hospital-3.webp")} alt="Acupuncture needles are placed along a patient’s back" at="76% 50%" widths={[640, 960, 1280]} sizes="(min-width: 64rem) 68vw, 100vw" /></figure>
+      <ul role="list" class="mats i-cloths" data-mats>
+        {h.services!.map((s, i) => <li class="mat" style={`--i:${i}`}><div class="mat-cloth"><p><strong>{s}</strong></p></div><i class="mat-roll" aria-hidden="true"></i></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="part shady" aria-labelledby="visit-title">
+    <div class="in i-pair i-turned">
+      <figure class="lens"><Shot src={media("photos/hospital-home.webp")} alt="A physician of the School in consultation with a patient" at="55% 50%" widths={[480, 800, 1000]} sizes="(min-width: 64rem) 40vw, 92vw" /></figure>
+      <div>
+        <div class="case i-sheet">
+          <h2 id="visit-title">Come for a consultation</h2>
+          <dl><div><dt>Consultation</dt><dd><b>9 am to 4 pm</b>on weekdays</dd></div><div><dt>Where</dt><dd><b>SGT campus</b>Budhera, Gurugram</dd></div></dl>
+          <p class="acts"><a class="way" href={site.directionsUrl} rel="noopener">Directions<Icon name="map-pin" size={18} /></a><a class="way" href={h.pdf!.href}>Brochure (PDF)<Icon name="download" size={18} /></a></p>
+        </div>
+        <p class="i-text">{art}</p>
+        <p class="i-text">{green}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part mist" aria-labelledby="camps-title">
+    <div class="in">
+      <h2 id="camps-title">Out to the people</h2>
+      <p class="lead">Doctors and BNYS students of the School hold free check-up and awareness camps in villages and housing societies around Gurugram.</p>
+      <Cards items={camps} />
+    </div>
+  </section>
+</Shell>

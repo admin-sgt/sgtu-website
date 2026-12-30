@@ -1,0 +1,48 @@
+---
+/** Just under the opening: the recruiters and partners, then the graduates by name, each in one passing row. */
+import { Image } from "astro:assets";
+import { graduates, organisations, placementsHref } from "../content";
+import Passing from "../Passing.astro";
+import { pic } from "../pic";
+---
+<section class="careers on-drape" id="careers" aria-labelledby="careers-title">
+  <div class="strip">
+    <h2 class="head">Recruiters and partners</h2>
+    <Passing label="Recruiters and partners" speed={40}>
+      <ul>
+        {organisations.map((o) => { const p = pic(`logos/${o.id}`); return <li style={`--r:${(p.width / p.height).toFixed(3)}`}><Image src={p} alt={o.name} draggable="false" /></li>; })}
+      </ul>
+    </Passing>
+  </div>
+  <header>
+    <h2 class="title" id="careers-title">Where graduates practise</h2>
+    <a class="go" href={placementsHref}>Placements in full</a>
+  </header>
+  <Passing label="Graduates and where they work" speed={-48}>
+    <ul class="people">
+      {graduates.map((g) => (
+        <li>
+          <Image src={pic(`people/grad-${g.id}`)} alt="" width={360} height={360} draggable="false" />
+          <p><strong>{g.name}</strong><span>{g.at}</span><span class="batch">Batch of {g.batch}</span></p>
+        </li>
+      ))}
+    </ul>
+  </Passing>
+</section>
+
+<style>
+  .careers { padding-bottom: clamp(2rem, 3.500vw, 3rem); }
+  /* Most of the marks come on white, so they run on a white strip, each given about the same area. */
+  .strip { display: grid; align-items: center; background: #fff; color: var(--ink); --focus: var(--muscle); }
+  .strip .head { padding: 0.9rem var(--g) 0; font-size: 1.25rem; }
+  .strip li { display: grid; place-items: center; height: 6.5rem; margin-inline: 0.75rem; }
+  .strip li :global(img) { width: calc(sqrt(var(--r)) * 4.900rem); height: auto; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; margin: clamp(1.75rem, 3vw, 2.75rem) 0 1.25rem; padding-inline: var(--g); }
+  .title { margin-right: auto; font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.9rem); }
+  .people li { display: flex; align-items: center; gap: 1rem; padding-right: 1rem; }
+  .people li :global(img) { width: clamp(7rem, 11vw, 10rem); height: auto; aspect-ratio: 1; object-fit: cover; }
+  .people p { font-size: 1.0625rem; line-height: 1.4; white-space: nowrap; }
+  strong { display: block; margin-bottom: 0.2rem; font: 500 1.4rem / 1.25 var(--display); letter-spacing: -0.015em; }
+  span { display: block; } .batch { color: var(--soft); }
+  @media (min-width: 64rem) { .strip { grid-template-columns: auto minmax(0, 1fr); } .strip .head { box-sizing: content-box; width: 7.5em; padding-block: 1rem; padding-right: 1.5rem; overflow-wrap: normal; } }
+</style>

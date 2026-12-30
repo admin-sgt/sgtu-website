@@ -1,0 +1,38 @@
+---
+/** The Centre for Disability: who it helps and what it offers. */
+import Page from "@/education/Page.astro";
+import Feature from "@/education/parts/Feature.astro";
+import Photos from "@/education/parts/Photos.astro";
+import Points from "@/education/parts/Points.astro";
+import { pic } from "@/education/content";
+const helps = ["Intellectual disability", "Developmental disorders", "Cerebral palsy", "Down syndrome", "Learning disability", "Hearing impairment", "Visual impairment", "Autism spectrum disorder", "Attention deficit hyperactivity disorder", "Behaviour disorders", "Speech difficulties"];
+const therapy = [
+  { term: "Evaluate", text: "We look at the child’s functional and physical needs." },
+  { term: "Plan", text: "The treatment plan is made for the child’s age and needs." },
+  { term: "Practise", text: "Sessions, one to one and in groups, work on strength, balance, posture, sensory processing and daily skills." },
+  { term: "Review", text: "We review progress regularly, recommend equipment and advise parents." },
+];
+---
+<Page path="/education/centre-for-ability" within="udaan" name="Centre for Disability"
+  lede="Assessment, special education, therapy and counselling, for people of all ages with disabilities and for their families."
+  description="The Centre for Disability at SGT University, Gurugram: assessment, special education, early intervention, speech, occupational and physiotherapy, and counselling."
+  photo={pic("centre/special-education")} alt="A student teacher helping a girl with a workbook and building blocks">
+  <section class="helps on-page band" aria-labelledby="helps-title">
+    <h2 class="title" id="helps-title">Who we work with</h2>
+    <ul>{helps.map((h) => <li class="head">{h}</li>)}</ul>
+  </section>
+  <Feature title="Special education" photo={pic("centre/play")} alt="Two children playing with building toys on a blue mat" text={["Each child has an individualised education programme, with goals for the next three or four months. It covers functional life skills, academic learning and daily living.", "Teaching uses real objects, flashcards, stories, and art and craft."]} list={["A report when goals are met", "Meetings with parents about what comes next", "Regular workshops for parents and caregivers"]} ground="on-page-2" />
+  <Feature title="Early intervention" photo={pic("centre/early")} alt="A small child playing with bright skittles on a mat" text={["Support for infants and toddlers with developmental delays or disabilities, and for their families. The earlier a need is found, the better the start."]} list={["Screening and assessment", "A family service plan, made with the family", "Speech, physical and occupational therapy", "Training for parents"]} flip />
+  <Feature title="Speech therapy" photo={pic("centre/hearing")} alt="Two trainees testing a child’s hearing at a round table" text={["Regular sessions help with articulation, fluency, understanding and expression. The approach depends on the need: drills for clear sounds, practice with loudness, language exercises, or work on the muscles used in speaking."]} ground="on-page-2" />
+  <Points title="Occupational therapy and physiotherapy" intro="For children with cerebral palsy, Down syndrome, autism, ADHD, muscular dystrophy and other conditions, from qualified professionals." items={therapy} ground="on-board" numbered columns={4} />
+  <Photos title="Assessment and counselling" intro="Every child’s skills, abilities and needs are assessed first, and the lesson plan follows from that. Counselling is open to adults with special needs and to parents." items={[
+    { src: pic("centre/assessment"), alt: "A specialist and a girl writing side by side", text: "Assessment" },
+    { src: pic("centre/therapy-room"), alt: "A room with ramps, a trampoline, balls and mats", text: "The therapy room" },
+    { src: pic("centre/counselling"), alt: "A counsellor and a parent talking at a desk with learning material on it", text: "Counselling" },
+  ]} />
+</Page>
+
+<style>
+  .helps ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 0 clamp(1.5rem, 2.8vw, 3rem); margin-top: clamp(1.25rem, 2.2vw, 2.25rem); }
+  .helps li { padding: 0.8rem 0 0.6rem; border-top: 1px solid var(--rule); }
+</style>

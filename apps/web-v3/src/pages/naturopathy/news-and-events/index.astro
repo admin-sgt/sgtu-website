@@ -1,0 +1,29 @@
+---
+/** All news and events of the School, year by year; the first photograph of a year is the largest. Then what the School shows of its events without a story. */
+import Icon from "@/components/Icon.astro";
+import { media } from "@/components/naturopathy/content";
+import Shot from "@/components/naturopathy/Shot.astro";
+import { albums, news, pages } from "@/data/schools/naturopathy";
+import Cards from "@/naturopathy/Cards.astro";
+import Shell from "@/naturopathy/Shell.astro";
+import Top from "@/naturopathy/Top.astro";
+const years = [...new Set(news.map((s) => s.date!.slice(0, 4)))].map((year) => ({ year, items: news.filter((s) => s.date!.startsWith(year)) }));
+const rest = albums.find((a) => a.id === "at-the-school")!;
+const seen: Record<string, string> = {
+  "photos/nys1.webp": "Two men on a stage in front of a wooden wall", "photos/nys2.webp": "Prize winners and teachers on a stage",
+  "photos/nys3.webp": "A group of students under the trees on the campus", "photos/nys8.webp": "Teachers with badminton rackets in a courtyard of the university",
+};
+---
+<Shell title="News and events" name="News and events" description="News and events of the School of Naturopathy & Yogic Sciences at SGT University, Gurugram: conferences, workshops, health camps, the International Day of Yoga and student life." path={pages.news} photo={media("stories/event-yoga.jpg")}>
+  <Top title="News and events" text="Conferences, workshops, health camps and student life, newest first." photo={{ file: "stories/event-yoga.jpg", alt: "Students and a teacher on stage with their arms raised overhead, on the International Day of Yoga", at: "50% 60%" }} />
+  <div class="part">
+    <div class="in">{years.map((y) => <section class="i-news" aria-labelledby={`year-${y.year}`}><h2 id={`year-${y.year}`}>{y.year}</h2><Cards items={y.items} big={y.items.length > 3} /></section>)}</div>
+  </div>
+  <section class="part mist" id={rest.id} aria-labelledby="rest-title">
+    <div class="in i-album">
+      <header><h2 id="rest-title">More from the School</h2><p>{rest.text[0]}</p></header>
+      <ul role="list" class="i-photos" data-count={rest.photos.length}>{rest.photos.map((f) => <li><Shot src={media(f)} alt={seen[f]} at="50% 45%" widths={[480, 800, 1080]} sizes="(min-width: 64rem) 44vw, 92vw" /></li>)}</ul>
+      <a class="way" href={pages.yoga}>Photographs of the Yoga Center<Icon name="arrow-right" size={18} /></a>
+    </div>
+  </section>
+</Shell>

@@ -1,0 +1,23 @@
+---
+/**
+ * The Agricultural Sciences page inside the university's own layout: Base.astro brings the
+ * masthead, footer and assistant every page shares; .agri holds the faculty's subheader and this page's design.
+ */
+import commissioner from "@fontsource-variable/commissioner/files/commissioner-latin-wght-normal.woff2?url";
+import Base from "@/layouts/Base.astro";
+import Subheader from "./Subheader.astro";
+import "./agriculture.css";
+
+type Props = { title: string; description: string; path: string; /** On an inner page, the homepage section it belongs to. */ within?: string };
+const { title, description, path, within } = Astro.props;
+---
+<Base title={title} description={description} path={path} noindex={false}>
+  <Fragment slot="head">
+    <link rel="preload" as="font" type="font/woff2" href={commissioner} crossorigin />
+    <slot name="head" />
+  </Fragment>
+  <div class="agri">
+    <Subheader name="Agricultural Sciences" within={within} />
+    <slot />
+  </div>
+</Base>

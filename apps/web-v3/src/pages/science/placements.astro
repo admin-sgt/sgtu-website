@@ -1,0 +1,59 @@
+---
+/** Where graduates work, who recruits here, and training outside the classroom: everything on the live placements page. */
+import { Image } from "astro:assets";
+import Page from "@/science/Page.astro";
+import Recruiters from "@/science/sections/Recruiters.astro";
+import { alumni, training, voice } from "@/science/content";
+import { pic } from "@/science/pic";
+---
+<Page path="/science/placements" within="careers" name="Placements and training" dept="forensic" motif="Fs"
+  lede="Graduates work in police and forensic laboratories, pollution control, environmental testing, technology and teaching."
+  description="Where science graduates of SGT University work, from Delhi Police and FSL Delhi to a laboratory in Dubai, with recruiters, internships and field training."
+  photo="field/jaipur" alt="A group of students outside the State Forensic Science Laboratory in Jaipur">
+  <p slot="top" class="doors"><a class="button" href="#graduates">Our graduates</a><a class="link" href="#training">Training</a></p>
+
+  <section class="on-tile band" id="graduates" aria-labelledby="graduates-title">
+    <h2 class="title" id="graduates-title">Where our <em>graduates work</em></h2>
+    <ul class="grads">
+      {alumni.map((g) => (
+        <li>
+          <span class="face"><Image src={pic(`grads/${g.id}`)} alt="" width={240} height={240} loading="lazy" /></span>
+          <div><h3>{g.at}</h3>{g.role && <p>{g.role}</p>}<p class="small soft">{g.name}, {g.batch.replace("-", "–")}</p></div>
+        </li>
+      ))}
+    </ul>
+    <blockquote><p>“{voice.text}”</p><footer class="small">{voice.name}, {voice.role}</footer></blockquote>
+  </section>
+
+  <Recruiters />
+
+  <section class="on-coat band" id="training" aria-labelledby="training-title">
+    <h2 class="title" id="training-title">Training <em>outside the classroom</em></h2>
+    <ul class="shots">
+      {training.map((f) => <li><figure><Image class="fill" src={pic(`field/${f.id}`)} alt={f.alt} widths={[420, 800, 1200]} sizes="(min-width: 60rem) 31vw, (min-width: 40rem) 47vw, 100vw" loading="lazy" /></figure><h3 class="head">{f.title}</h3><p class="soft">{f.text}</p></li>)}
+    </ul>
+  </section>
+</Page>
+
+<style>
+  .title { font-size: clamp(1.875rem, 3.2vw, 3.375rem); }
+  .title em { font: italic 1.04em / 1 Georgia, serif; color: var(--bench-2); }
+  ul { margin-top: clamp(1.25rem, 2.4vw, 2.25rem); }
+  .grads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
+  .grads li { display: flex; align-items: center; gap: 1.1rem; padding: 0.9rem 1.1rem 0.9rem 0.9rem; background: #fff; line-height: 1.32; }
+  .face { flex: none; width: 6.25rem; height: 7rem; padding: 4px; background: var(--sodium); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .grads li:nth-child(4n + 2) .face { background: #0b9484; } .grads li:nth-child(4n + 3) .face { background: #e8622a; } .grads li:nth-child(4n) .face { background: #43994a; }
+  .face :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--tile); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .grads h3 { font-weight: 680; font-size: 1.125rem; letter-spacing: -0.02em; text-wrap: balance; }
+  blockquote { margin-top: 1.5rem; padding: clamp(1.5rem, 2.8vw, 2.75rem); border-left: 0.55rem solid var(--sodium); background: var(--deep); color: #fff; }
+  blockquote p { max-width: 46em; font: italic clamp(1.3rem, 1.85vw, 1.875rem) / 1.34 Georgia, serif; }
+  blockquote footer { margin-top: 0.7rem; color: var(--sodium); }
+  .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem var(--gap); }
+  /* Ten photographs, the first and last of them double, fill four rows of three. */
+  .shots li:is(:first-child, :last-child) { grid-column: span 2; } .shots li:is(:first-child, :last-child) figure { aspect-ratio: auto; height: calc(100% - 5rem); min-height: 14rem; }
+  figure { aspect-ratio: 1.6; margin-bottom: 0.75rem; }
+  .shots p { line-height: 1.4; }
+  @media (max-width: 71.99rem) { .grads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 59.99rem) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shots li:is(:first-child, :last-child) figure { height: auto; min-height: 0; aspect-ratio: 2; } }
+  @media (max-width: 40rem) { .grads { grid-template-columns: minmax(0, 1fr); } .shots { gap: 1.25rem 0.75rem; } .face { width: 5.25rem; height: 5.9rem; } }
+</style>

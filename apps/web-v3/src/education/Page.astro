@@ -1,0 +1,21 @@
+---
+/** Every inner page but programmes and profiles: head, opening board, sections, then the school's other pages. */
+import type { ImageMetadata } from "astro";
+import Shell from "./Shell.astro";
+import PageSeo from "./PageSeo.astro";
+import Top from "./parts/Top.astro";
+import More from "./parts/More.astro";
+type Props = {
+  path: string; /** The homepage section this belongs to. */ within?: string; name: string; /** The heading, when it says more than the name. */ title?: string;
+  sub?: string; lede: string; description: string; photo: ImageMetadata; alt: string; focus?: "left" | "right" | "top"; about?: Record<string, unknown>[];
+};
+const { path, within, name, title = name, sub, lede, description, photo, alt, focus, about = [] } = Astro.props;
+const trail = [{ label: "School of Education", href: "/education" }];
+const url = new URL(path, Astro.site).href;
+---
+<Shell title={name.length > 30 ? name : `${name}, School of Education`} description={description} path={path} within={within}>
+  <PageSeo slot="head" path={path} crumbs={trail} photo={photo} alt={name} about={[{ "@type": "WebPage", "@id": url, url, name, description, inLanguage: "en-IN" }, ...about]} />
+  <Top trail={trail} title={title} sub={sub} lede={lede} photo={photo} alt={alt} focus={focus}><slot name="top" /></Top>
+  <slot />
+  <More />
+</Shell>

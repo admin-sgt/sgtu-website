@@ -1,0 +1,27 @@
+---
+/**
+ * The School of Education page inside the university's own layout: Base.astro brings the
+ * masthead, footer and assistant every page shares; .edu holds the school's subheader and this page's design.
+ */
+import eczar from "@fontsource-variable/eczar/files/eczar-latin-wght-normal.woff2?url";
+import Base from "@/layouts/Base.astro";
+import Subheader from "./Subheader.astro";
+import "./education.css";
+
+type Props = {
+  title: string; description: string; path: string; noindex?: boolean;
+  /** On the school's inner pages: the homepage section this page belongs to. */
+  within?: string;
+};
+const { title, description, path, within, noindex = false } = Astro.props;
+---
+<Base title={title} description={description} path={path} noindex={noindex}>
+  <Fragment slot="head">
+    <link rel="preload" as="font" type="font/woff2" href={eczar} crossorigin />
+    <slot name="head" />
+  </Fragment>
+  <div class="edu">
+    <Subheader name="School of Education" within={within} />
+    <slot />
+  </div>
+</Base>
