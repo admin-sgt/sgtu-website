@@ -10,10 +10,10 @@ import { getImage } from "astro:assets";
 import Image from "@/components/Photo.astro";
 import { site } from "@/data/site";
 import { pic } from "../pic";
-import { steps } from "@/lib/steps";
+import { best, steps } from "@/lib/steps";
 const audience = { src: pic("photos/audience"), width: 2000 };
 const photo = (await getImage({ ...audience, format: "webp", quality: 78 })).src;
-const sharp = (await getImage({ ...audience, format: "avif", quality: 57 })).src;
+const sharp = (await getImage({ ...audience, format: best, quality: 57 })).src;
 const leather = (await getImage({ src: pic("materials/leather"), format: "webp", quality: 72 })).src;
 const paper = (await getImage({ src: pic("materials/paper"), format: "webp", quality: 70 })).src;
 ---
@@ -93,7 +93,7 @@ const paper = (await getImage({ src: pic("materials/paper"), format: "webp", qua
 
 <script>
   import { makeBlot } from "../blot";
-  import { light, settled } from "@/scripts/slow";
+  import { light, painted } from "@/scripts/slow";
   const hero = document.querySelector<HTMLElement>("[data-hero]")!;
   const q = <T extends Element>(s: string) => hero.querySelector<T>(s)!;
   const canvas = q<HTMLCanvasElement>("canvas"), card = q<HTMLElement>("[data-card]"), stage = q<HTMLElement>(".stage"), words = q<HTMLElement>(".words"), ask = q<HTMLElement>("[data-ask]"), no = q<HTMLElement>("[data-no]");
@@ -104,7 +104,7 @@ const paper = (await getImage({ src: pic("materials/paper"), format: "webp", qua
     const photo = new Image();
     const fetchPhoto = (src: string) => { photo.src = src; return photo.decode(); };
     hero.classList.add("tall");
-    settled().then(() => fetchPhoto(canvas.dataset.photo!)).catch(() => fetchPhoto(canvas.dataset.spare!)).then(() => {
+    painted().then(() => fetchPhoto(canvas.dataset.photo!)).catch(() => fetchPhoto(canvas.dataset.spare!)).then(() => {
       const blot = makeBlot(canvas, photo);
       if (!blot) return flat();
       let gone = false;

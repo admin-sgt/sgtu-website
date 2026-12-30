@@ -4,5 +4,5 @@ export function loadTogether(row: Element) {
     if (!e!.isIntersecting) return;
     o.disconnect();
     row.querySelectorAll("img").forEach((i) => { i.loading = "eager"; });
-  }, { rootMargin: "700px" }).observe(row);
+  }, { rootMargin: "1500px" }).observe(row);
 }

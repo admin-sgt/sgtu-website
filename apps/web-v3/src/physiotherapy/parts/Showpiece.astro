@@ -72,7 +72,7 @@ const notes = {
 </style>
 
 <script>
-  import { heavy, settled } from "@/scripts/slow";
+  import { heavy, painted } from "@/scripts/slow";
   import { ridges } from "../scripts/ridges";
   type Work = CustomEvent<{ time: number; spots: [number, number][] }>;
   document.querySelectorAll<HTMLElement>("[data-show]").forEach((band) => {
@@ -86,8 +86,8 @@ const notes = {
           const glow = heat(field, band), on = (s: [number, number]): [number, number] => { const b = band.getBoundingClientRect(), m = machine.getBoundingClientRect(); return [(m.left - b.left + s[0] * m.width) / b.width, 1 - (m.top - b.top + s[1] * m.height) / b.height]; };
           glow(on([0.3, 0.14]), on([0.7, 0.14])); hear = (_, s) => glow(on(s[3]!), on(s[0]!));
         }).catch(() => {}); // no WebGL: the painted warmth behind stays
-      }, { rootMargin: "300px" });
-      settled().then(() => near.observe(band));
+      }, { rootMargin: "900px" });
+      painted().then(() => near.observe(band));
     }
     machine.addEventListener("work", (e) => {
       const { time, spots } = (e as Work).detail; hear?.(time, spots);

@@ -1,5 +1,5 @@
 ---
-/** One of the 3D machines. The still picture is there from the start; the live model takes its place, in the same pose, once the page is quiet. */
+/** One of the 3D machines. The still picture is there from the start; the live model takes its place, in the same pose, as soon as it is ready. */
 import Image from "@/components/Photo.astro";
 import { steps } from "@/lib/steps";
 import { pic } from "../pic";
@@ -21,7 +21,7 @@ const { id, name, alt, sizes, first } = Astro.props, still = pic(`render/${id}-s
 </style>
 
 <script>
-  import { heavy, settled } from "@/scripts/slow";
+  import { heavy, painted } from "@/scripts/slow";
   const near = new IntersectionObserver((all) => all.forEach((e) => {
     if (!e.isIntersecting) return; near.unobserve(e.target);
     const box = e.target as HTMLElement, canvas = box.querySelector("canvas")!;
@@ -29,6 +29,6 @@ const { id, name, alt, sizes, first } = Astro.props, still = pic(`render/${id}-s
       canvas.hidden = false; const view = await exhibit(canvas, box.dataset.exhibit as Parameters<typeof exhibit>[1], box.dataset.name!, (time, spots) => box.dispatchEvent(new CustomEvent("work", { detail: { time, spots } })));
       view.settle(); view.draw(); box.classList.add("ready");
     }).catch(() => { canvas.hidden = true; }); // no WebGL: the still picture stays
-  }), { rootMargin: "300px" });
-  settled().then(() => document.querySelectorAll("[data-exhibit]").forEach((b) => near.observe(b)));
+  }), { rootMargin: "900px" });
+  painted().then(() => document.querySelectorAll("[data-exhibit]").forEach((b) => near.observe(b)));
 </script>

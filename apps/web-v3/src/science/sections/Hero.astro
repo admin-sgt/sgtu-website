@@ -108,8 +108,8 @@ const portrait = await getImage({ src: photo, format: "webp", quality: 82, width
   }
 </style>
 <script>
-  import { light, settled } from "@/scripts/slow";
+  import { light, painted } from "@/scripts/slow";
   const canvas = document.querySelector<HTMLCanvasElement>("[data-molecule]");
   // The drawn molecule is there from the start; the solid one takes its place once the page has loaded.
-  if (canvas && !light) settled().then(() => import("../molecule")).then(({ mount }) => mount(canvas)).catch(() => {});
+  if (canvas && !light) painted().then(() => import("../molecule")).then(({ mount }) => mount(canvas)).catch(() => {});
 </script>

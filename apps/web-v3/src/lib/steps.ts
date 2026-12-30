@@ -14,3 +14,6 @@ export const steps = (...marks: number[]) =>
 export const spread = (picture: Shape, shape: number) => Math.max(1, picture.width / picture.height / shape);
 /** The same as a `sizes` length, for a frame `frame` vw wide. */
 export const vw = (picture: Shape, frame: number, shape: number) => `${Math.ceil(frame * spread(picture, shape))}vw`;
+
+/** The format for pictures. AVIF takes seconds to make, and the dev server makes each picture while the page waits, so there it is WebP. */
+export const best = import.meta.env.DEV ? "webp" : "avif";

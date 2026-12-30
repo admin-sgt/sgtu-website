@@ -4,16 +4,18 @@ import { Image, getImage } from "astro:assets";
 import { site } from "@/data/site";
 import foliage from "../media/neem-grass.webp";
 import { mark } from "../content";
+import { best } from "@/lib/steps";
 // The same tree at three weights: phones, larger screens, and browsers without AVIF.
-const [phone, large, spare] = (await Promise.all([
-  getImage({ src: foliage, width: 900, format: "avif", quality: 68 }),
-  getImage({ src: foliage, format: "avif", quality: 68 }),
+// The dev server shows the file as it is, which needs no wait.
+const [phone, large, spare] = import.meta.env.DEV ? [foliage.src, foliage.src, foliage.src] : (await Promise.all([
+  getImage({ src: foliage, width: 900, format: best, quality: 68 }),
+  getImage({ src: foliage, format: best, quality: 68 }),
   getImage({ src: foliage, format: "webp", quality: 88 }),
 ])).map((f) => f.src);
 ---
 <section class="opening" data-opening data-aia-avoid aria-labelledby="page-title">
   <div class="scene" aria-hidden="true"><canvas></canvas>
-    <picture hidden><source type="image/avif" media="(max-width: 47.49rem)" srcset={phone} /><source type="image/avif" srcset={large} /><img src={spare} alt="" loading="lazy" data-foliage /></picture>
+    <picture hidden><source type={`image/${best}`} media="(max-width: 47.49rem)" srcset={phone} /><source type={`image/${best}`} srcset={large} /><img src={spare} alt="" loading="lazy" data-foliage /></picture>
     <svg class="flock" viewBox="0 0 240 120" fill="currentColor">
       {[[22,78,.55,-6,1.7],[68,42,.95,5,0],[113,90,.72,-9,2.3],[146,59,.5,8,.6],[198,29,.68,-4,1.3]].map(([x,y,k,a,delay]) => (
         <g transform={`translate(${x} ${y}) scale(${k}) rotate(${a})`} style={`--phase: -${delay}s; --cycle: ${2.4+k}s; opacity: ${.55+k*.45}`}>
