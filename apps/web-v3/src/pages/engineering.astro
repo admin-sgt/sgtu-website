@@ -21,7 +21,7 @@ import "@/styles/engineering-overrides.css";
 import body from "../data/engineering-body.html?raw";
 ---
 
-<Base title="School of Engineering & Technology" index>
+<Base title="School of Engineering & Technology" noindex={false}>
   {/* Preload the design font so the swap to Archivo is instant (no flash); declare an
       icon so the browser doesn't 404 on /favicon.ico (matches the design's own markup). */}
   <link slot="head" rel="preload" as="font" type="font/woff2" href="/engineering/fonts/archivo.woff2" crossorigin />
