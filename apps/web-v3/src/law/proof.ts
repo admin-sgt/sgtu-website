@@ -4,7 +4,7 @@
  * read 28 Dec 2026, as published.
  */
 import type { ImageMetadata } from "astro";
-const photos = import.meta.glob<{ default: ImageMetadata }>(["./media/{wins,life,partners,visits}/*.jpg", "./media/alumni/*.webp", "./media/recruiters/*.{png,svg}"], { eager: true });
+const photos = import.meta.glob<{ default: ImageMetadata }>(["./media/{wins,partners,visits}/*.jpg", "./media/alumni/*.webp", "./media/recruiters/*.{png,svg}"], { eager: true });
 export const shot = (file: string) => photos[`./media/${file}`].default;
 
 /** Law school rankings by GHRDC, the Global Human Resource Development Centre. */
@@ -58,16 +58,4 @@ export const recruiters: { name: string; logo: ImageMetadata; onDark?: boolean }
   { name: "Lawyered", logo: shot("recruiters/lawyered.png"), onDark: true },
   { name: "Lexpeeps", logo: shot("recruiters/lexpeeps.png") },
   { name: "LawVS", logo: shot("recruiters/lawvs.png") },
-];
-
-export const life = [
-  { photo: shot("life/freshers.jpg"), caption: "Fresher’s party" },
-  { photo: shot("life/parliament.jpg"), caption: "Youth Parliament" },
-  { photo: shot("life/film.jpg"), caption: "Akshay Kumar on campus, April 2026" },
-  { photo: shot("life/farewell.jpg"), caption: "Farewell 2026" },
-  { photo: shot("life/synergy.jpg"), caption: "Synergy Gyanotsav 2026" },
-  { photo: shot("life/holi.jpg"), caption: "Phoolon ki Holi" },
-  { photo: shot("life/night.jpg"), caption: "Cultural night" },
-  { photo: shot("life/gala.jpg"), caption: "Gala night" },
-  { photo: shot("life/summit.jpg"), caption: "ODR Policy Summit 2024" },
 ];

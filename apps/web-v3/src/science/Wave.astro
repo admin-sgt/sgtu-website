@@ -1,0 +1,13 @@
+---
+/** The surface of the liquid: a dark section rises into the one above it. */
+---
+<div class="wave" aria-hidden="true" data-live><svg viewBox="0 0 2400 60" preserveAspectRatio="none"><path class="back" d="M0 34q150-34 300 0t300 0 300 0 300 0 300 0 300 0 300 0 300 0v30H0Z" /><path d="M0 40q200-36 400 0t400 0 400 0 400 0 400 0 400 0v30H0Z" /></svg></div>
+<style>
+  .wave { position: absolute; inset: auto 0 calc(100% - 1px); height: clamp(1.5rem, 3vw, 3rem); overflow: hidden; pointer-events: none; }
+  svg { display: block; width: 200%; max-width: none; height: 100%; }
+  path { fill: var(--bench); animation: sway 9s infinite linear; }
+  .back { fill: var(--bench-2); opacity: 0.55; animation-duration: 14s; animation-direction: reverse; }
+  @keyframes sway { to { transform: translateX(-800px); } }
+  .back { --d: -600px; animation-name: sway-back; }
+  @keyframes sway-back { to { transform: translateX(-600px); } }
+</style>

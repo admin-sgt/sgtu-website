@@ -1,0 +1,60 @@
+---
+/**
+ * The faculty's own menu, directly under the university's masthead: its name, the page's sections
+ * and Apply. It stays in view and marks the section being read. Below 75rem the sections fold
+ * behind a button. The masthead's Menu button hangs over the right end, so that end is left clear.
+ */
+import { site } from "@/data/site";
+import { contents, name } from "./content";
+---
+<nav class="fac" aria-label={`${name} sections`} data-fac>
+  <div class="wrap-wide row">
+    <a class="name" href="#main">{name}</a>
+    <button type="button" class="fold" aria-expanded="false" aria-controls="fac-list">Sections</button>
+    <ul id="fac-list">{contents.map((c) => <li><a href={`#${c.id}`}>{c.label}</a></li>)}</ul>
+    <a class="now" href={site.applyUrl}>Apply</a>
+  </div>
+</nav>
+
+<style>
+  .fac { position: sticky; z-index: calc(var(--z-header) - 1); top: var(--masthead); height: var(--bar); background: var(--ink); color: #fff; --rule: #ffffff40; --focus: #fff; overflow-x: clip; overflow-y: visible; font-size: 1.0625rem; font-weight: 500; line-height: 1; }
+  .row { display: flex; align-items: center; height: 100%; }
+  .name { flex: none; display: flex; align-items: center; height: 100%; padding-right: 1.25rem; background: var(--leather); font: 400 1.25rem / 1 var(--display); letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
+  .name { margin: 0 0.5rem 0 calc(var(--space-gutter) * -1); padding-left: var(--space-gutter); }
+  ul { display: flex; height: 100%; margin-right: auto; }
+  li { display: flex; }
+  li a { --p: clamp(0.4rem, 0.72vw, 1rem); position: relative; display: flex; align-items: center; padding-inline: var(--p); text-decoration: none; white-space: nowrap; }
+  li a:hover { text-decoration: underline; }
+  li a[aria-current] { background: var(--card); color: var(--ink); }
+  .now { align-self: stretch; display: flex; align-items: center; margin-left: 0.75rem; padding-inline: 1.25rem; background: var(--leather); color: #fff; font-weight: 650; text-decoration: none; transition: background-color 0.25s; }
+  .now:hover { background: #fff; color: var(--ink); }
+  a:focus-visible, .fold:focus-visible { outline-offset: -4px; }
+  .fold { display: none; }
+  @media (min-width: 48rem) { .row { padding-right: calc(var(--space-gutter) + 12.5rem); } }
+  /* The masthead shows Apply just above, so the row gives its place to the sections. */
+  @media (min-width: 75rem) and (max-width: 99.99rem) { .now { display: none; } }
+  @media (max-width: 74.99rem) {
+    .fold { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; height: 100%; padding-inline: 0.5rem; }
+    .fold::after { content: ""; width: 0.5rem; height: 0.5rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-0.15rem) rotate(45deg); transition: transform 0.3s; }
+    .fold[aria-expanded="true"]::after { transform: translateY(0.12rem) rotate(225deg); }
+    ul { position: absolute; inset: 100% 0 auto; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; height: auto; max-height: calc(100dvh - var(--collar)); overflow: auto; padding: 0.75rem var(--space-gutter) 1.75rem; background: var(--ink); visibility: hidden; clip-path: inset(0 0 100%); transition: clip-path 0.45s var(--ease), visibility 0s 0.45s; }
+    .open ul { visibility: visible; clip-path: inset(0); transition: clip-path 0.45s var(--ease); }
+    li a { width: 100%; min-height: 3.25rem; padding-inline: 0; border-bottom: 1px solid var(--rule); font: 400 1.5rem / 1 var(--display); }
+  }
+  @media (max-width: 47.99rem) { .name { margin-left: calc(var(--space-gutter) * -1); padding-left: var(--space-gutter); padding-right: 0.65rem; margin-right: 0; font-size: 1.0625rem; } .fold { padding-inline: 0.4rem; font-size: 1rem; } .now { margin-right: calc(var(--space-gutter) * -1); margin-left: 0.25rem; padding-inline: 0.8rem; font-size: 1rem; background: var(--card); color: var(--ink); } }
+  @media (max-width: 21.99rem) { .name { letter-spacing: -0.02em; font-size: 0.9375rem !important; padding-right: 0.3rem !important; } .fold { gap: 0.3rem !important; } .now { padding-inline: 0.55rem !important; margin-left: 0 !important; } }
+  @media (max-width: 24rem) { .row { gap: 0; } .name { font-size: 1rem; padding-right: 0.5rem; } .fold { padding-inline: 0.25rem; font-size: 1rem; } .now { margin-left: 0.5rem; padding-inline: 0.75rem; } }
+</style>
+
+<script>
+  import { follow } from "@/law/reading";
+  const bar = document.querySelector<HTMLElement>("[data-fac]")!;
+  const fold = bar.querySelector<HTMLButtonElement>(".fold")!;
+  const list = bar.querySelector<HTMLElement>("ul")!;
+  const set = (open: boolean) => { bar.classList.toggle("open", open); fold.setAttribute("aria-expanded", String(open)); };
+  fold.addEventListener("click", () => set(!bar.classList.contains("open")));
+  list.addEventListener("click", () => set(false));
+  bar.addEventListener("keydown", (e) => { if (e.key === "Escape" && bar.classList.contains("open")) { set(false); fold.focus(); } });
+  document.addEventListener("click", (e) => { if (!bar.contains(e.target as Node)) set(false); });
+  follow(list);
+</script>

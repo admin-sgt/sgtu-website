@@ -1,0 +1,81 @@
+---
+import { departments, type DeptId } from "../content";
+import { pic } from "../pic";
+import { programmes } from "../programmes";
+type Props = { id: DeptId };
+const { id } = Astro.props;
+const d = departments.find(x => x.id === id)!;
+const list = programmes.filter(p => p.dept === id);
+const photo = pic(`labs/${d.photo}`);
+const questions = {
+  physics: "How does a prism split white light? Change the angle and follow the spectrum.",
+  chemistry: "Pick an element to see how its electrons fill each shell.",
+  mathematics: "Can circles draw π? Change the number of circles or sketch your own curve.",
+  forensic: "Sweep the light across the scene. Can you find all five traces?",
+  environment: "Move the slider to see how the valley changes as pollution falls.",
+};
+---
+<figure class="shot"><img src={photo.src} width={photo.width} height={photo.height} alt={d.alt} loading="lazy" style={`object-position:${d.at}`} /></figure>
+<div class="intro">
+  <span>{d.lab}</span>
+  <h3>{d.name}</h3>
+  <p>{questions[id]}</p>
+  {list.length === 1 ? <a href={`#p-${list[0]!.id}`} data-open={list[0]!.id}>{list[0]!.degree} {list[0]!.subject} ↓</a> :
+    <details>
+      <summary>Programmes ({list.length})</summary>
+      <ul>{list.map(p => <li><a href={`#p-${p.id}`} data-open={p.id}>{p.degree} {p.subject} ↓</a></li>)}</ul>
+    </details>}
+</div>
+<style is:global>
+  .sci .world {
+    --night: #090e16; --focus: white; --edge: clamp(1rem,3.5vw,5rem);
+    position: relative; isolation: isolate; overflow: hidden; background: var(--night); color: white;
+    display: grid; grid-template-columns: 37% minmax(0,1fr); grid-template-rows: minmax(0,1fr);
+  }
+  .sci .world[hidden] { display: none; }
+  .sci .world .shot { position: absolute; inset: 0 29% 0 0; z-index: -2; pointer-events: none; mask-image: linear-gradient(90deg,black 28%,transparent); }
+  .sci .world .shot img { width: 100%; height: 100%; object-fit: cover; }
+  .sci .world .shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg,#050710 0%,#050710db 22%,#05071085 48%,transparent 77%); }
+  .sci .world .intro { grid-area: 1/1; align-self: end; z-index: 3; padding: 1rem 1rem var(--edge) var(--edge); max-height: 100%; overflow: auto; text-shadow: 0 2px 12px #0009; }
+  .sci .world .intro span { display: flex; align-items: center; gap: .7rem; font: 650 .8rem/1.25 var(--text); text-transform: uppercase; letter-spacing: .13em; }
+  .sci .world .intro span::before { content: ""; background: var(--c); width: 2rem; height: .22rem; }
+  .sci .world h3 { font: 630 clamp(2rem,4.3vw,6rem)/.99 var(--display); letter-spacing: -.05em; margin: .28em 0; }
+  .sci .world .intro p { font-size: clamp(1rem,1.28vw,1.4rem); line-height: 1.42; max-width: 36ch; text-wrap: pretty; }
+  .sci .world .intro :is(summary,a) { display: inline-block; cursor: pointer; font-weight: 610; text-underline-offset: .28em; text-decoration: underline; }
+  .sci .world .intro :is(details,div > a) { margin-top: 1rem; }
+  .sci .world summary::after { content: " +"; }
+  .sci .world details[open] summary::after { content: " −"; }
+  .sci .world li a { padding-top: .65rem; }
+  .sci .world .intro :is(summary,a):hover { color: var(--sodium); }
+  .sci .world .tool { position: relative; z-index: 2; grid-area: 1/2; align-self: start; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .4rem 1rem; padding: 2rem 1rem; font: 560 1rem/1.2 var(--text); }
+  .sci .world .tool button { background: #090d1680; border: 1px solid #ffffff75; border-radius: .25rem; color: white; padding: .6rem .95rem; font: inherit; cursor: pointer; }
+  .sci .world .tool button:hover { background: #ffffff30; }
+  .sci .world .tool button[aria-pressed="true"] { background: var(--sodium); color: var(--ink); border-color: transparent; }
+  .sci .world input { width: clamp(7rem,14vw,16rem); height: 2.25rem; accent-color: var(--sodium); cursor: pointer; }
+  .sci .world output { font-variant-numeric: tabular-nums; }
+  .sci .world canvas { display: block; width: 100%; height: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sci:not(.still) .world:not([hidden]) .shot img { animation: lab-focus 1.5s var(--ease) both; }
+    @keyframes lab-focus { from { transform: scale(1.055); opacity: .5; } }
+  }
+  @media (max-height: 42rem) {
+    .sci .world .intro { padding: 1rem 1rem 1rem var(--g); }
+    .sci .world .intro span, .sci .world .intro p { display: none; }
+    .sci .world h3 { font-size: clamp(1.4rem,3.5vw,2.6rem); }
+    .sci .world .tool { padding: .5rem; font-size: .85rem; gap: .35rem; }
+  }
+  @media (max-width: 55rem) and (orientation: portrait) {
+    .sci .world { grid-template-columns: 100%; grid-template-rows: 34% minmax(0,1fr); padding-bottom: 4.6rem; }
+    .sci .world .shot { inset: 0 0 45%; mask-image: linear-gradient(black 25%,transparent 95%); }
+    .sci .world .shot::after { background: linear-gradient(90deg,#050710db,transparent 98%); }
+    .sci .world .intro { align-self: center; padding: .8rem var(--g); background: linear-gradient(90deg,#080a1266, transparent); }
+    .sci .world .intro span { display: none; }
+    .sci .world .intro p { font-size: .9rem; max-width: 32ch; }
+    .sci .world .intro :is(details,div > a) { margin-top: .45rem; font-size: .88rem; }
+    .sci .world h3 { font-size: clamp(1.65rem,6.9vw,3.8rem); margin: 0 0 .23em; }
+    .sci .world .tool { grid-area: 2/1; padding: .4rem; font-size: .87rem; gap: .35rem .55rem; }
+    .sci .world .tool button { padding: .45rem .65rem; }
+    .sci .world input { width: 36vw; }
+    .sci .world .intro:has(details[open]) { background: #090e16ed; align-self: start; grid-row: 1/-1; }
+  }
+</style>

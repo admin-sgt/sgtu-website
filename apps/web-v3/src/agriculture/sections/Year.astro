@@ -1,0 +1,69 @@
+---
+import Pic from "../Pic.astro";
+import { months, seasons, year } from "../content";
+
+// October closes Kharif. March opens Zaid, even though Rabi continues into June.
+const calendar = seasons.map((season, index) => {
+  const start = index === 1 ? seasons[0].to : season.from;
+  const end = index === 1 ? seasons[2].from : season.to;
+  const events = year.filter(e => e.month >= start && e.month < end);
+  return { ...season, events, seasonPhoto: events.find(e => e.photo) };
+});
+---
+<section class="year band" id="year" aria-labelledby="year-title">
+  <div class="top">
+    <h2 class="chapter" id="year-title">Events through the <em>farming year</em></h2>
+    <a class="button line" href="/agri/news-and-events">All news and events</a>
+  </div>
+  <div class="calendar">
+    {calendar.map(s => (
+      <section>
+        <div class="season-head">
+          <h3>{s.name}</h3>
+          <span>{months[s.from - 1]} – {months[s.to - 2]}</span>
+          <p>{s.crops}</p>
+        </div>
+        {s.seasonPhoto?.photo && <div class="seasonPhoto">
+          <Pic name={s.seasonPhoto.photo} alt={s.seasonPhoto.alt ?? ""} sizes="(min-width: 52rem) 30vw, 100vw" />
+          <span class="harvest">Harvest · {months[s.cut - 1].slice(0,3)}{s.cut < s.to - 1 && `–${months[s.to - 2].slice(0,3)}`}</span>
+        </div>}
+        {s.events.map(e => (
+          <article>
+            {e.photo && e !== s.seasonPhoto && <div class="thumb"><Pic name={e.photo} alt={e.alt ?? ""} sizes="5rem" /></div>}
+            <p class="date">{e.when}</p>
+            <h4><a href={e.href}>{e.title}</a></h4>
+            <p>{e.text}</p>
+          </article>
+        ))}
+      </section>
+    ))}
+  </div>
+</section>
+<style>
+  .year { background: var(--cream); }
+  .calendar { display: grid; grid-template-columns: minmax(0,1fr); gap: 2rem clamp(1.25rem, 2.5vw, 3rem); }
+  .season-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .6rem; justify-content: space-between; padding: 1rem 1.25rem; background: #ccdbaf; }
+  section:nth-child(2) .season-head { background: #eed096; }
+  section:nth-child(3) .season-head { background: #e9baa0; }
+  h3 { font: italic 530 2.25rem/1 var(--display); }
+  .season-head span, .date { font-size: .85rem; font-weight: 600; }
+  .season-head p { width: 100%; font-size: .94rem; }
+  .season-head p::first-letter { text-transform: uppercase; }
+  .seasonPhoto { position: relative; aspect-ratio: 2.25; }
+  .harvest { position: absolute; left: 0; bottom: 0; padding: .35rem .75rem; background: var(--forest); color: white; font-size: .8rem; }
+  article { display: flow-root; padding: 1.2rem 0; font-size: 1rem; line-height: 1.45; }
+  article + article { border-top: 1px solid var(--rule); }
+  .date { color: #76511e; }
+  h4 { font-size: clamp(1.18rem,1.5vw,1.5rem); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; margin: .25rem 0 .5rem; }
+  a { text-decoration: none; }
+  h4 a:hover { text-decoration: underline; }
+  h4 span { color: var(--leaf); }
+  .thumb { float: right; margin: 0 0 .5rem .8rem; width: min(25%,5rem); aspect-ratio: 1; }
+  @media (min-width: 52rem) {
+    .calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .season-head { align-content: start; min-height: 6.5rem; }
+  }
+  @media (min-width: 52rem) and (max-width: 70rem) {
+    .season-head { min-height: 9rem; flex-direction: column; justify-content: start; }
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+/** Career paths and graduate profiles. */
+import Specimen from "./Specimen.astro";
+import PortraitRow from "./PortraitRow.astro";
+import { live } from "@/data/site";
+import { careers, graduates } from "../content";
+const portraits = graduates.map(g => ({
+  photo: `alumni/${g.id}`,
+  name: g.name,
+  role: g.place,
+  detail: `${g.what} · ${g.batch}`,
+}));
+const plants = ["wheat", "leaves", "sunflower"] as const;
+---
+<section class="grads on-pale band" id="graduates" aria-labelledby="grads-title">
+  <div class="top">
+    <h2 class="chapter" id="grads-title">Careers and <em>alumni</em></h2>
+    <p class="row"><a class="button line" href="/agri/star-alumni">Star alumni</a><a class="button line" href={live("/corporate-resource-center.html")}>Placements</a></p>
+  </div>
+  <div class="careers">{careers.map((c, i) => <div><h3 class="head">{c.title}</h3><Specimen plant={plants[i]} /><p>{c.text}</p></div>)}</div>
+  <PortraitRow id="graduates-row" portraits={portraits}>Where our graduates are now</PortraitRow>
+  <div class="quotes">
+    <blockquote><p class="lead">“The research farms of agriculture available for the students provided practical knowledge and a pleasant environment, encouraging us to be in college every day.”</p><footer class="small"><b>Sandeep Reddy</b>, Executive Trainee, PI Industries</footer></blockquote>
+    <blockquote><p class="lead">“The academic activities like Synergy inculcated my interest in research activities, whereas cultural activities like Basant filled us with more energy and creativity.”</p><footer class="small"><b>Robin</b>, postgraduate scholar, Curtin University, Australia</footer></blockquote>
+  </div>
+</section>
+<style>
+  .top p.row { margin: 0; color: var(--ink); }
+  .careers { display: grid; gap: .85rem; }
+  .careers div { --paper: #cbd9a3; position: relative; padding: 1.5rem 1.5rem 5rem; background: var(--paper); }
+  .careers div:nth-child(2) { --paper: #edcd89; }
+  .careers div:nth-child(3) { --paper: #e4baa2; }
+  .careers h3 { font: italic 550 clamp(1.6rem,2.35vw,2.5rem)/1.1 var(--display); }
+  .careers :global(svg) { position: absolute; width: min(75%, 12rem); bottom: 0; right: 0; }
+  .careers p { font-size: 1rem; }
+  .careers p { margin-top: 0.375rem; }
+  .quotes { display: grid; background: var(--forest); color: white; padding: clamp(1.5rem,3vw,3rem); gap: 2rem 3rem; margin-top: 1.5rem; }
+  blockquote .lead { font: italic 450 clamp(1.3rem,1.85vw,2rem)/1.26 var(--display); }
+  blockquote b { color: var(--gold); }
+  blockquote footer { margin-top: 0.75rem; }
+  @media (min-width: 48rem) { .quotes { grid-template-columns: 1fr 1fr; } .careers { grid-template-columns: repeat(3, 1fr); } }
+</style>

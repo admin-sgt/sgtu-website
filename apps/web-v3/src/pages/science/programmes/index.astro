@@ -1,0 +1,56 @@
+---
+/** All thirteen programmes, by what you have finished. */
+import Page from "@/science/Page.astro";
+import Motif from "@/science/Motif.astro";
+import { deptName, feeUrl } from "@/science/content";
+import { programmes } from "@/science/programmes";
+const of = (...levels: string[]) => programmes.filter((p) => levels.includes(p.level));
+const groups = [{ id: "class-12", title: "After Class 12", items: of("ug") }, { id: "graduation", title: "After graduation", items: of("pg", "short") }, { id: "masters", title: "After a master’s", items: of("phd") }];
+const about = [{ "@type": "ItemList", name: "Basic and Applied Sciences programmes", itemListElement: programmes.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: `${p.degree} ${p.subject}`, url: new URL(p.href, Astro.site).href })) }];
+---
+<Page path="/science/programmes" within="study" name="Programmes" motif="Ch" dept="chemistry" about={about}
+  lede="Two bachelor’s degrees, five master’s, a one-year diploma and five Ph.D. programmes. Start with what you have finished."
+  description="All 13 programmes of the Faculty of Basic and Applied Sciences, SGT University: B.Sc., M.Sc., MBA, PG Diploma and Ph.D., with length, fees and eligibility."
+  photo="centrifuge" alt="Three students in white coats prepare samples beside a centrifuge" at="60% 40%">
+  <p slot="top" class="doors">{groups.map((g) => <a class="link" href={`#${g.id}`}>{g.title}</a>)}</p>
+  {groups.map((g, i) => (
+    <section class:list={["band", i % 2 ? "on-tile" : "on-coat"]} id={g.id} aria-labelledby={`${g.id}-title`} data-live>
+      <div class="top"><h2 class="title" id={`${g.id}-title`}>{g.title}</h2>{!i && <p class="doors"><a class="link" href={feeUrl}>Fee structure (PDF)</a></p>}</div>
+      <ul>
+        {g.items.map((p) => (
+          <li data-d={p.dept}>
+            <a href={p.href}>
+              <span class="emblem"><Motif id={p.motif} /></span>
+              <span class="dept small">{deptName[p.dept]}</span>
+              <h3><span>{p.degree}</span> {p.subject}</h3>
+              <p class="soft">{(p.fields ?? p.subjects).slice(0, 3).join(", ")}</p>
+              <span class="facts">{p.level !== "phd" && <span>{p.duration}</span>}<span>{p.fee} a year</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Page>
+
+<style>
+  section { padding-block: clamp(2.25rem, 4vw, 4rem); }
+  .title { font-size: clamp(1.875rem, 3vw, 3.125rem); }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
+  #class-12 ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Five Ph.D.s: three, then two wider ones. */
+  @media (min-width: 72rem) { #masters ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } #masters li { grid-column: span 2; } #masters li:nth-child(n + 4) { grid-column: span 3; } }
+  li a { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 15rem; padding: 1.25rem 1.35rem; border-top: 0.3rem solid var(--c); background: var(--tile); text-decoration: none; transition: background-color 0.3s, color 0.3s; }
+  .on-tile li a { background: #fff; }
+  li a:hover { background: var(--bench); color: #fff; --soft: #d0d4d3; --run: running; }
+  .emblem { position: absolute; right: 1.1rem; top: 1.1rem; width: 5.5rem; color: var(--c); transition: scale 0.6s var(--ease); }
+  .emblem :global(svg) { width: 100%; height: auto; }
+  li a:hover .emblem { scale: 1.12; }
+  .dept { max-width: calc(100% - 6.5rem); font-weight: 600; }
+  h3 { margin-top: auto; padding-top: 2.5rem; font: 660 clamp(1.25rem, 1.7vw, 1.75rem) / 1.14 var(--display); letter-spacing: -0.025em; text-wrap: balance; }
+  h3 span { display: block; font-weight: 780; font-size: 1.35em; line-height: 1.05; }
+  h3 + p { margin-top: 0.4rem; line-height: 1.4; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.75rem; font-weight: 640; }
+  @media (max-width: 71.99rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { ul, #class-12 ul { grid-template-columns: minmax(0, 1fr); } li a { min-height: 12rem; } }
+</style>

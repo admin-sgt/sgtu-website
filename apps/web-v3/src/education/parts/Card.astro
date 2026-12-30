@@ -1,0 +1,46 @@
+---
+/** A story pinned to the board: a photograph in its white border, a poster, or a page from an exercise book where there is no picture. */
+import type { Dated } from "@/data/stories";
+import Pic from "../Pic.astro";
+type Props = { story: Dated; index?: number; big?: boolean };
+const { story: s, index = 0, big = false } = Astro.props;
+const tilt = [-2.2, 1.4, -0.8, 2.6, -1.6, 0.9, 2.1, -2.8, 1.1][index % 9], loose = [1, 0.6, 1.3, 0.8, 1.15][index % 5];
+const pin = ["#c9362b", "#f0b429", "#f6f4ea", "#3f8fc9", "#c9362b", "#f6f4ea", "#f0b429"][index % 7];
+---
+<li class:list={["pinned", { big }]} data-of={s.topic} style={`--tilt:${tilt}deg;--loose:${loose};--pin:${pin}`}>
+  <a class:list={["sheet", s.photo ? (s.photo.poster ? "poster" : "photo") : "ruled"]} href={s.href} lang={s.lang}>
+    {s.photo && <span class="shot"><Pic src={s.photo.src} alt="" class={s.photo.poster ? "whole" : "fill"} sizes={big ? "(min-width: 60rem) 34vw, 100vw" : "(min-width: 72rem) 23vw, (min-width: 36rem) 46vw, 45vw"} eager={big} /></span>}
+    <span class="says">
+      <time class="small" datetime={s.date}>{s.when}</time>
+      <b class="head">{s.title}</b>
+      <span class="soft">{s.summary}</span>
+    </span>
+  </a>
+</li>
+
+<style>
+  li { cursor: grab; }
+  li[hidden] { display: none; }
+  li:is(:hover, :focus-within) { scale: 1.045; z-index: 3; }
+  a { height: auto; padding: 0.65rem 0.65rem 1rem; text-decoration: none; line-height: 1.34; user-select: none; }
+  a:hover { text-decoration: none; }
+  .shot { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #dfe3d6; }
+  .poster { padding: 0 0 0.9rem; } .poster .shot { aspect-ratio: auto; } .poster .says { padding-inline: 0.8rem; }
+  .shot :global(.whole) { display: block; width: 100%; height: auto; }
+  .says { display: grid; gap: 0.15rem; padding: 0.7rem 0.2rem 0; }
+  time { color: var(--red); font-weight: 650; }
+  .head { line-height: 1.14; text-wrap: balance; }
+  .head:lang(hi) { font-family: "Kohinoor Devanagari", "Noto Serif Devanagari", "Nirmala UI", var(--display); line-height: 1.35; }
+  a:hover .head { color: var(--red); }
+  .big .head { font-size: clamp(1.375rem, 2vw, 2.125rem); }
+  /* Exercise-book paper, with its margin line. */
+  .ruled { min-height: 17rem; padding: 2.6rem 1.1rem 1.2rem 3.4rem; background: linear-gradient(90deg, transparent 2.55rem, #b4281f99 2.55rem 2.62rem, transparent 2.62rem), repeating-linear-gradient(#fffdf6 0 1.68rem, #7fb0c266 1.68rem 1.75rem); }
+  .ruled .says { gap: 0; padding: 0; line-height: 1.75rem; } .ruled .head { font-size: 1.5rem; line-height: 1.75rem; } .ruled time { line-height: 1.75rem; }
+  @media (max-width: 36rem) {
+    li:not(.big) a { padding: 0.4rem 0.4rem 0.7rem; }
+    li:not(.big) .poster { padding: 0 0 0.6rem; }
+    li:not(.big) .soft { display: none; }
+    li:not(.big) .head { font-size: 1.0625rem; line-height: 1.18; }
+    li:not(.big) .ruled { min-height: 11rem; padding: 1.75rem 0.5rem 0.6rem 1.6rem; background-position: -1.3rem 0, 0 0; }
+  }
+</style>

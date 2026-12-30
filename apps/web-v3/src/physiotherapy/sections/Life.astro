@@ -1,0 +1,50 @@
+---
+import { Image } from "astro:assets";
+import { events, newsHref, voices } from "../content";
+import { pic } from "../pic";
+const [lead, ...rest] = events;
+const [first, ...others] = voices;
+---
+<section class="life on-sheet" id="life" aria-labelledby="life-title">
+  <div class="open">
+    <figure class="wide"><Image src={pic("photo/village-class")} alt="Physiotherapy students take part in a community session in a village" widths={[800, 1300, 2000]} sizes="100vw" class="fill" /></figure>
+    <h2 class="title" id="life-title">Beyond the classroom</h2>
+  </div>
+  <div class="voices">
+    <blockquote class="main"><p>{first!.quote}</p><footer>{first!.who}, {first!.of}</footer></blockquote>
+    <div>{others.map((v) => <blockquote><p>{v.quote}</p><footer>{v.who}, {v.of}</footer></blockquote>)}</div>
+  </div>
+  <div class="events">
+    <article class="lead-event">
+      <Image src={pic(`photo/${lead!.id}`)} alt={lead!.alt} widths={[640, 1100]} sizes="(min-width: 64rem) 55vw, 100vw" />
+      <p class="when">{lead!.when}</p><h3><a href={lead!.href}>{lead!.title}</a></h3><p>{lead!.text}</p>
+    </article>
+    <ul>
+      {rest.map((e) => <li><Image src={pic(`photo/${e.id}`)} alt={e.alt} widths={[300, 600]} sizes="14rem" /><div><p class="when">{e.when}</p><h3><a href={e.href}>{e.title}</a></h3><p>{e.text}</p></div></li>)}
+      <li class="all"><a class="go" href={newsHref}>All news and events</a></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .life { padding-bottom: var(--air); }
+  .wide { height: clamp(20rem, 78vh, 48rem); overflow: hidden; }
+  @media (max-width: 47.99rem) { .wide { height: auto; aspect-ratio: 4 / 3; } }
+  .open .title { width: fit-content; max-width: calc(100% - var(--g)); margin-top: -1.1em; padding: 0.45em 0.6em 0 var(--g); background: var(--sheet); position: relative; font-size: clamp(2.4rem, 1.2rem + 5vw, 6.2rem); letter-spacing: -0.04em; }
+  .voices { display: grid; gap: 2.5rem var(--gap); padding: clamp(2rem, 4vw, 4rem) var(--g) var(--air); }
+  .main p { font: 440 clamp(1.7rem, 1.1rem + 2.4vw, 3.4rem) / 1.18 var(--display); letter-spacing: -0.025em; text-wrap: pretty; }
+  .voices > div { display: grid; gap: 2rem; align-content: end; }
+  .voices > div p { font: 480 1.35rem / 1.35 var(--display); }
+  footer { margin-top: 0.75rem; color: var(--soft); }
+  .events { display: grid; gap: 2.5rem var(--gap); padding-inline: var(--g); }
+  .events h3 { font: 560 1.45rem / 1.2 var(--display); letter-spacing: -0.015em; margin-block: 0.15rem 0.35rem; }
+  .events h3 a { text-decoration-color: transparent; } .events h3 a:hover { text-decoration-color: currentColor; }
+  .when { color: var(--muscle); font-weight: 600; font-size: 1rem; }
+  .lead-event :global(img) { width: 100%; margin-bottom: 1.1rem; }
+  .lead-event h3 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.8rem); }
+  li { display: grid; gap: 0.9rem 1.25rem; padding-block: 1.25rem; border-top: 1px solid var(--rule); }
+  li :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  li:first-child { padding-top: 0; border: 0; }
+  @media (min-width: 30rem) { li:not(.all) { grid-template-columns: 12rem 1fr; } }
+  @media (min-width: 64rem) { .voices { grid-template-columns: 7fr 4fr; column-gap: 9vw; } .events { grid-template-columns: 6fr 5fr; } }
+</style>

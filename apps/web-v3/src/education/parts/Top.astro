@@ -1,0 +1,40 @@
+---
+/** How every inner page opens: its name on the green board, a photograph beside it, and the chalk ledge below. */
+import type { ImageMetadata } from "astro";
+import Crumbs from "../Crumbs.astro";
+import Pic from "../Pic.astro";
+type Props = {
+  trail: { label: string; href: string }[]; title: string; sub?: string; lede?: string;
+  photo: ImageMetadata; alt: string; /** CSS object-position, when the middle of the photograph is not its subject. */ focus?: "left" | "right" | "top";
+};
+const { trail, title, sub, lede, photo, alt, focus } = Astro.props;
+---
+<header class="inner-top on-board" data-aia-avoid>
+  <div class="words">
+    <Crumbs trail={trail} />
+    <h1>{title}</h1>
+    {sub && <p class="head">{sub}</p>}
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+  <figure class={focus}><Pic src={photo} alt={alt} sizes="(min-width: 60rem) 50vw, 100vw" eager /></figure>
+</header>
+
+<style>
+  .inner-top { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding-bottom: 0.875rem; }
+  /* The wooden ledge under a classroom board */
+  .inner-top::after { content: ""; position: absolute; inset: auto 0 0; height: 0.875rem; background: linear-gradient(#c98f58, #a56c3a 35%, #7d4d25); }
+  .words { display: grid; align-content: center; justify-items: start; gap: 1.1rem; min-height: min(31rem, calc(var(--room) - 4rem)); padding: 1rem clamp(1.75rem, 4vw, 4.5rem) clamp(2rem, 3.4vw, 3.5rem) var(--g); }
+  h1 { font: 620 clamp(2.5rem, 4.9vw, 5.25rem) / 0.98 var(--display); letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: break-word; }
+  .words > .head { margin-top: -0.35rem; }
+  figure { position: relative; min-height: 100%; background: var(--board-2); overflow: hidden; }
+  figure :global(img) { position: absolute; inset: 0; }
+  .left :global(img) { object-position: 22% 50%; }
+  .right :global(img) { object-position: 78% 50%; }
+  .top :global(img) { object-position: 50% 15%; }
+  @media (max-width: 59.99rem) {
+    .inner-top { grid-template-columns: minmax(0, 1fr); }
+    .words { min-height: 0; padding: 0.5rem var(--g) 2.25rem; }
+    figure { min-height: 0; aspect-ratio: 16 / 9; }
+  }
+</style>

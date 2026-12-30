@@ -1,0 +1,78 @@
+/*
+ * Faculty of Physiotherapy: a self-contained design system, limited to .phy, so the university's
+ * masthead and footer around it keep their own.
+ *
+ * The colours come off the treatment room and the dissection table. Drape is the green of surgical
+ * linen, worn in theatre because it is the complement of muscle; the anatomy is lit against it.
+ * Plaster and tray are the pale grounds, bone the lettering, and muscle the only red.
+ * Besley is a Clarendon, the letter that named the parts in the nineteenth-century anatomies,
+ * with ball terminals that sit in their curves like a joint in its socket.
+ */
+@import "@fontsource-variable/besley/wght.css";
+@import "@fontsource-variable/libre-franklin/wght.css";
+
+.phy {
+  --drape: #184a45;
+  --deep: #0d2d2a;
+  --plaster: #e4e9e5;
+  --tray: #c9d1cd;
+  --sheet: #f7f9f7;
+  --muscle: #8c231c;
+  --clot: #56140f;
+  --bone: #f3ecdd;
+  --ink: #0e211f;
+
+  --display: "Besley Variable", "Clarendon", "Bookman Old Style", Georgia, serif;
+  --text: "Libre Franklin Variable", "Franklin Gothic Book", "Helvetica Neue", Arial, sans-serif;
+
+  --g: clamp(1.25rem, 4vw, 4.5rem);
+  --air: clamp(4.5rem, 9vw, 8.5rem);
+  --gap: clamp(1.25rem, 2.6vw, 3rem);
+  --ease: cubic-bezier(0.3, 0.7, 0.1, 1);
+
+  position: relative;
+  background: var(--plaster);
+  color: var(--ink);
+  font: 400 clamp(1.0625rem, 1rem + 0.22vw, 1.1875rem) / 1.55 var(--text);
+  color-scheme: light;
+}
+/* The university's masthead stays in view; the faculty's menu sits under it. */
+html:has(.phy) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthead) + var(--bar)); --room: calc(100svh - var(--collar)); scroll-padding-top: calc(var(--collar) - 1px); }
+
+/* Clear the university's element styles inside the page. */
+:where(.phy) :is(h1, h2, h3, h4) { font: inherit; color: inherit; letter-spacing: normal; }
+:where(.phy) :is(h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure, blockquote) { margin: 0; padding: 0; }
+:where(.phy) :is(ul, ol) { list-style: none; }
+:where(.phy) :is(p, dd, li) { max-inline-size: none; }
+:where(.phy) a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+:where(.phy) a:hover { color: inherit; text-decoration-thickness: 2px; }
+:where(.phy) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:where(.phy) img { display: block; max-width: 100%; height: auto; }
+:where(.phy) .fill { width: 100%; height: 100%; object-fit: cover; }
+.phy [id], .phy :target { scroll-margin-top: 0; }
+:where(.phy) ::selection { background: var(--muscle); color: #fff; }
+:where(.phy) :focus-visible { outline: 3px solid var(--focus, var(--muscle)); outline-offset: 4px; box-shadow: none; }
+:where(.phy) .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Grounds */
+:where(.phy) .on-plaster { background: var(--plaster); --rule: #0e211f38; --soft: #3f5552; }
+:where(.phy) .on-sheet { background: var(--sheet); --rule: #0e211f33; --soft: #465c58; }
+:where(.phy) .on-tray { background: var(--tray); --rule: #0e211f45; --soft: #334845; }
+:where(.phy) .on-drape { background: var(--drape); color: var(--bone); --rule: #f3ecdd47; --soft: #cfdcd3; --focus: var(--bone); }
+:where(.phy) .on-deep { background: var(--deep); color: var(--bone); --rule: #f3ecdd38; --soft: #b9cbc4; --focus: var(--bone); }
+:where(.phy) .on-clot { background: var(--clot); color: var(--bone); --rule: #f3ecdd42; --soft: #ecd0c4; --focus: var(--bone); }
+
+/* Type */
+.phy .title { font: 500 clamp(2.1rem, 1.2rem + 3.3vw, 4.5rem) / 1.06 var(--display); letter-spacing: -0.028em; text-wrap: balance; }
+.phy .head { font: 560 clamp(1.3rem, 1.1rem + 0.7vw, 1.8rem) / 1.2 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+.phy .lead { font-size: clamp(1.15rem, 1rem + 0.62vw, 1.5rem); line-height: 1.45; text-wrap: pretty; }
+.phy .soft { color: var(--soft); }
+.phy .note { font-size: 0.9375rem; line-height: 1.45; color: var(--soft); }
+
+/* Actions */
+.phy .act { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.5rem 1.6rem; border-radius: 2px; background: var(--muscle); color: #fff; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background-color 0.2s; }
+.phy .act:hover { background: var(--clot); color: #fff; }
+.phy :is(.on-drape, .on-deep, .on-clot) .act { background: var(--bone); color: var(--ink); }
+.phy :is(.on-drape, .on-deep, .on-clot) .act:hover { background: #fff; }
+.phy .go { font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 0.3em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.phy .go:hover { text-decoration-color: currentColor; }

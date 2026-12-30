@@ -1,0 +1,43 @@
+---
+/** Set like the opening page of a journal: one lead article, then the contents. */
+import { Image } from "astro:assets";
+import { amaze, research } from "../content";
+import { pic } from "../pic";
+const [first, ...rest] = research;
+---
+<section class="research on-plaster" id="research" aria-labelledby="research-title">
+  <h2 class="title" id="research-title">Research</h2>
+  <article class="first">
+    <p class="kind">{first!.kind}</p>
+    <h3><a href={first!.href}>{first!.title}</a></h3>
+    <p class="lead">{first!.text}</p>
+    <p class="who">{first!.who}</p>
+  </article>
+  <article class="amaze">
+    <Image src={pic("photo/amaze")} alt={amaze.alt} />
+    <div><p class="kind">Student project</p><h3 class="head"><a href={amaze.href}>{amaze.title}</a></h3><p>{amaze.text}</p><p class="who">{amaze.by}</p></div>
+  </article>
+  <ol>
+    {rest.map((r) => <li><p class="kind">{r.kind}</p><h3 class="head"><a href={r.href}>{r.title}</a></h3><p>{r.text}</p><p class="who">{r.who}</p></li>)}
+  </ol>
+</section>
+
+<style>
+  .research { display: grid; gap: 1.75rem var(--gap); padding: clamp(2.5rem, 4.500vw, 4rem) var(--g); }
+  .title { font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.9rem); padding-bottom: 0.8rem; border-bottom: 4px solid var(--ink); }
+  .kind { color: var(--muscle); font-size: 1rem; font-weight: 600; }
+  .who { color: var(--soft); font-size: 1rem; }
+  h3 a { text-decoration-color: transparent; } h3 a:hover { text-decoration-color: currentColor; }
+  .head { font-size: 1.35rem; }
+  .first { display: grid; gap: 0.6rem; align-content: start; }
+  .first h3 { font: 480 clamp(1.9rem, 1.1rem + 2.3vw, 3.4rem) / 1.06 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .first .lead { max-width: 32em; font-size: 1.125rem; }
+  li p, .amaze p { font-size: 1rem; line-height: 1.45; }
+  li { display: grid; gap: 0.2rem; padding-block: 0.9rem; border-top: 1px solid var(--rule); } li:first-child { padding-top: 0; border: 0; } li:last-child { padding-bottom: 0; }
+  .amaze { display: grid; gap: 1rem 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  .amaze div { display: grid; gap: 0.3rem; align-content: start; }
+  .amaze :global(img) { width: 100%; }
+  @media (min-width: 48rem) { .amaze { grid-template-columns: 19rem 1fr; } }
+  /* The student project stands under the lead study, so both columns are full. */
+  @media (min-width: 64rem) { .research { grid-template: auto auto 1fr / 7fr 5fr; } .title { grid-column: 1 / -1; } .first, .amaze { grid-column: 1; } ol { grid-area: 2 / 2 / 4 / 3; padding-left: var(--gap); border-left: 1px solid var(--rule); } }
+</style>

@@ -1,0 +1,29 @@
+---
+/**
+ * A row of list items passing in an endless loop. The row is set twice and slides by
+ * exactly one copy, so the join never shows. It rests under the pointer; with reduced
+ * motion it is an ordinary row to scroll by hand. Items carry their own space as padding,
+ * and the section sets the speed: --lap is the time one whole copy takes.
+ */
+---
+<div class="loop">
+  <div class="track"><ul><slot /></ul><ul aria-hidden="true"><slot /></ul></div>
+</div>
+
+<style>
+  .loop { overflow: hidden; }
+  .track { display: flex; width: max-content; }
+  /* Never narrower than the screen, so the second copy is always there to follow the first. */
+  ul { display: flex; flex: none; justify-content: space-around; min-width: 100vw; }
+  @media (prefers-reduced-motion: no-preference) {
+    .track { animation: edu-loop var(--lap, 60s) linear infinite; }
+    .loop:hover .track { animation-play-state: paused; }
+    @keyframes edu-loop { to { transform: translateX(-50%); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .loop { overflow-x: auto; } ul[aria-hidden] { display: none; } }
+</style>
+
+<script>
+  // The second copy is only for the eye: its links stay out of the keyboard's way.
+  for (const a of document.querySelectorAll<HTMLElement>(".loop ul[aria-hidden] a")) a.tabIndex = -1;
+</script>

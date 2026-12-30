@@ -1,0 +1,17 @@
+---
+/** Every inner page but programmes, profiles and stories: head, opening, sections, then the faculty's other pages. */
+import Shell from "./Shell.astro";
+import PageSeo from "./PageSeo.astro";
+import Top from "./parts/Top.astro";
+import More from "./parts/More.astro";
+type Props = { path: string; /** The homepage section this belongs to. */ within?: string; name: string; title?: string; lede: string; description: string; photo: string; alt: string; focus?: "left" | "right" | "top"; about?: Record<string, unknown>[] };
+const { path, within, name, title = name, lede, description, photo, alt, focus, about = [] } = Astro.props;
+const trail = [{ label: "Agricultural Sciences", href: "/agri" }];
+const url = new URL(path, Astro.site).href;
+---
+<Shell title={`${name}, Agricultural Sciences`} description={description} path={path} within={within}>
+  <PageSeo slot="head" path={path} name={name} crumbs={trail} photo={photo} about={[{ "@type": "WebPage", "@id": url, url, name, description, inLanguage: "en-IN" }, ...about]} />
+  <Top trail={trail} title={title} lede={lede} photo={photo} alt={alt} focus={focus}><slot name="top" /></Top>
+  <slot />
+  <More />
+</Shell>

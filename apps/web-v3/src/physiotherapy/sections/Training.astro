@@ -1,0 +1,36 @@
+---
+/** The walk from classroom to clinic: a low band of photographs that passes by on its own, without an end. */
+import { Image } from "astro:assets";
+import { training } from "../content";
+import Passing from "../Passing.astro";
+import { pic } from "../pic";
+---
+<section class="training on-plaster" id="training" aria-labelledby="training-title" data-training>
+  <header>
+    <h2 class="title" id="training-title">From the classroom to the clinic</h2>
+  </header>
+  <div class="row">
+    <Passing label="From classroom to clinic, in five stages">
+      <ol>
+        {training.map((t) => { const p = pic(`photo/${t.id}`); return (
+          <li style={`--r:${(p.width / p.height).toFixed(3)}`}>
+            <Image src={p} alt={t.alt} widths={[480, 900]} sizes="26rem" draggable="false" />
+            <h3 class="head">{t.stage}</h3>
+            <p>{t.text}</p>
+          </li>
+        ); })}
+      </ol>
+    </Passing>
+  </div>
+</section>
+
+<style>
+  .training { --h: clamp(11rem, 32vh, 17rem); padding-block: clamp(2.5rem, 4.500vw, 4rem); overflow: clip; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; padding-inline: var(--g); }
+  .title { font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.9rem); }
+  .row { margin-top: 1.25rem; }
+  li { width: calc(var(--h) * var(--r)); }
+  li :global(img) { width: 100%; height: var(--h); object-fit: cover; }
+  .head { margin-top: 0.8rem; font-size: 1.3rem; }
+  p { margin-top: 0.2rem; font-size: 1rem; line-height: 1.4; }
+</style>

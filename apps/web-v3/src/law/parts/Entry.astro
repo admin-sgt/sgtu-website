@@ -1,0 +1,57 @@
+---
+/** A story in the paper. `size` is its place on the page: the feature of an edition, a column, or half the width with its picture beside it. */
+import type { Dated } from "@/data/stories";
+import Print from "./Print.astro";
+type Props = { story: Dated; size?: "feature" | "column" | "third" | "half"; /** Also on the front page, so only listed when a topic is chosen. */ again?: boolean };
+const { story: s, size = "column", again = false } = Astro.props;
+const sizes = { feature: "(min-width: 60rem) 45vw, 100vw", third: "(min-width: 60rem) 31vw, (min-width: 48rem) 45vw, 100vw", column: "(min-width: 60rem) 24vw, (min-width: 48rem) 45vw, 100vw", half: "(min-width: 60rem) 22vw, 100vw" }[size];
+const opening = s.text.find((b): b is string => typeof b === "string")!;
+---
+<li class:list={["entry", size, { again }]} data-of={s.topic}>
+  <a href={s.href}>
+    <span class="shot"><Print photo={s.photo!} sizes={sizes} fill /></span>
+    <span class="says">
+      <span class="small dateline"><b>{s.topic}</b><time datetime={s.date}>{s.when}</time></span>
+      <strong>{s.title}</strong>
+      <span class="deck">{s.summary}</span>
+      {size === "feature" && <span class="soft opening">{opening}</span>}
+    </span>
+  </a>
+</li>
+
+<style>
+  .entry { position: relative; grid-column: span 3; }
+  .entry[hidden] { display: none; }
+  /* The hairline between two columns. The list hides the ones that fall outside it. */
+  .entry::before { content: ""; position: absolute; inset-block: 0; left: calc(var(--col) / -2); border-left: 1px solid var(--rule); }
+  .entry::after { content: ""; position: absolute; inset-inline: 0; top: calc(var(--row) / -2); border-top: 1px solid var(--rule); }
+  a { display: grid; align-content: start; gap: calc(0.75 * var(--u)); text-decoration: none; }
+  .shot { display: block; aspect-ratio: 3 / 2; }
+  .says { display: grid; align-content: start; gap: calc(0.4 * var(--u)); }
+  .dateline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1em; color: var(--soft); }
+  .dateline b { color: var(--tape); }
+  strong { font-weight: 700; font-size: calc(1.5 * var(--u)); line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; }
+  a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; }
+  .deck { line-height: 1.4; text-wrap: pretty; }
+  .opening { line-height: 1.5; }
+  .feature strong { font-size: calc(2.6 * var(--u)); line-height: 1.04; letter-spacing: -0.02em; }
+  .again { display: none; }
+  :global([data-chosen]) .again:not([hidden]) { display: block; }
+  @media (max-width: 59.99rem) { .entry { grid-column: span 6; } .feature { grid-column: 1 / -1; } }
+  @media (min-width: 60rem) {
+    .feature { grid-column: span 6; } .feature .shot { aspect-ratio: 16 / 9; }
+    .half { grid-column: span 6; } .half a { grid-template-columns: 1fr 1fr; gap: calc(1.25 * var(--u)); }
+    .third { grid-column: span 4; }
+    :global([data-chosen]) .entry { grid-column: span 4; }
+  }
+  /* Phones: the feature keeps its picture; the rest are set small beside theirs. */
+  @media (max-width: 47.99rem) {
+    .entry { grid-column: 1 / -1; }
+    .entry::before { display: none; }
+    .entry:not(.feature) a { grid-template-columns: calc(7.5 * var(--u)) minmax(0, 1fr); gap: calc(1 * var(--u)); }
+    .entry:not(.feature) .shot { aspect-ratio: 1; align-self: start; }
+    .entry:not(.feature) :is(.deck, .dateline b) { display: none; }
+    strong { font-size: calc(1.25 * var(--u)); }
+    .feature strong { font-size: calc(1.9 * var(--u)); }
+  }
+</style>

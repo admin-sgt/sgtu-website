@@ -1,0 +1,43 @@
+---
+/**
+ * The Physiotherapy page inside the university's own layout: Base.astro brings the masthead, footer
+ * and assistant every page shares; .phy holds the faculty's menu and this page's design.
+ */
+import "./physiotherapy.css";
+import besley from "@fontsource-variable/besley/files/besley-latin-wght-normal.woff2?url";
+import crest from "@sgtu/design-system/assets/brand/crest.svg?url";
+import { getImage } from "astro:assets";
+import Base from "@/layouts/Base.astro";
+import { site } from "@/data/site";
+import Subheader from "./Subheader.astro";
+import { departments, path, programmes, seo } from "./content";
+import { pic } from "./pic";
+
+const url = new URL(path, Astro.site).href;
+const card = new URL((await getImage({ src: pic("photo/spine-model"), width: 1200, height: 630, fit: "cover", format: "jpg", quality: 88 })).src, Astro.site).href;
+// "<" is escaped so no text can close the script element.
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "CollegeOrUniversity", "@id": `${url}#faculty`, name: `${seo.title}, ${site.name}`, url, foundingDate: "2013", telephone: site.tollFree, parentOrganization: { "@type": "CollegeOrUniversity", name: site.fullName, url: new URL("/", Astro.site).href }, department: departments.map((d) => ({ "@type": "Organization", name: `Department of ${d.name} Physiotherapy` })) },
+    { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: site.name, item: new URL("/", Astro.site).href }, { "@type": "ListItem", position: 2, name: seo.title, item: url }] },
+    ...programmes.map((p) => ({ "@type": "Course", name: `${p.degree} ${p.subject}`, description: p.about, url: p.href, provider: { "@id": `${url}#faculty` } })),
+  ],
+}).replace(/</g, "\\u003c");
+---
+<Base title={seo.title} description={seo.description} path={path}>
+  <Fragment slot="head">
+    <link rel="icon" type="image/svg+xml" href={crest} />
+    <link rel="preload" as="font" type="font/woff2" href={besley} crossorigin />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:alt" content="Physiotherapy students compare a model spine with the back of a volunteer" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+  </Fragment>
+  <div class="phy">
+    <Subheader />
+    <slot />
+  </div>
+</Base>

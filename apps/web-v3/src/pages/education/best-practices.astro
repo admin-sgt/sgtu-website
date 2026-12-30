@@ -1,0 +1,14 @@
+---
+/** The three practices the school is known for, each with its own page. */
+import Page from "@/education/Page.astro";
+import Feature from "@/education/parts/Feature.astro";
+import { pic } from "@/education/content";
+---
+<Page path="/education/best-practices" within="research" name="Best practices"
+  lede="Three places where student teachers learn by being useful: a school, a centre and the villages around us."
+  description="Best practices of the School of Education, SGT University: Udaan School for Experiential Learning, the Centre for Disability and SGT ka SPARSH."
+  photo={pic("corridor/movement")} alt="Children and student teachers with their arms in the air during a movement session">
+  <Feature title="Udaan, School for Experiential Learning" photo={pic("udaan/children")} alt="Children and educators of Udaan together in the school playground" text={["Future teachers gain hands-on experience here, through activity-based teaching, real classrooms and reflection on what happened in them.", "For children with special needs it is a full school, with therapy and vocational training under one roof."]} links={[{ label: "About Udaan", href: "/education/udaan" }]} />
+  <Feature title="Centre for Disability" photo={pic("centre/assessment")} alt="A specialist and a girl writing side by side during an assessment" text={["The centre promotes inclusive education. It offers specialised training and research opportunities, so that educators can meet different learning needs.", "Children and families come here for assessment, therapy, special education and counselling."]} links={[{ label: "About the centre", href: "/education/centre-for-ability" }]} ground="on-page-2" flip />
+  <Feature title="SGT ka SPARSH" photo={pic("sparsh/village")} alt="A teacher clapping among villagers and a smiling child under a tree" text={["Students take part in community outreach and support, and learn empathy and social responsibility by practising them.", "The work began with a study of ten villages near the campus."]} links={[{ label: "About SPARSH", href: "/education/sgt-ka-sparsh" }]} />
+</Page>

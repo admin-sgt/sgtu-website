@@ -1,0 +1,81 @@
+---
+/** One person's page: name and record on the bench, the portrait in its hexagon, then their work. */
+import { Image } from "astro:assets";
+import Contours from "./Contours.astro";
+import Crumbs from "./Crumbs.astro";
+import PageSeo from "./PageSeo.astro";
+import Shell from "./Shell.astro";
+import More from "./parts/More.astro";
+import { deptName, name as faculty, professorUrl } from "./content";
+import { people, type Person } from "./faculty";
+import { pic } from "./pic";
+import { profiles } from "./profiles";
+type Props = { person: Person };
+const { person: p } = Astro.props;
+const r = profiles[p.slug]!;
+const photo = pic(`people/${p.photo}`);
+const trail = [{ label: faculty, href: "/science" }, { label: "Our team", href: "/science/our-team" }];
+const facts = [["Experience", r.years], ["Publications", r.papers], ["Conferences and workshops", r.meetings], ["Awards", r.awards]].filter((f) => f[1]);
+const mates = people.filter((x) => x.dept === p.dept && x !== p);
+const at = people.filter((x) => x.dept === p.dept).indexOf(p);
+const beside = [...mates.slice(at), ...mates.slice(0, at)].slice(0, 3);
+const path = professorUrl(p.slug);
+const about = [{ "@type": "ProfilePage", url: new URL(path, Astro.site).href, mainEntity: { "@type": "Person", name: p.name, jobTitle: p.role, image: new URL(photo.src, Astro.site).href, worksFor: { "@id": `${new URL("/science", Astro.site).href}#school` }, knowsAbout: [...new Set([...r.teaches, ...(r.researches ?? [])])] } }];
+---
+<Shell title={`${p.name}, ${faculty}`} description={`${p.name}, ${p.role}, ${deptName[p.dept]}, SGT University, Gurugram. Teaches ${r.teaches.slice(0, 2).join(" and ").replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase())}.`} path={path} within="faculty">
+  <PageSeo slot="head" path={path} name={p.name} crumbs={trail} photo={photo} about={about} />
+  <div data-d={p.dept}>
+    <header class="who on-bench" data-aia-avoid>
+      <Contours />
+      <div class="words">
+        <Crumbs trail={trail} />
+        <h1>{p.name}</h1>
+        <p class="lede">{p.role}, {deptName[p.dept]}</p>
+        {facts.length > 0 && <dl>{facts.map(([term, text]) => <div><dt class="small soft">{term}</dt><dd>{text}</dd></div>)}</dl>}
+        {r.mail && <p><a class="link" href={`mailto:${r.mail}`} aria-label={`Email ${p.name}`}>Email</a></p>}
+      </div>
+      <figure><Image src={photo} alt={`Portrait of ${p.name}`} quality={90} loading="eager" fetchpriority="high" /></figure>
+    </header>
+
+    <article class="on-coat band">
+      <div class="bio">{r.bio.map((t, i) => <p class={i ? "" : "lede"}>{t}</p>)}</div>
+      <section class="degrees"><h2 class="head">Qualifications</h2><ul>{r.degrees.map((d) => <li>{d}</li>)}</ul></section>
+      <section><h2 class="head">Teaches</h2><ul>{r.teaches.map((t) => <li>{t}</li>)}</ul></section>
+      {r.researches && <section><h2 class="head">Researches</h2><ul>{r.researches.map((t) => <li>{t}</li>)}</ul></section>}
+    </article>
+
+    <nav class="beside on-tile" aria-labelledby="beside-title">
+      <div class="top"><h2 class="title" id="beside-title">Also in {deptName[p.dept]}</h2><p class="doors"><a class="link" href="/science/our-team">All faculty</a></p></div>
+      <ul>{beside.map((b) => <li><a href={professorUrl(b.slug)}><Image src={pic(`people/${b.photo}`)} alt="" width={176} height={176} loading="lazy" /><span><b class="head">{b.name}</b><span class="small soft">{b.role}</span></span></a></li>)}</ul>
+    </nav>
+  </div>
+  <More />
+</Shell>
+
+<style>
+  .who { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2rem var(--g); padding: 0.75rem calc(var(--g) * 1.6) clamp(1.75rem, 3vw, 3rem) var(--g); background: var(--deep); }
+  .who > :global(.contours) { opacity: 0.22; mask-image: linear-gradient(90deg, transparent 40%, #000); }
+  .words { display: grid; justify-items: start; gap: 1.1rem; }
+  h1 { font: 720 clamp(2.375rem, 4.6vw, 5rem) / 1 var(--display); font-stretch: 108%; letter-spacing: -0.035em; text-wrap: balance; }
+  dl { display: flex; flex-wrap: wrap; gap: 0.5rem 2.5rem; width: 100%; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  dd { font: 700 clamp(1.625rem, 2.4vw, 2.5rem) / 1.1 var(--display); letter-spacing: -0.03em; }
+  /* The university's portraits are small, so they are shown close to their own size. */
+  figure { width: clamp(13rem, 21vw, 18rem); aspect-ratio: 0.88; padding: 6px; background: var(--c); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  figure img { display: block; width: 100%; height: 100%; object-fit: cover; background: #fff; clip-path: inherit; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+  article { padding-block: clamp(2.25rem, 3.9vw, 4rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem var(--g); }
+  .bio { grid-column: 1 / -1; display: grid; gap: 1rem; max-width: 58rem; }
+  article h2 { margin-bottom: 0.7rem; }
+  article h2::before { content: ""; display: block; width: 2.5rem; height: 0.3rem; margin-bottom: 0.7rem; background: var(--c); }
+  article section:nth-of-type(even) h2::before { background: var(--c2); }
+  article li { padding: 0.6rem 0; border-top: 1px solid var(--rule); line-height: 1.35; }
+
+  .beside { padding: clamp(2rem, 3.4vw, 3.25rem) var(--g); }
+  .beside .title { font-size: clamp(1.625rem, 2.4vw, 2.5rem); }
+  .beside ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.625rem; }
+  .beside li a { display: flex; align-items: center; gap: 1.1rem; height: 100%; padding: 0.75rem; background: #fff; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
+  .beside li a:hover { background: var(--bench); color: #fff; --soft: #d0d4d3; }
+  .beside img { flex: none; width: 5.5rem; height: 5.5rem; object-fit: cover; }
+  .beside li span { display: grid; gap: 0.15rem; }
+  @media (max-width: 59.99rem) { .who { grid-template-columns: minmax(0, 1fr); padding-right: var(--g); } figure { width: 14rem; order: 1; } article { grid-template-columns: minmax(0, 1fr); } }
+</style>

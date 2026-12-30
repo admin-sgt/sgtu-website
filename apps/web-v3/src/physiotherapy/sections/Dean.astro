@@ -1,0 +1,32 @@
+---
+/** The portrait fills the left edge; the message, the name and the way on stand beside it. */
+import { Image } from "astro:assets";
+import { dean } from "../content";
+import { pic } from "../pic";
+---
+<section class="dean on-clot" id="dean" aria-labelledby="dean-title">
+  <figure><Image src={pic("photo/dean")} alt={`${dean.name}, ${dean.role}`} widths={[425]} sizes="(min-width: 64rem) 29vw, 40vw" class="fill" /></figure>
+  <div class="say">
+    <h2 id="dean-title">A message from the Dean</h2>
+    <blockquote class="quote">“{dean.quote}”</blockquote>
+    <div class="message"><p>{dean.more}</p><p>{dean.bio}</p></div>
+    <div class="foot">
+      <p><strong>{dean.name}</strong>{dean.role}</p>
+      <a class="act" href={dean.href}>Meet the Dean</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dean { display: grid; }
+  figure { overflow: hidden; height: 19rem; background: #fff; }
+  figure :global(img) { object-position: 50% 12%; }
+  .say { display: grid; gap: 1rem; align-content: center; padding: 2rem var(--g); }
+  h2 { font: 560 1.2rem / 1.3 var(--display); color: var(--soft); }
+  .quote { max-width: none; font: 480 clamp(1.35rem, 1rem + 1.05vw, 2.05rem) / 1.24 var(--display); letter-spacing: -0.018em; text-wrap: pretty; }
+  .message { display: grid; gap: 0.8rem clamp(1.5rem, 3.500vw, 3.500rem); font-size: 1.0625rem; line-height: 1.5; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  strong { display: block; font: 560 1.3rem / 1.3 var(--display); }
+  @media (min-width: 48rem) { .dean { grid-template-columns: 29vw 1fr; } figure { position: relative; height: auto; min-height: 28rem; } figure :global(img) { position: absolute; inset: 0; } .say { padding-left: clamp(1.75rem, 3.500vw, 4rem); } }
+  @media (min-width: 64rem) { .message { grid-template-columns: 1fr 1fr; } }
+</style>

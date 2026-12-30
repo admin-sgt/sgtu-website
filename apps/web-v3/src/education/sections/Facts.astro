@@ -1,0 +1,59 @@
+---
+/** The university in four figures, straight after the opening, written on a ruled exercise-book page. */
+import { university } from "../content";
+---
+<section class="facts" aria-labelledby="facts-title">
+  <h2 class="head" id="facts-title">Across SGT University</h2>
+  <dl>
+    {university.map(({ icon, n, label }) => (
+      <div>
+        <dt>{label}</dt>
+        <dd>
+          <svg viewBox="0 0 48 40" aria-hidden="true">
+            {icon === "programmes" && <>
+              <path d="M3 14 24 5l21 9-21 9z M11 18v10q13 9 26 0V18"/>
+              <path class="accent" d="M24 14l18 4v9m-2 5 2-5 2 5"/>
+            </>}
+            {icon === "publications" && <>
+              <path d="M29 6H9v27h22v-9M14 12h10m-10 5h7m-7 5h4m-4 6h6"/>
+              <path class="accent" d="m23 25 2-6L38 6q2-2 4 0t0 4L29 23zM35 9l4 4M25 19l4 4"/>
+            </>}
+            {icon === "books" && <>
+              <path d="M24 12Q17 6 7 7v21q10-1 17 5 7-6 17-5V7q-10-1-17 5v21M7 12H3v20q10-1 18 2m20-22h4v20q-10-1-18 2"/>
+              <path class="accent" d="M30 9v12l3-3 3 2V7"/>
+            </>}
+            {icon === "patents" && <>
+              <path d="M19 27c0-6-6-7-6-14a11 11 0 0 1 22 0c0 7-6 8-6 14zM19 31h10m-8 4h6"/>
+              <path class="accent" d="M24 26V16m-4-3 4 3 4-3M4 14h4M6 5l3 2M6 23l3-2m31-7h4M39 7l3-2m-3 16 3 2"/>
+            </>}
+          </svg>
+          <span>{n.replace(/\+$/, "")}{n.endsWith("+") && <sup>+</sup>}</span>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  .facts {
+    padding: clamp(2rem, 3.5vw, 4rem) var(--g);
+    background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), #9dbcc233 0 2rem), var(--page);
+  }
+  h2 { margin-bottom: clamp(1.5rem, 2.4vw, 2.5rem); text-align: center; }
+  dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  div { display: grid; grid-template-rows: auto 1fr; text-align: center; }
+  div:where(:not(:first-child)) { border-left: 1px solid #124a3c33; }
+  dd { grid-row: 1; color: var(--board); font: 450 clamp(3.25rem, 5vw, 5.75rem) / 1 var(--display); letter-spacing: -0.045em; }
+  svg { display: block; width: clamp(2.5rem, 3.2vw, 3.5rem); margin: 0 auto 0.8rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .accent, sup { color: var(--red); }
+  sup { margin-left: 0.09em; font: 450 0.52em / 1 var(--text); vertical-align: top; }
+  dt { font-size: clamp(1.0625rem, 1.45vw, 1.375rem); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+  dt::first-letter { text-transform: uppercase; }
+  @media (max-width: 49rem) {
+    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
+    div:nth-child(odd) { border: none; }
+    dd { font-size: clamp(2.5rem, 12vw, 3.5rem); }
+    svg { width: 2.125rem; margin-bottom: 0.625rem; }
+    dt { font-size: 1rem; }
+  }
+</style>

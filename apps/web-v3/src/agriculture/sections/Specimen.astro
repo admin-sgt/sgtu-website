@@ -1,0 +1,54 @@
+---
+/** Single-ink botanical prints along the lower edge of each packet. */
+interface Props {
+  plant: "wheat" | "sunflower" | "pea" | "leaves" | "mushroom";
+}
+const { plant } = Astro.props;
+const repeat = (count: number) => Array.from({ length: count }, (_, i) => i);
+---
+<svg viewBox="0 0 240 90" fill="currentColor" aria-hidden="true">
+  {plant === "wheat" && [ [95, 45, -53], [143, 33, -32], [194, 37, 15] ].map(([x,y,a]) => (
+    <g transform={`translate(${x} ${y}) rotate(${a})`}>
+      <path d="M-1 100V-32L2 100Z"/>
+      {repeat(6).map(i => [-1,1].map(s => (
+        <path transform={`translate(0 ${i*7}) scale(${s} 1)`} d="M1 0Q0-8 8-13L13-33 10-12Q10-4 1 0"/>
+      )))}
+    </g>
+  ))}
+  {plant === "sunflower" && (
+    <g transform="translate(162 72)">
+      {repeat(26).map(i => (
+        <path transform={`rotate(${i*360/26})`} d="M0-26Q-12-41 1-68Q13-48 0-26M0-29L2-56-2-41Z" fill-rule="evenodd"/>
+      ))}
+      <circle r="26"/>
+      {repeat(95).map(i => <circle transform={`rotate(${137.5*i})`} cx={Math.sqrt(i)*2.45} r="1" fill="var(--paper)"/>)}
+    </g>
+  )}
+  {plant === "pea" && (
+    <g>
+      <path d="M63 93Q110 94 156 35Q177 8 202 23C229 44 202 55 194 42S209 29 205 39" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M174 20Q126 22 81 74Q161 81 174 20M148 46Q196 32 231 83Q172 84 148 46"/>
+      {[ [107,62],[123,54],[138,45],[152,34],[168,54],[185,60],[201,69] ].map(([x,y]) => (
+        <g transform={`translate(${x} ${y})`}><circle r="8" fill="var(--paper)"/><path d="M-6 0Q-2 8 5 2Q-1 11-6 0"/></g>
+      ))}
+    </g>
+  )}
+  {plant === "leaves" && (
+    <g>
+      <path d="M72 96Q140 80 206 24Q142 85 72 100"/>
+      {[[107,88,-65],[132,78,-36],[157,65,-12],[180,48,42],[135,79,100],[166,60,84]].map(([x,y,a]) => (
+        <g transform={`translate(${x} ${y}) rotate(${a})`}>
+          <path d="M0 0Q-28-29 0-61Q28-28 0 0"/>
+          <path d="M0 0V-54M0-12L11-26M0-23L11-37M0-34L8-45M0-12L-11-26M0-23L-11-37M0-34L-8-45" fill="none" stroke="var(--paper)"/>
+        </g>
+      ))}
+    </g>
+  )}
+  {plant === "mushroom" && [[171,49,1,12],[102,74,0.65,-18]].map(([x,y,k,a]) => (
+    <g transform={`translate(${x} ${y}) rotate(${a}) scale(${k})`}>
+      <path d="M-10 0Q-8 28-20 60H15Q7 21 10 0M-52 0C-41-53 34-53 52 0Q0-11-52 0"/>
+      {repeat(21).map(i => <path d={`M${(i-10)*5} 3L${i-10} 20L${(i-10)*4.7} 6Z`}/>)}
+      <path d="M-34-13Q-20-36 4-33Q-15-29-34-13" fill="var(--paper)"/>
+    </g>
+  ))}
+</svg>

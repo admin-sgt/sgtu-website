@@ -1,0 +1,50 @@
+---
+/** A felt letter board, the kind that hangs in a clinic's hallway, listing where the subject leads; and three people who went. */
+import { getImage } from "astro:assets";
+import { voices } from "../content";
+import { pic } from "../pic";
+const leather = (await getImage({ src: pic("materials/leather"), format: "webp", quality: 72 })).src;
+const board = [
+  { place: "Hospitals and clinics", roles: ["Clinical psychologist", "Neuropsychologist", "Rehabilitation psychologist"] },
+  { place: "Schools and colleges", roles: ["School psychologist", "Family counsellor", "Career counsellor"] },
+  { place: "Companies", roles: ["Human resource manager", "Organisational consultant", "Training manager"] },
+  { place: "Research and technology", roles: ["Research associate", "UX researcher", "Data scientist"] },
+  { place: "Communities", roles: ["Community mental health worker", "Social worker", "Policy analyst"] },
+];
+---
+<section class="careers" id="careers" aria-labelledby="careers-title">
+  <img class="desk" src={leather} alt="" loading="lazy" />
+  <div class="board">
+    <h2 id="careers-title">Careers</h2>
+    <dl>{board.map((b) => <div><dt>{b.place}</dt>{b.roles.map((r, i) => <dd class={`j${i}`}>{r}</dd>)}</div>)}</dl>
+    <p class="note">Practising as a clinical psychologist requires registration with the Rehabilitation Council of India.</p>
+  </div>
+  <div class="cards">
+    {voices.map((v, i) => (
+      <blockquote class={`c${i}`}><p>{v.quote}</p><footer><b>{v.by}</b> {v.who} {v.href && <a href={v.href}>Read the story<span class="sr"> of {v.by}</span></a>}</footer></blockquote>
+    ))}
+  </div>
+</section>
+
+<style>
+  .careers { position: relative; isolation: isolate; display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2rem, 3.4vw, 3.75rem); align-items: center; padding: var(--air) var(--g); color: #fff; --focus: #fff; background: var(--leather); }
+  .desk { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+  /* Grooved black felt in an oak frame, with white pressed letters. */
+  .board { padding: clamp(1.25rem, 3vw, 3rem); border: clamp(0.7rem, 1.3vw, 1.2rem) solid #b98a55; border-color: #d1a46c #a87642 #8a5d31 #bb8b56; background: repeating-linear-gradient(#17171a 0 0.42rem, #050506 0.42rem 0.52rem); box-shadow: inset 0 0.5rem 1.4rem #000, 0 2px 3px #0006, 0 2.2rem 3rem -0.6rem #2a0a02cc; text-shadow: 0 2px 1px #000, 1px 3px 4px #000; }
+  h2 { font: 700 clamp(2.75rem, 6.2vw, 6rem) / 1 var(--text); letter-spacing: 0.015em; color: #fbfaf5; }
+  dl { columns: 2; column-gap: 2.5rem; margin-top: clamp(1.25rem, 2.4vw, 2.25rem); }
+  dl div { break-inside: avoid; padding-bottom: 1.6rem; }
+  dt { color: #ffcf6f; font-weight: 650; font-size: 1.1875rem; letter-spacing: 0.02em; }
+  dd { font-size: clamp(1.125rem, 1.45vw, 1.4375rem); font-weight: 550; line-height: 1.36; letter-spacing: 0.02em; color: #fbfaf5; }
+  /* Letters pressed in by hand never sit quite level. */
+  .j1 { transform: rotate(-0.25deg); } .j2 { transform: translateX(0.12rem) rotate(0.2deg); }
+  .note { font-size: 1.0625rem; color: #d6d3cc; }
+  .cards { display: grid; gap: 1.5rem; }
+  blockquote { padding: 1.5rem 1.6rem 1.3rem; background: repeating-linear-gradient(transparent 0 1.85rem, #2c5a6326 1.85rem 1.9rem), var(--card); color: var(--ink); --focus: var(--leather); box-shadow: 0 1px 2px #0005, 0 1.3rem 1.8rem -0.6rem #2a0a02b3; }
+  .c0 { transform: rotate(1.3deg); } .c1 { transform: rotate(-1deg) translateX(-0.6rem); } .c2 { transform: rotate(0.7deg); }
+  blockquote p { font: 400 clamp(1.1875rem, 1.5vw, 1.4375rem) / 1.28 var(--display); }
+  footer { margin-top: 0.9rem; font-size: 1.0625rem; line-height: 1.35; color: #5c4d49; }
+  footer b { display: block; color: var(--ink); font-weight: 650; }
+  @media (max-width: 61.99rem) { .careers { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 40rem) { dl { columns: 1; } .c1 { transform: rotate(-1deg); } }
+</style>

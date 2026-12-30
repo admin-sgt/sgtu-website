@@ -1,0 +1,130 @@
+---
+/**
+ * The thirteen programmes, each a tile in its department's colour with its own moving picture.
+ * A tile opens in place, across the whole row. The buttons ask what the reader has finished.
+ */
+import Contours from "../Contours.astro";
+import Motif from "../Motif.astro";
+import { feeUrl } from "../content";
+import { programmes } from "../programmes";
+
+const filters = [["", "All programmes"], ["ug", "After Class 12"], ["pg", "After graduation"], ["phd", "After a master’s"]] as const;
+const rank = { ug: 0, pg: 1, short: 2, phd: 3 };
+const rows = programmes
+  .map((p) => ({ ...p, group: p.level === "short" ? "pg" : p.level }))
+  .sort((a, b) => rank[a.level] - rank[b.level]);
+---
+<section class="study" id="study" aria-labelledby="study-title">
+  <Contours />
+  <div class="intro">
+    <h2 class="title" id="study-title">Explore our <em>programmes</em></h2>
+    <div class="filters" role="group" aria-label="What have you finished?" hidden>
+      {filters.map(([id, label]) => <button type="button" data-group={id} aria-pressed={id ? "false" : "true"}>{label}</button>)}
+    </div>
+  </div>
+  <div class="tiles">
+    {rows.map((p, i) => (
+      <details id={`p-${p.id}`} name="programme" data-level={p.group} data-d={p.dept} data-fill style={`--i:${i % 5}`}>
+        <summary>
+          <span class="emblem"><Motif id={p.motif} /></span>
+          <strong><span>{p.degree}</span> {p.subject}</strong>
+          <span class="facts"><span>{p.duration}</span><span>{p.fee} a year</span></span>
+          <i class="plus" aria-hidden="true"></i>
+        </summary>
+        <div class="info">
+          <dl>
+            <div><dt>Who can apply</dt><dd>{p.eligibility}</dd></div>
+            <div><dt>What you study</dt><dd>{p.subjects.join(", ")}</dd></div>
+            <div><dt>Careers</dt><dd>{p.careers.join(", ")}</dd></div>
+          </dl>
+          <a class="button" href={p.href}>View full programme</a>
+        </div>
+      </details>
+    ))}
+  </div>
+  <p class="note small">Fees may change next session. Merit scholarships cover up to 100%. <a href={feeUrl}>Fee structure (PDF)</a></p>
+</section>
+
+<style>
+  .study { position: relative; isolation: isolate; overflow: hidden; padding: clamp(2rem, 3.6vw, 3.75rem) var(--g) clamp(1.75rem, 2.6vw, 2.75rem); background: var(--bench); color: #fff; --focus: #fff; }
+  .intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-bottom: clamp(1.25rem, 2vw, 2rem); }
+  .title { font-size: clamp(2rem, 3.4vw, 4rem); }
+  .title em { font: italic 1.04em / 1 Georgia, serif; color: var(--sodium); }
+  .filters:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  button { min-height: 3rem; padding: 0.55rem 1rem; border: 1.5px solid #ffffff8c; border-radius: 0.25rem; background: #17191a80; color: #fff; font: 620 1.0625rem / 1.15 var(--text); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+  button:hover { background: #fff; color: var(--ink); }
+  button[aria-pressed="true"] { border-color: var(--sodium); background: var(--sodium); color: var(--deep); }
+
+  /* Thirteen tiles, two of them double, fill three rows of five. */
+  .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-flow: dense; gap: 0.625rem; }
+  .tiles details { min-width: 0; border-radius: 0.3rem; background: #fff; color: var(--ink); transition: opacity 0.45s calc(var(--i) * 45ms), translate 0.7s calc(var(--i) * 45ms) var(--ease); }
+  .tiles:not([data-show]) details[data-level="ug"] { grid-column: span 2; }
+  .tiles[data-show="ug"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tiles[data-show="pg"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tiles details[open] { grid-column: 1 / -1 !important; }
+  .tiles details.empty { opacity: 0; translate: 0 2.5rem; }
+  summary { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 10.75rem; padding: 1rem 1.1rem; overflow: hidden; border-radius: inherit; line-height: 1.2; --focus: currentColor; transition: box-shadow 0.25s; }
+  summary:hover { box-shadow: 0 0 0 3px var(--sodium); --run: running; }
+  summary:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .emblem { position: absolute; right: 0.6rem; top: 0.6rem; width: 4.5rem; color: var(--c); opacity: 0.9; transition: opacity 0.3s, scale 0.6s var(--ease); }
+  .emblem :global(svg) { width: 100%; height: auto; }
+  summary:hover .emblem { opacity: 1; scale: 1.12; }
+  strong { margin-top: auto; padding-top: 1.5rem; font: 650 clamp(1.0625rem, 1.2vw, 1.3125rem) / 1.16 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+  strong span { display: block; margin-bottom: 0.2rem; font-weight: 780; font-size: 1.5em; line-height: 1; letter-spacing: -0.04em; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0 0.9rem; margin-top: 0.5rem; padding-right: 1.4rem; font-size: 1rem; }
+  summary .plus { position: absolute; right: 1rem; bottom: 1.1rem; }
+  .tiles:not([data-show]) [data-level="ug"]:not([open]) strong, .tiles[data-show] :not([open]) > summary strong { font-size: clamp(1.25rem, 1.75vw, 1.9375rem); }
+  [data-level="ug"] .emblem { --run: running; }
+  @media (min-width: 72rem) { .tiles:not([data-show]) [data-level="ug"] .emblem, .tiles[data-show="ug"] .emblem { width: 8.5rem; } }
+
+  details[open] { --run: running; }
+  details[open] summary { min-height: 8rem; height: auto; border-radius: 0.3rem 0.3rem 0 0; } details[open] .emblem { width: 6.75rem; opacity: 0.9; }
+  .info { display: grid; gap: 1.25rem; justify-items: start; padding: 1.4rem 1.25rem 1.5rem; border-top: 1px solid #191c1d2b; border-radius: 0 0 0.3rem 0.3rem; background: #fff; color: var(--ink); --focus: var(--bench-2); }
+  dl { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1.25rem 2.25rem; line-height: 1.45; font-size: 1.0625rem; }
+  dt { margin-bottom: 0.2rem; font-weight: 680; }
+  .note { margin-top: 1.1rem; color: #dcdfde; } .note a { font-weight: 620; }
+
+  /* Room for the picture above the longest names. */
+  @media (max-width: 99.99rem) { .emblem { width: 3.5rem; } strong { padding-top: 3.1rem; } }
+  @media (max-width: 71.99rem) { .tiles, .tiles[data-show="pg"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tiles:not([data-show]) details[data-level="ug"] { grid-column: span 1; } .tiles:not([data-show]) details[data-level="ug"]:first-child { grid-column: span 3; } }
+  @media (max-width: 47.99rem) {
+    .tiles, .tiles[data-show] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+    .tiles:not([data-show]) details[data-level="ug"]:first-child { grid-column: 1 / -1; }
+    summary { min-height: 9rem; padding: 0.8rem; } .emblem { width: 2.75rem; } strong { padding-top: 2.6rem; overflow-wrap: break-word; hyphens: auto; }
+    .study > :global(.contours) { display: none; }
+    .tiles[data-show] :not([open]) > summary strong, .tiles:not([data-show]) [data-level="ug"]:not([open]) strong { font-size: 1.0625rem; }
+    .facts { flex-direction: column; font-size: 0.9375rem; }
+    .filters:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } button { padding-inline: 0.5rem; font-size: 1rem; }
+    dl { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 23rem) { .tiles, .tiles[data-show] { grid-template-columns: minmax(0, 1fr); } summary { min-height: 6.75rem; } strong { padding-top: 0.5rem; padding-right: 3.5rem; } }
+</style>
+
+<script>
+  const study = document.getElementById("study")!, tiles = study.querySelector<HTMLElement>(".tiles")!;
+  const filters = study.querySelector<HTMLElement>(".filters")!;
+  const buttons = filters.querySelectorAll<HTMLButtonElement>("button");
+  const courses = study.querySelectorAll("details");
+
+  function select(group: string) {
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.group === group)));
+    if (group) tiles.dataset.show = group; else delete tiles.dataset.show;
+    courses.forEach((c) => { c.hidden = !!group && c.dataset.level !== group; if (c.hidden) c.open = false; });
+  }
+  function reveal(hash: string) {
+    const course = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+    if (!(course instanceof HTMLDetailsElement) || !study.contains(course)) return;
+    if (course.hidden) select("");
+    course.open = true;
+    return course;
+  }
+
+  filters.hidden = false;
+  buttons.forEach((b) => b.addEventListener("click", () => select(b.dataset.group!)));
+  // An opened tile takes a row of its own, which may be lower down: bring it into view.
+  courses.forEach((c) => c.querySelector("summary")!.addEventListener("click", () => { if (!c.open) requestAnimationFrame(() => requestAnimationFrame(() => c.scrollIntoView({ block: "nearest" }))); }));
+  const initial = reveal(location.hash);
+  if (initial) requestAnimationFrame(() => initial.scrollIntoView({ behavior: "instant" }));
+  // Reveal filtered tiles before the browser follows a department's link.
+  document.querySelectorAll<HTMLAnchorElement>("[data-open]").forEach((a) => a.addEventListener("click", (e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) reveal(a.hash); }));
+  addEventListener("hashchange", () => reveal(location.hash)?.scrollIntoView());
+</script>

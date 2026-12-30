@@ -1,0 +1,75 @@
+---
+/** The five degrees side by side: how long, where you start, what it costs. */
+import { Picture } from "astro:assets";
+import { live, site } from "@/data/site";
+import Shell from "@/law/Shell.astro";
+import PageSeo from "@/law/PageSeo.astro";
+import Crumbs from "@/law/Crumbs.astro";
+import Foot from "@/law/parts/Foot.astro";
+import { photoOptions } from "@/law/images";
+import { programmePages } from "@/law/programmes";
+import courtroom from "@/law/media/courtroom.jpg";
+const path = "/law/programmes";
+const trail = [{ label: "School of Law", href: "/law" }];
+const groups = [
+  { id: "class-12", title: "After Class 12", items: programmePages.filter((p) => p.entry === "After Class 12") },
+  { id: "degree", title: "After a degree", items: programmePages.filter((p) => p.entry !== "After Class 12") },
+];
+const about = [{ "@type": "ItemList", name: "School of Law programmes", itemListElement: programmePages.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.degree, url: new URL(p.href, Astro.site).href })) }];
+---
+<Shell title="Law programmes: B.A. LL.B., BBA LL.B., LL.B., LL.M. and Ph.D." description="Compare the five law programmes at SGT University, Gurugram: B.A. LL.B., BBA LL.B., LL.B., LL.M. and Ph.D., with length, eligibility, fees and what you study." name="School of Law" path={path} within="study">
+  <PageSeo slot="head" path={path} crumbs={trail} photo={courtroom} alt="Programmes" about={about} />
+  <section class="top on-ledger" data-aia-avoid aria-labelledby="page-title">
+    <div class="words">
+      <Crumbs trail={trail} />
+      <h1 id="page-title" class="display">Programmes</h1>
+      <p class="lede">Two degrees you can start after school, and three you can start with a degree in hand.</p>
+      <p class="doors"><a class="button" href={site.applyUrl}>Apply now</a><a class="link" href={live("/assets/brochures-2026/law-brochure.pdf")}>Brochure (PDF)</a></p>
+    </div>
+    <Picture {...photoOptions(courtroom, [640, 1100, 1700], 2400)} sizes="(min-width: 60rem) 55vw, 100vw" alt="Students arguing a case in the School of Law’s moot court" class="photo" loading="eager" fetchpriority="high" />
+  </section>
+  {groups.map((g) => (
+    <section class="group on-cloth" aria-labelledby={g.id}>
+      <h2 class="title" id={g.id}>{g.title}</h2>
+      <ul>
+        {g.items.map((p) => (
+          <li><a href={p.href}>
+            <span class="degree"><b>{p.degree}</b><span class="soft">{p.name}</span></span>
+            <span class="says"><span>{p.overview}</span><span class="small soft">{p.subjects.slice(0, 4).join(", ")}</span></span>
+            <span class="facts"><span>{p.length.split(",")[0]}</span><span>{p.entry}</span><span>{p.fee} a semester</span></span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <Foot path={path} />
+</Shell>
+
+<style>
+  .top { display: grid; }
+  .words { display: grid; align-content: center; justify-items: start; gap: calc(1.1 * var(--u)); padding: calc(0.75 * var(--u)) var(--gutter) calc(1.75 * var(--u)); }
+  h1, .title, .degree b { color: var(--leather); }
+  .doors { display: flex; flex-wrap: wrap; gap: calc(0.75 * var(--u)); }
+  .top :global(picture) { display: block; height: calc(15 * var(--u)); }
+  .top :global(.photo) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .group { padding: calc(2 * var(--u)) var(--gutter) 0; }
+  .group + .group { padding-bottom: calc(2.5 * var(--u)); }
+  ul { margin-top: calc(0.9 * var(--u)); border-top: 4px double var(--trim); }
+  li a { display: grid; gap: calc(0.75 * var(--u)) var(--gap); padding-block: calc(1.35 * var(--u)); border-bottom: 1px solid var(--rule); line-height: 1.4; text-decoration: none; transition: background-color 0.25s; }
+  .degree { display: grid; align-content: start; gap: calc(0.25 * var(--u)); }
+  .degree b { font-weight: 600; font-size: calc(2 * var(--u)); line-height: 1.05; letter-spacing: -0.015em; }
+  .says { display: grid; align-content: start; gap: calc(0.35 * var(--u)); }
+  .facts { display: flex; flex-wrap: wrap; align-content: start; gap: 0 calc(1.25 * var(--u)); font-weight: 700; }
+  li a:hover b { color: var(--tape); }
+  @media (min-width: 60rem) {
+    .top { grid-template-columns: 5fr 6fr; min-height: calc(30 * var(--u)); }
+    .top :global(picture) { position: relative; height: auto; }
+    .top :global(.photo) { position: absolute; inset: 0; }
+    .group { padding-top: calc(3 * var(--u)); }
+    .group + .group { padding-bottom: calc(3.5 * var(--u)); }
+    li a { grid-template-columns: 5fr 6fr calc(11 * var(--u)); margin-inline: calc(-1 * var(--u)); padding-inline: calc(1 * var(--u)); }
+    li a:hover { background: var(--ledger); }
+    .degree b { font-size: calc(2.4 * var(--u)); }
+    .facts { display: grid; gap: calc(0.2 * var(--u)); }
+  }
+</style>

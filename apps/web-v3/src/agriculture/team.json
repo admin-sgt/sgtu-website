@@ -1,0 +1,509 @@
+[
+ {
+  "id": "om-pal-singh-khola",
+  "name": "Dr. Om Pal Singh Khola",
+  "title": "Professor",
+  "field": "Agronomy",
+  "head": true,
+  "dept": "Natural Resource Management",
+  "page": "/agri/professors/dr-ops-khola.html",
+  "interests": [
+   "Conservation Agriculture",
+   "Soil & Water Conservation",
+   "Watershed Management",
+   "Sustainable Production Systems"
+  ]
+ },
+ {
+  "id": "rajender-kumar-yadav",
+  "name": "Dr. Rajender Kumar Yadav",
+  "title": "Professor",
+  "field": "Agronomy",
+  "head": false,
+  "dept": "Natural Resource Management",
+  "page": "/agri/professors/dr-rk-yadav.html",
+  "interests": [
+   "Productive Management of Marginal Quality Natural Resources",
+   "Sustainable Agricultural Production Systems",
+   "Recycling Agro-industrial wastes in Agriculture to Boost Circular Economy"
+  ]
+ },
+ {
+  "id": "azad-singh-panwar",
+  "name": "Dr. Azad Singh Panwar",
+  "title": "Professor",
+  "field": "Agronomy",
+  "head": false,
+  "dept": "Natural Resource Management",
+  "page": "/agri/professors/dr-azad-singh-panwar.html",
+  "interests": [
+   "Natural Farming and Agroecology",
+   "Organic Farming",
+   "Food and Nutritional Security",
+   "Integrated Farming System",
+   "Cropping Intensification and Diversification",
+   "Nutritional Kitchen Garden",
+   "Precision and Landscape Digital Farming",
+   "Climate Resilient Agronomy",
+   "Soil Health and Regenerative Agriculture",
+   "Socio-economy and Policy Agronomy"
+  ]
+ },
+ {
+  "id": "debabrata-dhar",
+  "name": "Dr. Debabrata Dhar",
+  "title": "Associate Professor",
+  "field": "Soil Sciences & Agricultural Chemistry",
+  "head": false,
+  "dept": "Natural Resource Management",
+  "page": "/agri/professors/dr-debabrata-dhar.html",
+  "interests": [
+   "Soil Fertility & Plant Nutrition",
+   "Integrated Nutrient Management",
+   "Soil Chemistry"
+  ]
+ },
+ {
+  "id": "preeti-singh",
+  "name": "Dr. Preeti Singh",
+  "title": "Assistant Professor",
+  "field": "Agroforestry",
+  "head": false,
+  "dept": "Natural Resource Management",
+  "page": "/agri/professors/dr-preeti-singh.html",
+  "interests": [
+   "Tree improvement",
+   "Agroforestry"
+  ]
+ },
+ {
+  "id": "abhishek",
+  "name": "Er. R. Abhishek",
+  "title": "Assistant Professor",
+  "field": "Agricultural Engineering",
+  "head": false,
+  "dept": "Natural Resource Management",
+  "page": "/agri/professors/r-abhishek.html",
+  "interests": [
+   "Geoinformatics",
+   "Hydrology",
+   "AI/ML in Agriculture",
+   "Climate Change"
+  ]
+ },
+ {
+  "id": "shakti-om-pathak",
+  "name": "Dr. Shakti Om Pathak",
+  "title": "Assistant Professor",
+  "field": "Soil Sciences & Agricultural Chemistry",
+  "head": false,
+  "dept": "Natural Resource Management",
+  "page": "/agri/professors/dr-shakti-om-pathak.html",
+  "interests": [
+   "Soil Health & Fertility",
+   "Heavy Metal Risk Assessment",
+   "Sustainable Agriculture",
+   "Precision Nutrient Management"
+  ]
+ },
+ {
+  "id": "sucheta-dahiya",
+  "name": "Dr. Sucheta Dahiya",
+  "title": "Assistant Professor",
+  "field": "Agronomy",
+  "head": false,
+  "dept": "Natural Resource Management",
+  "page": "/agri/professors/dr-sucheta-dahiya.html",
+  "interests": [
+   "Integrated Nutrient Management (INM) and Nutrient Use Efficiency",
+   "Nano-Fertilizers and Biostimulants in Crop Production",
+   "Climate-Smart and Sustainable Agriculture",
+   "Soil Health and Soil–Plant–Microbe Interactions",
+   "Carbon Sequestration and Regenerative Agriculture",
+   "Climate-Resilient Cropping Systems",
+   "Organic Farming and Biofertilizers",
+   "Precision Nutrient and Water Management",
+   "Resource Conservation Technologies for Sustainable Agriculture",
+   "Agronomic Strategies for Enhancing Crop Productivity, Quality, and Environmental Sustainability",
+   "IoT in Agriculture"
+  ]
+ },
+ {
+  "id": "pawan-kumar",
+  "name": "Dr. Pawan Kumar",
+  "title": "Assistant Professor",
+  "field": "Agronomy",
+  "head": false,
+  "dept": "Natural Resource Management",
+  "page": "/agri/professors/dr-pawan-kumar.html",
+  "interests": [
+   "Integrated Nutrient Management"
+  ]
+ },
+ {
+  "id": "kanika-bhakuni",
+  "name": "Dr. Kanika Bhakuni",
+  "title": "Assistant Professor",
+  "field": "Agronomy",
+  "head": false,
+  "dept": "Natural Resource Management",
+  "page": "/agri/professors/dr-kanika-bhakuni.html",
+  "interests": [
+   "Sugarcane Agronomy",
+   "Fodder and forage Agronomy",
+   "Biostimulants in agriculture",
+   "Integrated nutrient management"
+  ]
+ },
+ {
+  "id": "sonam-yadav",
+  "name": "Dr. Sonam Yadav",
+  "title": "Assistant Professor",
+  "field": "Animal Sciences",
+  "head": false,
+  "dept": "Natural Resource Management",
+  "page": "/agri/professors/dr-sonam-yadav.html",
+  "interests": [
+   "Animal Biotechnology",
+   "Recombinant Protein Expression and Purification",
+   "Animal Reproductive Biotechnology",
+   "Assisted Reproductive Technologies in Livestock",
+   "Protein–Sperm Interaction Studies",
+   "Livestock Health and Reproductive Research"
+  ]
+ },
+ {
+  "id": "anupam-singh",
+  "name": "Dr. Anupam Singh",
+  "title": "Professor of Practice",
+  "field": "Genetics & Plant Breeding",
+  "head": true,
+  "dept": "Crop Improvement",
+  "page": "/agri/professors/dr-anupam-singh.html",
+  "interests": [
+   "Crop Improvement"
+  ]
+ },
+ {
+  "id": "ishwar-singh-yadav",
+  "name": "Dr. Ishwar Singh Yadav",
+  "title": "Professor",
+  "field": "Genetics & Plant Breeding",
+  "head": false,
+  "dept": "Crop Improvement",
+  "page": "/agri/professors/dr-ishwar-singh-yadav.html",
+  "interests": [
+   "Development of plant types of pulses & oilseeds"
+  ]
+ },
+ {
+  "id": "bhawna-kalra",
+  "name": "Dr. Bhawna Kalra",
+  "title": "Associate Professor",
+  "field": "Genetics & Plant Breeding",
+  "head": false,
+  "dept": "Crop Improvement",
+  "page": "/agri/professors/dr-bhawna-kalra.html",
+  "interests": [
+   "Mutational Breeding",
+   "Vegetable Breeding",
+   "Genetics & Genomics",
+   "Climate Stress Biology",
+   "Waste Valorization"
+  ]
+ },
+ {
+  "id": "manjri",
+  "name": "Dr. Manjri",
+  "title": "Assistant Professor",
+  "field": "Plant Physiology",
+  "head": false,
+  "dept": "Crop Improvement",
+  "page": "/agri/professors/dr-manjri.html",
+  "interests": [
+   "Plant Growth chemicals",
+   "Abiotic stress"
+  ]
+ },
+ {
+  "id": "priyanka-guleria",
+  "name": "Dr. Priyanka Guleria",
+  "title": "Assistant Professor",
+  "field": "Genetics & Plant Breeding",
+  "head": false,
+  "dept": "Crop Improvement",
+  "page": "/agri/professors/dr-priyanka.html",
+  "interests": [
+   "Crop Improvement",
+   "Molecular Mapping",
+   "Disease Resistance Breeding"
+  ]
+ },
+ {
+  "id": "sonia-goel",
+  "name": "Dr. Sonia Goel",
+  "title": "Associate Professor",
+  "field": "Biotechnology",
+  "head": false,
+  "dept": "Crop Improvement",
+  "page": "/agri/professors/dr-sonia-goel.html",
+  "interests": []
+ },
+ {
+  "id": "prashant-vikram",
+  "name": "Dr. Prashant Vikram",
+  "title": "Adjunct Professor",
+  "field": "",
+  "head": false,
+  "dept": "Crop Improvement",
+  "page": null,
+  "interests": []
+ },
+ {
+  "id": "iqra-farooq",
+  "name": "Dr. Iqra Farooq",
+  "title": "Assistant Professor",
+  "field": "Horticulture: Floriculture & Landscaping",
+  "head": true,
+  "dept": "Horticultural Sciences",
+  "page": "/agri/professors/dr-iqra-farooq.html",
+  "interests": [
+   "In-vitro propagation",
+   "Advanced tissue culture",
+   "Molecular biology",
+   "Crop improvement (agro & biotechnology)",
+   "Conservation of floriculture crops",
+   "Biostimulants in floriculture",
+   "Landscape designing and development"
+  ]
+ },
+ {
+  "id": "kailash-sati",
+  "name": "Dr. Kailash Sati",
+  "title": "Assistant Professor",
+  "field": "Horticulture: Vegetable Sciences",
+  "head": false,
+  "dept": "Horticultural Sciences",
+  "page": "/agri/professors/dr-kailash-sati.html",
+  "interests": [
+   "Integrated Nutrient Management",
+   "Sustainable Vegetable Production",
+   "Integrated Weed Management",
+   "Role of Plant Growth Regulators (PGRs) in Vegetable Crops"
+  ]
+ },
+ {
+  "id": "rajesh-mor",
+  "name": "Dr. Rajesh Mor",
+  "title": "Assistant Professor",
+  "field": "Horticulture: Fruit Science",
+  "head": false,
+  "dept": "Horticultural Sciences",
+  "page": "/agri/professors/dr-rajesh-mor.html",
+  "interests": [
+   "Micronutrient Management",
+   "Integrated Nutrient Management (INM)",
+   "Fruit Quality Enhancement",
+   "Germplasm Evaluation",
+   "Climate-Resilient Horticulture",
+   "AI & IoT in Agriculture"
+  ]
+ },
+ {
+  "id": "s-bhargav-kiran",
+  "name": "Dr. S. Bhargav Kiran",
+  "title": "Assistant Professor",
+  "field": "Horticulture: Vegetable Sciences",
+  "head": false,
+  "dept": "Horticultural Sciences",
+  "page": "/agri/professors/dr-s-bhargav-kiran.html",
+  "interests": [
+   "Tissue Culture",
+   "Molecular Biology",
+   "Hybridization",
+   "Germplasm Characterization"
+  ]
+ },
+ {
+  "id": "narendra-singh-bhandari",
+  "name": "Dr. Narendra Singh Bhandari",
+  "title": "Assistant Professor",
+  "field": "Horticulture: Floriculture & Landscaping",
+  "head": false,
+  "dept": "Horticultural Sciences",
+  "page": "/agri/professors/dr-narendra-singh-bhandari.html",
+  "interests": [
+   "Floriculture & Landscaping",
+   "Plant Tissue Culture",
+   "Hydroponics",
+   "Smart Horticulture",
+   "Hi-Tech Horticultural Production Systems"
+  ]
+ },
+ {
+  "id": "heena",
+  "name": "Dr. Heena",
+  "title": "Assistant Professor",
+  "field": "Agricultural Economics",
+  "head": true,
+  "dept": "Social Sciences",
+  "page": "/agri/professors/dr-heena.html",
+  "interests": [
+   "Organic Farming",
+   "Agricultural Marketing",
+   "Climate Smart Agriculture"
+  ]
+ },
+ {
+  "id": "om-prakash",
+  "name": "Dr. Om Prakash",
+  "title": "Professor",
+  "field": "Agricultural Extension",
+  "head": false,
+  "dept": "Social Sciences",
+  "page": "/agri/professors/dr-om-prakash.html",
+  "interests": [
+   "Agricultural and Dairy Extension Systems",
+   "Soil and Water Conservation",
+   "Watershed Management and Natural Resource Management",
+   "Climate Change Adaptation and Mitigation in Agriculture",
+   "Technology Adoption and Impact Assessment",
+   "Socio-economic and Bio-physical Indicators Development",
+   "Participatory Research and Rural Livelihoods",
+   "HRD Interventions in Agriculture",
+   "Extension Strategies for Sustainable Farming Systems"
+  ]
+ },
+ {
+  "id": "manjeet-panwar",
+  "name": "Dr. Manjeet Panwar",
+  "title": "Assistant Professor",
+  "field": "Agricultural Extension",
+  "head": false,
+  "dept": "Social Sciences",
+  "page": "/agri/professors/dr-manjeet-panwar.html",
+  "interests": [
+   "Innovation Adoption",
+   "Climate Change Adaptation",
+   "Sustainable Farming"
+  ]
+ },
+ {
+  "id": "suman",
+  "name": "Dr. Suman",
+  "title": "Assistant Professor",
+  "field": "Agricultural Statistics",
+  "head": false,
+  "dept": "Social Sciences",
+  "page": "/agri/professors/dr-suman.html",
+  "interests": [
+   "Time Series Analysis",
+   "Econometrics",
+   "Design of Experiments"
+  ]
+ },
+ {
+  "id": "naveen-sharma",
+  "name": "Mr. Naveen Sharma",
+  "title": "Assistant Professor",
+  "field": "Agribusiness Management",
+  "head": false,
+  "dept": "Social Sciences",
+  "page": "/agri/professors/mr-naveen-sharma.html",
+  "interests": [
+   "Agribusiness Supply Chains",
+   "Agricultural Policy",
+   "Rural Entrepreneurship",
+   "Market Linkages"
+  ]
+ },
+ {
+  "id": "nitesh-singh",
+  "name": "Dr. Nitesh Singh",
+  "title": "Assistant Professor",
+  "field": "Plant Pathology",
+  "head": true,
+  "dept": "Plant Protection",
+  "page": "/agri/professors/dr-nitesh-singh.html",
+  "interests": [
+   "Bioactive Compounds",
+   "Plant-Microbe Interaction",
+   "Disease Control"
+  ]
+ },
+ {
+  "id": "pooja-upadhyay",
+  "name": "Dr. Pooja Upadhyay",
+  "title": "Assistant Professor",
+  "field": "Plant Pathology",
+  "head": false,
+  "dept": "Plant Protection",
+  "page": "/agri/professors/dr-pooja-upadhyay.html",
+  "interests": [
+   "Host Defence Mechanisms",
+   "Molecular Pathology",
+   "Disease Resistance",
+   "Eco-friendly Disease Management"
+  ]
+ },
+ {
+  "id": "manish-kumar",
+  "name": "Dr. Manish Kumar",
+  "title": "Assistant Professor",
+  "field": "Plant Pathology",
+  "head": false,
+  "dept": "Plant Protection",
+  "page": "/agri/professors/dr-manish-kumar.html",
+  "interests": [
+   "Integrated Disease Management",
+   "Crop Protection"
+  ]
+ },
+ {
+  "id": "sonali-parwan",
+  "name": "Dr. Sonali Parwan",
+  "title": "Assistant Professor",
+  "field": "Plant Pathology",
+  "head": false,
+  "dept": "Plant Protection",
+  "page": "/agri/professors/dr-sonali-parwan.html",
+  "interests": [
+   "Plant Disease Epidemiology and Disease Forecasting",
+   "Molecular Diagnostics and Pathogen Variability",
+   "Host-Pathogen Interactions",
+   "Biological Control",
+   "Integrated and Sustainable Disease Management"
+  ]
+ },
+ {
+  "id": "meenakshi",
+  "name": "Dr. Meenakshi",
+  "title": "Assistant Professor",
+  "field": "Entomology",
+  "head": false,
+  "dept": "Plant Protection",
+  "page": "/agri/professors/dr-meenakshi-devi.html",
+  "interests": [
+   "Integrated Pest Management (IPM)",
+   "Bio-efficacy of Insecticides",
+   "Pheromone-based Pest Control",
+   "Honeybee Management",
+   "Sustainable Crop Protection",
+   "Insecticide Residue Studies"
+  ]
+ },
+ {
+  "id": "surendra-singh-shekhawat",
+  "name": "Dr. Surendra Singh Shekhawat",
+  "title": "Assistant Professor",
+  "field": "Entomology",
+  "head": false,
+  "dept": "Plant Protection",
+  "page": "/agri/professors/dr-surendra-singh-shekhawat.html",
+  "interests": [
+   "Biological Control",
+   "Integrated Pest Management",
+   "Sustainable Crop Protection"
+  ]
+ }
+]

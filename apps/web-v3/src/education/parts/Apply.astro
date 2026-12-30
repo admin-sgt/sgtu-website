@@ -1,0 +1,39 @@
+---
+/** Who can apply, and how: what you need on the page, the steps on the board. */
+import { contact } from "@/data/admissions";
+import { live, site } from "@/data/site";
+import type { ProgrammePage } from "../programmes";
+type Props = { p: ProgrammePage };
+const { p } = Astro.props;
+---
+<section class="apply-to on-page band" id="apply" aria-labelledby="apply-title">
+  <div class="need">
+    <h2 class="title" id="apply-title">What you need</h2>
+    <ul>{p.needs.map((n) => <li>{n}</li>)}</ul>
+    {p.isPhd && <p><a class="link" href={live("/research/phd.html")}>Dates and Ph.D. regulations</a></p>}
+  </div>
+  <div class="card on-board">
+    <h3 class="title">How to apply</h3>
+    <ol>{p.steps.map((s) => <li><b>{s.term}</b><span class="small">{s.text}</span></li>)}</ol>
+    <p class="doors"><a class="button" href={site.applyUrl}>Apply now</a><a class="link" href={site.admissionsUrl}>Admission guide</a></p>
+    <p class="talk"><a class="tel" href={contact.phoneHref}>{contact.phone}</a><span class="small">{contact.hours}. <a href={contact.whatsapp}>Chat on WhatsApp</a></span></p>
+  </div>
+</section>
+
+<style>
+  .apply-to { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem calc(var(--g) * 1.5); align-items: start; }
+  .need { display: grid; gap: 1.5rem; }
+  .need li { position: relative; padding: 0.85rem 0 0.7rem 2.25rem; border-top: 1px solid var(--rule); font-weight: 550; line-height: 1.35; }
+  .need li:last-child { border-bottom: 1px solid var(--rule); }
+  /* The teacher's tick */
+  .need li::before { content: ""; position: absolute; left: 0.2rem; top: 1.05rem; width: 0.5rem; height: 1rem; border: solid var(--red); border-width: 0 3px 3px 0; transform: rotate(42deg) skewY(12deg); }
+  .card { display: grid; gap: 1.4rem; padding: clamp(1.5rem, 2.8vw, 2.75rem); border: 0.75rem solid var(--wood); }
+  .card .title { font-size: clamp(1.75rem, 2.5vw, 2.75rem); }
+  ol { counter-reset: s; display: grid; gap: 0.8rem; }
+  ol li { counter-increment: s; position: relative; display: grid; padding-left: 2.6rem; line-height: 1.3; }
+  ol li::before { content: counter(s); position: absolute; left: 0; top: -0.1rem; font: 600 1.875rem / 1 var(--display); }
+  ol span { color: var(--soft); }
+  .talk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+  .tel { font: 600 clamp(1.625rem, 2.2vw, 2.25rem) / 1.1 var(--display); text-decoration: none; }
+  @media (max-width: 59.99rem) { .apply-to { grid-template-columns: minmax(0, 1fr); } .card { border-width: 0.5rem; } }
+</style>

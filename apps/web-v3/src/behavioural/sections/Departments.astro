@@ -1,0 +1,127 @@
+---
+/**
+ * The block design test. The person being tested turns nine painted cubes to copy a printed design;
+ * here each department is a design, and the cubes turn to make it. A cube can also be turned by hand.
+ * blocks.ts renders the cubes. Without WebGL the printed design stands in their place.
+ */
+import { getImage } from "astro:assets";
+import { cases, departments } from "../content";
+import { designs } from "../blocks-designs";
+import { pic } from "../pic";
+const wood = (await getImage({ src: pic("materials/wood"), format: "webp", quality: 74 })).src;
+const corner: Record<string, string> = { a: "0,0 1,0 0,1", b: "0,0 1,0 1,1", c: "1,0 1,1 0,1", d: "0,0 1,1 0,1" };
+---
+<section class="departments" id="departments" aria-labelledby="dep-title" data-departments>
+  <div class="table"><img src={wood} alt="" loading="lazy" /></div>
+  <div class="set">
+    <canvas data-cubes aria-hidden="true"></canvas>
+    <p class="hint" data-hint hidden>Turn a block yourself. <button type="button" data-solve hidden>Put them back</button></p>
+  </div>
+  <div class="sheet">
+    <h2 class="title" id="dep-title">Three departments, one set of blocks</h2>
+    <p class="intro">Copying a design with nine painted blocks is a classic test of reasoning. Pick a department and the blocks will make its design.</p>
+    <div class="cards" role="group" aria-label="Choose a department">
+      {departments.map((d, i) => (
+        <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-dep={d.id}>
+          <svg viewBox="-0.12 -0.12 3.24 3.24" aria-hidden="true">
+            {[...designs[d.id]].map((k, n) => <g transform={`translate(${n % 3} ${Math.floor(n / 3)})`}><rect width="1.01" height="1.01" class={k === "r" ? "red" : "white"} />{corner[k] && <polygon points={corner[k]} class="red" />}</g>)}
+          </svg>
+          {d.name}
+        </button>
+      ))}
+    </div>
+    {departments.map((d, i) => (
+      <article class:list={["dep", { off: i > 0 }]} data-panel={d.id} aria-labelledby={`dep-${d.id}`}>
+        <h3 class="head" id={`dep-${d.id}`}>{d.name}</h3>
+        <p>{d.text}</p>
+        <p><a href={d.href}>About the department</a></p>
+      </article>
+    ))}
+    <div class="case">
+      <p class="q">Now give all three the same situation.</p>
+      <div class="says" role="group" aria-label="Choose a situation">{cases.map((c, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-case={i}>{c.say}</button>)}</div>
+      {cases.map((c, i) => (
+        <dl class:list={[{ off: i > 0 }]} data-answers={i}>
+          {departments.map((d, n) => <div class:list={[{ mine: n === 0 }]} data-for={d.id}><dt>{d.name} asks</dt><dd>{c[d.id]}</dd></div>)}
+        </dl>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .departments { position: relative; isolation: isolate; display: grid; grid-template-columns: 1.02fr 1fr; background: #8b5a38; }
+  .table { position: absolute; inset: 0; z-index: -1; }
+  .table img { position: sticky; top: var(--collar); width: 100%; height: 100svh; max-height: 100%; object-fit: cover; }
+  .set { position: sticky; top: var(--collar); align-self: start; display: grid; height: var(--room); min-height: 30rem; }
+  canvas { width: 100%; height: 100%; min-height: 0; touch-action: pan-y; }
+  .hint { position: absolute; left: var(--g); bottom: 1.5rem; padding: 0.4rem 0.9rem; background: var(--ink); color: #fff; font-weight: 600; }
+  .hint button { min-height: 2rem; text-decoration: underline; text-underline-offset: 0.2em; }
+  .sheet { margin: clamp(2rem, 4vw, 4rem) var(--g) clamp(6rem, 8vw, 8rem) 0; padding: clamp(1.5rem, 3.4vw, 3.5rem); background: var(--card); box-shadow: 0 1px 2px #0004, 0 1.6rem 2.6rem -0.6rem #2a0f05a6; }
+  .sheet .title { font-size: clamp(2.125rem, 1.4rem + 2.4vw, 3.75rem); }
+  .intro { margin-top: 1rem; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.6rem, 1.2vw, 1.25rem); margin-top: 1.75rem; }
+  .cards button { display: grid; gap: 0.6rem; align-content: start; justify-items: start; padding-bottom: 0.6rem; border-bottom: 4px solid transparent; font-weight: 650; line-height: 1.15; text-align: left; }
+  .cards button:hover { border-color: var(--rule); }
+  .cards [aria-pressed="true"] { border-color: var(--leather); }
+  .cards svg { width: 100%; background: #fff; box-shadow: 0 1px 3px #0004, 0 0.6rem 1rem -0.5rem #1d141766; transition: transform 0.3s var(--ease); }
+  .cards [aria-pressed="true"] svg { transform: translateY(-0.35rem) rotate(-1.5deg); }
+  .red { fill: #b3301a; } .white { fill: #f7f1e6; }
+  .dep { margin-top: 1.5rem; }
+  .dep p { margin-top: 0.5rem; }
+  .case { margin-top: 2rem; padding-top: 1.5rem; border-top: 2px solid var(--ink); }
+  .q { font: 400 1.375rem / 1.2 var(--display); }
+  .says { display: grid; margin-top: 0.75rem; }
+  .says button { position: relative; min-height: 2.75rem; padding: 0.35rem 0 0.35rem 1.9rem; font: 400 1.125rem / 1.25 var(--typed); text-align: left; }
+  .says button::before { content: ""; position: absolute; left: 0; top: 50%; width: 1.05rem; height: 1.05rem; border: 2px solid var(--ink); transform: translateY(-50%); }
+  .says button:hover { text-decoration: underline; }
+  .says [aria-pressed="true"] { font-weight: 700; }
+  .says [aria-pressed="true"]::before { background: linear-gradient(135deg, #b3301a 50%, transparent 50.5%); }
+  dl { margin-top: 1rem; }
+  dl > div { padding: 0.7rem 0 0.7rem 1rem; border-left: 4px solid var(--rule); transition: border-color 0.3s; }
+  dl > div.mine { border-color: var(--leather); }
+  dt { font-size: 1rem; color: var(--soft); }
+  .mine dt { color: var(--leather); font-weight: 650; }
+  @media (scripting: enabled) { .off { display: none; } }
+  @media (max-width: 61.99rem) {
+    .departments { grid-template-columns: minmax(0, 1fr); }
+    .set { position: relative; top: 0; height: min(92vw, 56svh); min-height: 0; }
+    .hint { bottom: 0.25rem; }
+    .sheet { margin: 1.25rem var(--g) var(--air); }
+  }
+  @media (max-width: 24rem) { .sheet { padding-inline: 1rem; } .cards button { font-size: 1rem; overflow-wrap: anywhere; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-departments]")!;
+  const all = <T extends Element>(s: string) => [...root.querySelectorAll<T>(s)];
+  const canvas = root.querySelector<HTMLCanvasElement>("canvas")!, hint = root.querySelector<HTMLElement>("[data-hint]")!, solve = root.querySelector<HTMLButtonElement>("[data-solve]")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let current = "psychology", blocks: { show(n: string, i?: boolean): void } | undefined;
+  const deps = all<HTMLButtonElement>("[data-dep]"), says = all<HTMLButtonElement>("[data-case]");
+  deps.forEach((b) => b.addEventListener("click", () => {
+    current = b.dataset.dep!;
+    deps.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    all<HTMLElement>("[data-panel]").forEach((p) => p.classList.toggle("off", p.dataset.panel !== current));
+    all<HTMLElement>("[data-for]").forEach((p) => p.classList.toggle("mine", p.dataset.for === current));
+    blocks?.show(current, still); solve.hidden = true;
+  }));
+  says.forEach((b) => b.addEventListener("click", () => {
+    says.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    all<HTMLElement>("[data-answers]").forEach((p) => p.classList.toggle("off", p.dataset.answers !== b.dataset.case));
+  }));
+  solve.addEventListener("click", () => { blocks?.show(current, still); solve.hidden = true; });
+  // The cubes are only fetched once the section is near.
+  new IntersectionObserver(async (seen, o) => {
+    if (!seen.some((e) => e.isIntersecting)) return;
+    o.disconnect();
+    try {
+      const { makeBlocks } = await import("../blocks");
+      blocks = makeBlocks(canvas, () => { solve.hidden = false; });
+      blocks.show("clinical", true);
+      hint.hidden = false;
+      new IntersectionObserver((s, me) => { if (s.some((e) => e.isIntersecting)) { me.disconnect(); setTimeout(() => blocks!.show(current, still), still ? 0 : 500); } }, { threshold: 0.45 }).observe(canvas);
+    } catch { root.classList.add("flat"); }
+  }, { rootMargin: "900px" }).observe(canvas);
+</script>

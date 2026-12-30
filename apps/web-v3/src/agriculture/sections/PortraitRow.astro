@@ -1,0 +1,132 @@
+---
+import Pic from "../Pic.astro";
+interface Props {
+  id: string;
+  expandLabel?: string;
+  portraits: {
+    photo: string;
+    name: string;
+    href?: string;
+    role: string;
+    detail: string;
+    interests?: string;
+  }[];
+}
+const { id, portraits, expandLabel } = Astro.props;
+---
+<div class="portraits" data-portraits>
+  <div class="heading">
+    <h3 id={id + "-title"}><slot /></h3>
+    {expandLabel && <button type="button" hidden aria-expanded="false" aria-controls={id}>
+      <span>{expandLabel}</span><span>Show less</span>
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>}
+  </div>
+  <div class="window" id={id} tabindex="0" role="region" aria-labelledby={id + "-title"}>
+    <ul>
+      {portraits.map(p => (
+        <li title={p.interests}>
+          <div class="portrait"><Pic name={p.photo} sizes="4rem" alt="" /></div>
+          <div>
+            <strong>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</strong>
+            <p>{p.role}</p>
+            <p class="detail">{p.detail}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+<style>
+  .portraits { position: relative; margin-top: 1.15rem; }
+  .heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  button { border: 1px solid var(--forest); border-radius: 2rem; padding: .55rem .85rem; font: 600 .9rem/1.2 var(--text); color: var(--forest); background: transparent; cursor: pointer; }
+  button:not([hidden]) { display: flex; align-items: center; gap: .35rem; }
+  button:hover { background: var(--forest); color: white; }
+  [aria-expanded=false] span + span, [aria-expanded=true] span:first-child { display: none; }
+  [aria-expanded=true] svg { transform: rotate(180deg); }
+  .expanded .window { display: block; }
+  .expanded ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: 1.4rem 1rem; }
+  .expanded li { margin: 0; padding: 0; border: 0; }
+  .expanded li > div:last-child { max-width: none; }
+  .expanded .portrait { flex: none; }
+  h3 { font-size: clamp(1.25rem,2vw,1.85rem); font-weight: 620; letter-spacing: -.03em; line-height: 1.1; }
+  .window { display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin-top: .5rem; padding-block: .85rem; border-block: 1px solid var(--rule); }
+  ul { display: flex; flex: none; }
+  li { display: flex; align-items: center; gap: .8rem; padding-right: 1.25rem; margin-right: 1.25rem; border-right: 1px solid var(--rule); font-size: .875rem; line-height: 1.3; }
+  li > div:last-child { max-width: min(15rem, 58vw); }
+  strong { display: block; font-size: 1.02rem; font-weight: 650; margin-bottom: .15rem; }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .detail { color: var(--soft); }
+  .portrait { width: 4rem; height: 4rem; border-radius: 50%; overflow: hidden; background: white; }
+  .portrait :global(img) { object-position: center top; }
+  @media (max-width: 36rem) {
+    .portrait { width: 3.25rem; height: 3.25rem; }
+    li { font-size: .81rem; gap: .6rem; padding-right: .8rem; margin-right: .8rem; }
+    strong { font-size: .94rem; }
+  }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>("[data-portraits]").forEach(root => {
+    const viewport = root.querySelector<HTMLElement>(".window")!;
+    const list = viewport.querySelector("ul")!;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const copy = list.cloneNode(true) as HTMLElement;
+    copy.setAttribute("aria-hidden", "true");
+    copy.querySelectorAll("a").forEach(a => a.tabIndex = -1);
+    let expanded = false;
+    let visible = false;
+    let frame = 0;
+    let last = 0;
+    let position = 0;
+    let resumeAt = 0;
+    const advance = (time: number) => {
+      frame = requestAnimationFrame(advance);
+      const elapsed = Math.min(time - last, 60);
+      last = time;
+      if (time < resumeAt) return;
+      // Keep fractions between frames even when the browser rounds scrollLeft.
+      if (Math.abs(viewport.scrollLeft - position) > 1) position = viewport.scrollLeft;
+      position = (position + elapsed * .04) % list.offsetWidth;
+      viewport.scrollLeft = position;
+    };
+    const update = () => {
+      cancelAnimationFrame(frame);
+      if (expanded || !visible || calm.matches ||
+          viewport.matches(":focus-visible") || viewport.querySelector("a:focus-visible") ||
+          (matchMedia("(hover: hover)").matches && viewport.matches(":hover"))) return;
+      last = performance.now();
+      frame = requestAnimationFrame(advance);
+    };
+    const configure = () => {
+      if (expanded || calm.matches) copy.remove();
+      else viewport.append(copy);
+      update();
+    };
+    const toggle = root.querySelector("button");
+    if (toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener("click", () => {
+        expanded = !expanded;
+        toggle.setAttribute("aria-expanded", String(expanded));
+        root.classList.toggle("expanded", expanded);
+        viewport.tabIndex = expanded ? -1 : 0;
+        configure();
+        viewport.scrollLeft = expanded ? 0 : position;
+      });
+    }
+    for (const event of ["pointerenter", "pointerleave", "focusin", "focusout"]) {
+      viewport.addEventListener(event, update);
+    }
+    for (const event of ["touchstart", "touchmove", "touchend", "wheel"]) {
+      viewport.addEventListener(event, () => { resumeAt = performance.now() + 2500; }, { passive: true });
+    }
+    calm.addEventListener("change", configure);
+    configure();
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }).observe(viewport);
+  });
+</script>

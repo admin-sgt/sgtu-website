@@ -1,0 +1,43 @@
+---
+/** Fieldwork: the latest village camp in full, the five before it as a list. */
+import Pic from "../Pic.astro";
+import { villages } from "../content";
+const [first, ...rest] = villages;
+---
+<section class="field on-page band" id="fieldwork" aria-labelledby="field-title">
+  <div class="top">
+    <h2 class="title" id="field-title">Teaching goes to the villages</h2>
+    <p class="intro">Through SGT ka SPARSH and community rehabilitation visits, student teachers look for children who need support and tell families where to find it.</p>
+  </div>
+  <div class="cols">
+    <div class="lead">
+      <a class="first" href={first.href}>
+        <figure><Pic src={first.photo} alt={first.alt} sizes="(min-width: 60rem) 48vw, 100vw" /></figure>
+        <h3 class="head">{first.name}</h3><p class="small soft">{first.date}</p><p>{first.text}</p>
+      </a>
+      <p><a class="link" href="/education/sgt-ka-sparsh">About SGT ka SPARSH</a></p>
+    </div>
+    <ul>
+      {rest.map((v) => <li><a href={v.href}><figure><Pic src={v.photo} alt={v.alt} sizes="11rem" /></figure><div><h3 class="head">{v.name}</h3><p class="small soft">{v.date}</p><p class="small">{v.text}</p></div></a></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .intro { max-width: 38rem; }
+  .cols { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 2rem var(--g); }
+  a { text-decoration: none; }
+  a:hover h3 { color: var(--red); }
+  /* The photograph takes up whatever height the list beside it leaves over. */
+  .lead { display: flex; flex-direction: column; gap: 1.5rem; }
+  .first { flex: 1; display: flex; flex-direction: column; }
+  .first figure { position: relative; flex: 1; min-height: 20rem; margin-bottom: 1rem; }
+  .first figure :global(img) { position: absolute; inset: 0; }
+  .first p:last-child { max-width: 40rem; margin-top: 0.4rem; }
+  li a { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1.25rem; padding-block: 1rem; border-top: 1px solid var(--rule); }
+  li:first-child a { padding-top: 0; border: 0; }
+  li figure { aspect-ratio: 4 / 3; }
+  li p:last-child { margin-top: 0.25rem; }
+  @media (max-width: 59.99rem) { .cols { grid-template-columns: minmax(0, 1fr); } .first figure { flex: none; min-height: 0; aspect-ratio: 4 / 3; } li:first-child a { padding-top: 1rem; border-top: 1px solid var(--rule); } }
+  @media (max-width: 47.99rem) { li a { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; } li figure { aspect-ratio: 1; } }
+</style>

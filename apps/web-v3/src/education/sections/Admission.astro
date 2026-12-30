@@ -1,0 +1,43 @@
+---
+/** Admission: how to apply, on the board; the questions people ask, on the page. */
+import { contact, onlineSteps } from "@/data/admissions";
+import { site } from "@/data/site";
+import { faqs, schoolPages } from "../content";
+---
+<section class="admission on-page-2 band" id="admission" aria-labelledby="admission-title">
+  <div class="cols">
+    <div class="card on-board">
+      <h2 class="title" id="admission-title">Admission 2027–28</h2>
+      <ol>{onlineSteps.map((s) => <li><b>{s.title}</b><span class="small">{s.text}</span></li>)}</ol>
+      <p class="doors"><a class="button" href={site.applyUrl}>Apply now</a><a class="link" href={site.admissionsUrl}>Admission guide</a></p>
+      <p class="talk"><a class="tel" href={contact.phoneHref}>{contact.phone}</a><span class="small">{contact.hours}. <a href={contact.whatsapp}>Chat on WhatsApp</a></span></p>
+    </div>
+    <div>
+      <h3 class="title q">Before you apply</h3>
+      {faqs.map((f) => <details name="faq"><summary class="head">{f.q}<i class="plus" aria-hidden="true"></i></summary><p>{f.a}</p></details>)}
+    </div>
+  </div>
+  <nav class="small" aria-label="More from the school"><ul>{schoolPages.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul></nav>
+</section>
+
+<style>
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem calc(var(--g) * 1.25); align-items: start; }
+  /* A board in its wooden frame. */
+  .card { display: grid; gap: 1.5rem; padding: clamp(1.5rem, 3vw, 3rem); border: 0.75rem solid var(--wood); }
+  ol { counter-reset: s; display: grid; gap: 0.8rem; }
+  ol li { counter-increment: s; position: relative; display: grid; padding-left: 2.6rem; line-height: 1.3; }
+  ol li::before { content: counter(s); position: absolute; left: 0; top: -0.1rem; font: 600 1.875rem / 1 var(--display); }
+  ol span { color: var(--soft); }
+  .talk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+  .tel { font: 600 clamp(1.75rem, 2.5vw, 2.5rem) / 1.1 var(--display); text-decoration: none; }
+  .q { margin-bottom: 1.25rem; }
+  details { border-top: 1px solid var(--rule); }
+  details:last-child { border-bottom: 1px solid var(--rule); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0 0.85rem; }
+  summary:hover { color: var(--red); }
+  .plus { color: var(--red); }
+  details p { max-width: 42rem; padding-bottom: 1.1rem; color: var(--soft); }
+  nav { margin-top: clamp(2.5rem, 4vw, 4rem); padding-top: 1.1rem; border-top: 2px solid var(--board); }
+  nav ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; font-weight: 600; }
+  @media (max-width: 59.99rem) { .cols { grid-template-columns: minmax(0, 1fr); } .card { border-width: 0.5rem; } }
+</style>

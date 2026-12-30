@@ -1,0 +1,6 @@
+---
+import Profile from "@/education/Profile.astro";
+import { dean } from "@/education/content";
+import { team } from "@/education/team";
+---
+<Profile person={team.find((p) => p.href === dean.href)!} />

@@ -1,0 +1,27 @@
+---
+/** "On this page": stays under the subheader and marks the section being read. Phones have no room for both, so there it slides over the subheader. */
+type Props = { items: { id: string; label: string }[] };
+const { items } = Astro.props;
+---
+<nav class="jumps on-page" aria-label="On this page" data-jumps><ul>{items.map((j) => <li><a href={`#${j.id}`}>{j.label}</a></li>)}</ul></nav>
+
+<style>
+  .jumps { --row: 3.25rem; position: sticky; z-index: calc(var(--z-header) - 1); top: var(--masthead); border-bottom: 1px solid var(--rule); font-weight: 650; font-size: 1.0625rem; line-height: 1; }
+  ul { display: flex; height: var(--row); padding-inline: calc(var(--g) - 0.9rem); overflow-x: auto; scrollbar-width: none; }
+  ul::-webkit-scrollbar { display: none; }
+  li { flex: none; }
+  a { display: flex; align-items: center; height: 100%; padding: 0.14em 0.9rem 0; text-decoration: none; white-space: nowrap; }
+  a:hover { color: var(--red); }
+  a[aria-current] { background: var(--red); color: #fff; }
+  a:focus-visible { outline-offset: -3px; }
+  :global(.edu .jumps ~ [id]) { scroll-margin-top: calc(3.25rem - var(--bar)); }
+  @media (min-width: 48rem) {
+    .jumps { z-index: calc(var(--z-header) - 2); top: var(--collar); }
+    :global(.edu .jumps ~ [id]) { scroll-margin-top: 3.25rem; }
+  }
+</style>
+
+<script>
+  import { follow } from "@/law/reading";
+  follow(document.querySelector<HTMLElement>("[data-jumps] ul")!);
+</script>
