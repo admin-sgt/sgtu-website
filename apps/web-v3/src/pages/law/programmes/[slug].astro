@@ -16,6 +16,7 @@ import Fees from "@/law/parts/Fees.astro";
 import Apply from "@/law/parts/Apply.astro";
 import { graduates } from "@/law/proof";
 import { programmePages } from "@/law/programmes";
+import { best, steps } from "@/lib/steps";
 
 export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 const { p } = Astro.props;
@@ -61,7 +62,7 @@ const about = [
       </dl>
       <p class="doors"><a class="button" href={site.applyUrl}>Apply now</a><a class="link" href={p.documents[0].href}>{p.documents[0].label}</a></p>
     </div>
-    <Picture class:list={["photo", p.focus]} src={p.photo} formats={["avif", "webp"]} widths={[640, 1100, 1700, 2400].filter((w) => w <= p.photo.width)} sizes="(min-width: 60rem) 50vw, 100vw" alt={p.alt} loading="eager" fetchpriority="high" />
+    <Picture class:list={["photo", p.focus]} src={p.photo} formats={[best]} fallbackFormat="webp" widths={steps(640, 1100, 1700, 2400).filter((w) => w <= p.photo.width)} sizes="(min-width: 60rem) 50vw, 100vw" alt={p.alt} loading="eager" fetchpriority="high" />
   </section>
 
   <nav class="jumps on-cloth" aria-label="On this page" data-jumps><ul>{jumps.map((j) => <li><a href={`#${j.id}`}>{j.label}</a></li>)}</ul></nav>

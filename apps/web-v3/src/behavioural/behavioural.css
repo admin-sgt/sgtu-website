@@ -82,3 +82,18 @@ html:has(.bhs) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthead
 
 @media (prefers-reduced-motion: no-preference) { html:has(.bhs) { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { .bhs *, .bhs *::before, .bhs *::after { transition: none !important; animation: none !important; } }
+
+/* ── The faculty's other pages ─────────────────────────────────────── */
+:where(.bhs) .band { padding: var(--air) var(--g); }
+:where(.bhs) .link { font-weight: 650; }
+:where(.bhs) .link:hover { color: var(--leather); }
+:where(.bhs) .on-dark .link:hover { color: var(--lamp); }
+/* A page with its own row of tabs keeps clear of both rows. */
+html:has(.bhs .tabs) { scroll-padding-top: calc(var(--collar) + 3.2rem); }
+:where(.bhs) .oak { border: clamp(0.7rem, 1.1vw, 1.1rem) solid #b98a55; border-color: #d6aa73 #a87642 #8a5d31 #c08f59; }
+:where(.bhs) .paper { background: var(--card); color: var(--ink); --focus: var(--leather); --soft: #5c4d49; --rule: #1d141733; box-shadow: 0 1px 3px #0005, 0 1.6rem 2.2rem -0.9rem #1d14178c; }
+/* Things that move into place as they are reached. reveal.ts adds .wait to what is still below the screen. */
+@media (prefers-reduced-motion: no-preference) {
+  .bhs [data-see] { transition: opacity 0.7s var(--ease), translate 0.8s var(--ease), rotate 0.8s var(--ease); }
+  .bhs [data-see].wait { opacity: 0; translate: 0 2.2rem; rotate: 1.2deg; }
+}

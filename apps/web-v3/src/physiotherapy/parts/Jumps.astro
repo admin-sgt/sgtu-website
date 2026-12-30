@@ -1,0 +1,19 @@
+---
+/** A long page's own contents, which stay in view beneath the faculty menu and mark the part being read. */
+type Props = { label: string; links: { id: string; label: string }[] };
+const { label, links } = Astro.props;
+---
+<nav class="jumps on-sheet" aria-label={label} data-jumps><ul>{links.map((l) => <li><a href={`#${l.id}`}>{l.label}</a></li>)}</ul></nav>
+<style>
+  .jumps { position: sticky; z-index: calc(var(--z-header) - 2); top: var(--collar); height: var(--jumps); border-bottom: 1px solid var(--rule); }
+  :global(html:has([data-jumps])) { --jumps: 3rem; scroll-padding-top: calc(var(--collar) + var(--jumps) - 1px); }
+  ul { display: flex; height: 100%; gap: 0; margin-left: -0.9rem; padding-inline: var(--g); overflow-x: auto; scrollbar-width: none; }
+  ul::-webkit-scrollbar { display: none; }
+  a { display: flex; align-items: center; height: 100%; padding-inline: 0.9rem; font-size: 1rem; font-weight: 600; color: var(--soft); text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent; }
+  a:hover, a[aria-current] { color: var(--ink); } a[aria-current] { border-color: var(--muscle); }
+  a:focus-visible { outline-offset: -4px; }
+</style>
+<script>
+  import { follow } from "@/law/reading";
+  document.querySelectorAll<HTMLElement>("[data-jumps] ul").forEach(follow);
+</script>

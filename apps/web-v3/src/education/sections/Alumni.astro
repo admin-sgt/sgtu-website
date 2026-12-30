@@ -8,7 +8,7 @@ import { face, graduates, roles, voices } from "../content";
   <div class="top"><h2 class="title" id="alumni-title">Where our graduates are now</h2><p><a class="link" href="/education/star-alumni">Star alumni</a></p></div>
   <div class="people">
     <Loop>
-      {graduates.flatMap((g) => g.people).map((p) => <li><Image src={face(p.face)} alt="" width={Math.min(224, face(p.face).width)} quality={88} loading="eager" fetchpriority="low" /><div><h3 class="head">{p.role}</h3><p class="small">{p.at}</p><p class="small soft">{p.name}</p></div></li>)}
+      {graduates.flatMap((g) => g.people).map((p) => <li><Image src={face(p.face)} alt="" width={Math.min(224, face(p.face).width)} quality={88} loading="lazy" /><div><h3 class="head">{p.role}</h3><p class="small">{p.at}</p><p class="small soft">{p.name}</p></div></li>)}
     </Loop>
   </div>
   <div class="voices">{voices.map((v) => <figure><blockquote class="head">“{v.quote}”</blockquote><figcaption class="small"><b>{v.name}</b>, {v.after}</figcaption></figure>)}</div>

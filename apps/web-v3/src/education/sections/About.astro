@@ -40,7 +40,7 @@ const places = [
       </div>
       {places.map((p, i) => (
         <figure>
-          <Pic src={p.src} alt={p.alt} sizes="(min-width: 60rem) 48vw, 100vw" />
+          <Pic src={p.src} alt={p.alt} sizes="(min-width: 60rem) max(44rem, 50vw), 92vw" />
           {places[i + 1] && <label class="corner" for={`page-${places[i + 1].id}`} title={`Turn to: ${places[i + 1].tab}`} aria-hidden="true"></label>}
         </figure>
       ))}

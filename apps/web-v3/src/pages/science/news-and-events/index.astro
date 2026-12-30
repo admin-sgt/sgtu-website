@@ -1,6 +1,6 @@
 ---
 /** The news as the paper of a chart recorder: scroll, and the pen draws; every story leaves its department's mark on the line. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { byYear } from "@/data/stories";
 import Shell from "@/science/Shell.astro";
 import PageSeo from "@/science/PageSeo.astro";
@@ -10,6 +10,9 @@ import More from "@/science/parts/More.astro";
 import { deptName, name as faculty, newsUrl } from "@/science/content";
 import { pic } from "@/science/pic";
 import { news } from "@/science/stories";
+import { steps } from "@/lib/steps";
+/** In the order of the paper: above and below the line in turn. The script does the same again after a filter. */
+const order = byYear(news).flatMap((y) => y.items);
 const topics = [["", "All news"], ...Object.entries(deptName).filter(([id]) => news.some((n) => n.topic === id)), ["faculty", "Whole faculty"]];
 const trail = [{ label: faculty, href: "/science" }];
 const about = [{ "@type": "ItemList", name: "Basic and Applied Sciences news and events", itemListElement: news.map((n, i) => ({ "@type": "ListItem", position: i + 1, name: n.title, url: new URL(n.href, Astro.site).href })) }];
@@ -17,7 +20,7 @@ const about = [{ "@type": "ItemList", name: "Basic and Applied Sciences news and
 <Shell title={`News and events, ${faculty}`} description="News and events from Basic and Applied Sciences at SGT University, Gurugram: conferences, workshops, educational visits and science days since 2023." path={newsUrl} within="news">
   <PageSeo slot="head" path={newsUrl} name="News and events" crumbs={trail} photo={pic("news/ramanujan")} about={about} />
   <div class="record" data-record>
-    <script is:inline>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.currentScript.parentElement.classList.add("run", ...(matchMedia("(min-width: 64rem) and (min-height: 38rem)").matches ? ["sideways"] : []));</script>
+    <script is:inline src="/science/recorder.js"></script>
     <div class="view" data-view>
       <div class="track" data-track>
         <header class="open" data-open data-aia-avoid>
@@ -28,9 +31,9 @@ const about = [{ "@type": "ItemList", name: "Basic and Applied Sciences news and
           <section data-group aria-labelledby={`y${y.year}`}>
             <h2 id={`y${y.year}`}>{y.year}</h2>
             <ul>{y.items.map((s) => (
-              <li data-of={s.topic} data-d={s.topic === "faculty" ? "physics" : s.topic}>
+              <li data-side={order.indexOf(s) % 2 ? "below" : "above"} data-of={s.topic} data-d={s.topic === "faculty" ? "physics" : s.topic}>
                 <a href={s.href}>
-                  <span class="shot">{s.photo ? <Image src={s.photo.src} alt="" widths={[360, 640, 900]} sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 46vw, 100vw" loading="lazy" /> : <span class="none" data-live><Motif id="Ph" /></span>}</span>
+                  <span class="shot">{s.photo ? <Image src={s.photo.src} alt="" loading={s === order[0] ? "eager" : "lazy"} fetchpriority={s === order[0] ? "high" : undefined} widths={steps(360, 640, 900)} sizes="(min-width: 64rem) min(22vw, 22rem), (min-width: 40rem) 46vw, 90vw" loading="lazy" /> : <span class="none" data-live><Motif id="Ph" /></span>}</span>
                   <span class="says"><time class="small" datetime={s.date}>{s.when}</time><b class="head">{s.title}</b><span class="soft sum">{s.summary}</span></span>
                 </a>
               </li>
@@ -40,7 +43,7 @@ const about = [{ "@type": "ItemList", name: "Basic and Applied Sciences news and
       </div>
       <div class="trace" aria-hidden="true"><canvas data-trace></canvas></div>
       <span class="when small" data-when aria-hidden="true"></span>
-      <div class="topics" role="group" aria-label="Show news by department" data-topics hidden>{topics.map(([id, label]) => <button type="button" data-topic={id} aria-pressed={id ? "false" : "true"}>{label}</button>)}</div>
+      <div class="topics" role="group" aria-label="Show news by department" data-topics data-wait>{topics.map(([id, label]) => <button type="button" data-topic={id} aria-pressed={id ? "false" : "true"}>{label}</button>)}</div>
       <div class="years" data-years role="group" aria-label="Go to a year"></div>
     </div>
   </div>
@@ -71,7 +74,7 @@ const about = [{ "@type": "ItemList", name: "Basic and Applied Sciences news and
   time { font-weight: 640; }
   a:hover .head { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
   .trace, .when, .years { display: none; }
-  .topics:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.6rem var(--g); background: #fff; }
+  .topics { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.6rem var(--g); background: #fff; }
   button { min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 0; border-radius: 0.25rem; background: none; color: inherit; font: 580 1rem / 1.2 var(--text); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
   button:hover { background: #191c1d14; }
   button[aria-pressed="true"] { background: var(--bench); color: #fff; }
@@ -125,6 +128,9 @@ const about = [{ "@type": "ItemList", name: "Basic and Applied Sciences news and
   .years :global(button) { position: absolute; bottom: 0; min-height: 2.25rem; padding: 0.5rem 0.75rem 0; border: 0; background: none; color: inherit; font: 680 1rem / 1 var(--text); cursor: pointer; }
   .years :global(button:hover) { text-decoration: underline; text-decoration-thickness: 2px; }
   @media (max-width: 84rem) { .sideways .topics button { padding-inline: 0.6rem; font-size: 0.9375rem; } }
+  /* Shown by the script. Its room is kept until then, so nothing below it moves. */
+  [data-wait] { visibility: hidden; }
+  @media (scripting: none) { [data-wait] { display: none !important; } }
 </style>
 
 <script>import "@/science/recorder";</script>

@@ -1,10 +1,9 @@
 /**
- * The faculty’s 12 programmes: names, durations and links from the site’s shared list
+ * The faculty’s 12 programmes: names, durations and paths from the site’s shared list
  * (data/programmes.ts); the rest from each programme’s own page under
  * sgtuniversity.ac.in/bhs/programmes, read 29 Dec 2026.
  */
 import { programmes as all } from "@/data/programmes";
-import { live } from "@/data/site";
 
 type Detail = { about: string; eligibility: string; fee: string; careers: string[] };
 const graduate = "A psychology degree, or any other equivalent graduate degree, with at least 55%.";
@@ -29,7 +28,7 @@ export const programmes: Programme[] = all
   .map((p) => {
     const id = p.id.replace("bhs-", "");
     if (!detail[id]) throw new Error(`Behavioural Sciences: no details for the programme "${id}"`);
-    return { id, level: p.level as Programme["level"], degree: p.degree, subject: p.subject.replace("Counseling", "Counselling"), full: p.name, duration: p.duration, rci: !!p.tags?.includes("RCI recognised"), href: live(p.href), ...detail[id] };
+    return { id, level: p.level as Programme["level"], degree: p.degree, subject: p.subject.replace("Counseling", "Counselling"), full: p.name, duration: p.duration, rci: !!p.tags?.includes("RCI recognised"), href: p.href.replace(".html", ""), ...detail[id] };
   });
 
 export const levels = [

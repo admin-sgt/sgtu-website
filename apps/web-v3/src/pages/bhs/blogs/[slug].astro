@@ -1,0 +1,146 @@
+---
+/** One article. A student's own story is written on ruled paper with the writer's picture clipped to it; the rest are typed sheets. */
+import type { InferGetStaticPropsType } from "astro";
+import { getImage } from "astro:assets";
+import Image from "@/components/Photo.astro";
+import Shell from "@/behavioural/Shell.astro";
+import Crumbs from "@/behavioural/parts/Crumbs.astro";
+import Folder from "@/behavioural/parts/Folder.astro";
+import { links } from "@/behavioural/content";
+import { posts } from "@/behavioural/blogs";
+import { programmePages } from "@/behavioural/pages";
+import { pic } from "@/behavioural/pic";
+import { steps } from "@/lib/steps";
+export const getStaticPaths = () => posts.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { p } = Astro.props;
+const leather = (await getImage({ src: pic("materials/leather"), format: "webp", quality: 72 })).src;
+const student = p.topic === "student";
+const id = (i: number) => `part-${i}`;
+const heads = p.blocks.flatMap((b, i) => (typeof b === "object" && "h" in b ? [{ id: id(i), label: b.h }] : []));
+const programme = programmePages.find((x) => x.id === p.programme);
+const more = [...posts.filter((x) => x.topic === p.topic && x !== p), ...posts.filter((x) => x.topic !== p.topic)].slice(0, 3);
+const trail = [{ label: "Blog", href: links.blogs }];
+const firstText = p.blocks.findIndex((b) => typeof b === "string");
+const plain = p.lang ? `${p.by}, a psychology student, on the years at SGT University. In Hindi.` : `${p.line} From the Behavioural Sciences blog at SGT University, Gurugram.`;
+const about = [{ "@type": "BlogPosting", headline: p.title, description: plain, datePublished: p.iso, url: new URL(p.href, Astro.site).href, ...(p.lang && { inLanguage: p.lang }), author: p.by ? { "@type": "Person", name: p.by } : { "@id": `${new URL("/bhs", Astro.site).href}#faculty` } }];
+---
+<Shell title={p.title} description={plain} path={p.href} within="life" photo={p.photo ?? pic("practice/library")} alt={p.photo ? `Portrait of ${p.by}` : "A student reads between the shelves of the library"} trail={trail} about={about}>
+  <article class:list={["article", { student }]}>
+    <header class="top">
+      <img class="desk" src={leather} alt="" />
+      <div class="words" data-aia-avoid>
+        <Crumbs trail={trail} />
+        <h1 lang={p.lang}>{p.title}</h1>
+        {!student && <p class="lede">{p.line}</p>}
+        <p class="by">{p.by && <b>{p.by}</b>}{p.who && <span>{p.who}</span>}<span>{p.date}, {p.minutes} minutes to read</span></p>
+      </div>
+      {p.photo && <figure><Image src={p.photo} alt={`Portrait of ${p.by}`} widths={steps(270, 480)} sizes="22rem" quality={92} loading="eager" class="fill" /></figure>}
+    </header>
+
+    <div class="body">
+      <aside>
+        {heads.length > 2 && <nav aria-label="In this article"><details open data-toc><summary>In this article</summary><ol lang={p.lang}>{heads.map((h) => <li><a href={`#${h.id}`}>{h.label}</a></li>)}</ol></details></nav>}
+      </aside>
+      <div class="sheet paper" lang={p.lang}>
+        {p.gone && <p class="past"><b>From the archive.</b> The programme in this article is not among the faculty’s current ones. <a href={links.programmes}>See what is offered now</a>.</p>}
+        {p.blocks.map((b, i) => typeof b === "string" ? <p class={i === firstText ? "first" : /^Q\d+\. /.test(b) ? "q" : undefined}>{b}</p>
+          : "h" in b ? <h2 id={id(i)}>{b.h}</h2>
+          : "sub" in b ? <h3>{b.sub}</h3>
+          : "ul" in b ? <ul>{b.ul.map((x) => <li>{x}</li>)}</ul>
+          : <div class="scroll" tabindex="0" role="region" aria-label="Table"><table><thead><tr>{b.table[0].map((c) => <th scope="col">{c}</th>)}</tr></thead><tbody>{b.table.slice(1).map((r) => <tr>{r.map((c, n) => n ? <td>{c}</td> : <th scope="row">{c}</th>)}</tr>)}</tbody></table></div>)}
+        {!student && !p.gone && p.topic !== "mind" && <p class="note">Published on {p.date}. Fees, entry marks and course names may have changed since then. <a href={links.programmes}>The programme pages are current</a>.</p>}
+      </div>
+      <div class="side">
+        {programme && <div class="file"><p class="head">The programme</p><Folder p={programme} heading="h2" /></div>}
+      </div>
+    </div>
+  </article>
+
+  <nav class="more-posts band" aria-labelledby="more-title">
+    <header><h2 class="title" id="more-title">Read next</h2><p><a class="link" href={links.blogs}>The whole blog</a></p></header>
+    <ul>{more.map((m) => <li class="paper"><a href={m.href} lang={m.lang}>{m.photo && <Image src={m.photo} alt="" width={180} height={210} quality={88} />}<span><b class="head">{m.title}</b><span class="by" lang="en">{m.by ?? m.date}</span></span></a></li>)}</ul>
+  </nav>
+</Shell>
+
+<script>
+  const toc = document.querySelector<HTMLDetailsElement>("[data-toc]"), narrow = matchMedia("(max-width: 61.99rem)");
+  if (toc && narrow.matches) toc.open = false;
+</script>
+
+<style>
+  .top { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 5.5rem); align-items: end; padding: clamp(1.75rem, 3vw, 3rem) var(--g) clamp(7rem, 9vw, 9.5rem); background: var(--leather); color: #fff; --focus: #fff; }
+  .student .top { grid-template-columns: minmax(0, 1fr) clamp(13rem, 25vw, 23rem); padding-bottom: clamp(5rem, 7vw, 7rem); }
+  .desk { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+  .words { max-width: 74rem; }
+  h1 { margin: 0.9rem 0 1rem; font: 400 clamp(2.5rem, 1.2rem + 4vw, 5.75rem) / 1 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  h1[lang="hi"] { font-family: "Kohinoor Devanagari", "Nirmala UI", "Noto Serif Devanagari", serif; font-weight: 700; line-height: 1.25; letter-spacing: 0; }
+  .by { line-height: 1.4; }
+  .top .by { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 1.25rem; }
+  .top .by b { font-weight: 650; color: var(--lamp); }
+  figure { position: relative; z-index: 1; aspect-ratio: 0.84; margin-bottom: clamp(-10rem, -9vw, -6rem); padding: 0.8rem 0.8rem 2.4rem; background: linear-gradient(135deg, #fffefb, #ece7dd); box-shadow: 0 1px 3px #0005, 0 2rem 2.4rem -0.8rem #1d1417cc; rotate: 2.2deg; }
+  figure :global(img) { object-position: 50% 12%; }
+
+  .body { position: relative; display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 52rem) minmax(0, 19rem); justify-content: center; gap: 2rem clamp(1.5rem, 3vw, 3.25rem); padding: 0 var(--g) var(--air); }
+  .student .body { grid-template-columns: minmax(0, 17rem) minmax(0, 58rem) minmax(0, 8rem); }
+  .sheet { margin-top: clamp(-7rem, -6vw, -4rem); padding: clamp(1.6rem, 4.4vw, 4.5rem) clamp(1.25rem, 4.6vw, 5rem) clamp(2rem, 4vw, 4rem); }
+  .student .sheet { padding-left: clamp(2.4rem, 7vw, 7rem); background: linear-gradient(90deg, #0000 clamp(1.4rem, 4.6vw, 4.8rem), #a83d1f59 clamp(1.4rem, 4.6vw, 4.8rem) calc(clamp(1.4rem, 4.6vw, 4.8rem) + 2px), #0000 calc(clamp(1.4rem, 4.6vw, 4.8rem) + 2px)), var(--card); }
+  .sheet > * + * { margin-top: 1.1rem; }
+  .sheet h2 { margin-top: 2.6rem; font: 400 clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem) / 1.12 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+  .sheet h2:first-child { margin-top: 0; }
+  .sheet h3 { margin-top: 1.8rem; font: 400 clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem) / 1.22 var(--display); }
+  .first { font: 400 clamp(1.25rem, 1.05rem + 0.8vw, 1.6875rem) / 1.38 var(--display); }
+  .sheet[lang="hi"], .sheet[lang="hi"] .first, .sheet[lang="hi"] h2 { font-family: "Kohinoor Devanagari", "Nirmala UI", "Noto Serif Devanagari", serif; line-height: 1.75; }
+  .sheet[lang="hi"] h2 { line-height: 1.35; font-weight: 700; }
+  .sheet .q { margin-top: 1.7rem; font-weight: 650; }
+  .sheet .q + p { margin-top: 0.4rem; }
+  .sheet ul { display: grid; gap: 0.5rem; }
+  .sheet li { position: relative; padding-left: 1.7rem; }
+  .sheet li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 0.85rem; height: 0.85rem; background: linear-gradient(135deg, #b3301a 50%, #f0e6d6 50.5%); box-shadow: 0 1px 2px #0006; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; min-width: 30rem; border-collapse: collapse; line-height: 1.38; text-align: left; font-size: 1.0625rem; }
+  thead th { padding: 0.5rem 1rem 0.6rem 0; border-bottom: 2px solid var(--ink); font-weight: 650; }
+  tbody :is(th, td) { padding: 0.7rem 1rem 0.7rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tbody th { font-weight: 600; }
+  .past { padding: 1rem 1.2rem; background: var(--manila); line-height: 1.4; }
+  .past + * { margin-top: 1.8rem; }
+  .note { padding-top: 1.2rem; border-top: 2px dashed var(--rule); color: var(--soft); }
+
+  aside, .side { padding-top: 2.25rem; }
+  nav details { position: sticky; top: calc(var(--collar) + 1.5rem); }
+  summary { font: 400 1.25rem / 1.2 var(--display); cursor: pointer; }
+  aside ol { max-height: calc(var(--room) - 6rem); overflow-y: auto; margin-top: 0.6rem; font-size: 1rem; line-height: 1.32; }
+  aside nav, aside { height: 100%; }
+  aside li a { display: block; padding: 0.5rem 0; border-top: 1px solid var(--rule); text-decoration: none; }
+  aside li a:hover { color: var(--leather); }
+  .file { position: sticky; top: calc(var(--collar) + 1.5rem); display: grid; gap: 1rem; }
+  .file .head { font-size: 1.25rem; }
+
+  .more-posts { background: linear-gradient(#cfc8bc, #dcd6cb 60%, #c6beb0); }
+  .more-posts header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; }
+  .more-posts ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.2vw, 2.25rem); margin-top: 1.75rem; }
+  .more-posts li { display: grid; }
+  .more-posts li:nth-child(odd) { rotate: -0.6deg; } .more-posts li:nth-child(even) { rotate: 0.6deg; }
+  .more-posts li a { display: flex; gap: 1.2rem; align-items: center; padding: 1.5rem; text-decoration: none; }
+  .more-posts li :global(img) { flex: none; width: clamp(4.5rem, 7vw, 6rem); height: auto; aspect-ratio: 0.86; object-fit: cover; object-position: 50% 10%; }
+  .more-posts b { display: block; margin-bottom: 0.4rem; }
+  .more-posts a:hover b { color: var(--leather); }
+  .more-posts .by { color: var(--soft); }
+
+  @media (max-width: 90rem) {
+    .body { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); }
+    .student .body { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) minmax(0, 3rem); }
+    .side { grid-column: 2; max-width: 24rem; padding-top: 0; } .side:empty, .student .side { display: none; } .file { position: static; }
+  }
+  @media (max-width: 61.99rem) {
+    .body, .student .body { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-inline: 0.6rem; }
+    .student .top { grid-template-columns: minmax(0, 1fr); padding-bottom: 7rem; }
+    figure { width: min(62%, 16rem); margin-bottom: 0; }
+    aside { order: 1; height: auto; padding: 0 0.65rem; } aside:not(:has(nav)) { display: none; }
+    aside { order: 0; } .sheet { order: 1; margin-top: 0; } .side { order: 2; grid-column: 1; padding-inline: 0.65rem; }
+    .top, .student .top { padding-bottom: 2.5rem; }
+    .body { padding-top: 1.5rem; }
+    aside details, .file { position: static; }
+  }
+  @media (max-width: 61.99rem) { .more-posts ul { grid-template-columns: minmax(0, 1fr); } }
+</style>

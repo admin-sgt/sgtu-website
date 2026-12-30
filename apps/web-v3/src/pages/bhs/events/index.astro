@@ -1,0 +1,120 @@
+---
+/** News and events as a slide show: the newest on the screen, the rest in their mounts on a light table, a row to a year. */
+import Image from "@/components/Photo.astro";
+import Shell from "@/behavioural/Shell.astro";
+import Crumbs from "@/behavioural/parts/Crumbs.astro";
+import { links } from "@/behavioural/content";
+import { kinds, stories, years } from "@/behavioural/stories";
+import { steps } from "@/lib/steps";
+const lead = stories.find((s) => s.slug === "family-therapy")!;
+const label = (k: string) => kinds.find((x) => x.id === k)!.label.replace(/(?<!u)s$/, "");
+const about = [{ "@type": "ItemList", itemListElement: stories.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.title, url: new URL(s.href, Astro.site).href })) }];
+---
+<Shell title="News and events" description="Workshops, talks, conferences and campus days at the Faculty of Behavioural Sciences, SGT University, Gurugram, from the School Mental Health Conclave to street plays on World Suicide Prevention Day." path={links.events} within="life" photo={lead.photos[1].src} alt={lead.photos[1].alt} about={about}>
+  <div class="room">
+    <header class="top">
+      <a class="screen" href={lead.href} tabindex="-1" aria-hidden="true"><Image src={lead.photos[1].src} alt="" widths={steps(800, 1500)} sizes="(max-width: 62rem) 94vw, 58vw" quality={84} loading="eager" fetchpriority="high" class="fill" /></a>
+      <div class="words" data-aia-avoid>
+        <Crumbs />
+        <h1 class="title">News and events</h1>
+        <div class="lead">
+          <p class="when">{lead.when}</p>
+          <h2 class="head"><a href={lead.href}>{lead.title}</a></h2>
+          <p>{lead.summary}</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="pick" role="group" aria-label="Show" data-pick data-wait>
+      <button type="button" aria-pressed="true" data-kind="">Everything</button>
+      {kinds.map((k) => <button type="button" aria-pressed="false" data-kind={k.id}>{k.label}</button>)}
+    </div>
+    <p class="sr" role="status" data-say></p>
+
+    <div class="table">
+      {years.map((y) => (
+        <section aria-labelledby={`y${y.year}`} data-year>
+          <h2 id={`y${y.year}`}>{y.year}</h2>
+          <ul class:list={{ one: y.list.length === 1 }}>
+            {y.list.map((s, i) => (
+              <li class={`r${i % 4}`} data-slide={s.kind}>
+                <a href={s.href}>
+                  <span class="film"><Image src={s.photos[0].src} alt="" width={620} height={413} sizes="(max-width: 48rem) 88vw, 24rem" quality={80} class={s.photos[0].poster ? "poster" : undefined} /></span>
+                  <span class="small"><span>{s.when}</span><span>{label(s.kind)}</span></span>
+                  <b>{s.title}</b>
+                  <span class="sum">{s.summary}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</Shell>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-pick]")!, slides = [...document.querySelectorAll<HTMLElement>("[data-slide]")], say = document.querySelector<HTMLElement>("[data-say]")!;
+  const buttons = [...bar.querySelectorAll<HTMLButtonElement>("button")];
+  delete bar.dataset.wait;
+  buttons.forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.kind!;
+    const change = () => {
+      buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      slides.forEach((s) => { s.hidden = !!k && s.dataset.slide !== k; });
+      document.querySelectorAll<HTMLElement>("[data-year]").forEach((y) => { y.hidden = !y.querySelector("[data-slide]:not([hidden])"); });
+      say.textContent = `${slides.filter((s) => !s.hidden).length} shown`;
+    };
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(change); else change();
+  }));
+</script>
+
+<style>
+  .room { background: radial-gradient(90rem 44rem at 30% 12%, #35302c, #1b1917 60%, #121110); color: #f6f1ea; --focus: #fff; --rule: #ffffff40; --soft: #c9c3bb; }
+  .top { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 2rem clamp(1.75rem, 3.6vw, 4rem); align-items: end; padding: clamp(1.5rem, 2.8vw, 3rem) var(--g) clamp(1.75rem, 3vw, 3rem); }
+  .screen { aspect-ratio: 1.6; max-height: calc(var(--room) - 4rem); min-width: 0; }
+  .screen :global(img) { clip-path: polygon(0.5% 0, 99.6% 0.7%, 100% 99.4%, 0 100%); }
+  .screen { filter: drop-shadow(0 0 2.6rem #ffdf9f45); }
+  .words { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+  .words .title { margin-top: 0.5rem; }
+  .lead { display: grid; gap: 0.7rem; }
+  .when { font: 400 1.125rem / 1.3 var(--typed); color: var(--lamp); }
+  .lead a { text-decoration: none; } .lead a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .pick { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem var(--g) 1.5rem; }
+  .pick button { min-height: 2.75rem; padding: 0.3rem 1.1rem; background: #ffffff1c; font-weight: 600; line-height: 1.1; transition: background-color 0.2s; }
+  .pick button:hover { background: #ffffff40; }
+  .pick [aria-pressed="true"] { background: var(--lamp); color: var(--ink); }
+
+  .table { margin: 0 clamp(0.5rem, 2vw, 2rem); padding: clamp(1.25rem, 2.8vw, 3rem) clamp(1rem, 2.4vw, 2.5rem) clamp(2rem, 3vw, 3.5rem); border: 0.8rem solid; border-color: #45413c #2a2724 #1a1816 #393531; background: radial-gradient(ellipse at 50% 30%, #fffdf4, #fdf3d9 70%, #efdfba); color: var(--ink); --focus: var(--leather); --rule: #1d141733; box-shadow: 0 0 5rem #ffe9b84a, inset 0 0 1.4rem #b98f4a5e; }
+  .room { padding-bottom: clamp(2.5rem, 4vw, 4.5rem); }
+  section { display: grid; grid-template-columns: clamp(5rem, 11vw, 11rem) minmax(0, 1fr); gap: 1.5rem clamp(1rem, 2vw, 2rem); }
+  section + section { margin-top: clamp(1.75rem, 3vw, 3rem); padding-top: clamp(1.75rem, 3vw, 3rem); border-top: 2px dashed #a8803c80; }
+  section h2 { font: 400 clamp(2.25rem, 4.2vw, 4.25rem) / 1 var(--display); letter-spacing: -0.03em; color: var(--leather); }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: clamp(1rem, 2vw, 2rem); }
+  li { display: grid; transition: transform 0.4s var(--ease); }
+  li a { display: flex; flex-direction: column; padding: 1.4rem 1.2rem 1.3rem; border-radius: 0.45rem; background: linear-gradient(135deg, #fff, #e9e6e0); line-height: 1.32; text-decoration: none; box-shadow: 0 1px 1px #0005, 0 0.6rem 0.9rem -0.2rem #5a42188c; transition: box-shadow 0.4s; }
+  .film { display: block; overflow: hidden; border-radius: 0.12rem; background: #17120e; box-shadow: 0 0 0 0.35rem #17120e, 0 0 0 0.45rem #0003; }
+  .film :global(img) { width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; transition: scale 0.8s var(--ease); }
+  .film :global(img.poster) { object-fit: contain; background: #17120e; }
+  .small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: 1.15rem; font: 400 1rem / 1.3 var(--typed); color: #5c4d49; }
+  .small span:last-child { color: var(--leather); font-weight: 700; }
+  li b { margin-top: 0.4rem; font: 400 clamp(1.25rem, 1.5vw, 1.5625rem) / 1.14 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+  .sum { margin-top: 0.5rem; font-size: 1.0625rem; color: #5c4d49; }
+  .r0 { transform: rotate(-0.9deg); } .r1 { transform: rotate(0.7deg); } .r2 { transform: rotate(-0.4deg); } .r3 { transform: rotate(1deg); }
+  li:has(a:hover), li:has(a:focus-visible) { transform: translateY(-0.6rem); }
+  li a:hover { box-shadow: 0 1px 1px #0004, 0 1.6rem 1.6rem -0.4rem #5a42188c; }
+  li a:hover .film :global(img) { scale: 1.05; }
+  @media (min-width: 80rem) { ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.75rem clamp(0.9rem, 1.3vw, 1.5rem); } li a { padding: 1.2rem 1rem; } }
+  /* A year with one slide so far: laid out wide. */
+  @media (min-width: 62rem) {
+    .one { grid-template-columns: minmax(0, 60rem); }
+    .one a { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 2rem; padding: 1.4rem 1.8rem 1.4rem 1.4rem; }
+    .one .film { grid-row: 1 / 5; } .one .small { grid-row: 1; align-self: end; } .one b { font-size: clamp(1.75rem, 2.5vw, 2.5rem); } .one .sum { grid-row: 3; font-size: 1.25rem; line-height: 1.4; }
+  }
+  @media (prefers-reduced-motion: no-preference) { .screen { animation: on 1.2s var(--ease) both; } @keyframes on { from { filter: blur(9px) brightness(1.7); opacity: 0; } } }
+  @media (max-width: 61.99rem) { .top { grid-template-columns: minmax(0, 1fr); } .words { order: -1; } .screen { max-height: none; } .words { gap: 1.25rem; } }
+  @media (max-width: 47.99rem) { section { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+  /* Shown by the script. Its room is kept until then, so nothing below it moves. */
+  [data-wait] { visibility: hidden; }
+  @media (scripting: none) { [data-wait] { display: none !important; } }
+</style>

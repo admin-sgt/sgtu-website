@@ -1,8 +1,9 @@
 ---
 /** Six departments, one body: each opens the anatomy it works on. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { departments } from "../content";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 const whole = ["sports", "community"];
 ---
 <section class="departments on-deep" id="departments" aria-labelledby="departments-title" data-departments>
@@ -15,7 +16,7 @@ const whole = ["sports", "community"];
       <article id={`dept-${d.id}`} aria-labelledby={`name-${d.id}`}>
         <figure>
           <div class:list={["model", !whole.includes(d.id) && "fade"]} data-model={d.id} data-name={d.shows}>
-            <Image src={pic(`render/dept-${d.id}-still`)} alt={d.shows} widths={[480, 800]} sizes="(min-width: 64rem) 42vw, 90vw" />
+            <Image src={pic(`render/dept-${d.id}-still`)} alt={d.shows} widths={steps(480, 800)} sizes="(min-width: 38rem) 34rem, 90vw" />
             <canvas hidden></canvas>
             <output aria-live="polite"></output>
           </div>
@@ -87,6 +88,7 @@ const whole = ["sports", "community"];
 </style>
 
 <script>
+  import { heavy } from "@/scripts/slow";
   const box = document.querySelector<HTMLElement>("[data-departments]")!;
   const list = box.querySelector<HTMLElement>("[role=tablist]")!, tabs = [...list.querySelectorAll<HTMLButtonElement>("[role=tab]")], panels = [...box.querySelectorAll<HTMLElement>("article")];
   const wide = matchMedia("(min-width: 64rem)");
@@ -96,7 +98,7 @@ const whole = ["sports", "community"];
   const load = (i: number) => {
     const old = models.get(i); if (old) return old;
     const model = panels[i]!.querySelector<HTMLElement>(".model")!, canvas = model.querySelector("canvas")!, out = model.querySelector("output")!, layers = panels[i]!.querySelector<HTMLElement>(".layers");
-    const made = import("../three/departments").then(async ({ department }) => {
+    const made = heavy(() => import("../three/departments")).then(async ({ department }) => {
       canvas.hidden = false;
       const m = await department(canvas, model.dataset.model!, model.dataset.name!, (name) => { if (out.textContent !== name) out.textContent = name; });
       m.view.settle(); model.classList.add("ready"); ready.add(i);

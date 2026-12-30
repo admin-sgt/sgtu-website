@@ -8,6 +8,9 @@
  */
 @import "@fontsource-variable/commissioner/wght.css";
 @import "@fontsource-variable/stix-two-text/wght-italic.css";
+/* Only the characters this school needs beyond the basic set, a kilobyte or two in place of the full extended font. */
+@font-face { font-family: "Commissioner Variable"; font-weight: 100 900; font-style: normal; font-display: swap; src: url("../lib/fonts/commissioner-rupee.woff2") format("woff2-variations"); unicode-range: U+20B9; }
+@font-face { font-family: "Commissioner Variable"; font-weight: 100 900; font-style: normal; font-display: swap; src: url("../lib/fonts/commissioner-signs.woff2") format("woff2-variations"); unicode-range: U+2080-2089, U+2190, U+2192, U+2197; }
 
 .agri {
   --forest: #183821;

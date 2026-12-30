@@ -1,16 +1,20 @@
 ---
+import { getImage } from "astro:assets";
+import { steps } from "@/lib/steps";
 import { pic } from "../pic";
 import Contours from "../Contours.astro";
 import { session } from "@/data/admission-open";
 import { site } from "@/data/site";
 import { departments } from "../content";
 import { atoms, bonds, finish, radii } from "../caffeine";
-const portrait = pic("labs/environmental");
+const photo = pic("labs/environmental");
+const sizes = "(max-width: 59.99rem) 135vw, max(89vw, 78rem)";
+const portrait = await getImage({ src: photo, format: "webp", quality: 82, widths: steps(640, 1000, 1600, 2400), sizes });
 ---
 <section class="hero on-bench" aria-labelledby="hero-title" data-hero>
   <div class="stage">
     <div class="portrait" data-live>
-      <img src={portrait.src} width={portrait.width} height={portrait.height} alt="A student preparing a sample in the environmental science laboratory" fetchpriority="high" />
+      <img src={portrait.src} srcset={portrait.srcSet.attribute} sizes={sizes} width={photo.width} height={photo.height} alt="A student preparing a sample in the environmental science laboratory" fetchpriority="high" />
     </div>
     <Contours />
     <div class="say">
@@ -104,7 +108,8 @@ const portrait = pic("labs/environmental");
   }
 </style>
 <script>
-  import { mount } from "../molecule";
+  import { light, painted } from "@/scripts/slow";
   const canvas = document.querySelector<HTMLCanvasElement>("[data-molecule]");
-  if (canvas) mount(canvas);
+  // The drawn molecule is there from the start; the solid one takes its place once the page has loaded.
+  if (canvas && !light) painted().then(() => import("../molecule")).then(({ mount }) => mount(canvas)).catch(() => {});
 </script>

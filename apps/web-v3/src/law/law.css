@@ -10,6 +10,8 @@
  * reads easily. Headings are its bold; there is no second face and no italic.
  */
 @import "@fontsource-variable/stix-two-text/index.css";
+/* Only the characters this school needs beyond the basic set, a kilobyte or two in place of the full extended font. */
+@font-face { font-family: "STIX Two Text Variable"; font-weight: 400 700; font-style: normal; font-display: swap; src: url("../lib/fonts/stix-two-text-rupee.woff2") format("woff2-variations"); unicode-range: U+20B9; }
 
 @font-face {
   font-family: "STIX Fallback";

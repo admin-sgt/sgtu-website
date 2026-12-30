@@ -1,8 +1,13 @@
 ---
+import { getImage } from "astro:assets";
+import { steps } from "@/lib/steps";
 import { departments } from "../content";
 import { pic } from "../pic";
 import { programmes } from "../programmes";
 import { observations } from "../worlds/observations";
+const sizes = "(min-width: 60rem) 110vw, 180vw";
+// The lens enlarges the photograph 1.8 times, so one file sharp enough for the lens serves both.
+const shots = Object.fromEntries(await Promise.all(departments.map(async (d) => [d.id, await getImage({ src: pic(`labs/${d.photo}`), format: "webp", quality: 82, widths: steps(900, 1300, 1800, 2400), sizes })] as const)));
 ---
 <section class="departments" id="departments" aria-labelledby="departments-title" data-departments>
   <h2 class="sr" id="departments-title">Departments and laboratories</h2>
@@ -11,6 +16,7 @@ import { observations } from "../worlds/observations";
   </div>
   {departments.map(d => {
     const photo = pic(`labs/${d.photo}`);
+    const { src, srcSet } = shots[d.id]!, file = { src, srcset: srcSet.attribute, sizes };
     const courses = programmes.filter(p => p.dept === d.id);
     const points = observations[d.id];
     return (
@@ -40,8 +46,8 @@ import { observations } from "../worlds/observations";
           </div>
         </div>
         <figure>
-          <img src={photo.src} alt={d.alt} width={photo.width} height={photo.height} loading="lazy" />
-          <div class="lens" aria-hidden="true"><img src={photo.src} alt="" loading="lazy" /></div>
+          <img {...file} alt={d.alt} width={photo.width} height={photo.height} loading="lazy" />
+          <div class="lens" aria-hidden="true"><img {...file} alt="" loading="lazy" /></div>
           <figcaption>Drag to inspect</figcaption>
         </figure>
       </article>

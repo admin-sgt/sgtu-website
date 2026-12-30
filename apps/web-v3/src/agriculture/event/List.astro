@@ -1,0 +1,25 @@
+---
+/** A list from a story, set by what it holds: people, named items, short terms or sentences. */
+import { shapeOf, split } from "./shape";
+type Props = { items: string[] };
+const { items } = Astro.props;
+const shape = shapeOf(items);
+---
+{shape === "people" || shape === "named"
+  ? <ul class="named" data-thirds={items.length % 4 === 1 || undefined}>{items.map((t) => { const [name, rest] = split(t, shape); return <li><b>{name}</b><span>{rest}</span></li>; })}</ul>
+  : <ul class:list={[shape, { long: items.length > 6 }]}>{items.map((t) => <li>{t}</li>)}</ul>}
+
+<style>
+  .named { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.5rem clamp(1.25rem, 2.2vw, 2.25rem); }
+  @media (min-width: 60rem) { .named[data-thirds] { grid-template-columns: repeat(auto-fit, minmax(max(17rem, 30%), 1fr)); } }
+  .named li { display: grid; align-content: start; gap: 0.3rem; padding-top: 0.85rem; border-top: 2px solid var(--leaf); }
+  .named b { font-weight: 640; line-height: 1.3; }
+  .named span { line-height: 1.55; }
+  .named span::first-letter { text-transform: uppercase; }
+  .terms { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .terms li { padding: 0.5rem 1rem; border-radius: 2rem; background: #fff; border: 1px solid #3b6b2266; line-height: 1.35; }
+  .lines { display: grid; gap: 0.6rem; }
+  .lines.long { grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 0.7rem clamp(1.25rem, 2.2vw, 2.25rem); }
+  .lines li { position: relative; padding-left: 1.5rem; }
+  .lines li::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 0.85rem; height: 0.6rem; border-radius: 0 100% 0 100%; background: var(--leaf); }
+</style>

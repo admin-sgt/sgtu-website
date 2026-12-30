@@ -1,0 +1,37 @@
+---
+import Image from "@/components/Photo.astro";
+import Shell from "@/physiotherapy/Shell.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import Model from "@/physiotherapy/parts/Model.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import Prose from "@/physiotherapy/parts/Prose.astro";
+import { articles, blogPath, type Article } from "@/physiotherapy/data/articles";
+import { pic } from "@/physiotherapy/pic";
+export const getStaticPaths = () => articles.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+type Props = { a: Article & { href: string } };
+const { a } = Astro.props;
+const others = articles.filter((o) => o.slug !== a.slug), url = new URL(a.href, Astro.site).href, shots = [...(a.photo ? [a.photo] : []), ...(a.gallery ?? [])];
+---
+<Shell title={a.title} description={a.summary} path={a.href} within="research" trail={[{ label: "Articles", href: blogPath }]} about={[{ "@type": "Article", "@id": url, url, headline: a.title, description: a.summary, datePublished: a.date }]}>
+  <article>
+    <header class="on-deep">
+      <div><Crumbs trail={[{ label: "Articles", href: blogPath }]} /><h1>{a.title}</h1><p class="lead">{a.summary}</p><p class="soft">{a.by && <>{a.by}<br /></>}{a.when}</p></div>
+      <Model id={a.model} shows={a.shows} first />
+    </header>
+    <div class="body on-sheet">
+      <Prose text={a.text} />
+      <aside>
+        {shots.map((g) => <Image src={g.src} alt={g.alt} widths={[g.src.width]} sizes="(min-width: 64rem) 32vw, 100vw" />)}
+        <h2 class="head">Other articles</h2>
+        <ul>{others.map((o) => <li><Image src={pic(`render/dept-${o.model}-still`)} alt="" width={160} /><a href={o.href}>{o.title}</a></li>)}</ul>
+      </aside>
+    </div>
+  </article>
+  <More anatomy />
+</Shell>
+<style>
+  header { --tall: calc(var(--room) - 9rem); display: grid; gap: 1rem var(--gap); padding: 1.25rem var(--g); background: radial-gradient(60rem 40rem at 72% 45%, #1c4d47, var(--deep) 75%); } header > div { display: grid; gap: 1rem; align-content: center; } h1 { font: 500 clamp(2.4rem, 1.2rem + 4.4vw, 5.6rem) / 1 var(--display); letter-spacing: -0.045em; text-wrap: balance; } header p { max-width: 32em; }
+  .body { display: grid; gap: 2.5rem var(--gap); padding: clamp(2.25rem, 4.5vw, 4rem) var(--g); } aside { display: grid; gap: 0.75rem; align-content: start; } aside > :global(picture > img) { width: 100%; } aside .head { margin-top: 0.75rem; }
+  li { position: relative; display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; align-items: center; padding-block: 0.6rem; border-top: 1px solid var(--rule); } li :global(img) { width: 5rem; height: 5rem; object-fit: contain; background: var(--drape); } li a { font: 560 1.2rem / 1.25 var(--display); text-decoration: none; } li a::after { content: ""; position: absolute; inset: 0; } li a:hover { text-decoration: underline; }
+  @media (min-width: 64rem) { header { grid-template-columns: 55fr 45fr; } .body { grid-template-columns: 7fr 4fr; column-gap: 7vw; } }
+</style>

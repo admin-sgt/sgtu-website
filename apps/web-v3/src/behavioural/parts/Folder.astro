@@ -1,0 +1,33 @@
+---
+/** A programme's file: a manila folder with its name on the tab and a photograph clipped to the front. It lifts when pointed at. */
+import Image from "@/components/Photo.astro";
+import type { ProgrammePage } from "../pages";
+import { pic } from "../pic";
+type Props = { p: ProgrammePage; heading?: "h2" | "h3"; at?: number };
+const { p, heading: H = "h3", at = 0 } = Astro.props;
+---
+<a class={`folder t${at % 4}`} href={p.href}>
+  <span class="tab">{p.length}</span>
+  <span class="face">
+    <span class="photo"><Image src={pic(`programmes/${p.id}`)} alt="" width={520} height={347} sizes="(max-width: 48rem) 88vw, 24rem" quality={82} class="fill" /></span>
+    <H><span class="deg">{p.title}</span> {p.subject}</H>
+    <span class="foot"><span>{p.fee} a year</span>{p.rci && <span class="rci">RCI recognised</span>}</span>
+  </span>
+</a>
+
+<style>
+  .folder { position: relative; display: grid; grid-template-rows: auto 1fr; height: 100%; color: var(--ink); text-decoration: none; transition: translate 0.45s var(--ease); --focus: var(--ink); }
+  .tab { justify-self: start; min-width: 48%; margin-left: var(--in, 0); padding: 0.6rem 1.2rem 0.3rem; white-space: nowrap; background: linear-gradient(#efd6a5, #e6c891); font: 400 1rem / 1.2 var(--typed); clip-path: polygon(0.6rem 0, calc(100% - 0.6rem) 0, 100% 100%, 0 100%); }
+  .t1 { --in: 16%; } .t2 { --in: 34%; } .t3 { --in: 50%; }
+  .face { display: flex; flex-direction: column; padding: 1rem 1rem 1.1rem; background: linear-gradient(100deg, #ecd2a0, var(--manila) 30%, #dfbf86); box-shadow: 0 1px 2px #0004, 0 1.2rem 1.5rem -0.7rem #1d141799; }
+  /* The papers inside, seen when the folder is lifted. */
+  .folder::before { content: ""; position: absolute; z-index: -1; inset: 2.2rem 0.5rem auto; height: 60%; background: var(--card); box-shadow: 0 1px 2px #0004; transition: translate 0.45s var(--ease), rotate 0.45s; }
+  .photo { position: relative; display: block; aspect-ratio: 1.5; margin-bottom: 0.9rem; border: 0.4rem solid #fbf8f2; background: #fff; box-shadow: 0 1px 3px #0006; rotate: -0.8deg; }
+  .photo::after { content: ""; position: absolute; right: 12%; top: -1rem; width: 0.8rem; height: 2.5rem; border: 2px solid #6e7678; border-radius: 1rem; box-shadow: 1px 1px 1px #0005; }
+  h2, h3 { font: 400 clamp(1.25rem, 1.05rem + 0.75vw, 1.6875rem) / 1.12 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+  .deg { color: var(--leather-2); }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; margin-top: auto; padding-top: 0.9rem; font-size: 1.0625rem; font-weight: 550; line-height: 1.3; }
+  .rci { color: var(--leather-2); font: 700 1rem / 1.3 var(--typed); }
+  .folder:hover, .folder:focus-visible { translate: 0 -0.7rem; }
+  .folder:hover::before, .folder:focus-visible::before { translate: 0 -1.5rem; rotate: 1deg; }
+</style>

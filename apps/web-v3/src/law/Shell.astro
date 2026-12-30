@@ -4,6 +4,7 @@
  * masthead, footer and assistant every page shares; .law holds the school's subheader and this page's design.
  */
 import Base from "@/layouts/Base.astro";
+import { describe, headline } from "@/lib/school-schema";
 import Subheader from "./Subheader.astro";
 import "./law.css";
 
@@ -12,10 +13,12 @@ type Props = {
   /** On the school's inner pages: the homepage section this page belongs to. */
   within?: string;
   noindex?: boolean;
+  /** A news story. */
+  article?: boolean;
 };
-const { title, description, name, path, within, noindex = false } = Astro.props;
+const { title, description, name, path, within, noindex = false, article = false } = Astro.props;
 ---
-<Base title={title} description={description} path={path} noindex={noindex}>
+<Base title={headline(title, name)} description={describe(description, name)} path={path} type={article ? "article" : "website"} noindex={noindex}>
   <slot name="head" slot="head" />
   <div class="law">
     <Subheader name={name} within={within} />

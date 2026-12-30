@@ -1,0 +1,29 @@
+---
+/** The foot of every inner page: apply, the faculty's other pages, and the credit for the anatomy where it is used. */
+import { session } from "@/data/admission-open";
+import { site } from "@/data/site";
+import { pages } from "../content";
+type Props = { /** The page shows the anatomical models. */ anatomy?: boolean };
+const { anatomy } = Astro.props;
+const here = Astro.url.pathname.replace(/\.html$|\/$/, "");
+---
+<section class="closing on-clot" aria-labelledby="more-title">
+  <div class="apply">
+    <h2 class="title" id="more-title">Learn to help people move</h2>
+    <p>Admission for {session.replace("-", "–")} is open.</p>
+    <p class="doors"><a class="act" href={site.applyUrl}>Apply now</a><a class="go" href={site.tollFreeHref}>Call {site.tollFree}</a></p>
+  </div>
+  <nav aria-label="More of the faculty"><ul>{pages.map((p) => <li><a href={p.href} aria-current={p.href === here ? "page" : undefined}>{p.label}</a></li>)}</ul></nav>
+  {anatomy && <p class="note credit">Illustrative anatomy, not patient imaging. Models adapted from human-muscle-rig © 2026 Robin Neubauer and BodyParts3D © The Database Center for Life Science, both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>}
+</section>
+<style>
+  .closing { display: grid; gap: 2rem var(--gap); padding: clamp(2.5rem, 4.5vw, 4rem) var(--g) 1.75rem; }
+  .title { max-width: 9em; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.9rem); }
+  .apply > p { margin-top: 1rem; } .doors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; }
+  ul { columns: 2; column-gap: var(--gap); }
+  li { break-inside: avoid; border-top: 1px solid var(--rule); }
+  li a { display: block; padding-block: 0.7rem; font: 560 clamp(1.05rem, 0.95rem + 0.5vw, 1.4rem) / 1.25 var(--display); text-decoration: none; transition: padding 0.3s var(--ease); }
+  li a:hover { padding-left: 0.6rem; text-decoration: underline; } li a[aria-current] { color: var(--soft); }
+  @media (min-width: 64rem) { .closing { grid-template-columns: 5fr 6fr; align-items: center; } .credit { grid-column: 1 / -1; } }
+  @media (prefers-reduced-motion: reduce) { li a { transition: none; } }
+</style>

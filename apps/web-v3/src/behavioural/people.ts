@@ -1,8 +1,7 @@
 /** The Dean, the teaching staff and the distinguished professors, from sgtuniversity.ac.in/bhs/about and each person’s own page, read 29 Dec 2026. */
-import { live } from "@/data/site";
 
 export type Member = { id: string; name: string; role: string; studies: string; degree: string; page?: string };
-const p = (id: string, name: string, role: string, degree: string, studies: string, page: string | null = id): Member => ({ id, name, role, degree, studies, page: page ? live(`/bhs/professors/${page}.html`) : undefined });
+const p = (id: string, name: string, role: string, degree: string, studies: string, page: string | null = id): Member => ({ id, name, role, degree, studies, page: page ? `/bhs/professors/${page}` : undefined });
 
 /** From sgtuniversity.ac.in/bhs/meet-the-dean. The page is a profile; it carries no message to quote. */
 export const dean = {
@@ -39,7 +38,7 @@ export const staff: { department: string; members: Member[] }[] = [
     members: [
       p("vikas-sharma", "Dr Vikas Sharma", "Associate Professor and Head", "Ph.D., University of Delhi", "Insomnia, psychological interventions and optimism", "dr-vikas-sharma"),
       p("kaptan-singh-sengar", "Prof. (Dr) Kaptan Singh Sengar", "Professor", "Ph.D., M.Phil., Central Institute of Psychiatry", "Mental health", "dr-kaptan-singh-sengar"),
-      p("randhir-singh-yadava", "Brig. (Retd) Randhir Singh Yadava", "Assistant Professor", "M.Phil., SGT University", "Well-being, personality and individual differences", "brig-(retd)-randhir-singh-yadava"),
+      p("randhir-singh-yadava", "Brig. (Retd) Randhir Singh Yadava", "Assistant Professor", "M.Phil., SGT University", "Well-being, personality and individual differences", "brig-randhir-singh-yadava"),
       p("megha-sharma", "Ms Megha Sharma", "Assistant Professor", "M.Phil., IHBAS, University of Delhi", "Child and adolescent psychopathology"),
       p("vanshika-beri", "Ms Vanshika Beri", "Assistant Professor", "M.Phil., UGC NET", "Mental health of care providers", "ms-vanshika-beri"),
       p("shivangi-agrawal", "Ms Shivangi Agrawal", "Assistant Professor", "M.Phil., Clinical Psychology", "Personality, attachment and addiction", "ms-shivangi-agrawal"),
@@ -59,15 +58,15 @@ export const staff: { department: string; members: Member[] }[] = [
 export const member = (id: string) => staff.flatMap((s) => s.members).find((m) => m.id === id)!;
 
 export const distinguished = [
-  { name: "Dr Ramadhar Singh", at: "Amrut Mody School of Management, Ahmedabad" },
-  { name: "Prof. (Dr) S. L. Vaya", at: "Rashtriya Raksha University, Gandhinagar" },
-  { name: "Dr Manas K. Mandal", at: "Indian Institute of Technology Kharagpur" },
-  { name: "Dr Huseyin Cakal", at: "Keele University, United Kingdom" },
-  { name: "Dr Azizuddin Khan", at: "Indian Institute of Technology Bombay" },
-  { name: "Dr Aqeel Khan", at: "Universiti Teknologi Malaysia, Johor" },
-  { name: "Dr Nandita Babu", at: "University of Delhi" },
-  { name: "Prof. Purnima Singh", at: "Indian Institute of Technology Delhi" },
-  { name: "Prof. Mewa Singh", at: "University of Mysore" },
+  { id: "ramadhar-singh", name: "Dr Ramadhar Singh", at: "Amrut Mody School of Management, Ahmedabad" },
+  { id: "s-l-vaya", name: "Prof. (Dr) S. L. Vaya", at: "Rashtriya Raksha University, Gandhinagar" },
+  { id: "manas-k-mandal", name: "Dr Manas K. Mandal", at: "Indian Institute of Technology Kharagpur" },
+  { id: "huseyin-cakal", name: "Dr Huseyin Cakal", at: "Keele University, United Kingdom" },
+  { id: "azizuddin-khan", name: "Dr Azizuddin Khan", at: "Indian Institute of Technology Bombay" },
+  { id: "aqeel-khan", name: "Dr Aqeel Khan", at: "Universiti Teknologi Malaysia, Johor" },
+  { id: "nandita-babu", name: "Dr Nandita Babu", at: "University of Delhi" },
+  { id: "purnima-singh", name: "Prof. Purnima Singh", at: "Indian Institute of Technology Delhi" },
+  { id: "mewa-singh", name: "Prof. Mewa Singh", at: "University of Mysore" },
 ];
 
 /** Each member’s stated research interest, put as a question. */

@@ -24,6 +24,8 @@
 </style>
 
 <script>
+  import { loadTogether } from "@/scripts/row";
   // The second copy is only for the eye: its links stay out of the keyboard's way.
   for (const a of document.querySelectorAll<HTMLElement>(".loop ul[aria-hidden] a")) a.tabIndex = -1;
+  document.querySelectorAll(".loop").forEach(loadTogether);
 </script>

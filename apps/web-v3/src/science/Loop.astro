@@ -25,11 +25,11 @@ const { label, lap, back } = Astro.props;
 </style>
 
 <script>
-  // The second copy is only for the eye. Pictures load together as the row comes near, so none is blank as it slides in.
-  const near = new IntersectionObserver((all) => all.forEach((e) => { if (!e.isIntersecting) return; near.unobserve(e.target); e.target.querySelectorAll("img").forEach((i) => { i.loading = "eager"; }); }), { rootMargin: "700px" });
+  import { loadTogether } from "@/scripts/row";
+  // The second copy is only for the eye.
   document.querySelectorAll<HTMLElement>(".sci .loop").forEach((loop) => {
     loop.querySelectorAll<HTMLElement>("ul[aria-hidden] a").forEach((a) => { a.tabIndex = -1; });
     loop.addEventListener("focusout", (e) => { if (!loop.contains(e.relatedTarget as Node)) loop.scrollLeft = 0; });
-    near.observe(loop);
+    loadTogether(loop);
   });
 </script>

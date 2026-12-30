@@ -1,11 +1,12 @@
 ---
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { conference } from "../content";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 ---
 <section class="about on-plaster" id="about" aria-labelledby="about-title">
   <figure>
-    <Image src={pic("photo/spine-model")} alt="Four students in white coats compare a model of the spine with the back of a volunteer lying face down" widths={[640, 1000, 1500, 2000]} sizes="(min-width: 64rem) 58vw, 100vw" class="fill" />
+    <Image src={pic("photo/spine-model")} alt="Four students in white coats compare a model of the spine with the back of a volunteer lying face down" widths={steps(640, 1000, 1500, 2000)} sizes="(min-width: 64rem) 51vw, 100vw" class="fill" />
   </figure>
   <div class="say">
     <h2 class="title" id="about-title">Taught in the laboratory, tested on the ward</h2>

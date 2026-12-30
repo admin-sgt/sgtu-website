@@ -1,0 +1,93 @@
+---
+/** A department: the anatomy it works on, who it treats, how it teaches, and its people. */
+import Image from "@/components/Photo.astro";
+import { short } from "@/data/stories";
+import Shell from "@/physiotherapy/Shell.astro";
+import Passing from "@/physiotherapy/Passing.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import Model from "@/physiotherapy/parts/Model.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import { path } from "@/physiotherapy/content";
+import { units, type Unit } from "@/physiotherapy/data/wards";
+import { pic } from "@/physiotherapy/pic";
+import { steps } from "@/lib/steps";
+export const getStaticPaths = () => units.map((d, i) => ({ params: { slug: d.slug }, props: { d, prev: units.at(i - 1)!, next: units[(i + 1) % units.length]! } }));
+type Props = { d: Unit; prev: Unit; next: Unit };
+const { d, prev, next } = Astro.props;
+const rehab = d.id === "community", title = rehab ? d.name : `${d.name} Physiotherapy`;
+const [wide, ...pair] = d.shots, url = new URL(d.href, Astro.site).href;
+---
+<Shell title={title} description={short(d.about)} path={d.href} within="departments" photo={pic(`photo/${wide!.id}`)} alt={wide!.alt} trail={[{ label: "Departments", href: `${path}/departments` }]} about={[{ "@type": "Organization", "@id": url, url, name: `Department of ${title}`, description: d.about }]}>
+  <section class:list={["top on-deep", d.id]} aria-labelledby="page-title">
+    <Model id={d.id} shows={d.shows} first hint />
+    <div class="say">
+      <Crumbs trail={[{ label: "Departments", href: `${path}/departments` }]} />
+      <h1 id="page-title" class:list={[d.name.length > 16 && "long"]}>{d.name}{!rehab && <span> Physiotherapy</span>}</h1>
+      <p class="lead">{d.intro[0]}</p>
+      <p>{d.intro[1]}</p>
+      <a class="led" href={d.lead.href}><Image src={pic(`people/${d.lead.photo}`)} alt="" width={160} height={160} loading="eager" /><span>Led by<strong>{d.head}</strong></span></a>
+    </div>
+  </section>
+
+  <section class="sees on-clot" aria-labelledby="sees-title">
+    <h2 class="head" id="sees-title">{d.id === "sports" ? "What students learn to handle" : "What students learn to treat"}</h2>
+    <Passing label={`What ${d.name} covers`} speed={52}><ul>{d.sees.map((s) => <li>{s}</li>)}</ul></Passing>
+  </section>
+
+  <section class="shots on-sheet" aria-label="In practice">
+    <figure class="wide"><Image src={pic(`photo/${wide!.id}`)} alt={wide!.alt} widths={steps(700, 1200, 1800).filter((w) => w <= pic(`photo/${wide!.id}`).width)} sizes="(min-width: 64rem) 62vw, 100vw" /><figcaption>{wide!.say}</figcaption></figure>
+    {pair.map((s) => <figure><Image src={pic(`photo/${s.id}`)} alt={s.alt} widths={steps(500, 1000)} sizes="(min-width: 64rem) 38vw, 50vw" /><figcaption>{s.say}</figcaption></figure>)}
+  </section>
+
+  <section class="how on-plaster" aria-labelledby="how-title">
+    <h2 class="title" id="how-title">How it is taught</h2>
+    <ul class="ways">{d.learn.map((l) => <li><h3>{l.h}</h3><p>{l.p}</p></li>)}</ul>
+    <div class="aims"><h3 class="head">The department’s aims</h3><ul>{d.aims.map((a) => <li>{a}</li>)}</ul></div>
+    <div class="kit"><h3 class="head">What students work with</h3><p>{d.kit.map((k, i) => <>{i > 0 && <i aria-hidden="true"> / </i>}<span>{k}</span></>)}</p></div>
+  </section>
+
+  <section class="staff on-drape" aria-labelledby="staff-title">
+    <header><h2 class="title" id="staff-title">Who you will learn from</h2><a class="go" href={`${path}/our-team`}>The whole team</a></header>
+    <Passing label={`Faculty who work in ${d.name}`} speed={44}>
+      <ul>{d.staff.map((p) => <li><a href={p.href}><Image src={pic(`people/${p.photo}`)} alt="" width={360} height={360} draggable="false" /><h3>{p.name}</h3></a><p>{p.interests}</p></li>)}</ul>
+    </Passing>
+    <p class="track"><span>Specialise here: <strong>MPT in {d.name}</strong>, two years, {d.track}.</span><a class="act" href={`${path}/programmes/mpt-master-of-physiotherapy`}>See the MPT</a></p>
+  </section>
+
+  <nav class="turn" aria-label="Other departments">
+    {[prev, next].map((o, i) => <a class="on-deep" href={o.href}><Image src={pic(`render/dept-${o.id}-still`)} alt="" widths={steps(300, 600)} sizes="18rem" /><span>{i ? "Next department" : "Previous department"}<strong>{o.name}</strong></span></a>)}
+  </nav>
+  <More anatomy />
+</Shell>
+
+<style>
+  .top { --tall: calc(var(--room) - 3.5rem); display: grid; gap: 1rem var(--gap); padding: 1.25rem var(--g) 1.75rem; background: radial-gradient(60rem 40rem at 25% 45%, #1c4d47, var(--deep) 75%); }
+  .say { display: grid; gap: 1.1rem; align-content: center; } .say > p { max-width: 34em; }
+  h1 { font: 500 clamp(2.4rem, 11.5vw, 4rem) / 0.98 var(--display); letter-spacing: -0.045em; } h1 span { display: block; margin-top: 0.3em; font-size: 0.5em; line-height: 1.15; letter-spacing: -0.025em; color: var(--soft); }
+  /* The longest word of the five, kept inside a phone. */
+  .cardiopulmonary h1 { font-size: min(4rem, calc((100vw - 2 * var(--g)) / 8.1)); }
+  .led { display: flex; align-items: center; gap: 1rem; width: fit-content; margin-top: 0.4rem; text-decoration: none; line-height: 1.35; color: var(--soft); } .led :global(img) { width: 4.5rem; height: 4.5rem; object-fit: cover; } .led strong { display: block; color: var(--bone); font: 560 1.35rem / 1.25 var(--display); } .led:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+  .sees { padding-block: 1.5rem 1.25rem; } .sees .head { padding-inline: var(--g); font-size: 1.2rem; color: var(--soft); }
+  .sees li { padding-block: 0 0.16em; font: 480 clamp(2.2rem, 1.2rem + 4.4vw, 5.8rem) / 1.14 var(--display); letter-spacing: -0.045em; white-space: nowrap; } .sees li:nth-child(even) { color: #e3a893; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; } .shots .wide { grid-column: 1 / -1; }
+  .shots figure { position: relative; overflow: hidden; } .shots :global(img) { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 3 / 2; } .shots figcaption { position: absolute; left: 0; bottom: 0; max-width: 92%; padding: 0.45rem 1rem 0.45rem; background: var(--sheet); font-size: 0.9375rem; line-height: 1.35; }
+  .how { display: grid; gap: 1.75rem var(--gap); padding: clamp(2.5rem, 4.5vw, 4rem) var(--g); }
+  .ways { display: grid; gap: 1.25rem var(--gap); } .ways li { padding-top: 0.9rem; border-top: 4px solid var(--muscle); } .ways h3 { font: 500 clamp(1.6rem, 1.2rem + 1.4vw, 2.6rem) / 1.1 var(--display); letter-spacing: -0.03em; } .ways p { margin-top: 0.5rem; }
+  .aims li { padding-block: 0.6rem; border-top: 1px solid var(--rule); line-height: 1.4; } .aims ul { margin-top: 0.8rem; }
+  .kit p { margin-top: 0.8rem; font: 480 clamp(1.2rem, 1rem + 0.8vw, 1.75rem) / 1.35 var(--display); letter-spacing: -0.015em; } .kit i { color: var(--muscle); font-style: normal; }
+  .staff { padding-block: clamp(2.25rem, 4vw, 3.5rem) 0; } .staff header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; margin-bottom: 1.25rem; padding-inline: var(--g); } .staff .title { margin-right: auto; font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.9rem); }
+  .staff li { width: clamp(11rem, 15vw, 14rem); } .staff li a { text-decoration: none; } .staff li :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; } .staff li h3 { margin-top: 0.7rem; font: 560 1.2rem / 1.25 var(--display); } .staff li a:hover h3 { text-decoration: underline; } .staff li p { margin-top: 0.2rem; font-size: 0.9375rem; line-height: 1.4; color: var(--soft); }
+  .track { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1.75rem; padding: 1.1rem var(--g); background: var(--deep); font-size: 1.15rem; line-height: 1.4; } .track strong { font: 560 1.1em var(--display); }
+  .turn { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--drape); } .turn a { display: flex; align-items: center; gap: 1.25rem; min-height: 11rem; padding: 0.5rem var(--g); overflow: hidden; text-decoration: none; line-height: 1.35; color: var(--soft); } .turn a:last-child { flex-direction: row-reverse; text-align: right; }
+  .turn :global(img) { width: 9rem; height: 10.5rem; object-fit: contain; transition: transform 0.6s var(--ease); } .turn a:hover :global(img) { transform: scale(1.08); } .turn strong { display: block; font: 500 clamp(1.2rem, 0.8rem + 1.8vw, 2.4rem) / 1.12 var(--display); letter-spacing: -0.03em; color: var(--bone); }
+  @media (max-width: 47.99rem) { .turn a, .turn a:last-child { flex-direction: column; align-items: flex-start; justify-content: end; gap: 0.25rem; padding-block: 0.75rem 1.25rem; text-align: left; } .turn :global(img) { width: 6rem; height: 7rem; } }
+  @media (min-width: 40rem) { .ways { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 64rem) {
+    .top { grid-template-columns: 54fr 46fr; align-items: center; min-height: var(--room); }
+    h1 { font-size: clamp(3rem, 5.6vw, 6.6rem); } h1.long { font-size: clamp(2.6rem, 4.2vw, 4.8rem); }
+    .orthopaedics h1, .cardiopulmonary h1 { font-size: clamp(2.8rem, 5vw, 5.8rem); }
+    .shots { grid-template: minmax(0, 1fr) minmax(0, 1fr) / 62fr 38fr; height: min(46rem, 52vw); } .shots .wide { grid-area: 1 / 1 / 3 / 2; } .shots :global(img) { position: absolute; inset: 0; aspect-ratio: auto; }
+    .how { grid-template-columns: 1fr 1fr; } .how > .title, .ways { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .turn :global(img) { transition: none; } }
+</style>

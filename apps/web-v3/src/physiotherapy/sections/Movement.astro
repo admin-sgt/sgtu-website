@@ -1,8 +1,9 @@
 ---
 /** A seated leg bends as the page scrolls, read off a goniometer's scale drawn round the joint. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { knee } from "../content";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 
 // The scale is drawn over the model in the same 3:2 frame; the script moves it to the joint.
 const W = 1500, H = 1000, R = 330;
@@ -12,7 +13,7 @@ const ticks = Array.from({ length: 28 }, (_, i) => i * 5);
 <section class="knee on-plaster" id="movement" aria-labelledby="movement-title" data-knee>
   <div class="pin">
     <figure>
-      <Image src={pic("render/knee-still")} alt="A leg from the outer side, bent at the knee, showing the muscles of the thigh and calf" widths={[900, 1500]} sizes="(min-width: 64rem) 75vw, 120vw" />
+      <Image src={pic("render/knee-still")} alt="A leg from the outer side, bent at the knee, showing the muscles of the thigh and calf" widths={steps(900, 1500)} sizes="(min-width: 64rem) 75vw, (min-width: 40rem) 72vw, 118vw" />
       <canvas role="img" aria-label="The same leg, bending at the knee as the page scrolls"></canvas>
       <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         <g data-joint>
@@ -49,7 +50,7 @@ const ticks = Array.from({ length: 28 }, (_, i) => i * 5);
   .pin { position: relative; display: grid; gap: 1rem; padding-block: var(--air); overflow: clip; background: radial-gradient(70% 90% at 30% 40%, #f2f5f1, var(--plaster) 75%); }
   .live .pin { position: sticky; top: var(--collar); height: var(--room); padding: 0; }
   figure { position: relative; width: 118vw; aspect-ratio: 3 / 2; }
-  figure > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  figure > :is(canvas, svg), figure :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
   canvas { opacity: 0; } .ready canvas { opacity: 1; } .ready figure :global(img) { visibility: hidden; }
   figure svg { display: none; overflow: visible; }
   .ready svg { display: block; }
@@ -98,6 +99,7 @@ const ticks = Array.from({ length: 28 }, (_, i) => i * 5);
 </style>
 
 <script>
+  import { light } from "@/scripts/slow";
   // Bends the knee with the scroll: straight as the section settles, 135 degrees as it leaves.
   const box = document.querySelector<HTMLElement>("[data-knee]")!, pin = box.firstElementChild as HTMLElement, q = <T extends Element>(s: string) => box.querySelector<T>(s)!;
   const steps = [...box.querySelectorAll<HTMLElement>("[data-at]")], layers = [...box.querySelectorAll<HTMLButtonElement>("[data-layer]")], read = q<HTMLElement>("[data-read]"), sweep = q<SVGPathElement>("[data-sweep]"), arm = q<SVGLineElement>("[data-arm]"), joint = q<SVGGElement>("[data-joint]"), zeroed = q<SVGGElement>("[data-zero]"), R = 330;
@@ -113,6 +115,6 @@ const ticks = Array.from({ length: 28 }, (_, i) => i * 5);
     layers.forEach((b) => b.addEventListener("click", () => { layers.forEach((o) => o.setAttribute("aria-pressed", String(o === b))); m.muscle(b.dataset.layer === "muscle"); }));
     measure(); m.jump(m.angle); m.view.settle(); box.classList.add("ready"); addEventListener("scroll", measure, { passive: true }); addEventListener("resize", measure);
   };
-  // Without WebGL the section stays a page: the still picture and all four steps.
-  if (document.createElement("canvas").getContext("webgl2")) { box.classList.add("live"); steps[0]!.classList.add("now"); new IntersectionObserver(([e], o) => { if (e!.isIntersecting) { o.disconnect(); load().catch(() => box.classList.remove("live")); } }, { rootMargin: "900px" }).observe(box); }
+  // Without WebGL, or on a slow connection, the section stays a page: the still picture and all four steps.
+  if (!light && document.createElement("canvas").getContext("webgl2")) { box.classList.add("live"); steps[0]!.classList.add("now"); new IntersectionObserver(([e], o) => { if (e!.isIntersecting) { o.disconnect(); load().catch(() => box.classList.remove("live")); } }, { rootMargin: "900px" }).observe(box); }
 </script>

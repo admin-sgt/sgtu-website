@@ -25,11 +25,11 @@ export const seo = {
 /** The page's sections in order, as in the subheader. */
 export const contents = [
   { id: "careers", label: "Careers" },
+  { id: "research", label: "Research" },
   { id: "departments", label: "Departments" },
   { id: "study", label: "Programmes" },
   { id: "fieldwork", label: "Fieldwork" },
   { id: "faculty", label: "Faculty" },
-  { id: "research", label: "Research" },
   { id: "news", label: "News" },
   { id: "admission", label: "Admission" },
 ];
@@ -177,7 +177,7 @@ export const feeUrl = live("/assets/docs/fees/faculty-of-science.pdf");
 
 /** Answered from the programme pages: eligibility, fees and scholarships. */
 export const faqs = [
-  { q: "Who can apply for B.Sc. Forensic Science?", a: "Students with 10+2 in physics, chemistry and biology or mathematics, with English as a main subject and at least 60%." },
+  { q: "What are the eligibility criteria for B.Sc. Forensic Science?", a: "Students with 10+2 in physics, chemistry and biology or mathematics, with English as a main subject and at least 60%." },
   { q: "Do I need mathematics for B.Sc. Statistics & Data Science?", a: "Yes. Mathematics is a compulsory subject in your 10+2, with at least 60% overall." },
   { q: "Can I study here without a science degree?", a: "Yes. The PG Diploma in Environmental Sustainability and Climate Resilience is open to graduates of any discipline, and the MBA in Forensic Accounting and Fraud Investigation also takes commerce, management and law graduates." },
   { q: "What do the programmes cost?", a: "From ₹1,00,000 a year for the PG Diploma to ₹2,00,000 a year for the MBA. B.Sc. Forensic Science is ₹1,75,000 a year and a Ph.D. is ₹1,50,000 a year. Fees may change for the next session." },
