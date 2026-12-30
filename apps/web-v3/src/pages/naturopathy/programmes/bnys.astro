@@ -1,0 +1,93 @@
+---
+/** BNYS in full. It opens with the scene of the School's home page; then what one studies, what one can do afterwards, and how to get in. */
+import Icon from "@/components/Icon.astro";
+import { media } from "@/components/naturopathy/content";
+import Faq from "@/components/naturopathy/Faq.astro";
+import Scene from "@/components/naturopathy/Scene.astro";
+import Shelf from "@/components/naturopathy/Shelf.astro";
+import Shot from "@/components/naturopathy/Shot.astro";
+import { faq, nature, pages, programme as p } from "@/data/schools/naturopathy";
+import { site } from "@/data/site";
+import Cards from "@/naturopathy/Cards.astro";
+import Crumbs from "@/naturopathy/Crumbs.astro";
+import Pile from "@/naturopathy/Pile.astro";
+import Shell from "@/naturopathy/Shell.astro";
+import { story } from "@/naturopathy/team";
+const papers = [{ label: "Syllabus 2026", href: p.links.syllabus }, { label: "Exam scheme from 2025-26", href: p.links.scheme }, { label: "Scholarship policy 2026-27", href: p.links.scholarships }];
+const doors = [
+  { title: "The Wellness Center", text: "Clinical training with patients", href: pages.hospital, file: "photos/hospital-home.webp", alt: "A physician of the School in consultation with a patient", at: "60% 50%" },
+  { title: "The Yoga Center", text: "Practice in the yoga hall and on the Cultural Ground", href: pages.yoga, file: "photos/nys4.webp", alt: "A class stretches on mats in the yoga hall", at: "50% 62%" },
+];
+const trail = [{ label: "Programmes", href: pages.programmes }];
+const about = [
+  { "@type": "Course", name: p.title, description: p.overview, url: new URL(pages.bnys, Astro.site).href, provider: { "@id": `${new URL(pages.home, Astro.site).href}#school` }, educationalCredentialAwarded: p.short, coursePrerequisites: "10+2 with 50% aggregate in Physics, Chemistry and Biology taken together, with English" },
+  { "@type": "FAQPage", mainEntity: faq.items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Shell title="BNYS" name="BNYS" description="Bachelor of Naturopathy & Yogic Sciences (BNYS) at SGT University, Gurugram: 4.5 years and a one-year internship, ₹1,75,000 a year. Subjects year by year, eligibility, fees, syllabus and careers." path={pages.bnys} trail={trail} photo={media("photos/hospital-1.webp")} about={about}>
+  <section class="i-bnys shady" aria-labelledby="programme-title">
+    <div class="in"><Crumbs trail={trail} /></div>
+    <Scene own />
+  </section>
+  <section id="study" aria-labelledby="course-title"><Shelf /></section>
+
+  <section class="part shady" aria-labelledby="over-title">
+    <div class="in i-pair">
+      <div>
+        <h2 id="over-title">Naturopathy and medicine, side by side</h2>
+        <p class="i-text">{p.overview}</p>
+        <p class="i-text">{p.research}</p>
+      </div>
+      <figure class="lens"><Shot src={media("photos/hospital-4.webp")} alt="An acupuncture needle stands on a student’s forehead while hands steady the head" at="60% 40%" widths={[480, 800, 1200]} sizes="(min-width: 64rem) 40vw, 92vw" /></figure>
+    </div>
+    <div class="in i-works">
+      <h3>What naturopathy works with</h3>
+      <ul role="list">{nature.items.map((n) => <li><span class="i-stuff"><Shot src={media(n.file)} alt="" at={n.at} widths={[240, 480]} sizes="(min-width: 64rem) 14vw, 44vw" /></span><strong>{n.treatment}</strong><p>{n.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="part mist" aria-labelledby="able-title">
+    <div class="in i-pair i-turned">
+      <figure class="lens"><Shot src={media("photos/nys6.webp")} alt="BNYS interns take a visitor’s history at a health camp in Gurugram" at="50% 45%" widths={[480, 800, 960]} sizes="(min-width: 64rem) 40vw, 92vw" /></figure>
+      <div>
+        <h2 id="able-title">What you can do at the end</h2>
+        <ul role="list" class="i-points">{p.outcomes.map((o) => <li>{o}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="part i-cloth" aria-labelledby="work-title">
+    <div class="in">
+      <h2 id="work-title">Where it leads</h2>
+      <ul role="list" class="i-jobs">{p.careers.map((c) => <li>{c.replace("Research/ ", "Research / ")}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="places-title">
+    <div class="in">
+      <h2 id="places-title">Where you practise</h2>
+      <ul role="list" class="i-doors">{doors.map((d) => <li><span class="lens"><Shot src={media(d.file)} alt={d.alt} at={d.at} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 44vw, 92vw" /></span><h3><a href={d.href}>{d.title}</a></h3><p>{d.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section id="entry" class="i-desk dark" aria-labelledby="entry-title">
+    <div class="in i-entry">
+      <div>
+        <h2 id="entry-title">How to get in</h2>
+        <p class="lead">10+2 with 50% aggregate in Physics, Chemistry and Biology taken together, with English as one of the main subjects.</p>
+        <p>The fee is ₹1,75,000 a year (₹87,500 a semester). Scholarships follow the university’s policy.</p>
+        <p class="acts"><a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a><a class="way" href={p.links.procedure}>How to apply</a></p>
+      </div>
+      <div class="i-piles" data-books><Pile title="To read (PDF)" items={papers} /></div>
+    </div>
+  </section>
+
+  <section class="part mist" id="faq" aria-labelledby="faq-title"><Faq /></section>
+
+  <section class="part" aria-labelledby="practice-title">
+    <div class="in">
+      <h2 id="practice-title">BNYS students outside the classroom</h2>
+      <Cards items={["health-camp-navjyoti", "aim-2025", "field-visit-2025"].map(story)} />
+    </div>
+  </section>
+</Shell>

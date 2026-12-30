@@ -1,0 +1,56 @@
+---
+/**
+ * The mark beside a chapter's point: a tool of that subject, drawn like the pieces in About, with one part in the
+ * chapter's own colour (--tone). Decorative; page.ts has it drawn when it is first seen.
+ */
+type Props = { id: "shears" | "tag" | "shuttle" | "needle" | "model" | "portfolio" };
+const { id } = Astro.props;
+---
+<svg class="mark" viewBox="0 0 56 56" aria-hidden="true">
+  {id === "shears" && (
+    <>
+      <path class="line" pathLength="1" d="M36.6 39.4 17.4 5.2c-1.9 6.6.1 13 3.4 18.6l11.4 18.6" />
+      <path class="line tone" pathLength="1" d="M19.4 39.4 38.6 5.2c1.9 6.6-.1 13-3.4 18.6L23.8 42.4" />
+      <circle class="line" pathLength="1" cx="15.6" cy="45" r="6.6" /><circle class="line" pathLength="1" cx="40.4" cy="45" r="6.6" />
+      <circle class="dot" cx="28" cy="28.6" r="1.5" />
+    </>
+  )}
+  {id === "tag" && (
+    <g transform="rotate(16 28 28)">
+      <path class="line tone" pathLength="1" d="M21.5 15h13l6 6v28h-25V21z" />
+      <circle class="under" cx="28" cy="21.5" r="2.4" />
+      <path class="line" pathLength="1" d="M28 21.5C25 14 21.5 9 27 4.5c5.5-3.5 9 2.5 5.5 7.5-1.7 2.5-3.5 5.5-4.5 9.5" />
+      <path class="line" pathLength="1" d="M21.5 34.5h13M21.5 40.5h8" />
+    </g>
+  )}
+  {id === "shuttle" && (
+    <g transform="rotate(-24 28 28)">
+      <path class="line tone" pathLength="1" d="M1.5 28C13 16.5 43 16.5 54.5 28 43 39.5 13 39.5 1.5 28Z" />
+      <rect class="under line" pathLength="1" x="14" y="23" width="28" height="10" rx="5" />
+      <path class="line" pathLength="1" d="M19 28h3M34 28h3M22 25.2h12v5.6H22zM25 25.2v5.6M28 25.2v5.6M31 25.2v5.6" />
+      <path class="line" pathLength="1" d="M32 30.8c2 8 8 9 9.5 14.5" />
+    </g>
+  )}
+  {id === "needle" && (
+    <>
+      <path class="line" pathLength="1" d="M42.5 13.5c8-6 11.5 5.5 3 9.5-11 5-19.5-4.5-11.5-9 10.5-5.5 18.5 14 5.5 23.5C32 43 25 38.5 19 44.5c-3 3-1.5 6.5 2.5 6.5" />
+      <path class="line tone" pathLength="1" d="M5 51 40.6 11.8c1.5-1.7 3.6-1.7 4.8-.6s1.3 3.2-.4 4.8z" />
+      <path class="line" pathLength="1" d="m40.5 16.5 2.5-2.7" />
+    </>
+  )}
+  {id === "model" && (
+    <>
+      <path class="line" pathLength="1" d="M5 14V5h9M42 5h9v9M51 42v9h-9M14 51H5v-9" />
+      <path class="tone bare" d="M28 28 41 20.5v15L28 43z" />
+      <path class="line" pathLength="1" d="M28 13 41 20.5v15L28 43l-13-7.5v-15zM15 20.5 28 28l13-7.5M28 28v15" />
+    </>
+  )}
+  {id === "portfolio" && (
+    <>
+      <path class="line" pathLength="1" d="m13 17-3.5-9.5L41 4l4 13" />
+      <path class="line tone" pathLength="1" d="M4.5 17h47v31h-47z" />
+      <path class="under line" pathLength="1" d="M4.5 27.5V17H15zM51.5 27.5V17H41z" />
+      <path class="line" pathLength="1" d="M22 17v5.5h12V17M23.5 35.5h9" />
+    </>
+  )}
+</svg>

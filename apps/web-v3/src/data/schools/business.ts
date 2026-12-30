@@ -17,13 +17,27 @@
  *   brochures' alumni work. Left out: the seal of the University of California, which the home page
  *   shows among the companies.
  * - Akshay Mattas: the 2026 brochure says Consultant, MeitY; the alumni page says Genpact. We use the brochure.
+ * - Partners, checked 29 Dec 2026. The first four are the school's own; the others are SGT University's, from the
+ *   partners shown on sgtuniversity.ac.in/office-of-external-affairs and the agreements in force in its register,
+ *   iqac1.sgtuniversity.ac.in/mou.html. The second group is countries it knows only through people, each from a page of
+ *   the official site. Deloitte, KPMG in India and SGT Hospital, who shape the MBAs, are in the hero and in "Learn it at work". Left out: agreements that have ended with nothing after them (Turkey, Ukraine), and
+ *   the National Academy of Art, Sofia, whose logo the School of Design's page shows without saying why.
+ *   Israel, the Czech Republic, the UAE and the Philippines rest on the partners page alone: the register has no
+ *   agreement in force with those universities. The four without a logo here (France, Canada, Ghana, Benin) and the
+ *   companies in Singapore, Mauritius and Thailand are in the register.
  */
+import hero from "@/media/schools/business/mba-students.jpg";
 import type { School } from "./types";
 import { asset } from "./format";
 import { live } from "@/data/site";
 import { alumniUrl, placementsUrl } from "@/data/admissions";
-import hero from "@/media/management-discussion.jpg";
 import keele from "@/media/partners/keele-university.webp";
+import iirf from "@/media/schools/design/accreditations/iirf.webp";
+import ugc from "@/media/schools/design/accreditations/ugc.webp";
+import haryana from "@/media/schools/design/accreditations/government-of-haryana.webp";
+import iso from "@/media/schools/design/accreditations/iso.webp";
+import aiu from "@/media/schools/design/accreditations/aiu.webp";
+import qsIGauge from "@/media/schools/design/accreditations/qs-i-gauge.webp";
 
 const cm = (p: string) => live(`/cm/${p}`);
 const img = (p: string) => asset(`/assets/images/faculty/commerce-&-management/${p}`);
@@ -38,8 +52,9 @@ export const businessSchool: School = {
   hero: {
     title: "Lead with *judgement*.",
     text: "BBA, B.Com., MBA and Ph.D. in Gurugram, with MBAs shaped by Deloitte, KPMG in India and SGT Hospital, and exchanges with universities in the UK, the US and Malaysia.",
-    photo: { src: hero, alt: "Management students in a group discussion" },
-    badges: ["MBAs with Deloitte and KPMG in India", "Partner universities in 3 countries", "NAAC A+ university"],
+    // From the official MBA brochure (gbs.pdf), which the school's own MBA pages link to and the Global Business School shares.
+    photo: { src: hero, alt: "Eight students in SGT blazers smile at the camera, two of them with laptops in their arms" },
+    badges: ["MBAs with Deloitte and KPMG in India", "Partners in 23 countries", "NAAC A+ university"],
   },
   sections: [
     {
@@ -75,8 +90,6 @@ export const businessSchool: School = {
         phd: "Doctoral research in commerce and management, under UGC norms.",
       },
       links: [
-        { label: "Undergraduate brochure (PDF)", href: live("/assets/brochures-2026/cm-ii.pdf") },
-        { label: "MBA brochure (PDF)", href: live("/assets/brochures-2026/gbs.pdf") },
         { label: "Fees and scholarships", href: "/admissions#money-title" },
       ],
     },
@@ -138,12 +151,22 @@ export const businessSchool: School = {
       title: "Conclaves, clubs and a *fest*.",
       text: "Debate the Union Budget with economists, meet founders at the Entrepreneurship Conclave, run a club or put on AURA, the school's own fest.",
       items: [
-        { photo: { src: img("home/cm-event.webp"), alt: "" }, meta: "Fest", title: "AURA", text: "The commerce and management fest: IPL auction, a fashion show, street theatre and more." },
         { photo: { src: asset("/assets/images/life-at-sgt/news-and-events/job-seekers2.webp"), alt: "" }, meta: "February 2026", title: "Union Budget Conclave", text: "From job seekers to job creators: the 2026 Budget and Viksit Bharat@2047.", href: live("/life-at-sgt/news-and-events/from-job-seekers-to-job-creators") },
-        { photo: { src: img("home/cm-event7.webp"), alt: "" }, meta: "Industry visits", title: "Markets up close", text: "Visits to the Bombay Stock Exchange and companies across the NCR." },
+        {
+          // A session of the centre on investing, September 2025, and the Marketing Club's "Brand the Unbranded", November 2024.
+          icon: "users", title: "Clubs and the Corporate Connect Centre", text: "A finance club, HR meets and industry talks, run with students.",
+          photo: { src: img("news-and-events/rollercoaster3.webp"), alt: "A speaker talks to a hall full of students" },
+          more: [{ src: img("news-and-events/brand-the-unbranded.webp"), alt: "Students at the tea stall they set up for the Marketing Club" }],
+        },
+        {
+          // The street play is at AURA 2025: the stalls behind it are the sponsors named on the fest's banner, which is in the second photo.
+          meta: "Fest", title: "AURA", text: "The commerce and management fest: IPL auction, a fashion show, street theatre and more.",
+          photo: { src: img("home/cm-event1.webp"), alt: "Students perform a street play in the atrium" },
+          more: [{ src: img("home/cm-event.webp"), alt: "Two students dance on the stage of AURA 2025" }],
+        },
         { photo: { src: img("news-and-events/unlocking.jpg"), alt: "" }, meta: "March 2026", title: "Global qualifications", text: "Sessions on ACCA and other professional certifications.", href: cm("news-and-events/unlocking-global-qualification-with-acca.html") },
-        { icon: "users", title: "Clubs and the Corporate Connect Centre", text: "A finance club, HR meets and industry talks, run with students." },
         { icon: "newspaper", title: "Journal of Management Insights", text: "The school's peer-reviewed journal, published twice a year.", href: cm("journal_of_management_insights.html") },
+        { photo: { src: img("home/cm-event7.webp"), alt: "" }, meta: "Industry visits", title: "Markets up close", text: "Visits to the Bombay Stock Exchange and companies across the NCR." },
       ],
     },
     {
@@ -221,23 +244,70 @@ export const businessSchool: School = {
       id: "partners",
       nav: "Partners",
       kicker: "Partners",
-      title: "Partners in *three* countries.",
+      // The number is the countries named in the notes below: 23 with a partner and 10 more.
+      title: "Connected to *33* countries.",
+      text: "SGT University has partner universities and organisations in 23 countries. Placements, advisers, speakers and visitors link it with ten more.",
       groups: [
         {
-          title: "Partner universities",
+          // The school's own four first, then SGT University's. One with a logo is shown by it; the others are on the map, by country.
+          title: "Partners",
           items: [
             { name: "University of Kent", note: "United Kingdom" },
             { name: "Keele University", note: "United Kingdom", logo: keele },
             { name: "Utah Tech University", note: "United States" },
             { name: "Universiti Teknologi Malaysia", note: "Malaysia" },
+            { name: "University of York", note: "United Kingdom" },
+            { name: "Griffith University", note: "Australia" },
+            { name: "Polonia University", note: "Poland" },
+            { name: "University of Sheffield", note: "United Kingdom" },
+            { name: "Ajman University", note: "United Arab Emirates" },
+            { name: "Brusov State University", note: "Armenia" },
+            { name: "University of Applied Management Studies, Mannheim", note: "Germany" },
+            { name: "The University of Queensland", note: "Australia" },
+            { name: "Oregon Health & Science University", note: "United States" },
+            { name: "The Hebrew University of Jerusalem", note: "Israel" },
+            { name: "Samarkand State University, Kattakurgan branch", note: "Uzbekistan" },
+            { name: "University of Plymouth", note: "United Kingdom" },
+            { name: "Budapest Metropolitan University", note: "Hungary" },
+            { name: "Holy Angel University", note: "Philippines" },
+            { name: "Asia Pacific University of Technology & Innovation", note: "Malaysia" },
+            { name: "Vilnius Tech", note: "Lithuania" },
+            { name: "Hungarian University of Fine Arts", note: "Hungary" },
+            { name: "Universitas Hindu Negeri I Gusti Bagus Sugriwa", note: "Indonesia" },
+            { name: "University of Wollongong", note: "Australia" },
+            { name: "Universiti Sains Malaysia", note: "Malaysia" },
+            { name: "Palestra College of Physical Education and Sport", note: "Czech Republic" },
+            { name: "Laerdal Medical", note: "Norway" },
+            { name: "Manipal University College Malaysia", note: "Malaysia" },
+            { name: "OTH Regensburg", note: "Germany" },
+            { name: "Association Europe Ayurveda Academy", note: "France" },
+            { name: "Public Incubator", note: "Canada" },
+            { name: "Nyarkotey University College of Holistic Medicine & Technology", note: "Ghana" },
+            { name: "Centre Polytechnique EWE-MEDJI", note: "Benin" },
+            { name: "PAX Mauritius", note: "Mauritius" },
+            { name: "TruPAX Singapore", note: "Singapore" },
+            { name: "OsseoLabs", note: "Thailand" },
+            { name: "Universiti Teknologi MARA", note: "Malaysia" },
+            { name: "AIMST University", note: "Malaysia" },
+            { name: "Universitas Airlangga", note: "Indonesia" },
+            { name: "Universitas Hindu Indonesia", note: "Indonesia" },
+            { name: "Binawan University", note: "Indonesia" },
           ],
         },
         {
-          title: "Knowledge partners",
+          // No partner here, so no logos: the map marks these countries with a ring.
+          title: "more through placements, advisers, speakers and visitors",
           items: [
-            { name: "Deloitte", note: "MBA in FinTech" },
-            { name: "KPMG in India", note: "MBA in Business Analytics" },
-            { name: "SGT Hospital", note: "MBA in Healthcare Management" },
+            { name: "Visiting professor from the University of Applied Sciences and Arts, Western Switzerland", note: "Switzerland" },
+            { name: "Exchange and internships with the Indo-Japan Chamber of Commerce", note: "Japan" },
+            { name: "Hotel management placements", note: "Kuwait" },
+            { name: "Adviser in education from King Abdulaziz University", note: "Saudi Arabia" },
+            { name: "Keynote speaker at the 2025 AI conference", note: "Qatar" },
+            { name: "Speaker from the University of Colombo, 2025", note: "Sri Lanka" },
+            { name: "Speaker at the 2024 science conference; visitors at the 2025 International Kho Kho Course", note: "South Korea" },
+            { name: "Speaker at the 2024 science conference", note: "South Africa" },
+            { name: "Visitors at the 2025 International Kho Kho Course", note: "Bangladesh" },
+            { name: "Visitors at the 2025 International Kho Kho Course", note: "Iran" },
           ],
         },
       ],
@@ -267,6 +337,27 @@ export const businessSchool: School = {
         { q: "BBA or B.Com.?", a: "A BBA builds management skills, in eight flavours, from analytics to digital marketing. A B.Com. goes deeper into accounting and finance, including an international accounting track." },
         { q: "Are there scholarships?", a: "Merit scholarships of up to 100% are available, based on your marks, CUET percentile or sports." },
       ],
+    },
+    {
+      // The six marks under "Our Accreditations, For Commerce & Management" on sgtuniversity.ac.in/cm, in the same order. The files are the School of Design's.
+      kind: "partners",
+      id: "accreditations",
+      nav: "Accreditations",
+      title: "Our *Accreditations*",
+      groups: [
+        {
+          title: "For Commerce and Management",
+          items: [
+            { name: "IIRF University Ranking", logo: iirf },
+            { name: "University Grants Commission", logo: ugc },
+            { name: "Government of Haryana", logo: haryana },
+            { name: "ISO certification", logo: iso },
+            { name: "Association of Indian Universities", logo: aiu },
+            { name: "QS I-GAUGE Diamond rating", logo: qsIGauge },
+          ],
+        },
+      ],
+      links: [{ label: "Accreditation and rankings", href: live("/about/accreditations-ranking.html") }],
     },
   ],
   contact: {

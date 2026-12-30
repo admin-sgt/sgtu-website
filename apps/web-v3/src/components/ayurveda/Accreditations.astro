@@ -1,0 +1,28 @@
+---
+/** The eight marks in a row that moves on without end, each covering about the same area. NCISM's leads to the faculty's credentials. */
+import type { ImageMetadata } from "astro";
+import { here } from "@/ayurveda/pages";
+import Icon from "@/components/Icon.astro";
+import type { PartnersBlock } from "@/data/schools/types";
+import { sized } from "./content";
+import Logo from "./Logo.astro";
+type Props = { block: PartnersBlock };
+const { block: b } = Astro.props;
+const credentials = b.links?.find((l) => /NCISM/.test(l.label))?.href;
+---
+<div class="in">
+  <div class="marks-top"><h2 id={`${b.id}-title`}>{b.title}</h2>{b.links?.map((l) => <a class="way" href={here(l.href)}>{l.label}<Icon name="arrow-right" size={18} /></a>)}</div>
+</div>
+<div class="marks">
+  <div class="drift" data-drift="42" data-steady tabindex="0" role="region" aria-labelledby={`${b.id}-title`}>
+    <div class="drift-run">
+      <ul role="list">
+        {b.groups.flatMap((g) => g.items).map((m) => {
+          const l = m.logo, file = l && typeof l === "object" && "format" in l ? (l as ImageMetadata) : undefined, size = file && sized(file, { area: 13500, widest: 172, tallest: 128 });
+          const img = file && size ? <Logo file={file} size={size} alt={m.name} /> : <span>{m.name}</span>;
+          return <li>{credentials && /Indian System of Medicine/.test(m.name) ? <a href={here(credentials)}>{img}</a> : img}</li>;
+        })}
+      </ul>
+    </div>
+  </div>
+</div>

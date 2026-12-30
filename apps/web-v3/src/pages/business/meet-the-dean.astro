@@ -1,0 +1,33 @@
+---
+/** The dean, at the table as on the school's page, and then the whole of what the school says about them. */
+import Dean from "@/components/business/Dean.astro";
+import Go from "@/components/business/Go.astro";
+import Shell from "@/business/Shell.astro";
+import Crumbs from "@/business/Crumbs.astro";
+import Beside from "@/business/Beside.astro";
+import { businessSchool } from "@/data/schools/business";
+import type { LeaderBlock } from "@/data/schools/types";
+import { DEAN, pictureOf, withPage } from "@/business/team";
+const block = businessSchool.sections.find((s): s is LeaderBlock => s.kind === "leader")!;
+const p = withPage.find((m) => m.dean)!, next = withPage[withPage.indexOf(p) + 1];
+const facts = [{ term: "Experience", text: p.experience }, { term: "Recent publications", text: p.publications }, { term: "Conferences, seminars and workshops", text: p.conferences }].filter((f) => f.text);
+const about = [{
+  "@type": "ProfilePage", url: new URL(DEAN, Astro.site).href,
+  mainEntity: { "@type": "Person", name: p.name, jobTitle: block.role, image: new URL(pictureOf(p).src, Astro.site).href, worksFor: { "@id": `${new URL("/business", Astro.site).href}#school` }, knowsAbout: [...new Set([...p.teaching, ...p.research])] },
+}];
+---
+<Shell title="Meet the dean" name={p.name} description={`${p.name}, Dean of the School of Commerce and Management at SGT University, Gurugram: ${p.experience} in accounting and finance, teaching, research and consultancy.`} path={DEAN} photo={pictureOf(p)} about={about}>
+  <div class="crumbs-over"><div class="in"><Crumbs /></div></div>
+  <section class="p-leader" aria-labelledby={`${block.id}-title`}><Dean block={{ ...block, link: undefined }} page /></section>
+  <div class="in who-body">
+    <div class="who-bio">{p.bio.map((t) => <p>{t}</p>)}</div>
+    <div class="who-fields">
+      <dl class="ledger">{facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+      <section><h2>Qualifications</h2><ul>{p.qualification.map((t) => <li>{t}</li>)}</ul></section>
+      <section><h2>Teaches</h2><ul>{p.teaching.map((t) => <li>{t}</li>)}</ul></section>
+      <section><h2>Researches</h2><ul>{p.research.map((t) => <li>{t}</li>)}</ul></section>
+      {p.email && <Go href={`mailto:${p.email}`} label={p.email} />}
+    </div>
+  </div>
+  <Beside items={[{ label: next.role, title: next.name, href: next.href, photo: pictureOf(next) }]} all={{ label: "Everyone who teaches here", href: "/business/our-team" }} name="More teachers" kind="people" />
+</Shell>

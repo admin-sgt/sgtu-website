@@ -1,0 +1,48 @@
+---
+/**
+ * Everyone the faculty and the university work with: two rows of logos that go by in opposite directions, on plain white.
+ * The faculty's own three partners are among them, and each says so, with a link to the news of the agreement. The names
+ * are the logos' text alternatives. Each row is there three times, so that it has no end; only the first is read out.
+ */
+import { agreements } from "@/data/schools/pharmacy-details";
+import type { PartnersBlock } from "@/data/schools/types";
+import { here } from "@/pharmacy/pages";
+import { logo, typeset } from "./content";
+type Props = { block: PartnersBlock };
+const { block: b } = Astro.props;
+const [own, ...others] = b.groups, far = others.flatMap((g) => g.items);
+const mark = (name: string, near: boolean) => logo("partners", name, near ? { area: 13000, widest: 224, tallest: 92 } : { area: 13500, widest: 230, tallest: 104 });
+/** The faculty's three stand in the upper row, one after every few universities. */
+const half = Math.max(0, Math.floor((far.length - own.items.length) / 2)), upper = far.slice(0, half), every = Math.max(1, Math.ceil(half / own.items.length));
+const rows = [
+  own.items.flatMap((p, i) => [{ ...p, near: true }, ...upper.slice(i * every, (i + 1) * every).map((q) => ({ ...q, near: false }))]),
+  far.slice(half).map((q) => ({ ...q, near: false })),
+];
+const marks = new Map(await Promise.all(rows.flat().map(async (p) => [p.name, await mark(p.name, p.near)] as const)));
+const lead = [...others.map((g) => g.title), own.title.replace(/^The /, "the ")].map(typeset).join(", and ");
+---
+<div class="net">
+  <div class="in net-top">
+    <h2 id={`${b.id}-title`}>{b.title}</h2>
+    <p>{lead}</p>
+  </div>
+  {rows.map((row, r) => (
+    <div class="net-row" data-belt data-back={r ? "" : undefined} role="group" aria-label={`${typeset(b.title)}, row ${r + 1} of ${rows.length}`} tabindex="0">
+      <div class="net-run">
+        {[0, 1, 2].map((copy) => (
+          <ul role="list" aria-hidden={copy ? "true" : undefined}>
+            {row.map((p) => {
+              const m = marks.get(p.name), href = agreements[p.name];
+              const inside = m ? <img src={m.src} width={m.width} height={m.height} alt={copy ? "" : p.name} loading="lazy" decoding="async" /> : <strong>{p.name}</strong>;
+              return (
+                <li data-near={p.near ? "" : undefined} data-dark={p.name === "Dr. Nature Wellness" ? "" : undefined}>
+                  {href ? <a href={here(href)} tabindex={copy ? -1 : undefined}>{inside}<span>Knowledge partner{p.note && <u>{p.note}</u>}</span></a> : inside}
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>

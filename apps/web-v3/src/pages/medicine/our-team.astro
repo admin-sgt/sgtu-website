@@ -1,0 +1,28 @@
+---
+/** Everyone in the faculty's directory, department by department, each on a staff card that leads to their page. */
+import { media } from "@/components/medicine/content";
+import Badge from "@/medicine/Badge.astro";
+import { departmentPage } from "@/medicine/pages";
+import Shell from "@/medicine/Shell.astro";
+import { directory, perRow, TEAM, team, teachersOf } from "@/medicine/team";
+import Top from "@/medicine/Top.astro";
+const groups = directory.map((d) => ({ d, people: teachersOf(d) }));
+---
+<Shell title="Teachers" name="Teachers" description={`The ${team.length} teachers of the Faculty of Medicine & Health Sciences, SGT University, Gurugram, in its 21 departments, each with qualifications, experience and research.`} path={TEAM} photo={media("photos", "biochemistry-class")}>
+  <Top title="The people who teach here" text={`${team.length} teachers in 21 departments, as the faculty's directory lists them.`}>
+    <form class="i-find" data-team-find hidden role="search"><label><span>Find a teacher</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Search by name" /></label></form>
+    <p class="sr" aria-live="polite" data-team-said></p>
+  </Top>
+  <div class="part pale i-directory">
+    <div class="in">
+      <nav class="i-jumps" aria-label="Departments" data-team-jumps><ul role="list">{groups.map(({ d, people }) => <li><a href={`#${d.id}`}>{d.name} <small>{people.length}</small></a></li>)}</ul></nav>
+      {groups.map(({ d, people }) => (
+        <section id={d.id} aria-labelledby={`${d.id}-title`} data-team-department>
+          <h2 id={`${d.id}-title`}><a href={departmentPage(d)}>{d.name}</a></h2>
+          <ul class="i-badges" role="list" style={`--n:${perRow(people.length)}`}>{people.map((m) => <Badge person={m} />)}</ul>
+        </section>
+      ))}
+      <p class="i-none" data-team-none hidden>Nobody by that name in the directory.</p>
+    </div>
+  </div>
+</Shell>

@@ -1,0 +1,19 @@
+---
+/** The one before and the one after, at the foot of a page. */
+import Icon from "@/components/Icon.astro";
+import Shot from "@/components/naturopathy/Shot.astro";
+import { media } from "@/components/naturopathy/content";
+type Props = { items: { label: string; rel: "prev" | "next"; title: string; href: string; photo: string; at?: string }[]; all: { label: string; href: string }; name: string; people?: boolean };
+const { items, all, name, people } = Astro.props;
+---
+<nav class="i-beside" aria-label={name}>
+  <div class="in" data-people={people ? "" : undefined}>
+    {items.map((i) => (
+      <a href={i.href} rel={i.rel} data-rel={i.rel}>
+        <span class="i-beside-photo"><Shot src={media(i.photo)} alt="" at={i.at} widths={[160, 320]} sizes="9rem" /></span>
+        <span><small>{i.label}</small><strong>{i.title}</strong></span>
+      </a>
+    ))}
+    <a class="way" href={all.href}>{all.label}<Icon name="arrow-right" size={18} /></a>
+  </div>
+</nav>

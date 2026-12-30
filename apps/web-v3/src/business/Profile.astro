@@ -1,0 +1,60 @@
+---
+/** One teacher: the portrait on the wall with its name plate, and beside it what they have done. */
+import { Picture } from "astro:assets";
+import Go from "@/components/business/Go.astro";
+import Beside from "./Beside.astro";
+import Crumbs from "./Crumbs.astro";
+import Shell from "./Shell.astro";
+import { pictureOf, withPage } from "./team";
+
+type Props = { person: (typeof withPage)[number] };
+const { person: p } = Astro.props;
+const trail = [{ label: "Teachers", href: "/business/our-team" }];
+const facts = [
+  { term: "Experience", text: p.experience },
+  { term: "Recent publications", text: p.publications },
+  { term: "Conferences, seminars and workshops", text: p.conferences },
+  { term: "Awards", text: p.awardCount },
+].filter((f) => f.text);
+const at = withPage.indexOf(p), near = (by: number) => withPage[(at + by + withPage.length) % withPage.length];
+const beside = [{ label: "Previous", rel: "prev", m: near(-1) }, { label: "Next", rel: "next", m: near(1) }].map(({ m, ...r }) => ({ ...r, title: m.name, href: m.href, photo: pictureOf(m) }));
+const taught = p.teaching.slice(0, 2).join(" and ");
+const photo = pictureOf(p);
+const about = [{
+  "@type": "ProfilePage", url: new URL(p.href, Astro.site).href,
+  mainEntity: {
+    "@type": "Person", name: p.name, jobTitle: p.role, image: new URL(photo.src, Astro.site).href,
+    worksFor: { "@id": `${new URL("/business", Astro.site).href}#school` },
+    knowsAbout: [...new Set([...p.teaching, ...p.research])], ...(p.awards && { award: p.awards }),
+  },
+}];
+---
+<Shell title={p.name} name={p.name} description={`${p.name}, ${p.role} at the School of Commerce and Management, SGT University, Gurugram.${taught ? ` Teaches ${taught}.` : ""}`} path={p.href} trail={trail} photo={photo} about={about}>
+  <article>
+    <div class="who-wall">
+      <div class="in who-top">
+        <header>
+          <Crumbs trail={trail} />
+          <h1>{p.name}</h1>
+          <p class="lead">{p.role}, School of Commerce and Management</p>
+        </header>
+        <figure class="who-photo"><Picture src={photo} alt={`Portrait of ${p.name}`} formats={["avif", "webp"]} widths={[320, 480, 720].filter((w) => w < photo.width).concat(Math.min(photo.width, 960))} sizes="(min-width: 64rem) 26vw, 70vw" loading="eager" fetchpriority="high" /></figure>
+        <div class="who-facts">
+          {facts.length > 0 && <dl class="ledger">{facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>}
+          <h2>Qualifications</h2>
+          <ul>{p.qualification.map((q) => <li>{q}</li>)}</ul>
+          {p.email && <Go href={`mailto:${p.email}`} label={p.email} />}
+        </div>
+      </div>
+    </div>
+    <div class="in who-body">
+      <div class="who-bio">{p.bio.map((t) => <p>{t}</p>)}</div>
+      <div class="who-fields">
+        {p.teaching.length > 0 && <section><h2>Teaches</h2><ul>{p.teaching.map((t) => <li>{t}</li>)}</ul></section>}
+        {p.research.length > 0 && <section><h2>Researches</h2><ul>{p.research.map((t) => <li>{t}</li>)}</ul></section>}
+        {p.awards && <section><h2>Recognition</h2><ul>{p.awards.map((t) => <li>{t}</li>)}</ul></section>}
+      </div>
+    </div>
+  </article>
+  <Beside items={beside} all={{ label: "Everyone who teaches here", href: "/business/our-team" }} name="More teachers" kind="people" />
+</Shell>

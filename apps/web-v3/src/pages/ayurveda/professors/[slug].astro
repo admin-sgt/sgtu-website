@@ -1,0 +1,8 @@
+---
+/** One teacher. The Dean has a page of their own. */
+import Profile from "@/ayurveda/Profile.astro";
+import { team } from "@/ayurveda/team";
+export const getStaticPaths = () => team.filter((m) => !m.dean).map((m) => ({ params: { slug: m.href.split("/").pop()! }, props: { person: m } }));
+const { person } = Astro.props;
+---
+<Profile person={person} />

@@ -1,0 +1,25 @@
+---
+/** The School's own pages. The masthead scrolls away and this stays; then the site's menu joins it. */
+import Icon from "@/components/Icon.astro";
+import { pages } from "@/data/schools/naturopathy";
+import { site } from "@/data/site";
+type Props = { path: string };
+const { path } = Astro.props;
+const items = [
+  { label: "Programmes", href: pages.programmes },
+  { label: "Teachers", href: pages.team, of: "/naturopathy/professors" },
+  { label: "Dean", href: pages.dean },
+  { label: "Wellness Center", href: pages.hospital },
+  { label: "Yoga Center", href: pages.yoga },
+  { label: "Research", href: pages.research },
+  { label: "News", href: pages.news },
+].map((s) => ({ ...s, current: path === s.href ? ("page" as const) : path.startsWith(`${s.of ?? s.href}/`) ? ("true" as const) : undefined }));
+---
+<nav class="i-bar" aria-label="School of Naturopathy & Yogic Sciences" data-bar>
+  <div class="in">
+    <a class="i-bar-name" href={pages.home}>Naturopathy</a>
+    <ul role="list">{items.map((i) => <li><a href={i.href} aria-current={i.current}>{i.label}</a></li>)}</ul>
+    <a class="i-bar-apply" href={site.applyUrl}>Apply</a>
+    <button class="i-bar-menu" type="button" data-menu-open="main" aria-haspopup="dialog" aria-controls="site-menu" aria-label="SGT University menu and search"><Icon name="menu" size={24} /></button>
+  </div>
+</nav>

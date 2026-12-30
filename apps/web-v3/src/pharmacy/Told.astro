@@ -1,0 +1,16 @@
+---
+/** Events of the faculty beside what they belong to: a photograph, the name and why it is here. The first is the largest. */
+import { Picture } from "astro:assets";
+import type { Article } from "./articles";
+type Props = { items: { a: Article; why: string }[] };
+const { items } = Astro.props;
+---
+<ul role="list" class="told">
+  {items.map(({ a, why }) => (
+    <li>
+      <span class="told-photo"><Picture src={a.photo} alt="" formats={["avif", "webp"]} widths={[320, 480, 800, 1200].filter((w) => w < a.photo.width).concat(Math.min(a.photo.width, 1600))} sizes="(min-width: 64rem) 34vw, (min-width: 40rem) 46vw, 92vw" loading="lazy" /></span>
+      <h3><a href={a.href}>{a.title}</a></h3>
+      <p>{why}</p>
+    </li>
+  ))}
+</ul>

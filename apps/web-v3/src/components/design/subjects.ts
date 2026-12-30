@@ -1,8 +1,8 @@
 /**
  * The school's bachelor's subjects, as the programme list names them, and the
  * piece that stands for each where the school has no photograph yet: a poster,
- * a chair, a lamp, a strip of film. The pieces are illustrations rendered from
- * the forms in forms.ts, never student work. Each is one picture at three
+ * a chair, a pair of headphones, a strip of film. The pieces are illustrations
+ * rendered from the forms in forms.ts, never student work. Each is one picture at three
  * stages, all from the same viewpoint: drawn, as a white model, and made.
  */
 import type { ImageMetadata } from "astro";
@@ -12,9 +12,9 @@ import posterMade from "@/media/schools/design/pieces/poster-made.webp";
 import chairDrawn from "@/media/schools/design/pieces/chair-drawn.webp";
 import chairModel from "@/media/schools/design/pieces/chair-model.webp";
 import chairMade from "@/media/schools/design/pieces/chair-made.webp";
-import lampDrawn from "@/media/schools/design/pieces/lamp-drawn.webp";
-import lampModel from "@/media/schools/design/pieces/lamp-model.webp";
-import lampMade from "@/media/schools/design/pieces/lamp-made.webp";
+import headphonesDrawn from "@/media/schools/design/pieces/headphones-drawn.webp";
+import headphonesModel from "@/media/schools/design/pieces/headphones-model.webp";
+import headphonesMade from "@/media/schools/design/pieces/headphones-made.webp";
 import filmDrawn from "@/media/schools/design/pieces/film-drawn.webp";
 import filmModel from "@/media/schools/design/pieces/film-model.webp";
 import filmMade from "@/media/schools/design/pieces/film-made.webp";
@@ -26,7 +26,7 @@ export type Piece = { drawn: ImageMetadata; model: ImageMetadata; made: ImageMet
 export const pieces: Partial<Record<FormId, Piece>> = {
   communication: { drawn: posterDrawn, model: posterModel, made: posterMade },
   interior: { drawn: chairDrawn, model: chairModel, made: chairMade },
-  product: { drawn: lampDrawn, model: lampModel, made: lampMade },
+  product: { drawn: headphonesDrawn, model: headphonesModel, made: headphonesMade },
   animation: { drawn: filmDrawn, model: filmModel, made: filmMade },
 };
 

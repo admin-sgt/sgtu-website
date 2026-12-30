@@ -1,11 +1,14 @@
 /**
  * One sheet, five forms. Every design subject is the same square sheet, folded
- * by its own rule: a point (u, v) on the sheet goes to a point in space.
+ * by its own rule: a point (u, v) on the sheet goes to a point in space. Only
+ * product design has more to it: the sheet is the band of a pair of headphones,
+ * and their other parts are in headphones.ts.
  *
  * The same rules draw the static line drawings at build time (Wire.astro) and
  * fold the 3D sheet in the browser (sheet.ts), so the sketch and the object
  * always match. These are illustrations, not student work.
  */
+import { band, leaned } from "./headphones";
 export type FormId = "fashion" | "communication" | "interior" | "product" | "animation";
 export type V3 = [number, number, number];
 
@@ -29,9 +32,6 @@ function curve(stops: [number, number][], t: number) {
 }
 
 const dress: [number, number][] = [[0, 0.3], [0.1, 0.34], [0.2, 0.33], [0.36, 0.2], [0.5, 0.33], [0.75, 0.62], [1, 0.92]];
-const lamp: [number, number][] = [[0, 0.14], [0.1, 0.4], [0.35, 0.8], [0.6, 0.84], [0.85, 0.52], [1, 0.3]];
-/** How wide the lamp is, from its top (0) to its foot (1). */
-export const lampWidth = (t: number) => curve(lamp, t);
 const chairZ: [number, number][] = [[0, -0.66], [0.16, -0.52], [0.3, -0.44], [0.38, -0.24], [0.5, 0.2], [0.58, 0.5], [0.64, 0.58], [0.76, 0.3], [0.86, 0.04], [0.92, 0.12], [1, 0.62]];
 const chairY: [number, number][] = [[0, 1], [0.16, 0.52], [0.3, 0.12], [0.38, -0.03], [0.5, 0], [0.58, -0.02], [0.64, -0.14], [0.76, -0.52], [0.86, -0.84], [0.92, -0.96], [1, -0.98]];
 const chairW: [number, number][] = [[0, 0.44], [0.2, 0.56], [0.45, 0.62], [0.62, 0.58], [0.8, 0.36], [1, 0.6]];
@@ -71,12 +71,8 @@ const rules: Record<FormId, (u: number, v: number) => V3> = {
     const back = 1 - smooth(0.24, 0.42, v), seat = smooth(0.24, 0.4, v) * (1 - smooth(0.52, 0.66, v));
     return [s * curve(chairW, v), curve(chairY, v) + seat * 0.1 * s * s, curve(chairZ, v) + back * 0.17 * s * s];
   },
-  /** A pleated lamp with a twist in it. */
-  product(u, v) {
-    const a = u * TAU - Math.PI / 2 + v * 1.1;
-    const r = curve(lamp, v) * (1 - 0.14 * fold(u * 18));
-    return [Math.cos(a) * r, 0.86 - 1.7 * v, Math.sin(a) * r];
-  },
+  /** The band of a pair of headphones: the sheet rolled up along its length. */
+  product(u, v) { return leaned(band(u, v)); },
   /** A strip of film looping through the air. */
   animation(u, v) {
     const p = along(u), [x, y] = reel(p);
@@ -101,12 +97,17 @@ export const formIds: FormId[] = ["fashion", "communication", "interior", "produ
 
 /** How each drawing is turned towards the viewer: [around, down], in radians. */
 export const pose: Record<FormId, [number, number]> = {
-  fashion: [0.25, 0.16], communication: [-0.45, 0.28], interior: [-0.75, 0.24], product: [0.3, 0.3], animation: [-0.78, 0.34],
+  fashion: [0.25, 0.16], communication: [-0.45, 0.28], interior: [-0.75, 0.24], product: [0.84, 0.3], animation: [-0.78, 0.34],
 };
 
-/** The form as a line drawing: an SVG path, and the box round it that leaves the same margins as the 3D view (sheet.ts). */
-export function wire(id: FormId): { d: string; box: string } {
-  const grid: Record<FormId, [number, number]> = { fashion: [48, 15], communication: [12, 9], interior: [10, 26], product: [36, 11], animation: [40, 4] };
+/** The box round a line drawing, with the same margins as the 3D view (sheet.ts). */
+export function boxed(left: number, right: number, top: number, bottom: number) {
+  const w = (right - left) / 0.94, h = (bottom - top) / 0.895;
+  return [left - w * 0.03, top - h * 0.03, w, h].map(Math.round).join(" ");
+}
+/** A sheet's form as a line drawing: an SVG path, and its box. The headphones have their own (Headphones.astro). */
+export function wire(id: Exclude<FormId, "product">): { d: string; box: string } {
+  const grid = { fashion: [48, 15], communication: [12, 9], interior: [10, 26], animation: [40, 4] };
   const [nu, nv] = grid[id], [ry, rx] = pose[id];
   const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
   let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
@@ -124,7 +125,6 @@ export function wire(id: FormId): { d: string; box: string } {
   };
   let d = "";
   for (let i = 0; i <= nu; i++) d += line(id === "communication" ? 1 : 22, (t) => at(i / nu, t));
-  for (let j = 0; j <= nv; j++) d += line(id === "communication" ? 6 : id === "interior" ? 8 : id === "product" ? 36 : 72, (t) => at(t, j / nv));
-  const w = (r - l) / 0.94, h = (b - t) / 0.895;
-  return { d, box: [l - w * 0.03, t - h * 0.03, w, h].map(Math.round).join(" ") };
+  for (let j = 0; j <= nv; j++) d += line(id === "communication" ? 6 : id === "interior" ? 8 : 72, (t) => at(t, j / nv));
+  return { d, box: boxed(l, r, t, b) };
 }

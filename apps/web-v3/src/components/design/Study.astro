@@ -5,13 +5,14 @@ import Wire from "./Wire.astro";
 import { formFor, formIds } from "./forms";
 import { plain } from "./text";
 import { levels, programmes } from "@/data/programmes";
+import { here } from "@/design/pages";
 import { live } from "@/data/site";
 import type { ProgrammesBlock } from "@/data/schools/types";
 type Props = { block: ProgrammesBlock };
 const { block: b } = Astro.props;
 const mine = programmes.filter((p) => b.schools.includes(p.school));
 const groups = levels.map((l) => ({ ...l, items: mine.filter((p) => p.level === l.id) })).filter((g) => g.items.length);
-const href = (p: string) => (p.startsWith("http") ? p : live(p));
+const href = (p: string) => here(p.startsWith("http") ? p : live(p));
 ---
 <div class="wrap-wide study">
   <header>

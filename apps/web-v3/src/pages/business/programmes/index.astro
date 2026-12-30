@@ -1,0 +1,42 @@
+---
+/** All sixteen programmes side by side: the MBAs first, in full, then the bachelor's degrees and the doctorate. */
+import Go from "@/components/business/Go.astro";
+import Shell from "@/business/Shell.astro";
+import Top from "@/business/Top.astro";
+import { programmePages, type Programme } from "@/business/programmes";
+import { scholarshipPolicyUrl } from "@/data/admissions";
+const mbas = programmePages.filter((p) => p.level === "pg"), ug = programmePages.filter((p) => p.level === "ug"), phd = programmePages.filter((p) => p.level === "phd");
+const shaped: Record<string, string> = { "cm-mba-finance-fintech": "Deloitte and Zell Education", "cm-mba-business-analytics": "KPMG in India", "cm-mba-health-care-management": "SGT Hospital, on campus" };
+const rows: { term: string; of: (p: Programme) => string }[] = [
+  { term: "Shaped with", of: (p) => shaped[p.id] ?? "The school’s own faculty" },
+  { term: "What it is about", of: (p) => (p.electives ? `Two of: ${p.electives.map((e) => e.name.toLowerCase()).join(", ")}` : p.areas!.slice(0, 5).join(", ")) },
+  { term: "Tools", of: (p) => p.tools?.join(", ") ?? "Not listed by the school" },
+  { term: "Work it leads to", of: (p) => p.careers.slice(0, 4).join(", ") },
+  { term: "To get in", of: (p) => p.entry },
+  { term: "Fee", of: (p) => `${p.fee} ${p.feePer}` },
+];
+---
+<Shell title="Compare the programmes" name="Programmes" description="The four MBAs, eleven bachelor’s programmes and the Ph.D. of the School of Commerce and Management at SGT University, Gurugram, side by side: subjects, fees, entry and careers." path="/business/programmes" photo={mbas[0].photo.src}>
+  <Top title="Compare the programmes" text="Four MBAs, eleven programmes after Class 12 and a doctorate, with what each costs and what it asks of you." />
+  <section class="part i-compare" aria-labelledby="mba-title">
+    <div class="in">
+      <h2 id="mba-title">Four MBAs</h2>
+      <div class="compare" tabindex="0" role="group" aria-labelledby="mba-title">
+        <table>
+          <thead><tr><td></td>{mbas.map((p) => <th scope="col"><a href={p.href}><small>MBA</small>{p.subject}</a></th>)}</tr></thead>
+          <tbody>{rows.map((r) => <tr><th scope="row">{r.term}</th>{mbas.map((p) => <td class:list={{ sum: r.term === "Fee" }}>{r.of(p)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="small">All four take two years.</p>
+    </div>
+  </section>
+  <section class="part i-rolls" aria-labelledby="ug-title">
+    <div class="in">
+      <h2 id="ug-title">After Class 12</h2>
+      <ul class="roll">{ug.map((p) => <li><a href={p.href}><span>{p.degree}</span><strong>{p.degree === "BBA-MBA" ? "Integrated" : p.subject}</strong><em>{p.duration}</em><b>{p.fee} {p.feePer}</b></a></li>)}</ul>
+      <h2>To research</h2>
+      <ul class="roll">{phd.map((p) => <li><a href={p.href}><span>{p.degree}</span><strong>{p.subject}</strong><em>{p.length}</em><b>{p.fee} {p.feePer}</b></a></li>)}</ul>
+      <div class="goes"><Go href={scholarshipPolicyUrl} label="Scholarship policy (PDF)" /><Go href="/business#study" label="See them as a plan" /></div>
+    </div>
+  </section>
+</Shell>

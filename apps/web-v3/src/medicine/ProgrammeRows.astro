@@ -1,0 +1,20 @@
+---
+/** Programmes in rows that can be compared: name, length, fee, seats and what is needed. On a phone every row becomes a block. */
+import { yearly, type ProgrammePage } from "./programmes";
+type Props = { items: ProgrammePage[] };
+const { items } = Astro.props;
+---
+<table class="i-rows">
+  <thead><tr><th scope="col">Programme</th><th scope="col">Duration</th><th scope="col">Fee</th><th scope="col">Seats a year</th><th scope="col">You need</th></tr></thead>
+  <tbody>
+    {items.map((p) => (
+      <tr>
+        <th scope="row"><a href={p.href}>{p.group === "MBBS" ? "MBBS" : p.name}</a></th>
+        <td data-label="Duration">{p.duration}</td>
+        <td data-label="Fee"><b>{yearly(p.fee)}</b></td>
+        <td data-label="Seats a year">{p.intake ?? "Ask admissions"}</td>
+        <td data-label="You need">{p.eligibility}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

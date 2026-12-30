@@ -1,0 +1,6 @@
+---
+import Profile from "@/design/Profile.astro";
+import { team } from "@/design/team";
+const dean = team.find((p) => p.dean)!;
+---
+<Profile person={dean} />

@@ -1,0 +1,86 @@
+---
+/**
+ * The hero. The faculty's name runs across the whole width, with one heartbeat drawn under it. Below stand three things side by side that
+ * never cover one another: what to do, the living heart, and three frames of photographs that keep changing. The photographs lead: they are the
+ * largest and the brightest, and the heart beats quietly beside them. It feeds the photographs:
+ * its arteries run out behind them and through the gaps between them, and every beat travels along (beat.ts keeps the time).
+ *
+ * heart.ts draws the heart on wide screens; until it is there, on small screens, and where movement is unwanted, the still picture of the
+ * same heart stands in the same place.
+ */
+import Icon from "@/components/Icon.astro";
+import type { School } from "@/data/schools/types";
+import { site } from "@/data/site";
+import heart from "@/media/schools/medicine/heart/heart.bin?url";
+import still from "@/media/schools/medicine/heart/heart-still.webp";
+import { Image } from "astro:assets";
+import { trace, TRACE, traceY } from "./beat";
+import { media, sized } from "./content";
+import Shot from "./Shot.astro";
+type Props = { school: School; studyId: string };
+const { school, studyId } = Astro.props, h = school.hero;
+/** Three frames, four photographs each. They take turns (page.ts), and no photograph comes twice. */
+const frames = [
+  [{ file: "newborn-manikin", alt: h.photo.alt, at: "50% 52%", says: "Newborn care, in a small group" }, { file: "ward-students", alt: "A student doctor with a case file in the teaching ward", at: "42% 22%", says: "In the teaching ward" }, { file: "cpr-simulation", alt: "Three students practise resuscitation on a manikin", at: "50% 20%", says: "Resuscitation, step by step" }, { file: "ward-pair", alt: "Two students with a case file in the teaching ward", at: "30% 30%", says: "Students on the ward" }],
+  [{ file: "dissection-table", alt: "Students in white coats at work in the dissection hall", at: "50% 40%", says: "Dissection hall" }, { file: "microscope", alt: "A student at a microscope in the laboratory", at: "40% 20%", says: "Laboratory" }, { file: "anaesthesia", alt: "Anaesthetists care for a patient during an operation", at: "50% 30%", says: "Anaesthesia" }, { file: "reading-scans", alt: "Two doctors at a computer, with scans of the brain on the screen behind them", at: "70% 30%", says: "Reading scans" }],
+  [{ file: "ward-round", alt: "A senior doctor teaches a group of students at a patient’s bed in SGT Hospital", at: "42% 60%", says: "Ward round" }, { file: "eye-examination", alt: "An ophthalmologist examines a patient at the slit lamp", at: "60% 30%", says: "Ophthalmology" }, { file: "operation", alt: "Surgeons at work in an operating theatre of SGT Hospital", at: "35% 50%", says: "Operating theatre" }, { file: "specimen-bench", alt: "A student works at a laboratory bench", at: "45% 25%", says: "Microbiology" }],
+];
+/** The degrees named in the sentence lead to their programmes. */
+const picks: Record<string, string> = { MBBS: "MBBS", MD: "MD", MS: "MS", "M.Sc.": "MSc", MPH: "MPH", "Ph.D.": "PhD" };
+const words = h.text.split(/(MBBS|\bMD\b|\bMS\b|M\.Sc\.|MPH|Ph\.D\.)/);
+/** The two authorities named in the hero, with their marks from the section on recognition. One that is not in that section does not show here. */
+const marks = school.sections.flatMap((s) => (s.kind === "partners" && !s.hidden ? s.groups.flatMap((g) => g.items) : []));
+const recognised = ["National Medical Commission", "Government of Haryana"].flatMap((name) => {
+  const logo = marks.find((m) => m.name === name)?.logo;
+  return typeof logo === "object" && "format" in logo ? [{ name, logo, size: sized(logo, { area: 2400, widest: 48, tallest: 50 }) }] : [];
+});
+const line = trace();
+/** In parts of the space from the middle of the heart to the right edge; the last one runs in the gaps between the photographs. */
+const arteries = ["M20 50C31 50 34 27 46 27", "M20 52C33 53 35 80 46 80", "M20 51C32 51 35 61.4 41 61.4H67.8C69.8 61.4 70.4 64 70.4 68V76C70.4 81 72 84 76 84"];
+---
+<section class="hero dark" data-hero data-heart={heart} aria-labelledby="hero-title">
+  <div class="hero-light" aria-hidden="true"></div>
+  <div class="in hero-in">
+    <h1 id="hero-title">{school.name}</h1>
+    <svg class="ecg" viewBox={`0 0 ${TRACE.width} ${TRACE.height}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ecg-tail" gradientUnits="userSpaceOnUse" x1="0" x2={TRACE.width} spreadMethod="repeat" data-ecg-tail><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".45" stop-color="#fff" stop-opacity=".12" /><stop offset="1" stop-color="#fff" /></linearGradient>
+        <mask id="ecg-seen" maskUnits="userSpaceOnUse" x="0" y="0" width={TRACE.width} height={TRACE.height}><rect width={TRACE.width} height={TRACE.height} fill="url(#ecg-tail)" /></mask>
+      </defs>
+      <path class="ecg-bed" d={line} />
+      <g mask="url(#ecg-seen)"><path class="ecg-glow" d={line} /><path class="ecg-line" d={line} /></g>
+      <g data-ecg-head transform={`translate(${TRACE.width} ${traceY(1).toFixed(1)})`}><path class="ecg-halo" d="M0 0h.01" /><path class="ecg-dot" d="M0 0h.01" /></g>
+    </svg>
+    <div class="hero-copy">
+      <p>{words.map((w) => (picks[w] ? <a href={`#${studyId}`} data-pick={picks[w]}>{w}</a> : w))}</p>
+      <a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>
+      <div class="hero-ways">
+        <a class="way" href={`#${studyId}`}>Find your programme</a>
+        <a class="way" href="/admission-open#apply">Request the brochure</a>
+      </div>
+      {recognised.length > 0 && (
+        <div class="hero-marks">
+          <p id="hero-marks">Recognised by</p>
+          <ul role="list" aria-labelledby="hero-marks">{recognised.map((r) => <li><span class="hero-mark"><Image src={r.logo} alt="" width={r.size.width} height={r.size.height} densities={[1, 2, 3]} loading="eager" quality={90} /></span><span class="hero-mark-name">{r.name}</span></li>)}</ul>
+        </div>
+      )}
+    </div>
+    <svg class="arteries" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs><radialGradient id="pulse" gradientUnits="userSpaceOnUse" cx="20" cy="51" r="1" data-pulse><stop offset=".62" stop-color="#ffb9bd" stop-opacity="0" /><stop offset=".86" stop-color="#ffd3d2" /><stop offset="1" stop-color="#ffb9bd" stop-opacity="0" /></radialGradient></defs>
+      {["wall", "blood", "shine", "beat"].map((layer) => <g class={`artery-${layer}`}>{arteries.map((d) => <path d={d} />)}</g>)}
+    </svg>
+    <div class="hero-heart"><div class="heart" data-heart-box><Image src={still} alt="A human heart, seen from the front, with the great vessels above it and the coronary arteries on its surface" widths={[540, 1080]} sizes="(min-width: 64rem) 27rem, 64vw" loading="eager" fetchpriority="high" quality={88} /></div></div>
+    <div class="hero-photos">
+      {frames.map((photos, n) => (
+        <div class="frame" data-frame>
+          {photos.map((p, i) => (
+            <figure class="frame-photo" data-on={i === 0 ? "" : undefined} aria-hidden={i ? "true" : undefined}>
+              <Shot src={media("photos", p.file)} alt={p.alt} at={p.at} widths={n ? [260, 400, 520, 780] : [520, 780, 1040, 1300]} sizes={n ? "(min-width: 64rem) 22vw, 45vw" : "(min-width: 64rem) 44vw, 92vw"} eager={i === 0} />
+              <figcaption>{p.says}</figcaption>
+            </figure>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

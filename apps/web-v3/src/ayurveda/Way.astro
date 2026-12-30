@@ -1,0 +1,7 @@
+---
+/** A link with its arrow. */
+import Icon from "@/components/Icon.astro";
+type Props = { href: string; label: string; plain?: boolean };
+const { href, label, plain } = Astro.props;
+---
+<a class="way" href={href}>{label}{!plain && <Icon name="arrow-right" size={18} />}</a>

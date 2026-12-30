@@ -1,52 +1,57 @@
 ---
 /**
- * Student life and the news as one shelf of pictures that goes by sideways as you
- * scroll (page.ts); on a phone it is a row to swipe. What the two lists share is
- * shown once, with its date. The last picture is from the placement office.
+ * Student life and the news as one chart from the business pages: small photographs
+ * stand on its axis like columns, two photographs of the same thing side by side. Each
+ * picture starts as a bar chart that rises off the axis and turns into the photograph
+ * (page.ts). The row goes by sideways as you scroll; on a phone it is swiped. What the
+ * two lists share is shown once, with its date. The last one is from the placement office.
  */
+import { here } from "@/business/pages";
 import { titleHtml } from "@/data/schools/format";
 import type { CardsBlock, CareersBlock, NewsBlock, Photo } from "@/data/schools/types";
 import training from "@/media/placement-training.jpg";
+import { fileOf } from "./content";
 import Go from "./Go.astro";
 import Shot from "./Shot.astro";
 import Title from "./Title.astro";
 type Props = { block: CardsBlock; news?: NewsBlock; careers?: CareersBlock };
 const { block: b, news, careers } = Astro.props;
 
-type Item = { title: string; text?: string; meta?: string; date?: string; href?: string; photo?: Photo };
+type Item = { title: string; text?: string; meta?: string; date?: string; href?: string; photo?: Photo; more?: Photo[] };
 const stories = [...(news?.items ?? [])].sort((x, y) => y.date.localeCompare(x.date));
 const same = (href?: string) => stories.find((n) => n.href === href);
 const [office, ...links] = careers?.links ?? [];
 const items: Item[] = [
   ...b.items.map((c) => ({ ...c, date: c.href && same(c.href)?.date })),
   ...stories.filter((n) => !b.items.some((c) => c.href === n.href)).map((n) => ({ ...n, meta: n.tag })),
-  ...(careers?.text && office ? [{ title: office.label, text: careers.text, meta: careers.kicker, href: office.href, photo: { src: training, alt: "Students in a placement training session" } }] : []),
+  ...(careers?.text && office ? [{ title: office.label, text: careers.text, meta: careers.kicker, href: "/business/placements", photo: { src: training, alt: "Students in a placement training session" } }] : []),
 ];
 const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+/** The word in italics keeps the one before it on its line: "a fest". */
+const title = titleHtml(b.title).replace(/ (?=<em)/, "&nbsp;");
 ---
-<div class="shelf" data-shelf>
-  <div class="shelf-pin" data-shelf-pin>
+<div class="chart" data-chart>
+  <div class="chart-pin" data-chart-pin>
     <header class="in head">
       {b.kicker && <p class="kick">{b.kicker}</p>}
-      <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
-      <div>
-        {b.text && <p class="lead">{b.text}</p>}
-        <ul class="goes">{[...(b.links ?? []), ...(news?.links ?? []), ...links].map((l) => <li><Go {...l} /></li>)}</ul>
-      </div>
+      <h2 id={`${b.id}-title`} set:html={title} />
+      {b.text && <p class="lead">{b.text}</p>}
     </header>
-    <div class="shelf-view" data-shelf-view id={news?.id}>
+    <div class="chart-view" data-chart-view id={news?.id}>
       <ul>
         {items.map((c) => {
           const Tag = c.href ? "a" : "div";
           return (
-            <li class:list={{ note: !c.photo }}>
-              <Tag href={c.href}>
-                <span class="shelf-photo">
-                  {c.photo ? <Shot photo={c.photo} sizes="(min-width: 64rem) 40rem, (min-width: 48rem) 60vw, 82vw" widths={[480, 800, 1280]} /> : <strong><Title text={c.title} arrow={!!c.href} /></strong>}
+            <li>
+              <Tag href={c.href && here(c.href)} class="column">
+                <span class="column-pics">
+                  {c.photo
+                    ? [c.photo, ...(c.more ?? [])].map((p) => <span class="pic" data-bars data-photo={fileOf(p)}><span><Shot photo={p} sizes="(min-width: 48rem) 36rem, 76vw" widths={[320, 480, 640, 960, 1280]} /></span></span>)
+                    : <span class="pic plain" data-bars><span><strong><Title text={c.title} arrow={!!c.href} /></strong></span></span>}
                 </span>
-                <span class="shelf-copy">
-                  <span class="shelf-meta">{c.date ? <time datetime={c.date}>{day(c.date)}</time> : c.meta}</span>
+                <span class="column-copy">
                   {c.photo && <strong><Title text={c.title} arrow={!!c.href} /></strong>}
+                  {(c.date || c.meta) && <span class="column-meta">{c.date ? <time datetime={c.date}>{day(c.date)}</time> : c.meta}</span>}
                   {c.text && <span>{c.text}</span>}
                 </span>
               </Tag>
@@ -55,6 +60,6 @@ const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numer
         })}
       </ul>
     </div>
-    <div class="in"><div class="shelf-along" aria-hidden="true"><span data-shelf-along></span></div></div>
+    <ul class="in goes">{[...(b.links ?? []), ...(news?.links ?? []), ...links].map((l) => <li><Go {...l} /></li>)}</ul>
   </div>
 </div>

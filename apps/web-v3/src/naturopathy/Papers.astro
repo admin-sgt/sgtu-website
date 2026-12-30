@@ -1,0 +1,16 @@
+---
+/** Publications: the title, who wrote it, where and when. Authors who teach here lead to their page. */
+import type { Paper } from "@/data/schools/naturopathy";
+import { profile } from "./team";
+type Props = { items: Paper[]; /** Whose page this is. */ self?: string };
+const { items, self } = Astro.props;
+---
+<ul role="list" class="i-papers">
+  {items.map((p) => (
+    <li>
+      <h3>{p.href ? <a href={p.href} rel="noopener">{p.title}</a> : p.title}</h3>
+      <p class="i-by">{p.authors.map((a, i) => { const own = profile(a); return <>{i > 0 && ", "}{own && a !== self ? <a href={own}>{a}</a> : a}</>; })}</p>
+      <p>{p.journal}, {p.date}</p>
+    </li>
+  ))}
+</ul>
