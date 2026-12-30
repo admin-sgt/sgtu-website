@@ -19,7 +19,7 @@ const long = s.text.map((b) => typeof b === "string" ? b : "h" in b ? b.h : b.ul
 const [day, month, year] = s.when.split(" ");
 const about = [{ "@type": "NewsArticle", url: new URL(s.href, Astro.site).href, headline: s.title, datePublished: s.date, description: short(s.summary), publisher: { "@id": `${new URL("/law", Astro.site).href}#school` } }];
 ---
-<Shell title={`${s.title}, School of Law`} description={short(s.summary)} name="School of Law" path={s.href} within="news">
+<Shell title={`${s.title}, School of Law`} description={short(s.summary)} name="School of Law" path={s.href} within="news" article>
   <PageSeo slot="head" path={s.href} crumbs={trail} photo={photo.src} alt={s.title} about={about} />
   <div class="desk">
     <article class:list={["sheet", { long }]}>

@@ -33,9 +33,9 @@ const about = [{ "@type": "ItemList", name: "School of Law news and events", ite
       <section class="sheet upper" data-aia-avoid aria-labelledby="page-title">
         <div class="folio"><Crumbs trail={trail} /><span>{news.length} stories since 2023</span></div>
         <h1 id="page-title">News and events</h1>
-        <div class="topics" role="group" aria-label="Show news by subject" data-topics hidden>{["", ...topics].map((t) => <button type="button" data-topic={t} aria-pressed={t ? "false" : "true"}>{t || "All news"}</button>)}</div>
+        <div class="topics" role="group" aria-label="Show news by subject" data-topics data-wait>{["", ...topics].map((t) => <button type="button" data-topic={t} aria-pressed={t ? "false" : "true"}>{t || "All news"}</button>)}</div>
         <a class="lead" href={lead!.href}>
-          <span class="shot"><Print photo={lead!.photo!} alt={lead!.photo!.alt} sizes="(min-width: 60rem) 58vw, 100vw" eager fill /></span>
+          <span class="shot"><Print photo={lead!.photo!} alt={lead!.photo!.alt} sizes="(min-width: 60rem) 55vw, 92vw" eager fill /></span>
           <span class="says">
             <time class="small" datetime={lead!.date}>{lead!.when}</time>
             <strong>{lead!.title}</strong>
@@ -108,6 +108,9 @@ const about = [{ "@type": "ItemList", name: "School of Law news and events", ite
       @keyframes settle { from { transform: translate(calc(var(--way, 1) * 7vw), 5rem) rotate(calc(var(--way, 1) * 4deg)); } }
     }
   }
+  /* Shown by the script. Its room is kept until then, so nothing below it moves. */
+  [data-wait] { visibility: hidden; }
+  @media (scripting: none) { [data-wait] { display: none !important; } }
 </style>
 
 <script>

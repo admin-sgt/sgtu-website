@@ -13,7 +13,7 @@ const verbs = school.hero.title.replace(/\*/g, "").split(/\s+/);
 <section id="school" class="school on-cloth" aria-labelledby="school-title">
   <div class="first screen">
   <h2 id="school-title" class="rise">{verbs.map((v) => <span>{v}{" "}</span>)}</h2>
-  <figure><Picture {...photoOptions(pair, [480, 800, 1200, 1700])} sizes="(min-width: 60rem) 65vw, 100vw" alt="Two law students in court dress reading from a laptop" /></figure>
+  <figure><Picture {...photoOptions(pair, [480, 800, 1200, 1700])} sizes="(min-width: 60rem) max(53rem, 44vw), 62vw" alt="Two law students in court dress reading from a laptop" /></figure>
   <p class="lede">{intro?.paragraphs[0]}</p>
   </div>
   <div class="second screen">
