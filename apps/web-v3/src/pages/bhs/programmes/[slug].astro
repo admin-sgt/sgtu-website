@@ -1,0 +1,273 @@
+---
+/** One programme, read as a file: the folder opened on the desk, then what is studied, practised, paid and asked for, and where it leads. */
+import type { InferGetStaticPropsType } from "astro";
+import { getImage } from "astro:assets";
+import Image from "@/components/Photo.astro";
+import { scholarshipPolicyUrl } from "@/data/admissions";
+import { live, site } from "@/data/site";
+import Shell from "@/behavioural/Shell.astro";
+import Crumbs from "@/behavioural/parts/Crumbs.astro";
+import Cubes from "@/behavioural/parts/Cubes.astro";
+import Folder from "@/behavioural/parts/Folder.astro";
+import Tabs from "@/behavioural/parts/Tabs.astro";
+import Trace from "@/behavioural/parts/Trace.astro";
+import { departments, links } from "@/behavioural/content";
+import { programmePages } from "@/behavioural/pages";
+import { levels } from "@/behavioural/programmes";
+import { pic } from "@/behavioural/pic";
+import { steps } from "@/lib/steps";
+
+export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.id }, props: { p } }));
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { p } = Astro.props;
+const leather = (await getImage({ src: pic("materials/leather"), format: "webp", quality: 72 })).src;
+const photo = pic(`programmes/${p.id}`);
+const name = `${p.title} ${p.subject}`;
+const level = levels.find((l) => l.id === p.level)!;
+const dept = departments.find((d) => d.id === p.dept)!;
+const facts = [
+  { term: "Length", text: p.length }, { term: "Fee a year", text: p.fee }, { term: "Study", text: "Full time, on campus" },
+  ...(p.seats ? [{ term: "Seats", text: p.seats }] : [{ term: "Department", text: dept.name }]),
+];
+const parts = [
+  { id: "subjects", label: p.isPhd ? "Fields" : "Subjects" }, { id: "practice", label: "Practice" }, ...(p.stages ? [{ id: "stages", label: "Stages" }] : []),
+  { id: "fees", label: "Fees" }, { id: "entry", label: "Entry" }, { id: "after", label: "Careers" }, { id: "questions", label: "Questions" },
+];
+const near = programmePages.filter((x) => x.id !== p.id).sort((a, b) => Number(b.level === p.level) * 2 + Number(b.dept === p.dept) - Number(a.level === p.level) * 2 - Number(a.dept === p.dept)).slice(0, 4);
+const url = new URL(p.href, Astro.site).href, faculty = `${new URL("/bhs", Astro.site).href}#faculty`;
+const about = [
+  { "@type": "Course", "@id": `${url}#course`, name: p.full, description: p.overview.join(" "), url, provider: { "@id": faculty }, educationalCredentialAwarded: p.full, coursePrerequisites: p.needs.join(". "), teaches: p.subjects, hasCourseInstance: { "@type": "CourseInstance", courseMode: "onsite", location: site.fullName } },
+  { "@type": "FAQPage", mainEntity: p.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+];
+---
+<Shell title={name} description={`${name} at SGT University, Gurugram: ${p.length}, ${p.fee} a year. ${p.overview[0]}`.slice(0, 300)} path={p.href} within="study" photo={photo} alt={p.alt} trail={[{ label: "Programmes", href: links.programmes }]} about={about}>
+  <header class="open">
+    <img class="desk" src={leather} alt="" />
+    <div class="folder">
+      <p class="tab">{level.label === "Diplomas" ? "Diploma" : level.label === "Doctoral" ? "Doctorate" : `${level.label} degree`}</p>
+      <div class="sheet paper" data-aia-avoid>
+        <Crumbs trail={[{ label: "Programmes", href: links.programmes }]} />
+        <h1><span>{p.title}</span> {p.subject}</h1>
+        {p.overview.map((t, i) => <p class={i ? undefined : "lede"}>{t}</p>)}
+        <p class="doors"><a class="button" href={site.applyUrl}>Apply now</a><a class="button line" href="#fees">Fees and scholarships</a></p>
+        <dl>{facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+      </div>
+      <div class="cover">
+        <figure><Image src={photo} alt={p.alt} widths={steps(640, 1000, 1500)} sizes="(max-width: 62rem) 92vw, 46vw" quality={86} loading="eager" fetchpriority="high" class="fill" /></figure>
+        <i class="clip" aria-hidden="true"></i>
+        {p.rci && <p class="stamp">RCI<br />recognised</p>}
+      </div>
+    </div>
+  </header>
+
+  <Tabs parts={parts} />
+
+  <section class="subjects band" id="subjects" aria-labelledby="subjects-title">
+    <div class="say">
+      <h2 class="title" id="subjects-title">{p.isPhd ? "Fields of research" : "What you study"}</h2>
+      <p class="lede">{p.subjectsNote}</p>
+      {p.paths && <dl>{p.paths.map((x) => <div><dt class="head">{x.term}</dt><dd>{x.text}</dd></div>)}</dl>}
+      <p><a class="link" href={dept.href}>About {dept.name}</a></p>
+    </div>
+    <Cubes subjects={p.subjects} />
+  </section>
+
+  <Trace title={p.training.title} photo={p.training.photo} alt={p.training.alt} points={p.training.points} />
+
+  {p.stages && (
+    <section class="stages band" id="stages" aria-labelledby="stages-title">
+      <h2 class="title" id="stages-title">From first day to thesis</h2>
+      <ol>{p.stages.map((s, i) => <li data-see><b aria-hidden="true">{i + 1}</b><h3 class="head">{s.term}</h3><p>{s.text}</p></li>)}</ol>
+      <p><a class="link" href={live("/research/phd.html")}>Dates and Ph.D. regulations</a></p>
+    </section>
+  )}
+
+  <section class="fees band" id="fees" aria-labelledby="fees-title">
+    <div class="bill" data-see>
+      <h2 class="title" id="fees-title">Fees</h2>
+      <p class="for">{name}</p>
+      <dl>{p.fees.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+      <p class="small">{p.fees.length > 1 && "Totals are every year at the current fee, before any scholarship. "}Hostel, transport, examination and registration charges are separate.</p>
+    </div>
+    <div class="help">
+      {p.scholarship ? (
+        <>
+          <h3 class="title">Scholarships</h3>
+          <p class="lede">{p.scholarship.by} can take this much off your tuition.</p>
+          <ul class="slabs">{p.scholarship.slabs.map((s) => <li class="paper" data-see><b>{s.waiver}</b><span>for {s.marks.replace(" and above", " or more")}</span></li>)}</ul>
+          <p>{p.scholarship.note}</p>
+          <details><summary>Other scholarships</summary><dl class="others">{p.scholarship.others.map((o) => <div><dt>{o.term}</dt><dd>{o.text}</dd></div>)}</dl></details>
+          <p class="soft">You can hold one scholarship at a time. Seats are limited and each award is reviewed every semester. <a class="link" href={scholarshipPolicyUrl}>Scholarship policy (PDF)</a></p>
+        </>
+      ) : p.concessions ? (
+        <>
+          <h3 class="title">Concessions</h3>
+          <p class="lede">The university’s Ph.D. regulations allow these.</p>
+          <ul class="slabs">{p.concessions.map((s) => <li class="paper" data-see><b>{s.term}</b><span>{s.text}</span></li>)}</ul>
+        </>
+      ) : (
+        <>
+          <h3 class="title">Scholarships</h3>
+          <p class="lede">The university’s 2026-27 scholarship policy does not cover its RCI courses in clinical psychology.</p>
+          <p>Ask the admissions team what help is open to you before you plan your fees.</p>
+          <p class="doors"><a class="button" href={site.tollFreeHref}>Call {site.tollFree}</a><a class="button line" href={scholarshipPolicyUrl}>Read the policy (PDF)</a></p>
+        </>
+      )}
+    </div>
+  </section>
+
+  <section class="entry" id="entry" aria-labelledby="entry-title">
+    <img class="desk" src={leather} alt="" loading="lazy" />
+    <div class="board">
+      <i class="grip" aria-hidden="true"></i>
+      <div class="form">
+        <h2 class="title" id="entry-title">What you need</h2>
+        <ul>{p.needs.map((n) => <li>{n}</li>)}</ul>
+        <p class="soft">International applicants and other cases: <a class="link" href={links.contact}>ask admissions</a>.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <h2 class="title">How to apply</h2>
+      <ol>{p.steps.map((s) => <li><div><h3 class="head">{s.term}</h3><p>{s.text}</p></div></li>)}</ol>
+      <p class="doors"><a class="button card" href={site.applyUrl}>Start your application</a></p>
+    </div>
+  </section>
+
+  <section class="after band" id="after" aria-labelledby="after-title">
+    <div class="letters oak">
+      <h2 id="after-title">Careers</h2>
+      <ul class:list={[{ few: p.careers.length < 6 }]}>{p.careers.map((c, i) => <li class={`j${i % 3}`}>{c}</li>)}</ul>
+      {p.careers.some((c) => /clinical psychologist/i.test(c)) && <p>Practising as a clinical psychologist requires registration with the Rehabilitation Council of India.</p>}
+    </div>
+    <div class="able">
+      <h2 class="title">By the end, you can</h2>
+      <ol>{p.outcomes.map((o) => <li>{o}</li>)}</ol>
+    </div>
+  </section>
+
+  <section class="questions band" id="questions" aria-labelledby="questions-title">
+    <h2 class="title" id="questions-title">Questions people ask</h2>
+    <div>{p.faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </section>
+
+  <section class="near band" aria-labelledby="near-title">
+    <header><h2 class="title" id="near-title">Compare with</h2><p><a class="link" href={links.programmes}>All twelve programmes</a></p></header>
+    <ul>{near.map((n, i) => <li><Folder p={n} at={i} /></li>)}</ul>
+  </section>
+</Shell>
+
+<script>import "@/behavioural/parts/reveal";</script>
+
+<style>
+  .desk { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+
+  /* The folder, opened out on the desk. */
+  .open { position: relative; isolation: isolate; padding: clamp(1.5rem, 2.6vw, 2.75rem) var(--g) clamp(2rem, 3.4vw, 3.5rem); background: var(--leather); overflow: hidden; }
+  .folder { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); margin-top: 2.4rem; padding: clamp(0.8rem, 1.3vw, 1.4rem); gap: clamp(1.4rem, 2.6vw, 2.75rem); background: linear-gradient(90deg, #ecd2a0, var(--manila) 48%, #c9a469 51.4%, #b8925a 51.8%, #dcbc83 52.6%, #e6c891 70%, #d9b87e); box-shadow: 0 2px 3px #0005, 0 2.4rem 3rem -0.8rem #2a0a02d9; }
+  .tab { position: absolute; left: clamp(1rem, 4vw, 4rem); bottom: 100%; min-width: 15rem; height: 2.4rem; padding: 0.75rem 1.8rem 0; background: linear-gradient(#f0d9ab, #ecd2a0); font: 700 1.125rem / 1.2 var(--typed); clip-path: polygon(0.9rem 0, calc(100% - 0.9rem) 0, 100% 100%, 0 100%); }
+  .sheet { display: flex; flex-direction: column; justify-content: center; gap: 1rem; padding: clamp(1.4rem, 2.8vw, 3rem); }
+  h1 { font: 400 clamp(2.5rem, 1.3rem + 4vw, 5.25rem) / 0.98 var(--display); letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: break-word; }
+  h1 span { color: var(--leather); }
+  .sheet > p { max-width: 40rem; }
+  .sheet dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 1.5rem; margin-top: 0.6rem; }
+  .sheet dt { font-size: 1rem; line-height: 1.3; color: var(--soft); }
+  .sheet dd { padding: 0.15rem 0 0.1rem; border-bottom: 1px solid var(--ink); font: 700 1.1875rem / 1.25 var(--typed); }
+  .cover { position: relative; display: grid; min-height: clamp(20rem, 36vw, 40rem); }
+  .cover figure { position: relative; margin: clamp(1rem, 1.8vw, 1.8rem) clamp(0.4rem, 1vw, 1rem) clamp(0.6rem, 1.4vw, 1.4rem) 0; padding: clamp(0.6rem, 1vw, 1rem); background: #fdfbf6; box-shadow: 0 1px 3px #0005, 0 1.2rem 1.6rem -0.5rem #5a3a0fb3; rotate: 1.1deg; overflow: hidden; }
+  .cover figure :global(img) { position: absolute; inset: clamp(0.6rem, 1vw, 1rem); width: calc(100% - 2 * clamp(0.6rem, 1vw, 1rem)); height: calc(100% - 2 * clamp(0.6rem, 1vw, 1rem)); }
+  .clip { position: absolute; left: 14%; top: -0.4rem; width: 1.6rem; height: 5.4rem; border: 4px solid #8d9698; border-radius: 1rem; box-shadow: 1px 2px 2px #0006, inset 0 0 0 2px #0000, inset 0 -3.6rem 0 -3.4rem #0000; }
+  .clip::after { content: ""; position: absolute; inset: 0.55rem 0.18rem 1.3rem; border: 4px solid #a9b1b3; border-top: 0; border-radius: 0 0 1rem 1rem; }
+  .stamp { position: absolute; right: 7%; bottom: 8%; padding: 0.8rem 1.1rem 0.55rem; border: 4px double currentColor; background: #fdfbf6e6; color: var(--leather); font: 700 clamp(1.125rem, 1.5vw, 1.5rem) / 1.05 var(--typed); text-align: center; rotate: -8deg; }
+
+  .subjects { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 2.5rem clamp(2rem, 5vw, 5.5rem); align-items: center; background: linear-gradient(#efe9e1, #e4dace); }
+  .say { display: grid; gap: 1.2rem; }
+  .say dl { display: grid; gap: 1rem; padding-block: 1.1rem; border-block: 1px solid var(--rule); }
+
+  .stages { background: var(--card); }
+  .stages ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 3vw, 3rem); margin: 2rem 0; }
+  .stages li { padding-top: 0.6rem; border-top: 2px solid var(--ink); }
+  .stages li b { float: right; font: 400 3.5rem / 1 var(--display); color: #a83d1f59; }
+  .stages li p { margin-top: 0.5rem; }
+
+  /* The bill: a long typed slip, torn off at the foot. */
+  .fees { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 2.5rem clamp(2rem, 6vw, 7rem); align-items: center; background: linear-gradient(#dcc08c, #cfae72); overflow-x: clip; }
+  .bill { position: relative; align-self: start; margin-top: calc(var(--air) * -1); padding: calc(var(--air) + 0.5rem) clamp(1.4rem, 2.8vw, 2.75rem) 3.2rem; background: linear-gradient(#0002, #0000 1.2rem), #fffdf6; filter: drop-shadow(0 1.2rem 1rem #5a3a0f73); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.9rem), 95% 100%, 90% calc(100% - 0.9rem), 85% 100%, 80% calc(100% - 0.9rem), 75% 100%, 70% calc(100% - 0.9rem), 65% 100%, 60% calc(100% - 0.9rem), 55% 100%, 50% calc(100% - 0.9rem), 45% 100%, 40% calc(100% - 0.9rem), 35% 100%, 30% calc(100% - 0.9rem), 25% 100%, 20% calc(100% - 0.9rem), 15% 100%, 10% calc(100% - 0.9rem), 5% 100%, 0 calc(100% - 0.9rem)); }
+  .bhs .bill.wait { rotate: 0deg; translate: 0 -5rem; }
+  .for { margin-top: 0.6rem; font: 400 1.125rem / 1.35 var(--typed); }
+  .bill dl { margin: 1.5rem 0 1.2rem; border-top: 2px dashed #1d141766; }
+  .bill dl div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; padding: 0.75rem 0 0.5rem; border-bottom: 2px dashed #1d141766; font: 400 1.125rem / 1.2 var(--typed); }
+  .bill dd { font: 700 clamp(1.5rem, 2.2vw, 2.125rem) / 1.1 var(--typed); }
+  .bill dl div:nth-child(2) dd { color: var(--leather); }
+  .small { font-size: 1rem; line-height: 1.4; }
+  .help { display: grid; gap: 1.1rem; --soft: #4d3d2f; }
+  .slabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.6rem, 1.2vw, 1.25rem); }
+  .slabs li { display: grid; gap: 0.2rem; align-content: start; padding: 1.1rem 1rem 1rem; line-height: 1.25; }
+  .slabs li:nth-child(2) { rotate: 0.8deg; } .slabs li:nth-child(1), .slabs li:nth-child(3) { rotate: -0.7deg; }
+  .slabs b { font: 400 clamp(2.25rem, 3.8vw, 4rem) / 1 var(--display); letter-spacing: -0.03em; color: var(--leather); }
+  .others div { display: grid; grid-template-columns: 4rem 1fr; gap: 0.5rem; padding: 0.4rem 0; }
+  .others dt { font-weight: 650; }
+
+  .entry { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4rem clamp(2rem, 6vw, 7rem); align-items: center; padding: calc(var(--air) + 1rem) var(--g) var(--air); background: var(--leather); color: #fff; --focus: #fff; --rule: #ffffff4d; }
+  .board { position: relative; padding: 2.6rem clamp(0.8rem, 1.5vw, 1.4rem) clamp(0.9rem, 1.5vw, 1.4rem); border-radius: 0.9rem; background: repeating-radial-gradient(circle at 30% 120%, #7a4c2b 0 2px, #7f5130 2px 4px); box-shadow: inset 0 2px 0 #b58457, inset 0 -3px 0 #4a2b15, 0 2.2rem 2.8rem -0.9rem #1d1417b3; rotate: -0.9deg; }
+  .grip { position: absolute; z-index: 1; left: 50%; top: -1.1rem; width: clamp(11rem, 17vw, 15rem); height: 5rem; translate: -50% 0; background: linear-gradient(#f4f6f6, #a3abad 24%, #dfe4e4 46%, #858e90 88%, #5c6466); clip-path: polygon(33% 0, 67% 0, 71% 32%, 97% 46%, 100% 100%, 0 100%, 3% 46%, 29% 32%); filter: drop-shadow(0 0.5rem 0.4rem #0007); }
+  .form { display: grid; gap: 1.2rem; padding: clamp(2.6rem, 4vw, 3.6rem) clamp(1.2rem, 2.6vw, 2.75rem) clamp(1.4rem, 2.4vw, 2.4rem); background: var(--card); color: var(--ink); --soft: #5c4d49; --rule: #1d141733; --focus: var(--leather); }
+  .form li { position: relative; padding: 0.85rem 0 0.85rem 2.7rem; border-bottom: 1px solid var(--rule); font-weight: 550; line-height: 1.35; }
+  .form li::before { content: ""; position: absolute; left: 0; top: 0.9rem; width: 1.35rem; height: 1.35rem; border: 2px solid var(--ink); background: #fff; }
+  .form li::after { content: ""; position: absolute; left: 0.4rem; top: 0.25rem; width: 0.7rem; height: 1.5rem; border: solid var(--leather); border-width: 0 4px 4px 0; transform: rotate(42deg) skew(6deg); }
+  .steps ol { counter-reset: s; margin: 1.5rem 0 1.8rem; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: clamp(3rem, 5vw, 5rem) 1fr; align-items: start; padding-block: 0.95rem; border-top: 1px solid var(--rule); }
+  .steps li::before { content: counter(s); font: 400 clamp(2.25rem, 3.4vw, 3.5rem) / 0.95 var(--display); color: var(--lamp); }
+  .steps li p { line-height: 1.4; }
+
+  .after { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 3rem clamp(2rem, 5vw, 5.5rem); align-items: center; }
+  .letters { padding: clamp(1.4rem, 3vw, 3.25rem); background: repeating-linear-gradient(#17171a 0 0.42rem, #050506 0.42rem 0.52rem); box-shadow: inset 0 0.5rem 1.4rem #000, 0 2px 3px #0006, 0 2rem 2.8rem -0.8rem #1d1417cc; color: #fbfaf5; text-shadow: 0 2px 1px #000, 1px 3px 4px #000; }
+  .letters h2 { font: 700 clamp(2.5rem, 5.2vw, 5rem) / 1 var(--text); letter-spacing: 0.015em; }
+  .letters ul { columns: 2; column-gap: 2rem; margin-top: 1.75rem; }
+  .letters ul.few { columns: 1; }
+  .letters li { break-inside: avoid; padding-bottom: 0.65rem; font-size: clamp(1.1875rem, 1.6vw, 1.5625rem); font-weight: 550; line-height: 1.2; letter-spacing: 0.02em; }
+  .j1 { transform: rotate(-0.3deg); } .j2 { transform: translateX(0.12rem) rotate(0.25deg); }
+  .letters p { margin-top: 1rem; font-size: 1.0625rem; color: #ffcf6f; }
+  .able ol { margin-top: 1.4rem; }
+  .able li { position: relative; padding: 0.9rem 0 0.9rem 2.2rem; border-top: 1px solid var(--rule); line-height: 1.36; }
+  .able li::before { content: ""; position: absolute; left: 0; top: 1.2rem; width: 1.1rem; height: 1.1rem; background: linear-gradient(135deg, #b3301a 50%, #f7f1e6 50.5%); box-shadow: 0 1px 2px #0006; }
+  .able li:nth-child(even)::before { transform: rotate(180deg); }
+
+  .questions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 1.75rem clamp(2rem, 5vw, 5.5rem); background: var(--card); }
+  details { border-top: 1px solid var(--rule); }
+  .questions details:last-child { border-bottom: 1px solid var(--rule); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.25rem; padding: 0.85rem 0; font: 400 clamp(1.25rem, 1.6vw, 1.5625rem) / 1.2 var(--display); cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; flex: none; width: 0.7rem; height: 0.7rem; margin-right: 0.3rem; border: solid var(--leather); border-width: 0 3px 3px 0; transform: translateY(-0.2rem) rotate(45deg); transition: transform 0.3s; }
+  [open] > summary::after { transform: translateY(0.15rem) rotate(225deg); }
+  summary:hover { color: var(--leather); }
+  .questions details p { max-width: 44rem; padding-bottom: 1.2rem; }
+
+  .near { background: linear-gradient(#cfc8bc, #dcd6cb 60%, #c6beb0); }
+  .near header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; }
+  .near ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem clamp(1rem, 2vw, 2rem); margin-top: 1.75rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet { animation: lay 0.8s var(--ease) both; }
+    .cover figure { animation: lay 0.9s 0.12s var(--ease) both; }
+    .stamp { animation: thump 0.35s 0.85s cubic-bezier(0.3, 0, 0.2, 1) both; }
+    @keyframes lay { from { translate: 0 2.5rem; rotate: -1.4deg; opacity: 0; } }
+    @keyframes thump { from { scale: 2.2; opacity: 0; } }
+  }
+  @media (max-width: 84rem) { .near ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 61.99rem) {
+    .folder, .subjects, .fees, .entry, .after, .questions { grid-template-columns: minmax(0, 1fr); }
+    .folder { background: linear-gradient(#ecd2a0, var(--manila)); }
+    .cover { min-height: 0; order: -1; }
+    .cover figure { height: auto; aspect-ratio: 1.45; margin-right: 0; }
+    .stages ol { grid-template-columns: 1fr 1fr; }
+    .bill { width: min(100%, 34rem); }
+  }
+  @media (max-width: 47.99rem) {
+    .open { padding-inline: 0.6rem; }
+    .stages ol, .near ul { grid-template-columns: minmax(0, 1fr); }
+    .letters ul { columns: 1; }
+    .slabs li { padding: 0.9rem 0.7rem; font-size: 1rem; }
+    .slabs b { font-size: 2rem; }
+    .tab { min-width: 0; }
+  }
+</style>

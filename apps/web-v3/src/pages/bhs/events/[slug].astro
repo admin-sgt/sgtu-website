@@ -1,0 +1,103 @@
+---
+/** One event: its photograph on the screen of a dark room, the account of it on a sheet below, the rest of the roll, and the slides on either side. */
+import type { InferGetStaticPropsType } from "astro";
+import Image from "@/components/Photo.astro";
+import Shell from "@/behavioural/Shell.astro";
+import Crumbs from "@/behavioural/parts/Crumbs.astro";
+import { links } from "@/behavioural/content";
+import { kinds, stories } from "@/behavioural/stories";
+import { steps } from "@/lib/steps";
+export const getStaticPaths = () => stories.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { s } = Astro.props;
+const [first, ...rest] = s.photos;
+const kind = kinds.find((k) => k.id === s.kind)!.label.replace(/(?<!u)s$/, "");
+const at = stories.indexOf(s);
+const more = [1, 2, 3].map((n) => stories[(at + n) % stories.length]);
+const trail = [{ label: "News and events", href: links.events }];
+const about = [{ "@type": "NewsArticle", headline: s.title, description: s.summary, datePublished: s.iso, url: new URL(s.href, Astro.site).href, image: s.photos.map((p) => new URL(p.src.src, Astro.site).href), publisher: { "@id": `${new URL("/bhs", Astro.site).href}#faculty` } }];
+---
+<Shell title={s.title} description={s.summary} path={s.href} within="life" photo={first.src} alt={first.alt} trail={trail} about={about}>
+  <article>
+    <header class:list={["show", { small: first.src.width < 900 && !first.poster, poster: first.poster }]}>
+      <div class="words" data-aia-avoid>
+        <Crumbs trail={trail} />
+        <p class="when">{s.when} <span>{kind}</span></p>
+        <h1>{s.title}</h1>
+        <p class="lede">{s.summary}</p>
+      </div>
+      <figure class="screen"><Image src={first.src} alt={first.alt} widths={steps(700, 1100, 1600)} sizes="(max-width: 62rem) 96vw, 62vw" quality={86} loading="eager" fetchpriority="high" /></figure>
+    </header>
+
+    <div class="account">
+      <dl class="slip paper"><div><dt>When</dt><dd>{s.when}</dd></div>{s.facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+      <div class="sheet paper">
+        {s.text.map((b, i) => typeof b === "string" ? <p class={i ? undefined : "first"}>{b}</p> : <ul>{b.ul.map((x) => <li>{x}</li>)}</ul>)}
+        {s.links && <p class="doors">{s.links.map((l) => <a class="button line" href={l.href}>{l.label}</a>)}</p>}
+      </div>
+    </div>
+
+    {rest.length > 0 && (
+      <section class="roll" aria-label="More photographs">
+        <ul class={`n${rest.length}`}>{rest.map((p) => <li><Image src={p.src} alt={p.alt} widths={steps(600, 1000)} sizes="(max-width: 48rem) 86vw, 44vw" quality={82} class:list={["fill", { fit: p.poster }]} /></li>)}</ul>
+      </section>
+    )}
+  </article>
+
+  <nav class="next" aria-labelledby="next-title">
+    <header><h2 class="title" id="next-title">More slides</h2><p><a class="link" href={links.events}>All news and events</a></p></header>
+    <ul>{more.map((m, i) => <li class={`r${i}`}><a href={m.href}><span class="film"><Image src={m.photos[0].src} alt="" width={620} height={413} sizes="(max-width: 48rem) 88vw, 30vw" quality={80} class={m.photos[0].poster ? "fit" : undefined} /></span><span class="date">{m.when}</span><b>{m.title}</b></a></li>)}</ul>
+  </nav>
+</Shell>
+
+<style>
+  .show { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 2rem clamp(1.75rem, 3.6vw, 4rem); align-items: center; min-height: var(--room); padding: clamp(1.5rem, 2.6vw, 2.75rem) var(--g) clamp(7rem, 10vw, 10rem); background: radial-gradient(80rem 40rem at 68% 38%, #3b342e, #1b1917 62%, #121110); color: #f6f1ea; --focus: #fff; }
+  .show.small { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .show.poster { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+  h1 { margin: 0.8rem 0 1.2rem; font: 400 clamp(2.375rem, 1.2rem + 3.1vw, 4.75rem) / 1 var(--display); letter-spacing: -0.028em; text-wrap: balance; }
+  .when { margin-top: 1rem; font: 400 1.1875rem / 1.3 var(--typed); color: var(--lamp); }
+  .when span { margin-left: 0.6rem; padding: 0.2rem 0.6rem 0.05rem; border: 2px solid currentColor; font-weight: 700; }
+  .screen { filter: drop-shadow(0 0 3rem #ffdf9f4d); }
+  .screen :global(img) { width: 100%; height: auto; max-height: calc(var(--room) - 10rem); object-fit: cover; clip-path: polygon(0.5% 0, 99.6% 0.7%, 100% 99.4%, 0 100%); }
+  .poster .screen :global(img) { object-fit: contain; }
+
+  .account { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: 1.75rem clamp(1.25rem, 2.4vw, 2.5rem); align-items: start; padding: 0 var(--g) var(--air); }
+  .account > * { margin-top: clamp(-7rem, -7vw, -4rem); }
+  .slip { padding: 1.4rem 1.5rem 1rem; background: linear-gradient(#efd6a5, var(--manila)); rotate: -0.8deg; }
+  .slip div { padding: 0.75rem 0; border-top: 1px solid #1d141740; line-height: 1.34; }
+  .slip div:first-child { border: 0; padding-top: 0; }
+  dt { font-size: 1rem; color: #5a4320; }
+  dd { font: 700 1.125rem / 1.32 var(--typed); }
+  .sheet { padding: clamp(1.5rem, 4vw, 4.25rem) clamp(1.25rem, 4.6vw, 5rem); }
+  .sheet p, .sheet ul { max-width: 46rem; }
+  .sheet > * + * { margin-top: 1.2rem; }
+  .first { font: 400 clamp(1.3125rem, 1.05rem + 1vw, 1.875rem) / 1.34 var(--display); letter-spacing: -0.008em; }
+  .sheet li { position: relative; padding: 0.55rem 0 0.55rem 1.9rem; border-top: 1px solid var(--rule); }
+  .sheet li::before { content: ""; position: absolute; left: 0; top: 1.05rem; width: 0.95rem; height: 0.95rem; background: linear-gradient(135deg, #b3301a 50%, #f7f1e6 50.5%); box-shadow: 0 1px 2px #0006; }
+
+  /* The rest of the roll, with its sprocket holes. */
+  .roll { padding: 2.6rem 0; background: linear-gradient(#0000 0 0), repeating-linear-gradient(90deg, #0000 0 0.9rem, #efe9e1 0.9rem 1.9rem, #0000 1.9rem 2.2rem) 0 0.75rem / 100% 1.1rem no-repeat, repeating-linear-gradient(90deg, #0000 0 0.9rem, #efe9e1 0.9rem 1.9rem, #0000 1.9rem 2.2rem) 0 calc(100% - 0.75rem) / 100% 1.1rem no-repeat, #17120e; }
+  .roll ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.6rem; padding-inline: 0.6rem; }
+  .roll li { height: clamp(15rem, 31vw, 32rem); overflow: hidden; }
+  .roll .n1 { max-width: 72rem; margin-inline: auto; } .roll .n1 li { height: clamp(18rem, 44vw, 42rem); }
+  .roll :global(.fit) { object-fit: contain; background: #2a2420; }
+
+  .next { padding: var(--air) var(--g); background: linear-gradient(#cfc8bc, #dcd6cb 60%, #c6beb0); }
+  .next header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; }
+  .next ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.2vw, 2.25rem); margin-top: 1.75rem; }
+  .next li { display: grid; transition: transform 0.4s var(--ease); }
+  .next li a { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.4rem 1.2rem 1.4rem; border-radius: 0.45rem; background: linear-gradient(135deg, #fff, #e9e6e0); text-decoration: none; box-shadow: 0 1px 1px #0005, 0 0.9rem 1.2rem -0.4rem #1d141780; }
+  .film { display: block; margin-bottom: 0.9rem; overflow: hidden; background: #17120e; box-shadow: 0 0 0 0.35rem #17120e, 0 0 0 0.45rem #0003; }
+  .film :global(img) { width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; }
+  .film :global(img.fit) { object-fit: contain; }
+  .date { font: 400 1rem / 1.3 var(--typed); color: #5c4d49; }
+  .next b { font: 400 clamp(1.25rem, 1.7vw, 1.6875rem) / 1.14 var(--display); text-wrap: balance; }
+  .r0 { transform: rotate(-0.9deg); } .r1 { transform: rotate(0.6deg); } .r2 { transform: rotate(-0.5deg); }
+  .next li:has(a:hover), .next li:has(a:focus-visible) { transform: translateY(-0.6rem); }
+  @media (prefers-reduced-motion: no-preference) { .screen { animation: on 1.2s 0.1s var(--ease) both; } @keyframes on { from { filter: blur(9px) brightness(1.7); opacity: 0; } } }
+  @media (max-width: 61.99rem) {
+    .show, .show.small, .show.poster { grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; }
+    .account { grid-template-columns: minmax(0, 1fr); } .account > * + * { margin-top: 0; }
+  }
+  @media (max-width: 47.99rem) { .next ul { grid-template-columns: minmax(0, 1fr); } .roll ul { grid-auto-flow: row; } .roll li, .roll .n1 li { height: auto; aspect-ratio: 1.5; } .account { padding-inline: 0.6rem; } }
+</style>

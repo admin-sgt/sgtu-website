@@ -3,9 +3,10 @@
  * A low bright band under the opening: three rooms as three prints. The one pointed at or pressed opens
  * wide, with its words beside the picture. On tablets all three stand open; on phones they swipe sideways.
  */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { equipment } from "../content";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 const rooms = [
   { name: "Cognitive Science Lab", src: "photos/cognitive-lab", alt: "A student wears an electrode cap at a computer while others run the recording", text: "Instruments record the body and brain while a person thinks, looks and decides.", more: equipment },
   { name: "Psychology Lab", src: "photos/apparatus", alt: "One student adjusts a sliding board on a stand while another writes down the reading", text: "Students work in pairs. One makes the judgement, the other keeps the record.", more: ["Sensation and attention", "Memory and thinking", "Psychological testing"] },
@@ -22,7 +23,7 @@ const run = (items: readonly string[]) => items.map((m, i) => (i && !m.startsWit
   <div class="prints">
     {rooms.map((r, i) => (
       <article class:list={["print", `p${i}`, { open: i === 0 }]} data-room>
-        <div class="photo"><Image src={pic(r.src)} alt={r.alt} widths={[400, 700, 1000]} sizes="(max-width: 47.99rem) 78vw, (max-width: 62rem) 30vw, 26rem" /></div>
+        <div class="photo"><Image src={pic(r.src)} alt={r.alt} widths={steps(400, 700, 1000)} sizes="(max-width: 47.99rem) 71vw, (max-width: 64rem) 49vw, 28vw" /></div>
         <div class="label">
           <h3><button type="button" aria-expanded={i === 0 ? "true" : "false"} aria-controls={`room-${i}`}>{r.name}</button></h3>
           <div class="notes" id={`room-${i}`}><p>{r.text}</p><p class="tools">{run(r.more)}</p></div>

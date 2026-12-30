@@ -1,0 +1,108 @@
+---
+/** All twelve programmes in a steel cabinet: one drawer to a level, with a folder for each. Below, the same twelve side by side. */
+import Shell from "@/behavioural/Shell.astro";
+import Crumbs from "@/behavioural/parts/Crumbs.astro";
+import Folder from "@/behavioural/parts/Folder.astro";
+import { departments, links } from "@/behavioural/content";
+import { programmePages } from "@/behavioural/pages";
+import { levels } from "@/behavioural/programmes";
+const lines: Record<string, string> = {
+  ug: "After Class 12. Three of the four can lead to a bachelor’s degree with research.",
+  pg: "After a bachelor’s degree, in one or two years.",
+  phd: "After a master’s degree, in three to six years.",
+  short: "One year, after a master’s in psychology.",
+};
+const drawers = levels.map((l) => ({ ...l, line: lines[l.id], list: programmePages.filter((p) => p.level === l.id) }));
+const about = [{ "@type": "ItemList", itemListElement: programmePages.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.full, url: new URL(p.href, Astro.site).href })) }];
+---
+<Shell title="Programmes" description="All twelve programmes of the Faculty of Behavioural Sciences at SGT University, Gurugram: bachelor’s, master’s, doctoral and diploma courses in psychology, clinical psychology and cognitive science, with fees, length and entry marks." path={links.programmes} within="study" about={about}>
+  <header class="head-row" data-aia-avoid>
+    <div><Crumbs /><h1 class="title">Twelve ways to study the mind</h1></div>
+    <div class="aside">
+      <p class="lede">Open a drawer and lift out a folder. Each one holds the subjects, the fees, what you need and where it leads.</p>
+      <ul class="jump">{drawers.map((d) => <li><a href={`#${d.id}`}>{d.label}<b>{d.list.length}</b></a></li>)}</ul>
+    </div>
+  </header>
+
+  <div class="cabinet">
+    {drawers.map((d) => (
+      <section class={`drawer is-${d.id}`} id={d.id} aria-labelledby={`${d.id}-title`}>
+        <div class="front">
+          <div class="plate"><h2 id={`${d.id}-title`}>{d.label}</h2></div>
+          <i class="pull" aria-hidden="true"></i>
+          <p>{d.line}</p>
+        </div>
+        <ul>{d.list.map((p, i) => <li data-see><Folder p={p} at={i} /></li>)}</ul>
+      </section>
+    ))}
+  </div>
+
+  <section class="ledger band" aria-labelledby="ledger-title">
+    <h2 class="title" id="ledger-title">Side by side</h2>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="ledger-title">
+      <table>
+        <thead><tr><th scope="col">Programme</th><th scope="col">Length</th><th scope="col">Fee a year</th><th scope="col">What you need</th></tr></thead>
+        {drawers.map((d) => (
+          <tbody>
+            {d.list.map((p) => <tr><th scope="row"><a href={p.href}>{p.title} {p.subject}</a>{p.rci && <span class="rci">RCI</span>}</th><td>{p.length}</td><td class="fee">{p.fee}</td><td>{p.eligibility}</td></tr>)}
+          </tbody>
+        ))}
+      </table>
+    </div>
+    <p class="soft">RCI marks a programme recognised by the Rehabilitation Council of India. Fees are for tuition; hostel, transport, examination and registration are separate.</p>
+    <p class="doors">{departments.map((d) => <a class="button line" href={d.href}>{d.name}</a>)}</p>
+  </section>
+</Shell>
+
+<script>import "@/behavioural/parts/reveal";</script>
+
+<style>
+  .head-row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 6vw, 7rem); align-items: end; padding: clamp(1.75rem, 3vw, 3rem) var(--g) clamp(2rem, 3.6vw, 3.75rem); }
+  h1.title { margin-top: 0.75rem; font-size: clamp(2.75rem, 1.2rem + 5vw, 6.5rem); line-height: 0.96; }
+  .jump { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+  .jump a { display: flex; align-items: baseline; gap: 0.6rem; min-height: 2.9rem; padding: 0.7rem 1rem 0.5rem; background: linear-gradient(#efd6a5, #e6c891); font-weight: 600; line-height: 1.2; text-decoration: none; clip-path: polygon(0.5rem 0, calc(100% - 0.5rem) 0, 100% 100%, 0 100%); transition: background-color 0.2s; }
+  .jump a:hover { background: var(--ink); color: #fff; }
+  .jump b { font: 700 1.125rem / 1 var(--typed); color: var(--leather-2); }
+  .jump a:hover b { color: var(--lamp); }
+
+  /* Steel drawers, pulled out: the front is on the left, the folders stand behind it. */
+  .cabinet { background: #36464a; }
+  .drawer { display: grid; grid-template-columns: minmax(15rem, 22vw) minmax(0, 1fr); border-top: 3px solid #20292b; }
+  .front { position: relative; display: grid; align-content: center; justify-items: center; gap: 1.6rem; padding: 2.25rem 1.75rem; background: linear-gradient(100deg, #7d8f92, #a9b7b8 22%, #8b9b9d 60%, #6b7b7e); color: var(--ink); text-align: center; box-shadow: inset 0 2px 0 #ffffff80, inset -4px 0 0 #4d5b5e, 1rem 0 1.6rem -0.6rem #0009; z-index: 1; }
+  .plate { min-width: min(100%, 13rem); padding: 1rem 1.2rem 0.8rem; border: 0.4rem solid; border-color: #ececec #8a8f90 #6f7576 #cfd3d4; background: var(--card); box-shadow: 0 0.2rem 0.4rem #0006; }
+  .front h2 { font: 400 clamp(1.5rem, 2.1vw, 2.25rem) / 1.05 var(--display); }
+  .cabinet .pull { width: 9rem; height: 2.4rem; border-radius: 0 0 1.4rem 1.4rem; background: linear-gradient(#f3f6f6, #a5b0b1 30%, #6f7b7d 80%, #4a5456); box-shadow: 0 0.6rem 0.6rem -0.1rem #0008, inset 0 -0.5rem 0.5rem #0004; }
+  .front p { max-width: 17rem; font-weight: 550; line-height: 1.35; }
+  .drawer ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem clamp(0.9rem, 1.6vw, 1.75rem); padding: 2.75rem var(--g) 2.5rem clamp(1.5rem, 2.6vw, 2.75rem); background: linear-gradient(90deg, #131b1d, #0000 5rem), linear-gradient(#1f2a2d, #2c3a3d 40%, #223033); box-shadow: inset 0 1rem 1.6rem -0.6rem #000; }
+  .drawer.is-pg ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .drawer:is(.is-phd, .is-short) ul { grid-template-columns: repeat(2, minmax(0, 24rem)); }
+  .cabinet ul { --focus: #fff; }
+  /* The two short drawers share a row. */
+  @media (min-width: 80rem) {
+    .cabinet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr); }
+    .drawer:is(.is-ug, .is-pg) { grid-column: 1 / -1; }
+    .drawer:is(.is-phd, .is-short) { grid-template-columns: minmax(12rem, 15vw) minmax(0, 1fr); }
+    .drawer.is-phd ul { grid-template-columns: minmax(0, 1fr); padding-right: 1.75rem; } .drawer.is-short ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .ledger { background: var(--card); }
+  .scroll { margin: 1.75rem 0 1.25rem; overflow-x: auto; }
+  table { width: 100%; min-width: 60rem; border-collapse: collapse; line-height: 1.35; text-align: left; }
+  thead th { padding: 0.5rem 1.5rem 0.6rem 0; border-bottom: 2px solid var(--ink); font-size: 1rem; font-weight: 600; color: var(--soft); }
+  tbody { border-bottom: 2px solid var(--ink); }
+  tbody th { width: 29%; font: 400 1.25rem / 1.2 var(--display); }
+  tbody :is(th, td) { padding: 0.85rem 1.5rem 0.75rem 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+  tbody tr:hover { background: #ecd2a066; }
+  td:nth-child(2), .fee { white-space: nowrap; }
+  .fee { font: 700 1.1875rem / 1.3 var(--typed); }
+  .rci { margin-left: 0.6rem; padding: 0.1rem 0.4rem 0; border: 2px solid var(--leather); color: var(--leather); font: 700 1rem / 1.2 var(--typed); }
+  .ledger .doors { margin-top: 1.5rem; }
+  @media (max-width: 90rem) { .drawer.is-ug ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 61.99rem) {
+    .head-row, .drawer { grid-template-columns: minmax(0, 1fr); }
+    .front { grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 1.25rem; padding: 1.25rem var(--g); text-align: left; box-shadow: inset 0 2px 0 #ffffff80, 0 0.8rem 1rem -0.4rem #0009; }
+    .cabinet .pull { display: none; }
+    .drawer ul { padding-inline: var(--g); background: linear-gradient(#131b1d, #2c3a3d 6rem, #223033); }
+  }
+  @media (max-width: 47.99rem) { .drawer ul, .drawer.is-ug ul, .drawer.is-pg ul, .drawer:is(.is-phd, .is-short) ul { grid-template-columns: minmax(0, 1fr); } .front { grid-template-columns: 1fr; } }
+</style>

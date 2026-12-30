@@ -1,47 +1,43 @@
 ---
 /**
- * The Behavioural Sciences page inside the university's own layout: Base.astro brings the masthead,
- * footer and assistant every page shares; .bhs holds the faculty's section menu and this page's design.
+ * A Behavioural Sciences page inside the university's own layout: Base.astro brings the masthead,
+ * footer and assistant every page shares; .bhs holds the faculty's section menu and this design.
+ * With no props it is the homepage. The other pages say what they are, where they sit (crumbs) and
+ * what they are about, for search engines.
  */
+import type { ImageMetadata } from "astro";
 import "./behavioural.css";
 import serif from "@fontsource/young-serif/files/young-serif-latin-400-normal.woff2?url";
 import sans from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
-import crest from "@sgtu/design-system/assets/brand/crest.svg?url";
-import { getImage } from "astro:assets";
 import Base from "@/layouts/Base.astro";
-import { site } from "@/data/site";
+import SchoolSeo from "@/components/SchoolSeo.astro";
+import { full, describe, headline, isArticle, schoolId } from "@/lib/school-schema";
 import Subheader from "./Subheader.astro";
+import Foot from "./parts/Foot.astro";
+import type { Crumb } from "./parts/Crumbs.astro";
 import { departments, path, seo } from "./content";
 import { programmes } from "./programmes";
 import { pic } from "./pic";
 
-const url = new URL(path, Astro.site).href;
-const home = new URL("/", Astro.site).href;
-const card = new URL((await getImage({ src: pic("photos/classroom"), width: 1200, height: 630, fit: "cover", format: "jpg", quality: 86 })).src, Astro.site).href;
-// "<" is escaped so no text can close the script element.
-const jsonLd = JSON.stringify({
-  "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "CollegeOrUniversity", "@id": `${url}#faculty`, name: `${seo.title}, ${site.name}`, url, telephone: site.tollFree, foundingDate: "2014", parentOrganization: { "@type": "CollegeOrUniversity", name: site.fullName, url: home }, department: departments.map((d) => ({ "@type": "Organization", name: `Department of ${d.name}` })) },
-    { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: site.name, item: home }, { "@type": "ListItem", position: 2, name: seo.title, item: url }] },
-    ...programmes.map((p) => ({ "@type": "Course", name: p.full, description: p.about, url: p.href, provider: { "@id": `${url}#faculty` } })),
-  ],
-}).replace(/</g, "\\u003c");
+type Props = { title?: string; description?: string; path?: string; within?: string; photo?: ImageMetadata; alt?: string; trail?: Crumb[]; about?: Record<string, unknown>[] };
+const { title, description = seo.description, path: here = path, within, photo = pic("photos/classroom"), alt = "Behavioural Sciences students in a lecture at SGT University", trail = [], about = [] } = Astro.props;
+const inner = here !== path;
+const faculty = { name: seo.title, path, id: "faculty" as const, founded: "2014", ...(!inner && { departments: departments.map((d) => d.name) }) };
+const nodes = inner ? about : [
+  { "@type": "WebPage", "@id": full(path), url: full(path), name: seo.title, description, inLanguage: "en-IN", about: { "@id": schoolId(faculty) } },
+  ...programmes.map((p) => ({ "@type": "Course", name: p.full, description: p.about, url: full(p.href), provider: { "@id": schoolId(faculty) } })),
+];
+const crumbs = inner ? [{ label: seo.title, href: path }, ...trail] : [];
 ---
-<Base title={seo.title} description={seo.description} path={path}>
+<Base title={title ? headline(`${title}, ${seo.title}`, seo.title) : seo.title} description={describe(description, seo.title)} path={here} type={about.some(isArticle) ? "article" : "website"} index>
   <Fragment slot="head">
-    <link rel="icon" type="image/svg+xml" href={crest} />
     <link rel="preload" as="font" type="font/woff2" href={serif} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={sans} crossorigin />
-    <meta property="og:site_name" content={site.name} />
-    <meta property="og:url" content={url} />
-    <meta property="og:image" content={card} />
-    <meta property="og:image:alt" content="Behavioural Sciences students in a lecture at SGT University" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline type="application/ld+json" set:html={jsonLd} />
+    <SchoolSeo school={faculty} path={here} name={title ?? seo.title} crumbs={crumbs} photo={photo} alt={alt} nodes={nodes} />
   </Fragment>
   <div class="bhs">
-    <Subheader />
+    <Subheader inner={inner} within={within} />
     <slot />
+    {inner && <Foot here={here} />}
   </div>
 </Base>

@@ -1,0 +1,118 @@
+---
+/** The faculty's journal, lying open on a desk: what it is on the left page, what it takes on the right. Then the catalogue that finds it, and its editor. */
+import { getImage } from "astro:assets";
+import Image from "@/components/Photo.astro";
+import Shell from "@/behavioural/Shell.astro";
+import Crumbs from "@/behavioural/parts/Crumbs.astro";
+import { journal, links } from "@/behavioural/content";
+import { pic } from "@/behavioural/pic";
+import { profiled } from "@/behavioural/team";
+const wood = (await getImage({ src: pic("materials/wood"), format: "webp", quality: 74 })).src;
+const editor = profiled.find((p) => p.id === "waheeda-khan")!;
+const fields = ["Psychology", "Political Science", "Sociology", "Economics", "Social Work", "Media", "Management", "Law", "Environment", "Gender Studies"];
+const indexed = ["Baidu Scholar", "CNKI", "EBSCO", "Ex Libris Primo Central", "Google Scholar", "Hinari", "Infotrieve", "National Science Library", "ProQuest", "TDNet", "Wanfang Data"];
+const about = [{ "@type": "Periodical", name: journal.name, alternateName: "JCBSR", url: journal.href, publisher: { "@type": "Organization", name: "Wolters Kluwer Medknow" }, editor: { "@type": "Person", name: editor.name }, about: fields }];
+---
+<Shell title="The journal" description="The Journal of Contemporary Behavioural and Social Research (JCBSR), a biannual peer-reviewed journal of the School of Behavioural Sciences, SGT University, published by Wolters Kluwer Medknow." path={links.journal} within="research" photo={pic("practice/library")} alt="A student reads between the shelves of the library" about={about}>
+  <header class="desk">
+    <img class="wood" src={wood} alt="" />
+    <div class="book" data-aia-avoid>
+      <div class="leaf left">
+        <Crumbs />
+        <h1>Journal of Contemporary Behavioural and Social Research</h1>
+        <p class="abbr">JCBSR</p>
+        <dl>
+          <div><dt>Published</dt><dd>Twice a year</dd></div>
+          <div><dt>Publisher</dt><dd>Wolters Kluwer | Medknow</dd></div>
+          <div><dt>Editor-in-Chief</dt><dd>{editor.name}</dd></div>
+          <div><dt>Review</dt><dd>Peer-reviewed</dd></div>
+        </dl>
+      </div>
+      <div class="leaf right">
+        <h2>Fields it publishes</h2>
+        <ol>{fields.map((f) => <li><span>{f}</span></li>)}</ol>
+        <p class="doors"><a class="button" href={journal.href}>Read the journal</a></p>
+      </div>
+    </div>
+  </header>
+
+  <section class="aim band" aria-labelledby="aim-title">
+    <h2 class="title" id="aim-title">One question can need ten subjects</h2>
+    <div>
+      <p class="lede">The journal invites original research from across the behavioural and social sciences, so that people in different fields can read and answer each other.</p>
+      <p>It looks for insight that is useful to policy, on issues that matter to society both here and elsewhere. Every paper goes through peer review, and an advisory board of researchers from around the world supports the editor.</p>
+    </div>
+  </section>
+
+  <section class="catalogue band" aria-labelledby="cat-title">
+    <header><h2 class="title" id="cat-title">Where it can be found</h2><p class="lede">The databases and libraries that index the journal.</p></header>
+    <ul>{indexed.map((x) => <li><span class="face"><span>{x}</span></span></li>)}<li class="blank" aria-hidden="true"><span class="face"></span></li></ul>
+  </section>
+
+  <section class="editor band" aria-labelledby="ed-title">
+    <figure><Image src={editor.photo} alt={`Portrait of ${editor.name}`} width={300} height={300} quality={92} /></figure>
+    <div>
+      <p class="soft">Editor-in-Chief</p>
+      <h2 class="title" id="ed-title">{editor.name}</h2>
+      <p class="lede">Professor Emeritus and Advisor to the faculty, and its Dean from 2015 to 2021. She has supervised or co-supervised more than 40 doctoral scholars.</p>
+      <p class="doors"><a class="button" href={editor.page}>Full profile</a></p>
+    </div>
+    <div class="send paper" data-see>
+      <h3 class="head">Send a paper</h3>
+      <p>Instructions for authors, current and past issues, and the submission portal are on the journal’s own site.</p>
+      <p><a class="link" href={journal.href}>JCBSR at Lippincott</a></p>
+    </div>
+  </section>
+</Shell>
+
+<script>import "@/behavioural/parts/reveal";</script>
+
+<style>
+  .desk { position: relative; isolation: isolate; padding: clamp(1.5rem, 3vw, 3.25rem) var(--g) clamp(2.5rem, 4.6vw, 5rem); background: #8b5a38; }
+  .wood { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+  /* Two leaves meeting in a gutter, with the edges of the pages under them. */
+  .book { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); max-width: 92rem; margin-inline: auto; background: var(--card); box-shadow: 0 3px 0 -1px #ece5d8, 0 5px 0 -1px #cfc6b6, 0 8px 0 -2px #ece5d8, 0 10px 0 -2px #cfc6b6, 0 13px 0 -3px #ece5d8, 0 15px 0 -3px #b9ae9b, 0 3rem 3rem -1rem #2a0f05d9; }
+  .leaf { padding: clamp(1.6rem, 3.6vw, 4rem); }
+  .left { display: flex; flex-direction: column; background: linear-gradient(90deg, #0000 72%, #1d14170d 88%, #1d141740 99.6%); }
+  .right { display: flex; flex-direction: column; justify-content: center; gap: 1.2rem; background: linear-gradient(270deg, #0000 72%, #1d141708 88%, #1d141726 99.6%); }
+  h1 { margin: 1.2rem 0 1rem; font: 400 clamp(2.125rem, 1.2rem + 2.9vw, 4.375rem) / 1.02 var(--display); letter-spacing: -0.028em; text-wrap: balance; }
+  .abbr { font: 700 clamp(1.5rem, 2.4vw, 2.25rem) / 1 var(--typed); color: var(--leather); letter-spacing: 0.12em; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; margin-top: auto; padding-top: 2.5rem; }
+  dl div { padding: 0.7rem 0; border-top: 1px solid var(--rule); line-height: 1.3; }
+  dt { font-size: 1rem; color: var(--soft); }
+  dd { font-weight: 600; }
+  .right h2 { font: 400 clamp(1.5rem, 2.2vw, 2.25rem) / 1.1 var(--display); }
+  /* A contents page, with leaders. */
+  .right li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.5rem 0; font: 400 clamp(1.125rem, 1.35vw, 1.375rem) / 1.2 var(--display); }
+  .right li::after { content: ""; order: 1; flex: 1; height: 0.3rem; background: radial-gradient(circle at 0.15rem 50%, #1d141799 0.08rem, #0000 0.1rem) 0 0 / 0.55rem 100%; }
+  .right ol { counter-reset: f; }
+  .right li { counter-increment: f; }
+  .right li::before { content: counter(f); order: 2; min-width: 1.4em; text-align: right; font: 700 1.125rem / 1 var(--typed); color: var(--leather); }
+
+  .aim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.5rem clamp(2rem, 6vw, 7rem); align-items: center; }
+  .aim div { display: grid; gap: 1.1rem; }
+
+  /* A library card catalogue. */
+  .catalogue { background: linear-gradient(#5d3a20, #472a15); color: #fff; }
+  .catalogue header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2.5rem; }
+  .catalogue ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin-top: clamp(1.5rem, 2.8vw, 2.75rem); padding: 0.7rem; background: #2b170a; box-shadow: inset 0 0.4rem 1rem #000, 0 1.6rem 2rem -0.8rem #000a; }
+  .catalogue li { perspective: 60rem; }
+  .face { position: relative; display: grid; align-content: start; justify-items: center; height: clamp(7.5rem, 11vw, 10rem); padding: 1.2rem 1rem; background: linear-gradient(172deg, #b98450, #9c6735 60%, #8a5829); box-shadow: inset 0 2px 0 #e0b27c, inset 0 -3px 0 #5b3614, 0 0.25rem 0.4rem #0008; transition: translate 0.45s var(--ease), box-shadow 0.45s, scale 0.45s var(--ease); }
+  .face span { width: min(100%, 15rem); padding: 0.65rem 0.8rem 0.45rem; border: 3px solid #cda95c; background: var(--card); color: var(--ink); font: 700 clamp(1rem, 1.15vw, 1.1875rem) / 1.2 var(--typed); text-align: center; box-shadow: 0 2px 3px #0006; }
+  .face::after { content: ""; position: absolute; left: 50%; bottom: 14%; width: 1.7rem; height: 1.7rem; margin-left: -0.85rem; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #ffeeb9, #c49a45 45%, #6d4f17); box-shadow: 0 0.4rem 0.4rem #0007; }
+  .catalogue li:hover .face { translate: 0 0.35rem; scale: 1.035; box-shadow: inset 0 2px 0 #e0b27c, inset 0 -3px 0 #5b3614, 0 1.4rem 1.4rem -0.3rem #000c; }
+  .catalogue li { position: relative; } .catalogue li:hover { z-index: 1; }
+
+  .editor { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem clamp(1.75rem, 4vw, 4.5rem); align-items: center; }
+  figure { padding: 0.9rem 0.9rem 2.6rem; background: linear-gradient(135deg, #fffefb, #ece7dd); box-shadow: 0 1px 3px #0004, 0 1.4rem 1.8rem -0.6rem #1d141799; rotate: -1.6deg; }
+  figure :global(img) { width: 100%; height: auto; }
+  .editor .title { font-size: clamp(2.125rem, 1.3rem + 2vw, 3.5rem); margin: 0.3rem 0 1rem; }
+  .editor .doors { margin-top: 1.4rem; }
+  .send { display: grid; gap: 0.9rem; padding: 1.6rem 1.6rem 1.8rem; border-top: 0.5rem solid var(--leather); }
+  @media (max-width: 75rem) { .editor { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); } .send { grid-column: 1 / -1; } }
+  @media (max-width: 61.99rem) {
+    .book, .aim { grid-template-columns: minmax(0, 1fr); } .left { background: linear-gradient(#0000 90%, #1d14171a); }
+    .catalogue ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .blank { display: none; }
+  }
+  @media (max-width: 47.99rem) { .editor { grid-template-columns: minmax(0, 1fr); } figure { width: min(80%, 17rem); } .catalogue ul { grid-template-columns: 1fr 1fr; } .face { height: 9.5rem; padding-inline: 0.5rem; } .face span { padding-inline: 0.4rem; } .desk { padding-inline: 0.6rem; } }
+</style>

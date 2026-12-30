@@ -30,7 +30,7 @@ const pose = (k: string) => {
   return turn(Y, -"abcd".indexOf(k));
 };
 
-export function makeBlocks(canvas: HTMLCanvasElement, onTurn: () => void) {
+export function makeBlocks(canvas: HTMLCanvasElement, onTurn: () => void, onLost: (lost: boolean) => void = () => {}) {
   const gl = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   gl.shadowMap.enabled = true; gl.shadowMap.type = PCFSoftShadowMap;
   const scene = new Scene(), cam = new PerspectiveCamera(27, 1, 0.1, 60);
@@ -77,6 +77,9 @@ export function makeBlocks(canvas: HTMLCanvasElement, onTurn: () => void) {
   };
   const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); go(); };
   new ResizeObserver(size).observe(canvas);
+  // If the browser takes the drawing away, the printed design comes back until it can be drawn again.
+  canvas.addEventListener("webglcontextlost", () => { cancelAnimationFrame(raf); raf = 0; onLost(true); });
+  canvas.addEventListener("webglcontextrestored", () => { onLost(false); go(); });
 
   const ray = new Raycaster(), at = new Vector2();
   const hit = (e: PointerEvent | MouseEvent) => { const r = canvas.getBoundingClientRect(); at.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); ray.setFromCamera(at, cam); const h = ray.intersectObjects(cubes.map((c) => c.m))[0]; return h ? cubes.findIndex((c) => c.m === h.object) : -1; };

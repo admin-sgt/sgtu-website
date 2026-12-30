@@ -6,23 +6,27 @@
  *
  * blot.ts draws it. With no JavaScript, no WebGL or reduced motion, a blot drawn earlier lies on the card.
  */
-import { Image, getImage } from "astro:assets";
+import { getImage } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { site } from "@/data/site";
 import { pic } from "../pic";
-const photo = (await getImage({ src: pic("photos/audience"), width: 2000, format: "webp", quality: 78 })).src;
+import { steps } from "@/lib/steps";
+const audience = { src: pic("photos/audience"), width: 2000 };
+const photo = (await getImage({ ...audience, format: "webp", quality: 78 })).src;
+const sharp = (await getImage({ ...audience, format: "avif", quality: 57 })).src;
 const leather = (await getImage({ src: pic("materials/leather"), format: "webp", quality: 72 })).src;
 const paper = (await getImage({ src: pic("materials/paper"), format: "webp", quality: 70 })).src;
 ---
 <section class="hero" id="top" aria-labelledby="hero-title" data-hero data-aia-avoid>
   <div class="stage">
-    <img class="desk" src={leather} alt="" />
+    <img class="desk" src={leather} alt="" fetchpriority="high" />
     <div class="plate" data-card>
       <img class="paper" src={paper} alt="" />
       <i class="fold" aria-hidden="true"></i>
-      <Image src={pic("figures/blot")} alt="An ink blot, the same on both sides of a fold. In the ink are the faces of Behavioural Sciences students, listening in an auditorium" widths={[700, 1400]} sizes="(max-aspect-ratio: 1/1) 90vw, 50vw" loading="eager" class="still" data-still />
+      <Image src={pic("figures/blot")} alt="An ink blot, the same on both sides of a fold. In the ink are the faces of Behavioural Sciences students, listening in an auditorium" widths={steps(700, 1400)} sizes="(max-aspect-ratio: 1/1) 74vw, 47vw" loading="eager" class="still" data-still />
       <span class="no" aria-hidden="true">Card <b data-no>1</b></span>
     </div>
-    <canvas aria-hidden="true" data-photo={photo}></canvas>
+    <canvas aria-hidden="true" data-photo={sharp} data-spare={photo}></canvas>
 
     <div class="words">
       <div class="intro">
@@ -43,11 +47,14 @@ const paper = (await getImage({ src: pic("materials/paper"), format: "webp", qua
   .desk, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .desk { object-fit: cover; }
   canvas { pointer-events: none; }
+  /* A canvas that has lost its graphics is drawn as a white box, so it is only shown while it works. */
+  .hero:not(.live) canvas { visibility: hidden; }
   .plate { position: absolute; left: var(--x); top: var(--y); width: var(--w); aspect-ratio: 1.42; transform: translate(-50%, -50%) rotate(-1.6deg); box-shadow: 0 1px 1px #0005, 0 0.6rem 1rem #3a0f0566, 0 2.2rem 3.5rem #3a0f0573; }
   .paper { width: 100%; height: 100%; object-fit: cover; }
   .fold { position: absolute; inset: 0 50% 0 auto; width: 2.6rem; translate: 50% 0; background: linear-gradient(90deg, transparent, #7a5f4a1f 46%, #5d45333d 49.5%, #fff9 50.5%, #fff0); }
   .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .live .still { opacity: 0; }
+  /* The room to scroll through is there from the start, so nothing moves when the ink arrives. */
   .no { position: absolute; right: 1.1rem; bottom: 0.7rem; color: #54443e; font: 400 1rem / 1 var(--typed); }
 
   .words { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(1.75rem, 6svh, 4.5rem) var(--g) 0; }
@@ -64,7 +71,7 @@ const paper = (await getImage({ src: pic("materials/paper"), format: "webp", qua
   .caption { position: absolute; left: 0; bottom: 0; padding: 0.85rem 1.5rem 0.9rem var(--g); background: var(--card); color: var(--ink); font: 400 1.0625rem / 1.3 var(--typed); opacity: 0; transform: translateY(100%); transition: transform 0.6s var(--ease), opacity 0.3s; }
   .open .caption { opacity: 1; transform: none; }
 
-  .hero.live { height: 230svh; }
+  .hero.tall { height: 230svh; }
 
   @media (max-aspect-ratio: 1/1) {
     .stage { --x: 50%; --w: min(90vw, calc((var(--room) - 31.5rem) * 1.42)); --y: calc(1.2rem + var(--w) / 2.84); min-height: 42rem; }
@@ -80,23 +87,28 @@ const paper = (await getImage({ src: pic("materials/paper"), format: "webp", qua
     .seal span { width: 3.25rem; height: 3.25rem; }
     .seal img { height: 2.1rem; }
     .ask { top: calc(var(--y) + var(--w) / 2.84 + 0.35rem); }
-    .hero.live { height: 180svh; }
+    .hero.tall { height: 180svh; }
   }
 </style>
 
 <script>
   import { makeBlot } from "../blot";
+  import { light, settled } from "@/scripts/slow";
   const hero = document.querySelector<HTMLElement>("[data-hero]")!;
   const q = <T extends Element>(s: string) => hero.querySelector<T>(s)!;
   const canvas = q<HTMLCanvasElement>("canvas"), card = q<HTMLElement>("[data-card]"), stage = q<HTMLElement>(".stage"), words = q<HTMLElement>(".words"), ask = q<HTMLElement>("[data-ask]"), no = q<HTMLElement>("[data-no]");
   const ease = (t: number) => 1 - (1 - t) ** 3;
 
-  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  if (!light && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    const flat = () => hero.classList.remove("live", "tall", "open");
     const photo = new Image();
-    photo.src = canvas.dataset.photo!;
-    photo.decode().then(() => {
+    const fetchPhoto = (src: string) => { photo.src = src; return photo.decode(); };
+    hero.classList.add("tall");
+    settled().then(() => fetchPhoto(canvas.dataset.photo!)).catch(() => fetchPhoto(canvas.dataset.spare!)).then(() => {
       const blot = makeBlot(canvas, photo);
-      if (!blot) return;
+      if (!blot) return flat();
+      let gone = false;
+      canvas.addEventListener("webglcontextlost", () => { gone = true; flat(); ask.hidden = true; words.style.opacity = words.style.visibility = ""; });
       hero.classList.add("live");
       ask.hidden = false;
       const SEEDS = [8, 11, 3];
@@ -110,6 +122,7 @@ const paper = (await getImage({ src: pic("materials/paper"), format: "webp", qua
       };
       const scroll = () => { const run = hero.offsetHeight - stage.offsetHeight; const t = Math.min(1, Math.max(0, (scrollY / run) / 0.92)); return t * t * (3 - 2 * t); };
       const frame = (now: number) => {
+        if (gone) return;
         const p = scroll();
         if (drying) {
           const t = Math.min(1, (now - drying) / 480); wet = 1 - t * t * 1.35;
@@ -142,6 +155,6 @@ const paper = (await getImage({ src: pic("materials/paper"), format: "webp", qua
       stage.addEventListener("pointerleave", () => { want = 0; go(); });
       q<HTMLButtonElement>("[data-again]").addEventListener("click", () => { if (!drying) { drying = performance.now(); clear = 1; go(); } });
       words.addEventListener("focusin", () => { if (scrollY > innerHeight * 0.3) scrollTo(0, 0); });
-    }).catch(() => {});
+    }).catch(flat);
   }
 </script>
