@@ -1,0 +1,30 @@
+---
+/** Graph paper. Turning circles, added tip to tip, draw any shape: Fourier's theorem, worked out live. */
+import Intro from "./Intro.astro";
+---
+<article class="world mathematics" id="mathematics" data-d="mathematics" data-fourier>
+  <Intro id="mathematics" />
+  <div class="plot">
+    <canvas aria-hidden="true"></canvas>
+    <p class="hint" data-hint hidden>Draw one line with your pointer or finger</p>
+    <div class="tool">
+      <button type="button" data-shape="pi" aria-pressed="true" aria-label="Draw pi">π</button><button type="button" data-shape="sum" aria-pressed="false" aria-label="Draw sigma">Σ</button><button type="button" data-shape="inf" aria-pressed="false" aria-label="Draw infinity">∞</button><button type="button" data-shape="own" aria-pressed="false">Draw your own</button>
+      <span class="count"><label for="circles">Circles</label><input id="circles" type="range" min="1" max="80" value="48" /><output for="circles">48</output></span>
+    </div>
+  </div>
+</article>
+
+<style>
+
+  .mathematics { --night: #08141d; }
+  .plot { grid-area: 1/2; position: relative; display: grid; grid-template-rows: auto minmax(0,1fr); padding-bottom: 4rem; }
+  .plot::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#bfeaff17 1px,transparent 1px),linear-gradient(90deg,#bfeaff17 1px,transparent 1px); background-size: 2rem 2rem; mask-image: radial-gradient(ellipse,black,transparent 74%); pointer-events: none; }
+  .plot .tool { grid-area: 1/1; padding-bottom: .25rem; }
+  .plot canvas { grid-area: 2/1; min-height: 0; min-width: 0; }
+  .plot.own canvas { cursor: crosshair; touch-action: none; }
+  .hint { position: absolute; inset: 45% 0 auto; text-align: center; font-weight: 600; pointer-events: none; }
+  .count { display: flex; align-items: center; gap: .5rem; }
+  output { min-width: 1.5em; }
+  @media (max-width: 55rem) and (orientation: portrait) { .plot { grid-area: 2/1; padding: 0; } }
+
+</style>

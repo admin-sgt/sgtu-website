@@ -1,0 +1,71 @@
+---
+/**
+ * The programme finder. It starts from what a reader has already finished: four starting points on one line, and from each the way to every
+ * degree and speciality open from there, with its fee. All 34 stand in view, so nothing has to be opened to be found or compared. Pointing
+ * at one lights its way up and shows it at the side; untouched, the finder walks through them by itself. A click opens the programme's own
+ * page. Without the script the 34 stand below one another in full.
+ */
+import Icon from "@/components/Icon.astro";
+import { groups, programmes, type Group } from "@/data/schools/medicine-programmes";
+import type { ProgrammesBlock } from "@/data/schools/types";
+import { live, site } from "@/data/site";
+import { here } from "@/medicine/pages";
+import { media } from "./content";
+import { looks } from "./looks";
+import Shot from "./Shot.astro";
+type Props = { block: ProgrammesBlock };
+const { block: b } = Astro.props;
+const page = (p: string) => here(live(`/medical/programmes/${p}`));
+const routes: { from: string; to: Group[] }[] = [{ from: "Class 12", to: ["MBBS"] }, { from: "MBBS", to: ["MD", "MS"] }, { from: "a health or life science degree", to: ["MSc", "MPH"] }, { from: "a master’s degree", to: ["PhD"] }];
+/** "₹22,50,000 per annum" as "₹22.5 lakh a year". */
+const fee = (f: string) => f.replace(/₹([\d,]+) per (\w+)/, (_, n: string, per: string) => `₹${Number(n.replaceAll(",", "")) / 1e5} lakh a ${per === "annum" ? "year" : per}`);
+---
+<div class="in study" data-study>
+  <header class="study-head"><h2 id={`${b.id}-title`}>{b.title}</h2>{b.text && <p>{b.text}</p>}</header>
+  <div class="routes" data-routes>
+    <svg class="nerve" data-nerve aria-hidden="true"><g></g><path class="nerve-lit" /><circle class="nerve-dot" r="6" /></svg>
+    {routes.map((r) => (
+      <div class="route">
+        <p class="route-from" data-from><span>After</span> {r.from}</p>
+        <div class="route-to">
+          {r.to.map((id) => {
+            const g = groups.find((x) => x.id === id)!, mine = programmes.filter((p) => p.group === id);
+            return (
+              <div class="route-degree">
+                <h3>{g.label} {mine.length > 1 && <span>{g.title}</span>}</h3>
+                <ul role="list" class={mine.length > 4 ? "two" : undefined} style={`--rows:${Math.ceil(mine.length / 2)}`}>
+                  {mine.map((p) => <li><a href={page(p.page)} aria-label={`${p.name}, ${fee(p.fee)}`} data-programme={p.id} data-group={id} data-on={p.id === "mbbs" ? "" : undefined}><span>{p.subject}</span><small>{fee(p.fee)}</small></a></li>)}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="study-open" data-study-open>
+    {programmes.map((p) => {
+      const g = groups.find((x) => x.id === p.group)!;
+      return (
+        <article class="programme" data-programme-body={p.id} data-on={p.id === "mbbs" ? "" : undefined} aria-label={p.name}>
+          <div class="programme-photo"><Shot src={media("photos", p.photo)} alt={looks[p.photo]?.alt ?? ""} at={looks[p.photo]?.at} widths={[440, 660, 880]} sizes="(min-width: 64rem) 28rem, 92vw" /></div>
+          <h3>{p.name}</h3>
+          <p class="fee"><strong>{fee(p.fee)}</strong><span>{p.duration}</span></p>
+          <dl class="terms">
+            <div><dt>You need</dt><dd>{p.eligibility}</dd></div>
+            {p.admission && <div><dt>Admission</dt><dd>{p.admission}</dd></div>}
+            {p.intake && <div><dt>Seats</dt><dd>{p.intake} a year</dd></div>}
+            {p.subjects && <div><dt>You study</dt><dd>{p.subjects.join(", ")}</dd></div>}
+          </dl>
+          <p class="programme-ways">
+            <a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={20} /></a>
+            <a class="way" href={page(p.page)}>All about it</a>
+            {g.apply && <a class="way" href={live(g.apply.href)}>{g.apply.label}</a>}
+            {p.docs.map((d) => <a class="way" href={page(d.file)}>{d.label} (PDF)</a>)}
+          </p>
+        </article>
+      );
+    })}
+  </div>
+  {b.links?.map((l) => <a class="way study-all" href={here(l.href)}>{l.label}<Icon name="arrow-right" size={18} /></a>)}
+</div>

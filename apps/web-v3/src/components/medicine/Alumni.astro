@@ -1,0 +1,28 @@
+---
+/**
+ * Alumni in their own words, beside the day it all led up to: graduates at a convocation of the university, whose caps fly out over the
+ * upper edge of the photograph. It is never shown larger than it is sharp. All three alumni are there to read at once, whole and word for
+ * word; the sentence that says most stands out by its ink.
+ */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import type { CardsBlock } from "@/data/schools/types";
+import { media } from "./content";
+type Props = { block: CardsBlock; /** The page about what comes after the degree, unless this is it. */ more?: string };
+const { block: b, more } = Astro.props;
+const sentences = (text: string) => text.split(/(?<=[.!?])\s+/);
+---
+<div class="in alumni">
+  <h2 id={`${b.id}-title`}>{b.title}</h2>
+  <figure class="convocation">
+    <Picture src={media("photos", "convocation")} alt="Graduates in black gowns on the steps of the university throw their caps into the air" widths={[480, 760, 1120, 1500]} sizes="(min-width: 64rem) 46rem, 92vw" formats={["avif"]} fallbackFormat="webp" quality={84} loading="lazy" />
+    <figcaption>Graduates at a convocation of SGT University</figcaption>
+  </figure>
+  <ul role="list" class="voices">
+    {b.items.map((v) => {
+      const said = sentences(v.text), most = Math.min(1, said.length - 1);
+      return <li><figure><figcaption><strong>{v.title}</strong><span>{v.meta}</span></figcaption><blockquote><p>{said.map((s, i) => <>{i > 0 && " "}{i === most ? <b>{s}</b> : s}</>)}</p></blockquote></figure></li>;
+    })}
+  </ul>
+  {more && <a class="way" href={more}>Placements and careers<Icon name="arrow-right" size={18} /></a>}
+</div>

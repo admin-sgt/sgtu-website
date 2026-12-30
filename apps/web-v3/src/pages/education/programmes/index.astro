@@ -1,0 +1,51 @@
+---
+/** All seventeen programmes, by what you have finished, in one table to compare. */
+import Page from "@/education/Page.astro";
+import { feeUrl, pic, starts } from "@/education/content";
+import { programmePages } from "@/education/programmes";
+const byId = new Map(programmePages.map((p) => [p.id, p]));
+const groups = starts.map((s, i) => ({ id: `start-${i + 1}`, title: s.heading, items: s.ids.map((id) => byId.get(id)!) }));
+const list = [{ "@type": "ItemList", name: "Education programmes", itemListElement: programmePages.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: `${p.title}, ${p.sub}`, url: new URL(p.href, Astro.site).href })) }];
+---
+<Page path="/education/programmes" within="study" name="Programmes"
+  lede="17 programmes, from a four-year degree after Class 12 to a Ph.D. Choose by what you have finished."
+  description="Compare all 17 programmes of the School of Education, SGT University: ITEP, B.Ed., M.Ed., special education and Ph.D., with length, seats and fees."
+  photo={pic("inner/students")} alt="Students in blazers listening and taking notes in a lecture hall" about={list}>
+  <p slot="top" class="doors">{groups.map((g) => <a class="link" href={`#${g.id}`}>{g.title}</a>)}</p>
+  {groups.map((g, i) => (
+    <section class:list={["band", i % 2 ? "on-page-2" : "on-page"]} id={g.id} aria-labelledby={`${g.id}-title`}>
+      <div class="top"><h2 class="title" id={`${g.id}-title`}>{g.title}</h2>{!i && <a class="link" href={feeUrl}>Fee and eligibility list (PDF)</a>}</div>
+      <table>
+        <thead class="small"><tr><th scope="col">Programme</th><th scope="col">You will teach or study</th><th scope="col">Length</th>{g.items[0].seats && <th scope="col">Seats</th>}<th scope="col">Fee</th></tr></thead>
+        <tbody>{g.items.map((p) => (
+          <tr>
+            <th scope="row"><a href={p.href}><b class="head">{p.title}</b><span class="small soft">{p.sub}</span></a></th>
+            <td class="teach">{p.teach}</td><td data-label="Length">{p.length.split(",")[0]}</td>{p.seats && <td data-label="Seats">{p.seats.split(",")[0]}</td>}<td data-label="Fee">{p.fee}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </section>
+  ))}
+</Page>
+
+<style>
+  section { scroll-margin-top: calc(var(--collar) + 1rem); padding-block: clamp(2.5rem, 4.4vw, 4.5rem) !important; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  thead th { padding: 0 1.5rem 0.5rem 0; border-bottom: 2px solid var(--board); color: var(--soft); font-weight: 550; text-align: left; }
+  thead th:nth-child(1) { width: 32%; } thead th:nth-child(2) { width: auto; }
+  thead th:nth-child(n + 3) { width: 8.5rem; } thead th:last-child { width: 13rem; padding-right: 0; }
+  tbody :is(th, td) { padding: 0; border-bottom: 1px solid var(--rule); font-weight: 400; line-height: 1.35; text-align: left; vertical-align: baseline; }
+  tbody td { padding: 1rem 1.5rem 0.85rem 0; }
+  tbody td:last-child { padding-right: 0; font-weight: 650; }
+  tbody a { display: grid; padding: 1rem 1.5rem 0.85rem 0; text-decoration: none; }
+  tbody a:hover b { color: var(--red); text-decoration: underline; text-decoration-thickness: 2px; }
+  @media (max-width: 59.99rem) {
+    thead { position: absolute; clip-path: inset(50%); }
+    table, tbody { display: block; }
+    tr { display: flex; flex-wrap: wrap; gap: 0.1rem 1.25rem; padding: 1rem 0 0.9rem; border-bottom: 1px solid var(--rule); }
+    tbody :is(th, td) { padding: 0; border: 0; }
+    tbody th, .teach { flex: 0 0 100%; }
+    tbody a { padding: 0 0 0.2rem; }
+    td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); font-weight: 400; }
+  }
+</style>

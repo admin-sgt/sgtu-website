@@ -1,0 +1,111 @@
+---
+/** BAMS in full: what it is, what is studied and when, where it is practised, what it costs, how to get in and what it leads to. */
+import Icon from "@/components/Icon.astro";
+import Crumbs from "@/ayurveda/Crumbs.astro";
+import Docs from "@/ayurveda/Docs.astro";
+import { departmentPage, DEPARTMENTS, here, HOSPITAL, PROGRAMMES, programmePages } from "@/ayurveda/pages";
+import Shell from "@/ayurveda/Shell.astro";
+import Way from "@/ayurveda/Way.astro";
+import { media } from "@/components/ayurveda/content";
+import Faq from "@/components/ayurveda/Faq.astro";
+import Ground from "@/components/ayurveda/Ground.astro";
+import Shot from "@/components/ayurveda/Shot.astro";
+import Years from "@/components/ayurveda/Years.astro";
+import { scholarshipPolicyUrl } from "@/data/admissions";
+import { ayurvedaSchool } from "@/data/schools/ayurveda";
+import { bams, departments } from "@/data/schools/ayurveda-details";
+import type { ChaptersBlock, FaqBlock } from "@/data/schools/types";
+import { site } from "@/data/site";
+export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const trail = [{ label: "Programmes", href: PROGRAMMES }];
+const faq = ayurvedaSchool.sections.find((s): s is FaqBlock => s.kind === "faq")!, learning = ayurvedaSchool.sections.find((s): s is ChaptersBlock => s.kind === "chapters")!;
+const [duration, seats, eligibility, admission] = bams.facts;
+const overview = "The five-and-a-half-year course has an extensive focus on the Ayurvedic texts, the diagnostic techniques, the treatment interventions, and the formulation of herbal drugs. It is based on indigenous systems, and incorporates conventional medical practices for quicker diagnosis and curing of diseases.";
+const jumps = [{ id: "study", label: "What you study" }, { id: "outcomes", label: "What you leave with" }, { id: "practice", label: "In practice" }, { id: "fees", label: "Fees" }, { id: "apply", label: "How to apply" }, { id: "careers", label: "Careers" }, { id: "papers", label: "Papers" }, { id: "faq", label: "Questions" }];
+const facts = [{ term: "Length", text: duration.value, note: duration.note }, { term: "Fee", text: bams.fee, note: "As printed on the programme page" }, { term: "To get in", text: eligibility.value, note: "Admission through centralised counselling" }, { term: "Seats", text: seats.value, note: seats.note }];
+const to: Record<string, string> = { "Medicinal plants": "dravya-guna", "Practical preparation": "rasashastra", "Laboratory education": "rog-nidana", "Clinical training": "shalya-tantra" };
+const links: Record<string, { href: string; label: string }> = Object.fromEntries(Object.entries(to).map(([t, id]) => { const d = departments.find((x) => x.id === id)!; return [t, { href: departmentPage(d), label: d.name }]; }));
+const photo = media("photos", "Bachelor-of-Ayurvedic-Medicine-and-Surgery.webp");
+const about = [
+  { "@type": "Course", name: p.name, description: overview, url: new URL(p.page, Astro.site).href, provider: { "@id": `${new URL("/ayurveda", Astro.site).href}#school` }, educationalCredentialAwarded: p.degree, coursePrerequisites: "NEET qualified", timeRequired: "P5Y6M" },
+  { "@type": "FAQPage", mainEntity: faq.items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Shell title="BAMS Ayurvedic Medicine and Surgery" name="BAMS" description={`${p.name} (BAMS) at SGT University, Gurugram: ${duration.value} of internship, ${seats.value} seats, admission through NEET. Subjects, syllabus, fees and careers.`} path={p.page} trail={trail} photo={photo} about={about} jumps={jumps}>
+  <header class="i-prog dark">
+    <div class="ground" aria-hidden="true"><span class="ground-shade"></span></div>
+    <div class="in">
+      <div class="i-prog-words">
+        <Crumbs trail={trail} />
+        <h1><b>{p.degree}</b> Bachelor of Ayurvedic Medicine and Surgery</h1>
+        <p class="lead">{overview}</p>
+        <a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>
+      </div>
+      <figure><Shot src={photo} alt="A teacher guiding a student who is looking through a microscope" at="62% 40%" widths={[640, 1000, 1400]} sizes="(min-width: 64rem) 48vw, 100vw" eager /></figure>
+      <dl class="i-prog-facts">{facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}<small>{f.note}</small></dd></div>)}</dl>
+    </div>
+  </header>
+
+  <section id="study" class="part paper" aria-labelledby="study-title">
+    <div class="in">
+      <div class="i-pair"><h2 id="study-title">What you study</h2><p class="lead">In clinical practicum, students are trained in placing applications of Ayurveda in day-to-day life and addressing health issues as a whole. The curriculum has been designed to enable students to achieve high levels of critical thinking skills, research skills, and ethical standards.</p></div>
+      <Years />
+      <div class="i-subjects">
+        <h3>Taught by fourteen departments</h3>
+        <ul role="list">{departments.map((d) => <li><a href={departmentPage(d)}>{d.name}</a>{d.english && <span>{d.english}</span>}</li>)}</ul>
+        <Way href={DEPARTMENTS} label="All departments" />
+      </div>
+      <Docs groups={[{ title: "Syllabus", items: bams.syllabi }]} />
+    </div>
+  </section>
+
+  <section id="outcomes" class="part paper old" aria-labelledby="outcomes-title">
+    <Ground is="pippali" />
+    <div class="in i-pair"><h2 id="outcomes-title">What you leave with</h2><ol class="i-outcomes" role="list">{bams.outcomes.map((o) => <li>{o}</li>)}</ol></div>
+  </section>
+
+  <section id="practice" class="part paper" aria-labelledby="practice-title">
+    <div class="in">
+      <h2 id="practice-title">In practice</h2>
+      <ul class="i-practice" role="list">
+        {learning.items.map((c) => { const l = c.link ? { href: here(c.link.href), label: c.link.label } : links[c.title]; return (
+          <li>{typeof c.photo.src !== "string" && <figure><Shot src={c.photo.src} alt={c.photo.alt} at={c.title === "Care in the villages" ? "42% 0%" : c.title === "Clinical training" ? "50% 22%" : "60% 40%"} zoom={c.title === "Care in the villages" ? 1.42 : undefined} widths={[420, 640, 900]} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 92vw" /></figure>}<h3>{c.title}</h3><p>{c.text}</p>{l && <Way {...l} />}</li>
+        ); })}
+      </ul>
+    </div>
+  </section>
+
+  <section id="fees" class="part dark" aria-labelledby="fees-title">
+    <Ground is="heartwood" />
+    <div class="in i-fees">
+      <h2 id="fees-title">Fees and scholarships</h2>
+      <p class="i-fee"><strong>{bams.fee}</strong>Programme fee, as printed on the programme page. Ask admissions what it covers.</p>
+      <div><h3>Scholarship</h3><p>10+2 marks: based on academic performance.</p><Way href={scholarshipPolicyUrl} label="Scholarship policy 2026-27 (PDF)" /></div>
+    </div>
+  </section>
+
+  <section id="apply" class="part paper" aria-labelledby="apply-title">
+    <div class="in">
+      <h2 id="apply-title">Who can apply, and how</h2>
+      <div class="entry-way i-entry">
+        <h3>The way in</h3>
+        <ol role="list">
+          <li><strong>{eligibility.value}</strong><span>{eligibility.note}</span></li>
+          <li><strong>{admission.value}</strong><span>{admission.note}</span><Way {...bams.counselling} /></li>
+          <li><strong>{seats.value} seats</strong><span>{seats.note}</span><a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="careers" class="part paper sage" aria-labelledby="careers-title">
+    <div class="in i-pair"><h2 id="careers-title">Careers</h2><div><ul class="trades" role="list">{bams.careers.map((c) => <li>{c}</li>)}</ul><p class="i-ways"><Way href="/ayurveda/placements" label="Where our students have gone" /><Way href={HOSPITAL} label="The teaching hospital" /></p></div></div>
+  </section>
+
+  <section id="papers" class="part paper" aria-labelledby="papers-title">
+    <div class="in"><h2 id="papers-title">Question papers of earlier years</h2><Docs groups={bams.papers.map((y) => ({ title: y.year, items: y.items }))} /></div>
+  </section>
+
+  <section id="faq" class="part paper pale" aria-labelledby="faq-title"><Faq block={faq} /></section>
+</Shell>

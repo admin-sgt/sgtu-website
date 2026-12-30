@@ -1,0 +1,26 @@
+---
+/** The twelve people of the School. They stand at the edge of the water, as on the School's home page. */
+import { media } from "@/components/naturopathy/content";
+import Shot from "@/components/naturopathy/Shot.astro";
+import { pages } from "@/data/schools/naturopathy";
+import Crumbs from "@/naturopathy/Crumbs.astro";
+import Shell from "@/naturopathy/Shell.astro";
+import { team } from "@/naturopathy/team";
+---
+<Shell title="Teachers" name="Teachers" description="The twelve teachers of the School of Naturopathy & Yogic Sciences at SGT University, Gurugram, with their qualifications, teaching and research interests." path={pages.team} photo={media("photos/hospital-5.webp")}>
+  <section class="dark hall i-hall" aria-labelledby="team-title">
+    <div class="in">
+      <Crumbs />
+      <h1 id="team-title">Teachers</h1>
+      <p class="lead">Twelve people teach naturopathy and yoga at the School. Open a name for what each of them teaches and researches.</p>
+      <ul role="list" class="people i-people">
+        {team.map((p, i) => (
+          <li><a href={p.href}>
+            <span class="stands"><span class="lens"><Shot src={media(p.file)} alt="" at={p.at} widths={[260, 520]} sizes="(min-width: 64rem) 20vw, (min-width: 40rem) 30vw, 44vw" eager={i < 4} /></span></span>
+            <strong>{p.name}</strong><span class="role">{p.role}</span><span class="i-degrees">{p.degrees.join(", ")}</span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Shell>

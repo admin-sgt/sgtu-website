@@ -1,0 +1,35 @@
+---
+/**
+ * A row passing in an endless loop. It is set twice and slides by exactly one copy, so the join
+ * never shows. It rests under the pointer or keyboard focus; with
+ * reduced motion it is an ordinary row to scroll by hand. `lap` is the time one whole copy takes.
+ */
+type Props = { label: string; lap: string; back?: boolean };
+const { label, lap, back } = Astro.props;
+---
+<div class="loop" tabindex="0" role="group" aria-label={label} data-live style={`--lap:${lap}`}>
+  <div class:list={["track", { back }]}><ul><slot /></ul><ul aria-hidden="true"><slot /></ul></div>
+</div>
+
+<style>
+  .loop { overflow: hidden; }
+  .loop:focus-visible { outline-offset: -4px; }
+  .track { display: flex; width: max-content; }
+  ul { display: flex; flex: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .track { animation: pass var(--lap) linear infinite; } .track.back { animation-direction: reverse; }
+    .loop:is(:hover, :focus-within) .track { animation-play-state: paused; }
+    @keyframes pass { to { transform: translateX(-50%); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .loop { overflow-x: auto; } ul[aria-hidden] { display: none; } }
+</style>
+
+<script>
+  // The second copy is only for the eye. Pictures load together as the row comes near, so none is blank as it slides in.
+  const near = new IntersectionObserver((all) => all.forEach((e) => { if (!e.isIntersecting) return; near.unobserve(e.target); e.target.querySelectorAll("img").forEach((i) => { i.loading = "eager"; }); }), { rootMargin: "700px" });
+  document.querySelectorAll<HTMLElement>(".sci .loop").forEach((loop) => {
+    loop.querySelectorAll<HTMLElement>("ul[aria-hidden] a").forEach((a) => { a.tabIndex = -1; });
+    loop.addEventListener("focusout", (e) => { if (!loop.contains(e.relatedTarget as Node)) loop.scrollLeft = 0; });
+    near.observe(loop);
+  });
+</script>

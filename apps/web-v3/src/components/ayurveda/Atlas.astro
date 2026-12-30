@@ -1,0 +1,66 @@
+---
+/**
+ * The departments as a plate of a botanical atlas: a whole Vasa (Justicia adhatoda) with its fourteen parts, ten flowering or leafy shoots
+ * and four roots, each led by a line to a department's name. They take turns by themselves, or one is chosen: its part turns to gold and its page opens beside the plant. The plant is
+ * one picture (plates/atlas/atlas.webp), and each part again in gold lies over it (atlas-0.webp to atlas-13.webp); draw.mjs makes them all.
+ * All pages lie in the same place, so the browser would load every photograph at once: only the page that is open and the next one are `data-ready` (page.ts).
+ */
+import { here } from "@/ayurveda/pages";
+import type { ImageMetadata } from "astro";
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { departments } from "@/data/schools/ayurveda-details";
+import type { PeopleBlock } from "@/data/schools/types";
+import whole from "@/media/schools/ayurveda/plates/atlas/atlas.webp";
+import { media } from "./content";
+import Corners from "./Corners.astro";
+import { atlas, plate } from "./plants";
+import Shot from "./Shot.astro";
+type Props = { people?: PeopleBlock };
+const { people } = Astro.props;
+const half = Math.ceil(departments.length / 2), { boughs } = atlas();
+const parts = import.meta.glob<{ default: ImageMetadata }>("../../media/schools/ayurveda/plates/atlas/atlas-*.webp", { eager: true });
+const gold = (i: number) => parts[`../../media/schools/ayurveda/plates/atlas/atlas-${i}.webp`].default;
+const size = { width: plate.width, height: plate.height, widths: [plate.width, 1200, whole.width], sizes: "(min-width: 80rem) 51vw, (min-width: 64rem) 60rem, min(45rem, 122vw)", formats: ["avif" as const], fallbackFormat: "webp" as const, quality: 60, loading: "lazy" as const };
+/** Everyone the directory lists under the department, once. */
+const staff = (area: string) => [...new Set(people?.people.filter((p) => p.area === area).map((p) => p.name))];
+const place = (p: [number, number]) => `--x:${((p[0] / plate.width) * 100).toFixed(1)}%;--y:${((p[1] / plate.height) * 100).toFixed(1)}%`;
+---
+<section class="atlas-part dark" id="departments" aria-labelledby="departments-title">
+  <div class="ground" aria-hidden="true"><span class="ground-shade"></span></div>
+  <div class="in">
+    <header class="atlas-head"><h2 id="departments-title">Fourteen departments</h2></header>
+    <div class="atlas" data-atlas>
+      <div class="atlas-plate">
+        <div class="atlas-grow" data-seen>
+          <Picture class="atlas-whole" src={whole} alt="Botanical drawing of Vasa, Justicia adhatoda, with leaves, flowers and roots" {...size} />
+          {boughs.map((b, i) => <Picture class="atlas-gold" data-gold data-on={i === 0 ? "" : undefined} data-ready={i === 0 ? "" : undefined} src={gold(i)} style={place(b.from)} alt="" {...size} />)}
+        </div>
+        <svg class="atlas-lines" viewBox={`0 0 ${plate.width} ${plate.height}`} aria-hidden="true">
+          {boughs.map((b, i) => <g data-bough={i} data-on={i === 0 ? "" : undefined}><path class="reach" d={b.line} /><path class="lead" d={b.lead} /><path class="lead lit" pathLength="1" d={b.lead} /><circle cx={b.at[0].toFixed(1)} cy={b.at[1].toFixed(1)} r="4.5" /></g>)}
+        </svg>
+        <p class="atlas-name-of" lang="la">Justicia adhatoda</p>
+      </div>
+      <ol role="list">
+        {departments.map((d, i) => {
+          const names = staff(d.area);
+          return (
+            <li data-on={i === 0 ? "" : undefined} data-ready={i === 0 ? "" : undefined}>
+              <button type="button" class:list={["dept", i < half ? "left" : "right"]} style={`--row:${boughs[i].y}`} aria-expanded={i === 0 ? "true" : "false"} aria-controls={`dept-${d.id}`} data-dept={i}><strong>{d.name}</strong>{d.english && <span>{d.english}</span>}</button>
+              <article id={`dept-${d.id}`} class="facing" aria-label={d.name}>
+                <figure data-reveal><Shot src={media("departments", d.photo.file)} alt={d.photo.alt} at={d.photo.at} widths={[420, 640, 840, 1040]} sizes="(min-width: 80rem) 34vw, (min-width: 64rem) 44vw, 88vw" /></figure>
+                <div class="facing-text">
+                  <h3>{d.name}{d.english && <small>{d.english}</small>}</h3>
+                  {d.vision.length > 1 ? <ul class="points">{d.vision.map((v) => <li>{v}</li>)}</ul> : <p>{d.vision[0]}</p>}
+                  <details><summary>Mission and teachers<i aria-hidden="true"></i></summary><div><ul class="points">{d.mission.map((m) => <li>{m}</li>)}</ul>{names.length > 0 && <p><strong>Teachers:</strong> {names.join(", ")}</p>}</div></details>
+                  <a class="way" href={here(d.href)}>Department page<Icon name="arrow-right" size={18} /></a>
+                </div>
+              </article>
+            </li>
+          );
+        })}
+      </ol>
+      <Corners />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,15 @@
+---
+/** A teacher's staff card, as in the row on /medicine: the portrait before a plain ground, name, designation, and at the foot the colour of the group of departments. */
+import { Image } from "astro:assets";
+import type { Member } from "./team";
+type Props = { person: Member; /** Name the department at the foot. */ area?: boolean };
+const { person: p, area } = Astro.props, W = 210, H = 260, small = !!p.photo && (p.photo.width < W || p.photo.height < H);
+---
+<li class={`i-badge of-${p.group}`}><a href={p.href}>
+  <span class:list={["portrait", { small, none: !p.photo }]}>
+    {p.photo && (small
+      ? <Image src={p.photo} alt="" width={Math.min(p.photo.width, W)} height={Math.round((Math.min(p.photo.width, W) * p.photo.height) / p.photo.width)} loading="lazy" quality={88} />
+      : <Image src={p.photo} alt="" widths={[...new Set([Math.min(260, p.photo.width), p.photo.width])]} sizes="260px" loading="lazy" quality={82} />)}
+  </span>
+  <h3>{p.name}</h3><span class="i-badge-role">{p.role}</span><span class:list={["i-badge-foot", { bare: !area }]}>{area && p.department.name}</span>
+</a></li>

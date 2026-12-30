@@ -1,0 +1,19 @@
+---
+/** Questions that open one at a time. */
+type Props = { items: { q: string; a: string }[] };
+const { items } = Astro.props;
+---
+<div class="faq">{items.map((f) => <details name="faq"><summary class="head">{f.q}<i aria-hidden="true"></i></summary><p class="soft">{f.a}</p></details>)}</div>
+
+<style>
+  details { border-top: 1px solid var(--rule); }
+  details:last-child { border-bottom: 1px solid var(--rule); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; min-height: 3.5rem; padding-block: 0.75rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--leaf); }
+  i { position: relative; flex: none; width: 0.875rem; height: 0.875rem; }
+  i::before, i::after { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: currentColor; transition: transform 0.25s var(--ease); }
+  i::after { transform: rotate(90deg); }
+  details[open] i::after { transform: none; }
+  p { max-width: 46rem; padding-bottom: 1.25rem; }
+</style>

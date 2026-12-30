@@ -1,0 +1,64 @@
+---
+/** The dean's message, the faculty passing in an endless row, and the advisory board. */
+import { Image } from "astro:assets";
+import Loop from "../Loop.astro";
+import Pic from "../Pic.astro";
+import { advisers, dean, faculty } from "../content";
+---
+<section id="faculty" aria-labelledby="dean-title">
+  <div class="dean on-page-2">
+    <figure><Pic src={dean.photo} alt={`Portrait of ${dean.name}`} sizes="(min-width: 60rem) 36vw, 90vw" quality={86} /></figure>
+    <div class="words">
+      <h2 class="head soft" id="dean-title">A message from the Dean</h2>
+      <blockquote class="title">“{dean.quote}”</blockquote>
+      <div class="letter">{dean.message.map((m) => <p>{m}</p>)}</div>
+      <p class="by"><span><b class="head">{dean.name}</b><br />{dean.role}</span><a class="link" href={dean.href}>Meet the dean</a></p>
+    </div>
+  </div>
+  <div class="on-page band">
+    <div class="top"><h2 class="title">Our faculty</h2><p><a class="link" href="/education/our-team">Faculty profiles</a></p></div>
+    <div class="people">
+      <Loop>
+        {faculty.map((p) => <li><a href={p.href}><Image src={p.photo} alt="" quality={86} loading="eager" fetchpriority="low" /><h3 class="head">{p.name}</h3><p class="small soft">{p.role}</p></a></li>)}
+      </Loop>
+    </div>
+    <div class="board">
+      <h3 class="head">Industrial Advisory Board</h3>
+      <ul class="small">{advisers.map((a) => <li><b>{a.name}</b><br /><span class="soft">{a.role}, {a.at}</span></li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dean { display: grid; grid-template-columns: min(29.2%, 29rem) minmax(0, 1fr); }
+  .dean figure { position: relative; min-height: min(29.2vw, 29rem); background: var(--board); overflow: hidden; }
+  /* The portrait fills its panel, so the section is only as tall as the words beside it. */
+  .dean figure :global(img) { position: absolute; inset: 0; object-position: 50% 100%; }
+  .words { display: grid; align-content: center; gap: 1rem; padding: clamp(1.75rem, 2.8vw, 3.25rem) var(--g) clamp(1.75rem, 2.8vw, 3.25rem) clamp(1.75rem, 3.4vw, 4rem); }
+  blockquote.title { font-size: clamp(1.625rem, 2.3vw, 2.625rem); line-height: 1.12; }
+  .letter { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem var(--g); font-size: 0.95em; }
+  .by { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); line-height: 1.3; }
+  .people { --lap: 70s; margin-inline: calc(var(--g) * -1); }
+  .people li { flex: none; width: clamp(12rem, 17vw, 18.5rem); padding-right: clamp(0.9rem, 1.6vw, 1.75rem); }
+  .people :global(img) { display: block; width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; margin-bottom: 0.75rem; background: #d5e2d6; }
+  .people a { display: block; text-decoration: none; }
+  .people a:hover h3 { color: var(--red); text-decoration: underline; text-decoration-thickness: 2px; }
+  .people .head { font-size: clamp(1.125rem, 1.3vw, 1.375rem); }
+  /* Two full lines of four: the heading and three names, then the other four. */
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem clamp(1.5rem, 2.6vw, 3rem); margin-top: clamp(2rem, 3vw, 3rem); padding-top: 1.25rem; border-top: 2px solid var(--board); }
+  .board ul { display: contents; }
+  @media (max-width: 59.99rem) {
+    .letter { grid-template-columns: minmax(0, 1fr); }
+    .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* Phones: a small portrait beside the name, then the message. */
+  @media (max-width: 39.99rem) {
+    .dean { grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1.25rem 1rem; padding: 2.5rem var(--g); }
+    .words { display: contents; }
+    .words > * { grid-column: 1 / -1; }
+    .words > h2 { order: -3; }
+    .dean figure { order: -2; min-height: 0; aspect-ratio: 1; }
+    .words > .by { order: -1; grid-column: 2; align-content: center; padding: 0; border: 0; }
+  }
+  @media (max-width: 47.99rem) { .board { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; } }
+</style>

@@ -1,0 +1,59 @@
+---
+/**
+ * The prospectus of the one programme. A photograph of a lesson runs into the title; the years of study stand in a row as one plant that
+ * grows, the internship year in flower; then the way in, and fee, careers, outcomes and papers, all in view.
+ */
+import Icon from "@/components/Icon.astro";
+import { bams } from "@/data/schools/ayurveda-details";
+import { programmes } from "@/data/programmes";
+import type { ProgrammesBlock } from "@/data/schools/types";
+import { live, site } from "@/data/site";
+import { here } from "@/ayurveda/pages";
+import { media } from "./content";
+import Ground from "./Ground.astro";
+import Shot from "./Shot.astro";
+import Years from "./Years.astro";
+type Props = { block: ProgrammesBlock };
+const { block: b } = Astro.props;
+const taught = programmes.filter((p) => b.schools.includes(p.school));
+const [, seats, eligibility, admission] = bams.facts;
+/** "Bachelor of Ayurvedic Medicine and Surgery", broken where it is said. */
+const lines = b.title.split(/ (?=Ayurvedic|and Surgery)/);
+---
+<Ground is="heartwood" />
+<div class="in study">
+  <figure class="study-photo"><Shot src={media("photos", "Bachelor-of-Ayurvedic-Medicine-and-Surgery.webp")} alt="A teacher guiding a student who is looking through a microscope" at="62% 40%" widths={[480, 720, 960, 1200]} sizes="(min-width: 64rem) 46vw, 92vw" /></figure>
+  <header class="study-head">
+    <h2 id={`${b.id}-title`}><b>BAMS</b> {lines.map((l) => <><span>{l}</span> </>)}</h2>
+    {b.text && <p>{b.text}</p>}
+    <p class="study-ways">{taught.map((p) => <a class="way" href={here(live(p.href))}>{p.degree} programme page<Icon name="arrow-right" size={18} /></a>)}</p>
+  </header>
+
+  <Years />
+
+  <div class="entry-way">
+    <h3>The way in</h3>
+    <ol role="list">
+      <li><strong>{eligibility.value}</strong><span>{eligibility.note}</span></li>
+      <li><strong>{admission.value}</strong><span>{admission.note}</span><a class="way" href={bams.counselling.href}>{bams.counselling.label}<Icon name="arrow-right" size={18} /></a></li>
+      <li><strong>{seats.value} {seats.label.toLowerCase()}</strong><span>{seats.note}</span><a class="way" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={18} /></a></li>
+    </ol>
+  </div>
+
+  <div class="terms">
+    <div class="terms-fee">
+      <dl><div><dt>Programme fee</dt><dd>{bams.fee}<small>As printed on the programme page.</small></dd></div><div><dt>{eligibility.label}</dt><dd>{eligibility.value}<small>{eligibility.note}</small></dd></div></dl>
+      <figure><Shot src={media("departments", "Dept-Kayachikitsa.webp")} alt="A student reading between library shelves" widths={[420, 640, 900]} sizes="(min-width: 64rem) 38vw, 92vw" /></figure>
+    </div>
+    <div class="terms-text">
+      <h3>Careers</h3>
+      <ul role="list" class="trades">{bams.careers.map((c) => <li>{c}</li>)}</ul>
+      <h3>What you will be able to do</h3>
+      <ul class="points">{bams.outcomes.map((o) => <li>{o}</li>)}</ul>
+    </div>
+    <dl class="terms-papers">
+      <div><dt>Syllabus</dt><dd>{bams.syllabi.map((l) => <><a href={l.href}>{l.label}<small> PDF</small></a> </>)}</dd></div>
+      {bams.papers.map((y) => <div><dt>Question papers, {y.year}</dt><dd>{y.items.map((l) => <><a href={l.href}>{l.label}<small> PDF</small></a> </>)}</dd></div>)}
+    </dl>
+  </div>
+</div>

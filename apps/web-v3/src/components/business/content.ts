@@ -23,6 +23,8 @@ const files = import.meta.glob<{ default: ImageMetadata }>(["../../media/schools
 const kept = new Map(Object.entries(files).map(([path, file]) => [path.split("/").pop()!, file.default]));
 const nameOf = (photo: Photo) => (typeof photo.src === "string" ? decodeURIComponent(photo.src.split("/").pop()!).replaceAll(" ", "-") : "");
 export const local = (photo: Photo): Photo => ({ ...photo, src: kept.get(nameOf(photo)) ?? photo.src });
+/** A photo's file name without its ending, by which the stylesheet knows where to look in it: cm-event7. */
+export const fileOf = (photo: Photo) => (typeof photo.src === "string" ? nameOf(photo) : photo.src.src.split("/").pop()!).split(".")[0];
 /** The same photograph with its background taken out and nothing else changed, where there is one: dean-cm.jpg, dean-cm.cutout.webp. */
 export const cutout = (photo?: Photo) => photo && kept.get(nameOf(photo).replace(/\.\w+$/, ".cutout.webp"));
 

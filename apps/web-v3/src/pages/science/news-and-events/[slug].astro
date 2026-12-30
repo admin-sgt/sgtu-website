@@ -1,0 +1,8 @@
+---
+import type { InferGetStaticPropsType } from "astro";
+import Story from "@/science/Story.astro";
+import { news } from "@/science/stories";
+export const getStaticPaths = () => news.map((story) => ({ params: { slug: story.slug }, props: { story } }));
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+---
+<Story story={Astro.props.story} />

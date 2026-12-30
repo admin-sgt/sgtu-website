@@ -2,21 +2,26 @@
 /**
  * How you learn: one line through four steps, then three chapters. Each is its
  * own scene: a runway behind curtains, a length of cloth you can dye, and a
- * picture selected on an artboard.
+ * picture selected on an artboard. Its points are marked with the subject's tools.
  */
 import Photo from "@/components/school/Photo.astro";
+import Mark from "./Mark.astro";
 import Thread from "./Thread.astro";
 import { plain } from "./text";
+import { here } from "@/design/pages";
 import type { ChaptersBlock } from "@/data/schools/types";
 type Props = { block: ChaptersBlock };
 const { block: b } = Astro.props;
 const steps = ["an idea", "a material", "a prototype", "an audience"];
 const path = steps.every((s) => b.text?.includes(s));
 /** The scenes in order; any further chapter takes the last. */
-const ways = ["runway", "cloth", "board"];
-/** The dyes the students used. Offered only while the chapter's own text names them. */
+const ways = ["runway", "cloth", "board"] as const;
+/** What marks each scene's points, in turn. */
+const marks = { runway: ["shears", "tag"], cloth: ["shuttle", "needle"], board: ["model", "portfolio"] } as const;
+/** The dyes the students used. Offered only while the chapter's own text names them. The cloth starts in tea, if it can. */
 const dyes = [{ id: "marigold", label: "Marigold" }, { id: "tea", label: "Tea leaves" }, { id: "beetroot", label: "Beetroot peel" }];
 const named = (text: string) => dyes.filter((d) => text.toLowerCase().includes(d.label.toLowerCase()));
+const first = "tea";
 ---
 <header class="wrap-wide learn-head">
   <div>{b.kicker && <p class="kick">{b.kicker}</p>}
@@ -44,7 +49,7 @@ const named = (text: string) => dyes.filter((d) => text.toLowerCase().includes(d
           {pots.length > 1 && (
             <fieldset class="dyes">
               <legend>Dye the cloth</legend>
-              {pots.map((d, k) => <label><input type="radio" name="dye" value={d.id} checked={k === 0} /><span>{d.label}</span></label>)}
+              {pots.map((d, k) => <label><input type="radio" name="dye" value={d.id} checked={pots.some((p) => p.id === first) ? d.id === first : k === 0} /><span>{d.label}</span></label>)}
             </fieldset>
           )}
         </figure>
@@ -52,8 +57,8 @@ const named = (text: string) => dyes.filter((d) => text.toLowerCase().includes(d
           {c.kicker && <p class="kick">{c.kicker}</p>}
           <h3>{c.title}</h3>
           <p>{c.text}</p>
-          {c.points && <ul>{c.points.map((p) => <li>{p}</li>)}</ul>}
-          {c.link && <a class="go" href={c.link.href}>{c.link.label}</a>}
+          {c.points && <ul class="points">{c.points.map((p, k) => <li><Mark id={marks[way][k % 2]} /><span>{p.split(/(\S+-\S+)/).map((w, n) => (n % 2 ? <span class="whole">{w}</span> : w))}</span></li>)}</ul>}
+          {c.link && <a class="go" href={here(c.link.href)}>{c.link.label}</a>}
         </div>
       </li>
     );

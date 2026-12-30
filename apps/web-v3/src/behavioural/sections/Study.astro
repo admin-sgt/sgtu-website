@@ -1,0 +1,120 @@
+---
+/**
+ * Every programme in one list, and one folder beside it. Choosing a name slides the folder's tab
+ * to that name and lifts its sheet out. On small screens the sheet opens under the name instead.
+ */
+import { site } from "@/data/site";
+import { levels, programmes } from "../programmes";
+const groups = levels.map((l) => ({ ...l, list: programmes.filter((p) => p.level === l.id) }));
+const first = groups[0].list[0].id;
+---
+<section class="study" id="study" aria-labelledby="study-title" data-study>
+  <header>
+    <h2 class="title" id="study-title">Choose your programme</h2>
+    <p class="lede">Pick a name to see its length, fee and entry marks.</p>
+  </header>
+  <div class="desk" data-desk>
+    <i class="folder" aria-hidden="true"></i>
+    <i class="tab" data-tab aria-hidden="true"></i>
+    {groups.map((g) => (
+      <div class="group">
+        <h3>{g.label}</h3>
+        <ul>
+          {g.list.map((p) => (
+            <li class:list={[{ open: p.id === first }]} data-item>
+              <button type="button" aria-expanded={p.id === first ? "true" : "false"} aria-controls={`file-${p.id}`}><span><b>{p.degree}</b> {p.subject}</span><small>{p.duration}</small></button>
+              <div class="sheet" id={`file-${p.id}`}>
+                {p.rci && <p class="stamp">Recognised<br />by the RCI</p>}
+                <h4 class="head">{p.degree} {p.subject}</h4>
+                <p class="what">{p.about}</p>
+                <dl>
+                  <div><dt>Length</dt><dd class="big">{p.duration}</dd></div>
+                  <div><dt>First-year fee</dt><dd class="big">{p.fee}</dd></div>
+                  <div class="wide"><dt>You need</dt><dd>{p.eligibility}</dd></div>
+                  <div class="wide"><dt>Leads to</dt><dd>{p.careers.join(", ")}</dd></div>
+                </dl>
+                <p class="doors"><a class="button" href={site.applyUrl}>Apply<span class="sr"> for {p.full}</span></a><a class="button line" href={p.href}>Full details<span class="sr"> of {p.full}</span></a></p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .study { padding: var(--air) var(--g); background: linear-gradient(#cfc8bc, #dcd6cb 60%, #c6beb0); overflow-x: clip; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.75rem 3rem; }
+  .desk { position: relative; margin-top: clamp(1.5rem, 2.6vw, 2.5rem); }
+  .group { padding-block: 0.6rem; border-top: 1px solid var(--rule); }
+  h3 { font-weight: 650; color: var(--soft); }
+  li button { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-height: 2.75rem; padding: 0.4rem 0; text-align: left; line-height: 1.2; }
+  li button span { font: 400 clamp(1.125rem, 1rem + 0.4vw, 1.375rem) / 1.2 var(--display); transition: transform 0.35s var(--ease); }
+  li b { font-weight: 400; color: var(--leather); }
+  li small { flex: none; font-size: 1rem; color: var(--soft); }
+  li button:hover span { transform: translateX(0.4rem); }
+  .folder, .tab { display: none; }
+
+  .sheet { position: relative; margin: 0.4rem 0 1rem; padding: clamp(1.25rem, 2.6vw, 2.5rem); background: var(--card); box-shadow: 0 1px 3px #0004, 0 0.8rem 1.4rem -0.5rem #1d141759; }
+  .sheet .head { max-width: 15em; }
+  .what { max-width: 38rem; margin-top: 0.75rem; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; margin: 1.25rem 0 1.5rem; }
+  dl div { padding-block: 0.7rem; border-top: 1px solid var(--rule); }
+  .wide { grid-column: 1 / -1; }
+  dt { font-size: 1rem; line-height: 1.3; color: var(--soft); }
+  dd { line-height: 1.35; }
+  .big { font: 400 clamp(1.5rem, 2.1vw, 2rem) / 1.15 var(--display); }
+  .stamp { float: right; margin: 0 0 0.75rem 1.25rem; padding: 0.5rem 0.8rem 0.35rem; border: 3px double currentColor; color: var(--leather); font: 700 1rem / 1.15 var(--typed); text-align: center; transform: rotate(5deg); }
+
+  @media (scripting: enabled) { li:not(.open) .sheet { display: none; } }
+  @media (scripting: enabled) and (min-width: 62rem) {
+    .desk { --list: 45%; --face: #e9cd99; padding-right: calc(100% - var(--list)); min-height: 44.5rem; }
+    .group { display: grid; grid-template-columns: 7rem 1fr; align-items: start; }
+    h3 { padding-top: 0.65rem; line-height: 1.3; }
+    li button { position: relative; z-index: 2; padding-inline: 1rem 1.4rem; }
+    /* The folder, and its tab, which slides to the name that is open. */
+    .folder { display: block; position: absolute; inset: 0 0 0 var(--list); background: linear-gradient(90deg, #d3b179, var(--face) 1.2rem); box-shadow: 0 1px 2px #0004, 0 1.8rem 2.4rem -0.9rem #1d1417a6; }
+    .tab { display: block; position: absolute; z-index: 1; left: 7rem; right: calc(100% - var(--list) - 1px); top: 0; height: var(--h, 2.75rem); background: linear-gradient(90deg, var(--face) 82%, #d3b179); clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 calc(100% - 0.6rem), 0 0.6rem); transform: translateY(var(--y, 0.6rem)); }
+    .sheet { position: absolute; inset: 1rem 1rem 1rem calc(var(--list) + 1.4rem); display: flow-root; margin: 0; }
+  }
+  @media (scripting: enabled) and (min-width: 100rem) { .desk { min-height: 46rem; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .ready .tab { transition: transform 0.5s cubic-bezier(0.3, 1.25, 0.5, 1), height 0.3s; }
+    .go .open .sheet { animation: lift 0.6s var(--ease) both; }
+    .go .open .stamp { animation: thump 0.32s 0.45s cubic-bezier(0.3, 0, 0.2, 1) both; }
+    @keyframes lift { from { transform: translateY(3.5rem) rotate(1.6deg); opacity: 0; } }
+    @keyframes thump { from { transform: rotate(-8deg) scale(2.1); opacity: 0; } }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-study]")!, desk = root.querySelector<HTMLElement>("[data-desk]")!, tab = root.querySelector<HTMLElement>("[data-tab]")!;
+  const items = [...root.querySelectorAll<HTMLElement>("[data-item]")], wide = matchMedia("(min-width: 62rem)");
+  const button = (i: HTMLElement) => i.querySelector("button")!;
+  const set = (i: HTMLElement, on: boolean) => { i.classList.toggle("open", on); button(i).setAttribute("aria-expanded", String(on)); };
+  /** Put the folder's tab behind the open name. */
+  const place = () => {
+    const open = items.find((i) => i.classList.contains("open"));
+    if (!open) return;
+    const b = button(open).getBoundingClientRect();
+    tab.style.setProperty("--y", `${b.top - desk.getBoundingClientRect().top}px`);
+    tab.style.setProperty("--h", `${b.height}px`);
+  };
+  items.forEach((i) => button(i).addEventListener("click", () => {
+    const was = i.classList.contains("open");
+    // Beside the list one sheet is always out; under a name, a second press puts it away.
+    if (was && wide.matches) return;
+    const before = button(i).getBoundingClientRect().top;
+    root.classList.add("go");
+    items.forEach((x) => set(x, x === i && !was));
+    place();
+    // A sheet closing above must not carry the pressed name away.
+    if (!wide.matches) scrollBy({ top: button(i).getBoundingClientRect().top - before, behavior: "instant" });
+  }));
+  // Widening the window with every sheet put away would leave the folder empty.
+  wide.addEventListener("change", () => { if (wide.matches && !items.some((i) => i.classList.contains("open"))) set(items[0], true); place(); });
+  new ResizeObserver(place).observe(desk);
+  place();
+  requestAnimationFrame(() => desk.classList.add("ready"));
+</script>

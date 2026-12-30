@@ -1,0 +1,39 @@
+---
+/** The dean, then everyone who teaches here, by department. */
+import Page from "@/agriculture/Page.astro";
+import Jumps from "@/agriculture/parts/Jumps.astro";
+import Pic from "@/agriculture/Pic.astro";
+import { dean, departments } from "@/agriculture/team";
+const count = departments.reduce((n, d) => n + d.people.length, 0);
+---
+<Page path="/agri/our-team" within="people" name="Our faculty"
+  lede={`${count} teachers and researchers in five departments, led by the Dean, Dr. Pooja Pant.`}
+  description="The faculty of Agricultural Sciences at SGT University, Gurugram, by department: qualifications, teaching and research interests."
+  photo="entomology" alt="Students and a teacher looking at specimens through microscopes in the entomology lab">
+  <p class="row" slot="top"><a class="button line" href={dean.href}>Meet the Dean</a></p>
+  <Jumps items={departments.map((d) => ({ id: d.id, label: d.name }))} />
+  {departments.map((d, i) => (
+    <section class:list={["band", { "on-pale": i % 2 }]} id={d.id} aria-labelledby={`${d.id}-title`}>
+      <h2 class="title" id={`${d.id}-title`}>{d.name}</h2>
+      <ul>{d.people.map((p) => {
+        const role = [p.title, p.field].filter(Boolean).join(", ");
+        const Tag = p.href ? "a" : "div";
+        return <li><Tag class="card" href={p.href}><span class="face"><Pic name={p.photo} alt="" sizes="(min-width: 64rem) 15rem, 46vw" quality={82} /></span><b class="head">{p.name}</b><span class="small soft">{role}{p.head && <><br /><strong>Head of department</strong></>}</span></Tag></li>;
+      })}</ul>
+    </section>
+  ))}
+</Page>
+
+<style>
+  section { padding-block: clamp(2.5rem, 4vw, 4rem); }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem clamp(0.9rem, 1.8vw, 1.75rem); margin-top: clamp(1.25rem, 2vw, 1.75rem); }
+  .card { display: grid; gap: 0.25rem; align-content: start; text-decoration: none; }
+  a.card:hover b { color: var(--leaf); text-decoration: underline; }
+  .head { font-size: 1.125rem; }
+  .face { display: block; aspect-ratio: 1; border-radius: 50%; overflow: hidden; margin-bottom: 0.5rem; background: var(--leaf-pale); }
+  .on-pale .face { background: #fff; }
+  .face :global(img) { object-position: 50% 15%; }
+  strong { font-weight: 600; color: var(--leaf); }
+  @media (min-width: 48rem) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+</style>

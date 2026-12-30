@@ -1,0 +1,58 @@
+---
+/**
+ * News, events and student life as films on a viewing box, the lit panel on which doctors read X-rays. The photographs hang from its rail,
+ * three at a time and all the same size, with date and title exposed on the film's own edge. Those
+ * in view are in full colour; one that is coming in or going out is still in the blue of an X-ray. On a wide screen the page's own scroll carries the row along; it can be moved by
+ * hand, wheel or keyboard at any time. A film opens with its poster, the other pictures and the whole report. The other reports are listed
+ * below. Without the script every film leads to the report's own page.
+ */
+import { getImage } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { stories, type Story } from "@/data/schools/medicine-stories";
+import type { NewsBlock } from "@/data/schools/types";
+import { live } from "@/data/site";
+import { here } from "@/medicine/pages";
+import { media } from "./content";
+import Shot from "./Shot.astro";
+type Props = { block: NewsBlock };
+const { block: b } = Astro.props;
+const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** The whole photograph, as large as the window that opens can show it. */
+const whole = async (s: Story) => ({ ...s, day: day.format(new Date(s.date)), page: here(live(`/medical/news-and-events/${encodeURIComponent(s.slug)}.html`)), pictures: await Promise.all(s.photos.map(async (p) => { const src = media("stories", p.file), width = Math.min(1400, src.width); return { alt: p.alt, src: (await getImage({ src, width, format: "webp", quality: 80 })).src, width, height: Math.round((width * src.height) / src.width) }; })) });
+const all = await Promise.all(stories.map(whole)), row = all.filter((s) => s.row).sort((a, z) => a.row! - z.row!), rest = all.filter((s) => !s.row);
+---
+<div class="life" data-life>
+  <div class="life-pin" data-life-pin>
+    <header class="in life-head">
+      <h2 id={`${b.id}-title`}>{b.title}</h2>
+      <div class="life-go"><button type="button" data-life-go="-1" aria-label="Earlier photographs in the row" hidden><svg viewBox="0 0 48 16" width="48" height="16" aria-hidden="true"><path d="M47 8H2M9 1 2 8l7 7" /></svg></button><button type="button" data-life-go="1" aria-label="Further photographs in the row" hidden><svg viewBox="0 0 48 16" width="48" height="16" aria-hidden="true"><path d="M1 8h45M39 1l7 7-7 7" /></svg></button></div>
+    </header>
+    <div class="box"><div class="life-row" data-life-row role="region" aria-label="Photographs of the reports" tabindex="0">
+      <ul role="list">
+        {row.map((s) => (
+          <li>
+            <a href={s.page} data-open={s.slug}>
+              <span class="life-clip" aria-hidden="true"></span>
+              <span class="life-photo"><Shot src={media("stories", s.photos[0]!.file)} alt={s.photos[0]!.alt} widths={[400, 580, 870, 1160]} sizes="(min-width: 64rem) 30vw, 82vw" /></span>
+              <span class="life-cap"><time datetime={s.date}>{s.day}</time><span class="life-title">{s.title}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div></div>
+  </div>
+</div>
+<div class="in life-more">
+  <details>
+    <summary>{rest.length} more reports<i aria-hidden="true"></i></summary>
+    <ul role="list">{rest.map((s) => <li><a href={s.page} data-open={s.slug}><time datetime={s.date}>{s.day}</time><span>{s.title}</span></a></li>)}</ul>
+  </details>
+  {b.links?.map((l) => <a class="way" href={here(l.href)}>{l.label}<Icon name="arrow-right" size={18} /></a>)}
+</div>
+{all.map((s) => (
+  <template data-story={s.slug}>
+    {s.pictures.length > 0 && <div class:list={["sheet-photos", { many: s.pictures.length > 1 }]}>{s.pictures.map((p) => <img {...p} loading="lazy" decoding="async" />)}</div>}
+    <div class="sheet-text"><p class="sheet-day">{s.day}</p><h3>{s.title}</h3>{s.text.map((t) => (t.startsWith("# ") ? <h4>{t.slice(2)}</h4> : <p>{t}</p>))}<a class="way" href={s.page}>This report on a page of its own<Icon name="arrow-right" size={18} /></a></div>
+  </template>
+))}
+<dialog class="sheet" data-sheet aria-label="Photographs and report"><button type="button" data-sheet-close aria-label="Close"><span aria-hidden="true"></span></button><div data-sheet-body></div></dialog>

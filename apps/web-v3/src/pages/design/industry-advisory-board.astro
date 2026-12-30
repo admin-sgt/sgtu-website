@@ -1,0 +1,33 @@
+---
+/** The ten advisers, and what they asked for when they met. */
+import { Picture } from "astro:assets";
+import Board from "@/components/design/Board.astro";
+import Shell from "@/design/Shell.astro";
+import Top from "@/design/Top.astro";
+import { article } from "@/design/articles";
+import { designSchool } from "@/data/schools/design";
+import type { PeopleBlock } from "@/data/schools/types";
+const block = designSchool.sections.find((s): s is PeopleBlock => s.id === "industry")!;
+const meeting = article("industry-advisory-board-meeting-school-of-design-sgt-university");
+/** From the report of the meeting of 11 October 2025. */
+const said = [
+  { who: "Mr. Mansvi Pal", what: "The ethical use of artificial intelligence in creative education, and entrepreneurial thinking among students." },
+  { who: "Mr. Vineet Kumar Suri", what: "Industry-ready professionals, through practical exposure and value-based learning." },
+  { who: "Mr. Victor Bhattacharjee", what: "A yearly psychometric assessment for every student, so that mentoring can be personal." },
+  { who: "Mr. Pratik Biswas", what: "More work that blends learning with earning, and asking the right questions before solving them." },
+];
+---
+<Shell title="Industry Advisory Board" name="Industry Advisory Board" description="The ten professionals who advise the School of Design at SGT University, Gurugram, on its curriculum, and what they asked for." path="/design/industry-advisory-board" photo={meeting.photo!} act="show">
+  <Top title="Ten people who do it for a living" text="They advise the school on what it teaches, from textiles and apparel to product design and interiors." />
+  <section class="s-industry" aria-labelledby="industry-title"><Board block={{ ...block, links: undefined }} /></section>
+  <section class="sod-s in-said" aria-labelledby="said-title">
+    <div class="wrap-wide">
+      <h2 id="said-title">What they asked for</h2>
+      <figure><Picture src={meeting.photo!} alt="The advisory board around a table at SGT University" formats={["avif", "webp"]} widths={[640, 1000, 1600]} sizes="(min-width: 64rem) 50vw, 100vw" loading="lazy" /></figure>
+      <div>
+        <ul>{said.map((s) => <li><p>{s.what}</p><strong>{s.who}</strong></li>)}</ul>
+        <a class="go" href={meeting.href}>The meeting of 11 October 2025</a>
+      </div>
+    </div>
+  </section>
+</Shell>

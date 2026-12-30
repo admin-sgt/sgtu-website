@@ -30,6 +30,8 @@ import Board from "@/components/design/Board.astro";
 import Partners from "@/components/design/Partners.astro";
 import Faq from "@/components/design/Faq.astro";
 import Closing from "@/components/design/Closing.astro";
+import { articles } from "@/design/articles";
+import PageSeo from "@/design/PageSeo.astro";
 import { schools } from "@/data/schools";
 import type { Block } from "@/data/schools/types";
 
@@ -53,9 +55,11 @@ const order: { kind: Block["kind"]; id?: string; act: "draw" | "make" | "show"; 
 const placeOf = (s: Block) => order.find((o) => o.id === s.id) ?? order.find((o) => o.kind === s.kind && !o.id);
 const blocks = order.flatMap((o) => school.sections.filter((s) => !s.hidden && placeOf(s) === o).map((block) => ({ ...o, block })));
 const careers = blocks.map((b) => b.block).find((b) => b.kind === "careers");
+const news = articles.find((a) => a.photo && !a.poster)!;
 const studyId = blocks.find((b) => b.kind === "programmes")?.block.id ?? "study";
 ---
-<Base title={school.seo.title} description={school.seo.description}>
+<Base title={school.seo.title} description={school.seo.description} path="/design" index>
+  <PageSeo slot="head" path="/design" crumbs={[]} name="School of Design" photo={news.photo!} about={[]} />
   <div class="sod" id="top">
     <Hero school={school} studyId={studyId} />
     {careers?.recruiters?.length && <Placed block={careers} />}

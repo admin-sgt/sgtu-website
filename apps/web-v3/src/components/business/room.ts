@@ -1,20 +1,20 @@
 /**
  * The room: the school's desks and chairs, one chair for every programme it
- * teaches. The same furniture makes a class, a boardroom and a seating plan;
- * only the arrangement changes (plans.ts).
+ * teaches. How they stand is in plans.ts; who sits on them and what lies on the
+ * table is brought in from students.ts and tableware.ts.
  *
  * Light is added up, not faked. While anything moves, a frame is lit from a few
  * fixed directions. Once it stops, more directions are added over the next
  * second or so, until the shadows are as soft as daylight makes them. After
  * that nothing runs until something changes.
  *
- * The canvas is clear except for the furniture and its shadows, so the wall and
+ * The canvas is clear except for what stands in the room and its shadows, so the wall and
  * the floor are the page itself.
  */
 import {
   AddEquation, BoxGeometry, BufferAttribute, BufferGeometry, Color, CustomBlending, CylinderGeometry, DirectionalLight, Float32BufferAttribute, HalfFloatType,
   HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, NoBlending, OneFactor, OrthographicCamera, PCFShadowMap, PerspectiveCamera, PlaneGeometry,
-  Quaternion, Scene, ShaderMaterial, ShadowMaterial, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, type Material,
+  Quaternion, Scene, ShaderMaterial, ShadowMaterial, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, type Camera, type Material, type Object3D,
 } from "three";
 import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { DESK, type Plan, type Pose } from "./plans";
@@ -164,6 +164,12 @@ export class Room {
   private frame = 0; private last = 0; private blocks = 0; private dirty = true; private seen = true; private gone = false;
   private able = false; private shown = false; private later = 0; private late = 0;
   private slow = 0;
+  /** What is left of the soft picture as a movement begins, and of how many passes it was made. */
+  private soft = { k: 0, n: 1 };
+  /** Whether the soft picture is still in its buffer. */
+  private kept = false;
+  /** Set for a room that moves every few seconds: it keeps its buffers while it is in view. */
+  lively = false;
   private readonly watchers: (() => void)[] = [];
   private readonly things: { dispose(): void }[] = [];
   /** What the light falls on: its middle and how far it reaches. */
@@ -234,7 +240,7 @@ export class Room {
     canvas.addEventListener("webglcontextlost", lost);
     // A room out of sight keeps its picture while the window is being resized, and takes its new size once that is over.
     const ro = new ResizeObserver(() => { clearTimeout(this.later); if (this.seen) this.fit(); else this.later = window.setTimeout(() => this.fit(), 250); }); ro.observe(canvas);
-    const io = new IntersectionObserver((es) => { this.seen = es.at(-1)!.isIntersecting; if (this.seen) { this.fit(); this.ask(); } }, { rootMargin: "80px 0px" }); io.observe(canvas);
+    const io = new IntersectionObserver((es) => { this.seen = es.at(-1)!.isIntersecting; if (this.seen) { this.fit(); this.ask(); } else if (this.lively) { this.rest(); if (this.blocks < REST) this.dirty = true; } }, { rootMargin: "80px 0px" }); io.observe(canvas);
     this.watchers.push(() => clearTimeout(this.later), () => ro.disconnect(), () => io.disconnect(), () => canvas.removeEventListener("webglcontextlost", lost));
   }
 
@@ -290,6 +296,8 @@ export class Room {
     this.chairs.setColorAt(i, this.mixed.copy(this.from).lerp(this.to, k)); this.chairs.instanceColor!.needsUpdate = true;
     this.dirty = true;
   }
+  /** Brings something else in: people, what lies on the table. Whoever brings it also takes it away. */
+  bring(...what: Object3D[]) { this.scene.add(...what); this.dirty = true; }
   /** Where the light should fall: the middle of the furniture, and how far it spreads. */
   lightOn(x: number, z: number, r: number) { this.reach = { x, z, r }; this.dirty = true; }
 
@@ -329,10 +337,11 @@ export class Room {
     this.gl.setPixelRatio(this.dpr); this.gl.setSize(w, h, false);
     const W = Math.floor(w * this.dpr), H = Math.floor(h * this.dpr);
     for (const t of [this.pass, this.live, this.sum]) t.setSize(W, H);
+    this.kept = false;
     this.canvas.dispatchEvent(new CustomEvent("room-size"));
     this.aim(); this.dirty = true;
     // A canvas is emptied when its size changes. Fill it again before anyone sees that.
-    if (this.shown) { this.draft(); this.present(); this.ask(); }
+    if (this.shown) { this.soft.k = 0; this.draft(); this.present(); this.ask(); }
   }
 
   /** Lights the room from one direction and adds the result to `into`. */
@@ -357,6 +366,8 @@ export class Room {
     const s = lamp.shadow.camera;
     if (s.right !== reach.r) { s.left = s.bottom = -reach.r; s.right = s.top = reach.r; s.near = 0.5; s.far = far * 2; s.updateProjectionMatrix(); }
     lamp.shadow.radius = soft;
+    // The softer the edge, the further a surface has to be kept from shading itself.
+    lamp.shadow.normalBias = soft > 10 ? 0.045 : soft > 3 ? 0.024 : 0.012;
     gl.setRenderTarget(this.pass); gl.clear(); gl.render(this.scene, this.camera);
     this.quad.material = this.add;
     gl.setRenderTarget(into); if (first) gl.clear();
@@ -371,8 +382,8 @@ export class Room {
   }
 
   private present() {
-    const u = this.show.uniforms, t = this.blocks / REST;
-    u.n.value = Math.max(1, this.blocks); u.k.value = this.blocks < 4 ? 0 : t * t * (3 - 2 * t);
+    const u = this.show.uniforms, t = this.blocks / REST, fading = this.soft.k > 0 && !this.blocks;
+    u.n.value = fading ? this.soft.n : Math.max(1, this.blocks); u.k.value = fading ? this.soft.k : this.blocks < 4 ? 0 : t * t * (3 - 2 * t);
     this.quad.material = this.show;
     this.gl.setRenderTarget(null); this.gl.clear(); this.gl.render(this.quad, this.flat);
     this.shown = true;
@@ -388,7 +399,11 @@ export class Room {
     this.late = gap > 100 ? this.late + 1 : 0;
     if (this.late > 9) return this.lose();
     const moving = this.step?.(dt) ?? false;
-    if (moving || this.dirty) this.draft();
+    if (moving || this.dirty) {
+      if (this.blocks > 3 && this.kept) { const t = this.blocks / REST; this.soft = { k: t * t * (3 - 2 * t), n: this.blocks }; }
+      else this.soft.k = Math.max(0, this.soft.k - dt / 0.24);
+      this.draft();
+    }
     else if (this.blocks >= REST) {
       // Back on screen with nothing changed: what was drawn is still there.
       this.last = 0; return;
@@ -400,7 +415,7 @@ export class Room {
         const b = this.blocks;
         this.jitter.set(scatter(b, 2) - 0.5, scatter(b, 3) - 0.5).multiplyScalar(2);
         e[8] = x + this.jitter.x / (this.w * this.dpr); e[9] = y + this.jitter.y / (this.h * this.dpr);
-        this.lit(true, b, 1.2, this.sum, b === 0);
+        this.lit(true, b, 1.2, this.sum, b === 0); this.kept = true;
         for (let i = 0; i < SKY; i++) this.lit(false, b * SKY + i, 2.5, this.sum, false);
       }
       e[8] = x; e[9] = y;
@@ -408,11 +423,31 @@ export class Room {
     this.present();
     if (moving || this.blocks < REST) return this.ask();
     this.last = 0;
-    // Settled. The buffers come back by themselves when something moves again.
-    for (const t of [this.pass, this.live, this.sum]) t.dispose();
+    if (!this.lively) this.rest();
   };
+  /** Settled, or out of sight. The buffers come back by themselves when something moves again. */
+  private rest() { this.soft.k = 0; this.kept = false; for (const t of [this.pass, this.live, this.sum]) t.dispose(); }
   /** Prepares the room without holding up the page. Resolves when it can be drawn. */
-  async ready() { this.fit(); await this.gl.compileAsync(this.scene, this.camera); this.able = true; }
+  async ready() {
+    this.fit();
+    // A program is made for the buffer it draws into. Prepared for another one it would be made again at the first frame, and the page would stand still for over a second.
+    const { gl, quad } = this, make = (into: WebGLRenderTarget | null, scene: Object3D, camera: Camera) => { gl.setRenderTarget(into); return gl.compileAsync(scene, camera); };
+    const waits = [make(this.pass, this.scene, this.camera)];
+    quad.material = this.add; waits.push(make(this.live, quad, this.flat));
+    quad.material = this.show; waits.push(make(null, quad, this.flat));
+    await Promise.all(waits);
+    // The shadows' programs are only made when something is drawn. So each thing is drawn once by itself, unseen, and the page gets a turn in between.
+    const things: Object3D[] = [];
+    this.scene.traverseVisible((o) => { if (o instanceof Mesh) things.push(o); });
+    for (const one of things) {
+      if (this.gone) return;
+      things.forEach((o) => { o.visible = o === one; });
+      gl.setRenderTarget(this.pass); gl.render(this.scene, this.camera); gl.setRenderTarget(null);
+      things.forEach((o) => { o.visible = true; });
+      await new Promise((next) => setTimeout(next));
+    }
+    this.able = true;
+  }
   /** Something may have changed: draw, and keep drawing until it settles. */
   ask() { if (this.able && !this.frame && this.seen && !this.gone) this.frame = requestAnimationFrame(this.tick); }
   touch() { this.dirty = true; this.ask(); }

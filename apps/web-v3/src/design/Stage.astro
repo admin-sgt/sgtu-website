@@ -1,0 +1,39 @@
+---
+/**
+ * The top picture of a programme. Where the school has a photograph, that; for the other subjects their piece (components/design/subjects.ts),
+ * an illustration at two stages of its making, with the tape from the school's hero to pull between them (inner.ts).
+ */
+import { Picture } from "astro:assets";
+import Photo from "@/components/school/Photo.astro";
+import Tape from "@/components/design/Tape.astro";
+import { pieces } from "@/components/design/subjects";
+import type { Programme } from "./programmes";
+type Props = { p: Programme };
+const { p } = Astro.props;
+const { top } = p;
+const piece = "from" in top ? pieces[p.form]! : undefined;
+const pic = { class: "piece", formats: ["avif", "webp"] as ("avif" | "webp")[], loading: "eager" as const, sizes: "(min-width: 64rem) 48vw, 100vw", widths: [540, 720, 1000] };
+const shot = { class: "hero-img", eager: true, sizes: "(min-width: 64rem) 50vw, 100vw", widths: [720, 1100, 1600, 2000] };
+const slides = "from" in top || top.sketch;
+const at = "photo" in top && top.at ? `--at-photo:${top.at}` : undefined;
+---
+<div class:list={["hero-stage", "prog-stage", { still: !slides }]} data-stage={slides ? "" : undefined} style={at}>
+  {slides && (
+    <div class="bays hero-sketch" aria-hidden="true">
+      <div class="bay" data-bay={"from" in top && top.from === "drawn" || "photo" in top ? p.form : "model"}>
+        {"from" in top ? <Picture src={piece![top.from]} alt="" {...pic} /> : <><Photo photo={{ ...top.photo, alt: "" }} {...shot} /><Photo photo={{ ...top.photo, alt: "" }} {...shot} class="hero-img hero-dodge" /></>}
+      </div>
+    </div>
+  )}
+  <div class="bays hero-photo">
+    <div class="bay" data-bay={p.form}>
+      {"from" in top ? <Picture src={piece!.made} alt="" {...pic} /> : <Photo photo={top.photo} {...shot} />}
+    </div>
+  </div>
+  {slides && (
+    <div class="hero-tape">
+      <Tape units={26} />
+      <input type="range" min="0" max="100" step="0.5" value="42" disabled aria-label={"from" in top && top.from === "model" ? "Move between the white model and the finished piece" : "Move between the sketch and the finished piece"} />
+    </div>
+  )}
+</div>

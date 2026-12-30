@@ -1,0 +1,33 @@
+---
+/** The four-year Integrated Teacher Education Programme: what it is, its five degrees and where students practise. */
+import Page from "@/education/Page.astro";
+import Feature from "@/education/parts/Feature.astro";
+import Photos from "@/education/parts/Photos.astro";
+import Points from "@/education/parts/Points.astro";
+import { live, site } from "@/data/site";
+import { pic } from "@/education/content";
+import { programmePages } from "@/education/programmes";
+const degrees = programmePages.filter((p) => p.id.startsWith("education-itep-"));
+const labs = [
+  { src: pic("labs/psychology"), alt: "Five students around models of the brain and body", text: "Psychology" },
+  { src: pic("labs/physics"), alt: "Students taking readings from an instrument in the physics laboratory", text: "Physics" },
+  { src: pic("labs/chemistry"), alt: "A student in a white coat measuring a solution in the chemistry laboratory", text: "Chemistry" },
+  { src: pic("labs/botany"), alt: "A student watering plants in a polyhouse", text: "Botany" },
+  { src: pic("labs/zoology"), alt: "Students looking through microscopes", text: "Zoology" },
+  { src: pic("labs/computer"), alt: "A teacher and two students working at a computer", text: "Computer" },
+];
+---
+<Page path="/education/itep" within="study" name="Integrated Teacher Education Programme" title="The four-year ITEP" sub="Integrated Teacher Education Programme"
+  lede="Two degrees in one, straight after Class 12: your own subject, and how to teach it."
+  description="ITEP at SGT University, Gurugram: four-year B.A. B.Ed., B.Sc. B.Ed. and B.Com. B.Ed. degrees after Class 12, recognised by the NCTE and in line with NEP 2020."
+  photo={pic("inner/hand-raised")} alt="A student raising a hand in a full classroom">
+  <p slot="top" class="doors"><a class="button" href={site.applyUrl}>Apply now</a><a class="link" href="#degrees">See the five degrees</a></p>
+  <Feature title="One degree instead of two" photo={pic("labs/chemistry-2")} alt="Students in white coats at work in the chemistry laboratory" text={["ITEP is recognised by the National Council for Teacher Education and follows the National Education Policy 2020. It began here in 2025.", "A bachelor’s degree and then a B.Ed. take five years. ITEP takes four, with 160 credits in eight semesters."]} list={["Your subject and teacher training, side by side", "Learning across disciplines", "Internships in schools before you graduate"]} />
+  <Points id="degrees" title="Choose your degree" intro="Each has 50 seats a year, and needs 50% in Class 12." items={degrees.map((d) => ({ term: d.title, text: `${d.sub.replace("ITEP, s", "S").replace("ITEP, m", "M")}. ${d.teach.split(", Classes")[0]}.`, href: d.href }))} ground="on-board" />
+  <Photos title="Laboratories" intro="Six laboratories and a digital classroom." items={labs} />
+  <Points title="Before you apply" items={[
+    { term: "Syllabus, middle stage", text: "The NCTE’s suggested syllabus, for Classes 6 to 8 (PDF).", href: live("/itep/programmes/ITEP-Middle.pdf") },
+    { term: "Syllabus, secondary stage", text: "The NCTE’s suggested syllabus, for Classes 9 to 12 (PDF).", href: live("/itep/programmes/ITEP-Secondary.pdf") },
+    { term: "Recognition documents", text: "The affidavit, land and safety documents the school publishes for ITEP.", href: live("/itep/index") },
+  ]} ground="on-page-2" />
+</Page>

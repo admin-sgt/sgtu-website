@@ -1,0 +1,46 @@
+---
+/** SGT Hospital, where the faculty's students learn beside the patients: what it has, its departments, and what a patient needs to know. */
+import { media } from "@/components/medicine/content";
+import Shot from "@/components/medicine/Shot.astro";
+import { academic, bodily, hospital } from "@/data/schools/medicine-details";
+import { further, icus, phones, rights, services } from "@/medicine/hospital";
+import { departmentPage, HOSPITAL } from "@/medicine/pages";
+import Shell from "@/medicine/Shell.astro";
+import Top from "@/medicine/Top.astro";
+import Way from "@/medicine/Way.astro";
+const photo = media("photos", "operating-theatre");
+const clinical = [...bodily, ...academic[2]!.items], laboratory = academic[1]!.items.filter((d) => ["pathology", "microbiology"].includes(d.id)).concat(academic[0]!.items.filter((d) => d.id === "biochemistry"));
+const beds = [{ n: "810", of: "beds" }, { n: "720", of: "for teaching" }, { n: "61", of: "for critical care" }, { n: "29", of: "special beds" }];
+---
+<Shell title="SGT Hospital" name="Hospital" description="SGT Hospital, the 810-bed teaching hospital of the Faculty of Medicine & Health Sciences, SGT University, Gurugram: emergency, outpatients, intensive care, imaging, blood bank and departments." path={HOSPITAL} photo={photo}>
+  <Top title="SGT Hospital" text="The teaching hospital on the campus. Students learn here beside the patients; residents and interns train in its wards, theatres and intensive care units." photo={{ src: photo, alt: "An operating theatre of SGT Hospital", at: "50% 50%" }} />
+  <div class="i-strip night"><dl class="in">{beds.map((b) => <div><dt>{b.of}</dt><dd>{b.n}</dd></div>)}</dl></div>
+  <section class="part white" aria-labelledby="services-title">
+    <div class="in">
+      <h2 id="services-title">Care around the clock</h2>
+      <ul class="i-services" role="list">{services.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p>{s.items && <ul class="points" role="list">{s.items.map((t) => <li>{t}</li>)}</ul>}</li>)}</ul>
+    </div>
+  </section>
+  <section class="part pale" aria-labelledby="icu-title">
+    <div class="in i-side">
+      <figure><Shot src={media("photos", "critical-care")} alt="Patients in monitored beds of a critical care unit" widths={[480, 760, 1000, 1200]} sizes="(min-width: 64rem) 46vw, 92vw" /></figure>
+      <div><h2 id="icu-title">Seven intensive care units</h2><p class="lead">61 beds. Patients who require urgent intensive care are admitted on the recommendation of the treating doctors.</p><ul class="i-names two" role="list">{icus.map((u) => <li>{u}</li>)}</ul></div>
+    </div>
+  </section>
+  <section class="part night" aria-labelledby="departments-title">
+    <div class="in">
+      <h2 id="departments-title">Its departments</h2>
+      <div class="i-columns">
+        <section><h3>Clinical</h3><ul class="i-names two" role="list">{clinical.map((d) => <li><a href={departmentPage(d)}>{d.name}</a></li>)}</ul></section>
+        <section><h3>Laboratories</h3><ul class="i-names" role="list">{laboratory.map((d) => <li><a href={departmentPage(d)}>{d.name}</a></li>)}</ul></section>
+        <section><h3>Further clinics</h3><ul class="i-names" role="list">{further.map((d) => <li>{d}</li>)}</ul></section>
+      </div>
+    </div>
+  </section>
+  <section class="part white" aria-labelledby="rights-title">
+    <div class="in"><h2 id="rights-title">The rights of patients</h2><ul class="i-outcomes" role="list">{rights.map((r) => <li>{r}</li>)}</ul></div>
+  </section>
+  <section class="part porcelain" aria-labelledby="reach-title">
+    <div class="in"><h2 id="reach-title">Reach the hospital</h2><dl class="i-facts wide">{phones.map((p) => <div><dt>{p.label}</dt><dd>{p.href ? <a href={p.href}>{p.text}</a> : p.text}</dd></div>)}</dl><p class="acts i-after">{hospital.links.map((l) => <Way {...l} />)}</p></div>
+  </section>
+</Shell>

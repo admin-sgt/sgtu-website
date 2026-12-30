@@ -1,0 +1,24 @@
+---
+/** The School's programmes as a list. There is one; another becomes a second row. `page`: on the programmes page, which has the heading already. */
+import Icon from "@/components/Icon.astro";
+import { courses } from "@/data/schools/naturopathy";
+type Props = { page?: boolean };
+const { page = false } = Astro.props;
+---
+<div class="in courses">
+  {!page && <h2 id="programmes-title">Programmes</h2>}
+  <table>
+    <thead><tr><th scope="col">Programme</th><th scope="col">Level</th><th scope="col">Duration</th><th scope="col">How you study</th><td></td></tr></thead>
+    <tbody>
+      {courses.map((c) => (
+        <tr>
+          <th scope="row"><a href={c.href}>{c.short}</a><small>{c.title}</small></th>
+          <td data-label="Level"><b>{c.level}</b></td>
+          <td data-label="Duration"><b>{c.duration}</b><small>{c.then}</small></td>
+          <td data-label="How you study"><b>{c.mode}</b><small>{c.where}</small></td>
+          <td><Icon name="arrow-right" size={22} /></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

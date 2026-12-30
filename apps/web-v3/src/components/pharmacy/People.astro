@@ -1,0 +1,44 @@
+---
+/**
+ * Everyone who teaches here, in the order of the faculty's own list: portraits of one format before one ground, with
+ * the name and the designation under each. They go by on their own, from right to left; the names of the groups, and the
+ * two arrows, go straight to someone.
+ */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { posts } from "@/data/schools/pharmacy-details";
+import type { PeopleBlock, Person } from "@/data/schools/types";
+import { here } from "@/pharmacy/pages";
+import { portrait } from "./content";
+type Props = { block: PeopleBlock };
+const { block: b } = Astro.props;
+/** The list is in groups already: a new one starts where the designation changes. */
+const groups: { title: string; people: Person[] }[] = [];
+for (const p of b.people) { const g = groups.at(-1); if (g && g.people[0].role === p.role) g.people.push(p); else groups.push({ title: p.role, people: [p] }); }
+const several = (role: string, n: number) => (n === 1 ? role : role.startsWith("Head of") ? role.replace("Head", "Heads") : `${role}s`);
+---
+<div class="in folk-top">
+  <h2 id={`${b.id}-title`}>{b.title}</h2>
+  {b.links?.map((l) => <a class="way" href={here(l.href)}>{l.label}<Icon name="arrow-right" size={18} /></a>)}
+  <nav aria-label="Faculty by designation"><ul role="list" data-folk-groups>{groups.map((g, i) => <li><a href={`#folk-${i}`}>{several(g.title, g.people.length)} <b>{g.people.length}</b></a></li>)}</ul></nav>
+</div>
+<div class="folk" data-folk>
+  <ol role="list" data-folk-row aria-labelledby={`${b.id}-title`}>
+    {groups.map((g, i) => g.people.map((p, n) => {
+      const face = portrait(p.photo);
+      return (
+        <li id={n ? undefined : `folk-${i}`} data-folk-of={i}>
+          <div class="folk-face">{typeof face === "object" ? <Picture src={face} alt="" formats={["avif", "webp"]} widths={[320, 480, 640]} sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 30vw, 62vw" quality={82} loading="lazy" /> : face && <img src={face} alt="" loading="lazy" decoding="async" />}</div>
+          <h3>{p.href ? <a href={here(p.href)}>{p.name}</a> : p.name}</h3>
+          <p>{posts[p.name] ?? p.role}</p>
+          {p.area && <p class="folk-area">{p.area}</p>}
+        </li>
+      );
+    }))}
+  </ol>
+  <div class="in folk-foot">
+    <button type="button" class="step-go" data-folk-go="-1" aria-label="Previous teachers" hidden><Icon name="arrow-left" size={22} /></button>
+    <button type="button" class="step-go" data-folk-go="1" aria-label="Next teachers" hidden><Icon name="arrow-right" size={22} /></button>
+    <p>{b.people.length} teachers</p>
+  </div>
+</div>

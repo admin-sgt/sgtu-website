@@ -1,0 +1,67 @@
+---
+/**
+ * Faculty of Pharmacy, /pharmacy. The content is the faculty's file in data/schools (or the CMS), as for every
+ * school, with pharmacy-details.ts beside it; only the layout is its own.
+ *
+ * The idea is the bond, and it stands only where something is really joined. Three parts are worth staying for: the
+ * glass molecule of the hero, the thirteen programmes as a molecule whose flasks open on their photographs, and the
+ * five steps of learning, which fill as one reads. Between them it is photographs, type and air: a row of student
+ * life, a large laboratory with a loupe, portraits of one format. On a control or a name amber means one thing: the one
+ * you have chosen, and Apply. In the molecules it is one atom, as an accent.
+ *
+ * Styles are all under .phm in styles/school-pharmacy.css; where the pictures and the logos come from is in
+ * data/schools/README.md. One bar shows at a time: the masthead scrolls away and the faculty's bar stays, as on
+ * /design and /business.
+ */
+import Base from "@/layouts/Base.astro";
+import "@/styles/school-pharmacy.css";
+import Hero from "@/components/pharmacy/Hero.astro";
+import Companies from "@/components/pharmacy/Companies.astro";
+import Bar from "@/components/pharmacy/Bar.astro";
+import About from "@/components/pharmacy/About.astro";
+import Life from "@/components/pharmacy/Life.astro";
+import Study from "@/components/pharmacy/Study.astro";
+import Learning from "@/components/pharmacy/Learning.astro";
+import Partners from "@/components/pharmacy/Partners.astro";
+import Dean from "@/components/pharmacy/Dean.astro";
+import People from "@/components/pharmacy/People.astro";
+import Alumni from "@/components/pharmacy/Alumni.astro";
+import Faq from "@/components/pharmacy/Faq.astro";
+import Accreditations from "@/components/pharmacy/Accreditations.astro";
+import Closing from "@/components/pharmacy/Closing.astro";
+import { schools } from "@/data/schools";
+import type { Block, Photo } from "@/data/schools/types";
+import { site } from "@/data/site";
+import head from "@/media/schools/pharmacy/fonts/schibsted-grotesk-latin-wght-normal.woff2?url";
+import sans from "@/media/schools/pharmacy/fonts/ibm-plex-sans-latin-wght-normal.woff2?url";
+
+const school = schools.find((s) => s.slug === "pharmacy")!;
+const shown = <K extends Block["kind"]>(kind: K, id?: string) => school.sections.find((s): s is Extract<Block, { kind: K }> => s.kind === kind && (!id || s.id === id) && !s.hidden);
+const careers = shown("careers"), study = shown("programmes");
+/** The running order. A block the content file hides, or does not have, is left out. `more` is a second block shown with the first; `photo`, a picture to open with. */
+const order: { id: string; C: any; more?: string; photo?: Photo }[] = [
+  { id: "about", C: About }, { id: "student-life", C: Life, photo: school.hero.photo }, { id: "programmes", C: Study }, { id: "learning", C: Learning, more: "departments" },
+  { id: "partners", C: Partners }, { id: "dean", C: Dean }, { id: "faculty", C: People }, { id: "alumni", C: Alumni }, { id: "faq", C: Faq }, { id: "accreditations", C: Accreditations },
+];
+const find = (id?: string) => school.sections.find((s) => s.id === id && !s.hidden);
+const blocks = order.flatMap(({ id, C, more, photo }) => { const block = find(id); return block ? [{ C, block, more: find(more), photo }] : []; });
+const about = {
+  "@context": "https://schema.org", "@type": "EducationalOrganization",
+  name: "Faculty of Pharmacy - SGT University", url: "https://sgtuniversity.ac.in/pharmacy/",
+  parentOrganization: { "@type": "CollegeOrUniversity", name: "SGT University", url: "https://sgtuniversity.ac.in/" },
+  logo: "https://sgtuniversity.ac.in/assets/images/sgt-naac-logo.png",
+  contactPoint: { "@type": "ContactPoint", telephone: site.tollFree, contactType: "Admissions" },
+};
+---
+<Base title={school.seo.title} description={school.seo.description} path="/pharmacy" index>
+  {[head, sans].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+  <div class="phm" id="top">
+    <Hero school={school} studyId={study?.id ?? "programmes"} />
+    {careers && <Companies block={careers} />}
+    <Bar school={school} blocks={blocks.map((b) => b.block)} />
+    {blocks.map(({ C, block, more, photo }) => <section id={block.id} class={`part p-${block.id}`} aria-labelledby={`${block.id}-title`}><C block={block} more={more} photo={photo} /></section>)}
+    <Closing school={school} />
+  </div>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(about)} />
+</Base>
+<script>import "@/components/pharmacy/page";</script>

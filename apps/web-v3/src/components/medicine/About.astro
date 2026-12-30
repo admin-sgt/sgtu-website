@@ -1,0 +1,56 @@
+---
+/**
+ * About the faculty: the words, one band of three photographs cut along the curve of a vessel, and a microscope slide lying across its
+ * edge. In the band everyone looks at the reader: students, a young doctor, and the hospital with a newborn. When "Teaching rooms and research" is opened,
+ * two of these rooms appear in the space that comes free beside it. The slide's label gives the year; under the cover glass lie four specimens, and each holds as many cells as the number beside it.
+ */
+import type { IntroBlock } from "@/data/schools/types";
+import { academic, bodily } from "@/data/schools/medicine-details";
+import { faculty } from "@/data/schools/medicine-people";
+import { Image } from "astro:assets";
+import Ground from "./Ground.astro";
+import { media, model } from "./content";
+import Shot from "./Shot.astro";
+type Props = { block: IntroBlock };
+const { block: b } = Astro.props;
+const [founded, ...numbers] = b.stats;
+const professors = faculty.filter((p) => /Professor/.test(p.role) && !/Associate|Assistant/.test(p.role)).length;
+const more: Record<string, { file: string; note: string }> = {
+  Programmes: { file: "programmes", note: "from MBBS to Ph.D." },
+  Departments: { file: "departments", note: `${academic[0]!.items.length} pre-clinical, ${academic[1]!.items.length} para-clinical, ${bodily.length + academic[2]!.items.length} clinical` },
+  Teachers: { file: "teachers", note: `${professors} of them professors` },
+  "Hospital beds": { file: "beds", note: "61 for critical care, in red" },
+};
+---
+<Ground is="section" at="about" />
+<div class="in about">
+  <header class="about-head">
+    <div class="about-side">
+      <h2 id={`${b.id}-title`}>{b.title}</h2>
+      <div class="rooms">
+        {[{ file: "anatomy-museum", alt: "Labelled specimens on the shelves of the anatomy museum", says: "Anatomy museum" }, { file: "anatomage", alt: "Teachers at a digital dissection table that shows the inside of the body", says: "Digital dissection table" }].map((r) => <figure><Shot src={media("photos", r.file)} alt={r.alt} at={r.file === "anatomage" ? "60% 60%" : undefined} widths={[340, 680, 795]} sizes="21rem" /><figcaption>{r.says}</figcaption></figure>)}
+      </div>
+    </div>
+    <div class="about-text">
+      {b.paragraphs.slice(0, 2).map((p, i) => <p class={i ? undefined : "lead"}>{p}</p>)}
+      {b.paragraphs.length > 2 && <details><summary>Teaching rooms and research<i aria-hidden="true"></i></summary><div class="open-text">{b.paragraphs.slice(2).map((p) => <p>{p}</p>)}</div></details>}
+    </div>
+  </header>
+  <svg class="cuts" width="0" height="0" aria-hidden="true">
+    <clipPath id="cut-1" clipPathUnits="objectBoundingBox"><path d="M0 0H1C1 .5 .829 .5 .829 1H0Z" /></clipPath>
+    <clipPath id="cut-2" clipPathUnits="objectBoundingBox"><path d="M.19 0H.783C.783 .5 1 .5 1 1H0C0 .5 .19 .5 .19 0Z" /></clipPath>
+    <clipPath id="cut-3" clipPathUnits="objectBoundingBox"><path d="M0 0H1V1H.229C.229 .5 0 .5 0 0Z" /></clipPath>
+  </svg>
+  <div class="band">
+    <Shot src={media("photos", "student-doctors")} alt="Three student doctors of the faculty with a case file" at="50% 20%" widths={[420, 640, 960, 1280]} sizes="(min-width: 64rem) 36rem, 92vw" />
+    <Shot src={media("photos", "resident")} alt="A smiling young doctor of the faculty stands in the teaching ward with a case file" at="60% 20%" widths={[420, 640, 960, 1300]} sizes="(min-width: 64rem) 33rem, 92vw" />
+    <Shot src={media("photos", "newborn")} alt="A smiling member of the hospital’s staff holds a newborn" at="37% 15%" widths={[420, 640, 960, 1280]} sizes="(min-width: 64rem) 31rem, 92vw" />
+  </div>
+  <div class="slide" data-seen>
+    <p class="slide-label"><strong>{founded!.value}</strong><span>{founded!.label}</span><small>{founded!.note}</small></p>
+    <ul role="list" class="slide-glass">
+      {numbers.map((s) => { const m = more[s.label]; return <li>{m && <span class="specimen"><Image src={model("specimens", m.file)} alt="" widths={[300, 480, 720]} sizes="15rem" quality={84} loading="lazy" /></span>}<p><strong>{s.value}</strong><span>{s.label}</span><small>{m?.note ?? s.note}</small></p></li>; })}
+    </ul>
+  </div>
+  <p class="slide-key">Count the cells: there is one for every programme, department, teacher and bed.</p>
+</div>

@@ -1,0 +1,84 @@
+/*
+ * Faculty of Behavioural Sciences: a self-contained design system, limited to .bhs.
+ * The page is a psychologist's room. Everything in it is a thing the subject uses: an ink
+ * blot, a letter board, a chart recorder, test blocks, a folder,
+ * photographs, a sociogram, a slide projector, a clipboard.
+ *   leather   the desk, burnt orange; the faculty's own colour
+ *   ink       the blot, and everything written
+ *   card      whatever is laid on the desk
+ *   manila    files;  dark, the slide show;  steel, the recorder
+ */
+@import "@fontsource/young-serif/latin-400.css";
+@import "@fontsource-variable/instrument-sans/index.css";
+@import "@fontsource/courier-prime/latin-400.css";
+@import "@fontsource/courier-prime/latin-700.css";
+
+.bhs {
+  --leather: #a83d1f;
+  --leather-2: #7f2a14;
+  --ink: #1d1417;
+  --card: #f8f4ec;
+  --wall: #efe9e1;
+  --manila: #e6c891;
+  --dark: #17191d;
+  --steel: #59686a;
+  --lamp: #ffd48a;
+
+  --display: "Young Serif", Georgia, serif;
+  --text: "Instrument Sans Variable", "Helvetica Neue", Arial, sans-serif;
+  --typed: "Courier Prime", "Courier New", monospace;
+
+  --g: clamp(1.25rem, 3.2vw, 3.5rem);
+  --air: clamp(4rem, 6.6vw, 7rem);
+  --gap: clamp(1.25rem, 2.2vw, 2.5rem);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --rule: #1d141733;
+  --soft: #5c4d49;
+  --focus: var(--leather);
+
+  position: relative;
+  background: var(--wall);
+  color: var(--ink);
+  font: 450 clamp(1.0625rem, 1rem + 0.27vw, 1.25rem) / 1.52 var(--text);
+  color-scheme: light;
+}
+/* The university's masthead is 5.75rem tall and stays in view; the faculty's menu sits under it. */
+html:has(.bhs) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthead) + var(--bar)); --room: calc(100svh - var(--collar)); scroll-padding-top: calc(var(--collar) - 1px); }
+
+/* Clear the university's element styles inside the page. */
+.bhs [id] { scroll-margin-top: 0; }
+:where(.bhs) :is(h1, h2, h3, h4) { font: inherit; color: inherit; letter-spacing: normal; }
+:where(.bhs) :is(h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure, blockquote, fieldset) { margin: 0; padding: 0; border: 0; min-width: 0; }
+:where(.bhs) :is(ul, ol) { list-style: none; }
+:where(.bhs) :is(p, dd, li) { max-inline-size: none; }
+:where(.bhs) a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+:where(.bhs) a:hover { color: inherit; }
+:where(.bhs) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:where(.bhs) picture { display: contents; }
+:where(.bhs) img { display: block; max-width: 100%; }
+:where(.bhs) .fill { width: 100%; height: 100%; object-fit: cover; }
+:where(.bhs) [hidden] { display: none !important; }
+:where(.bhs) :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; box-shadow: none; }
+:where(.bhs) .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:where(.bhs) ::selection { background: var(--leather); color: #fff; }
+
+:where(.bhs) .title { font: 400 clamp(2.375rem, 1.5rem + 3.5vw, 5rem) / 1.02 var(--display); letter-spacing: -0.025em; text-wrap: balance; }
+:where(.bhs) .head { font: 400 clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem) / 1.12 var(--display); letter-spacing: -0.012em; text-wrap: balance; }
+:where(.bhs) .lede { font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem); line-height: 1.42; text-wrap: pretty; }
+:where(.bhs) .soft { color: var(--soft); }
+:where(.bhs) .on-dark { --soft: #b9b4b0; --rule: #ffffff33; --focus: #fff; background: var(--dark); color: #f6f1ea; }
+
+@media (max-width: 22rem) { .bhs .title { font-size: 1.8125rem; } .bhs { --g: 1rem; } }
+
+/* Buttons: a printed label with a hard corner. */
+:where(.bhs) .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.5rem 1.4rem; background: var(--ink); color: #fff; font-weight: 650; line-height: 1.15; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
+:where(.bhs) .button:hover { background: var(--leather); color: #fff; }
+:where(.bhs) .button.card { background: var(--card); color: var(--ink); }
+:where(.bhs) .button.card:hover { background: var(--ink); color: #fff; }
+:where(.bhs) .button.line { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+:where(.bhs) .button.line:hover { background: var(--ink); color: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
+:where(.bhs) .on-dark .button.line:hover { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px #fff; }
+:where(.bhs) .doors { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+@media (prefers-reduced-motion: no-preference) { html:has(.bhs) { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { .bhs *, .bhs *::before, .bhs *::after { transition: none !important; animation: none !important; } }

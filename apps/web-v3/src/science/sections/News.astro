@@ -1,0 +1,56 @@
+---
+/** Three stories with photographs, then the rest as a list. */
+import { Image } from "astro:assets";
+import { blogsUrl, news, newsUrl } from "../content";
+import { pic } from "../pic";
+const seen = news.filter((n) => n.image), rest = news.filter((n) => !n.image);
+---
+<section class="news on-coat band" id="news" aria-labelledby="news-title">
+  <div class="top">
+    <h2 class="title" id="news-title">News and events</h2>
+    <p class="doors"><a class="link" href={newsUrl}>All news</a><a class="link" href={blogsUrl}>Blogs</a></p>
+  </div>
+  <div class="grid">
+    {seen.map((n) => (
+      <a href={n.href}>
+        <figure><Image class="fill" src={pic(`news/${n.image}`)} alt={n.alt ?? ""} widths={[480, 900]} sizes="(min-width: 60rem) 47vw, 100vw" /></figure>
+        <time class="small soft" datetime={n.iso}>{n.date}</time>
+        <h3 class="head">{n.title}</h3>
+        <p>{n.text}</p>
+      </a>
+    ))}
+  </div>
+  <ul>{rest.map((n) => <li><a href={n.href}><time class="soft" datetime={n.iso}>{n.date}</time><b>{n.title}</b><span class="soft">{n.text}</span></a></li>)}</ul>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem var(--gap); }
+  .grid a { display: flex; flex-direction: column; gap: 0.3rem; text-decoration: none; }
+  figure { aspect-ratio: 16 / 9; margin-bottom: 0.6rem; }
+  a:hover :is(h3, b) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  ul { margin-top: clamp(2rem, 3.5vw, 3rem); border-top: 1px solid var(--rule); }
+  li { border-bottom: 1px solid var(--rule); }
+  li a { display: grid; grid-template-columns: 10rem 1fr 1.25fr; gap: 0.1rem var(--gap); align-items: baseline; padding: 0.9rem 0; text-decoration: none; }
+  li b { font-weight: 600; }
+  @media (max-width: 59.99rem) { .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); } li a { grid-template-columns: minmax(0, 1fr); } }
+
+  .top { border-top: .35rem solid var(--deep); padding-top: 1.2rem; }
+  .grid a { position: relative; }
+  .grid img { transition: scale .55s var(--ease); }
+  .grid a:hover img { scale: 1.04; }
+  .grid time { font-weight: 630; color: var(--bench-2); }
+  .grid a:first-child h3 { font: 560 clamp(1.9rem,2.55vw,3.2rem)/1.08 Georgia,serif; letter-spacing: -.035em; }
+  li time { color: var(--bench-2); font-weight: 620; }
+  @media(min-width:60rem) {
+    .grid { grid-template-columns: 1.1fr 1fr; gap: 1.6rem var(--g); }
+    .grid a:first-child { grid-row: span 2; }
+    .grid a:not(:first-child) { display: grid; grid-template-columns: 38% 1fr; align-content: start; gap: .5rem 1rem; }
+    .grid a:not(:first-child) figure { grid-row: span 3; aspect-ratio: 1; }
+    .grid a:last-child { border-top: 1px solid var(--rule); padding-top: 1.6rem; }
+  }
+  @media(max-width:59.99rem) {
+    .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .grid a:first-child { grid-column: 1/-1; }
+  }
+  @media(max-width:36rem) { .grid { grid-template-columns: minmax(0,1fr); } }
+</style>

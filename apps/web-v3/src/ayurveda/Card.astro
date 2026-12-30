@@ -1,0 +1,13 @@
+---
+/** One report: its photograph, its date and its title. Without a page of its own it is not a link; a poster shows its title instead of a cut picture. */
+import Shot from "@/components/ayurveda/Shot.astro";
+import { day, type Picture } from "./articles";
+type Props = { title: string; date: string; href?: string; photo?: Picture; poster?: boolean; heading?: "h2" | "h3" };
+const { title, date, href, photo, poster, heading: Title = "h3" } = Astro.props;
+---
+<li class="i-card">
+  <span class:list={["life-photo", { poster: poster || !photo }]}>
+    {photo && !poster ? <Shot src={photo.src} alt="" at={photo.at} zoom={photo.zoom} widths={[400, 580, 870]} sizes="(min-width: 40rem) 46vw, 92vw" /> : <span class="i-card-sheet" aria-hidden="true"></span>}
+  </span>
+  <div class="life-cap"><time datetime={date}>{day(date)}</time><Title>{href ? <a href={href}>{title}</a> : title}</Title></div>
+</li>

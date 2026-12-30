@@ -1,0 +1,69 @@
+---
+/** SGT Ayurveda Hospital, where students learn at the bedside: what it offers, from its own documents, and the camps in the villages. */
+import Card from "@/ayurveda/Card.astro";
+import Docs from "@/ayurveda/Docs.astro";
+import { camps } from "@/ayurveda/articles";
+import { intro, outreach, surgery, tests, therapies } from "@/ayurveda/hospital";
+import { departmentPage, HOSPITAL } from "@/ayurveda/pages";
+import Shell from "@/ayurveda/Shell.astro";
+import Top from "@/ayurveda/Top.astro";
+import Way from "@/ayurveda/Way.astro";
+import { media } from "@/components/ayurveda/content";
+import Ground from "@/components/ayurveda/Ground.astro";
+import Shot from "@/components/ayurveda/Shot.astro";
+import { departments, hospitalDocuments } from "@/data/schools/ayurveda-details";
+const banner = media("photos", "banner-12.jpg"), camp = media("stories", "Ims-event-2008.jpg");
+const of = (id: string) => departmentPage(departments.find((d) => d.id === id)!);
+const [opd, ipd, lab, procedures] = hospitalDocuments;
+const services = [
+  { title: "Outpatients", text: "A complete range of outpatient services across 18 specialties, by experienced doctors and clinicians.", list: ["A dispensary with classical medicines, prepared at our own pharmacy"], link: opd },
+  { title: "Inpatients", text: "Inpatient facilities round the clock, focused on quality clinical care during hospital stays across various specialties.", list: ["Admission with a slip from the consultant", "Diets as prescribed", "Visiting hours 12.30 to 2.30 pm and 6 to 8 pm"], link: ipd },
+  { title: "Laboratory", text: "Sections for pathology, biochemistry and microbiology, equipped for diagnostics and a wide range of tests.", list: [], link: lab },
+];
+---
+<Shell title="SGT Ayurveda Hospital" name="Hospital" description="The 100-bed teaching hospital of the Faculty of Indian Medical System, SGT University, Gurugram: outpatients in 18 specialties, inpatient care, laboratory, Panchakarma, Ayurvedic surgery and medical camps." path={HOSPITAL} photo={banner}>
+  <Top title="SGT Ayurveda Hospital" text="The teaching hospital of 100 beds attached to the college. Students of BAMS learn here with patients." />
+  <figure class="i-banner"><Shot src={banner} alt="The entrance of SGT Ayurveda Hospital" at="50% 42%" widths={[640, 1000, 1600, 2000]} sizes="100vw" eager /></figure>
+
+  <section class="part paper" aria-labelledby="services-title">
+    <div class="in">
+      <div class="i-pair"><h2 id="services-title">Care for the whole span of life</h2><p class="lead">{intro}</p></div>
+      <ul class="i-services" role="list">
+        {services.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p>{s.list.length > 0 && <ul class="points" role="list">{s.list.map((l) => <li>{l}</li>)}</ul>}<Way href={s.link.href} label={`${s.link.label} (PDF)`} /></li>)}
+      </ul>
+      <h3 class="i-tests-title">Tests in the laboratory</h3>
+      <ul class="trades i-tests" role="list">{tests.map((t) => <li>{t}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="part dark i-care" id="panchakarma" aria-labelledby="panchakarma-title">
+    <Ground is="shatavari" />
+    <div class="in">
+      <div>
+        <h2 id="panchakarma-title">Panchakarma</h2>
+        <p class="lead">A Panchakarma theatre, and a separate one for children.</p>
+        <Way href={of("panchakarma")} label="Department of Panchakarma" />
+      </div>
+      <ul class="trades" role="list">{therapies.map((t) => <li>{t}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="part paper" id="surgery" aria-labelledby="surgery-title">
+    <div class="in i-surgery">
+      <figure><Shot src={camp} alt="Doctors examining a patient at the surgical camp in SGT Ayurveda Hospital while students look on" at="50% 22%" widths={[480, 760, 1000]} sizes="(min-width: 64rem) 38vw, 92vw" /></figure>
+      <div>
+        <h2 id="surgery-title">Ayurvedic surgery</h2>
+        <dl>{surgery.map((s) => <div><dt>{s.name}</dt><dd><ul class="points" role="list">{s.of.map((o) => <li>{o}</li>)}</ul></dd></div>)}</dl>
+        <p class="i-ways"><Way href={procedures.href} label="All procedures (PDF)" /><Way href={of("shalya-tantra")} label="Department of Shalya Tantra" /></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part paper sage" id="outreach" aria-labelledby="outreach-title">
+    <div class="in">
+      <div class="i-pair"><h2 id="outreach-title">Care in the villages</h2><p class="lead">Additional medical services and preventive healthcare, offered to communities in rural locations.</p></div>
+      <ul class="i-cards" role="list">{camps.map((a) => <Card title={a.title} date={a.date} href={a.href} photo={a.photo} />)}</ul>
+      <Docs groups={[{ title: "Reports of earlier years", items: outreach }]} />
+    </div>
+  </section>
+</Shell>

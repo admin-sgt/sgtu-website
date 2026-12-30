@@ -1,0 +1,27 @@
+---
+/** One member of the faculty: a photograph, name, post and department, leading to their profile. */
+import { Image } from "astro:assets";
+import { deptName, professorUrl } from "./content";
+import type { Person } from "./faculty";
+import { pic } from "./pic";
+type Props = { person: Person };
+const { person: p } = Astro.props;
+---
+<li class="member" data-in={p.dept} data-d={p.dept}>
+  <a href={professorUrl(p.slug)}>
+    <Image src={pic(`people/${p.photo}`)} alt="" width={320} height={320} loading="lazy" />
+    <span class="cell"><span class="dept">{deptName[p.dept]}</span><b>{p.name}</b><span class="role">{p.role}</span></span>
+  </a>
+</li>
+
+<style>
+  .member { flex: none; min-width: 0; } .member[hidden] { display: none; }
+  a { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: #fff; text-decoration: none; }
+  a:focus-visible { outline-offset: -3px; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-bottom: .32rem solid var(--c); transition: scale .5s var(--ease); transform-origin: 50% 100%; }
+  a:hover img { scale: 1.04; }
+  .cell { position: relative; display: flex; flex-direction: column; gap: .2rem; padding: .8rem .85rem .9rem; background: #fff; line-height: 1.28; overflow-wrap: anywhere; }
+  b { font-weight: 660; }
+  .role { font-size: .9375rem; color: var(--soft); }
+  .dept { font-size: .875rem; font-weight: 600; color: var(--bench); }
+</style>

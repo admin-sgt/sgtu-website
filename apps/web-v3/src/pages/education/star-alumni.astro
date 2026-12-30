@@ -1,0 +1,42 @@
+---
+/** Graduates with their batch and where they work now. */
+import { Image } from "astro:assets";
+import Page from "@/education/Page.astro";
+import { face, graduates, pic, voices } from "@/education/content";
+/** From sgtuniversity.ac.in/education/star-alumni.html, read 29 Dec 2026. */
+const batch: Record<string, string> = { "varsha-kumari": "2022–24", reveena: "2022–24", "yogita-solanki": "2014–17", "tarun-pataanjli": "2020–22" };
+const [government, schools, research] = graduates;
+---
+<Page path="/education/star-alumni" within="alumni" name="Star alumni"
+  lede="They teach in government and private schools, train other teachers and work in research."
+  description="Graduates of the School of Education, SGT University, by batch, with the schools, government departments and institutions where they work now."
+  photo={pic("inner/seminar")} alt="A lecturer speaking to students seated in rows">
+  {[[schools], [government, research]].map((row, i) => <div class:list={["band row", i ? "on-page-2" : "on-page"]}>{row.map((g) => (
+    <section aria-label={g.field}>
+      <h2 class="title">{g.field}</h2>
+      <ul class="faces">{g.people.map((p) => <li><Image src={face(p.face)} alt="" quality={86} /><h3 class="head">{p.name}</h3><p>{p.role}, {p.at}</p><p class="small soft">Batch of {batch[p.face] ?? "2021–23"}</p></li>)}</ul>
+    </section>
+  ))}</div>)}
+  <section class="band on-board voices" aria-labelledby="voices-title">
+    <h2 class="title" id="voices-title">In their words</h2>
+    <ul>{voices.map((v) => <li><blockquote class="lede">“{v.quote}”</blockquote><p><b class="head">{v.name}</b><br /><span class="small">{v.after}</span></p></li>)}</ul>
+  </section>
+</Page>
+
+<style>
+  .row { display: flex; flex-wrap: wrap; gap: 3rem clamp(1.25rem, 2.4vw, 2.5rem); }
+  .row section { flex: 1 1 100%; }
+  .faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: 2rem clamp(1.25rem, 2.4vw, 2.5rem); margin-top: clamp(1.5rem, 2.4vw, 2.5rem); }
+  .faces p { line-height: 1.35; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 20%; margin-bottom: 0.75rem; background: #d5e2d6; }
+  .voices ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 2rem calc(var(--g) * 1.5); margin-top: clamp(1.5rem, 2.4vw, 2.5rem); }
+  .voices li { display: grid; align-content: start; gap: 1rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+  @media (min-width: 72rem) {
+    .faces { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    /* Three people and two share a line, on the same six columns. */
+    .on-page-2.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .on-page-2 .faces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .on-page-2 .title { font-size: clamp(1.75rem, 2.5vw, 2.75rem); }
+  }
+  @media (max-width: 40rem) { .faces { grid-template-columns: 1fr 1fr; } }
+</style>

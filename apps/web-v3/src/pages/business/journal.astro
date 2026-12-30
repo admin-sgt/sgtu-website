@@ -1,0 +1,72 @@
+---
+/**
+ * The school's journal, set on the ruled pages of an account book. Text and boards from
+ * sgtuniversity.ac.in/cm/journal_of_management_insights, read 29 Dec 2026, shortened. Left out: its submission dates, which are
+ * past (August 2023, January 2024), its banner, a stock picture, and SGT titles that have since changed.
+ */
+import Go from "@/components/business/Go.astro";
+import Shell from "@/business/Shell.astro";
+import Crumbs from "@/business/Crumbs.astro";
+import cover from "@/media/schools/business/programmes/logistics.webp";
+const email = "jmi_fcam@sgtuniversity.org";
+const subjects = ["Organizational Behaviour", "Rural Marketing", "International Business and Ethics", "Accounting and Finance Management", "Economics Policy", "Technology and Operations Management", "Management Information System", "Strategic planning", "Entrepreneurship", "Public Relation", "Production and Operation Management", "Human Resources Management", "Marketing Management", "Retail Management", "Banking and Insurance Management", "Financial Analysis", "Risk Management", "Knowledge Management", "Stress Management", "Business Process Re-engineering and Value Engineering", "Software Project and Quality Management", "Brand and Customer Relationship Management", "Business Process Outsourcing", "Case Studies in Management", "Ethics in Management", "Corporate Governance", "Corporate Social Responsibility"];
+const papers = [
+  { term: "Research articles", text: "New, carefully confirmed findings and creative research ideas, with procedures in enough detail for others to verify the work." },
+  { term: "Review articles", text: "Reviews and perspectives on topics of current interest, no longer than 4 to 6 printed pages, about 12 to 18 of manuscript. They are peer-reviewed too." },
+  { term: "Case studies", text: "Case reports and studies in any part of the field." },
+];
+const SGT = "SGT University";
+const boards = [
+  { name: "Associate editors", people: [["Dr. Namita Mangla", SGT], ["Dr. Rayees Farooq", "Sohar University, Oman"], ["Dr. Mohit Yadav", "O. P. Jindal Global University, Sonepat"], ["Dr. Saurabh Verma", "National Institute of Technology, Silchar"], ["Dr. Shekhar Tokas", "Dr. B. R. Ambedkar University, Delhi"]] },
+  { name: "Editorial board", people: [["Prof. (Dr.) Sanjay Kumar", "Vice Chancellor, Amity University Kolkata"], ["Prof. (Dr.) Ajay Kumar Singh", "Vice Chancellor, Sri Sri University, Cuttack"], ["Dr. Atul Nasa", SGT], ["Prof. (Dr.) Amit Mittal", "Pro VC Research, Chitkara University, Punjab"], ["Prof. (Dr.) Vijay Bhalla", "College of Pharmacy, SGT University"], ["Prof. (Dr.) Rakhi Singh", SGT], ["Prof. (Dr.) Deepak Tandon", "International Management Institute, Delhi"], ["Prof. (Dr.) Harpreet Kaur Sawhney", "Punjabi University Patiala"], ["Dr. Sivakantha Setty", "Welingkar Institute of Management, Bangalore"], ["Prof. (Dr.) Hanuman Prasad", "School of Management Studies, Mohanlal Sukhadia University, Udaipur"]] },
+  { name: "Editorial committee", people: [["Dr. Harpreet Kaur Sawhney", "Punjabi University Patiala"], ["Dr. Kapil Shrimal", "National Institute of Securities Markets"], ["Dr. Rupesh Kumar M.", "Alliance School of Business, Bangalore"], ["Prof. (Dr.) Divya Malhan", "Maharshi Dayanand University, Rohtak"], ["Dr. Sunil Kumar Jauhar", "IIM Sirmaur"], ["Dr. Abhishek Singh", "IIM Rohtak"], ["Dr. Rinki Dahiya", "IIM Sirmaur"], ["Dr. Vaneet Kashyap", "IIT Tirupati"], ["Dr. Sonia Rathee", SGT], ["Dr. Sunil Verma", SGT], ["Dr. Gunjan Tripathi", SGT], ["Dr. Vinod Sharma", "Symbiosis Centre for Management and Human Resource Development, Pune"], ["Dr. Namita Mangla", SGT], ["Dr. Mahalingam M.", SGT], ["Dr. Amita Arora", SGT]] },
+  { name: "Review board", people: [["Dr. Prabha Kiran", "Westminster International University in Tashkent"], ["Dr. Subburaj Alagasamy", "Manipal Academy of Higher Education, Dubai"], ["Dr. Jayant Banerjee", "Manipal Academy of Higher Education, Dubai"]] },
+];
+const about = [{ "@type": "Periodical", name: "Journal of Management Insights", url: new URL("/business/journal", Astro.site).href, publisher: { "@id": `${new URL("/business", Astro.site).href}#school` } }];
+---
+<Shell title="Journal of Management Insights" name="Journal of Management Insights" description="The peer-reviewed journal of the School of Commerce and Management, SGT University, Gurugram, published twice a year: subjects, types of paper, editors and how to submit." path="/business/journal" photo={cover} about={about}>
+  <header class="book">
+    <div class="in">
+      <Crumbs />
+      <h1>Journal of Management Insights</h1>
+      <div>
+        <p class="lead">Peer-reviewed and published twice a year. It carries current findings from research in economics and business, for academics and for managers at work.</p>
+        <dl class="ledger"><div><dt>Editor-in-chief</dt><dd>Prof. (Dr.) Tanushri Purohit</dd></div><div><dt>Editors</dt><dd>Dr. Rakhi Singh, Dr. Rohit Yadav</dd></div></dl>
+      </div>
+    </div>
+  </header>
+  <section class="part i-papers" aria-labelledby="papers-title">
+    <div class="in">
+      <h2 id="papers-title">What it publishes</h2>
+      <dl>{papers.map((x) => <div><dt>{x.term}</dt><dd>{x.text}</dd></div>)}</dl>
+    </div>
+  </section>
+  <section class="part i-subjects" aria-labelledby="subjects-title">
+    <div class="in">
+      <h2 id="subjects-title">What it covers</h2>
+      <p>{subjects.join(", ")}, among others.</p>
+    </div>
+  </section>
+  <section class="part i-submit" aria-labelledby="submit-title">
+    <div class="in">
+      <h2 id="submit-title">Send a paper</h2>
+      <div>
+        <p class="lead">Theoretical, conceptual and empirical papers, articles and case studies are welcome. Send yours as both a Word file and a PDF. There are no publication charges.</p>
+        <Go href={`mailto:${email}`} label={email} />
+      </div>
+    </div>
+  </section>
+  <section class="part i-boards" aria-labelledby="boards-title">
+    <div class="in">
+      <h2 id="boards-title">Who edits and reviews it</h2>
+      <div>
+        {boards.map((b, i) => (
+          <details name="boards" open={i === 0}>
+            <summary>{b.name}</summary>
+            <ul>{b.people.map(([name, from]) => <li><strong>{name}</strong><span>{from}</span></li>)}</ul>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Shell>

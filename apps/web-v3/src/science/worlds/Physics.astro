@@ -1,0 +1,36 @@
+---
+/** A dark optics room. White light meets a prism; the angle is the visitor's, the refraction is Snell's law. */
+import Intro from "./Intro.astro";
+/** Fifteen pendulums, each making one swing more than its neighbour in the same 30 seconds. */
+const swings = Array.from({ length: 15 }, (_, i) => ({ len: 12 * (15 / (15 + i)) ** 2, t: 30 / (15 + i) }));
+---
+<article class="world physics" id="physics" data-d="physics" data-prism>
+  <canvas aria-hidden="true"></canvas>
+  <div class="pend" aria-hidden="true" data-live>{swings.map((s) => <i style={`--l:${s.len.toFixed(2)}rem;--t:${s.t.toFixed(3)}s`}></i>)}</div>
+  <Intro id="physics" />
+  <div class="tool"><label for="light">Turn the light</label><input id="light" type="range" min="44" max="78" step="0.5" value="56" /><output for="light">56°</output><span class="law">n₁ sin θ₁ = n₂ sin θ₂</span></div>
+</article>
+
+<style>
+
+  .physics { --night: #050709; }
+  .physics canvas { position: absolute; inset: 0 0 0 auto; width: 70%; cursor: ns-resize; mix-blend-mode: screen; }
+  .pend { position: absolute; top: 0; left: 43%; display: flex; gap: 1.12vw; pointer-events: none; }
+  .pend i { position: relative; width: 1px; height: min(var(--l),17vh); background: linear-gradient(#fff2,#ffe8bfaa); transform-origin: 50% 0; animation: swing var(--t) infinite ease-in-out; }
+  .pend i::after { content: ""; position: absolute; left: 50%; top: 100%; width: clamp(6px,.88vw,18px); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 30% 21%,#fff 0%,#fff1c8 8%,#ad7741 30%,#33200c 65%,#e3aa6d 90%); box-shadow: inset 0 -1px 2px #ffd997; }
+  @keyframes swing { 0%,100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+  .physics .tool { justify-self: end; margin-right: var(--edge); max-width: 62%; padding-inline: 0; }
+  .physics .tool input { width: min(13vw,13rem); }
+  output { min-width: 2.5em; }
+  .law { flex-basis: 100%; text-align: center; order: -1; color: #ffe5b6; font: italic 1.45rem Georgia,serif; }
+  @media (max-width: 55rem) and (orientation: portrait) {
+    .physics canvas { position: relative; grid-area: 2/1; width: 100%; }
+    .physics .tool { max-width: 100%; justify-self: center; margin: 0; }
+    .physics .tool input { width: 32vw; }
+    .pend { left: auto; right: 6%; gap: 1.4vw; }
+    .pend i { height: calc(var(--l) * .46); }
+    .law { font-size: 1rem; }
+  }
+  @media (max-height: 34rem) { .law { display: none; } .pend i { height: calc(var(--l) * .35); } }
+
+</style>

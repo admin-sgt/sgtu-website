@@ -1,0 +1,38 @@
+---
+/** One event: its photographs and posters whole, never larger than their files, and the text as the School published it. */
+import { Picture } from "astro:assets";
+import { media, written } from "@/components/naturopathy/content";
+import { news, pages } from "@/data/schools/naturopathy";
+import Beside from "@/naturopathy/Beside.astro";
+import Crumbs from "@/naturopathy/Crumbs.astro";
+import Shell from "@/naturopathy/Shell.astro";
+export const getStaticPaths = () => news.map((s, i) => ({ params: { slug: s.href.split("/").pop()! }, props: { s, newer: news[i - 1], older: news[i + 1] } }));
+const { s, newer, older } = Astro.props;
+const trail = [{ label: "News and events", href: pages.news }];
+const [first, ...more] = s.photos.map(media);
+/** Paragraphs, and runs of points as lists. */
+const body: (string | string[])[] = [];
+for (const t of s.text) { const last = body.at(-1); if (!t.startsWith("• ")) body.push(t); else if (Array.isArray(last)) last.push(t.slice(2)); else body.push([t.slice(2)]); }
+const lead = s.text[0], description = lead.length > 155 ? `${lead.slice(0, lead.lastIndexOf(" ", 152))}…` : lead;
+const beside = ([["Newer", "prev", newer], ["Older", "next", older]] as const).flatMap(([label, rel, n]) => (n ? [{ label, rel, title: n.short, href: n.href, photo: n.photos[0] }] : []));
+const about = [{ "@type": "NewsArticle", headline: s.short, datePublished: s.date, url: new URL(s.href, Astro.site).href, image: new URL(first.src, Astro.site).href, publisher: { "@id": `${new URL(pages.home, Astro.site).href}#school` } }];
+const sizes = (w: number, most: number) => [...new Set([480, 800, most].map((x) => Math.min(x, w)))];
+---
+<Shell title={s.short} name={s.short} description={description} path={s.href} trail={trail} photo={first} about={about}>
+  <article class="i-story shady">
+    <div class="in">
+      <header>
+        <Crumbs trail={trail} />
+        <h1>{s.short}</h1>
+        <p class="i-post"><time datetime={s.date}>{written(s.date!)}</time></p>
+      </header>
+      <figure class="i-first" style={`--wide:${Math.min(first.width, 1300)}px`}><Picture src={first} alt={`${s.short}: photograph of the event`} width={Math.min(first.width, 1600)} height={Math.round((Math.min(first.width, 1600) * first.height) / first.width)} widths={sizes(first.width, 1600)} sizes="(min-width: 64rem) 56vw, 92vw" formats={["avif"]} fallbackFormat="webp" quality={82} loading="eager" fetchpriority="high" /></figure>
+      <div class="i-words">
+        {s.title !== s.short && <p class="i-named">{s.title}</p>}
+        {body.map((b) => (Array.isArray(b) ? <ul role="list" class="i-points">{b.map((l) => <li>{l}</li>)}</ul> : <p>{b}</p>))}
+      </div>
+      {more.length > 0 && <ul role="list" class="i-more" data-count={more.length}>{more.map((p, i) => <li><Picture src={p} alt={`${s.short}, picture ${i + 2}`} width={Math.min(p.width, 1200)} height={Math.round((Math.min(p.width, 1200) * p.height) / p.width)} widths={sizes(p.width, 1200)} sizes="(min-width: 64rem) 44vw, 92vw" formats={["avif"]} fallbackFormat="webp" quality={80} loading="lazy" /></li>)}</ul>}
+    </div>
+  </article>
+  <Beside items={beside} all={{ label: "All news and events", href: pages.news }} name="More events" />
+</Shell>

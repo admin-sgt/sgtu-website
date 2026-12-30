@@ -1,0 +1,14 @@
+---
+/** How an inner page opens: on the green table under the shadow of leaves, the way back up, the title, and a sentence across from it. */
+import Crumbs from "./Crumbs.astro";
+type Props = { title: string; text?: string; trail?: { label: string; href: string }[] };
+const { title, text, trail } = Astro.props;
+---
+<header class="i-top dark">
+  <div class="ground" aria-hidden="true"><span class="ground-shade"></span></div>
+  <div class="in">
+    <Crumbs trail={trail} />
+    <h1>{title}</h1>
+    {(text || Astro.slots.has("default")) && <div class="i-top-text">{text && <p class="lead">{text}</p>}<slot /></div>}
+  </div>
+</header>

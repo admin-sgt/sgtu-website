@@ -1,0 +1,22 @@
+---
+/** Every inner page but profiles and stories: head, opening, sections, then the faculty's other pages. */
+import Shell from "./Shell.astro";
+import PageSeo from "./PageSeo.astro";
+import Top from "./parts/Top.astro";
+import More from "./parts/More.astro";
+import { name as faculty, type DeptId } from "./content";
+import { pic } from "./pic";
+type Props = {
+  path: string; within?: string; name: string; /** The large heading, when it differs. `sub` follows it on a line of its own. */ title?: string; sub?: string; lede?: string; description: string;
+  photo: string; alt: string; at?: string; dept?: DeptId; motif?: string; crumbs?: { label: string; href: string }[]; about?: Record<string, unknown>[];
+};
+const { path, within, name, title = name, sub, lede, description, photo, alt, at, dept, motif, crumbs = [], about } = Astro.props;
+const trail = [{ label: faculty, href: "/science" }, ...crumbs];
+const url = new URL(path, Astro.site).href;
+---
+<Shell title={name.length > 34 ? name : `${name}, ${faculty}`} description={description} path={path} within={within}>
+  <PageSeo slot="head" path={path} name={name} crumbs={trail} photo={pic(photo)} about={about ?? [{ "@type": "WebPage", "@id": url, url, name, description, inLanguage: "en-IN" }]} />
+  <Top trail={trail} title={title} sub={sub} lede={lede} photo={photo} alt={alt} at={at} dept={dept} motif={motif}><slot name="top" /></Top>
+  <slot />
+  <More />
+</Shell>

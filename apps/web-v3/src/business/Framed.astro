@@ -1,0 +1,11 @@
+---
+/** A photograph in a walnut frame, stood on the board table with a card in front of it. The photograph is shown whole, at about its own size. */
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+type Props = { src: ImageMetadata; alt: string; title: string; text: string };
+const { src, alt, title, text } = Astro.props;
+---
+<figure class="framed-photo" data-shape={src.width > src.height ? "wide" : "tall"}>
+  <span><Picture src={src} alt={alt} formats={["avif", "webp"]} widths={[320, 480, 640, 860].filter((w) => w < src.width).concat(Math.min(src.width, 1000))} sizes="(min-width: 64rem) 32vw, 80vw" loading="eager" fetchpriority="high" /></span>
+  <figcaption class="tent"><strong>{title}</strong><span>{text}</span></figcaption>
+</figure>

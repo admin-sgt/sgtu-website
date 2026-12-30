@@ -1,0 +1,19 @@
+---
+/** The foot of an inner page: the faculty's other pages, and Apply. */
+import { site } from "@/data/site";
+import { facultyPages } from "../content";
+const here = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "");
+---
+<nav class="more-pages on-soil band" aria-labelledby="more-title">
+  <div><h2 class="title" id="more-title">More from the faculty</h2><p class="row"><a class="button" href={site.applyUrl}>Apply now</a><a class="button line" href="/agri">Faculty homepage</a></p></div>
+  <ul>{facultyPages.filter((p) => p.href !== here).map((p) => <li><a class="head" href={p.href}>{p.label}</a></li>)}</ul>
+</nav>
+
+<style>
+  .more-pages { display: grid; gap: 1.75rem var(--g); padding-block: clamp(2.5rem, 4vw, 4rem); }
+  .more-pages > div { display: grid; align-content: start; gap: 1.25rem; }
+  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); column-gap: var(--g); }
+  ul a { display: flex; align-items: center; min-height: 3.25rem; border-top: 1px solid var(--rule); text-decoration: none; }
+  ul a:hover { color: var(--gold); }
+  @media (min-width: 60rem) { .more-pages { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+</style>

@@ -1,0 +1,19 @@
+---
+/** The foot of an inner page: the faculty's other pages, and Apply. */
+import { site } from "@/data/site";
+import { pages } from "../content";
+const here = Astro.url.pathname.replace(/\.html$|\/$/, "");
+---
+<nav class="elsewhere on-bench" aria-labelledby="more-title">
+  <div class="top"><h2 class="title" id="more-title">More from <em>the faculty</em></h2><p class="doors"><a class="button" href={site.applyUrl}>Apply now</a></p></div>
+  <ul>{pages.filter((p) => p.href !== here).map((p) => <li><a class="head" href={p.href}>{p.label}</a></li>)}</ul>
+</nav>
+
+<style>
+  .elsewhere { padding: clamp(2.25rem, 3.6vw, 3.5rem) var(--g) clamp(3rem, 4.4vw, 4.5rem); background: var(--deep); }
+  .title { font-size: clamp(1.75rem, 2.6vw, 2.75rem); }
+  .title em { font: italic 1.04em / 1 Georgia, serif; color: var(--sodium); }
+  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 0 clamp(1.25rem, 2.2vw, 2.25rem); }
+  a.head { display: block; padding: 0.9rem 0; border-top: 1px solid var(--rule); text-decoration: none; transition: border-color 0.2s, color 0.2s; }
+  a.head:hover { border-color: var(--sodium); color: var(--sodium); }
+</style>

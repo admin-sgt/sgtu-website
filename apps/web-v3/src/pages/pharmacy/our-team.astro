@@ -1,0 +1,27 @@
+---
+/** Everyone in the faculty's directory, in its order and by designation, nearly all with a page of their own. */
+import { Picture } from "astro:assets";
+import Shell from "@/pharmacy/Shell.astro";
+import Top from "@/pharmacy/Top.astro";
+import { groups, team } from "@/pharmacy/team";
+---
+<Shell title="Teachers" name="Teachers" description={`The ${team.length} teachers of the Faculty of Pharmacy at SGT University, Gurugram, with their qualifications, experience, teaching and research.`} path="/pharmacy/our-team" photo={team[0].photo}>
+  <Top title="Teachers" text={`${team.length} teachers in five departments. Open a name for what each of them teaches and researches.`} />
+  {groups.map((g, i) => (
+    <section class="staff" aria-labelledby={`staff-${i}`}>
+      <div class="in staff-in">
+        <h2 id={`staff-${i}`}>{g.title}{g.people.length > 1 && <small>{g.people.length}</small>}</h2>
+        <ul role="list">
+          {g.people.map((p, n) => (
+            <li>
+              <span class="staff-face"><Picture src={p.photo} alt="" formats={["avif", "webp"]} widths={[240, 360, 480, 640]} sizes="(min-width: 64rem) 15rem, (min-width: 40rem) 30vw, 44vw" quality={82} loading={!i && n < 4 ? "eager" : "lazy"} /></span>
+              <h3>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</h3>
+              {p.post !== p.role && <p>{p.post}</p>}
+              {p.area && <p class="staff-area">{p.area}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+</Shell>
