@@ -1,0 +1,49 @@
+---
+/**
+ * The school's own menu, built as the Schools of Law's and Education's are: directly under the
+ * university masthead, its name on a darker plate, the page's sections, and Apply. It stays in
+ * view and marks the section being read. Only the colours and typeface are this school's.
+ */
+import { apply, contents } from "./content";
+
+type Props = { name: string };
+const { name } = Astro.props;
+---
+<nav class="sub" aria-label={`${name} sections`} data-sub>
+  <div class="wrap-wide bar">
+    <a class="name" href="#top">{name}</a>
+    <ul>{contents.map((c) => <li><a href={`#${c.id}`}>{c.label}</a></li>)}</ul>
+    <a class="apply" href={apply}>Apply</a>
+  </div>
+</nav>
+
+<style>
+  /* Sized in rem, like the masthead it belongs to, so it does not scale with the page. */
+  .sub { position: sticky; z-index: calc(var(--z-header) - 1); top: var(--masthead); height: var(--bar); border-bottom: 1px solid rgb(255 255 255 / .16); background: #20252e; color: #fff; font-weight: 600; font-size: 1.0625rem; line-height: 1; }
+  .bar { display: flex; align-items: center; gap: 1rem; height: 100%; }
+  .name { display: none; position: relative; flex: none; align-items: center; height: 100%; padding-right: 1.5rem; background: var(--ink); font-weight: 700; font-stretch: 84%; font-size: 1.4375rem; letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; }
+  .name::before { content: ""; position: absolute; inset-block: 0; right: 100%; width: 100vw; background: inherit; }
+  .name:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  ul { display: flex; flex: 1; min-width: 0; height: 100%; margin-left: -0.625rem; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 1rem), transparent); }
+  ul::-webkit-scrollbar { display: none; }
+  li { flex: none; margin: 0; }
+  ul a { display: flex; align-items: center; height: 100%; padding-inline: 0.625rem; text-decoration: none; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  ul a:hover { background: #363d49; }
+  ul a[aria-current] { background: #fff; color: var(--ink); }
+  .apply { flex: none; display: flex; align-items: center; height: calc(100% - 0.75rem); padding-inline: 1.125rem; background: var(--accent); color: var(--ink); text-decoration: none; }
+  .apply:hover { background: #fff; }
+  a:focus-visible { outline-offset: -3px; }
+  .apply:focus-visible { outline-offset: 2px; }
+  @media (min-width: 48rem) and (max-width: 87.5rem) { .sub { font-size: 1rem; } ul a { padding-inline: 0.5rem; } }
+  @media (min-width: 48rem) and (max-width: 82rem) { ul a { padding-inline: 0.375rem; } .name { padding-right: 1rem; font-size: 1.25rem; } }
+  @media (min-width: 48rem) {
+    .bar { padding-right: 12.75rem; } /* the masthead's Menu button hangs down over this end */
+    .name { display: flex; margin-right: 0.5rem; }
+  }
+  @media (min-width: 60rem) and (max-width: 70rem) { .bar { gap: 0.5rem; padding-right: 11rem; } .sub { font-size: 0.9375rem; } ul a { padding-inline: 0.3125rem; } }
+</style>
+
+<script>
+  import { follow } from "@/law/reading";
+  follow(document.querySelector<HTMLElement>("[data-sub] ul")!);
+</script>

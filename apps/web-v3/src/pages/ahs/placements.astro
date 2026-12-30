@@ -1,0 +1,55 @@
+---
+/** Where graduates have been placed, who recruits, and the 2025 placement fair. */
+import Shell from "@/ahs/Shell.astro";
+import PageSeo from "@/ahs/PageSeo.astro";
+import Head from "@/ahs/Head.astro";
+import Stories from "@/ahs/Stories.astro";
+import Arrow from "@/ahs/Arrow.astro";
+import Admissions from "@/ahs/Admissions.astro";
+import { up } from "@/ahs/nav";
+import { employers, graduates } from "@/ahs/placements";
+import { news } from "@/ahs/stories";
+const path = "/ahs/placements";
+const trail = up();
+const fair = news.filter((s) => /placement-fair|decode-your-career|empowering-health/.test(s.slug)).slice(0, 3);
+const results = fair[0]!;
+const cover = results.photo ?? { src: "/ahs/img/alum-resham.webp", alt: "Resham Verma" };
+---
+<Shell title="Placements, Faculty of Allied Health Sciences" description="Graduates of the Faculty of Allied Health Sciences at SGT University, the organisations they have joined, and the internship and placement fair." path={path} within="placements">
+  <PageSeo slot="head" path={path} trail={trail} label="Placements" image={cover.src} alt={cover.alt} />
+  <Head trail={trail} title="Placements" lede="Graduates of the faculty work in hospitals, diagnostic services, eye care, hearing care, industry and universities." />
+
+  <section>
+    <header><h2>Graduates</h2><p>Recent graduates of the faculty and the organisations they have joined.</p></header>
+    <ul class="placed">
+      {graduates.map((g) => (
+        <li>
+          <img src={`/ahs/img/alum-${g.photo}.webp`} alt="" loading="lazy" />
+          <div><b>{g.name}</b><small>Placed with</small><span class:list={["plate", { dark: g.at.dark }]}><img src={g.at.src} alt={g.at.name} loading="lazy" /></span></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="fair">
+    <header><h2>Internship and Placement Fair 2025</h2><p>Held on campus on 27 and 28 May 2025 for final and pre-final year students of Allied Health Sciences and other disciplines.</p></header>
+    <dl class="figures">
+      <div><dt>registrations received</dt><dd>330</dd></div>
+      <div><dt>students appeared</dt><dd>272</dd></div>
+      <div><dt>Allied Health Sciences students selected for placement cum internship</dt><dd>29</dd></div>
+      <div><dt>students of all disciplines selected for a second round of interviews</dt><dd>77</dd></div>
+    </dl>
+    <a class="tl" href={results.href}>Read the report<Arrow /></a>
+  </section>
+
+  <section>
+    <header><h2>Recruiters and employers</h2></header>
+    <ul class="logos">{employers.map((e) => <li class:list={[{ dark: e.dark }]}><img src={e.src} alt={e.name} loading="lazy" /></li>)}</ul>
+  </section>
+
+  <section class="tint">
+    <header><h2>Careers and placement news</h2><a class="tl" href="/ahs/news-and-events">All news and events<Arrow /></a></header>
+    <Stories stories={fair} />
+  </section>
+  <Admissions />
+</Shell>

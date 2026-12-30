@@ -1,0 +1,43 @@
+---
+/** Student work in one view: the rover leads, two more photographs and the events sit beside it. */
+import { Picture } from "astro:assets";
+import { news } from "./content";
+import rover from "@/media/engineering-rover.jpg";
+import lathe from "@/media/engineering/cnc-lathe.jpg";
+import sangam from "@/media/engineering/code-sangam.jpg";
+
+const events = [
+  { name: "Pradarshan 4.0", text: "Three days of tech fest, with a bamboo bridge contest and an ideathon", date: "April 2025", href: news("pradarshan-4.0") },
+  { name: "Code Sangam ’24", text: "A 36-hour hackathon on campus", date: "2024", href: news("Code-Sangam-24") },
+  { name: "ISHINE AI 2025", text: "An international summit on artificial intelligence", date: "May 2025", href: news("sgt-university-hosts-historic-ishine-ai-2025") },
+  { name: "SOHA", text: "Seeds of Hope and Action, a sustainability exhibition", date: "December 2024", href: news("soha-exhibition") },
+];
+---
+
+<section class="mk" id="projects" aria-labelledby="mk-h">
+  <h2 id="mk-h">Made by students</h2>
+  <figure class="mk-lead"><Picture src={rover} alt="A student-built rover with a robotic arm on a bed of soil" formats={["avif", "webp"]} widths={[700, 1200, 1800]} sizes="(min-width: 861px) 52vw, 100vw" /><figcaption>A rover with a robotic arm, tested on soil</figcaption></figure>
+  <div class="mk-side">
+    <div class="mk-pair">
+      <figure><Picture src={lathe} alt="Two students working at a red CNC lathe" formats={["avif", "webp"]} widths={[400, 800]} sizes="(min-width: 861px) 20vw, 50vw" /><figcaption>On the lathe in the Automation in Manufacturing Lab</figcaption></figure>
+      <figure><Picture src={sangam} alt="Teams and organisers on stage with a prize cheque at Code Sangam 2024" formats={["avif", "webp"]} widths={[400, 800]} sizes="(min-width: 861px) 20vw, 50vw" /><figcaption>Prize cheque on stage, Code Sangam 2024</figcaption></figure>
+    </div>
+    <ul>{events.map((e) => <li><a href={e.href}><b>{e.name}</b><em>{e.date}</em><span>{e.text}</span></a></li>)}</ul>
+  </div>
+</section>
+
+<style>
+  .mk { display: grid; grid-template-columns: 7fr 6fr; gap: 24px clamp(24px, 2.6vw, 44px); padding: clamp(36px, 3.4vw, 56px) var(--g); background: var(--paper); z-index: 3; }
+  .mk h2 { grid-column: 1 / -1; font-size: clamp(36px, 3.9vw, 68px); }
+  figure { display: flex; flex-direction: column; min-width: 0; } figure img { width: 100%; object-fit: cover; }
+  figcaption { padding-top: 9px; font-size: 16px; font-weight: 550; line-height: 1.35; }
+  .mk-lead img { flex: 1 1 0; height: 0; min-height: 380px; } .mk-lead figcaption { font-size: 18px; font-weight: 650; }
+  .mk-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .mk-pair img { height: clamp(130px, 9.7vw, 180px); }
+  ul { margin-top: 16px !important; }
+  a { display: grid; grid-template-columns: 1fr auto; gap: 1px 20px; align-items: baseline; padding: 9px 0 10px; border-top: 1.5px solid var(--ink); text-decoration: none; }
+  a b { font-size: 21px; font-weight: 700; font-stretch: 86%; line-height: 1.2; } a em { font-style: normal; font-size: 16px; } a span { grid-column: 1 / -1; font-size: 16px; line-height: 1.35; color: var(--soft); }
+  a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  @media (max-width: 860px) {
+    .mk { grid-template-columns: minmax(0, 1fr); gap: 20px; } .mk-lead img { flex: none; height: auto; min-height: 0; aspect-ratio: 3 / 2; } .mk-pair img { height: 130px; }
+  }
+</style>

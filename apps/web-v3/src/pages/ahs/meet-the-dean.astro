@@ -1,0 +1,42 @@
+---
+/** The Dean's page: the profile on sgtuniversity.ac.in/ahs/meet-the-dean, condensed. */
+import Shell from "@/ahs/Shell.astro";
+import PageSeo from "@/ahs/PageSeo.astro";
+import Head from "@/ahs/Head.astro";
+import People from "@/ahs/People.astro";
+import Arrow from "@/ahs/Arrow.astro";
+import { up } from "@/ahs/nav";
+import { dean, team } from "@/ahs/team";
+const path = dean.href;
+const trail = up();
+const posts = ["United Nations Industrial Development Organization (UNIDO)", "International Centre for Genetic Engineering and Biotechnology (ICGEB)", "U.S. Food and Drug Administration (FDA)", "Institute of Molecular Medicine, New Delhi", "Jamia Hamdard, New Delhi: Professor and Dean, School of Interdisciplinary Sciences and Technology"];
+const expertise = ["Medicine", "Molecular cell biology", "Diagnostics", "Immunology", "Vaccinology", "Translational research"];
+const honours = ["NIH Fellows Award for Research Excellence (FARE)", "FDA Scientific Achievement Award", "FDA CBER Group Award", "Fellowship of the National Academy of Medical Sciences (FAMS)"];
+const about = [{ "@type": "ProfilePage", url: new URL(path, Astro.site).href, mainEntity: { "@type": "Person", name: dean.name, jobTitle: dean.role, image: new URL(dean.photo, Astro.site).href, worksFor: { "@id": `${new URL("/ahs", Astro.site).href}#school` }, knowsAbout: expertise } }];
+---
+<Shell title="Meet the Dean, Faculty of Allied Health Sciences" description={`${dean.name}, Dean of the Faculty of Allied Health Sciences at SGT University, Gurugram: more than 38 years in research, teaching and academic leadership.`} path={path} within="dean">
+  <PageSeo slot="head" path={path} trail={trail} label="Meet the Dean" image={dean.photo} alt={dean.name} about={about} />
+  <Head trail={trail} title={dean.name} lede={dean.role} photo={{ src: dean.photo, alt: `Portrait of ${dean.name}` }} portrait>
+    <p class="under"><a href={`mailto:${dean.email}`}>{dean.email}</a></p>
+    <dl class="facts"><div><dt>Experience</dt><dd>38+ years</dd></div><div><dt>Field</dt><dd>Vaccinology and infectious disease</dd></div></dl>
+  </Head>
+
+  <div class="record">
+    <section class="copy">
+      <h2>Profile</h2>
+      <p>{dean.name} is an academician, researcher and administrator with more than 38 years of experience in research, postgraduate teaching, academic leadership, regulatory affairs and institutional development.</p>
+      <p>Before joining SGT University, he was Professor and Dean of the School of Interdisciplinary Sciences and Technology at Jamia Hamdard, New Delhi, where he gave academic and administrative leadership to several departments.</p>
+      <p>His research has contributed to vaccine development, diagnostics and the study of infectious disease. His work on gene-deleted live attenuated vaccines against leishmaniasis has received international recognition. He holds several Indian and U.S. patents and has published extensively in scientific journals.</p>
+    </section>
+    <section class="lists">
+      <div><h3>Areas of expertise</h3><ul class="plainlist">{expertise.map((t) => <li>{t}</li>)}</ul></div>
+      <div><h3>Previous organisations</h3><ul class="plainlist">{posts.map((t) => <li>{t}</li>)}</ul></div>
+      <div><h3>Honours</h3><ul class="plainlist">{honours.map((t) => <li>{t}</li>)}</ul></div>
+    </section>
+  </div>
+
+  <section class="tint">
+    <header><h2>Heads of department</h2><a class="tl" href="/ahs/our-team">All faculty members<Arrow /></a></header>
+    <People people={team.filter((m) => m.head)} showDept />
+  </section>
+</Shell>

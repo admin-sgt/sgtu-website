@@ -1,0 +1,22 @@
+---
+/** Programmes as rows: the photograph, the name, the department and the duration. */
+import { deptById } from "./departments";
+import { programmePhotos } from "./programme-photos";
+import { programmeUrl, type Programme } from "./programmes";
+import Arrow from "./Arrow.astro";
+type Props = { items: Programme[]; showDept?: boolean };
+const { items, showDept = false } = Astro.props;
+---
+<ul class="rows">
+  {items.map((p) => (
+    <li data-name={`${p.name} ${p.dept ? deptById[p.dept].name : ""}`.toLowerCase()} data-level={p.level} data-dept={p.dept}>
+      <a href={programmeUrl(p)}>
+        <img src={programmePhotos[p.slug]!.src} alt="" loading="lazy" />
+        <b>{p.name}</b>
+        {showDept && <span>{p.dept ? deptById[p.dept].name : "Faculty of Allied Health Sciences"}</span>}
+        <span>{p.duration}</span>
+        <Arrow />
+      </a>
+    </li>
+  ))}
+</ul>
