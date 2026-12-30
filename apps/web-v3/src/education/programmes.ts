@@ -201,7 +201,7 @@ const pages: Record<string, Page> = {
     careers: ["School teacher, from primary to senior secondary", "academic coordinator", "curriculum developer", "educational consultant", "teacher trainer", "education officer", "school administrator", "programme facilitator in an education NGO", "EdTech specialist"],
     faq: [
       { q: "How are students admitted?", a: "On merit, by the marks in your qualifying degree." },
-      { q: "Who can apply?", a: "Graduates in science, social sciences or humanities with 55%, or engineers with a specialisation in science and mathematics with 65%. Reserved categories have a 5% relaxation." },
+      { q: "What are the eligibility criteria?", a: "Graduates in science, social sciences or humanities with 55%, or engineers with a specialisation in science and mathematics with 65%. Reserved categories have a 5% relaxation." },
       { q: "How is the course arranged?", a: "Two years, full-time, in four semesters. The third is spent on internship in schools." },
       { q: "What can I do afterwards?", a: "Teach in secondary and senior secondary schools, work in curriculum or academic coordination, or go on to an M.Ed. or an M.A. in Education." },
     ],

@@ -11,12 +11,13 @@ import { Image, getImage } from "astro:assets";
 import Pic from "../Pic.astro";
 import { pic } from "../content";
 import { site } from "@/data/site";
-const photo = { src: pic("method"), sizes: "100vw", quality: 76, max: 2000, eager: true };
+const photo = { src: pic("method"), sizes: "(max-aspect-ratio: 1/1) 138vw, 100vw", quality: 76, max: 2000, eager: true };
 const board = (await getImage({ src: pic("board"), format: "webp", quality: 82 })).src;
+const sharp = (await getImage({ src: pic("board"), format: "avif", quality: 62 })).src;
 ---
 <section class="hero on-board" id="top" aria-labelledby="hero-title" data-hero data-aia-avoid>
   <div class="stage">
-    <img class="board" src={board} alt="" />
+    <picture><source type="image/avif" srcset={sharp} /><img class="board" src={board} alt="" fetchpriority="high" /></picture>
     <div class="book">
       <i class="shade" aria-hidden="true"></i>
       <!-- Lying on the right: the back cover, its pages, and the right half of the picture. -->

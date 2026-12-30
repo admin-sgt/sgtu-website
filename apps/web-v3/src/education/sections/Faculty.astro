@@ -7,7 +7,7 @@ import { advisers, dean, faculty } from "../content";
 ---
 <section id="faculty" aria-labelledby="dean-title">
   <div class="dean on-page-2">
-    <figure><Pic src={dean.photo} alt={`Portrait of ${dean.name}`} sizes="(min-width: 60rem) 36vw, 90vw" quality={86} /></figure>
+    <figure><Pic src={dean.photo} alt={`Portrait of ${dean.name}`} sizes="(min-width: 60rem) max(35rem, 27vw), (min-width: 40rem) 94vw, 35vw" quality={86} /></figure>
     <div class="words">
       <h2 class="head soft" id="dean-title">A message from the Dean</h2>
       <blockquote class="title">“{dean.quote}”</blockquote>
@@ -19,7 +19,7 @@ import { advisers, dean, faculty } from "../content";
     <div class="top"><h2 class="title">Our faculty</h2><p><a class="link" href="/education/our-team">Faculty profiles</a></p></div>
     <div class="people">
       <Loop>
-        {faculty.map((p) => <li><a href={p.href}><Image src={p.photo} alt="" quality={86} loading="eager" fetchpriority="low" /><h3 class="head">{p.name}</h3><p class="small soft">{p.role}</p></a></li>)}
+        {faculty.map((p) => <li><a href={p.href}><Image src={p.photo} alt="" quality={86} loading="lazy" /><h3 class="head">{p.name}</h3><p class="small soft">{p.role}</p></a></li>)}
       </Loop>
     </div>
     <div class="board">
