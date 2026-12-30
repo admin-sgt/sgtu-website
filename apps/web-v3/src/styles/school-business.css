@@ -10,7 +10,7 @@
  * Rules    Hairlines, as in a ledger. Figures line up.
  * Type     Brand faces only. Fraunces, light and large, for what is said; Inter for
  *          what is looked up.
- * Motion   Each thing moves for a reason: the floor passes from one student to the next, cards are handed
+ * Motion   Each thing moves for a reason: the board behind the students turns to the next programme, cards are handed
  *          along, a plan is drawn, a folder comes to the front of its file, the bars of a chart become photographs.
  *          All of it can be stopped.
  */
@@ -149,139 +149,82 @@
 }
 
 /* ── The room: a still until the live one is ready ──────────────────── */
-.biz .still img, .biz :is(.hero-room, .closing-room) canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.biz .still img, .biz .closing-room canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
 .biz .still img { object-fit: contain; transition: opacity 0.35s; }
-.biz :is(.hero-room, .closing-room) canvas { opacity: 0; transition: opacity 0.35s; }
+.biz .closing-room canvas { opacity: 0; transition: opacity 0.35s; }
 .biz [data-room="live"] canvas { opacity: 1; }
 .biz [data-room="live"] .still img { opacity: 0; }
 /* On paper the stills stand in: a live canvas can print empty. */
 @media print {
-  .biz :is(.hero-room, .closing-room) canvas { display: none; }
+  .biz .closing-room canvas { display: none; }
   .biz [data-room="live"] .still img { opacity: 1; }
 }
 
 /* ── Hero ──────────────────────────────────────────────────────────── */
-.biz .hero { position: relative; display: flex; flex-direction: column; background: radial-gradient(110% 100% at 8% 0%, #fcfaf5 0%, var(--wall) 50%, #efeae0 100%); overflow: clip; }
-.biz .hero-top { display: contents; }
-.biz .hero-school, .biz .hero h1, .biz .hero-marks { inline-size: var(--in); margin-inline: auto; }
-.biz .hero-school { padding-block-start: 1.125rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
+/* Words on an empty wall; beside them the students, in front of the board that lists what they study; under both, one quiet line. */
+.biz .hero { display: grid; background: radial-gradient(110% 100% at 8% 0%, #fcfaf5 0%, var(--wall) 60%); overflow: clip; }
+.biz .hero-copy { inline-size: var(--in); margin-inline: auto; padding-block: 1.25rem 2.25rem; }
+.biz .hero-school { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
 .biz .hero-school span { margin-inline-start: 0.75rem; padding-inline-start: 0.75rem; border-inline-start: 1px solid currentColor; font-weight: 400; }
 @media (max-width: 27.99rem) { .biz .hero-school span { display: block; margin: 0; padding: 0; border: 0; } }
-.biz .hero h1 { margin-block-start: 0.875rem; font-size: calc(var(--in) * 0.15); font-weight: 320; line-height: 0.95; letter-spacing: -0.045em; }
-.biz .hero h1.short { font-size: calc(var(--in) * 0.243); line-height: 0.84; white-space: nowrap; }
-.biz .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.375rem; align-content: start; }
-.biz .hero-copy p { font-size: var(--text-lead); line-height: 1.45; text-wrap: balance; }
-.biz .hero-copy .hero-known > p { color: var(--soft); font-size: 0.8125rem; line-height: 1.2; }
-.biz .hero-known ul { display: flex; gap: 1.25rem; margin-block-start: 0.375rem; }
-.biz .hero-known li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.25; white-space: nowrap; }
-.biz .hero-known li span { display: grid; flex: none; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(52 42 30 / 0.12), 0 0.25rem 0.5rem -0.125rem rgb(52 42 30 / 0.2); }
-.biz .hero-known img { inline-size: auto; max-inline-size: 1.875rem; block-size: auto; max-block-size: 1.875rem; object-fit: contain; }
-.biz .hero-wall { margin-block-start: 1.625rem; }
-.biz .hero-photo { inline-size: 100cqi; margin: 1.75rem 0 0 calc(-1 * var(--edge)); aspect-ratio: 1.72; object-fit: cover; object-position: 50% 3%; }
-.biz .hero-marks { order: 9; padding-block: 0.75rem 1.5rem; font-size: 0.9375rem; line-height: 1.4; }
-.biz .hero-marks li { padding-block: 0.625rem; border-block-start: 1px solid rgb(11 26 42 / 0.16); }
-.biz .hero:has(.hero-marks) { background-color: var(--floor); }
+.biz .hero h1 { margin-block-start: 1.25rem; font-size: calc(var(--in) * 0.13); font-weight: 320; line-height: 0.98; letter-spacing: -0.04em; }
+.biz .hero h1.short { font-size: calc(var(--in) * 0.2); line-height: 0.95; white-space: nowrap; }
+.biz .hero-text { max-inline-size: 34rem; margin-block-start: 1.5rem; color: var(--soft); font-size: 1.125rem; line-height: 1.55; text-wrap: pretty; }
+.biz .hero .acts { margin-block-start: 1.75rem; }
 
-/* Drawn from the top left at the scale of its width, so it can be given more floor below without anything moving. */
-.biz .hero-room { --more: 0.5rem; --skirting: 25.13cqi; position: relative; block-size: calc(100cqi * 286 / 390 + var(--more)); margin-block-start: -3cqi; pointer-events: none; }
-.biz .hero-room::before { content: ""; position: absolute; inset: var(--skirting) 0 0; border-block-start: 1px solid #d8d0c0; background: linear-gradient(#e2dbcd, var(--floor) 34%, #eee9df); }
-.biz .hero-room::after { content: ""; position: absolute; inset: auto 0 0; block-size: 1.5rem; background: linear-gradient(transparent, #eee9df); } /* the floor runs on under the next part */
-.biz .hero-room .still img { block-size: auto; aspect-ratio: 390 / 286; }
-/* The name plate of whoever has the floor: on the back of their chair, or over their head with a point down to it. Opaque, so it reads against anything. */
-.biz .hero-seat { position: absolute; inset: 37.93cqi auto auto 59.14%; translate: -50% 0; display: grid; justify-items: center; max-inline-size: calc(100cqi - 2rem); padding: 0.3125rem 0.875rem 0.3125rem; background: #fffdf8; border-block-end: 3px solid var(--blue); border-radius: 1px; box-shadow: 0 1px 2px rgb(24 12 4 / 0.4), 0 0.5rem 0.75rem -0.25rem rgb(24 12 4 / 0.5); color: inherit; line-height: 1.2; text-align: center; text-decoration: none; pointer-events: auto; }
-.biz .hero-seat[data-across]::after { content: ""; position: absolute; inset: calc(100% + 3px) auto auto 50%; translate: -50% 0; border: 7px solid transparent; border-block-start-color: var(--blue); border-block-end: 0; }
-.biz .hero-room .hold { position: absolute; inset: auto var(--edge) 1.25rem auto; pointer-events: auto; }
-.biz .hero-seat strong { font: 480 1.0625rem / 1.2 var(--font-serif); letter-spacing: -0.005em; white-space: nowrap; }
-.biz .hero-seat span { color: var(--soft); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-.biz .hero-seat:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.biz .hero[data-over] { cursor: pointer; }
-.biz .hero-room[data-room="live"] .hero-seat { inset: 0 auto auto 0; translate: var(--x) var(--y); opacity: 0; transition: opacity 0.2s; }
-.biz .hero-room[data-room="live"] .hero-seat:not([data-out]) { pointer-events: none; }
-.biz .hero-room[data-room="live"] .hero-seat[data-out] { opacity: 1; transition-duration: 0.35s; }
+/* The students stand behind the line below; what is under it is not shown. */
+.biz .hero-team { position: relative; block-size: 82cqi; overflow: clip; }
+.biz .hero-photo { position: absolute; inset: auto 0 auto; inset-block-start: 20.5cqi; inline-size: 100%; block-size: auto; }
+.biz .hero-photo-whole { inset: 0; block-size: 100%; object-fit: cover; }
+/* The board behind them (board.ts). --left is the wall that shows beside it, --over the wall above it, as parts of the width. */
+.biz .hero-board { --left: 0.03; --over: 0.02; position: absolute; inset: 0; }
+.biz .hero-board canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+/* Where the live one is on its way, its still stays out of sight, so that the board starts empty. */
+@media (min-width: 48rem) and (scripting: enabled) { .biz .hero-board:not([data-room="still"]) .still { display: none; } }
+
+.biz .hero-foot { position: relative; padding-block: 1.25rem; background: #fffdf8; border-block-end: 1px solid var(--rule); }
+.biz .hero-foot .in { display: grid; gap: 1.25rem; }
+.biz .hero-known { display: grid; gap: 0.625rem; }
+.biz .hero-known > p { color: var(--soft); font-size: 0.8125rem; line-height: 1.2; }
+.biz .hero-known ul { display: flex; gap: 1.5rem; }
+.biz .hero-known li { display: flex; align-items: center; gap: 0.625rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.biz .hero-known li span { display: grid; flex: none; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; }
+.biz .hero-known img { inline-size: auto; max-inline-size: 2.375rem; block-size: auto; max-block-size: 2.375rem; object-fit: contain; }
+.biz .hero-marks { font-size: 0.9375rem; line-height: 1.4; }
+.biz .hero-marks li { padding-block: 0.625rem; border-block-start: 1px solid var(--rule); }
 @media (max-width: 47.99rem) {
-  .biz .hero .acts { gap: 1px; }
   .biz .hero .act { flex: 1 1 auto; justify-content: center; padding-inline: 0.75rem; font-size: clamp(0.875rem, 0.55rem + 1.55cqi, 1rem); }
   .biz .hero .act svg { display: none; }
 }
 @media (min-width: 48rem) {
-  .biz .hero h1 br { display: none; }
-  .biz .hero-room { --more: clamp(0rem, (90rem - 100cqi) * 0.12, 2.75rem); --skirting: 15.35cqi; block-size: calc(100cqi * 444 / 1440 + var(--more)); margin-block-start: -5.2cqi; }
-  .biz .hero-room .still img { aspect-ratio: 1440 / 444; }
-  .biz .hero-seat { inset: 20.88cqi auto auto 55.24%; }
-}
-/* A tablet held upright: the title runs the full width, then words and actions side by side, then the photograph. */
-@media (min-width: 48rem) and (max-width: 63.99rem) {
-  .biz .hero h1 { margin-block-start: 0.375rem; font-size: calc(var(--in) * 0.1); }
-  .biz .hero h1.short { font-size: calc(var(--in) * 0.151); line-height: 1; }
-  .biz .hero-wall { margin-block-start: 1.5rem; }
-  .biz .hero-copy { grid-template-columns: minmax(0, 1fr) auto; column-gap: 3rem; align-items: end; }
-  .biz .hero-copy .acts { flex-direction: column; }
-  .biz .hero-known { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.25rem; }
-  .biz .hero-known ul { margin: 0; }
-  .biz .hero-photo { aspect-ratio: 2; object-position: 50% 3%; }
-  .biz .hero-marks { display: grid; grid-template-columns: repeat(3, auto); gap: 2rem; }
-  .biz .hero-room { --more: 0.25rem; }
+  .biz .hero h1.short { font-size: calc(var(--in) * 0.145); }
+  .biz .hero-team { block-size: 72cqi; }
+  .biz .hero-photo { inset-block-start: 18cqi; }
+  .biz .hero-photo-whole { inset-block-start: 0; }
+  .biz .hero-foot .in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 3rem; }
+  .biz .hero-known { display: flex; align-items: center; gap: 1.5rem; }
+  .biz .hero-marks { display: flex; }
+  .biz .hero-marks li { padding: 0.125rem 1.5rem; border: 0; border-inline-start: 1px solid var(--rule); }
+  .biz .hero-marks li:first-child { padding-inline-start: 0; border: 0; } .biz .hero-marks li:last-child { padding-inline-end: 0; }
 }
 @media (min-width: 64rem) {
-  .biz .hero-top { display: grid; grid-template-columns: calc(var(--in) * 0.766) minmax(0, 1fr); align-items: end; }
-  .biz .hero-school { grid-column: 1 / -1; inline-size: auto; margin: 0; }
-  .biz .hero h1 { inline-size: auto; margin: 0.25rem 0 0; font-size: calc(var(--in) * 0.066); }
-  .biz .hero h1.short { font-size: calc(var(--in) * 0.1155); line-height: 1; }
-  .biz .hero-marks { order: 0; inline-size: auto; margin: 0 0 calc(var(--in) * 0.024) clamp(1rem, 3vw, 3.5rem); padding: 0; color: var(--soft); text-wrap: balance; }
-  .biz .hero-marks li { padding-block: 0.125rem; border: 0; }
-  .biz .hero-wall { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); margin-block-start: 1.125rem; }
-  .biz .hero-copy { grid-column: 1 / 7; gap: 1.75rem; padding-inline-end: 1rem; }
-  .biz .hero-photo { grid-column: 8 / 13; inline-size: 100%; margin: 0; aspect-ratio: 2.52; object-position: 50% 3%; box-shadow: 1.1cqi 1.5cqi 3cqi -0.8cqi rgb(52 42 30 / 0.34), 0 0 0 1px rgb(52 42 30 / 0.06); }
-}
-@media (min-width: 96rem) {
-  .biz .hero-copy p { font-size: 1.5rem; }
+  .biz .hero-copy, .biz .hero-team { grid-area: 1 / 1; }
+  .biz .hero-copy { position: relative; z-index: 1; align-self: center; padding-block: 2rem 2.5rem; }
+  .biz .hero h1, .biz .hero h1.short { max-inline-size: 40cqi; margin-block-start: clamp(1.25rem, 2.4cqi, 2.5rem); }
+  .biz .hero h1 { font-size: calc(var(--in) * 0.062); }
+  .biz .hero h1.short { font-size: calc(var(--in) * 0.094); }
+  .biz .hero-text { max-inline-size: min(34rem, 38cqi); margin-block-start: clamp(1.25rem, 2cqi, 2rem); font-size: clamp(1.0625rem, 0.7rem + 0.55cqi, 1.3125rem); }
+  .biz .hero .acts { margin-block-start: clamp(1.5rem, 2.2cqi, 2.5rem); }
+  .biz .hero-team { inline-size: 56cqi; block-size: auto; min-block-size: 38cqi; margin-inline-start: auto; overflow: visible; }
+  .biz .hero-photo { inset: auto 4.3cqi -3.5cqi auto; inline-size: 49.7cqi; } /* in from the edge of the window */
+  .biz .hero-photo:not(.hero-photo-whole) { filter: drop-shadow(1.1cqi 0.7cqi 1.3cqi rgb(3 26 54 / 0.42)); } /* they stand just in front of the board */
+  .biz .hero-photo-whole { inset: 0; inline-size: 100%; }
+  .biz .hero-board { inset: 0 0 0 auto; inline-size: 62cqi; --left: 0.075; --over: 0.024; }
 }
 @media (min-width: 64rem) and (max-width: 75rem) {
-  .biz .hero-copy { gap: 1.25rem; padding: 0; }
-  .biz .hero-copy p { font-size: 1.125rem; line-height: 1.4; }
-  .biz .hero-copy .act { min-block-size: 3.125rem; padding-inline: 1rem; }
-  .biz .hero-copy .act svg { display: none; } /* so that both fit beside the photograph */
-  .biz .hero-photo { aspect-ratio: 2.05; }
-  .biz .hero-marks { font-size: 0.875rem; }
+  .biz .hero .act { padding-inline: 1.125rem; }
+  .biz .hero .act svg { display: none; } /* so that both fit beside the students */
 }
-
-/* Beside the buttons, in the empty column before the photograph, so nothing else moves. */
-@media (min-width: 80rem) {
-  .biz .hero-copy { grid-template-columns: auto minmax(0, 1fr); column-gap: 1.5rem; }
-  .biz .hero-copy > p { grid-column: 1 / -1; }
-  .biz .hero-copy .acts { align-self: center; }
-  .biz .hero-known { align-self: center; inline-size: max-content; margin-block: -0.5rem; }
-}
-/* A smaller laptop: the buttons give up their arrows for it. */
-@media (min-width: 80rem) and (max-width: 94.99rem) {
-  .biz .hero-copy { column-gap: 1rem; }
-  .biz .hero-copy .act svg { display: none; }
-  .biz .hero-known ul { gap: 0.75rem; }
-  .biz .hero-known li { gap: 0.375rem; font-size: 0.75rem; }
-  .biz .hero-known li span { inline-size: 2.5rem; block-size: 2.5rem; }
-}
-
-/* The photograph is no picture on the wall but part of it: it fades into the wall on all sides, behind the words and the table. The heads stay between the title and the table. */
-.biz .hero { isolation: isolate; }
-.biz .hero-photo { --fade: linear-gradient(transparent, #000 9%, #000 80%, transparent); -webkit-mask: var(--fade); mask: var(--fade); }
-@media (min-width: 64rem) {
-  .biz .hero-wall { position: relative; min-block-size: calc(var(--in) * 0.1617); }
-  .biz .hero-photo {
-    --fade: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.55) 12%, #000 27%), linear-gradient(transparent, rgb(0 0 0 / 0.45) 3%, #000 12%, #000 40%, rgb(0 0 0 / 0.3) 54%, transparent 68%);
-    position: absolute; z-index: -2; inset: calc(var(--in) * -0.016) calc(-1 * var(--edge)) auto auto; inline-size: calc(var(--in) * 0.57); aspect-ratio: 1019 / 721; box-shadow: none; opacity: 0.86; mix-blend-mode: multiply;
-    -webkit-mask-composite: source-in; mask-composite: intersect;
-  }
-}
-/* The logos' names cross a blazer: the wall comes through behind them. */
-@media (min-width: 80rem) {
-  .biz .hero-known { position: relative; }
-  .biz .hero-known::before { content: ""; position: absolute; z-index: -1; inset: -0.25rem -0.75rem -0.5rem 45%; background: #f6f3eb; opacity: 0.88; filter: blur(0.625rem); }
-}
-/* Where the wall goes on to the right of it, it fades out there too. */
-@media (min-width: 106rem) {
-  .biz .hero-photo { --fade: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.55) 12%, #000 27%, #000 86%, transparent), linear-gradient(transparent, rgb(0 0 0 / 0.45) 3%, #000 12%, #000 40%, rgb(0 0 0 / 0.3) 54%, transparent 68%); inset-inline-end: calc(var(--in) * -0.06); }
-}
-@media (min-width: 64rem) and (max-width: 75rem) { .biz .hero-wall { min-block-size: calc(var(--in) * 0.1966); } }
 
 /* ── Placed: visiting cards on the board table ──────────────────────── */
 .biz .placed { padding-block: clamp(2.5rem, 3.6vw, 3.5rem) clamp(1.75rem, 3vw, 2.75rem); background: var(--wall); scroll-margin-block-start: calc(var(--bar) - 1px); overflow: clip; }

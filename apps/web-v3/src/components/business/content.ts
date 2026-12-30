@@ -26,7 +26,7 @@ export const local = (photo: Photo): Photo => ({ ...photo, src: kept.get(nameOf(
 /** A photo's file name without its ending, by which the stylesheet knows where to look in it: cm-event7. */
 export const fileOf = (photo: Photo) => (typeof photo.src === "string" ? nameOf(photo) : photo.src.src.split("/").pop()!).split(".")[0];
 /** The same photograph with its background taken out and nothing else changed, where there is one: dean-cm.jpg, dean-cm.cutout.webp. */
-export const cutout = (photo?: Photo) => photo && kept.get(nameOf(photo).replace(/\.\w+$/, ".cutout.webp"));
+export const cutout = (photo?: Photo) => photo && kept.get(`${fileOf(photo)}.cutout.webp`);
 
 /* ── Programmes, each with a chair ─────────────────────────────────── */
 export type Seat = Programme & { title: string; row: string; seat: number };
@@ -47,6 +47,3 @@ export function taught(schools: string[]) {
     }))
     .filter((l) => l.items.length);
 }
-
-/** The chair that is offered first: in the row nearest you, just right of the middle. */
-export const firstSeat = (seats: number) => Math.min(seats - 1, Math.floor(seats / 2) + Math.floor(seats / 4));

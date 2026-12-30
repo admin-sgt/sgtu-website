@@ -4,11 +4,6 @@ import { weak } from "@/scripts/connection";
 import { marquee } from "@/scripts/marquee";
 import "./bar";
 import "./cards";
-/** After the page has loaded and has a moment to spare. */
-const spare = (run: () => void) => {
-  const then = () => ("requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 1200 }) : setTimeout(run, 200));
-  if (document.readyState === "complete") then(); else addEventListener("load", then, { once: true });
-};
 /** Lets a figure count up from nought: `show` sets what is seen, `done` puts the real one back. The real figure stays in the page for a screen reader. */
 const counting = (real: HTMLElement) => {
   const seen = real.cloneNode(true) as HTMLElement, digits = seen.firstChild as Text;
@@ -84,7 +79,7 @@ rows.forEach((r) => {
   r.addEventListener("focusin", () => pick(r));
   r.addEventListener("focusout", () => pick());
 });
-/** A student chosen in the hero leads to the bar of what they study, and it stays lit until another is pointed at. */
+/** A link to one programme leads to its bar, and it stays lit until another is pointed at. */
 const follow = () => {
   const row = location.hash.startsWith("#p-") ? document.getElementById(location.hash.slice(1)) : undefined;
   if (!row || !rows.includes(row)) return;
@@ -95,56 +90,13 @@ const follow = () => {
 addEventListener("hashchange", follow);
 if (location.hash) follow();
 
-/* 5. Hero: a student on every chair. One of them has the floor, on a blue chair, with a name plate that says what they study. The floor passes on by itself every few seconds, and to whoever you point at. */
-const hero = $("[data-hero]"), heroStage = $("[data-hero-room]"), card = $<HTMLAnchorElement>("[data-seat-card]"), quiet = $<HTMLButtonElement>("[data-floor-hold]");
-if (hero && heroStage && card && quiet && rows.length) spare(() => near(heroStage, "300px 0px", async () => {
-  const first = +heroStage.dataset.first!, canvas = $("canvas", heroStage)!;
-  const label = (i: number) => { const row = rows[i]; $("strong", card)!.textContent = row.dataset.title!; $("span", card)!.textContent = row.dataset.meta!; card.hash = row.id; };
-  let named = -1, late = 0;
-  const room = await furnish(heroStage, (s) => s.heroRoom(heroStage, rows.length, first, (i, { x, y, across }) => {
-    clearTimeout(late);
-    // Over the head of someone who faces us; on the back of the chair of someone who turns round to us.
-    const put = () => {
-      if (named !== i) label(i);
-      named = i;
-      const w = card.offsetWidth;
-      card.style.setProperty("--x", `${Math.round(Math.max(16, Math.min(canvas.clientWidth - w - 16, x - w / 2)))}px`);
-      card.style.setProperty("--y", `${Math.round(across ? y - card.offsetHeight - 9 : y)}px`);
-      card.toggleAttribute("data-across", across); card.dataset.out = "";
-    };
-    if (named < 0 || named === i || calm.matches) return put();
-    // The plate is taken down, and put up again once the next one has turned to us.
-    delete card.dataset.out; late = window.setTimeout(put, 700);
-  }));
-  if (!room) return;
-  let lost = false, seen = false, held = false, over = -1, timer = 0, turn = 0;
-  // Near side and far side by turns, and everyone once before anyone twice.
-  const n = rows.length, half = n >> 1, order = rows.map((_, k) => (k % 2 ? ((k >> 1) * 3 + 1) % half : half + (((k >> 1) * 3 + first - half) % (n - half))));
-  const next = (ms = 5200) => {
-    clearTimeout(timer);
-    if (lost || held || !seen || over >= 0 || document.hidden || calm.matches || card.matches(":hover, :focus-visible")) return;
-    timer = window.setTimeout(() => { turn = (turn + 1) % n; room.choose(order[turn]); next(); }, ms);
-  };
-  const give = (i: number) => { room.choose(i); turn = Math.max(0, order.indexOf(i)); };
-  canvas.addEventListener("room-lost", () => { lost = true; clearTimeout(timer); hero.removeAttribute("data-over"); label(first); card.removeAttribute("data-across"); quiet.hidden = true; }); // as in the still
-  new IntersectionObserver((es) => { seen = es.at(-1)!.intersectionRatio > 0.35; next(); }, { threshold: [0, 0.36, 0.7] }).observe(canvas);
-  document.addEventListener("visibilitychange", () => next());
-  for (const e of ["pointerenter", "pointerleave", "focus", "blur"]) card.addEventListener(e, () => next());
-  if (!calm.matches) {
-    quiet.hidden = false;
-    quiet.addEventListener("click", () => { held = !held; quiet.toggleAttribute("data-held", held); $("span", quiet)!.textContent = held ? "Play" : "Pause"; next(1200); });
-  }
-  const at = (e: MouseEvent) => {
-    const r = canvas.getBoundingClientRect(), t = e.target as Element;
-    return lost || t.closest("a, button") || e.clientY < r.top ? -1 : room.at(e.clientX - r.left, e.clientY - r.top);
-  };
-  let mouse = true;
-  const point = (i: number) => { if (i === over) return; over = i; hero.toggleAttribute("data-over", i >= 0); if (i >= 0) give(i); next(3200); };
-  hero.addEventListener("pointerdown", (e) => { mouse = e.pointerType === "mouse"; });
-  hero.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") point(at(e)); });
-  hero.addEventListener("pointerleave", () => point(-1));
-  hero.addEventListener("click", (e) => { const i = at(e); if (i < 0) return; give(i); if (mouse) location.hash = rows[i].id; else next(); });
-}));
+/* 5. Hero: the board behind the students (board.ts), once the page has loaded and has a moment to spare. */
+const market = $("[data-market]");
+if (market) {
+  const begin = async () => { const board = await furnish(market, (s) => s.listingBoard(market, JSON.parse(market.dataset.market!))); board?.start(); };
+  const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(() => void begin(), { timeout: 900 }) : setTimeout(begin, 150));
+  if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });
+}
 
 /*
  * 6. How you learn: a file with a folder for each way, of which one is open. They open one after another and then from the
@@ -388,7 +340,7 @@ if (world) {
   });
 }
 
-/* 9. Closing: as you arrive, everyone at the table looks up, and the free chair is drawn back. */
+/* 9. Closing: as you arrive, the last chair is drawn back. */
 const end = $("[data-closing-room]");
 if (end) near(end, "700px 0px", async () => {
   const room = await furnish(end, (s) => s.closingRoom(end, rows.length || 16));

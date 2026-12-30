@@ -3,10 +3,10 @@
  * School of Commerce and Management, /cm. The content is the school's file in
  * data/schools (or the CMS), as for every school; only the layout is its own.
  *
- * The idea is a table, and what managers and accountants put on one: in the hero a chair
- * for every programme and a student on every chair; the visiting cards of the companies
- * students have gone to; a project plan of what you can study; a file with a folder for
- * each way of learning. Round it is the building: a map of partners, student life as a chart from
+ * The hero is the school's own students in front of the exchange's board, on listing day: it lists what the school teaches. After it comes a table, and what
+ * managers and accountants put on one: the visiting cards of the companies students have gone
+ * to; a project plan of what you can study; a file with a folder for each way of learning; and at
+ * the close the table itself, with a chair for every programme and one drawn back for you. Round it is the building: a map of partners, student life as a chart from
  * the business pages, the approvals framed on the wall. One blue means one thing throughout: the one that is yours, and Apply.
  *
  * Styles are all under .biz in styles/school-business.css. One bar shows at a
@@ -47,7 +47,7 @@ const groups = taught(study?.schools ?? ["cm"]);
 ---
 <Base title={school.seo.title} description={school.seo.description} path="/cm" index>
   <div class="biz" id="top">
-    <Hero school={school} studyId={study?.id ?? "study"} seats={groups.flatMap((g) => g.items)} />
+    <Hero school={school} studyId={study?.id ?? "study"} listed={groups.flatMap((g) => g.items.map(({ degree, subject }) => ({ degree, subject })))} />
     <Standing school="business" />
     {careers && <Placed block={careers} />}
     <Bar school={school} blocks={[...(careers ? [careers] : []), ...blocks.map((b) => b.block)]} />

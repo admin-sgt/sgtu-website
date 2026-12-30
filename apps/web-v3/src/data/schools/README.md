@@ -60,14 +60,15 @@ titles are ignored there, because that page sets its headings by weight instead 
   first. Local copies are in `src/media/schools/business/`. How large a photo is and where to look in it is a line with its file
   name under "Where to look in each photograph" in the stylesheet; without one it is as large as they get, 3 to 2. An item
   without a photo is written on a ruled page.
-- **Programmes**: the plan is drawn from each programme's `duration`. The table in the hero has a chair for each programme
-  and seats up to 16 students; further chairs stay empty. The live tables follow the list, but their still pictures in
-  `src/media/schools/business/room/` (`board-*`, `head-*`) show 16 places.
-- **The students at the table** are drawn 3D figures in the school's uniform, portraits of nobody. Do not give them names.
-  They were made in Blender with MPFB from MakeHuman's asset packs, which list every part used as CC0 (free to use, no
-  credit needed); three hair files still carry the exporter's standard AGPL line. The blazer, tie and crest follow the
-  photographs of the school. `room/students.bin` holds their shapes and poses, `room/students*.webp` what they are painted
-  with, and `src/components/business/students.ts` reads them.
+- **Programmes**: the plan is drawn from each programme's `duration`. The table at the foot of the page has an empty chair
+  for each of them. The live table follows the list, but its still pictures in `src/media/schools/business/room/`
+  (`head-*`) show 16 chairs.
+- **Hero**: the students stand in front of an exchange's flap board, which lists the school's programmes from `data/programmes.ts`
+  (`components/business/board.ts`; its stills are `room/listing-*.webp`). They can, because the photograph has a second file with its background taken
+  out, `mba-students.cutout.webp` beside `mba-students.jpg`. The photograph ends at the right-hand student's sleeve; in
+  the cut-out the outside of that sleeve and jacket is retouched with the same fabric from the student on the left, and
+  the whole is enlarged to twice the size for sharp screens. A new hero photograph without such a file is shown whole.
+  The chart the board turns into now and then stands for no figures.
 
 `/pharmacy` has its own layout as well: `src/pages/pharmacy.astro`, `src/components/pharmacy/` and
 `src/styles/school-pharmacy.css`. Its content is `pharmacy.ts` and `data/programmes.ts`, with `pharmacy-details.ts` beside

@@ -63,7 +63,7 @@ const choice = plan.some((g) => g.bars.some((x) => x.sure === 3 && x.span === 4)
         <p class="plan-from">{g.entry}</p>
         <ul class="plan-bars">
           {g.bars.map(({ p, open, span, sure }) => (
-            <li id={p.row} data-seat={p.seat} data-title={p.title} data-meta={`${p.degree}, ${p.duration}`} data-from={g.from} data-span={span} data-sure={sure} data-open={open || undefined}>
+            <li id={p.row} data-seat={p.seat} data-from={g.from} data-span={span} data-sure={sure} data-open={open || undefined}>
               <a href={here(p.href)}>
                 <span class="plan-bar" aria-hidden="true"></span>
                 <span class="plan-name"><span>{p.degree}</span> <strong>{p.title}</strong>{[...(p.specialisations ?? []), ...(p.tags ?? [])].filter((x) => !p.title.includes(x)).map((x) => <em>{x}</em>)}</span>

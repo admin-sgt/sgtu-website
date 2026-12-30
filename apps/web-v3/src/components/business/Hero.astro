@@ -1,48 +1,53 @@
 ---
 /**
- * Hero. The page is a room: the headline and the photograph are on its wall, and
- * the school's table stands in front, a chair for every programme and a student
- * on every chair. One of them has the floor, and a name plate says what they study.
- * The students are drawn (students.ts): portraits of nobody.
+ * Hero. The words on an empty wall, and beside them the school's own students: the hero's
+ * photograph with its background taken out, in front of the flap board of an exchange, which
+ * lists the school's programmes one after another (board.ts). On a phone it is a still of it.
  */
-import { Image } from "astro:assets";
+import { Image, Picture } from "astro:assets";
 import Icon from "@/components/Icon.astro";
 import { titleHtml } from "@/data/schools/format";
 import type { School } from "@/data/schools/types";
 import { site } from "@/data/site";
-import boardNarrow from "@/media/schools/business/room/board-narrow.webp";
-import boardWide from "@/media/schools/business/room/board-wide.webp";
+import boardNarrow from "@/media/schools/business/room/listing-narrow.webp";
+import boardWide from "@/media/schools/business/room/listing-wide.webp";
 import haryana from "@/media/schools/design/accreditations/government-of-haryana.webp";
 import ugc from "@/media/schools/design/accreditations/ugc.webp";
-import { firstSeat, type Seat } from "./content";
+import { cutout } from "./content";
 import Shot from "./Shot.astro";
 import Still from "./Still.astro";
 
-type Props = { school: School; studyId: string; seats: Seat[] };
-const { school, studyId, seats } = Astro.props;
+type Props = { school: School; studyId: string; /** What the board lists. */ listed: { degree: string; subject: string }[] };
+const { school, studyId, listed } = Astro.props;
 const { hero } = school;
-const first = seats[firstSeat(seats.length)];
-/**
- * A short title is set as large as the wall allows: one line, or on a phone two, broken before the word in italics.
- * The break is fixed, so nothing moves when the font arrives. A longer title is set smaller and wraps as it likes.
- */
+/** Without a cut-out of its own, the photograph is shown as it is. */
+const free = cutout(hero.photo);
+/** A short title is set large on two lines, broken before the word in italics. The break is fixed, so nothing moves when the font arrives. */
 const cut = hero.title.lastIndexOf(" ", hero.title.indexOf("*"));
 const lines = cut > 0 ? [hero.title.slice(0, cut), hero.title.slice(cut + 1)] : [];
 const short = lines.length === 2 && lines.every((l) => l.replace(/\*/g, "").length <= 11);
 ---
-<section class="hero" aria-labelledby="hero-title" data-hero data-aia-avoid>
-  <div class="in hero-top">
+<section class="hero" aria-labelledby="hero-title" data-aia-avoid>
+  <div class="hero-copy">
     <p class="hero-school">{school.name}<span>SGT University</span></p>
     <h1 id="hero-title" class:list={{ short }} set:html={short ? lines.map(titleHtml).join(" <br>") : titleHtml(hero.title)} />
-    {hero.badges && <ul class="hero-marks" aria-label="Approvals and recognition">{hero.badges.map((b) => <li>{b}</li>)}</ul>}
+    <p class="hero-text">{hero.text}</p>
+    <div class="acts">
+      <a class="act act-ink" href={`#${studyId}`}>Explore Programmes<Icon name="arrow-down" size={20} /></a>
+      <a class="act" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={20} /></a>
+    </div>
   </div>
-  <div class="in hero-wall">
-    <div class="hero-copy">
-      <p>{hero.text}</p>
-      <div class="acts">
-        <a class="act act-ink" href={`#${studyId}`}>Explore Programmes<Icon name="arrow-down" size={20} /></a>
-        <a class="act" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={20} /></a>
-      </div>
+  <div class="hero-team">
+    <div class="hero-board" aria-hidden="true" data-market={JSON.stringify(listed)}>
+      <Still wide={boardWide} narrow={boardNarrow} from="64rem" sizes={["62vw", "100vw"]} widths={[[1012, 2024], [780, 1170]]} />
+      <canvas></canvas>
+    </div>
+    {free
+      ? <Picture src={free} alt={hero.photo.alt} class="hero-photo" loading="eager" fetchpriority="high" formats={["avif", "webp"]} quality={78} sizes="(min-width: 64rem) 50vw, 100vw" widths={[480, 800, 1040, 1200, 1600, 2110]} />
+      : <Shot photo={hero.photo} class="hero-photo hero-photo-whole" eager sizes="(min-width: 64rem) 56vw, 100vw" />}
+  </div>
+  <div class="hero-foot">
+    <div class="in">
       {/* The two of the marks under "Our Accreditations" that recognise the university, as on the School of Law's page. */}
       <div class="hero-known">
         <p id="hero-known">Recognised by</p>
@@ -51,13 +56,7 @@ const short = lines.length === 2 && lines.every((l) => l.replace(/\*/g, "").leng
           <li><span><Image src={haryana} alt="" height={120} loading="eager" /></span>Government <br />of Haryana</li>
         </ul>
       </div>
+      {hero.badges && <ul class="hero-marks" aria-label="Approvals and recognition">{hero.badges.map((b) => <li>{b}</li>)}</ul>}
     </div>
-    <Shot photo={hero.photo} class="hero-photo" eager sizes="(min-width: 64rem) 62vw, 100vw" widths={[480, 800, 1200, 1800]} />
-  </div>
-  <div class="hero-room" data-hero-room data-first={first?.seat}>
-    <Still wide={boardWide} narrow={boardNarrow} eager />
-    <canvas aria-hidden="true"></canvas>
-    {first && <a class="hero-seat" href={`#${first.row}`} data-seat-card><strong>{first.title}</strong><span>{first.degree}, {first.duration}</span></a>}
-    <button class="hold hold-quiet" type="button" data-floor-hold hidden><Icon name="pause" size={18} /><span>Pause</span></button>
   </div>
 </section>
