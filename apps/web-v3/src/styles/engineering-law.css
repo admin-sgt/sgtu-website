@@ -20,6 +20,7 @@
   --ledger: #eef1f7;      /* neutral light panel (no washed-blue tint) */
   --ledger-2: #dbe1ec;
   --calf: #ff6a2b;        /* engineering orange spark */
+  --violet: #6b4ffc;      /* premium complement to the engineering blue */
   --tape: #2457ff;        /* accent + selection */
   --gold: #2457ff;        /* foil falls back to a flat blue */
 
