@@ -1,0 +1,668 @@
+---
+/**
+ * The previous homepage, kept at /home-old for comparison; the homepage is now pages/index.astro.
+ *
+ * v3 home, top to bottom: campus-reel hero, proof strip, AI-assisted search,
+ * research and innovation, faculties, life at SGTU and 24 hours on campus,
+ * virtual tour (placeholder), centres of excellence, the university in figures, guests (message of the week, experts, personalities),
+ * careers, international partners, news and events, voices, recognition,
+ * stay connected (social), then the admissions callout. Facts come from data/site.ts and data/home.ts.
+ */
+import { Image, Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Base from "@/layouts/Base.astro";
+import VideoHero from "@/components/VideoHero.astro";
+import SearchSection from "@/components/SearchSection.astro";
+import Scroller from "@/components/Scroller.astro";
+import DayInTheLife from "@/components/DayInTheLife.astro";
+import Guests from "@/components/Guests.astro";
+import Voices from "@/components/Voices.astro";
+import FinalCallout from "@/components/FinalCallout.astro";
+import StayConnected from "@/components/StayConnected.astro";
+import Icon from "@/components/Icon.astro";
+import { recruiters } from "@/data/recruiters";
+import { clusters, faculties, facultyUrl, figures, impact, live } from "@/data/site";
+import { storySections, toneOf } from "@/data/menu";
+import {
+  approvals, blogs, blogsUrl, centres, internationalUrl, press, pressUrl, partnerCount, placementsUrl,
+  recognitionUrl, researchFigures, researchStories,
+} from "@/data/home";
+
+import medical from "@/media/medical-patient-care.jpg";
+import aiLab from "@/media/engineering-ai-lab.jpg";
+import law from "@/media/law-students-steps.jpg";
+import runway from "@/media/design-runway.jpg";
+import aerial from "@/media/campus-aerial.jpg";
+import visitors from "@/media/international-visitors.jpg";
+import worldMap from "@/media/global-collaborations-with-sgt.png";
+
+const clusterImage = {
+  health: { src: medical, alt: "Medical students attending to a patient" },
+  science: { src: aiLab, alt: "Students in the artificial intelligence lab" },
+  business: { src: law, alt: "Law students on the campus steps" },
+  arts: { src: runway, alt: "Models on the runway at the student fashion show" },
+};
+
+/** Logos, named from the files cut by v2 from the live site's graphics. */
+const byName = (files: Record<string, { default: ImageMetadata }>, names: Record<string, string>) =>
+  Object.entries(names).map(([slug, name]) => {
+    const file = Object.entries(files).find(([path]) => path.endsWith(`/${slug}.webp`));
+    if (!file) throw new Error(`Missing logo: ${slug}`);
+    return { name, src: file[1].default };
+  });
+
+
+const partners = byName(import.meta.glob("../media/partners/*.webp", { eager: true }), {
+  "university-of-kent": "University of Kent", "keele-university": "Keele University",
+  "the-university-of-queensland": "The University of Queensland", "university-of-plymouth": "University of Plymouth",
+  "the-hebrew-university-of-jerusalem": "The Hebrew University of Jerusalem", "ajman-university": "Ajman University",
+  "universiti-sains-malaysia": "Universiti Sains Malaysia", "universiti-teknologi-mara": "Universiti Teknologi MARA",
+  "vilnius-tech": "Vilnius Tech", "budapest-metropolitan-university": "Budapest Metropolitan University",
+  "polonia-university": "Polonia University", "bhms-business-hotel-management-school": "BHMS Business & Hotel Management School",
+});
+
+
+const news = storySections.find((s) => s.id === "news")!;
+const events = storySections.find((s) => s.id === "events")!;
+const sdg3 = impact.sdgs.find((s) => s.sdg === 3)!;
+const storyImages = import.meta.glob<{ default: ImageMetadata }>("../media/**/*.{jpg,png}", { eager: true });
+const storyImage = (slug: string) => {
+  const hit = Object.entries(storyImages).find(([p]) => p.endsWith(`/media/${slug}.jpg`) || p.endsWith(`/media/${slug}.png`));
+  if (!hit) throw new Error(`Missing story image: ${slug}`);
+  return hit[1].default;
+};
+const [highlight, ...stories] = researchStories.map((s) => ({ ...s, src: storyImage(s.image) }));
+const [lead, ...latest] = [...news.cards.slice(0, 3), ...events.cards.slice(1, 3)];
+---
+
+<Base>
+  <VideoHero />
+
+  <section class="proof-band" aria-label="Recognition">
+    <ul class="wrap-wide proof">
+      <li><strong>NAAC A+</strong><span>Accredited university</span></li>
+      <li><strong>61st</strong><span>in the world for Good Health, THE Impact 2026</span></li>
+      <li><strong>200+</strong><span>Programmes, diploma to doctoral</span></li>
+      <li><strong>UGC</strong><span>Recognised; approved by NMC, DCI and INC</span></li>
+    </ul>
+  </section>
+
+  <SearchSection />
+
+  <!-- ── Research and innovation ─────────────────────────────────── -->
+  <section class="band-sm research" data-surface="deep" aria-labelledby="research-title">
+    <div class="wrap-wide">
+      <h2 id="research-title" class="research-title">Research and <em>innovation</em>.</h2>
+      <dl class="research-figures">
+        {researchFigures.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+      </dl>
+
+      <div class="stories">
+        <article class="highlight">
+          <Picture src={highlight.src} alt={highlight.alt} widths={[400, 640]} sizes="(min-width: 64rem) 30vw, 100vw" formats={["avif", "webp"]} class="highlight-img" />
+          <p class="highlight-label"><Icon name="sparkles" size={18} /> Research highlight of the week</p>
+          <p class="story-tag">{highlight.tag}</p>
+          <h3><a href={highlight.href}>{highlight.title}</a></h3>
+          <p>{highlight.text}</p>
+          <a class="story-more" href={highlight.href} aria-hidden="true" tabindex="-1">Read more <span>→</span></a>
+        </article>
+        <div class="stories-list">
+          <h3 class="stories-title">Featured stories</h3>
+          <Scroller label="Featured research stories" tone="dark">
+            {stories.map((s) => (
+              <li class="story">
+                <Picture src={s.src} alt={s.alt} widths={[360, 560]} sizes="22rem" formats={["avif", "webp"]} class="story-img" />
+                <p class="story-tag">{s.tag}</p>
+                <h4><a href={s.href}>{s.title}</a></h4>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </Scroller>
+          <a class="more research-all" href={live("/research/introduction.html")}>All research at SGTU <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Faculties ───────────────────────────────────────────────── -->
+  <section id="faculties" class="band-sm faculties-band" aria-labelledby="faculties-title">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <h2 id="faculties-title">Multiple disciplines, <em>infinite</em> possibilities.</h2>
+        <p>Four families of study, from the hospital wards to the film studio. Pick the one that fits you.</p>
+      </div>
+      <div class="families">
+        {clusters.map((c) => {
+          const list = faculties.filter((f) => f.cluster === c.id);
+          return (
+            <article class="family" data-accent={c.accent}>
+              <div class="family-img">
+                <Picture src={clusterImage[c.id].src} alt={clusterImage[c.id].alt} widths={[480, 800]} sizes="(min-width: 64rem) 25vw, (min-width: 48rem) 50vw, 100vw" formats={["avif", "webp"]} class="cover" />
+                <span class="family-count">{list.length} faculties</span>
+              </div>
+              <div class="family-body">
+                <h3 class="t-h4">{c.label}</h3>
+                <ul>
+                  {list.map((f) => <li><a href={facultyUrl(f.slug)}>{f.name}</a></li>)}
+                </ul>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <DayInTheLife />
+
+  <!-- ── The university in figures (compact) ─────────────────────── -->
+  <section class="scale" aria-labelledby="figures-title">
+    <div class="wrap-wide scale-inner">
+      <h2 id="figures-title">A university at <em>scale</em>.</h2>
+      <dl class="figures">
+        {figures.map((f) => <div><dt>{f.label}</dt><dd data-count>{f.value}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <!-- ── Virtual tour (placeholder) ──────────────────────────────── -->
+  <section class="tour" aria-labelledby="tour-title">
+    <Picture src={aerial} alt="" widths={[960, 1600]} sizes="100vw" formats={["avif", "webp"]} class="cover tour-bg" />
+    <div class="wrap-wide tour-inner">
+      <span class="tour-icon"><Icon name="compass" size={36} /></span>
+      <p class="tour-soon">Preview</p>
+      <h2 id="tour-title">Explore the campus, take a <em>virtual tour</em>.</h2>
+      <p class="tour-text">See the 70-acre campus, from the hospital to the hostels, and step inside its labs, from wherever you are.</p>
+      <a class="btn btn-quiet tour-btn" href="/virtual-tour">Start the virtual tour</a>
+    </div>
+  </section>
+
+  <!-- ── Centres of excellence ───────────────────────────────────── -->
+  <section id="centres" class="band-sm centres" aria-labelledby="centres-title">
+    <div class="wrap-wide">
+      <div class="centres-head">
+        <h2 id="centres-title">Centres of <em>excellence</em>.</h2>
+        <p>Where students, researchers and industry work on real problems.</p>
+      </div>
+      <ul class="centre-grid">
+        {centres.map((c) => (
+          <li class="centre" data-hue={c.hue}>
+            <span class="centre-logo"><img src={c.logo} alt="" width="72" height="72" loading="lazy" decoding="async" /></span>
+            <div class="centre-body">
+              <h3 class="centre-name"><a href={c.href} rel="noopener"><span class="centre-short">{c.short}</span> {c.name}</a></h3>
+              <p class="centre-text">{c.text}</p>
+            </div>
+            <Icon name="arrow-up-right" size={20} class="centre-arrow" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Guests />
+
+  <!-- ── Careers ─────────────────────────────────────────────────── -->
+  <section class="band-sm careers" data-surface="muted" aria-labelledby="careers-title">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <h2 id="careers-title">Careers that <em>start</em> here.</h2>
+        <p class="careers-lede">Students are hired by companies like these, with two centres on campus to help them get there.</p>
+      </div>
+      <div class="marquee" aria-label="Some of our recruiters" role="region">
+        <ul class="marquee-track">
+          {recruiters.map((r) => <li><Image src={r.src} alt={r.name} height={48} class="logo-img" /></li>)}
+          {recruiters.map((r) => <li aria-hidden="true"><Image src={r.src} alt="" height={48} class="logo-img" /></li>)}
+        </ul>
+      </div>
+      <ul class="career-ctas">
+        <li data-hue="cyan">
+          <span class="career-icon" aria-hidden="true"><Icon name="building" size={22} /></span>
+          <div>
+            <h3><a href={placementsUrl}>Corporate Resource Centre</a></h3>
+            <p>Placements, internships and campus recruitment drives, with interview and CV preparation.</p>
+          </div>
+          <span class="career-go" aria-hidden="true"><Icon name="arrow-right" size={20} /></span>
+        </li>
+        <li data-hue="gold">
+          <span class="career-icon" aria-hidden="true"><Icon name="graduation-cap" size={22} /></span>
+          <div>
+            <h3><a href={live("/stdc/index.html")}>Student Training &amp; Development Centre</a></h3>
+            <p>Free coaching for UPSC, SSC, banking, CAT, GATE, NET and more, plus skills courses.</p>
+          </div>
+          <span class="career-go" aria-hidden="true"><Icon name="arrow-right" size={20} /></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── International partners ──────────────────────────────────── -->
+  <section class="band-sm intl" aria-labelledby="intl-title">
+    <div class="wrap-wide">
+      <div class="intl-grid">
+        <div class="intl-text">
+          <h2 id="intl-title">Partners <em>around</em> the world.</h2>
+          <p>
+            {partnerCount} tie-ups with international universities, from the UK and Europe to Australia and
+            South-East Asia, for exchanges, joint research and global learning.
+          </p>
+          <a class="more" href={internationalUrl}>International collaborations <span aria-hidden="true">→</span></a>
+        </div>
+        <figure class="intl-photo">
+          <Picture src={visitors} alt="International students with SGT University staff in a lab" widths={[480, 800]} sizes="(min-width: 64rem) 30vw, 100vw" formats={["avif", "webp"]} class="cover" />
+        </figure>
+        <figure class="intl-photo intl-map">
+          <Picture src={worldMap} alt="World map marking SGT University's partner institutions across Europe, the Middle East, South-East Asia, North America and Australia" widths={[480, 800]} sizes="(min-width: 64rem) 30vw, 100vw" formats={["webp"]} class="cover" />
+        </figure>
+      </div>
+      <div class="marquee marquee-slow" aria-label="Partner universities" role="region">
+        <ul class="marquee-track">
+          {partners.map((p) => <li><Image src={p.src} alt={p.name} height={64} class="logo-img" /></li>)}
+          {partners.map((p) => <li aria-hidden="true"><Image src={p.src} alt="" height={64} class="logo-img" /></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── News and events ─────────────────────────────────────────── -->
+  <section class="band-sm" data-surface="muted" aria-labelledby="news-title">
+    <div class="wrap-wide">
+      <h2 id="news-title" class="news-heading">News and <em>events</em>.</h2>
+      <div class="bento">
+        <a class="tile tile-lead" href={lead.href}>
+          <span class="tile-img"><Picture src={lead.image} alt={lead.alt} widths={[640, 960]} sizes="(min-width: 64rem) 50vw, 100vw" formats={["avif", "webp"]} class="cover" /></span>
+          <span class="tile-text">
+            <span class="news-tag" data-tone={toneOf(lead.tag)}>{lead.tag}</span>
+            <span class="tile-title">{lead.title}</span>
+          </span>
+        </a>
+        {latest.map((c) => (
+          <a class="tile" href={c.href}>
+            <span class="tile-img"><Picture src={c.image} alt={c.alt} widths={[320, 560]} sizes="(min-width: 64rem) 25vw, (min-width: 48rem) 50vw, 100vw" formats={["avif", "webp"]} class="cover" /></span>
+            <span class="tile-text">
+              <span class="news-tag" data-tone={toneOf(c.tag)}>{c.tag}</span>
+              <span class="tile-title">{c.title}</span>
+            </span>
+          </a>
+        ))}
+
+        <section class="panel panel-press" aria-labelledby="press-title">
+          <h3 id="press-title"><Icon name="newspaper" size={22} /> In the press</h3>
+          <ul>
+            {press.map((p) => (
+              <li>
+                <a href={p.href} rel="noopener" class="press-item">
+                  <span class="press-logo">
+                    {p.logo ? <img src={p.logo} alt="" loading="lazy" decoding="async" width="88" height="56" /> : <span aria-hidden="true">{p.outlet.split(/\s+/).map((w) => w[0]).join("")}</span>}
+                  </span>
+                  <span class="press-text">
+                    <span class="panel-meta"><span class="news-tag" data-tone="blue">{p.outlet}</span>{p.date && <span>{p.date}</span>}</span>
+                    <span class="panel-title" lang={p.lang}>{p.title}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a class="panel-more" href={pressUrl}>All press coverage <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="panel panel-blogs" aria-labelledby="blogs-title">
+          <h3 id="blogs-title"><Icon name="file" size={22} /> From our blog</h3>
+          <ul>
+            {blogs.map((b) => (
+              <li>
+                <a href={b.href}>
+                  <span class="panel-meta"><span class="news-tag" data-tone="pesto">Blog</span></span>
+                  <span class="panel-title">{b.title}</span>
+                  <span class="panel-text">{b.text}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a class="panel-more" href={blogsUrl}>All blogs <span aria-hidden="true">→</span></a>
+        </section>
+      </div>
+      <div class="news-actions">
+        <a class="news-btn" href={news.more.href}><Icon name="file" size={18} /> {news.more.label}</a>
+        <a class="news-btn" href={events.more.href}><Icon name="calendar" size={18} /> {events.more.label}</a>
+      </div>
+    </div>
+  </section>
+
+  <Voices />
+
+  <!-- ── Recognition, accreditation and approvals ────────────────── -->
+  <section class="band-sm recognition" aria-labelledby="recognition-title">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <h2 id="recognition-title">Recognised and <em>approved</em>.</h2>
+        <p class="recognition-link"><a class="more" href={recognitionUrl}>Accreditation and rankings <span aria-hidden="true">→</span></a></p>
+      </div>
+      <ul class="honours">
+        <li><strong>NAAC A+</strong><span>Accredited by the National Assessment and Accreditation Council</span></li>
+        <li><strong>{sdg3.rank}</strong><span>in the world for {sdg3.name}, THE Impact Rankings 2026</span></li>
+        <li><strong>{impact.overall}</strong><span>Overall, Times Higher Education Impact Rankings 2026</span></li>
+      </ul>
+      <h3 class="logos-title">Approved and recognised by</h3>
+      <ul class="approvals">
+        {approvals.map((a) => (
+          <li><img src={a.src} alt={a.name} width="72" height="72" loading="lazy" /><span>{a.short}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <StayConnected />
+
+  <FinalCallout />
+</Base>
+
+<style>
+  .section-head h2 { margin: 0; }
+  figure { margin: 0; }
+
+  /* Proof strip */
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin-block: 0;
+    padding-block: 0;
+  }
+  /* Columns sized to their content and spread evenly, so short figures don't leave a gap. */
+  @media (min-width: 64rem) { .proof { grid-template-columns: repeat(4, auto); justify-content: space-between; column-gap: var(--space-8); } }
+  .proof li { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-6) var(--space-4) var(--space-5) 0; }
+  @media (min-width: 64rem) { .proof li { padding-inline-end: 0; } .proof span { max-inline-size: 16rem; } }
+  .proof strong { font: var(--weight-light) var(--text-h3) / 1 var(--font-serif); color: var(--color-blue); }
+  .proof span { font-size: var(--text-sm); color: var(--text-muted); }
+
+  /* Faculties: each family in its own colour */
+  .faculties-band h2 em { color: var(--color-cyan); }
+  .families { display: grid; gap: var(--space-grid); }
+  @media (min-width: 48rem) { .families { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .families { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .family[data-accent="mint"] { --fa: var(--color-mint); --fa-soft: var(--color-mint-40); --fa-tint: var(--color-mint-10); --fa-ink: var(--color-mint-strong); }
+  .family[data-accent="sky"] { --fa: var(--color-sky); --fa-soft: var(--color-sky-40); --fa-tint: var(--color-sky-10); --fa-ink: var(--color-sky-strong); }
+  .family[data-accent="gold"] { --fa: var(--color-gold); --fa-soft: var(--color-gold-40); --fa-tint: var(--color-gold-10); --fa-ink: var(--color-gold-strong); }
+  .family[data-accent="magenta"] { --fa: var(--color-magenta); --fa-soft: var(--color-magenta-40); --fa-tint: var(--color-magenta-10); --fa-ink: var(--color-magenta-strong); }
+  .family { display: grid; grid-template-rows: auto 1fr; background: var(--fa-tint); border-block-end: var(--accent-edge) solid var(--fa); }
+  .family-img { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-block-end: 6px solid var(--fa); }
+  .family-count {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    padding: var(--space-1) var(--space-3);
+    background: var(--fa-ink);
+    color: var(--color-white);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+  }
+  .family-body { padding: var(--space-6); }
+  .family h3 { margin-block-end: var(--space-4); color: var(--fa-ink); }
+  .family ul { list-style: none; margin: 0; padding: 0; }
+  .family li { border-block-start: 1px solid var(--fa-soft); }
+  .family a { display: flex; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); color: var(--color-ink); text-decoration: none; }
+  .family a::after { content: "→"; color: var(--fa-ink); transition: transform var(--duration-fast) var(--ease-standard); }
+  .family a:hover { color: var(--fa-ink); }
+  .family a:hover::after { transform: translateX(3px); }
+
+  /* Research */
+  .research-title { margin: 0 0 var(--space-8); }
+  .research h2 em { color: var(--heading-highlight); }
+  .research-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); margin: 0 0 var(--space-12); }
+  @media (min-width: 48rem) { .research-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .research-figures { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .research-figures div { display: flex; flex-direction: column; gap: var(--space-1); padding-inline-start: var(--space-4); border-inline-start: 2px solid var(--color-cyan); }
+  .research-figures dd { order: 1; margin: 0; font: var(--weight-light) var(--text-h2) / 1 var(--font-serif); color: var(--color-white); }
+  .research-figures dt { order: 2; font-size: var(--text-sm); color: var(--text-muted); }
+
+  .stories { display: grid; gap: var(--space-8); }
+  @media (min-width: 64rem) { .stories { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-10); align-items: start; } }
+  .highlight { display: flex; flex-direction: column; padding: 0 var(--space-8) var(--space-8); background: var(--color-pesto); color: var(--color-ink); }
+  .highlight :global(.highlight-img) { display: block; inline-size: calc(100% + 2 * var(--space-8)); max-inline-size: none; block-size: auto; aspect-ratio: 16 / 9; margin: 0 calc(-1 * var(--space-8)) var(--space-6); object-fit: cover; }
+  .highlight-label { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-6); font-weight: var(--weight-bold); }
+  .highlight .story-tag { color: var(--color-pesto-strong); }
+  .highlight h3 { margin: 0 0 var(--space-4); font-size: var(--text-h3); color: var(--color-ink); }
+  .highlight h3 a { color: inherit; text-decoration: none; }
+  .highlight h3 a::after { content: ""; position: absolute; inset: 0; }
+  .highlight { position: relative; }
+  .highlight p:not([class]) { margin: 0 0 var(--space-6); }
+  .story-more { margin-block-start: auto; font-weight: var(--weight-semibold); color: var(--color-ink); text-decoration: none; }
+  .highlight:hover h3 { text-decoration: underline; }
+  .highlight:focus-within { outline: 3px solid var(--color-white); outline-offset: 3px; }
+
+  .stories-list { position: relative; min-inline-size: 0; }
+  .stories-title { position: absolute; inset-block-start: var(--space-2); margin: 0; font: var(--weight-semibold) var(--text-body) / 1.3 var(--font-sans); color: var(--color-white); }
+  .story :global(.story-img) { display: block; inline-size: calc(100% + 2 * var(--space-6)); max-inline-size: none; block-size: auto; aspect-ratio: 16 / 9; margin: 0 calc(-1 * var(--space-6)) var(--space-5); object-fit: cover; }
+  .story { position: relative; display: flex; flex-direction: column; min-block-size: 15rem; padding: 0 var(--space-6) var(--space-6); background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.15); border-block-end: var(--accent-edge) solid var(--color-cyan); }
+  .story:hover { background: rgb(255 255 255 / 0.1); }
+  .story-tag { margin: 0 0 var(--space-3); font-size: var(--text-caption); font-weight: var(--weight-bold); letter-spacing: 0.02em; color: var(--color-cyan); }
+  .story h4 { margin: 0 0 var(--space-3); font: var(--weight-light) var(--text-h5) / 1.3 var(--font-serif); }
+  .story h4 a { color: var(--color-white); text-decoration: none; }
+  .story h4 a::after { content: ""; position: absolute; inset: 0; }
+  .story:hover h4 a { text-decoration: underline; }
+  .story:focus-within { outline: 2px solid var(--color-white); outline-offset: 2px; }
+  .story p:last-child { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+  .research-all { display: inline-block; margin-block-start: var(--space-4); color: var(--color-white); }
+
+  /* Centres of excellence: compact logo rows, one colour each */
+  .centres-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-8); margin-block-end: var(--space-8); }
+  .centres-head h2 { margin: 0; }
+  .centres-head h2 em { color: var(--color-magenta-strong); }
+  .centres-head p { margin: 0; color: var(--text-muted); }
+  .centre-grid { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .centre-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .centre-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .centre { position: relative; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; padding: var(--space-4); background: var(--hue-10); border-inline-start: 5px solid var(--hue); transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+  .centre:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(0 14 22 / 0.1); }
+  .centre-logo { display: grid; place-items: center; inline-size: 4.5rem; block-size: 4.5rem; overflow: hidden; border-radius: var(--radius-md, 0.5rem); background: var(--color-white); box-shadow: inset 0 0 0 1px rgb(0 14 22 / 0.08); }
+  .centre-logo img { inline-size: 100%; block-size: 100%; object-fit: contain; padding: var(--space-1); }
+  .centre-body { display: grid; gap: var(--space-1); }
+  .centre-name { margin: 0; font: var(--weight-semibold) var(--text-sm) / 1.35 var(--font-sans); }
+  .centre-name a { color: var(--color-ink); text-decoration: none; }
+  .centre-name a::after { content: ""; position: absolute; inset: 0; }
+  .centre-short { display: block; color: var(--hue-strong); font: var(--weight-regular, 400) var(--text-lead) / 1.2 var(--font-serif); }
+  .centre-text { margin: 0; color: var(--text-muted); font-size: var(--text-sm); line-height: 1.45; }
+  .centre :global(.centre-arrow) { color: var(--hue-strong); transition: transform var(--duration-fast) var(--ease-standard); }
+  .centre:hover :global(.centre-arrow) { transform: translate(2px, -2px); }
+  .centre:has(a:focus-visible) { outline: 3px solid var(--hue-strong); outline-offset: 3px; }
+  .centre a:focus-visible { outline: none; }
+  @media (prefers-reduced-motion: reduce) { .centre { transition: none; } .centre:hover { transform: none; } }
+  /* Phones: smaller logo, logo aligned to the top, no arrow column, so each card stays short. */
+  @media (max-width: 47.99rem) {
+    .centre { grid-template-columns: 3.25rem minmax(0, 1fr); gap: var(--space-3); align-items: start; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); }
+    .centre-logo { inline-size: 3.25rem; block-size: 3.25rem; }
+    .centre :global(.centre-arrow) { display: none; }
+    .centre-short { display: inline; font-size: var(--text-h6); margin-inline-end: var(--space-1); }
+    .centre-text { font-size: var(--text-caption); }
+  }
+
+  /* Virtual tour placeholder */
+  .tour { position: relative; isolation: isolate; overflow: hidden; color: var(--color-white); }
+  .tour :global(.tour-bg) { position: absolute; inset: 0; z-index: -2; }
+  .tour::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(0 14 22 / 0.85), rgb(0 63 109 / 0.6)); }
+  .tour-inner { display: grid; justify-items: center; padding-block: var(--space-section-sm); text-align: center; }
+  .tour-icon { display: grid; place-items: center; inline-size: 4.5rem; block-size: 4.5rem; margin-block-end: var(--space-4); border: 2px dashed rgb(255 255 255 / 0.6); border-radius: 50%; }
+  .tour-soon { margin: 0 0 var(--space-3); padding: var(--space-1) var(--space-3); background: var(--color-pesto); color: var(--color-ink); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .tour h2 { margin: 0 0 var(--space-4); max-inline-size: 40rem; color: var(--color-white); }
+  .tour h2 em { color: var(--color-cyan); }
+  .tour-text { margin: 0 0 var(--space-6); max-inline-size: 34rem; color: rgb(255 255 255 / 0.9); }
+  .tour-btn { background: var(--color-white); color: var(--color-ink); }
+
+  /* Figures: one compact strip */
+  .scale { padding-block: var(--space-10); border-block-start: var(--border-width) solid var(--border); }
+  .scale-inner { display: grid; gap: var(--space-6); align-items: center; }
+  @media (min-width: 80rem) { .scale-inner { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-12); } }
+  .scale h2 { margin: 0; font-size: var(--text-h3); }
+  .scale h2 em { color: var(--color-blue); }
+  .figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); margin: 0; }
+  @media (min-width: 48rem) { .figures { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .figures div { display: flex; flex-direction: column; gap: var(--space-1); padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--color-cyan); }
+  .figures dd { order: 1; margin: 0; font: var(--weight-light) var(--text-h3) / 1 var(--font-serif); color: var(--color-blue); font-variant-numeric: lining-nums; }
+  .figures dt { order: 2; font-size: var(--text-sm); color: var(--text-muted); }
+  @media (max-width: 47.99rem) { .figures dd { font-size: var(--text-h4); } }
+
+  /* Careers: one line and a moving row of recruiters */
+  .careers .section-head { margin-block-end: var(--space-8); }
+  .careers h2 em { color: var(--color-blue); }
+  .careers .section-head { align-items: end; }
+  .careers-lede { margin: 0; max-inline-size: 34rem; color: var(--text-muted); }
+  @media (min-width: 64rem) { .careers-lede { justify-self: end; } }
+  .career-ctas { display: grid; gap: var(--space-4); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .career-ctas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .career-ctas li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; padding: var(--space-5); background: var(--color-white); border-inline-start: 5px solid var(--hue); box-shadow: var(--shadow-2); transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+  .career-ctas li:hover { transform: translateY(-2px); box-shadow: var(--shadow-4); }
+  .career-ctas li:focus-within { outline: 3px solid var(--color-cyan); outline-offset: 3px; }
+  .career-icon { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: 50%; background: var(--hue-10); color: var(--hue-strong); }
+  .career-ctas h3 { margin: 0 0 var(--space-1); font: var(--weight-semibold) var(--text-h6) / 1.25 var(--font-sans); }
+  .career-ctas h3 a { color: var(--color-ink); text-decoration: none; }
+  .career-ctas h3 a:focus-visible { outline: none; }
+  .career-ctas h3 a::after { content: ""; position: absolute; inset: 0; }
+  .career-ctas p { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+  .career-go { color: var(--hue-strong); transition: transform var(--duration-fast) var(--ease-standard); }
+  .career-ctas li:hover .career-go { transform: translateX(3px); }
+  @media (prefers-reduced-motion: reduce) { .career-ctas li, .career-go { transition: none; } .career-ctas li:hover, .career-ctas li:hover .career-go { transform: none; } }
+  .marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .marquee-track { display: flex; gap: var(--space-3); inline-size: max-content; margin: 0; padding: 0; list-style: none; animation: marquee 50s linear infinite; }
+  .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+  .marquee-slow .marquee-track { animation-duration: 60s; }
+  .marquee-slow .marquee-track li { inline-size: 11rem; block-size: 5.5rem; }
+  .marquee-track li { display: grid; place-items: center; flex: none; inline-size: 9rem; block-size: 4.5rem; padding: var(--space-3); background: var(--color-white); border: 1px solid var(--color-neutral-200); }
+  @keyframes marquee { to { transform: translateX(calc(-50% - var(--space-3) / 2)); } }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { overflow-x: auto; mask-image: none; }
+    .marquee-track { animation: none; }
+    .marquee-track li[aria-hidden="true"] { display: none; }
+  }
+  :global(.logo-img) { max-inline-size: 100%; max-block-size: 100%; inline-size: auto; block-size: auto; object-fit: contain; }
+
+  /* International */
+  .intl-grid { display: grid; gap: var(--space-4); margin-block-end: var(--space-8); }
+  @media (min-width: 48rem) { .intl-grid { grid-template-columns: 1fr 1fr; } .intl-text { grid-column: 1 / -1; } }
+  @media (min-width: 64rem) { .intl-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr); align-items: stretch; } .intl-text { grid-column: auto; align-self: center; padding-inline-end: var(--space-6); } }
+  .intl h2 { margin-block-end: var(--space-4); }
+  .intl h2 em { color: var(--color-blue); }
+  .intl-text p { margin: 0 0 var(--space-5); color: var(--text-muted); font-size: var(--text-lead); }
+  .intl-photo { aspect-ratio: 4 / 3; overflow: hidden; }
+  .intl-map { background: #fff; border: 1px solid var(--color-neutral-200); }
+  .intl-map :global(img) { object-position: 50% 100%; }
+
+  /* News */
+  .news-heading { margin: 0 0 var(--space-8); }
+  .news-heading em { color: var(--color-blue); }
+  /* Bento: a lead story, four tiles, then the press and blog panels. */
+  .bento { display: grid; gap: var(--space-4); }
+  @media (min-width: 48rem) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile-lead, .panel { grid-column: 1 / -1; } }
+  @media (min-width: 64rem) {
+    .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(13rem, auto); }
+    .tile-lead { grid-column: 1 / 3; grid-row: 1 / 3; }
+    .panel-press { grid-column: 1 / 3; }
+    .panel-blogs { grid-column: 3 / 5; }
+  }
+  .tile { position: relative; display: grid; overflow: hidden; min-block-size: 13rem; color: var(--color-white); text-decoration: none; background: var(--color-ink); }
+  .tile > * { grid-area: 1 / 1; }
+  .tile-img { display: block; }
+  .tile-img :global(img) { transition: transform var(--duration-slow) var(--ease-standard); }
+  .tile:hover .tile-img :global(img) { transform: scale(1.04); }
+  .tile-text {
+    position: relative;
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    background: linear-gradient(0deg, rgb(0 14 22 / 0.88) 0%, rgb(0 14 22 / 0.45) 55%, rgb(0 14 22 / 0) 85%);
+  }
+  .tile-title { font-weight: var(--weight-semibold); line-height: 1.3; }
+  .tile-lead { min-block-size: 22rem; }
+  .tile-lead .tile-title { font: var(--weight-light) var(--text-h3) / 1.2 var(--font-serif); max-inline-size: 30rem; }
+  .tile:hover .tile-title { text-decoration: underline; }
+  .tile:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 3px; }
+
+  .panel { display: flex; flex-direction: column; padding: var(--space-6); background: var(--color-white); }
+  .panel-press { border-block-start: var(--accent-edge) solid var(--color-blue); }
+  .panel-blogs { border-block-start: var(--accent-edge) solid var(--color-pesto-strong); }
+  .panel h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); font-size: var(--text-h5); }
+  .panel-press h3 :global(svg) { color: var(--color-blue); }
+  .panel-blogs h3 :global(svg) { color: var(--color-pesto-strong); }
+  .panel ul { display: grid; margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+  .panel li + li { border-block-start: 1px solid var(--border); }
+  .panel li a { display: grid; justify-items: start; gap: var(--space-1); padding-block: var(--space-3); color: var(--color-ink); text-decoration: none; }
+  .panel-meta { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-caption); color: var(--text-muted); }
+  .panel-title { font-weight: var(--weight-semibold); line-height: 1.35; }
+  .panel-text { font-size: var(--text-sm); color: var(--text-muted); }
+  .panel li a:hover .panel-title { color: var(--color-blue); text-decoration: underline; }
+  .panel li a.press-item { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: var(--space-4); }
+  .press-logo { display: grid; place-items: center; inline-size: 5.5rem; block-size: 3.5rem; padding: var(--space-1); background: var(--color-white); border: 1px solid var(--color-neutral-200); font: var(--weight-bold) var(--text-lead) / 1 var(--font-sans); color: var(--color-blue); }
+  .press-logo img { max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
+  .press-text { display: grid; justify-items: start; gap: var(--space-1); }
+  .panel-more { margin-block-start: auto; color: var(--color-blue); font-weight: var(--weight-semibold); }
+  .news-tag[data-tone="pesto"] { background: var(--color-pesto); }
+  .news-tag[data-tone="blue"] { background: var(--color-blue-10); color: var(--color-blue); }
+  .news-tag { justify-self: start; padding: var(--space-1) var(--space-2); font-size: var(--text-caption); font-weight: var(--weight-bold); line-height: 1.2; color: var(--color-ink); }
+  .news-tag[data-tone="gold"] { background: var(--color-gold); }
+  .news-tag[data-tone="cyan"] { background: var(--color-cyan-40); }
+  .news-tag[data-tone="magenta"] { background: var(--color-magenta-40); }
+  .news-tag[data-tone="mint"] { background: var(--color-mint-40); }
+  .news-tag[data-tone="sky"] { background: var(--color-sky-40); }
+  .news-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-block-start: var(--space-10); }
+  .news-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 3rem;
+    padding-inline: var(--space-6);
+    border: 2px solid var(--color-blue);
+    color: var(--color-blue);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+  }
+  .news-btn:hover { background: var(--color-blue); color: var(--color-white); }
+
+  /* Recognition */
+  .recognition h2 em { color: var(--color-blue); }
+  .recognition-link { margin: 0; }
+  @media (min-width: 64rem) { .recognition-link { justify-self: end; } }
+  .honours { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 48rem) { .honours { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .honours li { display: grid; gap: var(--space-2); padding: var(--space-6); background: var(--color-blue-10); border-inline-start: var(--accent-edge) solid var(--color-blue); }
+  .honours strong { font: var(--weight-light) var(--text-h2) / 1 var(--font-serif); color: var(--color-blue); }
+  .honours span { font-size: var(--text-sm); color: var(--text-muted); }
+  .logos-title { margin: var(--space-12) 0 var(--space-5); text-align: center; font: var(--weight-semibold) var(--text-sm) / 1.3 var(--font-sans); color: var(--text-muted); }
+  .approvals { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  .approvals li { display: grid; justify-items: center; inline-size: 7.75rem; gap: var(--space-2); padding: var(--space-4) var(--space-2); border: 1px solid var(--color-neutral-200); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-muted); }
+  .approvals img { inline-size: 4.5rem; block-size: 4.5rem; object-fit: contain; }
+  @media (max-width: 30rem) { .approvals li { inline-size: calc((100% - 2 * var(--space-4)) / 3); } }
+</style>
+
+<script>
+  /* "A university at scale": the figures roll up from zero when they come into view. */
+  const counters = [...document.querySelectorAll<HTMLElement>("[data-count]")];
+  if (counters.length && !matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const fmt = new Intl.NumberFormat("en-IN");
+    const parts = counters.map((el) => {
+      const m = el.textContent!.trim().match(/^([^\d]*)([\d,]+)(.*)$/);
+      return m ? { el, pre: m[1], end: Number(m[2].replace(/,/g, "")), post: m[3], text: el.textContent! } : null;
+    });
+    const run = (p: NonNullable<(typeof parts)[number]>) => {
+      const start = performance.now();
+      const dur = 1200;
+      p.el.setAttribute("aria-label", p.text);
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        p.el.textContent = t < 1 ? `${p.pre}${fmt.format(Math.round(p.end * eased))}${p.post}` : p.text;
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.disconnect();
+        parts.forEach((p) => p && run(p));
+      }
+    }, { threshold: 0.4 });
+    io.observe(counters[0].closest("dl")!);
+  }
+</script>
