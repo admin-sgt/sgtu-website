@@ -1,0 +1,36 @@
+---
+/** People from outside who came to teach a session, each with the event they led. */
+import { Picture } from "astro:assets";
+import Shell from "@/design/Shell.astro";
+import Top from "@/design/Top.astro";
+import { experts } from "@/design/experts";
+const groups = [{ id: "abroad", title: "From abroad", items: experts.filter((e) => e.abroad) }, { id: "india", title: "From studios, labels and workshops", items: experts.filter((e) => !e.abroad) }];
+const partners = [
+  { name: "Keele University, UK", text: "Visiting students tried tie-dye and block printing at the school in August 2026, in a cultural immersion programme.", href: "/design/news-and-events/threads-of-innovation-reimagining-indias-handloom-heritage" },
+  { name: "Wall Art Pvt. Ltd.", text: "A partnership signed in March 2025 for workshops, internships, live projects and joint research.", href: "/design/news-and-events/mou-signing-with-wall-art-pvt-ltd" },
+];
+---
+<Shell title="Visiting experts" name="Visiting experts" description="Designers, artists and educators who have led sessions at the School of Design, SGT University, from the University of the Arts London to Indian craft and fashion." path="/design/visiting-experts" photo={experts[2].article.photo!}>
+  <Top title="People who came to show us how" text="Designers, artists and teachers from London, Leeds, Hungary and Delaware, and from workshops and labels across India." />
+  {groups.map((g) => (
+    <section class="wrap-wide guests" aria-labelledby={g.id}>
+      <h2 id={g.id}>{g.title}</h2>
+      <ul>
+        {g.items.map((e) => (
+          <li>
+            <a href={e.article.href}>
+              {e.article.photo && <Picture src={e.article.photo} class={e.article.poster ? "poster" : undefined} alt="" formats={["avif", "webp"]} widths={[360, 560, 900].filter((w) => w <= Math.max(360, e.article.photo!.width))} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 92vw" loading="lazy" />}
+              <strong>{e.name}</strong>
+            </a>
+            <p>{e.who}</p>
+            <p class="guest-gave">{e.gave}, {e.article.date.slice(0, 4)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <section class="wrap-wide guests-partners" aria-labelledby="partners-title">
+    <h2 id="partners-title">Partners</h2>
+    <ul>{partners.map((p) => <li><h3>{p.name}</h3><p>{p.text}</p><a class="go" href={p.href}>Read the story</a></li>)}</ul>
+  </section>
+</Shell>

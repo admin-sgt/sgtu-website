@@ -1,0 +1,40 @@
+---
+/** One event, told in full, with every photograph the faculty has of it. */
+import { Picture } from "astro:assets";
+import Shell from "@/pharmacy/Shell.astro";
+import Crumbs from "@/pharmacy/Crumbs.astro";
+import Beside from "@/pharmacy/Beside.astro";
+import { articles, day, isCard, NEWS } from "@/pharmacy/articles";
+export const getStaticPaths = () => articles.map((a, i) => ({ params: { slug: a.slug }, props: { a, newer: articles[i - 1], older: articles[i + 1] } }));
+const { a, newer, older } = Astro.props;
+const trail = [{ label: "News and events", href: NEWS }];
+const about = [{
+  "@type": "NewsArticle", headline: a.title, datePublished: a.date, url: new URL(a.href, Astro.site).href, image: new URL(a.photo.src, Astro.site).href,
+  publisher: { "@id": `${new URL("/pharmacy", Astro.site).href}#school` },
+}];
+const text = !a.first ? `${a.title}: photographs of the event at the Faculty of Pharmacy, SGT University, Gurugram.` : a.first.length > 155 ? `${a.first.slice(0, a.first.lastIndexOf(" ", 152))}…` : a.first;
+const beside = [{ label: "Newer", rel: "prev", a: newer }, { label: "Older", rel: "next", a: older }].flatMap(({ a, ...r }) => (a ? [{ ...r, title: a.title, href: a.href, photo: a.photo, card: isCard(a) }] : []));
+/** Some of the photographs are small. They are shown at about their own size. */
+const small = a.photo.width < 900;
+/** The very small ones only as such. */
+const more = a.more.map((p) => ({ p, tiny: p.width < 300 }));
+---
+<Shell title={a.title} name={a.title} description={text} path={a.href} trail={trail} photo={a.photo} about={about}>
+  <article class="in story" data-small={small || undefined} data-bare={!a.body.length || undefined}>
+    <header>
+      <Crumbs trail={trail} />
+      <h1>{a.title}</h1>
+      <p class="story-date"><time datetime={a.date}>{day(a.date)}</time></p>
+    </header>
+    <figure class="story-photo" data-card={isCard(a) || undefined}><Picture src={a.photo} alt={a.alt} formats={["avif", "webp"]} widths={[480, 640, 1000, 1400].filter((w) => w < a.photo.width).concat(Math.min(a.photo.width, 2000))} sizes={small ? "(min-width: 64rem) 40vw, 92vw" : "(min-width: 64rem) 56vw, 92vw"} loading="eager" fetchpriority="high" /></figure>
+    <div class="story-text">
+      {a.body.length ? a.body.map((b) => (b.h ? <h2>{b.h}</h2> : b.li ? <ul role="list" class="dots">{b.li.map((l) => <li>{l}</li>)}</ul> : <p>{b.p}</p>)) : <p>Photographs from the event.</p>}
+    </div>
+    {more.length > 0 && (
+      <ul role="list" class="story-more" data-count={more.length} data-tiny={more.every((m) => m.tiny) || undefined} aria-label="More photographs">
+        {more.map(({ p }) => <li><Picture src={p} alt="" formats={["avif", "webp"]} widths={[150, 320, 480, 800, 1200].filter((w) => w < p.width).concat(Math.min(p.width, 1400))} sizes="(min-width: 48rem) 33vw, 92vw" loading="lazy" /></li>)}
+      </ul>
+    )}
+  </article>
+  <Beside items={beside} all={{ label: "All news and events", href: NEWS }} name="More events" />
+</Shell>

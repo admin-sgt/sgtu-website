@@ -1,0 +1,109 @@
+---
+/**
+ * News, events and student life: a wall of photographs, large ones and pairs of smaller ones, with the name and the date of the
+ * story on each and a panel where a year begins. With a mouse or a trackpad it stands
+ * still on the screen and goes by sideways as one scrolls down the page; on a touch screen it is swiped. Under
+ * it a rod with a node where each year begins, and a ball that shows how far along one is and can be pulled. A photograph
+ * opens its story, with every picture there is of it. All of the stories, posters among them, are in the list below.
+ */
+import { getImage } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Photo from "@/components/school/Photo.astro";
+import { again, moments, morePhotos } from "@/data/schools/pharmacy-details";
+import type { NewsBlock, NewsItem, Photo as PhotoData } from "@/data/schools/types";
+import { here } from "@/pharmacy/pages";
+import { local, media, typeset } from "./content";
+type Props = { block: NewsBlock; /** What the row opens with: students at work in the laboratory. */ photo?: PhotoData };
+const { block: b, photo: first } = Astro.props;
+
+const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** The pictures of a story, its own first, at the size they are opened in. */
+async function pictures(s: NewsItem) {
+  const others = (morePhotos[s.href.split("/").pop()!] ?? []).map((f) => media("stories", f)).filter((f) => f !== undefined);
+  const own = s.photo && local(s.photo).src;
+  return Promise.all([own, ...others].filter((f) => f !== undefined).map(async (f) => (typeof f === "string" ? { src: f, w: 0, h: 0 } : { src: (await getImage({ src: f, format: "webp", width: Math.min(1800, f.width), quality: 84 })).src, w: f.width, h: f.height })));
+}
+const stories = await Promise.all(b.items.map(async (s) => {
+  const page = s.href.split("/").pop()!;
+  return { ...s, title: typeset(s.title), page, year: s.date.slice(0, 4), photo: s.photo && local(s.photo), again: again[page], pictures: await pictures(s) };
+}));
+/** A photograph of the row goes with its story: one that the content no longer has goes too. */
+const row = moments.flatMap((m) => {
+  const story = stories.find((s) => s.page === m.page), src = m.cut ? media("photos", m.cut) : media("stories", m.file!);
+  return story && src ? [{ ...m, story, src }] : [];
+});
+const years = [...new Set(row.map((m) => m.story.year))];
+/** Year by year: an odd number opens with a large photograph, an even one from four up also ends with one; the rest stand in pairs, one over the other. */
+const wall = years.map((y) => { const own = row.filter((m) => m.story.year === y), n = own.length, odd = n % 2 === 1; return { year: y, own: own.map((m, i) => ({ ...m, large: (odd && i === 0) || (!odd && n > 2 && (i === 0 || i === n - 1)) })) }; });
+const all = [...new Set(stories.map((s) => s.year))].map((y) => ({ year: y, items: stories.filter((s) => s.year === y) }));
+const sizes = "(min-width: 64rem) 56rem, (min-width: 40rem) 37rem, 82vw", small = "(min-width: 64rem) 32rem, 21rem";
+---
+<div class="life" data-life>
+<div class="life-pin" data-life-pin><div class="life-stay" data-life-stay>
+<div class="in life-head">
+  <h2 id={`${b.id}-title`}>{b.title}</h2>
+  {b.text && <p>{typeset(b.text)}</p>}
+</div>
+  <ul role="list" class="life-row" data-life-row aria-label="Student life in photographs, newest first" tabindex="0">
+    {first && <li data-large><figure><span class="life-photo"><Photo photo={first} widths={[480, 720, 1080, 1440]} sizes={sizes} /></span><figcaption class="life-word"><b class="life-name">{first.alt}</b></figcaption></figure></li>}
+    {wall.map(({ year, own }) => (
+      <>
+        <li class="life-year" id={`y-${year}`}><span>{year}</span></li>
+        {own.map((m) => (
+          <li data-large={m.large ? "" : undefined}>
+            <a href={here(m.story.href)} data-open={m.page} data-one={m.file ? (morePhotos[m.page] ?? []).indexOf(m.file) + 1 : 0}>
+              <span class="life-photo" data-at={m.at}><Photo photo={{ src: m.src, alt: m.alt }} widths={[360, 720, 1080, 1440]} sizes={m.large ? sizes : small} /></span>
+              <span class="life-word"><time datetime={m.story.date}>{day.format(new Date(m.story.date))}</time><b class="life-name">{m.short}</b></span>
+            </a>
+          </li>
+        ))}
+      </>
+    ))}
+  </ul>
+  <div class="in life-foot">
+    <button type="button" class="step-go" data-life-go="-1" aria-label="Back along the photographs" hidden><Icon name="arrow-left" size={22} /></button>
+    <button type="button" class="step-go" data-life-go="1" aria-label="On along the photographs" hidden><Icon name="arrow-right" size={22} /></button>
+    <div class="life-track" data-life-track hidden>
+      <i data-life-ball aria-hidden="true"></i>
+      <ol role="list" aria-label="Years">{years.map((y) => <li><a href={`#y-${y}`}>{y}</a></li>)}</ol>
+    </div>
+  </div>
+</div></div>
+  <div class="in life-more">
+    <details class="life-all">
+      <summary><span>All {stories.length} stories and posters, year by year</span><i aria-hidden="true"></i></summary>
+      {all.map((y) => (
+        <section aria-label={y.year}>
+          <h3>{y.year}</h3>
+          <ul role="list">
+            {y.items.map((s) => (
+              <li data-story={s.page} data-view={JSON.stringify({ title: s.title, date: day.format(new Date(s.date)), href: here(s.href), again: s.again && { ...s.again, href: here(s.again.href) }, pictures: s.pictures })}>
+                <a href={here(s.href)} data-open={s.page}>
+                  {s.photo && <span class="life-thumb"><Photo photo={{ ...s.photo, alt: "" }} widths={[144, 288]} sizes="9rem" /></span>}
+                  <strong>{s.title}</strong><time datetime={s.date}>{day.format(new Date(s.date))}</time>
+                </a>
+                {s.again && <a class="life-again" href={here(s.again.href)}>{s.again.label}</a>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </details>
+    {b.links?.map((l) => <a class="way" href={here(l.href)}>{l.label}<Icon name="arrow-right" size={18} /></a>)}
+  </div>
+</div>
+<dialog class="viewer dark" data-viewer aria-labelledby="viewer-title">
+  <div class="viewer-stage"><img data-viewer-img alt="" /></div>
+  <div class="viewer-text">
+    <p data-viewer-date></p>
+    <h3 id="viewer-title" data-viewer-title></h3>
+    <div class="viewer-ways" data-viewer-ways>
+      <button type="button" class="step-go" data-viewer-go="-1" aria-label="Previous photograph"><Icon name="arrow-left" size={22} /></button>
+      <button type="button" class="step-go" data-viewer-go="1" aria-label="Next photograph"><Icon name="arrow-right" size={22} /></button>
+      <span data-viewer-count aria-live="polite"></span>
+    </div>
+    <a class="way" data-viewer-link href="#">Read about it<Icon name="arrow-right" size={18} /></a>
+    <a class="way" data-viewer-again href="#" hidden></a>
+  </div>
+  <button type="button" class="step-go viewer-close" data-viewer-close aria-label="Close"><Icon name="close" size={22} /></button>
+</dialog>

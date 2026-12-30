@@ -1,0 +1,42 @@
+---
+/** The Dean: portrait and one sentence of the message, then the whole message and the biography as the School's own page tells it. */
+import Icon from "@/components/Icon.astro";
+import { media } from "@/components/naturopathy/content";
+import Shot from "@/components/naturopathy/Shot.astro";
+import { dean as d, pages } from "@/data/schools/naturopathy";
+import Cards from "@/naturopathy/Cards.astro";
+import Crumbs from "@/naturopathy/Crumbs.astro";
+import Shell from "@/naturopathy/Shell.astro";
+import { story, team } from "@/naturopathy/team";
+const src = media("photos/dean.webp"), own = team.find((t) => t.name === d.name)!;
+const points = d.biography.filter((p) => p.startsWith("• ")).map((p) => p.slice(2)), from = d.biography.findIndex((p) => p.startsWith("• "));
+/** The paragraphs before the memberships, without the line that announces them, and those after. */
+const before = d.biography.slice(0, from - 1), after = d.biography.slice(from + points.length);
+const about = [{ "@type": "ProfilePage", url: new URL(pages.dean, Astro.site).href, mainEntity: { "@type": "Person", name: d.name, jobTitle: d.role, image: new URL(src.src, Astro.site).href, worksFor: { "@id": `${new URL(pages.home, Astro.site).href}#school` } } }];
+---
+<Shell title="Meet the Dean" name="Dean" description={`${d.name}, Dean of the School of Naturopathy & Yogic Sciences at SGT University, Gurugram: message, biography and memberships.`} path={pages.dean} photo={src} about={about}>
+  <article>
+    <div class="i-who shady">
+      <div class="in">
+        <Crumbs />
+        <div class="i-dean">
+          <div class="dean-portrait"><figure class="lens"><Shot src={src} alt={d.name} widths={[320, 492]} sizes="(min-width: 64rem) 26rem, 78vw" eager /></figure></div>
+          <header>
+            <h1>{d.name}</h1>
+            <p class="i-post">{d.role}</p>
+            <blockquote><p>“{d.excerpt}”</p></blockquote>
+            <a class="way" href={own.href}>Teaching and research<Icon name="arrow-right" size={18} /></a>
+          </header>
+        </div>
+      </div>
+    </div>
+    <section class="part i-cloth" aria-labelledby="message-title"><div class="in i-message"><h2 id="message-title">The Dean’s message</h2><p>{d.message}</p></div></section>
+    <section class="part" aria-labelledby="life-title">
+      <div class="in i-pair">
+        <div><h2 id="life-title">Biography</h2>{[...before, ...after].map((p) => <p class="i-text">{p}</p>)}</div>
+        <aside class="case i-sheet" aria-labelledby="member-title"><h3 id="member-title">Memberships</h3><ul role="list" class="i-points">{points.map((p) => <li>{p}</li>)}</ul></aside>
+      </div>
+    </section>
+    <section class="part mist" aria-labelledby="with-title"><div class="in"><h2 id="with-title">At the School’s events</h2><Cards items={["talk-global-opportunities", "biostatistics-workshop", "talk-startups"].map(story)} /></div></section>
+  </article>
+</Shell>

@@ -1,0 +1,29 @@
+---
+/** The Dean: a portrait the height of the section, before a ball-and-stick structure that reaches out from behind it to the text. It is no real compound, but no atom in it has more than four bonds. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import type { LeaderBlock } from "@/data/schools/types";
+import structure from "@/media/schools/pharmacy/molecule/dean.webp";
+import cutout from "@/media/schools/pharmacy/photos/dean.cutout.webp";
+import { here } from "@/pharmacy/pages";
+import { typeset } from "./content";
+type Props = { block: LeaderBlock };
+const { block: b } = Astro.props;
+const [first, ...rest] = b.paragraphs ?? [];
+---
+<div class="dean" data-dean>
+  <div class="in dean-in">
+    <div class="dean-copy">
+      <h2 id={`${b.id}-title`}>{b.title}</h2>
+      <p class="dean-name">{b.name}</p>
+      <p class="dean-role">{b.role}</p>
+      <p class="dean-first">{first}</p>
+      {rest.length > 0 && <details class="more-text"><summary><span class="when-shut">Continue reading</span><span class="when-open">Show less</span><i aria-hidden="true"></i></summary><div>{rest.map((p) => <p>{p}</p>)}</div></details>}
+      {b.link && <a class="way" href={here(b.link.href)}>{typeset(b.link.label)}<Icon name="arrow-right" size={18} /></a>}
+    </div>
+    <div class="dean-stage">
+      <Picture src={structure} alt="" formats={["avif", "webp"]} widths={[945, 1400, 1890]} sizes="(min-width: 64rem) 70vw, 120vw" quality={80} loading="lazy" class="dean-structure" />
+      <Picture src={cutout} alt={b.name} formats={["avif", "webp"]} widths={[480, 768, 1152]} sizes="(min-width: 64rem) 40vw, 80vw" loading="lazy" class="dean-photo" />
+    </div>
+  </div>
+</div>

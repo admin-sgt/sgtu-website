@@ -1,0 +1,567 @@
+/*
+ * School of Naturopathy & Yogic Sciences (/naturopathy). Every rule is under .nat, so nothing here can reach another page.
+ *
+ * Colour   Deep water green where something shines by itself, clay plaster where one reads. Ocean and aquamarine are the water, leaf green
+ *          and clay the earth.
+ *          Amber is for what one is asked to do, and for nothing else.
+ * Type     Bricolage Grotesque 650 to 700 for headings and figures, Source Sans 3 for the rest. Both are under the SIL Open Font
+ *          License, kept beside them in media/schools/naturopathy/fonts.
+ * Line     One, 7 px and solid, in the learning journey only. The ribbons of the hero's sculpture stay in the hero.
+ * Edge     A photograph has two corners far round and two nearly square (.lens).
+ */
+@font-face { font-family: "Bricolage Nat"; src: url("../media/schools/naturopathy/fonts/bricolage-latin.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Bricolage Nat"; src: url("../media/schools/naturopathy/fonts/bricolage-latin-ext.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Source Nat"; src: url("../media/schools/naturopathy/fonts/source-sans-latin-ext.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Source Nat"; src: url("../media/schools/naturopathy/fonts/source-sans-latin.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+
+:root:has(.nat) { --header-height: 5.75rem; } /* what the masthead measures, for the part that stays under it */
+
+.nat {
+  --indigo: #113b3d;
+  --deep: #0a2729;
+  --ocean: #176d89;
+  --aqua: #49c8ba;
+  --leaf: #3b6e40;
+  --clay: #9a5836;
+  --porcelain: #f8f4ec;
+  --mist: #ebe3d3;
+  --plaster: url("../media/schools/naturopathy/nature/plaster.webp") 0 0 / 32rem;
+  --wood: url("../media/schools/naturopathy/nature/wood.webp") 0 0 / 100rem 12.5rem;
+  --linen: url("../media/schools/naturopathy/nature/linen.webp") 0 0 / 20rem;
+  --amber: #f2b45e;
+  --ink: #12302f;
+  --soft: #4c5c57;
+  --rule: #cfc7b5;
+  --display: "Bricolage Nat", var(--font-sans);
+  --in: min(100cqi - 2 * var(--space-gutter), 85rem);
+  --pad: clamp(3.5rem, 2.6rem + 3vw, 6rem);
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  container-type: inline-size;
+  background: var(--porcelain) var(--plaster);
+  background-blend-mode: multiply;
+  color: var(--ink);
+  font-family: "Source Nat", var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+.nat .in { position: relative; inline-size: var(--in); margin-inline: auto; }
+.nat .part { position: relative; padding-block: var(--pad); }
+.nat .mist { background: var(--mist) var(--plaster); background-blend-mode: multiply; }
+/* The shade of the bamboo beside the Wellness Center, moving a little */
+.nat .shady { overflow: clip; }
+.nat .shady::before { content: ""; position: absolute; inset: -3rem -3rem auto auto; inline-size: min(64rem, 92cqi); aspect-ratio: 7 / 5; background: url("../media/schools/naturopathy/nature/shade.webp") 100% 0 / contain no-repeat; opacity: 0.62; transform-origin: 100% 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .nat .shady::before { animation: nat-shade 9s ease-in-out infinite alternate; } }
+@keyframes nat-shade { from { rotate: -0.7deg; } to { rotate: 1.1deg; translate: -0.5rem 0.25rem; } }
+.nat .dark { --soft: #b5cbc6; --rule: #2f5a5a; background: var(--indigo); color: var(--porcelain); }
+
+:where(.nat) :is(ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; list-style: none; }
+:where(.nat) p { margin: 0; }
+.nat :is(h1, h2, h3, h4) { margin: 0; font-family: var(--display); color: inherit; text-wrap: balance; }
+.nat h2 { font-weight: 680; font-size: clamp(2.125rem, 1.6rem + 1.9vw, 3.25rem); line-height: 1.04; letter-spacing: -0.028em; }
+.nat h3 { font-weight: 650; font-size: clamp(1.3125rem, 1.2rem + 0.4vw, 1.5625rem); line-height: 1.18; letter-spacing: -0.015em; }
+.nat .lead { font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem); line-height: 1.5; text-wrap: pretty; }
+.nat picture { display: contents; }
+.nat source { display: none; }
+.nat img { display: block; max-inline-size: 100%; block-size: auto; }
+.nat a { color: inherit; }
+.nat :focus-visible { outline: 3px solid var(--ocean); outline-offset: 3px; box-shadow: none; }
+.nat :is(.hero, .dark) :focus-visible { outline-color: var(--amber); }
+
+.nat .shot { position: relative; display: block; inline-size: 100%; block-size: 100%; overflow: hidden; background: #dcd5c5; }
+.nat .shot img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; object-position: var(--at, 50% 50%); }
+
+.nat .unseen { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Actions */
+.nat .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.875rem 1.75rem; }
+.nat .apply { display: inline-flex; align-items: center; gap: 0.875rem; min-block-size: 3.625rem; padding-inline: 1.75rem 1.375rem; border-radius: 1.8125rem; background: var(--amber); color: #12302f; font-size: 1.1875rem; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: background-color 0.2s; }
+.nat .apply:hover { background: #ffc97f; color: #12302f; }
+.nat .apply svg { transition: translate 0.3s var(--ease); }
+.nat .apply:hover svg { translate: 4px 0; }
+.nat .way { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 2.75rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--aqua); text-decoration-thickness: 2px; text-underline-offset: 0.36em; }
+.nat .way:hover { text-decoration-color: currentColor; }
+.nat .way svg { flex: none; }
+.nat .dark .way:hover { color: inherit; }
+
+/* What opens */
+.nat .opens details { border-block-start: 1px solid var(--rule); }
+.nat .opens details:last-of-type { border-block-end: 1px solid var(--rule); }
+.nat .opens summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-block-size: 3.5rem; padding-block: 0.625rem; font-weight: 600; font-size: 1.1875rem; line-height: 1.3; cursor: pointer; list-style: none; }
+.nat .opens summary::-webkit-details-marker { display: none; }
+.nat .opens summary:hover { color: var(--ocean); }
+.nat .opens summary i { position: relative; flex: none; inline-size: 1.125rem; block-size: 1.125rem; }
+.nat .opens summary i::before, .nat .opens summary i::after { content: ""; position: absolute; inset: calc(50% - 1.25px) 0; background: var(--ocean); transition: rotate 0.35s var(--ease); }
+.nat .opens summary i::after { rotate: 90deg; }
+.nat .opens details[open] > summary i::after { rotate: 0deg; }
+.nat .opens details > div { display: grid; gap: 0.875rem; padding-block: 0.25rem 1.5rem; max-inline-size: 46rem; color: var(--soft); }
+.nat .opens details > div > ul:not([role]) { display: grid; gap: 0.375rem; padding-inline-start: 1.125rem; list-style: disc; }
+.nat .opens ul:not([role]) li::marker { color: var(--ocean); }
+.nat .opens .way { color: var(--ink); justify-self: start; }
+.nat .links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+.nat .point { position: relative; padding-inline-start: 1.125rem; }
+.nat .point::before { content: ""; position: absolute; inset: 0.65em auto auto 0; inline-size: 0.375rem; block-size: 0.375rem; border-radius: 50%; background: var(--ocean); }
+@supports (interpolate-size: allow-keywords) {
+  .nat .opens { interpolate-size: allow-keywords; }
+  .nat .opens details::details-content { block-size: 0; overflow: clip; transition: block-size 0.4s var(--ease), content-visibility 0.4s allow-discrete; }
+  .nat .opens details[open]::details-content { block-size: auto; }
+}
+
+/* A photograph's edge: two corners far round, two nearly square, as the plates in the hero. */
+.nat .lens { position: relative; display: block; overflow: hidden; border-radius: var(--lens, clamp(3rem, 6cqi, 5.5rem) 0.875rem clamp(3rem, 6cqi, 5.5rem) 0.875rem); }
+.nat :is(.claims, .year) figure { position: relative; }
+.nat :is(.lens, .claims figure, .year figure) > .shot { position: absolute; inset: 0; }
+
+/* ── Hero ─────────────────────────────────────────────────────────── */
+.nat .hero { position: relative; isolation: isolate; overflow: clip; background: linear-gradient(180deg, var(--indigo) 55%, var(--deep)); color: var(--porcelain); }
+.nat .hero-glow { position: absolute; inset: 0; z-index: -2; background: radial-gradient(34% 26% at 96% 2%, rgb(160 196 98 / 0.38), transparent), radial-gradient(48% 62% at 50% 26%, #21746b 0, rgb(24 92 90 / 0.5) 45%, transparent 100%); }
+.nat .hero-scene { position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.5s; }
+.nat .hero-scene canvas { display: block; inline-size: 100%; block-size: 100%; }
+.nat .hero-stage { position: relative; z-index: -1; order: -1; inline-size: 112%; margin-inline: -6%; aspect-ratio: 6.7 / 4.9; }
+.nat .hero-stage img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; transition: opacity 0.5s 0.2s; }
+.nat .hero[data-live] .hero-scene { opacity: 1; }
+.nat .hero[data-live] .hero-stage img { opacity: 0; }
+.nat .hero-in { display: flex; flex-direction: column; inline-size: calc(100cqi - 2 * var(--space-gutter)); margin-inline: auto; padding-block: 0.75rem 2.5rem; }
+.nat .hero-copy { display: grid; gap: 1.5rem; justify-items: start; }
+.nat h1 { font-weight: 680; font-size: clamp(2.875rem, 13.6cqi, 5rem); line-height: 0.98; letter-spacing: -0.04em; }
+.nat h1 small { display: block; margin-block-end: 0.5rem; font-size: clamp(1.375rem, 1.1rem + 0.6cqi, 1.75rem); font-weight: 560; line-height: 1.2; letter-spacing: -0.015em; }
+.nat h1 span { display: block; white-space: nowrap; }
+.nat h1 .hero-second { margin-block-start: 0.06em; font-size: 0.735em; font-weight: 640; line-height: 1.06; letter-spacing: -0.034em; color: #9adfd4; }
+.nat .hero-copy > p { max-inline-size: 29rem; font-size: 1.1875rem; line-height: 1.5; color: #dfeae5; text-wrap: pretty; }
+.nat .hero .acts { gap: 0.625rem 1.5rem; }
+.nat .known { inline-size: 100%; max-inline-size: 29rem; padding-block-start: 1.125rem; border-block-start: 1px solid rgb(255 255 255 / 0.2); }
+.nat .known h2 { margin-block-end: 0.625rem; font: 400 1rem/1.3 "Source Nat", sans-serif; letter-spacing: 0; color: #bcd0ca; }
+.nat .known ul { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+.nat .known li { display: flex; align-items: center; gap: 0.75rem; font-size: 1rem; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.nat .known-mark { flex: none; display: grid; place-items: center; inline-size: 4.25rem; block-size: 4.25rem; border-radius: 50%; overflow: hidden; background: #fff; }
+@media (min-width: 64rem) {
+  .nat .hero-glow { background: radial-gradient(26% 46% at 97% 2%, rgb(160 196 98 / 0.4), transparent), radial-gradient(38% 60% at 66% 44%, #21746b 0, rgb(24 92 90 / 0.5) 45%, transparent 100%); }
+  .nat .hero-in { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); align-items: center; inline-size: auto; margin: 0; min-block-size: clamp(37rem, 86svh, 58rem); padding-block: 0; padding-inline-start: max(var(--space-gutter), (100cqi - 85rem) / 2); }
+  .nat .hero-stage { order: 0; inline-size: auto; block-size: 100%; margin: 0; aspect-ratio: auto; }
+  .nat .hero-copy { gap: clamp(1.125rem, 2.8svh, 1.75rem); padding-block: 1.25rem; }
+  .nat h1 { font-size: clamp(3.25rem, 5.4cqi, 5.75rem); }
+  .nat .hero .acts { flex-wrap: nowrap; }
+  .nat .hero .acts .way { white-space: nowrap; }
+}
+
+/* ── Employers ────────────────────────────────────────────────────── */
+.nat .employers { position: relative; background: #fff; }
+.nat .employers-cut { position: absolute; }
+.nat .employers h2 { padding: 0.875rem var(--space-gutter); background: linear-gradient(90deg, #2f5a34, var(--leaf) 30% 70%, #2f5a34); color: #fff; font-size: 1.1875rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; text-align: center; }
+.nat .employers .flow { --gap: clamp(3rem, 5.5cqi, 5.5rem); }
+.nat .employers .flow ul { align-items: center; }
+.nat .employers .flow li { display: grid; place-items: center; inline-size: auto; block-size: 8.5rem; }
+.nat .employers .flow img { max-inline-size: none; }
+@media (min-width: 64rem) {
+  .nat .employers h2 { inline-size: max-content; margin-inline: auto; padding: 0.875rem 7rem 1rem; font-size: 1.5rem; clip-path: url("#employers-tab"); }
+  .nat .employers .flow li { block-size: 11rem; padding-block-end: 0.75rem; }
+}
+
+/* ── About ────────────────────────────────────────────────────────── */
+.nat .about { display: grid; gap: 2rem; }
+.nat .about-copy { display: grid; gap: clamp(1rem, 2vw, 1.75rem); align-content: center; }
+.nat .about h2 { font-size: clamp(2.5rem, 1.7rem + 2.5vw, 3.5rem); }
+.nat .about-lead { font-family: var(--display); font-weight: 650; font-size: clamp(1.375rem, 1.1rem + 1.2cqi, 2.125rem); line-height: 1.24; letter-spacing: -0.022em; color: var(--leaf); text-wrap: pretty; }
+.nat .about-photo { aspect-ratio: 3 / 2; }
+/* Four strengths, four photographs in one band */
+.nat .ways { --gap: 0.5rem; display: grid; gap: var(--gap); margin-block-start: clamp(2rem, 4vw, 3.5rem); border-radius: clamp(2.5rem, 6cqi, 5.5rem) 0.875rem clamp(2.5rem, 6cqi, 5.5rem) 0.875rem; overflow: hidden; }
+.nat .ways li { position: relative; display: flex; align-items: flex-end; min-inline-size: 0; min-block-size: 17rem; overflow: clip; color: #fff; }
+.nat .ways .shot { position: absolute; inset: 0; }
+.nat .ways li::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(9 34 35 / 0.92), rgb(9 34 35 / 0.7) 26%, rgb(9 34 35 / 0) 64%); pointer-events: none; }
+.nat .ways-text { position: relative; z-index: 1; padding: 1.5rem clamp(1.25rem, 2cqi, 2rem); }
+.nat .ways li:last-child .ways-text { padding-inline-end: clamp(2rem, 5cqi, 4rem); }
+.nat .ways h3 { font-size: clamp(1.375rem, 1rem + 1cqi, 1.875rem); line-height: 1.08; letter-spacing: -0.025em; color: #fff; }
+.nat .ways h3 button { display: block; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: start; color: inherit; }
+.nat .ways p { padding-block-start: 0.625rem; font-size: 1.1875rem; line-height: 1.4; color: #dfeae5; }
+.nat .papers { display: grid; gap: 0.75rem; }
+.nat .papers li { display: grid; grid-template-columns: 3.25rem 1fr; font-size: 1.0625rem; line-height: 1.4; }
+.nat .papers span { font-weight: 600; color: var(--ocean); }
+.nat .papers em { display: block; font-style: normal; opacity: 0.85; }
+/* What no other college can say, on rolls of linen laid out beside the clinic. --un: how far one is unrolled, from 0 to 1. */
+@property --un { syntax: "<number>"; inherits: true; initial-value: 1; }
+.nat .claims { display: grid; margin-block-start: clamp(3rem, 5vw, 4.75rem); }
+.nat .claims figure { aspect-ratio: 3 / 2; overflow: hidden; }
+.nat .mats { position: relative; z-index: 1; display: grid; gap: 0.875rem; margin-block-start: -2.5rem; }
+.nat .mat { --roll: 2.25rem; --cloth: #467c4b; --under: #5b9160; --on: #fff; position: relative; inline-size: 97%; color: var(--on); filter: drop-shadow(0 0.5rem 0.75rem rgb(24 44 40 / 0.24)); }
+.nat .mat:nth-child(2) { --cloth: #ad6741; --under: #c17c55; inline-size: 90%; }
+.nat .mat:nth-child(3) { --cloth: #f0e4cb; --under: #fbf2de; --on: var(--ink); inline-size: 94%; }
+.nat .mat-cloth { display: flex; align-items: center; justify-content: space-between; gap: 1rem; block-size: 100%; padding: 1.5rem calc(var(--roll) + 1rem) 1.5rem var(--space-gutter); background: linear-gradient(270deg, rgb(6 20 32 / 0.34) var(--roll), rgb(6 20 32 / 0) calc(var(--roll) + 2.25rem)), var(--linen), var(--cloth); background-blend-mode: normal, multiply, normal; clip-path: inset(0 calc((1 - var(--un)) * (100% - var(--roll))) 0 0); }
+.nat .mat-roll { position: absolute; inset-block: -3px; inset-inline-start: calc(var(--un) * (100% - var(--roll))); inline-size: calc(var(--roll) * (1.9 - 0.9 * var(--un))); border-radius: 0.3125rem; background: linear-gradient(90deg, rgb(6 20 32 / 0.3), rgb(6 20 32 / 0) 36%, rgb(255 255 255 / 0.14) 52%, rgb(6 20 32 / 0) 70%, rgb(6 20 32 / 0.34)), var(--linen), var(--under); background-blend-mode: normal, multiply, normal; }
+.nat .mat p, .nat .mat dl { display: grid; gap: 0.375rem; flex: 1; min-inline-size: 0; }
+.nat .mat dl { grid-template-columns: auto 1fr; gap: 1.5rem; }
+.nat .mat dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.25rem; }
+.nat .mat :is(strong, dd) { font-family: var(--display); font-weight: 680; font-size: clamp(1.875rem, 1.35rem + 2cqi, 3.25rem); line-height: 1.05; letter-spacing: -0.032em; }
+.nat .mat :is(p span, dt) { font-size: clamp(1.125rem, 1rem + 0.5cqi, 1.375rem); line-height: 1.34; text-wrap: pretty; }
+.nat .claims-logo { flex: none; display: grid; place-items: center; inline-size: 7.5rem; block-size: 7.5rem; border-radius: 50%; overflow: hidden; background: #fff; }
+@media (max-width: 39.99rem) { .nat .claims-logo { inline-size: 4.75rem; block-size: 4.75rem; } .nat .claims-logo img { max-inline-size: none; scale: 0.68; } }
+@media (prefers-reduced-motion: no-preference) {
+  .nat .mat { transition: --un 1.7s cubic-bezier(0.3, 0.1, 0.15, 1); }
+  .nat .mat:nth-child(2) { transition-delay: 0.25s; }
+  .nat .mat:nth-child(3) { transition-delay: 0.5s; }
+  .nat .mats[data-waiting] .mat { --un: 0; }
+}
+@media (min-width: 40rem) { .nat .ways { grid-template-columns: 1fr 1fr; } .nat .ways li { min-block-size: 20rem; } }
+@media (min-width: 64rem) {
+  .nat .about { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(3rem, 5cqi, 5rem); align-items: center; }
+  .nat .ways { display: flex; block-size: clamp(27rem, 35cqi, 31rem); }
+  .nat .ways li { flex: 1 1 0; min-block-size: 0; }
+  /* The photograph keeps the size it has when open; a narrow panel only shows less of it. */
+  .nat .ways[data-live] { --open: calc((var(--in) - 3 * var(--gap)) * 3.2 / 6.2); }
+  .nat .ways[data-live] li[data-on] { flex-grow: 3.2; }
+  .nat .ways[data-live] .shot { inset: 0 auto 0 calc(var(--x) * (100% - var(--open))); inline-size: var(--open); }
+  .nat .ways[data-live] h3 { inline-size: min-content; }
+  .nat .ways[data-live] h3 button { cursor: pointer; }
+  .nat .ways[data-live] h3 button::after { content: ""; position: absolute; inset: -40rem -60rem 0; }
+  .nat .ways[data-live] h3 button:focus-visible { outline: 3px solid #fff; outline-offset: 5px; border-radius: 0.25rem; }
+  .nat .ways[data-live] .ways-text > div { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; }
+  .nat .ways[data-live] li[data-on] .ways-text > div { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
+  .nat .ways[data-live] p { inline-size: min(27rem, var(--open) - 6rem); min-block-size: 0; overflow: hidden; }
+  .nat .claims { grid-template-columns: 54.5fr 45.5fr; }
+  .nat .claims > * { grid-row: 1; }
+  .nat .claims figure { grid-column: 2; aspect-ratio: auto; border-radius: clamp(4rem, 6cqi, 5.5rem) 0 0 0.875rem; }
+  .nat .mats { grid-column: 1; grid-auto-rows: minmax(11.25rem, auto); gap: 1.375rem; margin-block: 3.5rem; }
+  .nat .mat { --roll: 3.25rem; inline-size: 120%; }
+  .nat .mat:nth-child(2) { inline-size: 106%; }
+  .nat .mat:nth-child(3) { inline-size: 113%; }
+  .nat .mat-cloth { gap: 2rem; padding-inline: calc((100cqi - var(--in)) / 2) calc(var(--roll) + 2rem); }
+}
+
+@media (min-width: 80rem) {
+  .nat .mat p, .nat .mat dl { grid-template-columns: clamp(15.75rem, 20.5cqi, 19rem) 1fr; gap: 1.5rem; align-items: center; }
+  .nat .mat dl { align-items: start; }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .nat .ways[data-live] li { transition: flex-grow 0.9s var(--ease); }
+  .nat .ways[data-live] .ways-text > div { transition: grid-template-rows 0.6s var(--ease), opacity 0.35s, visibility 0.35s; }
+  .nat .ways[data-live] li[data-on] .ways-text > div { transition-delay: 0s, 0.3s, 0s; }
+}
+
+/* ── Rows that go sideways ────────────────────────────────────────── */
+.nat .flow { position: relative; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.nat .flow::-webkit-scrollbar { display: none; }
+.nat .flow-run, .nat .flow ul { display: flex; inline-size: max-content; }
+.nat .flow ul { gap: var(--gap); padding-inline-end: var(--gap); }
+.nat .flow li { flex: none; inline-size: var(--each); }
+.nat .flow a { display: block; text-decoration: none; line-height: 1.3; }
+.nat .flow :focus-visible, .nat .flow:focus-visible { outline-offset: -3px; }
+
+/* ── News ─────────────────────────────────────────────────────────── */
+.nat .life-head { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-block-end: 1.75rem; }
+.nat .life-go { display: flex; gap: 0.625rem; }
+.nat .life-go button { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; padding: 0; border: 1.5px solid var(--ink); border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.nat .life-go button:hover { background: var(--ink); color: #fff; }
+.nat .life-go button[hidden] { display: none; }
+.nat .life-go svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nat .life { --gap: 1.5rem; --edge: calc((100cqi - var(--in)) / 2); --each: min(36.25rem, 80cqi); margin-block-end: 2rem; }
+.nat .life .flow-run { padding-inline-start: var(--edge); }
+.nat .life .shot { aspect-ratio: 3 / 2; }
+.nat .life .shot img { transition: scale 0.7s var(--ease); }
+.nat .life a:hover .shot img { scale: 1.03; }
+.nat .life time { display: block; margin-block-start: 0.875rem; font-size: 1rem; color: var(--soft); }
+.nat .life strong { display: block; margin-block-start: 0.125rem; padding-inline-end: 1rem; font-weight: 600; font-size: 1.25rem; line-height: 1.28; text-wrap: balance; }
+.nat .life a:hover strong { text-decoration: underline; text-decoration-color: var(--aqua); text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+@media (min-width: 40rem) { .nat .life { --each: min(36.25rem, 46cqi); } }
+@media (min-width: 64rem) { .nat .life { --each: min(36.25rem, (var(--in) - 2 * var(--gap)) / 3); } }
+/* While the page scrolls, the heading and the row stay and the row goes past. */
+.nat .life-part:has([data-pinned]) { padding-block-start: 0; }
+.nat .life-way[data-pinned] .life-pin { position: sticky; inset-block-start: var(--header-height); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-block-size: calc(100svh - var(--header-height)); overflow: clip; }
+.nat .life-way[data-pinned] .life { --each: clamp(26rem, (100svh - var(--header-height) - 15rem) * 1.5, 36rem); margin-block-end: 0; overflow: visible; }
+.nat .life-way[data-pinned] .flow-run { padding-inline-end: calc(var(--edge) - var(--gap)); will-change: transform; }
+.nat .all-news { display: grid; gap: 0 2.5rem; max-inline-size: none !important; padding-block: 0.25rem 1.5rem; }
+.nat .all-news a { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; min-block-size: 2.75rem; padding-block: 0.5rem; text-decoration: none; line-height: 1.35; }
+.nat .all-news a:hover strong { text-decoration: underline; text-underline-offset: 0.25em; }
+.nat .all-news strong { font-weight: 400; }
+.nat .all-news :is(time, span) { flex: none; font-size: 1rem; color: var(--soft); }
+@media (min-width: 64rem) { .nat .all-news { grid-template-columns: 1fr 1fr; } }
+
+/* ── The list of programmes ───────────────────────────────────────── */
+.nat .courses { margin-block-end: clamp(3rem, 5vw, 4.5rem); }
+.nat .courses table { inline-size: 100%; margin-block-start: clamp(1.25rem, 2.4vw, 2rem); border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: clamp(2rem, 4cqi, 3.5rem) 0.875rem; background: #fffdf7 var(--plaster); background-blend-mode: multiply; box-shadow: 0 1.25rem 2.5rem -1.25rem rgb(10 26 24 / 0.45); text-align: start; }
+.nat .courses :is(th, td) { padding: 0; text-align: start; font-weight: 400; vertical-align: middle; }
+.nat .courses thead th { background: var(--leaf) var(--linen); background-blend-mode: multiply; color: #fff; font-weight: 600; }
+.nat .courses tbody th { font-family: var(--display); font-weight: 680; font-size: clamp(1.5rem, 1.1rem + 1.2cqi, 2.125rem); line-height: 1.1; letter-spacing: -0.028em; }
+.nat .courses tbody th a { text-decoration: none; }
+.nat .courses tr:hover th a { text-decoration: underline; text-decoration-color: var(--aqua); text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+.nat .courses tbody tr { position: relative; }
+.nat .courses tbody th a::after { content: ""; position: absolute; inset: 0; }
+.nat .courses small { display: block; margin-block-start: 0.25rem; font: 400 1.0625rem/1.4 "Source Nat", sans-serif; letter-spacing: 0; color: var(--soft); }
+.nat .courses td b { display: block; font-weight: 600; font-size: 1.1875rem; line-height: 1.3; }
+.nat .courses td:last-child svg { display: block; padding: 0.8125rem; box-sizing: content-box; border-radius: 50%; background: var(--leaf); color: #fff; transition: translate 0.3s var(--ease); }
+.nat .courses tr:hover td:last-child svg { translate: 4px 0; }
+@media (max-width: 47.99rem) {
+  .nat .courses thead { display: none; }
+  .nat .courses tbody tr { display: grid; gap: 1rem; padding: 1.75rem 1.5rem; }
+  .nat .courses td[data-label]::before { content: attr(data-label); display: block; font-size: 1rem; color: var(--leaf); font-weight: 600; }
+}
+@media (min-width: 48rem) {
+  .nat .courses thead th { padding: 0.75rem 1rem; }
+  .nat .courses tbody :is(th, td) { padding: 1.75rem 1rem; }
+  .nat .courses tr > :first-child { padding-inline-start: clamp(1.75rem, 3cqi, 3rem); }
+  .nat .courses tr > :last-child { padding-inline-end: clamp(1.5rem, 2.4cqi, 2.25rem); inline-size: 3rem; }
+}
+
+/* ── The programme ── Letters, students, a desk with a sheet of paper, and the shelf below it. */
+.nat .bnys { --edge: calc((100cqi - var(--in)) / 2); position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
+.nat .bnys-letters { display: block; inline-size: var(--in); block-size: auto; margin-inline: auto; }
+.nat .bnys-people { inline-size: 100%; max-inline-size: none; margin-block-start: -5%; border-block-end: 0.875rem solid #7d5430; }
+.nat .case { position: relative; display: grid; gap: 1rem; inline-size: calc(100% - 2 * var(--edge) + 1rem); margin: -0.25rem auto -2.5rem; padding: 2.25rem 1.25rem 1.75rem; border-radius: 0.25rem; background: #fffdf7 var(--plaster); background-blend-mode: multiply; box-shadow: 0 1px 2px rgb(24 44 40 / 0.25), 0 1.5rem 2.5rem -0.75rem rgb(10 26 24 / 0.5); rotate: -0.8deg; }
+/* The clip that holds it */
+.nat .case::before { content: ""; position: absolute; inset: -0.75rem auto auto 50%; inline-size: 7.5rem; block-size: 1.875rem; translate: -50% 0; border-radius: 0.375rem 0.375rem 0.75rem 0.75rem; background: linear-gradient(180deg, #f3f5f4, #a9b3b1 45%, #7f8b89 55%, #c9d0ce); box-shadow: 0 0.25rem 0.5rem rgb(10 26 24 / 0.32); }
+.nat .case h2 { font-size: clamp(1.625rem, 1.15rem + 1.35cqi, 2.375rem); line-height: 1.08; }
+.nat .case > p { font-size: 1.0625rem; line-height: 1.42; color: var(--soft); }
+.nat .case dl { display: grid; gap: 0.75rem; }
+.nat .case dl div { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; }
+.nat .case dt { font-size: 1.0625rem; color: var(--leaf); font-weight: 600; }
+.nat .case dd { font-size: 1rem; line-height: 1.35; color: var(--soft); }
+.nat .case dd b { display: block; font-family: var(--display); font-weight: 680; font-size: clamp(1.375rem, 1.1rem + 0.7cqi, 1.75rem); line-height: 1.12; letter-spacing: -0.03em; color: var(--ink); }
+.nat .case .acts { gap: 0.5rem 1.5rem; margin-block-start: 0.25rem; }
+@media (min-width: 64rem) {
+  .nat .bnys-people { --wide: 60cqi; position: absolute; inset: auto 0 0 auto; inline-size: var(--wide); margin: 0; border: 0; }
+  .nat .case { inline-size: calc(41.2cqi - var(--edge)); margin: -8cqi 0 -4.5rem var(--edge); padding: 2.375rem clamp(1.5rem, 2.4cqi, 2.25rem) 1.875rem; rotate: -1.2deg; }
+}
+
+/* The desk's shelf: a pile of books for each year. The title of a subject is on its spine. */
+.nat .shelf { --edge: calc((100cqi - var(--in)) / 2); position: relative; background: linear-gradient(180deg, #082325, var(--indigo) 9rem, #1c5650); }
+.nat .shelf::before { content: ""; display: block; block-size: 2.125rem; background: linear-gradient(180deg, rgb(255 255 255 / 0.2), transparent 30% 78%, rgb(30 14 4 / 0.6)), var(--wood); box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.4); }
+.nat .shelf > :is(h2, h3) { padding: 4rem var(--edge) 0; font-size: clamp(1.75rem, 1.3rem + 1.5cqi, 2.5rem); line-height: 1.08; letter-spacing: -0.028em; }
+.nat .years { display: grid; margin-block-start: 1.75rem; }
+.nat .year { --book: #1f6f86; --on: #fff; display: flex; flex-direction: column; justify-content: flex-end; min-inline-size: 0; }
+.nat .year:nth-child(2) { --book: #a8623c; } .nat .year:nth-child(3) { --book: #44794a; } .nat .year:nth-child(4) { --book: #24786f; }
+.nat .year:nth-child(5) { --book: #f0e4cb; --on: var(--ink); }
+.nat .year ul { padding-inline: var(--edge); }
+.nat .year li { position: relative; display: grid; align-items: center; min-block-size: 2.875rem; inline-size: calc(100% - var(--dw)); margin-inline-start: var(--dx); padding: 0.375rem 1.5rem; border-radius: 0.3125rem; background: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0) 30% 68%, rgb(0 0 0 / 0.36)), var(--linen), var(--book); background-blend-mode: normal, multiply, normal; box-shadow: 0 1px 1px rgb(0 0 0 / 0.4); color: var(--on); font-size: 1.0625rem; font-weight: 600; line-height: 1.2; transition: translate 0.35s var(--ease); }
+.nat .year li:nth-child(even)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(0 0 0 / 0.1); pointer-events: none; }
+.nat .year li::before { content: ""; position: absolute; inset: 0 0.625rem; border-inline: 0.1875rem solid color-mix(in srgb, var(--on) 34%, transparent); }
+.nat .year li:hover { translate: 0.625rem 0; }
+.nat .year h4 { order: 1; margin: 0; padding: 0.875rem var(--edge) 1.125rem; background: linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 14%), linear-gradient(rgb(50 26 8 / 0.42), rgb(50 26 8 / 0.42)), var(--wood); font-family: var(--display); font-weight: 680; font-size: 1.375rem; line-height: 1.15; letter-spacing: -0.02em; }
+.nat .year h4 small { display: block; font: 400 1.0625rem/1.4 "Source Nat", sans-serif; letter-spacing: 0; }
+.nat .year + .year { margin-block-start: 2.25rem; }
+/* A framed photograph stands on the last pile. */
+.nat .year figure { align-self: center; inline-size: min(17rem, 78%); aspect-ratio: 3 / 2; border: 0.5rem solid #7d5430; outline: 0.375rem solid #fffdf7; outline-offset: -0.875rem; box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.35); }
+.nat #programme .opens.two { margin-block-start: clamp(2rem, 3.4vw, 3rem); }
+.nat .opens.two { display: grid; margin-block-start: clamp(2.5rem, 4vw, 3.5rem); }
+.nat .opens.two > div + div details:first-child { border-block-start: 0; }
+@media (min-width: 64rem) {
+  .nat .shelf > :is(h2, h3) { padding-block-start: 6rem; }
+  .nat .years { display: flex; margin-block-start: 0.5rem; padding-inline: var(--edge); background: linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 0.75rem) 0 100% / 100% 5rem no-repeat, linear-gradient(rgb(50 26 8 / 0.42), rgb(50 26 8 / 0.42)) 0 100% / 100% 5rem no-repeat, url("../media/schools/naturopathy/nature/wood.webp") 0 100% / 100rem 5rem repeat-x; }
+  .nat .year { flex: calc(0.5 + 0.5 * var(--years)) 1 0; }
+  .nat .year + .year { margin: 0; }
+  .nat .year ul { padding-inline: 0 1.375rem; }
+  .nat .year li { padding-inline: 1.375rem; font-size: 1rem; }
+  .nat .year h4 { box-sizing: border-box; block-size: 5rem; padding: 0.75rem 0.5rem 0 0; background: none; }
+  .nat .year:last-child ul { padding-inline-end: 0; }
+  .nat .opens.two { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; align-items: start; }
+  .nat .opens.two > div + div details:first-child { border-block-start: 1px solid var(--rule); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nat .year li { animation: nat-book 0.6s cubic-bezier(0.3, 0.9, 0.4, 1) calc(var(--d) * 65ms) backwards; }
+  .nat .year figure { animation: nat-book 0.7s var(--ease) 1.15s backwards; }
+  .nat .years[data-waiting] :is(li, figure) { animation: none; opacity: 0; }
+}
+@keyframes nat-book { from { translate: 0 -5rem; opacity: 0; } 45% { opacity: 1; } }
+
+/* ── What naturopathy works with ──
+   Six things on a stone ledge, drawn twice (remedies.mjs): in the shade, and in the sun. The second picture is seen only through a patch of
+   sunlight, which goes from one thing to the next. --x: where it is, from 0 to 5. --w: how wide the picture is; where the screen is narrower, the picture moves too. */
+@property --x { syntax: "<number>"; inherits: true; initial-value: 0; }
+.nat .nature { --w: 420cqi; --at: calc(var(--w) * (0.03 + 0.156667 * (var(--x) + 0.5))); position: relative; overflow: clip; background: #d6cdb9 var(--plaster); background-blend-mode: multiply; }
+.nat .ledge { position: relative; block-size: 146cqi; overflow: hidden; background: #3c4f37; }
+.nat .ledge-view { position: absolute; inset: auto auto 0 0; inline-size: var(--w); aspect-ratio: 2.818; overflow: hidden; translate: calc(50cqi - var(--at)) 0; }
+.nat .ledge-view img { position: absolute; inset: 0 0 auto; inline-size: 100%; max-inline-size: none; block-size: auto; aspect-ratio: 2.55; }
+.nat .ledge-sun { position: absolute; inset: 0; --beam: calc(var(--w) * 0.3); -webkit-mask: url("../media/schools/naturopathy/nature/beam.svg") calc(var(--at) - var(--beam) / 2) 0 / var(--beam) 100% no-repeat; mask: url("../media/schools/naturopathy/nature/beam.svg") calc(var(--at) - var(--beam) / 2) 0 / var(--beam) 100% no-repeat; }
+.nat .nature-head { position: absolute; z-index: 1; inset: 2.25rem 0 auto; inline-size: var(--in); margin-inline: auto; color: var(--porcelain); }
+.nat .nature-head h2 { font-size: clamp(2.25rem, 1.5rem + 2.5cqi, 4rem); }
+.nat .nature-head .lead { max-inline-size: 34rem; margin-block-start: 0.75rem; }
+/* The front of the ledge, where the names are. */
+.nat .nature-list { position: relative; display: grid; gap: 1.75rem; inline-size: var(--in); margin-inline: auto; padding-block: 1.75rem 2.5rem; }
+.nat .nature h3 { font-size: clamp(1.5rem, 1rem + 1.35cqi, 2.375rem); font-weight: 680; line-height: 1.1; letter-spacing: -0.032em; }
+.nat .nature h3 button { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: start; cursor: pointer; }
+.nat .nature-text strong { display: block; margin-block-start: 0.375rem; font-weight: 600; font-size: 1.125rem; line-height: 1.3; }
+.nat .nature-text p { margin-block-start: 0.25rem; font-size: 1.0625rem; line-height: 1.42; color: #35453f; }
+@media (max-width: 63.99rem) {
+  .nat .nature[data-live] .nature-list { display: flex; flex-wrap: wrap; gap: 0.25rem 1.375rem; min-block-size: 15.5rem; align-content: start; }
+  .nat .nature[data-live] li { display: contents; }
+  .nat .nature[data-live] h3 button { min-block-size: 2.75rem; color: #4d5c55; }
+  .nat .nature[data-live] li[data-on] h3 button { color: var(--ink); text-decoration: underline; text-decoration-color: var(--leaf); text-decoration-thickness: 3px; text-underline-offset: 0.22em; }
+  .nat .nature[data-live] .nature-text { order: 1; display: none; inline-size: 100%; }
+  .nat .nature[data-live] li[data-on] .nature-text { display: block; }
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) { .nat .nature { --w: 220cqi; } .nat .ledge { block-size: 78cqi; } .nat .nature[data-live] .nature-list { min-block-size: 11rem; } }
+@media (min-width: 64rem) {
+  .nat .nature { --w: 100cqi; }
+  .nat .ledge { block-size: auto; aspect-ratio: 2.818; }
+  .nat .ledge-view { translate: none; cursor: pointer; }
+  .nat .nature-head { inset-block-start: clamp(1.75rem, 3cqi, 3.5rem); }
+  .nat .nature-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; inline-size: 94%; padding-block: 1.75rem 3rem; }
+  /* The sun lies on the front of the ledge too. */
+  .nat .nature-list::before { content: ""; position: absolute; inset: 0 auto 0 0; inline-size: calc(100% / 6); background: linear-gradient(180deg, #fbf5e6 30%, rgb(251 245 230 / 0)); filter: blur(1rem); translate: calc(100% * var(--x)) 0; }
+  .nat .nature-list li { position: relative; padding-inline: clamp(0.75rem, 1.5cqi, 1.75rem) 0.75rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .nat .nature { transition: --x 1.5s cubic-bezier(0.6, 0, 0.2, 1); } }
+
+/* ── From the classroom to the clinic ── The ground grows lighter on the way (--far). */
+.nat .learning { --far: 0; position: relative; background: color-mix(in oklab, var(--indigo), #2f6a48 calc(var(--far) * 100%)); }
+.nat .walk-pin { position: relative; padding-block: var(--pad); }
+.nat .walk { --p: 1; }
+.nat .walk-line { display: none; }
+.nat .walk-window { inline-size: var(--in); margin-inline: auto; }
+.nat .walk ol { position: relative; display: grid; gap: 2.5rem; margin-block-start: 1.75rem; padding-inline-start: 1.75rem; }
+.nat .walk ol::before { content: ""; position: absolute; inset: 0 auto 0 0; inline-size: 0.4375rem; border-radius: 0.25rem; background: linear-gradient(180deg, var(--aqua), var(--ocean)); transform-origin: 0 0; scale: 1 var(--p); }
+.nat .walk figure { aspect-ratio: 3 / 2; }
+.nat .walk li > div { margin-block-start: 0.875rem; }
+.nat .walk h3 { font-size: clamp(1.5rem, 1.2rem + 1cqi, 2.125rem); line-height: 1.08; letter-spacing: -0.026em; }
+.nat .walk li p { margin-block-start: 0.4375rem; font-size: 1.125rem; line-height: 1.45; color: #dfeae5; }
+@media (min-width: 40rem) and (max-width: 63.99rem) { .nat .walk ol { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) {
+  .nat .walk-pin { padding-block: 2.5rem 1.5rem; }
+  .nat .walk-window { inline-size: auto; padding-inline: calc((100cqi - var(--in)) / 2); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--ocean) transparent; }
+  .nat .walk { --side: clamp(29rem, min(var(--in) / 2, 100svh - var(--header-height) - 8.5rem), 40rem); position: relative; inline-size: calc(var(--n) * var(--side)); block-size: var(--side); }
+  .nat .walk-line { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+  .nat .walk-line path { fill: none; stroke: rgb(255 255 255 / 0.1); stroke-width: 7.5; stroke-linecap: round; }
+  .nat .walk-line .walk-gone { stroke: var(--aqua); stroke-dasharray: 1 2; stroke-dashoffset: calc((1.01 - 1.01 * var(--p)) * 1px); }
+  .nat .walk ol { display: flex; gap: 0; margin: 0; padding: 0; block-size: 100%; }
+  .nat .walk ol::before { content: none; }
+  .nat .walk li { position: relative; flex: none; inline-size: var(--side); block-size: var(--side); }
+  .nat .walk figure { position: absolute; inset-block-start: 3.3%; inset-inline-start: 5%; inline-size: 78%; }
+  .nat .walk li > div { position: absolute; inset-block-start: 58%; inset-inline-start: 5%; inline-size: 78%; margin: 0; }
+  .nat .walk li[data-low] figure { inset-block: auto 3.3%; --lens: 0.875rem clamp(3rem, 6cqi, 5.5rem) 0.875rem clamp(3rem, 6cqi, 5.5rem); }
+  .nat .walk li[data-low] > div { inset-block: auto 58%; }
+  .nat .learning[data-pinned] .walk-pin { position: sticky; inset-block-start: var(--header-height); overflow: clip; }
+  .nat .learning[data-pinned] .walk-window { overflow: visible; }
+  .nat .learning[data-pinned] .walk { will-change: transform; }
+}
+
+/* ── Partners ─────────────────────────────────────────────────────── */
+.nat .ties { display: grid; gap: clamp(2rem, 3.4vw, 3rem); }
+.nat .tie-wnf { display: grid; gap: 1.5rem; }
+.nat .paper { grid-area: 1 / 1; display: block; padding: clamp(0.5rem, 1cqi, 0.875rem); background: #fff; box-shadow: 0 1px 2px rgb(24 44 40 / 0.2), 0 2.25rem 3.5rem -1.5rem rgb(24 44 40 / 0.42); rotate: -1.6deg; transition: rotate 0.7s var(--ease), translate 0.7s var(--ease); }
+.nat .paper:hover { rotate: 0deg; translate: 0 -0.375rem; }
+.nat .paper img { inline-size: 100%; }
+.nat .tie-seal { display: none; }
+.nat .tie-wnf h3 { font-size: clamp(1.875rem, 1.4rem + 1.7cqi, 2.875rem); line-height: 1.04; letter-spacing: -0.03em; }
+.nat .tie-wnf p { margin-block: 0.875rem 0.5rem; font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem); line-height: 1.45; }
+.nat .tie-two { display: grid; gap: 2.5rem; }
+.nat .tie-two p { margin-block-start: 0.5rem; color: var(--soft); }
+.nat .tie-word { font-family: var(--display); font-weight: 720; letter-spacing: -0.045em; color: var(--ocean); }
+.nat .tie-ccryn { display: grid; align-content: center; }
+.nat .tie-ccryn .tie-word { margin-block-end: 0.12em; margin-inline-start: -0.04em; font-size: clamp(4rem, 8.4cqi, 7.5rem); line-height: 0.86; }
+.nat .tie-utah { display: grid; gap: 1.5rem; }
+.nat .tie-utah figure { aspect-ratio: 3 / 2; }
+.nat .tie-utah img { mix-blend-mode: multiply; }
+.nat .tie-utah .shot img { mix-blend-mode: normal; }
+.nat .tie-utah h3 { margin-block-start: 0.75rem; }
+@media (min-width: 64rem) {
+  .nat .tie-wnf { grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); align-items: center; }
+  .nat .tie-wnf > div { padding-inline-start: clamp(5.5rem, 9cqi, 9rem); }
+  .nat .tie-seal { grid-area: 1 / 1; z-index: 1; display: grid; place-items: center; place-self: end; inline-size: 11rem; block-size: 11rem; margin-block-end: 2.5rem; translate: 50% 0; border-radius: 50%; background: #fff; box-shadow: 0 1.25rem 2.25rem -0.75rem rgb(24 44 40 / 0.42); pointer-events: none; }
+  .nat .tie-two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2.5rem, 6cqi, 6rem); padding-block-start: 1rem; }
+  .nat .tie-utah { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: 2rem; }
+}
+
+/* ── Dean ─────────────────────────────────────────────────────────── */
+.nat .dean { display: grid; gap: 2.5rem; }
+.nat .dean-portrait { position: relative; inline-size: min(20rem, 78cqi); isolation: isolate; }
+.nat .dean-portrait::before { content: ""; position: absolute; z-index: -1; inset: 1.5rem -1.5rem -1.5rem 1.5rem; border-radius: 7rem 0.875rem 7rem 0.875rem; background: var(--leaf) var(--linen); background-blend-mode: multiply; }
+.nat .dean-portrait .lens { aspect-ratio: 320 / 400; --lens: 7rem 0.875rem 7rem 0.875rem; }
+.nat .dean-words { display: grid; gap: 1.5rem; align-content: center; }
+.nat .dean blockquote { font-family: var(--display); font-weight: 560; font-size: clamp(1.5rem, 1.05rem + 1.7cqi, 2.375rem); line-height: 1.2; letter-spacing: -0.026em; text-wrap: pretty; }
+.nat .dean-name { color: var(--soft); }
+.nat .dean-name strong { display: block; font-family: var(--display); font-weight: 650; font-size: 1.375rem; letter-spacing: -0.015em; color: var(--ink); }
+@media (min-width: 64rem) {
+  .nat .dean { grid-template-columns: 20rem minmax(0, 1fr); gap: clamp(5rem, 9cqi, 8rem); padding-block-end: 1.5rem; }
+  .nat .dean-portrait { align-self: start; }
+}
+
+/* ── Faculty ── The portraits stand at the edge of the water. */
+.nat .side { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; margin-block-end: 1.75rem; }
+.nat .hall { background: linear-gradient(180deg, var(--indigo) 30%, #1c6a66 72%, #12494a); overflow: clip; }
+.nat .people { --gap: 1.5rem; --each: min(15rem, 58cqi); }
+.nat .people .lens { aspect-ratio: 4 / 5; --lens: 5rem 0.75rem 0 0; }
+.nat .people li:nth-child(even) .lens { --lens: 0.75rem 5rem 0 0; }
+.nat .stands { display: block; }
+.nat .people .shot img { transition: scale 0.9s var(--ease); }
+.nat .people a:hover .shot img { scale: 1.04; }
+.nat .people strong { display: block; margin-block-start: 1rem; font-family: var(--display); font-weight: 650; font-size: 1.25rem; line-height: 1.18; letter-spacing: -0.018em; text-wrap: balance; }
+.nat .people a:hover strong { text-decoration: underline; text-decoration-color: var(--aqua); text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+.nat .people .role { display: block; margin-block-start: 0.1875rem; font-size: 1.0625rem; color: #dfeae5; }
+@supports (-webkit-box-reflect: below 0 none) {
+  .nat .stands { -webkit-box-reflect: below 3px linear-gradient(transparent 76%, rgb(0 0 0 / 0.42)); }
+  .nat .people strong { margin-block-start: calc(var(--each) * 0.27); }
+}
+@media (min-width: 40rem) { .nat .people { --each: calc((100cqi - 3 * var(--gap)) / 3.2); } }
+@media (min-width: 64rem) { .nat .people { --each: min(18.5rem, (100cqi - 5 * var(--gap)) / 5.2); } }
+
+/* ── Alumni ── Who is at the front speaks. */
+.nat .alumni { display: grid; gap: 2rem; }
+.nat .faces { position: relative; aspect-ratio: 600 / 500; }
+.nat .face { position: absolute; inset: 12% auto auto 4%; inline-size: 52%; aspect-ratio: 4 / 5; transform-origin: 0 0; cursor: pointer; transition: transform 1.2s var(--ease); }
+.nat .face[data-place="0"] { z-index: 3; }
+.nat .face[data-place="1"] { z-index: 2; transform: translate(112%, -13%) scale(0.46); }
+.nat .face[data-place="2"] { z-index: 1; transform: translate(144%, 35%) scale(0.38); }
+.nat .face[data-place="3"] { transform: translate(105%, 66%) scale(0.36); }
+.nat .voices { display: grid; gap: 2.5rem; margin-block-start: 1.75rem; }
+.nat .voices blockquote { font-family: var(--display); font-weight: 500; font-size: clamp(1.25rem, 1rem + 0.95cqi, 1.6875rem); line-height: 1.32; letter-spacing: -0.016em; text-wrap: pretty; }
+.nat .voices figcaption { margin-block-start: 1.25rem; font-family: var(--display); font-weight: 680; font-size: 1.5rem; letter-spacing: -0.02em; color: var(--ocean); }
+.nat .voices[data-live] figure { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity 0.5s, visibility 0s 0.5s; }
+.nat .voices[data-live] figure > * { translate: 1.75rem 0; transition: translate 1s var(--ease); }
+.nat .voices[data-live] figure[data-on] { visibility: visible; opacity: 1; transition: opacity 0.7s 0.35s; }
+.nat .voices[data-live] figure[data-on] > * { translate: 0 0; }
+@media (min-width: 64rem) { .nat .alumni { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(2.5rem, 5cqi, 5rem); align-items: center; } }
+
+/* ── Questions ────────────────────────────────────────────────────── */
+.nat .asked { display: grid; gap: 1.5rem; }
+.nat .asked figure { aspect-ratio: 3 / 2; margin-block-start: 1.75rem; }
+.nat .asked summary { min-block-size: 4.5rem; }
+.nat .asked summary h3 { font-size: clamp(1.1875rem, 1.05rem + 0.5cqi, 1.4375rem); }
+@media (min-width: 64rem) { .nat .asked { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2.5rem, 5cqi, 5rem); align-items: center; } }
+
+/* ── Accreditations ───────────────────────────────────────────────── */
+.nat .marks { --gap: 0; --each: 13.5rem; padding-block: 0.25rem; }
+.nat .marks li { display: grid; gap: 0.875rem; justify-items: center; align-content: start; padding-inline: 1rem; font-weight: 600; line-height: 1.3; text-align: center; text-wrap: balance; }
+.nat .marks li > span { display: grid; place-items: center; block-size: 8.75rem; }
+.nat .marks li img { max-inline-size: 100%; mix-blend-mode: multiply; }
+
+/* ── Talk to the School ───────────────────────────────────────────── */
+.nat .closing { overflow: clip; background: linear-gradient(180deg, var(--indigo), #0f3335 60%, var(--deep)); }
+.nat .closing-in { display: grid; gap: 2.5rem; align-items: center; }
+.nat .closing-in > div { display: grid; gap: 1.25rem; justify-items: start; }
+.nat .desk { display: grid; gap: 1.75rem 2.5rem; }
+.nat .desk li { display: grid; grid-template-columns: 1.5rem 1fr; gap: 1rem; }
+.nat .desk svg { margin-block-start: 0.2em; color: var(--aqua); }
+.nat .desk p > a { font-weight: 600; font-size: 1.1875rem; text-decoration-color: var(--aqua); text-underline-offset: 0.25em; overflow-wrap: anywhere; }
+.nat .desk span { display: block; font-size: 1.0625rem; color: var(--soft); }
+@media (min-width: 40rem) { .nat .desk { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) {
+  .nat .closing-in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2.5rem, 7cqi, 7rem); }
+  .nat .closing h2 { font-size: clamp(2.75rem, 1.4rem + 2.6cqi, 3.5rem); }
+}
+
+/* ── Stories ──────────────────────────────────────────────────────── */
+.nat .story { inline-size: min(100vw - 1.5rem, 78rem); max-inline-size: none; block-size: fit-content; max-block-size: calc(100dvh - 1.5rem); margin: auto; padding: 0; border: 0; border-radius: 0 3rem 0 0; background: var(--porcelain); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+.nat .story::backdrop { background: rgb(9 34 35 / 0.82); }
+.nat .story[open] { animation: nat-story 0.45s var(--ease); }
+@keyframes nat-story { from { opacity: 0; translate: 0 1.5rem; } }
+.nat .story-in { display: grid; gap: 1.25rem 2.5rem; padding: 1.25rem clamp(1rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem); }
+.nat .story header { position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: start; justify-content: space-between; gap: 1.5rem; padding-block: 0.75rem; background: var(--porcelain); }
+.nat .story header p { color: var(--soft); }
+.nat .story h2 { font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.9375rem); line-height: 1.14; letter-spacing: -0.02em; }
+.nat .story header button { flex: none; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; margin-inline-end: 0.5rem; border: 0; border-radius: 50%; background: var(--mist); color: inherit; cursor: pointer; }
+.nat .story header button:hover { background: var(--rule); }
+.nat .story-text { display: grid; gap: 0.875rem; align-content: start; }
+.nat .story-text ul { display: grid; gap: 0.25rem; padding-inline-start: 1.125rem; list-style: disc; }
+.nat .story-ways { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+.nat .story-photos { display: grid; gap: 0.75rem; align-content: start; }
+.nat .story-photos img { inline-size: 100%; }
+@media (min-width: 64rem) {
+  .nat .story-in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .nat .story header { grid-column: 1 / -1; }
+  .nat .story-photos { grid-column: 2; grid-row: 2; }
+  .nat .story-photos[data-many] { grid-template-columns: 1fr 1fr; align-items: start; }
+  .nat .story-photos[data-many] img:first-of-type { grid-column: auto; }
+  .nat .story-photos[data-many] picture:first-child img { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nat *, .nat *::before, .nat *::after { transition: none !important; animation: none !important; }
+}

@@ -1,0 +1,62 @@
+---
+/**
+ * News, events and student life: one row of photographs, three at a time, all the same size. On a wide screen the page's
+ * own scroll carries the row along for its first dozen; it can be moved by hand, wheel or keyboard at any time, to the last of
+ * the 33. A photograph opens with its poster or further pictures and the whole report. Without the script it leads to the report's own page.
+ */
+import { here } from "@/ayurveda/pages";
+import { getImage } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { albums } from "@/data/schools/ayurveda-details";
+import { stories, type Shot as ShotData } from "@/data/schools/ayurveda-stories";
+import type { NewsBlock } from "@/data/schools/types";
+import { media } from "./content";
+import Shot from "./Shot.astro";
+type Props = { block: NewsBlock };
+const { block: b } = Astro.props;
+const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** The whole photograph, as large as the window that opens can show it. */
+const whole = (folder: "stories" | "photos", photos: ShotData[]) => Promise.all(photos.map(async (p) => { const src = media(folder, p.file), width = Math.min(1500, src.width); return { alt: p.alt, src: (await getImage({ src, width, format: "webp", quality: 80 })).src, width, height: Math.round((width * src.height) / src.width) }; }));
+const row = await Promise.all(stories.map(async (s) => ({ ...s, day: day.format(new Date(s.date)), pictures: await whole("stories", s.photos) })));
+const sets = await Promise.all(albums.map(async (a) => ({ ...a, pictures: await whole("photos", a.photos) })));
+---
+<div class="life" data-life>
+  <div class="life-pin" data-life-pin>
+    <div class="ground" aria-hidden="true"><span class="ground-shade"></span></div>
+    <header class="in life-head">
+      <h2 id={`${b.id}-title`}>{b.title}</h2>
+      <div class="life-go"><button type="button" data-life-go="-1" aria-label="Earlier photographs in the row" hidden><svg viewBox="0 0 48 16" width="48" height="16" aria-hidden="true"><path d="M47 8H2M9 1 2 8l7 7" /></svg></button><button type="button" data-life-go="1" aria-label="Further photographs in the row" hidden><svg viewBox="0 0 48 16" width="48" height="16" aria-hidden="true"><path d="M1 8h45M39 1l7 7-7 7" /></svg></button></div>
+    </header>
+    <div class="life-row" data-life-row role="region" aria-labelledby={`${b.id}-title`} tabindex="0">
+      <ul role="list">
+        {row.map((s) => (
+          <li>
+            <a href={here(s.page)} data-open>
+              <span class:list={["life-photo", { poster: s.poster }]}>{s.poster ? <><strong>{s.title}</strong><small>Open the poster</small></> : <Shot src={media("stories", s.photos[0].file)} alt={s.photos[0].alt} at={s.photos[0].at} zoom={s.photos[0].zoom} widths={[400, 580, 870, 1160]} sizes="(min-width: 64rem) 30vw, 82vw" />}</span>
+              <span class="life-cap"><time datetime={s.date}>{s.day}</time><span class="life-title">{s.title}</span></span>
+            </a>
+            <template>
+              <div class="sheet-photos">{s.pictures.map((p) => <img {...p} loading="lazy" decoding="async" />)}</div>
+              <div class="sheet-text"><p class="sheet-day">{s.day}</p><h3>{s.title}</h3>{s.text.map((t) => <p>{t}</p>)}<a class="way" href={here(s.page)}>This report on a page of its own<Icon name="arrow-right" size={18} /></a></div>
+            </template>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="in life-foot">
+      <ul role="list" class="albums" data-albums hidden>
+        {sets.map((a) => (
+          <li>
+            <button type="button" data-open>{a.title}</button>
+            <template>
+              <div class="sheet-text"><h3>{a.title}</h3>{a.text && <p>{a.text}</p>}{a.link && <a class="way" href={here(a.link.href)}>{a.link.label}<Icon name="arrow-right" size={18} /></a>}</div>
+              <div class="sheet-photos many">{a.pictures.map((p) => <img {...p} loading="lazy" decoding="async" />)}</div>
+            </template>
+          </li>
+        ))}
+      </ul>
+      {b.links?.map((l) => <a class="way" href={here(l.href)}>{l.label}<Icon name="arrow-right" size={18} /></a>)}
+    </div>
+  </div>
+</div>
+<dialog class="sheet" data-sheet aria-label="Photographs and report"><button type="button" data-sheet-close aria-label="Close"><span aria-hidden="true"></span></button><div data-sheet-body></div></dialog>

@@ -1,0 +1,30 @@
+---
+/** Every report of the faculty: the latest with a photograph large, then all year by year, as films on a lit viewing box. */
+import { media } from "@/components/medicine/content";
+import Shot from "@/components/medicine/Shot.astro";
+import { articles, cut, day, NEWS } from "@/medicine/articles";
+import Crumbs from "@/medicine/Crumbs.astro";
+import Film from "@/medicine/Film.astro";
+import Shell from "@/medicine/Shell.astro";
+const lead = articles.find((a) => a.photo && a.photo.src.width >= 1000) ?? articles.find((a) => a.photo)!;
+const rest = articles.filter((a) => a !== lead), years = [...new Set(rest.map((a) => a.date.slice(0, 4)))].map((y) => ({ y, items: rest.filter((a) => a.date.startsWith(y)) }));
+---
+<Shell title="News and events" name="News and events" description="Workshops, CMEs, conferences, guest lectures and student life at the Faculty of Medicine & Health Sciences, SGT University, Gurugram." path={NEWS} photo={lead.photo?.src ?? media("photos", "cadaveric-oath")}>
+  <header class="i-front dark">
+    <div class="in">
+      <Crumbs />
+      <h1>News and events</h1>
+      <ul class="i-years" role="list" aria-label="Year">{years.map(({ y }) => <li><a href={`#y${y}`}>{y}</a></li>)}</ul>
+      <article class="i-lead">
+        <figure><Shot src={lead.photo!.src} alt={lead.photo!.alt} widths={[640, 1000, 1500]} sizes="(min-width: 64rem) 56vw, 92vw" eager /></figure>
+        <div><time datetime={lead.date}>{day(lead.date)}</time><h2><a href={lead.href}>{lead.title}</a></h2><p>{cut(lead.first, 280)}</p></div>
+      </article>
+    </div>
+  </header>
+  {years.map(({ y, items }) => (
+    <section class="i-year" id={`y${y}`} aria-labelledby={`y${y}-title`}>
+      <h2 class="in" id={`y${y}-title`}>{y}</h2>
+      <div class="box"><ul class="in i-films" role="list" data-count={items.length}>{items.map((a) => <Film report={a} />)}</ul></div>
+    </section>
+  ))}
+</Shell>

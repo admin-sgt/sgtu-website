@@ -1,0 +1,73 @@
+---
+/** Where the course leads: who recruits, the faculty's own job fest, the agreements that bring internships, and the work itself. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { logo, media } from "@/components/pharmacy/content";
+import { pharmacySchool } from "@/data/schools/pharmacy";
+import Asked from "@/pharmacy/Asked.astro";
+import Shell from "@/pharmacy/Shell.astro";
+import Top from "@/pharmacy/Top.astro";
+import Told from "@/pharmacy/Told.astro";
+import { article } from "@/pharmacy/articles";
+import { PLACEMENTS } from "@/pharmacy/pages";
+import { programmePages } from "@/pharmacy/programmes";
+const careers = pharmacySchool.sections.flatMap((s) => (s.kind === "careers" ? [s] : []))[0];
+const companies = await Promise.all(careers.recruiters!.map(async (name) => ({ name, mark: await logo("companies", name, { area: 7000, widest: 176, tallest: 72 }) })));
+const questions = pharmacySchool.sections.flatMap((s) => (s.kind === "faq" ? s.items : []));
+const asked = ["What package can I expect after completing B.Pharm.?", "What are the career options after B.Pharm.?", "Does SGT provide internship opportunities?", "Can I apply for government jobs after B.Pharm.?", "Can I go abroad after B.Pharm?", "Is Pharmacy only about working in a medical shop?"].map((q) => questions.find((f) => f.q === q)!);
+const third = article("pharmapick-3-job-fest"), second = article("pharmapick-2-job-fest"), interview = media("stories", "pharmapick3-4.webp")!;
+/** The organisations the faculty names on the page of the third fest. */
+const came = ["Sun Pharma", "Medanta", "Tata 1mg", "AIMIL Pharmaceuticals", "Systopic Laboratories", "Auriga Research", "Macleods Pharmaceuticals", "Akums", "Medicamen Life Sciences", "Marengo Asia Hospitals", "Fermentis Life Sciences", "Adven Biotech", "Drug Farm", "Glyco Remedies", "PFC Pharma Focus India"];
+const agreements = [
+  { a: article("from-campus-to-clinic-a-powerful-pharma-partnership"), why: "Systopic Laboratories, April 2025: exposure to pharma practices, clinical research models and industry-grade training." },
+  { a: article("landmark-mou-with-marengo-asia-hospitals"), why: "Marengo Asia Hospitals, February 2025: internships, research opportunities and placement programs." },
+  { a: article("mou-with-dr-nature-wellness-pvt-ltd-jaipur"), why: "Dr. Nature Wellness, August 2025: three years of training, industrial exposure and student internships." },
+];
+const places = [
+  { name: "Niti Aayog and the Indian Pharmacopoeia Commission", text: "Internship opportunities for students of the faculty." },
+  { name: "Hospitals, research organizations and companies", text: "Internships and practical exposure during the course." },
+  { name: "SGT Hospital", text: "A full year of residency at the end of both Pharm.D. programmes." },
+];
+---
+<Shell title="Placements and internships" name="Placements" description="Companies that recruit students of the Faculty of Pharmacy at SGT University, Gurugram, the PharmaPICK job fest, internships, agreements with industry and the work each programme leads to." path={PLACEMENTS} photo={third.photo}>
+  <Top title="Placements and internships" text="Students get internship and practical exposure through hospitals, research organizations and pharmaceutical companies." photo={{ src: interview, alt: "An interview across a table at PharmaPICK 3.0", at: "right" }} />
+  <section class="part hirers" aria-labelledby="hirers-title">
+    <div class="in">
+      <h2 id="hirers-title">{careers.title}</h2>
+      <ul role="list">{companies.map((c) => <li>{c.mark ? <img src={c.mark.src} width={c.mark.width} height={c.mark.height} alt={c.name} loading="lazy" decoding="async" /> : <strong>{c.name}</strong>}</li>)}</ul>
+    </div>
+  </section>
+  <section class="part fest dark" aria-labelledby="fest-title">
+    <div class="in fest-in">
+      <div class="fest-words">
+        <h2 id="fest-title">PharmaPICK, our own job fest</h2>
+        <p class="i-lead">Recruitment drives, internships, career guidance and time to talk to the people who hire.</p>
+        <div class="fest-one">
+          <h3><a href={third.href}>PharmaPICK 3.0</a><small>5 June 2026</small></h3>
+          <dl><div><dt>organisations, with jobs and internships</dt><dd>20+</dd></div></dl>
+          <p><b>Among them</b> {came.join(", ")}</p>
+        </div>
+        <div class="fest-one">
+          <h3><a href={second.href}>PharmaPICK 2.0</a><small>June 2025</small></h3>
+          <dl><div><dt>companies and hospitals</dt><dd>30+</dd></div><div><dt>participants</dt><dd>450+</dd></div><div><dt>colleges and universities</dt><dd>20+</dd></div></dl>
+        </div>
+      </div>
+      <Picture src={media("stories", "pharmapick3-2.webp")!} alt="Recruiters and students in the auditorium at PharmaPICK 3.0" formats={["avif", "webp"]} widths={[480, 800, 1200, 1600]} sizes="(min-width: 64rem) 46vw, 92vw" loading="lazy" class="cut" />
+    </div>
+  </section>
+  <section class="part i-told" aria-labelledby="agreed-title">
+    <div class="in">
+      <h2 id="agreed-title">Agreements that open doors</h2>
+      <Told items={agreements} />
+      <h3 class="intern-title">Where students gain experience</h3>
+      <dl class="intern">{places.map((p) => <div><dt>{p.name}</dt><dd>{p.text}</dd></div>)}</dl>
+    </div>
+  </section>
+  <section class="part leads" aria-labelledby="leads-title">
+    <div class="in">
+      <h2 id="leads-title">What each programme leads to</h2>
+      <ul role="list">{programmePages.map((p) => <li><h3><a href={p.href}>{p.title}</a></h3><p>{p.jobs.slice(0, 5).join(", ")}</p><Icon name="arrow-right" size={20} /></li>)}</ul>
+    </div>
+  </section>
+  <Asked items={asked} title="Before you choose" />
+</Shell>

@@ -1,0 +1,25 @@
+---
+/**
+ * Right below the hero: the healthcare names among the university's recruiters, large and in their own colours, moving across the whole
+ * width. The heading is a small tab that hangs from the hero, so that the band belongs to the logos.
+ */
+import { getImage } from "astro:assets";
+import type { CareersBlock } from "@/data/schools/types";
+import { companyLogo, sized } from "./content";
+type Props = { block: CareersBlock };
+const { block: b } = Astro.props;
+/** A drawing as it is; a picture always through Astro, since the build does not publish the original of a file that any page resizes. */
+const names = await Promise.all((b.recruiters ?? []).map(async (name) => {
+  const src = companyLogo(name), size = src && sized(src, { area: 21000, widest: 272, tallest: 122 });
+  return { name, size, src: src && size && (src.format === "svg" ? src.src : (await getImage({ src, width: Math.min(src.width, size.width * 2), format: "webp", quality: 90 })).src) };
+}));
+---
+{names.length > 0 && (
+  <section class="companies" id={b.id} aria-labelledby={`${b.id}-title`}>
+    <svg class="cuts" width="0" height="0" aria-hidden="true"><clipPath id="tab" clipPathUnits="objectBoundingBox"><path d="M0 0H1C.955 0 .955 1 .91 1H.09C.045 1 .045 0 0 0Z" /></clipPath></svg>
+    <h2 id={`${b.id}-title`}>{b.title}</h2>
+    <div class="drift" data-drift="72" tabindex="0" role="region" aria-label="Logos of the employers">
+      <div class="drift-run"><ul role="list">{names.map((l) => <li>{l.src && l.size ? <img src={l.src} alt={l.name} width={l.size.width} height={l.size.height} decoding="async" /> : <strong>{l.name}</strong>}</li>)}</ul></div>
+    </div>
+  </section>
+)}

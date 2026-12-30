@@ -1,0 +1,17 @@
+---
+/** Photographs in rows of one height, uncropped. Each opens at full size (Viewer.astro goes on the page once). */
+import { getImage, Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+type Props = { photos: ImageMetadata[]; title: string; text?: string };
+const { photos, title, text } = Astro.props;
+const items = await Promise.all(photos.map(async (src) => ({ src, ratio: src.width / src.height, full: (await getImage({ src, width: Math.min(1800, src.width), format: "webp" })).src })));
+---
+<ul class="gallery">
+  {items.map((p, i) => (
+    <li style={`--r:${p.ratio.toFixed(3)}`}>
+      <a href={p.full} data-view data-title={title} data-text={text} data-alt={title} aria-label={`Photo ${i + 1} at full size`}>
+        <Picture src={p.src} alt="" formats={["avif", "webp"]} widths={[360, 640, 1000].filter((w) => w <= Math.max(360, p.src.width))} sizes="(min-width: 64rem) 32vw, (min-width: 40rem) 50vw, 92vw" loading="lazy" />
+      </a>
+    </li>
+  ))}
+</ul>

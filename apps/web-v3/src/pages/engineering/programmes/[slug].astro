@@ -1,0 +1,583 @@
+---
+/**
+ * Programme detail page for the School of Engineering — one page per entry in
+ * data/engineering-programmes/.
+ *
+ * A faithful clone of the School of Law programme page, recoloured to the
+ * engineering blue identity: it renders inside Law's own design system
+ * (`law.css`: STIX serif type scale, cloth / ledger / leather grounds, buttons,
+ * swipe rows) under a `.law.engblue` wrapper, and `engineering-law.css` only
+ * remaps Law's palette tokens to blue. Every rich field is optional, so a
+ * programme with only the basics still renders; empty sections hide. A flowing
+ * recruiter strip, an "inside the programme" photo row and a school recognition
+ * block are shared across every programme. Law's gold-foil / red-tape ornaments
+ * are dropped; the shared site footer is kept.
+ */
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Base from "@/layouts/Base.astro";
+import "@/law/law.css";
+import "@/styles/engineering-law.css";
+import Crumbs from "@/law/Crumbs.astro";
+import { site } from "@/data/site";
+import { programmeDetails } from "@/data/engineering-programmes";
+import { APPLY_URL, type ProgrammeDetail } from "@/data/engineering-programmes/types";
+import labComputer from "@/media/computer-lab-wide.jpg";
+import labAi from "@/media/engineering-ai-lab.jpg";
+import labEv from "@/media/engineering-ev-lab.jpg";
+import labRover from "@/media/engineering-rover.jpg";
+import labTrain from "@/media/placement-training.jpg";
+import recogPhoto from "@/media/campus-tower-sunrise.jpg";
+
+export function getStaticPaths() {
+  return programmeDetails.map((programme) => ({
+    params: { slug: programme.slug },
+    props: { programme },
+  }));
+}
+
+const { programme } = Astro.props as { programme: ProgrammeDetail };
+const p = programme;
+
+/** Recruiter logos shared across the university (same set as the engineering
+ *  landing page), shown as a flowing strip. Decorative — the section is labelled. */
+const recruiterLogos = Object.entries(
+  import.meta.glob<ImageMetadata>("../../../media/recruiters/*.webp", { eager: true, import: "default" })
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, img]) => img);
+
+const heroImg = p.photo ?? labAi;
+
+/** Pick the "inside the programme" photos closest to the programme's field. */
+const subj = p.subject.toLowerCase();
+const pics =
+  /comput|software|data|artificial|intelligence|application|information/.test(subj)
+    ? [labComputer, labAi, labTrain]
+    : /mechan|robot|manufactur|automobile|automotive/.test(subj)
+      ? [labRover, labEv, labTrain]
+      : /electron|communicat|vlsi/.test(subj)
+        ? [labEv, labAi, labTrain]
+        : /civil|structur|construct/.test(subj)
+          ? [labRover, labComputer, labTrain]
+          : [labAi, labRover, labTrain];
+const shots = [
+  { img: pics[0], title: "Modern laboratories", text: "Dedicated labs where the core of every subject is practised, not only taught." },
+  { img: pics[1], title: "Live projects", text: "Build and test real systems through project work that runs beside the curriculum." },
+  { img: pics[2], title: "Internships and training", text: "Industry internships and placement training are built into the course." },
+];
+
+/** Verified figures and recognitions carried over from the School of Engineering. */
+const stats = [
+  { n: "235", unit: "+ lakh", label: "rupees of laboratories funded by industry" },
+  { n: "100", unit: "%", label: "practical exposure, across robotics, EV and cyber labs" },
+];
+const marks = [
+  { b: "A+", t: "NAAC grade" },
+  { b: "UGC", t: "University Grants Commission" },
+  { b: "AIU", t: "Association of Indian Universities" },
+  { b: "IIRF", t: "Institutional Ranking Framework" },
+  { b: "QS I·GAUGE", t: "Rating for Indian institutions" },
+  { b: "Haryana", t: "Government of Haryana" },
+];
+
+const trail = [
+  { label: "Engineering", href: "/engineering" },
+  { label: "Programmes", href: "/engineering#programmes" },
+];
+
+const facts = [
+  { dt: "Duration", dd: p.duration },
+  p.mode && { dt: "Study mode", dd: p.mode },
+  p.credits && { dt: "Credits", dd: p.credits },
+  p.intake && { dt: "Admissions", dd: p.intake },
+  p.fees && { dt: "Annual fee", dd: p.fees },
+].filter(Boolean) as { dt: string; dd: string }[];
+
+const subjects = p.subjects?.length ? p.subjects : p.curriculum ?? [];
+const studyTitle = p.studyTitle ?? "What you'll study";
+const hasFees = Boolean(p.fees || p.feePerSemester || p.scholarships || p.concessions?.length);
+
+const jumps = [
+  p.overview?.length && { id: "overview", label: "Overview" },
+  subjects.length && { id: "study", label: studyTitle },
+  p.specialisations?.length && { id: "specialisations", label: "Specialisations" },
+  hasFees && { id: "fees", label: "Fees and scholarships" },
+  (p.eligibility?.length || p.applySteps?.length) && { id: "apply", label: "Eligibility and applying" },
+  (p.outcomes?.length || p.careers?.length) && { id: "careers", label: "Careers" },
+  { id: "recognition", label: "Recognition" },
+  p.faqs?.length && { id: "admission", label: "Questions" },
+].filter(Boolean) as { id: string; label: string }[];
+
+const others = programmeDetails.filter((o) => o.slug !== p.slug).slice(0, 8);
+
+const ld = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: p.name,
+    description: p.tagline,
+    url: new URL(`/engineering/programmes/${p.slug}`, Astro.site).href,
+    provider: { "@type": "CollegeOrUniversity", name: "SGT University", sameAs: "https://sgtuniversity.ac.in" },
+    educationalCredentialAwarded: p.degree,
+    ...(p.eligibility?.length && { coursePrerequisites: p.eligibility.join("; ") }),
+  },
+  ...(p.faqs?.length
+    ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }]
+    : []),
+];
+---
+
+<Base title={`${p.name} — School of Engineering`} description={p.tagline} noindex={false}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <div class="law engblue">
+    {/* ---------------- HERO ---------------- */}
+    <section class="top on-ledger" aria-labelledby="degree">
+      <div class="words">
+        <Crumbs trail={trail} />
+        <div class="name">
+          <h1 id="degree" class="display">{p.degree}</h1>
+          <p class="head">{p.name}</p>
+        </div>
+        <p class="lede">{p.tagline}</p>
+        <dl>{facts.map((f) => <div><dt>{f.dt}</dt><dd>{f.dd}</dd></div>)}</dl>
+        <p class="doors">
+          <a class="button" href={APPLY_URL} target="_blank" rel="noopener">Apply now</a>
+          {p.syllabusUrl && <a class="link" href={p.syllabusUrl} target="_blank" rel="noopener">Download syllabus</a>}
+          {!p.syllabusUrl && p.brochureUrl && <a class="link" href={p.brochureUrl} target="_blank" rel="noopener">Download brochure</a>}
+        </p>
+      </div>
+      <Picture class="photo" src={heroImg} formats={["avif", "webp"]} widths={[640, 1100, 1700, 2400].filter((w) => w <= heroImg.width)} sizes="(min-width: 60rem) 50vw, 100vw" alt={p.photoAlt ?? `${p.subject} at SGT University`} loading="eager" fetchpriority="high" />
+    </section>
+
+    {/* ---------------- RECRUITERS (lifted from the engineering page) ---------------- */}
+    {recruiterLogos.length > 0 && (
+      <section class="rec on-cloth" aria-labelledby="rec-title">
+        <div class="rechead">
+          <h2 id="rec-title" class="title">Where our graduates go</h2>
+          <p>SGT University graduates are recruited by leading technology, product and consulting companies.</p>
+        </div>
+        <div class="field">
+          <div class="mq">
+            <ul>{recruiterLogos.map((logo) => <li><img src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" /></li>)}</ul>
+            <ul aria-hidden="true">{recruiterLogos.map((logo) => <li><img src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" /></li>)}</ul>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {/* ---------------- STICKY ON-THIS-PAGE ---------------- */}
+    {jumps.length > 1 && (
+      <nav class="jumps on-cloth" aria-label="On this page" data-jumps>
+        <ul>{jumps.map((j) => <li><a href={`#${j.id}`}>{j.label}</a></li>)}</ul>
+      </nav>
+    )}
+
+    {/* ---------------- OVERVIEW ---------------- */}
+    {p.overview?.length && (
+      <section id="overview" class="ovw on-cloth" aria-labelledby="overview-title">
+        <h2 id="overview-title" class="display">Overview</h2>
+        <div class="body">{p.overview.map((para) => <p>{para}</p>)}</div>
+      </section>
+    )}
+
+    {/* ---------------- INSIDE THE PROGRAMME (photos) ---------------- */}
+    <section class="shots" aria-labelledby="shots-title">
+      <h2 id="shots-title" class="display">Inside the programme</h2>
+      <div class="shotgrid">
+        {shots.map((s) => (
+          <figure class="shot">
+            <div class="shot-img">
+              <Picture src={s.img} formats={["avif", "webp"]} widths={[520, 820]} sizes="(min-width: 60rem) 32vw, 100vw" alt={s.title} loading="lazy" />
+            </div>
+            <figcaption><b>{s.title}</b><span>{s.text}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    {/* ---------------- WHAT YOU STUDY ---------------- */}
+    {subjects.length > 0 && (
+      <section id="study" class="fields on-ledger" aria-labelledby="study-title">
+        <h2 id="study-title" class="display">{studyTitle}</h2>
+        <ul>{subjects.map((s) => <li>{s}</li>)}</ul>
+        {p.studyNote && <p><strong>{p.studyNote.title}.</strong> {p.studyNote.text}</p>}
+        {p.syllabusUrl && <p class="more"><a class="link" href={p.syllabusUrl} target="_blank" rel="noopener">Full semester wise syllabus (PDF)</a></p>}
+      </section>
+    )}
+
+    {/* ---------------- SPECIALISATIONS ---------------- */}
+    {p.specialisations?.length && (
+      <section id="specialisations" class="fields spec on-cloth" aria-labelledby="spec-title">
+        <h2 id="spec-title" class="display">Specialisations</h2>
+        <ul>{p.specialisations.map((s) => <li>{s}</li>)}</ul>
+        <p>Shape the degree around the field you want to lead in. Each specialisation layers advanced, applied study onto the common core.</p>
+      </section>
+    )}
+
+    {/* ---------------- FEES ---------------- */}
+    {hasFees && (
+      <section id="fees" class="fees on-ledger" aria-labelledby="fees-title">
+        <div class="cost">
+          <h2 id="fees-title" class="display">Fees <span class="light">and scholarships</span></h2>
+          <dl>
+            {p.feePerSemester && <div><dt>Per semester</dt><dd>{p.feePerSemester}</dd></div>}
+            {p.fees && <div><dt>{p.feePerSemester ? "Per year" : "Programme fee"}</dt><dd>{p.fees}</dd></div>}
+          </dl>
+          <p>The published fee for the on campus programme. Hostel, transport and examination charges are billed separately.</p>
+        </div>
+        {(p.scholarships || p.concessions?.length) && (
+          <div class="help">
+            {p.scholarships && <h3 class="head">Merit scholarships</h3>}
+            {p.scholarships && <p>{p.scholarships}</p>}
+            {p.concessions?.length && <ul class="concessions">{p.concessions.map((c) => <li>{c}</li>)}</ul>}
+            <p class="fine">Each scholarship is awarded once, at admission. You can hold one at a time, and receive the highest you qualify for.</p>
+            {p.brochureUrl && <a class="link" href={p.brochureUrl} target="_blank" rel="noopener">Programme brochure (PDF)</a>}
+          </div>
+        )}
+      </section>
+    )}
+
+    {/* ---------------- ELIGIBILITY & APPLYING ---------------- */}
+    {(p.eligibility?.length || p.applySteps?.length) && (
+      <section id="apply" class="apply on-cloth" aria-labelledby="apply-title">
+        {p.eligibility?.length && (
+          <div class="who">
+            <h2 id="apply-title" class="title"><span class="light">Eligibility criteria for the</span> {p.degree}</h2>
+            <ul>{p.eligibility.map((e) => <li>{e}</li>)}</ul>
+          </div>
+        )}
+        {p.applySteps?.length && (
+          <div class="how">
+            <h2 class="title">How to apply</h2>
+            <ol class="swipe" tabindex="0" aria-label="Steps to apply">{p.applySteps.map((s) => <li><p>{s}</p></li>)}</ol>
+            <p class="doors">
+              <a class="button" href={APPLY_URL} target="_blank" rel="noopener">Apply now</a>
+              <a class="link" href="/admissions">How admission works at SGT</a>
+            </p>
+          </div>
+        )}
+      </section>
+    )}
+
+    {/* ---------------- CAREERS ---------------- */}
+    {(p.outcomes?.length || p.careers?.length) && (
+      <section id="careers" class="leads on-ledger" aria-labelledby="leads-title">
+        {p.outcomes?.length && <h2 id="leads-title" class="title">What you will be able to do</h2>}
+        {p.outcomes?.length && <ol class="swipe" tabindex="0" aria-label="What you will be able to do">{p.outcomes.map((o) => <li>{o}</li>)}</ol>}
+        {p.careers?.length && (
+          <div class="careers">
+            <h2 class="title" id={p.outcomes?.length ? undefined : "leads-title"}>Where it can lead</h2>
+            <p>{p.careers.join(", ")}.</p>
+          </div>
+        )}
+      </section>
+    )}
+
+    {/* ---------------- RECOGNITION / ACHIEVEMENTS ---------------- */}
+    <section id="recognition" class="recog on-ledger" aria-labelledby="recog-title">
+      <div class="recog-grid">
+        <div class="recog-words">
+          <h2 id="recog-title" class="display">A school you can back</h2>
+          <div class="recog-stats">
+            {stats.map((s) => (
+              <div class="stat"><b>{s.n}<i>{s.unit}</i></b><span>{s.label}</span></div>
+            ))}
+          </div>
+          <ul class="recog-marks">
+            {marks.map((m) => <li><b>{m.b}</b><span>{m.t}</span></li>)}
+          </ul>
+        </div>
+        <div class="recog-art">
+          <Picture src={recogPhoto} formats={["avif", "webp"]} widths={[560, 900]} sizes="(min-width: 62rem) 40vw, 100vw" alt="SGT University campus" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    {/* ---------------- ADMISSION + QUESTIONS ---------------- */}
+    {p.faqs?.length && (
+      <section id="admission" class="admission on-leather" aria-labelledby="admission-title">
+        <div class="brief">
+          <div class="sheet on-ledger">
+            <p class="matter">Admissions {p.intake?.replace(/^open for\s*/i, "") ?? "2026-27"}</p>
+            <h2 id="admission-title">Apply to the {p.degree} in {p.subject}</h2>
+            <a class="button" href={APPLY_URL} target="_blank" rel="noopener">Apply now</a>
+            <dl>
+              <div><dt>Admissions helpline, toll free</dt><dd><a href={site.tollFreeHref}>{site.tollFree}</a></dd></div>
+              <div><dt>Chat with a counsellor</dt><dd><a href={site.whatsapp}>WhatsApp</a></dd></div>
+              <div><dt>Visit</dt><dd><a href={site.directionsUrl}>SGT University, Gurugram</a>, 20 km from Delhi airport</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="questions">
+          <h3 class="title">Before you apply</h3>
+          {p.faqs.map((f) => <details name="prog-faq"><summary>{f.q}<span class="sign" aria-hidden="true"></span></summary><p>{f.a}</p></details>)}
+          <ul>
+            {p.syllabusUrl && <li><a class="link" href={p.syllabusUrl} target="_blank" rel="noopener">Syllabus (PDF)</a></li>}
+            {p.brochureUrl && <li><a class="link" href={p.brochureUrl} target="_blank" rel="noopener">Brochure (PDF)</a></li>}
+            <li><a class="link" href="/admissions">How admission works at SGT</a></li>
+          </ul>
+        </div>
+      </section>
+    )}
+
+    {/* ---------------- OTHER PROGRAMMES ---------------- */}
+    {others.length > 0 && (
+      <nav class="others on-cloth" aria-labelledby="others-title">
+        <h2 id="others-title" class="title">Other engineering programmes</h2>
+        <ul>{others.map((o) => (
+          <li>
+            <a href={`/engineering/programmes/${o.slug}`}>
+              <span class="o-deg">{o.degree}</span>
+              <span class="o-sub">{o.subject}</span>
+              <span class="o-meta">{o.level} · {o.duration.split("·")[0].trim()}</span>
+              <span class="o-go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}</ul>
+      </nav>
+    )}
+  </div>
+
+  <style>
+    /* HERO ---------------------------------------------------------------- */
+    .top { display: grid; }
+    .words { display: grid; gap: calc(1 * var(--u)); justify-items: start; padding: calc(0.75 * var(--u)) var(--gutter) calc(1.75 * var(--u)); }
+    .name { display: grid; gap: calc(0.6 * var(--u)); }
+    .name .head { font-weight: 600; }
+    .words dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(1.25 * var(--u)); width: 100%; border-bottom: 1px solid var(--rule); }
+    .words dl > div { padding-block: calc(0.5 * var(--u)); border-top: 1px solid var(--rule); min-width: 0; }
+    dt { font-size: calc(1 * var(--u)); line-height: 1.3; color: var(--soft); }
+    dd { font-weight: 700; font-size: calc(1.1875 * var(--u)); line-height: 1.3; }
+    .doors { display: flex; flex-wrap: wrap; align-items: stretch; gap: calc(0.75 * var(--u)); }
+    .top :global(picture) { display: block; height: calc(15 * var(--u)); }
+    .top :global(.photo) { display: block; width: 100%; height: 100%; object-fit: cover; }
+    @media (max-width: 59.99rem) { .top :global(picture) { order: -1; } }
+
+    /* RECRUITERS (engineering-style heading + white logo card) ----------- */
+    .rec { padding: calc(2 * var(--u)) var(--gutter) calc(2.25 * var(--u)); display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(1.4 * var(--u)); border-bottom: 1px solid var(--rule); }
+    .rechead { display: grid; gap: calc(0.45 * var(--u)); min-width: 0; }
+    .rechead h2 { color: var(--leather); }
+    .rechead p { color: var(--soft); max-width: calc(46 * var(--u)); line-height: 1.4; text-wrap: pretty; }
+    .field { background: #fff; border: 1px solid var(--rule); padding-block: calc(1.5 * var(--u)); overflow: clip; min-width: 0; }
+    .mq { display: flex; gap: calc(3.2 * var(--u)); overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+    .mq ul { display: flex; flex: none; align-items: center; gap: calc(3.2 * var(--u)); padding-left: calc(3.2 * var(--u)); animation: mqflow 55s linear infinite; }
+    .mq:hover ul { animation-play-state: paused; }
+    .mq li { flex: none; display: flex; align-items: center; }
+    .mq img { width: auto; height: calc(2.75 * var(--u)); max-height: 52px; max-width: calc(11 * var(--u)); object-fit: contain; opacity: 1; transition: transform 0.3s var(--ease); }
+    .mq li:hover img { transform: scale(1.07); }
+    @keyframes mqflow { to { transform: translateX(-100%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .mq { -webkit-mask: none; mask: none; flex-wrap: wrap; }
+      .mq ul { animation: none; flex-wrap: wrap; padding-inline: var(--gutter); row-gap: calc(1.2 * var(--u)); }
+      .mq ul + ul { display: none; }
+    }
+
+    /* INSIDE THE PROGRAMME (photos) -------------------------------------- */
+    .shots { display: grid; gap: calc(1.6 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+    .shots h2 { color: var(--leather); }
+    .shotgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(1.4 * var(--u)); }
+    .shot { display: grid; gap: calc(0.7 * var(--u)); min-width: 0; }
+    .shot-img { aspect-ratio: 4 / 3; overflow: hidden; }
+    .shot-img :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s var(--ease); }
+    .shot:hover .shot-img :global(img) { transform: scale(1.05); }
+    .shot figcaption { display: grid; gap: calc(0.3 * var(--u)); }
+    .shot b { font-weight: 700; font-size: calc(1.25 * var(--u)); line-height: 1.2; color: var(--leather); }
+    .shot span { color: var(--soft); line-height: 1.45; }
+
+    /* RECOGNITION / ACHIEVEMENTS ----------------------------------------- */
+    .recog { padding: calc(2.25 * var(--u)) var(--gutter); }
+    .recog-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(2 * var(--u)); }
+    .recog-words { display: grid; gap: calc(1.6 * var(--u)); align-content: start; }
+    .recog-words h2 { color: var(--leather); }
+    .recog-stats { display: grid; gap: calc(1.4 * var(--u)); }
+    .stat b { display: flex; align-items: baseline; gap: 0.08em; font-weight: 700; font-size: calc(3.4 * var(--u)); line-height: 1; letter-spacing: -0.03em; color: var(--calf); font-feature-settings: "tnum"; }
+    .stat b i { font-style: normal; font-size: calc(1.35 * var(--u)); color: var(--leather); }
+    .stat span { display: block; margin-top: calc(0.35 * var(--u)); color: var(--soft); line-height: 1.4; max-width: 34ch; }
+    .recog-marks { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+    .recog-marks li { background: var(--cloth); padding: calc(0.9 * var(--u)) calc(1 * var(--u)); display: grid; gap: 3px; align-content: center; min-height: calc(4.2 * var(--u)); }
+    .recog-marks b { font-size: calc(1.5 * var(--u)); font-weight: 700; line-height: 1.05; color: var(--leather); }
+    .recog-marks li:first-child b { color: var(--leather-2); }
+    .recog-marks span { font-size: calc(0.95 * var(--u)); color: var(--soft); line-height: 1.25; }
+    .recog-art { aspect-ratio: 16 / 10; overflow: hidden; }
+    .recog-art :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @media (min-width: 40rem) {
+      .recog-stats { grid-template-columns: 1fr 1fr; gap: calc(2 * var(--u)); }
+      .recog-marks { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 62rem) {
+      .recog { padding-block: calc(3.25 * var(--u)); }
+      .recog-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr); gap: calc(3.5 * var(--u)); align-items: center; }
+      .recog-art { aspect-ratio: 4 / 5; }
+      .stat b { font-size: calc(4 * var(--u)); }
+    }
+
+    /* STICKY JUMPS -------------------------------------------------------- */
+    .jumps { --row: calc(3.25 * var(--u)); position: sticky; z-index: calc(var(--z-header, 50) - 1); top: var(--masthead); border-bottom: 1px solid var(--rule); }
+    .jumps ul { display: flex; height: max(var(--row), var(--bar)); padding-inline: calc(var(--gutter) - 0.8 * var(--u)); overflow-x: auto; scrollbar-width: none; }
+    .jumps ul::-webkit-scrollbar { display: none; }
+    .jumps li { flex: none; }
+    .jumps a { display: flex; align-items: center; height: 100%; padding-inline: calc(0.9 * var(--u)); color: var(--leather); font-weight: 700; text-decoration: none; white-space: nowrap; transition: background 0.2s var(--ease), color 0.2s var(--ease); }
+    .jumps a:hover { background: var(--leather-2); color: #fff; }
+    .jumps a[aria-current] { background: var(--leather-2); color: #fff; }
+    .jumps a:focus-visible { outline-offset: -3px; }
+    .jumps ~ [id] { scroll-margin-top: calc(var(--masthead) + 3.25 * var(--u)); }
+
+    /* OVERVIEW ------------------------------------------------------------ */
+    .ovw { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(1.1 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+    .ovw h2 { color: var(--leather); }
+    .ovw .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(0.9 * var(--u)); }
+    .ovw p { line-height: 1.55; text-wrap: pretty; max-width: calc(44 * var(--u)); }
+
+    /* FIELDS (study / specialisations) ----------------------------------- */
+    .fields { display: grid; gap: calc(1.1 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+    .fields h2 { color: var(--leather); }
+    .fields ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(1.25 * var(--u)); }
+    .fields li { padding-block: calc(0.6 * var(--u)); border-top: 1px solid var(--rule); font-weight: 600; font-size: calc(1.1875 * var(--u)); line-height: 1.25; min-width: 0; }
+    .fields p { max-width: calc(48 * var(--u)); line-height: 1.45; text-wrap: pretty; }
+    .fields .more { margin-top: calc(0.4 * var(--u)); }
+
+    /* FEES ---------------------------------------------------------------- */
+    .fees { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(1.75 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+    .cost, .help { display: grid; align-content: start; justify-items: start; gap: calc(0.8 * var(--u)); min-width: 0; }
+    .cost dl { width: 100%; }
+    .cost dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: calc(1 * var(--u)); padding-block: calc(0.55 * var(--u)); border-top: 1px solid var(--rule); }
+    .cost dl > div:last-child { border-bottom: 1px solid var(--rule); }
+    .cost dt { white-space: nowrap; }
+    .cost dd { font-weight: 700; font-size: calc(1.75 * var(--u)); line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; text-align: right; }
+    .fees p { line-height: 1.45; text-wrap: pretty; max-width: calc(40 * var(--u)); }
+    .fees .fine { color: var(--soft); }
+    .help .head { color: var(--leather); }
+    .concessions { display: grid; gap: calc(0.4 * var(--u)); }
+    .concessions li { position: relative; padding-left: calc(1.1 * var(--u)); line-height: 1.4; }
+    .concessions li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: calc(0.5 * var(--u)); height: calc(0.5 * var(--u)); background: var(--leather-2); }
+
+    /* APPLY --------------------------------------------------------------- */
+    .apply { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(1.75 * var(--u)); padding: calc(2.25 * var(--u)) var(--gutter); }
+    .apply h2 { color: var(--leather); }
+    .who ul { margin-top: calc(0.8 * var(--u)); border-bottom: 1px solid var(--rule); }
+    .who li { padding-block: calc(0.6 * var(--u)); border-top: 1px solid var(--rule); font-weight: 600; font-size: calc(1.25 * var(--u)); line-height: 1.35; }
+    .apply ol { display: grid; gap: calc(0.9 * var(--u)); margin-top: calc(0.9 * var(--u)); counter-reset: n; }
+    .apply ol li { display: grid; align-content: start; grid-template-columns: calc(2 * var(--u)) 1fr; align-items: baseline; counter-increment: n; line-height: 1.4; min-width: 0; }
+    .apply ol li::before { content: counter(n); font-weight: 700; font-size: calc(1.5 * var(--u)); line-height: 1; color: var(--leather); }
+    .apply ol li p { grid-column: 2; }
+    .how { min-width: 0; }
+    .how .doors { display: flex; flex-wrap: wrap; align-items: stretch; gap: calc(0.75 * var(--u)); margin-top: calc(1.25 * var(--u)); }
+
+    /* CAREERS ------------------------------------------------------------- */
+    .leads { padding: calc(2.25 * var(--u)) var(--gutter); }
+    .leads .title { color: var(--leather); }
+    .leads ol { display: grid; gap: calc(0.9 * var(--u)); margin-top: calc(1.1 * var(--u)); counter-reset: n; }
+    .leads ol li { display: grid; align-content: start; gap: calc(0.4 * var(--u)); padding-top: calc(0.8 * var(--u)); border-top: 2px solid currentColor; counter-increment: n; line-height: 1.4; min-width: 0; }
+    .leads ol li::before { content: counter(n); font-weight: 700; font-size: calc(1.6 * var(--u)); line-height: 1; }
+    .careers { margin-top: calc(2 * var(--u)); padding-top: calc(1.5 * var(--u)); border-top: 1px solid var(--rule); }
+    .leads > .careers:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+    .careers p { margin-top: calc(0.6 * var(--u)); font-weight: 500; font-size: calc(1.3125 * var(--u)); line-height: 1.4; text-wrap: pretty; }
+
+    /* ADMISSION + QUESTIONS ---------------------------------------------- */
+    .admission { overflow: clip; }
+    .brief, .questions { display: grid; align-content: center; min-width: 0; padding: calc(2.25 * var(--u)) var(--gutter); }
+    .sheet { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: calc(0.9 * var(--u)); padding: calc(2 * var(--u)) calc(1.25 * var(--u)); text-align: center; background: var(--ledger); }
+    .sheet .matter { font-size: calc(1.1 * var(--u)); color: var(--soft); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; }
+    .sheet h2 { max-width: 12em; font-weight: 600; font-size: min(calc(2.3 * var(--u)), 10vw); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
+    .sheet .button { min-width: min(100%, calc(16 * var(--u))); margin-top: calc(0.4 * var(--u)); }
+    .sheet dl { display: grid; gap: calc(0.6 * var(--u)); margin-top: calc(0.4 * var(--u)); }
+    .sheet dt { font-size: calc(1 * var(--u)); color: var(--soft); }
+    .sheet dd { font-size: calc(1.1875 * var(--u)); }
+    .sheet dd a { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+    .questions .title { margin-bottom: calc(1.1 * var(--u)); }
+    .questions details { border-top: 1px solid var(--rule); }
+    .questions summary { position: relative; padding: calc(0.95 * var(--u)) calc(2.5 * var(--u)) calc(0.9 * var(--u)) 0; font-size: calc(1.25 * var(--u)); font-weight: 700; line-height: 1.35; cursor: pointer; list-style: none; }
+    .questions summary::-webkit-details-marker { display: none; }
+    .questions .sign { position: absolute; right: 0; top: 50%; margin-top: calc(-0.95 * var(--u)); }
+    .questions summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+    .questions details p { max-width: calc(38 * var(--u)); padding-bottom: calc(1.1 * var(--u)); color: var(--soft); line-height: 1.45; }
+    .questions ul { display: flex; flex-wrap: wrap; gap: calc(0.5 * var(--u)); padding-top: calc(1 * var(--u)); border-top: 1px solid var(--rule); }
+
+    /* OTHER PROGRAMMES (premium cards) ----------------------------------- */
+    .others { padding: calc(2 * var(--u)) var(--gutter) calc(2.75 * var(--u)); }
+    .others ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(0.75 * var(--u)); margin-top: calc(1.4 * var(--u)); }
+    .others a { position: relative; display: grid; align-content: start; gap: calc(0.3 * var(--u)); height: 100%; padding: calc(1.15 * var(--u)) calc(1.15 * var(--u)) calc(1.4 * var(--u)); background: #fff; border: 1px solid var(--rule); overflow: hidden; text-decoration: none; transition: border-color 0.25s var(--ease), transform 0.25s var(--ease), box-shadow 0.25s var(--ease); }
+    .others a::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--leather-2); transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease); }
+    .others a:hover { border-color: #c6d1e6; transform: translateY(-3px); box-shadow: 0 calc(1 * var(--u)) calc(2.5 * var(--u)) calc(-1 * var(--u)) #0f1b3d2b; }
+    .others a:hover::before { transform: scaleX(1); }
+    .o-deg { font-size: calc(0.95 * var(--u)); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--leather-2); }
+    .o-sub { font-size: calc(1.3 * var(--u)); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; color: var(--leather); }
+    .o-meta { margin-top: calc(0.15 * var(--u)); font-size: calc(0.95 * var(--u)); color: var(--soft); }
+    .o-go { position: absolute; right: calc(1 * var(--u)); bottom: calc(0.9 * var(--u)); font-weight: 700; color: var(--leather-2); opacity: 0; transform: translateX(-5px); transition: opacity 0.25s var(--ease), transform 0.25s var(--ease); }
+    .others a:hover .o-go { opacity: 1; transform: none; }
+
+    @media (min-width: 48rem) {
+      .words dl { grid-template-columns: repeat(3, 1fr); }
+      .top :global(picture) { height: calc(24 * var(--u)); }
+      .ovw { gap: calc(1.75 * var(--u)); padding-block: calc(3.25 * var(--u)); }
+      .ovw .body:has(p + p) { grid-template-columns: 1fr 1fr; gap: calc(3 * var(--u)); }
+      .ovw p { max-width: calc(40 * var(--u)); }
+      .shots { gap: calc(2 * var(--u)); padding-block: calc(3.25 * var(--u)); }
+      .shotgrid { grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+      .fields { gap: calc(2 * var(--u)); padding-block: calc(3.25 * var(--u)); }
+      .fields ul { grid-template-columns: repeat(3, 1fr); gap: 0 var(--gap); }
+      .fees { gap: calc(2.5 * var(--u)); padding-block: calc(3.25 * var(--u)); }
+      .cost, .help { gap: calc(1 * var(--u)); }
+      .cost dd { font-size: calc(2.4 * var(--u)); }
+      .apply { gap: calc(2.5 * var(--u)); padding-block: calc(3.25 * var(--u)); }
+      .apply ol { grid-template-columns: 1fr 1fr; gap: calc(1.5 * var(--u)) var(--gap); }
+      .leads { padding-block: calc(3.25 * var(--u)); }
+      .leads ol { grid-template-columns: repeat(3, 1fr); gap: calc(1.75 * var(--u)) var(--gap); }
+      .brief, .questions { padding-block: calc(3.25 * var(--u)); }
+      .others ul { grid-template-columns: 1fr 1fr; gap: calc(1 * var(--u)); }
+    }
+    @media (max-width: 47.99rem) {
+      .apply ol li, .leads ol li { width: 78%; }
+    }
+    @media (min-width: 60rem) {
+      .top { grid-template-columns: 1fr 1fr; }
+      .words { align-content: space-between; padding-block: calc(1.25 * var(--u)) calc(2.25 * var(--u)); padding-right: calc(3 * var(--u)); }
+      .name h1 { font-size: calc(6 * var(--u)); }
+      .words dl { grid-template-columns: 1fr 1fr; gap: 0 calc(2 * var(--u)); }
+      .words dl > div { padding-block: calc(0.75 * var(--u)); }
+      .top :global(picture) { position: relative; height: auto; min-height: calc(28 * var(--u)); }
+      .top :global(.photo) { position: absolute; inset: 0; }
+      .fields ul { grid-template-columns: repeat(4, 1fr); }
+      .fields li { padding-block: calc(1 * var(--u)); font-size: calc(1.5 * var(--u)); }
+      .spec ul { grid-template-columns: repeat(3, 1fr); }
+      .fees:has(.help) { grid-template-columns: 5fr 6fr; gap: calc(5 * var(--u)); }
+      .cost { gap: calc(1.5 * var(--u)); }
+      .cost dd { font-size: calc(3.2 * var(--u)); }
+      .apply:has(.who):has(.how) { grid-template-columns: 4fr 7fr; gap: calc(5 * var(--u)); }
+      .who li { padding-block: calc(0.85 * var(--u)); font-size: calc(1.4 * var(--u)); }
+      .leads ol { gap: calc(2.25 * var(--u)) calc(3 * var(--u)); margin-top: calc(1.75 * var(--u)); font-size: calc(1.25 * var(--u)); }
+      .leads ol li { gap: calc(0.5 * var(--u)); padding-top: calc(1 * var(--u)); }
+      .leads ol li::before { font-size: calc(2.2 * var(--u)); }
+      .careers { display: grid; grid-template-columns: 1fr 2fr; gap: calc(3 * var(--u)); margin-top: calc(2.75 * var(--u)); padding-top: calc(2.25 * var(--u)); }
+      .careers p { margin: 0; font-size: calc(1.75 * var(--u)); line-height: 1.35; }
+      .admission { display: grid; grid-template-columns: 6fr 5fr; }
+      .sheet { gap: calc(1.1 * var(--u)); padding: calc(2.75 * var(--u)) calc(2 * var(--u)) calc(2.25 * var(--u)); }
+      .sheet h2 { font-size: calc(3.4 * var(--u)); }
+      .questions .title { font-size: calc(2.3 * var(--u)); }
+      .questions { padding-left: calc(2.5 * var(--u)); }
+      .others { padding-block: calc(3 * var(--u)) calc(3.5 * var(--u)); }
+      .others ul { grid-template-columns: repeat(4, 1fr); gap: calc(1.1 * var(--u)); }
+    }
+  </style>
+
+  <script>
+    const nav = document.querySelector<HTMLElement>("[data-jumps]");
+    if (nav) {
+      const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a"));
+      const byId = new Map(links.map((a) => [a.getAttribute("href")!.slice(1), a]));
+      const seen = new Set<string>();
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) { if (e.isIntersecting) seen.add(e.target.id); else seen.delete(e.target.id); }
+          links.forEach((a) => a.removeAttribute("aria-current"));
+          const first = [...byId.keys()].find((id) => seen.has(id));
+          if (first) byId.get(first)!.setAttribute("aria-current", "true");
+        },
+        { rootMargin: "-40% 0px -55% 0px" }
+      );
+      byId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    }
+  </script>
+</Base>

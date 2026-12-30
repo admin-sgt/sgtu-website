@@ -1,0 +1,30 @@
+---
+/**
+ * What naturopathy works with: a bowl of water, wet clay, coloured glass, fruit, linen and a rolled mat on a stone ledge. The two pictures are the same
+ * ledge in the shade and in the sun (remedies.mjs); a patch of sunlight goes along it by itself (page.ts) and rests on one thing after the
+ * other. The words stand on the front of the ledge, each under its thing.
+ */
+import { Picture } from "astro:assets";
+import { nature } from "@/data/schools/naturopathy";
+import { media } from "./content";
+const shade = media("nature/ledge.webp"), sun = media("nature/ledge-sun.webp");
+const look = { widths: [1200, 1800, shade.width], sizes: "(min-width: 64rem) 100vw, (min-width: 40rem) 220vw, 420vw", formats: ["avif"] as ["avif"], fallbackFormat: "webp" as const, quality: 76, loading: "lazy" as const };
+---
+<div class="ledge">
+  <div class="nature-head">
+    <h2 id="treatments-title">{nature.title}</h2>
+    <p class="lead">{nature.lead}</p>
+  </div>
+  <div class="ledge-view" data-ledge>
+    <Picture src={shade} alt="On a stone ledge before a green wall: a copper bowl of water, a clay pot of wet clay, four bottles of coloured glass, a bowl of fruit, folded linen with a small bottle of oil, and a rolled yoga mat" {...look} />
+    <div class="ledge-sun"><Picture src={sun} alt="" {...look} /></div>
+  </div>
+</div>
+<ul role="list" class="nature-list">
+  {nature.items.map((n) => (
+    <li>
+      <h3>{n.name}</h3>
+      <div class="nature-text"><strong>{n.treatment}</strong><p>{n.text}</p></div>
+    </li>
+  ))}
+</ul>

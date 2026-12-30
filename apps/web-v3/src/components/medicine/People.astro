@@ -1,0 +1,56 @@
+---
+/**
+ * Everyone in the faculty's directory as a row of staff cards that moves slowly on. The colour at a card's foot tells the
+ * group of departments: pre-clinical, para-clinical or clinical. A department or a name narrows the row down. The
+ * photographs are the official ones, uncut and unretouched; one that is smaller than its frame keeps its own size inside it.
+ */
+import { Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { academic } from "@/data/schools/medicine-details";
+import type { PeopleBlock } from "@/data/schools/types";
+import { here } from "@/medicine/pages";
+import { face } from "./content";
+type Props = { block: PeopleBlock };
+const { block: b } = Astro.props;
+const areas = [...new Set(b.people.map((p) => p.area!))];
+const group = (area?: string) => ["pre", "para"][academic.slice(0, 2).findIndex((g) => g.items.some((d) => d.area === area))] ?? "clinical";
+const W = 210, H = 260;
+const row = b.people.map((p) => {
+  const given = p.photo?.src, src = given && typeof given === "object" ? given : face(p.href?.split("/").pop()?.replace(".html", ""));
+  return { ...p, src, small: !!src && (src.width < W || src.height < H) };
+});
+---
+<div class="in people-head">
+  <h2 id={`${b.id}-title`}>{b.title}</h2>
+  <form class="people-find" data-people-find hidden role="search" aria-label="Find a teacher">
+    <div class="choice" data-people-area>
+      <span id="people-area-name">Department</span>
+      <button type="button" class="choice-field" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="people-areas" aria-labelledby="people-area-name people-area-now"><span id="people-area-now" data-chosen>All departments</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m2.5 5.5 5.5 5.5 5.5-5.5" /></svg></button>
+      <ul class="choice-list" id="people-areas" role="listbox" aria-labelledby="people-area-name" hidden>
+        {["", ...areas].map((a, i) => <li role="option" id={`people-area-${i}`} data-value={a} aria-selected={a ? "false" : "true"}><span>{a || "All departments"}</span><small>{a ? b.people.filter((p) => p.area === a).length : b.people.length}</small></li>)}
+      </ul>
+    </div>
+    <label><span>Name</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Search by name" data-people-name /></label>
+  </form>
+</div>
+<div class="in people">
+  <div class="people-row" data-people tabindex="0" role="region" aria-label="Staff cards">
+    <ul role="list">
+      {row.map((p) => (
+        <li data-area={p.area} class={`of-${group(p.area)}`}>
+          <a href={here(p.href!)}>
+            <span class:list={["portrait", { small: p.small, none: !p.src }]}>
+              {p.src && (p.small
+                ? <Image src={p.src} alt="" width={Math.min(p.src.width, W)} height={Math.round((Math.min(p.src.width, W) * p.src.height) / p.src.width)} loading="lazy" quality={88} />
+                : <Image src={p.src} alt="" widths={[...new Set([Math.min(260, p.src.width), p.src.width])]} sizes="260px" loading="lazy" quality={82} />)}
+            </span>
+            <strong>{p.name}</strong><span class="people-role">{p.role}</span><span class="people-area">{p.area}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="people-none" data-people-none hidden>Nobody by that name in this department.</p>
+  </div>
+  <p class="sr" aria-live="polite" data-people-said></p>
+  {b.links?.map((l) => <a class="way" href={here(l.href)}>{l.label}<Icon name="arrow-right" size={18} /></a>)}
+</div>

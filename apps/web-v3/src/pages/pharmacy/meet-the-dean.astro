@@ -1,0 +1,62 @@
+---
+/** The Dean, with everything the faculty's own page says about him, before the structure that stands behind his portrait on the faculty's page. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { typeset } from "@/components/pharmacy/content";
+import { pharmacySchool } from "@/data/schools/pharmacy";
+import structure from "@/media/schools/pharmacy/molecule/dean.webp";
+import cutout from "@/media/schools/pharmacy/photos/dean.cutout.webp";
+import Crumbs from "@/pharmacy/Crumbs.astro";
+import Shell from "@/pharmacy/Shell.astro";
+import { article } from "@/pharmacy/articles";
+import { PLACEMENTS, TEAM } from "@/pharmacy/pages";
+import Told from "@/pharmacy/Told.astro";
+const dean = pharmacySchool.sections.flatMap((s) => (s.kind === "leader" ? [s] : []))[0];
+/** Figures of the text beside them. */
+const record = [
+  { n: "19", text: "years of experience, around 10 of them as an administrator" },
+  { n: "50+", text: "research and review articles" },
+  { n: "4", text: "books, and 15 book chapters" },
+  { n: "8", text: "copyrights, and 3 Indian design patents" },
+  { n: "20+", text: "postgraduate dissertations supervised" },
+  { n: "5", text: "food and nutraceutical companies advised" },
+];
+/** Events whose page names him. */
+const with_ = [
+  { a: article("mou-with-dr-nature-wellness-pvt-ltd-jaipur"), why: "The agreement on training, internships and joint research." },
+  { a: article("importance-of-hpv-disease-prevention"), why: "With MSD Pharmaceuticals and EduCure, under his guidance." },
+  { a: article("research-proposal-and-book-writing"), why: "An expert talk for teachers, held under his guidance." },
+];
+const about = [{ "@type": "ProfilePage", url: new URL("/pharmacy/meet-the-dean", Astro.site).href, mainEntity: { "@type": "Person", name: dean.name, jobTitle: dean.role, image: new URL(cutout.src, Astro.site).href, worksFor: { "@id": `${new URL("/pharmacy", Astro.site).href}#school` } } }];
+---
+<Shell title="Meet the Dean" name="Dean" description={`${dean.name}, Dean of the Faculty of Pharmacy at SGT University, Gurugram: 19 years of experience in pharmacy education and the nutraceutical industry.`} path="/pharmacy/meet-the-dean" photo={cutout} about={about}>
+  <article>
+    <div class="dean i-dean" data-dean>
+      <div class="in dean-in">
+        <div class="dean-copy">
+          <Crumbs />
+          <h1>{dean.name}</h1>
+          <p class="dean-role">{dean.role}</p>
+          <div class="dean-first">{dean.paragraphs!.map((p) => <p>{typeset(p)}</p>)}</div>
+        </div>
+        <div class="dean-stage">
+          <Picture src={structure} alt="" formats={["avif", "webp"]} widths={[945, 1400, 1890]} sizes="(min-width: 64rem) 70vw, 120vw" quality={80} loading="eager" class="dean-structure" />
+          <Picture src={cutout} alt={dean.name} formats={["avif", "webp"]} widths={[480, 768, 1152]} sizes="(min-width: 64rem) 40vw, 80vw" loading="eager" fetchpriority="high" class="dean-photo" />
+        </div>
+      </div>
+    </div>
+    <section class="record dark" aria-labelledby="record-title">
+      <div class="in">
+        <h2 id="record-title">In figures</h2>
+        <dl>{record.map((r) => <div><dt>{r.text}</dt><dd>{r.n}</dd></div>)}</dl>
+      </div>
+    </section>
+    <section class="part i-told" aria-labelledby="with-title">
+      <div class="in">
+        <h2 id="with-title">At the faculty</h2>
+        <Told items={with_} />
+        <p class="ways"><a class="way" href={TEAM}>All teachers<Icon name="arrow-right" size={18} /></a><a class="way" href={PLACEMENTS}>Placements and internships<Icon name="arrow-right" size={18} /></a></p>
+      </div>
+    </section>
+  </article>
+</Shell>

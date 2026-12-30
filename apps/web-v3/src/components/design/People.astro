@@ -1,26 +1,51 @@
 ---
-/** The teachers, standing in one line. */
+/**
+ * The teachers in one line, standing on one rule that runs across the whole page, and walking past (walk.ts).
+ *
+ * Someone photographed against a grey wall, or from further away than the rest, is shown cut out and at the others'
+ * size: media/schools/design/teachers/cut, one file each, named after the person as below. The photographs are untouched.
+ */
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import Photo from "@/components/school/Photo.astro";
+import Pause from "./Pause.astro";
+import { slug } from "./logos";
 import { plain } from "./text";
+import { here } from "@/design/pages";
+import { pageOf } from "@/design/team";
 import type { PeopleBlock } from "@/data/schools/types";
 type Props = { block: PeopleBlock };
 const { block: b } = Astro.props;
+const cuts = import.meta.glob<{ default: ImageMetadata }>("../../media/schools/design/teachers/cut/*.webp", { eager: true });
+const cutOf = (name: string) => cuts[`../../media/schools/design/teachers/cut/${slug(name)}.webp`]?.default;
+const size = { sizes: "(min-width: 84rem) 15.5vw, 13rem", widths: [240, 360, 480] };
 ---
-<div class="wrap-wide people">
-  <header>
+<div class="people" data-line="3.4">
+  <header class="wrap-wide">
     <div>{b.kicker && <p class="kick">{b.kicker}</p>}
     <h2 id={`${b.id}-title`}>{plain(b.title)}</h2></div>
     {b.text && <p class="lead">{b.text}</p>}
   </header>
-  {b.stats && <ul class="stats">{b.stats.map((s) => <li><strong>{s.value}</strong> {s.label}</li>)}</ul>}
-  <ul class="lineup">
-    {b.people.map((p) => (
-      <li>
-        {p.photo && <Photo photo={p.photo} class="lineup-img" sizes="(min-width: 64rem) 13vw, 45vw" widths={[320, 512]} />}
-        <h3>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</h3>
-        <p>{p.role}{p.area && <span>{p.area}</span>}</p>
-      </li>
-    ))}
-  </ul>
-  {b.links?.map((l) => <a class="go" href={l.href}>{l.label}</a>)}
+  {b.stats && <ul class="wrap-wide stats">{b.stats.map((s) => <li><strong>{s.value}</strong> {s.label}</li>)}</ul>}
+  <div class="walk" data-walk data-swipe>
+    <div class="walk-line">
+      <ul class="lineup" aria-labelledby={`${b.id}-title`}>
+        {b.people.map((p) => {
+          const href = p.href ?? pageOf(p.name);
+          const cut = cutOf(p.name);
+          return (
+            <li>
+              {cut ? <Picture src={cut} alt={p.photo?.alt ?? ""} class="lineup-img" loading="lazy" formats={["avif"]} fallbackFormat="webp" {...size} /> : p.photo && <Photo photo={p.photo} class="lineup-img" {...size} />}
+              <h3>{href ? <a href={href}>{p.name}</a> : p.name}</h3>
+              <p>{p.role}{p.area && <span>{p.area}</span>}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap-wide walk-foot">
+    {b.links && <p class="go-row">{b.links.map((l) => <a class="go" href={here(l.href)}>{l.label}</a>)}</p>}
+    <Pause what="the moving photos" quiet />
+  </div>
 </div>

@@ -1,0 +1,19 @@
+---
+/** One page of the manuscript, set in HTML: what is seen before the 3D one is ready, on small screens and with reduced motion. Boxes are shares of the page, sizes of type shares of its width. */
+import { Picture } from "astro:assets";
+import corner from "@/media/schools/ayurveda/plates/corner.svg";
+import { PAGE, type Box, type Page } from "./leaf-page";
+import { plate } from "./sizes";
+type Props = { page: Page; eager?: boolean };
+const { page: p, eager = false } = Astro.props;
+const pc = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
+const at = ([x, y, w, h]: Box, tall = true) => `left:${pc(x, PAGE.w)};top:${pc(y, PAGE.h)};width:${pc(w, PAGE.w)}${tall ? `;height:${pc(h, PAGE.h)}` : ""}`;
+---
+<div class:list={["page", p.corner && `corner-${p.corner}`]}>
+  {p.corner && <img class="page-corner" src={corner.src} width="96" height="96" alt="" loading={eager ? "eager" : "lazy"} />}
+  <span class="page-photo" style={`${at(p.photo.box)};--at:${p.photo.at[0] * 100}% ${p.photo.at[1] * 100}%`}><Picture src={p.photo.src} alt={p.photo.alt} width={Math.min(p.photo.src.width, 900)} height={Math.round((Math.min(p.photo.src.width, 900) * p.photo.src.height) / p.photo.src.width)} widths={[360, 560, Math.min(p.photo.src.width, 900)]} sizes="(min-width: 64rem) 28vw, 56vw" formats={["avif"]} fallbackFormat="webp" loading={eager ? "eager" : "lazy"} /></span>
+  <Picture class="page-art" {...plate(p)} alt="" fallbackFormat="webp" style={`${at(p.art.box)};--from:${p.art.from[0] * 100}% ${(1 - p.art.from[1]) * 100}%`} loading={eager ? "eager" : "lazy"} />
+  {p.title && <p class="page-title" style={at(p.title.box, false)}>{p.title.text}</p>}
+  <p class="page-text" style={at(p.text.box, false)}>{p.text.text}</p>
+  {p.name && <p class="page-name" lang="la" style={`left:${pc(p.name.at[0], PAGE.w)};top:${pc(p.name.at[1], PAGE.h)}`}>{p.name.text}</p>}
+</div>

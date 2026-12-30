@@ -1,0 +1,10 @@
+---
+/**
+ * The pause button for something that moves by itself. It stays hidden until the script that does the moving shows it
+ * (pause.ts). A quiet one is never seen, except by someone who comes to it with the keyboard.
+ */
+import Icon from "@/components/Icon.astro";
+type Props = { what: string; quiet?: boolean };
+const { what, quiet } = Astro.props;
+---
+<button class="key pause" type="button" aria-label={`Pause ${what}`} data-pause={what} data-quiet={quiet} hidden><Icon name="pause" size={22} /><Icon name="play" size={22} /></button>

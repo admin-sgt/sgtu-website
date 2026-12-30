@@ -5,6 +5,7 @@
  * bar as long as it takes, starting when you can start it. The lighter end of a bar
  * is a year you may choose. A bar is a link to its programme.
  */
+import { here } from "@/business/pages";
 import { titleHtml } from "@/data/schools/format";
 import type { ProgrammesBlock } from "@/data/schools/types";
 import { keep, type Seat, type taught } from "./content";
@@ -63,7 +64,7 @@ const choice = plan.some((g) => g.bars.some((x) => x.sure === 3 && x.span === 4)
         <ul class="plan-bars">
           {g.bars.map(({ p, open, span, sure }) => (
             <li id={p.row} data-seat={p.seat} data-title={p.title} data-meta={`${p.degree}, ${p.duration}`} data-from={g.from} data-span={span} data-sure={sure} data-open={open || undefined}>
-              <a href={p.href}>
+              <a href={here(p.href)}>
                 <span class="plan-bar" aria-hidden="true"></span>
                 <span class="plan-name"><span>{p.degree}</span> <strong>{p.title}</strong>{[...(p.specialisations ?? []), ...(p.tags ?? [])].filter((x) => !p.title.includes(x)).map((x) => <em>{x}</em>)}</span>
                 <span class="plan-time">{p.duration}</span>

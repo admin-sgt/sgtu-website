@@ -1,0 +1,37 @@
+---
+/** The School's list of publications, year by year, with the authors and the School's own links; then its book chapters and its book. */
+import Icon from "@/components/Icon.astro";
+import { media } from "@/components/naturopathy/content";
+import { pages, programme, research as r } from "@/data/schools/naturopathy";
+import Cards from "@/naturopathy/Cards.astro";
+import Papers from "@/naturopathy/Papers.astro";
+import Shell from "@/naturopathy/Shell.astro";
+import { story } from "@/naturopathy/team";
+import Top from "@/naturopathy/Top.astro";
+const years = [...new Set(r.papers.map((p) => p.year))].map((year) => ({ year, items: r.papers.filter((p) => p.year === year) }));
+---
+<Shell title="Research" name="Research" description="Publications of the School of Naturopathy & Yogic Sciences at SGT University, Gurugram: articles on yoga, acupuncture, music therapy and naturopathy, book chapters and a book, with authors and links." path={pages.research} photo={media("stories/ayush1.webp")}>
+  <Top title="Research" text="What the School has published on yoga, acupuncture, music therapy and naturopathy, with the authors and the way to each article." photo={{ file: "stories/ayush1.webp", alt: "The speaker of the workshop on biostatistics in AYUSH research is given a plant", at: "50% 35%" }} />
+  <div class="part">
+    <div class="in">
+      {years.map((y) => <section class="i-year" aria-labelledby={`year-${y.year}`}><h2 id={`year-${y.year}`}>{y.year}</h2><Papers items={y.items} /></section>)}
+    </div>
+  </div>
+  <div class="part mist">
+    <div class="in i-pair i-even">
+      <section aria-labelledby="chapters-title"><h2 id="chapters-title">Book chapters</h2><Papers items={r.chapters} /></section>
+      <section aria-labelledby="book-title">
+        <h2 id="book-title">Book</h2>
+        <ul role="list" class="i-papers"><li><h3 lang="hi-Latn">{r.book.title}</h3><p class="i-by">{r.book.author}</p><p>{r.book.publisher}, {r.book.year}. ISBN {r.book.isbn}</p></li></ul>
+        <a class="way" href={r.href}>The School’s list (PDF)<Icon name="download" size={18} /></a>
+      </section>
+    </div>
+  </div>
+  <section class="part" aria-labelledby="learn-title">
+    <div class="in">
+      <h2 id="learn-title">Learning to do research</h2>
+      <p class="lead">{programme.research}</p>
+      <Cards items={["biostatistics-workshop", "aim-2025", "workshop-science-of-yoga"].map(story)} />
+    </div>
+  </section>
+</Shell>

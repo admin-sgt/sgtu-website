@@ -1,0 +1,69 @@
+---
+/** One teacher: the portrait as on an official photograph, what they have done beside it, their own words below, and the department they belong to. */
+import { getImage, Image } from "astro:assets";
+import Ground from "@/components/medicine/Ground.astro";
+import { media } from "@/components/medicine/content";
+import Badge from "./Badge.astro";
+import Beside from "./Beside.astro";
+import Crumbs from "./Crumbs.astro";
+import Facts from "./Facts.astro";
+import { departmentPage } from "./pages";
+import Shell from "./Shell.astro";
+import { perRow, TEAM, team, teachersOf, type Member } from "./team";
+import Way from "./Way.astro";
+
+type Props = { person: Member };
+const { person: p } = Astro.props, d = p.department, bio = p.bio ?? [], teaching = p.teaching ?? [], research = p.research ?? [];
+const trail = [{ label: "Teachers", href: TEAM }];
+const at = team.indexOf(p), near = (by: number) => team[(at + by + team.length) % team.length]!;
+const beside = [{ label: "Previous", rel: "prev", m: near(-1) }, { label: "Next", rel: "next", m: near(1) }].map(({ m, ...r }) => ({ ...r, title: m.name, href: m.href, photo: m.photo, at: "50% 8%" }));
+/** The first of the department, at most two rows; the department's page has all. */
+const colleagues = teachersOf(d).filter((m) => m !== p), shown = colleagues.slice(0, colleagues.length > 10 ? 10 : colleagues.length >= 5 ? colleagues.length - (colleagues.length % 5) : colleagues.length);
+/** Never larger than its file. */
+const width = p.photo && Math.min(p.photo.width, 360), height = p.photo && width && Math.round((width * p.photo.height) / p.photo.width);
+const about = [{
+  "@type": "ProfilePage", url: new URL(p.href, Astro.site).href,
+  mainEntity: {
+    "@type": "Person", name: p.name, jobTitle: p.role, ...(p.photo && { image: new URL((await getImage({ src: p.photo, width: Math.min(p.photo.width, 800), format: "webp" })).src, Astro.site).href }),
+    worksFor: { "@id": `${new URL("/medicine", Astro.site).href}#school` }, knowsAbout: [d.name, ...teaching, ...research],
+  },
+}];
+const says = [p.qualification && "qualifications", p.experience && "experience", (teaching.length > 0 || research.length > 0) && "teaching and research"].filter(Boolean).join(", ");
+---
+<Shell title={p.name} name={p.name} description={`${p.name}, ${p.role} in the Department of ${d.name}, Faculty of Medicine & Health Sciences, SGT University, Gurugram${says ? `: ${says}` : ""}.`} path={p.href} trail={trail} photo={p.photo ?? media("photos", d.photo.file)} about={about}>
+  <article>
+    <header class={`i-who dark of-${p.group}`}>
+      <Ground is="heart" at="top" />
+      <div class="in">
+        <Crumbs trail={trail} />
+        {p.photo && <figure class="i-who-photo" style={`--w:${width}px`}><Image src={p.photo} alt={`Portrait of ${p.name}`} width={width} height={height} densities={p.photo.width > width! ? [1, p.photo.width / width!] : undefined} loading="eager" fetchpriority="high" quality={88} /></figure>}
+        <div class="i-who-name">
+          <h1>{p.name}</h1>
+          <p class="lead">{p.role}, <a href={departmentPage(d)}>Department of {d.name}</a></p>
+          <Facts person={p} />
+        </div>
+      </div>
+    </header>
+    {(bio.length > 0 || teaching.length > 0 || research.length > 0) && (
+      <div class="part white">
+        <div class:list={["in i-words", { alone: !bio.length || !(teaching.length || research.length) }]}>
+          {bio.length > 0 && <div class="i-bio">{bio.map((t) => <p>{t}</p>)}</div>}
+          {(teaching.length > 0 || research.length > 0) && (
+            <div class="i-fields">
+              {teaching.length > 0 && <section><h2>Teaches</h2><ul class="points" role="list">{teaching.map((t) => <li>{t}</li>)}</ul></section>}
+              {research.length > 0 && <section><h2>Researches</h2><ul class="points" role="list">{research.map((t) => <li>{t}</li>)}</ul></section>}
+            </div>
+          )}
+        </div>
+      </div>
+    )}
+  </article>
+  <section class="part pale" aria-labelledby="dept-title">
+    <div class="in">
+      <header class="i-line"><h2 id="dept-title">{d.name}</h2><Way href={departmentPage(d)} label="The department" /></header>
+      <p class="i-dept-says">{d.text}</p>
+      <ul class="i-badges" role="list" style={`--n:${perRow(shown.length)}`}>{shown.map((m) => <Badge person={m} />)}</ul>
+    </div>
+  </section>
+  <Beside items={beside} all={{ label: "Everyone who teaches here", href: TEAM }} name="More teachers" />
+</Shell>

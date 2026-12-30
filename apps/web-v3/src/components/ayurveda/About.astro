@@ -1,0 +1,53 @@
+---
+/**
+ * Who the faculty is: three photographs laid over one another as on a desk, the first paragraph beside them; the rest opens across the
+ * whole width. Below, a leaf of the manuscript with its figures. Every drawing on it can be counted: a hundred seeds for a hundred
+ * seats, a hundred leaflets for the beds, fourteen bundles in the cut stem for the departments, a ring for every year.
+ */
+import Icon from "@/components/Icon.astro";
+import { committees, strengths } from "@/data/schools/ayurveda-details";
+import type { IntroBlock } from "@/data/schools/types";
+import { media } from "./content";
+import Corners from "./Corners.astro";
+import Ground from "./Ground.astro";
+import Drawing from "./Drawing.astro";
+import { seeds } from "./plants";
+import Shot from "./Shot.astro";
+type Props = { block: IntroBlock };
+const { block: b } = Astro.props, [first, ...rest] = b.paragraphs;
+/** In the order of the content file: seats, beds, year, departments, years of study. */
+const [seats, beds, founded, departments, years] = b.stats;
+---
+<Ground is="pippali" />
+<div class="in about">
+  <div class="about-photos">
+    {b.photo && typeof b.photo.src !== "string" && <figure class="ph-a"><Shot src={b.photo.src} alt={b.photo.alt} at="100% 60%" widths={[560, 760, 1120, 1520]} sizes="(min-width: 64rem) 46vw, 92vw" /></figure>}
+    <figure class="ph-b"><Shot src={media("photos", "ims-events4.webp")} alt="A teacher of the faculty speaking in front of a screen" at="50% 40%" widths={[260, 400, 560, 800]} sizes="(min-width: 64rem) 20vw, 40vw" /></figure>
+    <figure class="ph-c"><Shot src={media("photos", "ims-events5.webp")} alt="A guest addressing a full auditorium of students" at="70% 50%" widths={[320, 480, 700, 960]} sizes="(min-width: 64rem) 24vw, 52vw" /></figure>
+  </div>
+  <div class="about-text">
+    <h2 id={`${b.id}-title`}>{b.title}</h2>
+    <p class="lead">{first}</p>
+    <button type="button" class="opener" data-more="about-more" aria-expanded="false" aria-controls="about-more" hidden><span>Read about the campus, the hospital and the teaching</span><i aria-hidden="true"></i></button>
+  </div>
+  <div class="about-more" id="about-more" data-more-body>
+    <div>
+      <div class="about-words">{rest.map((p) => <p>{p}</p>)}<a class="way" href={committees.href}>{committees.label}<Icon name="arrow-right" size={18} /></a></div>
+      <dl>{strengths.map((s) => <div><dt>{s.title}</dt><dd>{s.text}</dd></div>)}</dl>
+    </div>
+  </div>
+</div>
+{years && (
+  <div class="in">
+    <div class="codex" data-seen>
+    <ul role="list">
+      <li class="cx-founded"><Drawing name="seedling" frame={[160, 222]} shown={144} /><p><b>{founded.value}</b><strong>{founded.label}</strong>{founded.note && <span>{founded.note}</span>}</p></li>
+      <li class="cx-seats"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="cx-disc" cx="100" cy="100" r="94" />{seeds(100).map((s, i) => <path class="cx-seed" style={`--i:${i}`} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${s.turn.toFixed(0)})`} d={`M${(-s.r * 0.85).toFixed(1)} 0Q0 ${(-s.r).toFixed(1)} ${(s.r * 1.1).toFixed(1)} 0Q0 ${s.r.toFixed(1)} ${(-s.r * 0.85).toFixed(1)} 0Z`} />)}</svg><p><b>{seats.value}</b><strong>{seats.label}</strong><span>{seats.note}</span></p></li>
+      <li class="cx-beds"><div class="cx-twig"><Drawing name="twig" frame={[268, 256]} shown={200} /><Drawing name="leaflets" frame={[268, 256]} shown={200} class="cx-leaflets" /></div><p><b>{beds.value}</b><strong>{beds.label}</strong><span>{beds.note}</span></p></li>
+      <li class="cx-departments"><Drawing name="bundles" frame={[200, 200]} shown={136} /><p><b>{departments.value}</b><strong>{departments.label}</strong>{departments.note && <span>{departments.note}</span>}</p></li>
+      <li class="cx-years"><svg viewBox="0 0 200 200" aria-hidden="true">{[20, 34, 48, 62].map((r, i) => <circle class="cx-ring" style={`--i:${i}`} pathLength="1" cx="100" cy="100" r={r} />)}<path class="cx-ring" style="--i:4" pathLength="1" d="M100 26A74 74 0 0 1 100 174" /><circle class="cx-ring last" style="--i:5" pathLength="1" cx="100" cy="100" r="88" /><circle class="cx-pith" cx="100" cy="100" r="5" /></svg><p><b>{years.value}</b><strong>{years.label}</strong><span>{years.note}</span></p></li>
+    </ul>
+    <Corners />
+    </div>
+  </div>
+)}

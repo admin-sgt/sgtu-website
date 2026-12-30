@@ -1,0 +1,56 @@
+---
+/** The Yoga Center: what the School says about yoga, the community classes every morning, and the photographs under the headings they have on its official page. */
+import { media } from "@/components/naturopathy/content";
+import Shot from "@/components/naturopathy/Shot.astro";
+import { albums, pages, places } from "@/data/schools/naturopathy";
+import Cards from "@/naturopathy/Cards.astro";
+import Shell from "@/naturopathy/Shell.astro";
+import { story } from "@/naturopathy/team";
+import Top from "@/naturopathy/Top.astro";
+const y = places.find((p) => p.id === "yoga-center")!;
+const album = (id: string) => albums.find((a) => a.id === id)!;
+const classes = [{ a: album("community-ground"), title: "On the Cultural Ground", where: "C-Block" }, { a: album("community-hospital"), title: "At the Wellness Center", where: "SGT Naturopathy & Yoga Hospital" }];
+const events = [
+  { a: album("yoga-2022-23"), title: "International Day of Yoga 2022-23", text: "On the Cultural Ground, C-Block" },
+  { a: album("yoga-2021-22"), title: "International Day of Yoga 2021-22", text: "On the Cultural Ground, C-Block" },
+  { a: album("kho-kho"), title: "Training for national Kho-Kho players", text: "A yoga session for national level players, held by the School" },
+];
+const sun = album("suryanamaskara");
+---
+<Shell title="Yoga Center" name="Yoga Center" description="The Yoga Center of SGT University, Gurugram: community yoga classes from 6:30 to 7:15 in the morning, the International Day of Yoga and yoga training for athletes." path={pages.yoga} photo={media("yoga/yogacenterbanner.webp")}>
+  <Top title={y.title} text={y.text[1]} photo={{ file: "yoga/yogacenterbanner.webp", alt: "Students sit in meditation in rows on the university lawn", at: "60% 60%" }} />
+
+  <section class="part" aria-labelledby="yoga-title">
+    <div class="in i-pair i-even"><h2 id="yoga-title">Yoga as a way of life</h2><div><p class="i-text">{y.text[0]}</p><p class="i-text">{y.text[2]}</p></div></div>
+  </section>
+
+  <section class="part mist" aria-labelledby="classes-title">
+    <div class="in">
+      <h2 id="classes-title">Community classes, 6:30 to 7:15 in the morning</h2>
+      {classes.map((c) => (
+        <section class="i-album" id={c.a.id} aria-label={c.title}>
+          <header><h3>{c.title}</h3><p>{c.where}</p></header>
+          <ul role="list" class="i-photos" data-wide data-count={c.a.photos.length}>{c.a.photos.map((f, i) => <li><Shot src={media(f)} alt={`Community yoga class, ${c.title.toLowerCase()}, picture ${i + 1}`} widths={[480, 939]} sizes="(min-width: 64rem) 44vw, 92vw" /></li>)}</ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="i-wide" id={sun.id} aria-labelledby="sun-title">
+    <figure><Shot src={media(sun.photos[0])} alt="Hundreds of students on green mats in front of the university buildings" at="50% 60%" widths={[640, 1028]} sizes="(min-width: 64rem) 60vw, 100vw" /></figure>
+    <div><h2 id="sun-title">{sun.short}</h2><p class="lead">Held under the aegis of Haryana Yog Ayog.</p></div>
+  </section>
+
+  <section class="part shady" aria-label="Events of the Yoga Center">
+    <div class="in">
+      {events.map((e) => (
+        <section class="i-album" id={e.a.id} aria-label={e.title}>
+          <header><h2>{e.title}</h2><p>{e.text}</p></header>
+          <ul role="list" class="i-photos" data-count={e.a.photos.length}>{e.a.photos.map((f, i) => <li><Shot src={media(f)} alt={`${e.title}, picture ${i + 1}`} at="50% 40%" widths={[480, 860]} sizes="(min-width: 64rem) 44vw, 92vw" /></li>)}</ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="part mist" aria-labelledby="more-title"><div class="in"><h2 id="more-title">Yoga at the School and beyond</h2><Cards items={["day-of-yoga-2025", "yoga-connect-2025", "workshop-science-of-yoga"].map(story)} /></div></section>
+</Shell>
