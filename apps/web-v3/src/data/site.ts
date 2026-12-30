@@ -112,7 +112,7 @@ export const impact = {
 };
 
 /** Faculties that have a v3 microsite (data/schools), by faculty slug. "cm" is the business school, "fashion" the design school. */
-const microsites: Record<string, string> = { cm: "/business", engineering: "/engineering", law: "/law", fashion: "/design", masscomm: "/masscomm", hsla: "/hsla", htm: "/htm" };
+const microsites: Record<string, string> = { cm: "/business", engineering: "/engineering", law: "/law", fashion: "/design", masscomm: "/masscomm", education: "/education", agri: "/agri", science: "/science", bhs: "/bhs", physiotherapy: "/physiotherapy", htm: "/htm", hsla: "/hsla" };
 /** Faculties that have a v3 microsite (data/schools), by faculty slug. "cm" is the business school. */
 
 /** Where a faculty's link goes: its v3 microsite if it has one, otherwise its page on the live site. */
