@@ -250,6 +250,9 @@ importers:
       astro:
         specifier: ^7.4.13
         version: 7.4.13(@types/node@26.6.6)(yaml@2.9.1)
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
       three:
         specifier: 0.187.0
         version: 0.187.0
@@ -593,6 +596,7 @@ packages:
 
   '@fontsource-variable/stix-two-text@6.0.0':
     resolution: {integrity: sha512-6RkO6cesPLQ2oodNorqighawG5T94jUmv3FwobcnP7jVxfhR2akVZP5oQP2J9Xiu4lV6VEsho/PIMIdBJQJ8YQ==}
+
   '@fontsource/big-shoulders-display@5.3.1':
     resolution: {integrity: sha512-ZHUcNr1424r9Rmwm48gEBizQn9iP30ZpTUUYwg2QJ/mluEBDU66XcN93MQACR9ONCIORa2P+XzVJO8XAHPhcKw==}
 
@@ -1671,6 +1675,9 @@ packages:
 
   github-slugger@2.0.0:
     resolution: {integrity: sha512-IaOQ9puYtjrkq7Y0Ygl9KDZnrf/aiUJYUpVf89y8kyaxbRG7Y1SrX/jaumrv81vc61+kiMempujsM3Yw7w5qcw==}
+
+  gsap@3.15.1:
+    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
 
   h3@1.15.11:
     resolution: {integrity: sha512-L3THSe2MPeBwgIZVSH5zLdBBU90TOxarvhK9d04IDY2AmVS8j2Jz2LIWtwsGOU3lu2I5jCN7FNvVfY2+XyF+mg==}
@@ -2769,6 +2776,7 @@ snapshots:
   '@fontsource-variable/inter@5.3.0': {}
 
   '@fontsource-variable/stix-two-text@6.0.0': {}
+
   '@fontsource/big-shoulders-display@5.3.1': {}
 
   '@img/colour@1.1.0':
@@ -3648,6 +3656,8 @@ snapshots:
       resolve-pkg-maps: 1.0.0
 
   github-slugger@2.0.0: {}
+
+  gsap@3.15.1: {}
 
   h3@1.15.11:
     dependencies:

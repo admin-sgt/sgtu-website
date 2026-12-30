@@ -1,0 +1,13 @@
+---
+/** The five questions of the official programme page, all closed, beside a photograph of the campus. */
+import { faq } from "@/data/schools/naturopathy";
+import { media } from "./content";
+import Shot from "./Shot.astro";
+---
+<div class="in asked">
+  <div>
+    <h2 id="faq-title">{faq.title}</h2>
+    <figure class="lens"><Shot src={media("photos/nys3.webp")} alt="A group of students under the trees on the campus" at="50% 62%" widths={[420, 640, 960]} sizes="(min-width: 64rem) 30vw, 92vw" /></figure>
+  </div>
+  <div class="opens">{faq.items.map((f) => <details><summary><h3>{f.q}</h3><i aria-hidden="true"></i></summary><div><p>{f.a}</p></div></details>)}</div>
+</div>

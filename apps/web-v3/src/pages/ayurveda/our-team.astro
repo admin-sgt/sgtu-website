@@ -1,0 +1,35 @@
+---
+/** Everyone in the faculty's directory, department by department, each on a leaf of the manuscript that leads to their page. */
+import Shell from "@/ayurveda/Shell.astro";
+import Top from "@/ayurveda/Top.astro";
+import Leaf from "@/ayurveda/Leaf.astro";
+import Way from "@/ayurveda/Way.astro";
+import { departmentPage } from "@/ayurveda/pages";
+import { directory, TEAM, team } from "@/ayurveda/team";
+import { departments } from "@/data/schools/ayurveda-details";
+import { media } from "@/components/ayurveda/content";
+const groups = [...new Set(team.map((m) => m.area))].map((area) => ({ area, department: departments.find((d) => d.area === area)!, people: team.filter((m) => m.area === area) }));
+/** Departments that share a row on a wide screen, so that every row is full. */
+const rows = [["Samhita Siddhanta"], ["Kriya Sharir", "Rachana Sharir"], ["Dravya Guna", "Rasashastra & Bhaisajya Kalpana"], ["Roga Nidan", "Kaumarbhritya"], ["Agada Tantra", "Kayachikitsa"], ["Prasuti Tantra & Stree Roga", "Swastha Vritta"], ["Panchakarma", "Shalya Tantra"], ["Shalakya Tantra"]]
+  .map((row) => row.map((area) => groups.find((g) => g.area === area)!));
+if (rows.flat().length !== groups.length || rows.flat().includes(undefined!)) throw new Error("A department of the directory is missing from the rows");
+const pdf = directory.links!.find((l) => /PDF/.test(l.label))!;
+---
+<Shell title="Teachers" name="Teachers" description="The teachers of the Faculty of Indian Medical System (Ayurveda) at SGT University, Gurugram, in its fourteen departments, each with qualifications, experience, teaching and research." path={TEAM} photo={media("photos", "ims-events4.webp")}>
+  <Top title="Our teachers" text="Everyone who teaches BAMS here, in the fourteen departments of the faculty." />
+  <div class="i-shelf">
+    <div class="in">
+      {rows.map((row) => (
+        <div class="i-row">
+          {row.map((g) => (
+            <section aria-labelledby={`${g.department.id}-title`} style={`--n:${g.people.length}`}>
+              <h2 id={`${g.department.id}-title`}><a href={departmentPage(g.department)}>{g.area}</a></h2>
+              <ul class="i-leaves" role="list">{g.people.map((m) => <Leaf person={m} />)}</ul>
+            </section>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="paper i-foot"><div class="in"><Way {...pdf} /></div></div>
+</Shell>

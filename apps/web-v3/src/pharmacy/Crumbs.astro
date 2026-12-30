@@ -1,0 +1,6 @@
+---
+/** The way back up from an inner page, with a bond between one step and the next. */
+type Props = { trail?: { label: string; href: string }[] };
+const { trail = [] } = Astro.props;
+---
+<nav class="crumbs" aria-label="Breadcrumb"><ol>{[{ label: "Faculty of Pharmacy", href: "/pharmacy" }, ...trail].map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ol></nav>

@@ -1,0 +1,19 @@
+---
+/** Logos only, in two rows that move past each other; their names are the text alternatives. */
+import type { PartnersBlock } from "@/data/schools/types";
+import { partnerLogo, sized } from "./content";
+import Logo from "./Logo.astro";
+type Props = { block: PartnersBlock };
+const { block: b } = Astro.props, all = b.groups.flatMap((g) => g.items), half = Math.ceil(all.length / 2);
+const rows = [all.slice(0, half), all.slice(half)];
+---
+<div class="in"><h2 id={`${b.id}-title`}>{b.title}</h2></div>
+<div class="partners">
+  {rows.map((row, i) => (
+    <div class="drift" data-drift={i ? "-38" : "38"} data-steady tabindex="0" role="region" aria-label={`${b.title}, row ${i + 1}`}>
+      <div class="drift-run">
+        <ul role="list">{row.map((p) => { const file = partnerLogo(p.name), size = file && sized(file, { area: 16000, widest: 178, tallest: 100 }); return <li>{file && size ? <Logo file={file} size={size} alt={p.name} /> : <span>{p.name}</span>}</li>; })}</ul>
+      </div>
+    </div>
+  ))}
+</div>

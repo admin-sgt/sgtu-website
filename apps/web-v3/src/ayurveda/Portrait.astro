@@ -1,0 +1,18 @@
+---
+/**
+ * A portrait printed on the paper, every head at about the same size and height, as in the row on /ayurveda (People.astro). The photograph is
+ * untouched. `w` is the width of the frame in pixels; a smaller file gets a smaller frame, and none is enlarged beyond that row's rule.
+ */
+import type { ImageMetadata } from "astro";
+import { Picture } from "astro:assets";
+import { faces } from "@/components/ayurveda/faces";
+type Props = { src: ImageMetadata; name?: string; alt?: string; w?: number; eager?: boolean };
+const { src, name, alt = "", eager } = Astro.props;
+const W = Math.min(Astro.props.w ?? 220, Math.max(220, src.width)), H = (W * 270) / 220;
+const [fx, fy, fw] = (name && faces[name]) || [0.5, 0.2, 0.3];
+const k = Math.max(W / src.width, H / src.height, Math.min(1, (70 * W) / 220 / (fw * src.width)));
+const w = src.width * k, h = src.height * k, hold = (v: number, size: number, box: number) => Math.min(0, Math.max(box - size, v)), pc = (v: number, of: number) => `${((v / of) * 100).toFixed(1)}%`;
+const style = `width:${pc(w, W)};left:${pc(hold(W / 2 - fx * w, w, W), W)};top:${pc(hold(0.4 * H - fy * h, h, H), H)}`;
+const width = Math.min(src.width, Math.round(w * 2)), height = Math.round((width * src.height) / src.width);
+---
+<span class="portrait" style={`--w:${W}px`}><Picture src={src} alt={alt} style={style} width={width} height={height} formats={["avif"]} fallbackFormat="webp" loading={eager ? "eager" : "lazy"} /></span>

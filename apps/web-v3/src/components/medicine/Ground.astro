@@ -1,0 +1,6 @@
+---
+/** A drawing in the ground of a section, at its edge. It is only a mask, so the section's own ink colours it. */
+type Props = { is: "heart" | "section"; at: string };
+const { is, at } = Astro.props;
+---
+<div class="ground" aria-hidden="true"><span class:list={["ground-art", `of-${is}`, `at-${at}`]} data-ground></span></div>

@@ -1,0 +1,27 @@
+---
+/** The programmes of the School. There is one, so under the list stand its facts and its years. */
+import Icon from "@/components/Icon.astro";
+import { media } from "@/components/naturopathy/content";
+import Courses from "@/components/naturopathy/Courses.astro";
+import Shelf from "@/components/naturopathy/Shelf.astro";
+import Shot from "@/components/naturopathy/Shot.astro";
+import { pages, programme as p } from "@/data/schools/naturopathy";
+import { site } from "@/data/site";
+import Shell from "@/naturopathy/Shell.astro";
+import Top from "@/naturopathy/Top.astro";
+---
+<Shell title="Programmes" name="Programmes" description="Programmes of the School of Naturopathy & Yogic Sciences at SGT University, Gurugram: Bachelor of Naturopathy & Yogic Sciences (BNYS), 4.5 years and a one-year internship, with fees, eligibility and subjects." path={pages.programmes} photo={media("stories/event-2808.jpg")}>
+  <Top title="Programmes" text={p.lead} photo={{ file: "stories/event-2808.jpg", alt: "Students of the School listen to an expert talk in the lecture theatre", at: "40% 50%" }} />
+  <section class="part i-courses" aria-label="List of programmes">
+    <Courses page />
+    <div class="in i-pair i-turned">
+      <figure class="lens"><Shot src={media("photos/hospital-1.webp")} alt="Students of the School in white coats talk at a table in front of the hospital" at="50% 70%" widths={[480, 746]} sizes="(min-width: 64rem) 40vw, 92vw" /></figure>
+      <div class="case i-sheet">
+        <h2>BNYS at a glance</h2>
+        <dl class="i-glance">{p.facts.map((f) => <div><dt>{f.term}</dt><dd><b>{f.value}</b>{f.note}</dd></div>)}</dl>
+        <div class="acts"><a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a><a class="way" href={pages.bnys}>All about BNYS</a></div>
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="course-title"><Shelf /></section>
+</Shell>

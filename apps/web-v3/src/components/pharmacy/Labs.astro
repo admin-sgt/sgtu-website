@@ -1,0 +1,55 @@
+---
+/**
+ * The five departments and their laboratories, as a showcase: choose a department and its photograph is drawn over the
+ * last one, large and sharp; its photographs take turns, and a mouse is a loupe on them. What a department has stands under its name. On a phone, or
+ * without the script, they are panels that go by sideways, with everything in them.
+ */
+import { getImage } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Photo from "@/components/school/Photo.astro";
+import { inHero, labPhotos, moreLabPhotos, shared, specialisations } from "@/data/schools/pharmacy-details";
+import type { CardsBlock } from "@/data/schools/types";
+import { LABS } from "@/pharmacy/pages";
+import { media, taught } from "./content";
+type Props = { block: CardsBlock };
+const { block: b } = Astro.props;
+const courses = taught(["pharmacy"]).flatMap((g) => g.items);
+/** Which part of a photograph stays in sight, in per cent across: in a frame of 3 by 2, and in half of one. */
+const at: Record<string, [whole: number, half: number]> = { "lab-pharmacognosy.webp": [40, 50], "lab-pharmaceutics-1.webp": [50, 50], "lab-pharmaceutics-2.webp": [100, 40], "lab-pharmacology-1.webp": [100, 90], "lab-pharmacology-2.webp": [80, 80], "lab-pharmaceutical-chemistry-lab.webp": [100, 40], "microscope-row.webp": [70, 80], "step-laboratory.webp": [20, 40] };
+const departments = await Promise.all(b.items.map(async (d) => ({
+  ...d,
+  courses: (specialisations[d.title] ?? []).flatMap((id) => courses.find((c) => c.id === id) ?? []),
+  photos: await Promise.all([...(labPhotos[d.title] ?? []).filter((p) => !inHero.includes(p.file)).map((p) => ({ folder: "photos", ...p })), ...(moreLabPhotos[d.title] ?? [])].map(async (p) => { const src = media(p.folder, p.file)!; return { ...p, src, at: at[p.file] ?? [50, 50], large: (await getImage({ src, format: "webp", width: Math.min(2400, src.width), quality: 88 })).src }; })),
+})));
+---
+<div class="labs dark" data-labs>
+  <div class="in">
+    <h3 class="labs-title" id={`${b.id}-title`}>{b.title}</h3>
+    <ol role="list" class="labs-all" data-labs-all aria-labelledby={`${b.id}-title`}>
+      {departments.map((d, i) => (
+        <li class="lab" data-lab>
+          <h4 data-lab-name>{d.title}</h4>
+          <div class="lab-text" id={`lab-${i}`}>
+            {d.meta && <p class="lab-head">Head of Department <strong>{d.meta}</strong></p>}
+            <ul role="list">{d.text.split("\n").map((r) => <li>{r}</li>)}</ul>
+            {d.photos.length > 1 && <p class="lab-thumbs" data-lab-thumbs hidden>{d.photos.map((p, n) => <button type="button" data-lab-show={n} aria-label={`Photograph: ${p.caption}`} data-half={p.at[1]}><Photo photo={{ src: p.src, alt: "" }} widths={[120, 240]} sizes="7.5rem" /></button>)}</p>}
+            {d.courses.length > 0 && <p class="lab-ways">{d.courses.map((c) => <a class="way" href={`#${c.row}`}>{c.title}<Icon name="arrow-right" size={16} /></a>)}</p>}
+          </div>
+          <div class="lab-photos" data-many={d.photos.length > 1 ? "" : undefined}>
+            {d.photos.map((p) => (
+              <figure data-lab-photo data-large={p.large} data-x={p.at[0]} data-half={p.at[1]}>
+                <span><Photo photo={{ src: p.src, alt: p.alt }} widths={[480, 800, 1200, 2000]} sizes="(min-width: 64rem) 62vw, 84vw" /></span>
+                <figcaption>{p.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="labs-shared">
+      <h4>Alongside the departments</h4>
+      <ul role="list">{shared.map((t) => <li>{t}</li>)}</ul>
+      <a class="way" href={LABS}>All laboratories<Icon name="arrow-right" size={18} /></a>
+    </div>
+  </div>
+</div>

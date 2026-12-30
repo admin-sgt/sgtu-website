@@ -1,0 +1,7 @@
+---
+import Profile from "@/business/Profile.astro";
+import { withPage } from "@/business/team";
+export const getStaticPaths = () => withPage.filter((p) => !p.dean).map((person) => ({ params: { slug: person.slug }, props: { person } }));
+const { person } = Astro.props;
+---
+<Profile person={person} />

@@ -1,0 +1,134 @@
+---
+/** One programme. It opens as a flask does on the faculty's page: its photograph in the amber ring of the one that is chosen, joined to its facts. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { typeset } from "@/components/pharmacy/content";
+import { scholarshipPolicyUrl } from "@/data/admissions";
+import { site } from "@/data/site";
+import Asked from "@/pharmacy/Asked.astro";
+import Beside from "@/pharmacy/Beside.astro";
+import Crumbs from "@/pharmacy/Crumbs.astro";
+import Shell from "@/pharmacy/Shell.astro";
+import Told from "@/pharmacy/Told.astro";
+import { LABS, PLACEMENTS } from "@/pharmacy/pages";
+import { programmePages, PROGRAMMES } from "@/pharmacy/programmes";
+
+export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const trail = [{ label: "Programmes", href: PROGRAMMES }];
+const master = p.degree === "M.Pharm.";
+/** The part of the name that tells it from the others is the title; the degree stands over it. */
+const title = master ? p.short : p.title.replace(/ \(Pharm\.D\.\)$/, ""), over = master ? "Master of Pharmacy" : p.degree;
+const name = master ? `M.Pharm. in ${p.short.replace("*", "")}` : p.short.replace("*", "");
+const [years, residency] = p.duration.split(/\s*\+\s*/);
+const facts = [
+  { term: "Duration", text: years, note: residency ? "+ 1 year of residency at SGT Hospital" : p.terms },
+  { term: "Fee", text: p.fee!, note: "a year" },
+  ...(p.intake ? [{ term: "Places", text: String(p.intake), note: "a year" }] : []),
+];
+const jumps = [
+  { id: "study", label: "What you study" }, { id: "way", label: "How you learn" }, { id: "entry", label: "Entry and fee" }, { id: "work", label: "Careers" },
+  ...(p.asks.length ? [{ id: "questions", label: "Questions" }] : []), { id: "practice", label: "In practice" },
+];
+const papers = [{ label: "Syllabus (PDF)", href: p.syllabus }, { label: "Examination scheme (PDF)", href: p.scheme }, { label: "Scholarship policy (PDF)", href: scholarshipPolicyUrl }].filter((d): d is { label: string; href: string } => !!d.href);
+/** A chain of more than eight goes down in two. */
+const chains = p.subjects.flatMap((s) => { const half = Math.ceil(s.items.length / 2); return p.subjects.length === 1 && s.items.length > 4 ? [{ title: s.title, items: s.items.slice(0, half) }, { title: undefined, items: s.items.slice(half) }] : [s]; });
+const at = programmePages.indexOf(p), near = (by: number) => programmePages[(at + by + programmePages.length) % programmePages.length];
+const beside = [{ label: "Previous", rel: "prev", o: near(-1) }, { label: "Next", rel: "next", o: near(1) }].map(({ o, ...r }) => ({ ...r, title: o.title, href: o.href, photo: o.photo }));
+const about = [
+  { "@type": "Course", name: p.title.replace("*", ""), description: p.overview, url: new URL(p.href, Astro.site).href, provider: { "@id": `${new URL("/pharmacy", Astro.site).href}#school` }, educationalCredentialAwarded: p.degree, coursePrerequisites: p.eligibility },
+  ...(p.asks.length ? [{ "@type": "FAQPage", mainEntity: p.asks.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
+];
+---
+<Shell title={name} name={name} description={`${p.title.replace("*", "")} at SGT University, Gurugram. ${p.duration}, ${p.fee} a year. Subjects, entry, fee, examination scheme and careers.`} path={p.href} trail={trail} photo={p.photo} about={about} jumps={jumps}>
+  <section class="prog dark" aria-labelledby="degree">
+    <div class="in prog-in">
+      <div class="prog-words">
+        <Crumbs trail={trail} />
+        <h1 id="degree" data-long={title.length > 26 || undefined}><small>{over}</small> {title}</h1>
+        <p class="i-lead">{p.overview}</p>
+        <dl class="prog-facts">{facts.map((f) => <div><dt>{f.term}</dt><dd><b>{f.text}</b>{f.note && <span>{f.note}</span>}</dd></div>)}</dl>
+        <a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>
+        {p.starred && <p class="course-star">* The faculty lists this programme with an asterisk. Please confirm its current approval and admission status with Admissions on <a href={site.tollFreeHref}>{site.tollFree}</a>.</p>}
+      </div>
+      <div class="prog-lens" data-at={p.at}><i class="prog-rod" aria-hidden="true"></i><Picture src={p.photo} alt="" formats={["avif", "webp"]} widths={[320, 426, 800, 1200].filter((w) => w < p.photo.width).concat(Math.min(p.photo.width, 1600))} sizes="(min-width: 64rem) 27rem, 70vw" quality={84} loading="eager" fetchpriority="high" /></div>
+    </div>
+  </section>
+
+  <section id="study" class="part i-study" aria-labelledby="study-title">
+    <div class="in i-study-in">
+      <header>
+        <h2 id="study-title">What you study</h2>
+        <p class="i-lead">{p.study}</p>
+        {p.head && (
+          <a class="head-of" href={p.head.href}>
+            <Picture src={p.head.photo} alt="" formats={["avif", "webp"]} widths={[120, 240]} sizes="5rem" loading="lazy" />
+            <span><small>Head of Department</small><strong>{p.head.name}</strong></span>
+          </a>
+        )}
+      </header>
+      {chains.length > 0 && (
+        <div class="chains" data-count={chains.length}>
+          {chains.map((c) => (
+            <div>
+              {c.title && <h3>{c.title}</h3>}
+              <ul role="list" class="links">{c.items.map((s) => (typeof s === "string" ? <li>{s}</li> : <li>{s.name}<span>{s.text}</span></li>))}</ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section id="way" class="i-way" aria-labelledby="way-title">
+    <div class="in i-way-in">
+      <div class="i-way-text">
+        <h2 id="way-title">How you learn</h2>
+        <ul role="list" class="dots">{p.way.map((w) => <li>{w}</li>)}</ul>
+        <a class="way" href={LABS}>The laboratories<Icon name="arrow-right" size={18} /></a>
+      </div>
+      <Picture src={p.lab.src} alt={p.lab.alt} formats={["avif", "webp"]} widths={[480, 800, 1200, 1800].filter((w) => w < p.lab.src.width).concat(Math.min(p.lab.src.width, 2000))} sizes="(min-width: 64rem) 52vw, 100vw" quality={76} loading="lazy" class="i-way-photo" />
+    </div>
+  </section>
+
+  <section id="entry" class="part entry" aria-labelledby="entry-title">
+    <div class="in entry-in">
+      <div>
+        <h2 id="entry-title">Who can apply</h2>
+        <p class="entry-who">{p.eligibility}</p>
+        {p.admission && <p><b>Admission</b> {p.admission}</p>}
+      </div>
+      <div class="entry-fee">
+        <h3>The fee</h3>
+        <p><strong>{p.fee}</strong> a year</p>
+        <p class="small">As on the programme’s page. Ask admissions about scholarships, hostel, transport and examination charges.</p>
+      </div>
+      <div class="entry-papers">
+        <h3>To read</h3>
+        <ul role="list">{papers.map((d) => <li><a class="way" href={d.href}>{d.label}<Icon name="download" size={18} /></a></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" class="part work dark" aria-labelledby="work-title">
+    <div class="in">
+      <h2 id="work-title">What it leads to</h2>
+      <ul role="list" class="jobs">{p.jobs.map((j) => <li>{j}</li>)}</ul>
+      <div class="work-more">
+        <h3>Top recruiters</h3>
+        <p>{p.recruiters.join(", ")}</p>
+        <a class="way" href={PLACEMENTS}>Placements and internships<Icon name="arrow-right" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  {p.asks.length > 0 && <Asked items={p.asks.map((f) => ({ q: typeset(f.q), a: typeset(f.a) }))} title="Before you apply" />}
+
+  <section id="practice" class="part i-told" aria-labelledby="practice-title">
+    <div class="in">
+      <h2 id="practice-title">In practice</h2>
+      <Told items={p.events} />
+    </div>
+  </section>
+  <Beside items={beside} all={{ label: "Compare all thirteen", href: PROGRAMMES }} name="More programmes" />
+</Shell>

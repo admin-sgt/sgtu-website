@@ -1,0 +1,17 @@
+---
+/** The university's partner universities: logos only, in two rows that move past each other. */
+import { Image } from "astro:assets";
+import type { PartnersBlock } from "@/data/schools/types";
+import { partnerLogo, sized } from "./content";
+type Props = { block: PartnersBlock };
+const { block: b } = Astro.props, all = b.groups.flatMap((g) => g.items), half = Math.ceil(all.length / 2);
+const rows = [all.slice(0, half), all.slice(half)];
+---
+<div class="in"><h2 id={`${b.id}-title`}>{b.title}</h2></div>
+<div class="partners">
+  {rows.map((row, i) => (
+    <div class="drift" data-drift={i ? "-52" : "52"} tabindex="0" role="region" aria-label={`${b.title}, row ${i + 1}`}>
+      <div class="drift-run"><ul role="list">{row.map((p) => { const src = partnerLogo(p.name), size = src && sized(src, { area: 17000, widest: 196, tallest: 104 }); return <li>{src && size ? <Image src={src} alt={p.name} width={size.width} height={size.height} densities={src.width >= size.width * 2 ? [1, 2] : [1]} loading="eager" quality={90} /> : <strong>{p.name}</strong>}</li>; })}</ul></div>
+    </div>
+  ))}
+</div>

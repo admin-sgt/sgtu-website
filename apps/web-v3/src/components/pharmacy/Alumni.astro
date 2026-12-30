@@ -1,0 +1,46 @@
+---
+/**
+ * What former students say, word for word. The six of them are the six atoms of a ring, each with its initials; the one
+ * who is speaking is amber, and a ring round the atom fills while the words are read. Then light runs along the bond to
+ * the next. Without the script all six are simply there to read.
+ */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import type { CardsBlock } from "@/data/schools/types";
+import model from "@/media/schools/pharmacy/molecule/alumni.webp";
+import { typeset } from "./content";
+type Props = { block: CardsBlock };
+const { block: b } = Astro.props;
+/** The atoms of the picture, 900 by 800, clockwise from the upper left; every other bond is a double one. */
+const atoms = [[300, 140], [600, 140], [750, 400], [600, 660], [300, 660], [150, 400]];
+const bond = (i: number) => {
+  const [x1, y1] = atoms[i], [x2, y2] = atoms[(i + 1) % 6], l = Math.hypot(x2 - x1, y2 - y1), u = [(x2 - x1) / l, (y2 - y1) / l];
+  return (i % 2 ? [0] : [-20.5, 20.5]).map((a) => `M${(x1 + u[0] * 66 - u[1] * a).toFixed(1)} ${(y1 + u[1] * 66 + u[0] * a).toFixed(1)}L${(x2 - u[0] * 66 - u[1] * a).toFixed(1)} ${(y2 - u[1] * 66 + u[0] * a).toFixed(1)}`).join("");
+};
+const initials = (name: string) => name.replace(/^(Mr|Ms|Mrs|Dr)\.?\s+/, "").split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
+const ringed = b.items.length === 6;
+---
+<div class="voices dark" data-voices role="group" aria-roledescription="carousel" aria-labelledby={`${b.id}-title`}>
+  <div class="in voices-in">
+    <h2 id={`${b.id}-title`}>{b.title}</h2>
+    <div class="voices-all" data-voices-all>
+      {b.items.map((v) => <figure data-voice><blockquote><p>“{typeset(v.text)}”</p></blockquote><figcaption>{v.title}</figcaption></figure>)}
+    </div>
+    <div class="voices-ring" data-voices-ring data-ringed={ringed ? "" : undefined} hidden>
+      {ringed && (
+        <>
+          <Picture src={model} alt="" formats={["webp"]} widths={[720, 1080, 1440]} sizes="(min-width: 64rem) 46vw, 1px" quality={90} loading="lazy" />
+          <svg viewBox="0 0 900 800" aria-hidden="true">
+            {atoms.map((_, i) => <path d={bond(i)} pathLength={i % 2 ? 100 : 200} data-voices-bond />)}
+            {atoms.map(([x, y]) => <circle cx={x} cy={y} r="86" pathLength="1" transform={`rotate(-90 ${x} ${y})`} data-voices-time />)}
+          </svg>
+        </>
+      )}
+      <ul role="list">{b.items.map((v, i) => <li><button type="button" data-voices-pick={i} aria-label={`${initials(v.title)}, ${v.title}`}><span aria-hidden="true">{initials(v.title)}</span></button></li>)}</ul>
+      <div class="voices-go">
+        <button type="button" class="step-go" data-voices-step="-1" aria-label="Previous alumnus"><Icon name="arrow-left" size={22} /></button>
+        <button type="button" class="step-go" data-voices-step="1" aria-label="Next alumnus"><Icon name="arrow-right" size={22} /></button>
+      </div>
+    </div>
+  </div>
+</div>

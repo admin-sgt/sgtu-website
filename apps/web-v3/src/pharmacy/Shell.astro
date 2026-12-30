@@ -1,0 +1,37 @@
+---
+/** Every page of the Faculty of Pharmacy below its own home page: the university's layout, the faculty's bar, and the flask that closes it. */
+import type { ImageMetadata } from "astro";
+import Base from "@/layouts/Base.astro";
+import "@/styles/school-pharmacy.css";
+import "@/styles/school-pharmacy-pages.css";
+import Closing from "@/components/pharmacy/Closing.astro";
+import { pharmacySchool } from "@/data/schools/pharmacy";
+import head from "@/media/schools/pharmacy/fonts/schibsted-grotesk-latin-wght-normal.woff2?url";
+import sans from "@/media/schools/pharmacy/fonts/ibm-plex-sans-latin-wght-normal.woff2?url";
+import Bar from "./Bar.astro";
+import PageSeo from "./PageSeo.astro";
+
+type Link = { label: string; href: string };
+type Props = {
+  title: string; description: string; path: string;
+  /** Pages above this one, after the faculty's home page. */
+  trail?: Link[];
+  /** This page's name in the trail, and the picture of its link preview. */
+  name: string; photo: ImageMetadata; about?: Record<string, unknown>[];
+  /** On a long page: its parts, in the bar. */
+  jumps?: { id: string; label: string }[];
+};
+const { title, description, path, trail = [], name, photo, about = [], jumps } = Astro.props;
+/** A long title, such as an event's, stands alone. */
+const long = title.length > 40;
+---
+<Base title={long ? title : `${title}, Faculty of Pharmacy`} description={description} path={path} index>
+  <PageSeo slot="head" path={path} crumbs={[{ label: pharmacySchool.name, href: "/pharmacy" }, ...trail]} name={name} photo={photo} about={about} />
+  {[head, sans].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+  <div class="phm inn" id="top">
+    <Bar path={path} jumps={jumps} />
+    <slot />
+    <Closing school={pharmacySchool} />
+  </div>
+</Base>
+<script>import "@/pharmacy/inner";</script>

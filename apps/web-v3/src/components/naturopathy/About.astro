@@ -1,0 +1,60 @@
+---
+/**
+ * Who the School is. Its own sentence stands large beside a photograph; its four strengths are four tall photographs in one band, of which one
+ * is open at a time (page.ts). Below, rolls of linen, as they are used for packs,
+ * are laid out beside a photograph from the clinic, and what no other college can say is written on them.
+ */
+import { Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { about, research } from "@/data/schools/naturopathy";
+import { media, sized } from "./content";
+import Shot from "./Shot.astro";
+const wnf = media("partners/world-naturopathic-federation.png"), logo = sized(wnf, 9200);
+---
+<div class="in about">
+  <div class="about-copy">
+    <h2 id="about-title">{about.title}</h2>
+    <p class="about-lead">{about.lead}</p>
+  </div>
+  <figure class="lens about-photo"><Shot src={media(about.photo.file)} alt={about.photo.alt} at={about.photo.at} widths={[480, 845]} sizes="(min-width: 64rem) 40vw, 100vw" /></figure>
+</div>
+<div class="in">
+  <ul role="list" class="ways" data-ways>
+    {about.highlights.map((h) => (
+      <li style={`--x:${h.photo.x}`}>
+        <Shot src={media(h.photo.file)} alt={h.photo.alt} at={h.photo.at} widths={[480, 720, 1080]} sizes="(min-width: 64rem) 48vw, (min-width: 40rem) 50vw, 100vw" />
+        <div class="ways-text"><h3>{h.title}</h3><div><p>{h.text}</p></div></div>
+      </li>
+    ))}
+  </ul>
+  <div class="opens two">
+    <div><details><summary>More about the School<i aria-hidden="true"></i></summary><div>{about.more.map((p) => <p>{p}</p>)}</div></details></div>
+    <div>
+      <details>
+        <summary>Research at the School<i aria-hidden="true"></i></summary>
+        <div>
+          <ul role="list" class="papers">{research.papers.map((p) => <li><span>{p.year}</span><p>{p.title}<em>{p.journal}</em></p></li>)}</ul>
+          <a class="way" href={research.page}>All publications, with authors and links<Icon name="arrow-right" size={18} /></a>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+<div class="claims">
+  <figure><Shot src={media(about.factsPhoto.file)} alt={about.factsPhoto.alt} at={about.factsPhoto.at} widths={[640, 960, 1217]} sizes="(min-width: 64rem) 68vw, 100vw" /></figure>
+  <div class="mats" data-mats>
+    {about.firsts.map((f, i) => (
+      <div class="mat">
+        <div class="mat-cloth">
+          <p><strong>{f.claim}</strong> <span>{f.text}</span></p>
+          {i === 0 && <span class="claims-logo"><Image src={wnf} alt="" width={logo.width} height={logo.height} densities={[1, 2, 3]} loading="lazy" /></span>}
+        </div>
+        <i class="mat-roll" aria-hidden="true"></i>
+      </div>
+    ))}
+    <div class="mat">
+      <div class="mat-cloth"><dl>{about.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl></div>
+      <i class="mat-roll" aria-hidden="true"></i>
+    </div>
+  </div>
+</div>

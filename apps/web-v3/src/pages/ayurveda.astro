@@ -1,0 +1,71 @@
+---
+/**
+ * Faculty of Indian Medical System (Ayurveda), /ayurveda. The content is the faculty's file in data/schools (or the CMS), as
+ * for every school, with ayurveda-details.ts and ayurveda-stories.ts beside it; only the layout is its own.
+ *
+ * A manuscript that is still being studied. In the hero it is a real book: modelled leaves that bend and turn on a green table, in the
+ * light that falls through foliage (manuscript.ts, specimens.ts). Its paper, its gold border and its plates go on through the page: the
+ * departments are the parts of one drawn plant, a stem joins the stages of learning, and the figures of the faculty can be counted in
+ * their drawings. The plants are drawn from numbers in botany.ts and plants.ts; draw.mjs turns them into files.
+ *
+ * Styles are all under .ayu in styles/school-ayurveda.css. The university's masthead stays as it is on every page.
+ */
+import Base from "@/layouts/Base.astro";
+import "@/styles/school-ayurveda.css";
+import Hero from "@/components/ayurveda/Hero.astro";
+import Companies from "@/components/ayurveda/Companies.astro";
+import About from "@/components/ayurveda/About.astro";
+import Life from "@/components/ayurveda/Life.astro";
+import Study from "@/components/ayurveda/Study.astro";
+import Atlas from "@/components/ayurveda/Atlas.astro";
+import Learning from "@/components/ayurveda/Learning.astro";
+import Partners from "@/components/ayurveda/Partners.astro";
+import Dean from "@/components/ayurveda/Dean.astro";
+import People from "@/components/ayurveda/People.astro";
+import Alumni from "@/components/ayurveda/Alumni.astro";
+import Faq from "@/components/ayurveda/Faq.astro";
+import Accreditations from "@/components/ayurveda/Accreditations.astro";
+import Closing from "@/components/ayurveda/Closing.astro";
+import { schools } from "@/data/schools";
+import type { Block } from "@/data/schools/types";
+import { live, site } from "@/data/site";
+import sans from "@/media/schools/ayurveda/fonts/manrope-latin-wght-normal.woff2?url";
+import foliage from "@/media/schools/ayurveda/plates/foliage.avif";
+import paper from "@/media/schools/ayurveda/plates/paper.webp";
+import serif from "@/media/schools/ayurveda/fonts/fraunces-latin-opsz-normal.woff2?url";
+
+const school = schools.find((s) => s.slug === "ayurveda")!;
+const shown = <K extends Block["kind"]>(kind: K, id?: string) => school.sections.find((s): s is Extract<Block, { kind: K }> => s.kind === kind && (!id || s.id === id) && !s.hidden);
+const careers = shown("careers"), about = shown("intro"), news = shown("news"), study = shown("programmes"), learning = shown("chapters"), partners = shown("partners", "partners");
+const dean = shown("leader"), people = shown("people"), alumni = shown("cards"), faq = shown("faq"), marks = shown("partners", "accreditations");
+const organisation = {
+  "@context": "https://schema.org", "@type": "EducationalOrganization",
+  name: `${school.name} - SGT University`, url: live("/ims/index.html"),
+  parentOrganization: { "@type": "CollegeOrUniversity", name: "SGT University", url: live("/") },
+  logo: live("/assets/images/sgt-naac-logo.png"),
+  contactPoint: { "@type": "ContactPoint", telephone: site.tollFree, contactType: "Admissions" },
+};
+---
+<Base title={school.seo.title} description={school.seo.description} path="/ayurveda" index>
+  {[serif, sans].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+  <link rel="preload" href={foliage.src} as="image" type="image/avif" />
+  <link rel="preload" href={paper.src} as="image" type="image/webp" />
+  <div class="ayu" id="top">
+    <Hero school={school} studyId={study?.id ?? "departments"} />
+    {careers && <Companies block={careers} titled />}
+    {about && <section id={about.id} class="part paper" aria-labelledby={`${about.id}-title`}><About block={about} /></section>}
+    {news && <section id={news.id} class="paper sage" aria-labelledby={`${news.id}-title`}><Life block={news} /></section>}
+    {study && <section id={study.id} class="part paper" aria-labelledby={`${study.id}-title`}><Study block={study} /></section>}
+    <Atlas people={people} />
+    {learning && <section id={learning.id} class="part paper" aria-labelledby={`${learning.id}-title`}><Learning block={learning} /></section>}
+    {partners && <section id={partners.id} class="part paper pale" aria-labelledby={`${partners.id}-title`}><Partners block={partners} /></section>}
+    {dean && <section id={dean.id} class="part paper old" aria-labelledby={`${dean.id}-title`}><Dean block={dean} /></section>}
+    {people && <section id={people.id} class="part paper" aria-labelledby={`${people.id}-title`}><People block={people} /></section>}
+    {alumni && <section id={alumni.id} class="part dark" aria-labelledby={`${alumni.id}-title`}><Alumni block={alumni} /></section>}
+    {faq && <section id={faq.id} class="part paper sage" aria-labelledby={`${faq.id}-title`}><Faq block={faq} /></section>}
+    {marks && <section id={marks.id} class="part paper" aria-labelledby={`${marks.id}-title`}><Accreditations block={marks} /></section>}
+    <Closing school={school} />
+  </div>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(organisation)} />
+</Base>
+<script>import "@/components/ayurveda/page";</script>

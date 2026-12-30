@@ -1,0 +1,72 @@
+---
+/** One teacher: the portrait stands on a rule beside the name, as in the school's line of teachers. */
+import { Picture } from "astro:assets";
+import Shell from "./Shell.astro";
+import Crumbs from "./Crumbs.astro";
+import { deanMessage, team, type Member } from "./team";
+
+type Props = { person: Member };
+const { person: p } = Astro.props;
+const trail = [{ label: "Teachers", href: "/design/our-team" }];
+const facts = [
+  { term: "Experience", text: p.experience },
+  { term: "Recent publications", text: p.publications },
+  { term: "Conferences, seminars and workshops", text: p.conferences },
+  { term: "Awards", text: p.awardCount },
+].filter((f) => f.text);
+const at = team.indexOf(p);
+const beside = [{ label: "Previous", rel: "prev", person: team[(at - 1 + team.length) % team.length] }, { label: "Next", rel: "next", person: team[(at + 1) % team.length] }];
+const taught = p.teaching.slice(0, 2).join(" and ");
+const about = [{
+  "@type": "ProfilePage", url: new URL(p.href, Astro.site).href,
+  mainEntity: {
+    "@type": "Person", name: p.name, jobTitle: p.role, image: new URL(p.photo.src, Astro.site).href,
+    worksFor: { "@id": `${new URL("/design", Astro.site).href}#school` },
+    knowsAbout: [...new Set([...p.teaching, ...p.research])], ...(p.awards && { award: p.awards }),
+  },
+}];
+const portrait = { formats: ["avif", "webp"] as ("avif" | "webp")[], class: "lineup-img" };
+---
+<Shell title={p.name} name={p.name} description={`${p.name}, ${p.role} at the School of Design, SGT University, Gurugram.${taught ? ` Teaches ${taught}.` : ""}`} path={p.href} trail={trail} photo={p.photo} about={about}>
+  <article class="wrap-wide profile">
+    <header>
+      <Crumbs trail={trail} />
+      <h1>{p.name}</h1>
+      <p class="lead">{p.role}{!p.role.includes("School of Design") && ", School of Design"}</p>
+    </header>
+    <figure><Picture src={p.cut ?? p.photo} alt={`Portrait of ${p.name}`} {...portrait} widths={[360, 560, 800].filter((w) => w <= Math.max(360, (p.cut ?? p.photo).width))} sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 40vw, 70vw" loading="eager" fetchpriority="high" /></figure>
+    <div class="profile-facts">
+      <dl>{facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+      <h2>Qualifications</h2>
+      <ul>{p.qualification.map((q) => <li>{q}</li>)}</ul>
+      {p.awards && <><h2>Recognition</h2><ul>{p.awards.map((a) => <li>{a}</li>)}</ul></>}
+      {p.email && <a class="go" href={`mailto:${p.email}`}>{p.email}</a>}
+    </div>
+    <div class="profile-body">
+      <div class="profile-bio">{p.bio.map((t) => <p>{t}</p>)}</div>
+      {(p.teaching.length > 0 || p.research.length > 0) && (
+        <div class="profile-fields">
+          {p.teaching.length > 0 && <section><h2>Teaches</h2><ul>{p.teaching.map((t) => <li>{t}</li>)}</ul></section>}
+          {p.research.length > 0 && <section><h2>Researches</h2><ul>{p.research.map((t) => <li>{t}</li>)}</ul></section>}
+        </div>
+      )}
+    </div>
+  </article>
+  {p.dean && (
+    <section class="letter" aria-labelledby="letter-title">
+      <div class="wrap-wide">
+        <h2 id="letter-title">A message from the dean</h2>
+        <div>{deanMessage.map((t) => <p>{t}</p>)}<p class="letter-sign"><strong>{p.name}</strong>School of Design</p></div>
+      </div>
+    </section>
+  )}
+  <nav class="wrap-wide beside" aria-label="More teachers">
+    {beside.map((b) => (
+      <a href={b.person.href} rel={b.rel}>
+        <Picture src={b.person.cut ?? b.person.photo} alt="" {...portrait} widths={[160, 240]} sizes="6rem" loading="lazy" />
+        <span><small>{b.label}</small><strong>{b.person.name}</strong></span>
+      </a>
+    ))}
+    <a class="go" href="/design/our-team">Everyone who teaches here</a>
+  </nav>
+</Shell>

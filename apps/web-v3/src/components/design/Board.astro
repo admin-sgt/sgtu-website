@@ -27,9 +27,10 @@ const size = { sizes: "(min-width: 80rem) 17vw, (min-width: 48rem) 25vw, 11rem",
     <div>
       {b.kicker && <p class="board-who">{b.kicker}</p>}
       {b.text && <p>{b.text}</p>}
+      {b.links?.map((l) => <a class="go" href={l.href}>{l.label}</a>)}
     </div>
   </header>
-  <ul data-sitters aria-labelledby={`${b.id}-title`}>
+  <ul data-swipe aria-labelledby={`${b.id}-title`}>
     {b.people.map((p) => {
       const cut = cutOf(p.name);
       return (

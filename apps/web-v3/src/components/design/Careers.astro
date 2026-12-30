@@ -1,28 +1,45 @@
 ---
-/** Graduates, each with the label they design for. The companies' logos hang under the hero (Placed.astro). */
-import Photo from "@/components/school/Photo.astro";
+/**
+ * Every graduate and intern with the label they work for, walking past in one line across the whole page (walk.ts).
+ * The companies' logos hang under the hero (Placed.astro).
+ *
+ * A portrait too small for a large card is shown round, at about its own size, two to a place in the line.
+ */
+import PhotoView from "@/components/school/Photo.astro";
+import Pause from "./Pause.astro";
 import { plain } from "./text";
-import type { CareersBlock } from "@/data/schools/types";
+import { here } from "@/design/pages";
+import type { CareersBlock, Photo } from "@/data/schools/types";
 type Props = { block: CareersBlock };
 const { block: b } = Astro.props;
+const small = (p?: Photo) => ((typeof p?.src === "string" ? p.width : p?.src.width) ?? 999) < 240;
 ---
-<div class="wrap-wide careers">
-  <header>
+<div class="careers" data-line="4.2">
+  <header class="wrap-wide">
     <div>{b.kicker && <p class="kick">{b.kicker}</p>}
     <h2 id={`${b.id}-title`}>{plain(b.title)}</h2></div>
     {b.text && <p class="lead">{b.text}</p>}
   </header>
-  {b.stats && <ul class="stats">{b.stats.map((s) => <li><strong>{s.value}</strong> {s.label}{s.note && <small> {s.note}</small>}</li>)}</ul>}
+  {b.stats && <ul class="wrap-wide stats">{b.stats.map((s) => <li><strong>{s.value}</strong> {s.label}{s.note && <small> {s.note}</small>}</li>)}</ul>}
   {b.alumni && (
-    <ul class="grads" aria-label="Some of our alumni">
-      {b.alumni.map((a) => (
-        <li>
-          {a.photo && <Photo photo={a.photo} class="grad-img" sizes="(min-width: 64rem) 23vw, 45vw" widths={[320, 560, 800]} />}
-          <p class="grad-org"><strong>{a.org}</strong>{a.role}</p>
-          <p class="grad-name">{a.name}{a.batch && <span>{a.batch}</span>}</p>
-        </li>
-      ))}
-    </ul>
+    <div class="walk" data-walk data-swipe>
+      <div class="walk-line">
+        <ul class="grads" aria-label="Graduates and interns, with the company they work for">
+          {b.alumni.map((a) => (
+            <li data-small={small(a.photo)}>
+              <div class="grad-pic">
+                {a.photo && (small(a.photo) ? <PhotoView photo={a.photo} class="grad-img" sizes="9rem" widths={[140]} /> : <PhotoView photo={a.photo} class="grad-img" sizes="(min-width: 110rem) 26rem, (min-width: 76rem) 24vw, 18rem" widths={[360, 560, 840]} />)}
+                <p class="grad-org"><strong>{a.org}</strong>{a.role}</p>
+              </div>
+              <p class="grad-name">{a.name}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   )}
-  {b.links && <p class="go-row">{b.links.map((l) => <a class="go" href={l.href}>{l.label}</a>)}</p>}
+  <div class="wrap-wide walk-foot">
+    {b.links && <p class="go-row">{b.links.map((l) => <a class="go" href={here(l.href)}>{l.label}</a>)}</p>}
+    <Pause what="the moving photos" />
+  </div>
 </div>

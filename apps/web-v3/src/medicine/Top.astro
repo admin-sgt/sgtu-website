@@ -1,0 +1,21 @@
+---
+/** How an inner page opens: the navy ground with the drawn heart, the way back up, the title and a sentence. A photograph, where there is one, fills the right side. */
+import type { ImageMetadata } from "astro";
+import Ground from "@/components/medicine/Ground.astro";
+import Shot from "@/components/medicine/Shot.astro";
+import Crumbs from "./Crumbs.astro";
+type Props = { title: string; text?: string; trail?: { label: string; href: string }[]; photo?: { src: ImageMetadata; alt: string; at?: string } };
+const { title, text, trail, photo } = Astro.props;
+---
+<header class:list={["i-top dark", { "with-photo": photo }]}>
+  {!photo && <Ground is="heart" at="top" />}
+  <div class="in">
+    <div class="i-top-words">
+      <Crumbs trail={trail} />
+      <h1>{title}</h1>
+      {text && <p class="lead">{text}</p>}
+      <slot />
+    </div>
+    {photo && <figure class="i-top-photo"><Shot src={photo.src} alt={photo.alt} at={photo.at} widths={[640, 1000, 1400, 1800]} sizes="(min-width: 64rem) 50vw, 100vw" eager /></figure>}
+  </div>
+</header>

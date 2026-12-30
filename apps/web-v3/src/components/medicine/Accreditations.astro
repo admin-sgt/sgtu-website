@@ -1,0 +1,46 @@
+---
+/**
+ * Recognition and what the National Medical Commission asks every medical college to publish, as one band: the marks move one way, the
+ * documents the other. Since a moving document is hard to find again, the list below holds them all in one place.
+ */
+import { Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { nmc } from "@/data/schools/medicine-details";
+import type { PartnersBlock } from "@/data/schools/types";
+import { here } from "@/medicine/pages";
+import { sized } from "./content";
+type Props = { block: PartnersBlock };
+const { block: b } = Astro.props;
+const marks = b.groups.flatMap((g) => g.items);
+const papers = [
+  ...nmc.groups.flatMap((g) => g.items.map((d) => ({ ...d, kind: g.title }))),
+  ...nmc.reports.flatMap((y) => y.items.map((d) => ({ href: d.href, label: `${d.label} ${y.year}`, kind: "Clinical material of the hospital" }))),
+  ...nmc.committees.map((d) => ({ ...d, kind: "Committees" })),
+];
+/** The kinds take turns, so that every part of the row shows several. */
+const kinds = [...new Set(papers.map((p) => p.kind))].map((k) => papers.filter((p) => p.kind === k));
+const mixed = Array.from({ length: Math.max(...kinds.map((k) => k.length)) }, (_, i) => kinds.flatMap((k) => k[i] ?? [])).flat();
+---
+<div class="in marks-head">
+  <h2 id={`${b.id}-title`}>{b.title}</h2>
+  <p>Who recognises the university, the college and its hospital, and the documents the National Medical Commission asks us to publish.</p>
+</div>
+<div class="marks-band">
+  <div class="drift" data-drift="48" tabindex="0" role="region" aria-label="Recognition">
+    <div class="drift-run"><ul role="list">{marks.map((m) => { const src = typeof m.logo === "object" && "format" in m.logo ? m.logo : undefined, s = src && sized(src, { area: 11500, widest: 176, tallest: 118 }); return <li class="mark">{src && s && <span><Image src={src} alt="" width={s.width} height={s.height} densities={[1, 2]} quality={92} loading="lazy" /></span>}<small>{m.name}</small></li>; })}</ul></div>
+  </div>
+  <div class="drift" data-drift="-48" tabindex="0" role="region" aria-label="Documents for the National Medical Commission">
+    <div class="drift-run"><ul role="list">{mixed.map((d) => <li class="paper"><a href={here(d.href)}><small>{d.kind}</small><strong>{d.label}</strong></a></li>)}</ul></div>
+  </div>
+</div>
+<div class="in marks-all" id="nmc">
+  <p class="acts"><a class="apply blue" href={here(nmc.page)}>Open the NMC page<Icon name="arrow-right" size={22} /></a>{b.links?.map((l) => <a class="way" href={l.href}>{l.label}</a>)}</p>
+  <details>
+    <summary>All {papers.length} NMC documents in one list<i aria-hidden="true"></i></summary>
+    <div class="open-text nmc-docs">
+      {nmc.groups.map((g) => <div><h3>{g.title}</h3><ul role="list">{g.items.map((d) => <li><a href={here(d.href)}>{d.label}</a></li>)}</ul></div>)}
+      <div><h3>Committees</h3><ul role="list">{nmc.committees.map((d) => <li><a href={d.href}>{d.label}</a></li>)}</ul></div>
+      <div class="months"><h3>Clinical material, month by month</h3>{nmc.reports.map((y) => <><p>{y.year}</p><ul role="list">{y.items.map((d) => <li><a href={d.href}>{d.label}</a></li>)}</ul></>)}</div>
+    </div>
+  </details>
+</div>

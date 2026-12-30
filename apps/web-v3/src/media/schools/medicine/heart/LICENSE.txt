@@ -1,0 +1,10 @@
+heart.bin, heart-still.webp, ../body/*.webp, ../organs/*.webp and ../plates/*.svg
+
+Adapted from BodyParts3D 4.0, (c) The Database Center for Life Science, licensed under
+CC Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+Source: https://lifesciencedb.jp/bp3d/ and https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
+
+What was changed: the parts of the heart were cut out, smoothed, joined into one surface and simplified, and light and shade were
+computed for it. The figure of the departments and the pictures of the organs were coloured, lit and labelled from the same models. The
+glass outline of the lungs was computed around their own airways and vessels; the outer ear, the block of skin and the female pelvic
+organs were modelled by hand. The drawings in the backgrounds are line drawings made from the same models. The credit line on the page must stay.

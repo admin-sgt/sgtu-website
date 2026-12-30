@@ -1,0 +1,17 @@
+---
+/** Events of the School: a photograph, the day and the name. `big`: the first one is the largest. */
+import Shot from "@/components/naturopathy/Shot.astro";
+import { media, written } from "@/components/naturopathy/content";
+import type { Story } from "@/data/schools/naturopathy";
+type Props = { items: Story[]; big?: boolean; level?: "h2" | "h3" };
+const { items, big = false, level: Name = "h3" } = Astro.props;
+---
+<ul role="list" class="i-cards" data-big={big ? "" : undefined} data-count={items.length}>
+  {items.map((s, i) => (
+    <li>
+      <span class="i-card-photo"><Shot src={media(s.photos[0])} alt="" at="50% 42%" widths={[440, 660, 880, 1280]} sizes={big && !i ? "(min-width: 64rem) 56vw, 92vw" : "(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 92vw"} /></span>
+      {s.date && <time datetime={s.date}>{written(s.date)}</time>}
+      <Name><a href={s.href}>{s.short}</a></Name>
+    </li>
+  ))}
+</ul>

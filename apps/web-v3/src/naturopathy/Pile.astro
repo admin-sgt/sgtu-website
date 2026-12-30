@@ -1,0 +1,9 @@
+---
+/** Books piled up, as on the shelf of the programme: a subject, or a paper to read, on each spine. */
+type Props = { title: string; items: (string | { label: string; href: string })[]; from?: number };
+const { title, items, from = 0 } = Astro.props;
+---
+<div class="year">
+  <h2>{title}</h2>
+  <ul role="list">{items.map((x, i) => { const dx = (i * 53) % 23; return <li style={`--dx:${dx}px;--dw:${dx + ((i * 37) % 41)}px;--d:${from + items.length - 1 - i}`}>{typeof x === "string" ? x : <a href={x.href}>{x.label}</a>}</li>; })}</ul>
+</div>

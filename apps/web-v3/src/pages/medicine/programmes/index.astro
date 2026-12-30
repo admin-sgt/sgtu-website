@@ -1,0 +1,30 @@
+---
+/** All 34 programmes side by side, by what one has already finished. */
+import { scholarshipPolicyUrl } from "@/data/admissions";
+import { groups } from "@/data/schools/medicine-programmes";
+import { live } from "@/data/site";
+import { media } from "@/components/medicine/content";
+import { PROGRAMMES, programmePages, routes } from "@/medicine/programmes";
+import ProgrammeRows from "@/medicine/ProgrammeRows.astro";
+import Shell from "@/medicine/Shell.astro";
+import Top from "@/medicine/Top.astro";
+import Way from "@/medicine/Way.astro";
+const photo = media("photos", "student-doctors");
+---
+<Shell title="Programmes" name="Programmes" description="All 34 programmes of the Faculty of Medicine & Health Sciences, SGT University, Gurugram, side by side: MBBS, MD, MS, Medical M.Sc., MPH and Ph.D., with duration, fee, seats and eligibility." path={PROGRAMMES} photo={photo}>
+  <Top title="Compare the programmes" text="All 34, from the MBBS to the Ph.D., by what you have already finished." photo={{ src: photo, alt: "Three students of the faculty in white coats", at: "50% 30%" }} />
+  {routes.map((r, i) => (
+    <section class:list={["part", i % 2 ? "pale" : "white"]} id={r.id} aria-labelledby={`${r.id}-title`}>
+      <div class="in">
+        <h2 id={`${r.id}-title`}>{r.from}</h2>
+        {r.to.map((id) => { const g = groups.find((x) => x.id === id)!; return (
+          <div class="i-degree">
+            <header class="i-line"><h3>{g.label} <span>{g.title}</span></h3>{g.apply && <Way href={live(g.apply.href)} label={g.apply.label} />}</header>
+            <ProgrammeRows items={programmePages.filter((p) => p.group === id)} />
+          </div>
+        ); })}
+      </div>
+    </section>
+  ))}
+  <div class="white i-foot"><div class="in acts"><Way href={scholarshipPolicyUrl} label="Scholarship policy 2026-27 (PDF)" /></div></div>
+</Shell>

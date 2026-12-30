@@ -1,0 +1,20 @@
+---
+/** The end of the page: the way to apply, and every way to reach the School. */
+import Icon from "@/components/Icon.astro";
+import { contact as office } from "@/data/admissions";
+import { contact as c, hero } from "@/data/schools/naturopathy";
+import { site } from "@/data/site";
+---
+<div class="in closing-in">
+  <div>
+    <h2 id="contact-title">{c.title}</h2>
+    <p class="lead">{c.text}</p>
+    <a class="apply" href={hero.apply}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>
+  </div>
+  <ul role="list" class="desk">
+      <li><Icon name="phone" size={22} /><p><a href={site.tollFreeHref}>{site.tollFree}</a><span>Admissions, toll-free. {office.hours}</span></p></li>
+      <li><Icon name="whatsapp" size={22} /><p><a href={site.whatsapp} rel="noopener">WhatsApp</a><span>Chat with a counsellor</span></p></li>
+      <li><Icon name="mail" size={22} /><p><a href={`mailto:${c.email}`}>{c.email}</a><span>Admissions by email</span></p></li>
+      <li><Icon name="map-pin" size={22} /><p><a href={site.directionsUrl} rel="noopener">{c.place}</a><span><a href={site.mapUrl}>Campus map (PDF)</a></span></p></li>
+  </ul>
+</div>

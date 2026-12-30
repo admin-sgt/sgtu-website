@@ -1,0 +1,21 @@
+---
+/**
+ * The twelve teachers. Their portraits stand at the edge of a dark pool, and the water gives them back; the row goes on by itself, five at a time on a
+ * wide screen. The portraits are as they were taken.
+ */
+import Icon from "@/components/Icon.astro";
+import { faculty } from "@/data/schools/naturopathy";
+import { media } from "./content";
+import Shot from "./Shot.astro";
+---
+<div class="in side"><h2 id="faculty-title">{faculty.title}</h2><a class="way" href={faculty.href}>All teachers<Icon name="arrow-right" size={18} /></a></div>
+<div class="flow people" data-flow="34" role="group" aria-labelledby="faculty-title">
+  <div class="flow-run">
+    <ul role="list">{faculty.people.map((p) => (
+      <li><a href={p.href}>
+        <span class="stands"><span class="lens"><Shot src={media(p.file)} alt="" at={p.at} widths={[260, 520]} sizes="(min-width: 64rem) 18vw, (min-width: 40rem) 30vw, 60vw" /></span></span>
+        <strong>{p.name}</strong><span class="role">{p.role}</span>
+      </a></li>
+    ))}</ul>
+  </div>
+</div>

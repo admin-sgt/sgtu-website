@@ -1,0 +1,61 @@
+---
+/** All thirteen programmes side by side, in the order in which one can take them: by what one has already. */
+import Icon from "@/components/Icon.astro";
+import { scholarshipPolicyUrl } from "@/data/admissions";
+import { site } from "@/data/site";
+import tree from "@/media/schools/pharmacy/molecule/tree.webp";
+import Shell from "@/pharmacy/Shell.astro";
+import Top from "@/pharmacy/Top.astro";
+import { programmePages, PROGRAMMES, routes, type Programme } from "@/pharmacy/programmes";
+const masters = programmePages.filter((p) => p.degree === "M.Pharm.");
+/** From the faculty's answer to "What is the difference between D.Pharm., B.Pharm. and Pharm.D.?" */
+const three = [
+  { id: "pharmacy-diploma-in-pharmacy", name: "D.Pharm.", years: "2 years", text: "Basic pharmacy education that prepares students for entry-level pharmacy practice, subject to the applicable registration requirements." },
+  { id: "pharmacy-b-pharm", name: "B.Pharm.", years: "4 years", text: "Broader knowledge of medicines, pharmaceutical sciences, manufacturing, quality control, regulatory affairs and pharmacy practice, with a wider range of career and higher-study options." },
+  { id: "pharmacy-phd-in-pharm-d", name: "Pharm.D.", years: "6 years", text: "A professional doctoral programme with a strong focus on clinical pharmacy and patient care, and substantial clinical and hospital exposure." },
+].map((t) => ({ ...t, href: programmePages.find((p) => p.id === t.id)!.href }));
+const names = (p: Programme) => p.subjects.flatMap((s) => s.items).slice(0, 3).map((s) => (typeof s === "string" ? s : s.name)).join(", ");
+---
+<Shell title="Compare the programmes" name="Programmes" description="All 13 programmes of the Faculty of Pharmacy at SGT University, Gurugram, side by side: D.Pharm., B.Pharm., M.Pharm., Pharm.D. and Ph.D., with duration, fee, places and the marks each asks for." path={PROGRAMMES} photo={programmePages[0].photo}>
+  <Top title="Compare the programmes" text="Thirteen programmes from Diploma to Ph.D., by what you have already." photo={{ src: tree, alt: "" }} />
+  <div class="part i-compare">
+    <div class="in">
+      {routes.map((r) => (
+        <section class="route" id={r.id} aria-labelledby={`${r.id}-title`}>
+          <header><h2 id={`${r.id}-title`}>{r.title}</h2><p>{r.text}</p></header>
+          <table>
+            <thead><tr><th scope="col">Programme</th><th scope="col">Duration</th><th scope="col">Fee a year</th><th scope="col">Places a year</th><th scope="col">Marks asked for</th></tr></thead>
+            <tbody>
+              {r.items.map((p) => (
+                <tr>
+                  <th scope="row"><a href={p.href}>{p.title}</a></th>
+                  <td data-label="Duration">{p.duration}</td>
+                  <td data-label="Fee a year"><b>{p.fee}</b></td>
+                  <td data-label="Places a year">{p.intake ?? <span class="none" title="Not given on the programme’s page">Ask admissions</span>}</td>
+                  <td data-label="Marks asked for">{p.marks}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+      <p class="i-note">* The faculty lists this programme with an asterisk. Please confirm its current approval and admission status with Admissions on <a href={site.tollFreeHref}>{site.tollFree}</a>.</p>
+      <p class="ways"><a class="way" href={scholarshipPolicyUrl}>Scholarship policy (PDF)<Icon name="download" size={18} /></a></p>
+    </div>
+  </div>
+  <section class="part three" aria-labelledby="three-title">
+    <div class="in">
+      <h2 id="three-title">D.Pharm., B.Pharm. or Pharm.D.?</h2>
+      <ol role="list">{three.map((t) => <li><h3><a href={t.href}>{t.name}</a><small>{t.years}</small></h3><p>{t.text}</p></li>)}</ol>
+    </div>
+  </section>
+  <section class="part masters" aria-labelledby="masters-title">
+    <div class="in">
+      <h2 id="masters-title">Seven ways to take the M.Pharm.</h2>
+      <table>
+        <thead><tr><th scope="col">Specialisation</th><th scope="col">You study, among others</th><th scope="col">It leads to</th></tr></thead>
+        <tbody>{masters.map((p) => <tr><th scope="row"><a href={p.href}>{p.short}</a></th><td data-label="You study, among others">{names(p)}</td><td data-label="It leads to">{p.jobs.slice(0, 3).join(", ")}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+</Shell>
