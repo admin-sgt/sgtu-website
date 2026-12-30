@@ -51,7 +51,8 @@ export const pharmacySchool: School = {
       kind: "careers",
       id: "careers",
       title: "Companies that recruit our students",
-      recruiters: ["Alembic", "Apollo Hospitals", "Belco Pharma", "Belco", "Cadila Pharmaceuticals", "Dabur", "GSK", "Mankind", "NextGen Pharma", "Ozone Pharmaceuticals", "Pharma Synth", "Radicura", "Religare Health Insurance", "Sun Pharma", "Systopic"],
+      /** Largest company first (its own yearly revenue, looked up in December 2026; small private firms by estimate). The row under the hero shows them in this order. */
+      recruiters: ["GSK", "Sun Pharma", "Apollo Hospitals", "Mankind", "Dabur", "Religare Health Insurance", "Alembic", "Cadila Pharmaceuticals", "Systopic", "Ozone Pharmaceuticals", "Belco Pharma", "Radicura", "NextGen Pharma", "Pharma Synth", "Belco"],
     },
     {
       kind: "intro",
@@ -268,7 +269,7 @@ export const pharmacySchool: School = {
         { q: "Does SGT provide internship opportunities?", a: "Yes. Students get internship and practical exposure through hospitals, research organizations and pharmaceutical companies, helping them gain real-world experience." },
         { q: "What are the career options after B.Pharm.?", a: "Students can work in hospitals, community pharmacy, pharmaceutical companies, research and clinical research. Job roles include Pharmacist, Quality Control Executive and Medical Representative. They can also explore government jobs, higher studies and teaching.\nLeading recruiters are Cipla, Sun Pharma, Dr. Reddy’s, Lupin and Mankind Pharma etc." },
         { q: "Is Pharmacy only about working in a medical shop?", a: "No. Pharmacy is not limited to medical shops. Students can work in hospitals, pharmaceutical companies, research, quality control, clinical research, government jobs and more." },
-        { q: "What package can I expect after completing B.Pharm.?", a: "It depends on the job role and company. Fresh B.Pharm. graduates can generally start around ₹2.5–4.5 LPA, with better opportunities and salary growth as they gain experience and skills." },
+        { q: "What package can I expect after completing B.Pharm.?", a: "It depends on the job role and company. The median salary of our placed graduates of 2024–25 was ₹4.2 lakh a year after B.Pharm. and ₹5.5 lakh after M.Pharm. (NIRF 2026 submission); the highest package was ₹7.5 lakh. Salaries grow with experience and skills." },
         { q: "Does SGT University offer scholarships for Pharmacy students?", a: "Yes, SGT University offers scholarships based on eligibility criteria. Students can check the applicable scholarship scheme at the time of admission." },
         { q: "What documents are required for admission to Pharmacy?", a: "Students generally need their Class 10th and 12th mark sheets/certificates, ID proof, passport-size photographs and other documents as required by the University." },
         { q: "What types of Pharmacy laboratories are available?", a: "The Pharmacy facilities include areas related to Industrial Pharmacy, Organic Synthesis, Molecular Modelling & Bio-informatics, Phytopharmaceutical research and Neuropharmacology, along with other subject-specific practical laboratories." },

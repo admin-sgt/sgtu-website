@@ -1,0 +1,45 @@
+---
+/** Where students have gone, what former students say, and how the faculty prepares them. The official site gives no figures and no posts. */
+import Card from "@/ayurveda/Card.astro";
+import { articles } from "@/ayurveda/articles";
+import { HOSPITAL } from "@/ayurveda/pages";
+import Shell from "@/ayurveda/Shell.astro";
+import Top from "@/ayurveda/Top.astro";
+import Way from "@/ayurveda/Way.astro";
+import Companies from "@/components/ayurveda/Companies.astro";
+import { media } from "@/components/ayurveda/content";
+import Ground from "@/components/ayurveda/Ground.astro";
+import Shot from "@/components/ayurveda/Shot.astro";
+import { ayurvedaSchool } from "@/data/schools/ayurveda";
+import { bams } from "@/data/schools/ayurveda-details";
+import type { CardsBlock, CareersBlock, FaqBlock } from "@/data/schools/types";
+const careers = ayurvedaSchool.sections.find((s): s is CareersBlock => s.kind === "careers")!, alumni = ayurvedaSchool.sections.find((s): s is CardsBlock => s.kind === "cards")!, faq = ayurvedaSchool.sections.find((s): s is FaqBlock => s.kind === "faq")!;
+const says = faq.items.find((f) => /placements/.test(f.q))!.a.replace(/^Yes\. /, "");
+const ready = ["mou-signing-sgt-university-uma-ivf-guest-lecture", "empowering-innovation-in-wellness-and-entrepreneurship", "workshop-on-ayurpreneurship"].map((slug) => { const a = articles.find((x) => x.slug === slug); if (!a) throw new Error(`No report ${slug}`); return a; });
+const photo = media("photos", "Bachelor-of-Ayurvedic-Medicine-and-Surgery.webp");
+---
+<Shell title="Placements" name="Placements" description="Companies and institutions that students of Ayurveda at SGT University, Gurugram, have gone to, careers after BAMS, and what former students say." path="/ims/placements" photo={photo}>
+  <Top title="After BAMS" text={says} />
+  <section class="paper i-gone" aria-labelledby="gone-title"><h2 class="in" id="gone-title">{careers.title}</h2><Companies block={{ ...careers, id: "companies" }} /></section>
+  <section class="part paper" aria-labelledby="careers-title">
+    <div class="in i-surgery">
+      <figure><Shot src={photo} alt="A teacher guiding a student who is looking through a microscope" at="62% 40%" widths={[480, 760, 1000]} sizes="(min-width: 64rem) 38vw, 92vw" /></figure>
+      <div>
+        <h2 id="careers-title">What you can become</h2>
+        <ul class="trades" role="list">{bams.careers.map((c) => <li>{c}</li>)}</ul>
+        <p class="i-after">The degree ends with one year of compulsory internship.</p>
+        <p class="i-ways"><Way href={HOSPITAL} label="The teaching hospital" /></p>
+      </div>
+    </div>
+  </section>
+  <section class="part paper sage" aria-labelledby="ready-title">
+    <div class="in"><h2 id="ready-title">On the way to practice</h2><ul class="i-cards" role="list">{ready.map((a) => <Card title={a.title} date={a.date} href={a.href} photo={a.photo} poster={a.poster} />)}</ul></div>
+  </section>
+  <section class="part dark" aria-labelledby="said-title">
+    <Ground is="neem" />
+    <div class="in i-said">
+      <h2 id="said-title">{alumni.title}</h2>
+      <ul role="list">{alumni.items.map((q) => <li><figure><blockquote>{q.text.split("\n").map((t) => <p>{t}</p>)}</blockquote><figcaption><strong>{q.title}</strong>{q.meta}</figcaption></figure></li>)}</ul>
+    </div>
+  </section>
+</Shell>

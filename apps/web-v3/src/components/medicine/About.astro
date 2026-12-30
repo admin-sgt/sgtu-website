@@ -7,7 +7,7 @@
 import type { IntroBlock } from "@/data/schools/types";
 import { academic, bodily } from "@/data/schools/medicine-details";
 import { faculty } from "@/data/schools/medicine-people";
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import Ground from "./Ground.astro";
 import { media, model } from "./content";
 import Shot from "./Shot.astro";
@@ -49,7 +49,7 @@ const more: Record<string, { file: string; note: string }> = {
   <div class="slide" data-seen>
     <p class="slide-label"><strong>{founded!.value}</strong><span>{founded!.label}</span><small>{founded!.note}</small></p>
     <ul role="list" class="slide-glass">
-      {numbers.map((s) => { const m = more[s.label]; return <li>{m && <span class="specimen"><Image src={model("specimens", m.file)} alt="" widths={[300, 480, 720]} sizes="15rem" quality={84} loading="lazy" /></span>}<p><strong>{s.value}</strong><span>{s.label}</span><small>{m?.note ?? s.note}</small></p></li>; })}
+      {numbers.map((s) => { const m = more[s.label]; return <li>{m && <span class="specimen"><Picture src={model("specimens", m.file)} alt="" widths={[300, 480, 720]} sizes="15rem" quality={64} formats={["avif"]} fallbackFormat="webp" loading="lazy" /></span>}<p><strong>{s.value}</strong><span>{s.label}</span><small>{m?.note ?? s.note}</small></p></li>; })}
     </ul>
   </div>
   <p class="slide-key">Count the cells: there is one for every programme, department, teacher and bed.</p>

@@ -25,7 +25,7 @@ const { title, description, path, trail = [], name, photo, about = [], jumps, ac
 const long = title.length > 40;
 ---
 <Base title={long ? title : `${title}, School of Design`} description={description} path={path} index>
-  <PageSeo slot="head" path={path} crumbs={[{ label: "School of Design", href: "/design" }, ...trail]} name={name} photo={photo} about={about} />
+  <PageSeo slot="head" path={path} crumbs={[{ label: "School of Design", href: "/fashion" }, ...trail]} name={name} photo={photo} about={about} />
   <div class="sod in" id="top" data-act={act}>
     <Bar path={path} jumps={jumps} />
     <slot />

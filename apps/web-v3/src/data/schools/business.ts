@@ -1,5 +1,5 @@
 /**
- * School of Commerce and Management, /business.
+ * School of Commerce and Management, /cm.
  *
  * Checked 28 Dec 2026 against the school's own pages, sgtuniversity.ac.in/cm (home,
  * about, all 16 programmes, faculty, journal, news), its 2026 undergraduate brochure
@@ -54,7 +54,7 @@ export const businessSchool: School = {
     text: "BBA, B.Com., MBA and Ph.D. in Gurugram, with MBAs shaped by Deloitte, KPMG in India and SGT Hospital, and exchanges with universities in the UK, the US and Malaysia.",
     // From the official MBA brochure (gbs.pdf), which the school's own MBA pages link to and the Global Business School shares.
     photo: { src: hero, alt: "Eight students in SGT blazers smile at the camera, two of them with laptops in their arms" },
-    badges: ["MBAs with Deloitte and KPMG in India", "Partners in 23 countries", "NAAC A+ university"],
+    badges: ["MBAs with Deloitte and KPMG in India"],
   },
   sections: [
     {
@@ -227,12 +227,14 @@ export const businessSchool: School = {
         { name: "Sarvesh Yadav", role: "Co-founder and Director", org: "True Asset Consultancy" },
         { name: "Abhishek", role: "Deputy Manager", org: "Max Healthcare" },
       ],
+      /** Largest company first (its own yearly revenue, looked up in December 2026; small private firms by estimate). The row under the hero shows them in this order. The companies our alumni work for are in it too. */
       recruiters: [
-        "Deloitte", "Amazon", "KPMG", "Accenture", "IBM", "Grant Thornton", "TCS", "Wipro",
-        "IDFC First Bank", "HCL", "CK Birla Group", "Medanta", "DLF", "Artemis Hospitals", "Paytm", "Cvent",
-        "Fortis", "Tech Mahindra", "M3M", "Max Healthcare", "BYJU'S", "Cipla", "SMC", "Paras Health",
-        "Nagarro", "Berger Paints", "Park Hospital", "vivo", "NSIC", "Urban Company", "QRG Health City", "Concentrix",
-        "Rivigo", "IndiaMART", "Kohinoor Hospital", "Indiabulls", "HikeEdu", "Learning Routes", "Lido", "SRVA Education",
+        "Amazon", "Deloitte", "Accenture", "IBM", "KPMG", "TCS", "vivo", "HCL",
+        "Wipro", "Concentrix", "Grant Thornton", "Tech Mahindra", "IDFC First Bank", "Cipla", "CK Birla Group", "Berger Paints",
+        "Max Healthcare", "Nagarro", "Fortis", "Paytm", "DLF", "Indiabulls", "Cvent", "Medanta",
+        "NSIC", "M3M", "SMC", "Park Hospital", "Paras Health", "IndiaMART", "Urban Company", "Artemis Hospitals",
+        "BYJU'S", "Ministry of Electronics & IT", "Experion", "Rivigo", "QRG Health City", "Khatabook", "Kohinoor Hospital", "Learning Routes",
+        "HikeEdu", "PROS Healthcare", "Lido", "SRVA Education", "True Asset Consultancy",
       ],
       links: [
         { label: "Corporate Resource Centre", href: placementsUrl },

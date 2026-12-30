@@ -7,11 +7,11 @@
 import { Picture } from "astro:assets";
 import { mission, vision } from "@/data/schools/pharmacy-details";
 import type { IntroBlock } from "@/data/schools/types";
-import innovation from "@/media/schools/pharmacy/molecule/aim-innovation.webp";
-import integrity from "@/media/schools/pharmacy/molecule/aim-care.webp";
-import leadership from "@/media/schools/pharmacy/molecule/aim-leadership.webp";
-import partnerships from "@/media/schools/pharmacy/molecule/aim-partnerships.webp";
-import training from "@/media/schools/pharmacy/molecule/aim-training.webp";
+import innovation from "@/media/schools/pharmacy/molecule/aim-innovation-clear.webp";
+import integrity from "@/media/schools/pharmacy/molecule/aim-care-clear.webp";
+import leadership from "@/media/schools/pharmacy/molecule/aim-leadership-clear.webp";
+import partnerships from "@/media/schools/pharmacy/molecule/aim-partnerships-clear.webp";
+import training from "@/media/schools/pharmacy/molecule/aim-training-clear.webp";
 import market from "@/media/schools/pharmacy/molecule/market.webp";
 import { media, typeset } from "./content";
 import Facts from "./Facts.astro";
@@ -45,11 +45,11 @@ const aims = [
     </details>
   </div>
   <div class="about-view">
-    <figure class="about-student" data-slides><Picture src={media("photos", "about-student.webp")!} alt="A pharmacy student in the laboratory, with others at work behind" formats={formats} quality={90} loading="lazy" />
-      <Picture src={media("programmes", "m-pharmacy-pharmacognosy-inner.webp")!} alt="A smiling student in a white coat beside a microscope" formats={formats} quality={90} loading="lazy" />
-      <Picture src={media("programmes", "m-pharma-pharmaceuticals-inner.webp")!} alt="A student in a white coat, looking up from work in the laboratory" formats={formats} quality={90} loading="lazy" /></figure>
+    <figure class="about-student" data-slides><Picture src={media("photos", "about-student.webp")!} alt="A pharmacy student in the laboratory, with others at work behind" formats={formats} quality={68} loading="lazy" />
+      <Picture src={media("programmes", "m-pharmacy-pharmacognosy-inner.webp")!} alt="A smiling student in a white coat beside a microscope" formats={formats} quality={68} loading="lazy" />
+      <Picture src={media("programmes", "m-pharma-pharmaceuticals-inner.webp")!} alt="A student in a white coat, looking up from work in the laboratory" formats={formats} quality={68} loading="lazy" /></figure>
     <figure class="about-scope">
-      <Picture src={media("photos", "about-microscope.webp")!} alt="A microscope" formats={formats} quality={90} loading="lazy" />
+      <Picture src={media("photos", "about-microscope.webp")!} alt="A microscope" formats={formats} quality={68} loading="lazy" />
       <svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="105" pathLength="120" /><path d="M110 0V12M110 208V220M0 110H12M208 110H220" /></svg>
     </figure>
   </div>
@@ -57,7 +57,7 @@ const aims = [
     <div class="about-rest about-market">
       {g && (
         <div class="growth" aria-hidden="true">
-          <Picture src={market} alt="" formats={["webp"]} widths={[700, 1400]} sizes="(min-width: 48rem) 26rem, 88vw" quality={90} loading="lazy" />
+          <Picture src={market} alt="" formats={formats} widths={[700, 1000, 1400]} sizes="(min-width: 48rem) 26rem, 88vw" quality={68} loading="lazy" />
           <p><b>{g[0]}</b><span>USD billion, approx.</span></p>
           <p><b>{g[1]}</b><span>USD billion by {g[2]}</span></p>
         </div>
@@ -67,13 +67,13 @@ const aims = [
   ); })()}
 </div>
 <div class="belief dark">
-  <div class="belief-photo"><Picture src={media("photos", "lab-pharmacology-1.webp")!} alt="A student looking through a microscope" formats={formats} widths={[640, 960, 1440, 2000]} sizes="(min-width: 64rem) 68vw, 100vw" quality={86} loading="lazy" /></div>
+  <div class="belief-photo"><Picture src={media("photos", "lab-pharmacology-1.webp")!} alt="A student looking through a microscope" formats={formats} widths={[640, 960, 1440, 2000]} sizes="(min-width: 64rem) 68vw, 100vw" quality={62} loading="lazy" /></div>
   <div class="in vision"><h3>Vision</h3><p><strong>{aim}</strong>{purpose && <> <span>{purpose}</span></>}</p></div>
   <div class="in mission">
     <h3>Mission</h3>
     <ul role="list">{mission.map((text, i) => { const a = aims[i]; return (
       <li>
-        {a && <div class="aim" data-shell={a.shell}><Picture src={a.src} alt={a.alt} formats={formats} widths={[280, 420, 720]} sizes="(min-width: 64rem) 17vw, 9rem" quality={88} loading="lazy" /><b aria-hidden="true">{a.word}</b></div>}
+        {a && <div class="aim" data-shell={a.shell}><Picture src={a.src} alt={a.alt} formats={formats} widths={[280, 420, 720]} sizes="(min-width: 64rem) 17vw, 9rem" quality={68} loading="lazy" /><b aria-hidden="true">{a.word}</b></div>}
         <p>{text}</p>
       </li>
     ); })}</ul>

@@ -1,0 +1,187 @@
+---
+/** One programme: what it is, what is studied and when, where it is practised, what it costs, how to get in and what it leads to. */
+import Icon from "@/components/Icon.astro";
+import { Picture } from "astro:assets";
+import Faq from "@/components/business/Faq.astro";
+import Go from "@/components/business/Go.astro";
+import Still from "@/components/business/Still.astro";
+import wood from "@/media/schools/business/room/table.webp";
+import { scholarshipPolicyUrl } from "@/data/admissions";
+import { site } from "@/data/site";
+import type { FaqBlock } from "@/data/schools/types";
+import Shell from "@/business/Shell.astro";
+import Crumbs from "@/business/Crumbs.astro";
+import Framed from "@/business/Framed.astro";
+import Table from "@/business/Table.astro";
+import { programmePages } from "@/business/programmes";
+
+export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const trail = [{ label: "Programmes", href: "/cm/programmes" }];
+const phd = p.level === "phd", master = p.level === "pg";
+const short = p.degree === "BBA-MBA" ? "Integrated" : p.subject;
+const title = `${p.degree} ${short}`;
+const jumps = [
+  { id: "study", label: phd ? "Research fields" : "What you study" },
+  { id: "outcomes", label: "What you leave with" },
+  { id: "practice", label: "In practice" },
+  ...(p.stages ? [{ id: "stages", label: "Course work to viva" }] : []),
+  { id: "fees", label: phd ? "Fees" : "Fees and scholarships" },
+  { id: "apply", label: "How to apply" },
+  { id: "careers", label: "Careers" },
+  { id: "faq", label: "Questions" },
+];
+const facts = [
+  { term: "Length", text: p.length },
+  { term: "Fee", text: `${p.fee} ${p.feePer}` },
+  { term: "To get in", text: p.entry },
+];
+/** The plan has a column for each year, two semesters deep; a course of two years, or one with only two published, a column for each semester. */
+const terms = p.terms?.map((items, i) => ({ n: i + 1, items }));
+const flat = !!terms && terms.length <= 4;
+const years = terms ? Array.from({ length: Math.ceil(terms.length / 2) }, (_, i) => ({ n: i + 1, maybe: !!p.maybe && i >= p.years - p.maybe, terms: terms.slice(2 * i, 2 * i + 2) })) : [];
+const s = p.scholarship;
+const others = programmePages.filter((o) => o.id !== p.id).sort((a, b) => +(b.level === p.level) - +(a.level === p.level));
+const faq: FaqBlock = { kind: "faq", id: "faq", kicker: "Questions", title: "Before you *apply*.", items: p.faq };
+const about = [
+  {
+    "@type": "Course", name: p.name, description: p.overview, url: new URL(p.href, Astro.site).href, provider: { "@id": `${new URL("/cm", Astro.site).href}#school` },
+    educationalCredentialAwarded: p.degree, coursePrerequisites: p.apply.join("; "), teaches: p.areas ?? p.terms!.flat(), ...(!phd && { timeRequired: `P${p.years - (p.maybe ?? 0)}Y` }),
+  },
+  { "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Shell title={title} name={title} description={`${p.name} at SGT University, Gurugram. ${p.length}, ${p.fee} ${p.feePer}. Subjects, fees, scholarships and careers.`} path={p.href} trail={trail} photo={p.photo.src} about={about} jumps={jumps}>
+  <section class="prog" aria-labelledby="degree">
+    <div class="in prog-in">
+      <div class="prog-words">
+        <Crumbs trail={trail} />
+        <h1 id="degree" class:list={{ long: short.length > 26 }}><small>{p.degree}</small> {short}</h1>
+        <p class="lead">{p.overview}</p>
+        <dl class="prog-facts">{facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+        <a class="act" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={20} /></a>
+      </div>
+      <Framed src={p.photo.src} alt={p.photo.alt} title={p.degree} text={p.duration.startsWith("As per") ? "Doctoral research" : p.duration} />
+    </div>
+    <Table />
+  </section>
+
+  <section id="study" class="part i-study" aria-labelledby="study-title">
+    <div class="in">
+      <header class="head">
+        <h2 id="study-title">{p.studyTitle}</h2>
+        <p class="lead">{p.study}</p>
+      </header>
+      {terms && (
+        <div class:list={["sheet", { flat }]} data-years={years.length}>
+          {years.map((y) => (
+            <section aria-label={`Year ${y.n}`}>
+              <h3 data-maybe={y.maybe || undefined}>Year {y.n}{y.maybe && <span>Optional, for Honours</span>}</h3>
+              {y.terms.map((t) => <div><h4>Semester {t.n}</h4><ul>{t.items.map((x) => <li>{x}</li>)}</ul></div>)}
+            </section>
+          ))}
+        </div>
+      )}
+      {p.areas && <ul class="areas">{p.areas.map((x) => <li>{x}</li>)}</ul>}
+      {p.termsNote && <p class="small">{p.termsNote}</p>}
+      {p.electives && (
+        <div class="fields">
+          <h3>Choose two specialisations</h3>
+          <dl>{p.electives.map((e) => <div><dt>{e.name}</dt><dd>{e.papers.join(", ")}</dd></div>)}</dl>
+        </div>
+      )}
+      {p.tools && <div class="tools"><h3>Tools you’ll use</h3><ul>{p.tools.map((t) => <li>{t}</li>)}</ul></div>}
+    </div>
+  </section>
+
+  <section id="outcomes" class="part i-outcomes" aria-labelledby="outcomes-title">
+    <div class="in">
+      <h2 id="outcomes-title">What you leave with</h2>
+      <ul>{p.outcomes.map((o) => <li>{o}</li>)}</ul>
+    </div>
+  </section>
+
+  <section id="practice" class="part i-practice" aria-labelledby="practice-title">
+    <div class="in">
+      <h2 id="practice-title">In practice</h2>
+      <ul>
+        {p.work.map((w) => (
+          <li>
+            <Picture src={w.photo} alt="" formats={["avif", "webp"]} widths={[320, 512, 800, 1100].filter((x) => x <= w.photo.width)} sizes="(min-width: 64rem) 30vw, 92vw" loading="lazy" />
+            <h3><a href={w.href}>{w.title}</a></h3>
+            <p>{w.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {p.stages && (
+    <section id="stages" class="part i-stages" aria-labelledby="stages-title">
+      <div class="in">
+        <h2 id="stages-title">From course work to viva</h2>
+        <ol class="milestones">{p.stages.map((x) => <li><h3>{x.term}</h3><p>{x.text}</p></li>)}</ol>
+      </div>
+    </section>
+  )}
+
+  <section id="fees" class="part i-fees" aria-labelledby="fees-title">
+    <div class="in">
+      <h2 id="fees-title">{phd ? "Fees" : "Fees and scholarships"}</h2>
+      <div class="account">
+        <p class="account-fee"><strong>{p.fee}</strong> {p.feePer}</p>
+        <dl>{p.account.map((a) => <div class:list={{ total: a.total }}><dt>{a.term}</dt><dd>{a.sum}</dd></div>)}</dl>
+        <p class="small">Totals are at the current fee, before any scholarship. Ask admissions about hostel, transport and examination charges.</p>
+      </div>
+      <div class="waivers">
+        <h3>{phd ? "Fee concessions" : "Merit scholarship, 2026-27 policy"}</h3>
+        <p>{s.by}</p>
+        <ul>{s.slabs.map((b) => <li><p><span>{b.marks}</span><strong>{b.waiver}% off</strong></p><i data-part={b.waiver} aria-hidden="true"></i></li>)}</ul>
+        <p class="small">{s.note}</p>
+        {s.others && (
+          <details>
+            <summary>Other waivers, from sport to siblings</summary>
+            <dl>{s.others.map((o) => <div><dt>{o.text}</dt><dd>{o.term}</dd></div>)}</dl>
+            <p class="small">Unless it says otherwise, each is given once, at admission. You can hold one scholarship at a time, and get the highest you qualify for.</p>
+          </details>
+        )}
+        {!phd && <Go href={scholarshipPolicyUrl} label="Scholarship policy (PDF)" />}
+      </div>
+    </div>
+  </section>
+
+  <section id="apply" class="part i-apply" aria-labelledby="apply-title">
+    <div class="in">
+      <div class="who">
+        <h2 id="apply-title">Who can apply</h2>
+        <ul>{p.apply.map((a) => <li>{a}</li>)}</ul>
+      </div>
+      <div class="how">
+        <h3>How to apply</h3>
+        <ol class="milestones">{p.steps.map((x) => <li><h4>{x.term}</h4><p>{x.text}</p></li>)}</ol>
+        <a class="act" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={20} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="careers" class="part i-careers" aria-labelledby="careers-title">
+    <div class="in">
+      <h2 id="careers-title">Whose name plate could be yours</h2>
+    </div>
+    <div class="plates">
+      <Still wide={wood} narrow={wood} sizes={["max(100vw, 120rem)", "80rem"]} widths={[[1353, 2706], [1353, 2706]]} />
+      <ul class="in">{p.careers.map((c) => <li>{c}</li>)}</ul>
+    </div>
+    <div class="in goes"><Go href="/cm/placements" label="Where our students have gone" /></div>
+  </section>
+
+  <section id="faq" class="part p-faq" aria-labelledby="faq-title"><Faq block={faq} /></section>
+
+  <nav class="part i-others" aria-labelledby="more-title">
+    <div class="in">
+      <h2 id="more-title">{master ? "Other MBAs, and more" : "Other programmes"}</h2>
+      <ul>{others.map((o) => <li><a href={o.href}><span>{o.degree}</span><strong>{o.degree === "BBA-MBA" ? "Integrated" : o.subject}</strong><em>{o.duration.startsWith("As per") ? "Doctoral" : o.duration}</em></a></li>)}</ul>
+      <Go href="/cm/programmes" label="Compare all sixteen" />
+    </div>
+  </nav>
+</Shell>

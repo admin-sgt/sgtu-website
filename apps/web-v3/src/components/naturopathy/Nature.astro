@@ -8,7 +8,7 @@ import { Picture } from "astro:assets";
 import { nature } from "@/data/schools/naturopathy";
 import { media } from "./content";
 const shade = media("nature/ledge.webp"), sun = media("nature/ledge-sun.webp");
-const look = { widths: [1200, 1800, shade.width], sizes: "(min-width: 64rem) 100vw, (min-width: 40rem) 220vw, 420vw", formats: ["avif"] as ["avif"], fallbackFormat: "webp" as const, quality: 76, loading: "lazy" as const };
+const look = { widths: [1200, 1800, shade.width], sizes: "(min-width: 64rem) 100vw, (min-width: 40rem) 220vw, 420vw", formats: ["avif"] as ["avif"], fallbackFormat: "webp" as const, quality: 60, loading: "lazy" as const };
 ---
 <div class="ledge">
   <div class="nature-head">

@@ -1,10 +1,12 @@
 /**
- * What moves on /naturopathy. The sculpture breathes in the hero (sculpture.ts); the way of learning goes past with the page's scroll; the
- * news go past in the same way, pictures take turns, books are piled up, two rows go sideways and the alumni change places. Whatever moves by itself stops
+ * What moves on /fnys. The sculpture breathes in the hero (sculpture.ts); the way of learning goes past with the page's scroll; the
+ * news go past by themselves, pictures take turns, books are piled up, two rows go sideways and the alumni change places. Whatever moves by itself stops
  * while the keyboard is in it, not under the pointer, and nothing moves for those who asked for less motion. Without this file everything is there and open.
  */
 import { all, one, root, seen } from "./shared";
 import type { Photos, Sculpture } from "./sculpture";
+import { afterLoad, weak } from "@/scripts/connection";
+import { marquee } from "@/scripts/marquee";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)"), roomy = matchMedia("(min-width: 64rem) and (min-height: 43rem)"), hovers = matchMedia("(hover: hover)");
 const clamp = (v: number, low = 0, high = 1) => Math.min(high, Math.max(low, v));
@@ -26,10 +28,10 @@ const followers: (() => void)[] = [];
   let live: Sculpture | undefined, busy = false, given = false, onScreen = true;
   const update = () => live?.run(onScreen && !document.hidden && !typing(hero));
   const end = () => { hero.removeAttribute("data-live"); live?.dispose(); live = undefined; scene.replaceChildren(); };
-  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  /** Everything it needs is asked for at once and side by side, as soon as this file runs. */
+  const device = navigator as Navigator & { deviceMemory?: number };
+  /** Everything it needs is asked for at once and side by side, when the page itself has arrived: the still picture comes first. */
   async function start() {
-    if (live || busy || given || still.matches || (device.deviceMemory ?? 8) <= 2 || device.connection?.saveData) return;
+    if (live || busy || given || still.matches || (device.deviceMemory ?? 8) <= 2 || weak()) return;
     busy = true;
     const canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true"); scene.append(canvas);
     try {
@@ -44,7 +46,7 @@ const followers: (() => void)[] = [];
   }
   const leave = () => live?.leave(clamp((scrollY - hero.offsetTop) / hero.offsetHeight));
   followers.push(leave);
-  start();
+  afterLoad(start);
   new ResizeObserver(() => live?.fit()).observe(hero);
   seen(hero, (v) => { onScreen = v; update(); });
   document.addEventListener("visibilitychange", update);
@@ -55,6 +57,10 @@ const followers: (() => void)[] = [];
     hero.addEventListener("pointerleave", () => live?.point(0, 0));
   }
 }
+
+/* ── The letters of BNYS ───────────────────────────────────────────── */
+/** A picture in a drawing is fetched at once, wherever it stands. These are named here only when their letters are near; until then a plain colour fills them. */
+all<SVGImageElement>("image[data-href]").forEach((i) => seen(i.ownerSVGElement!, (v) => { if (v && i.dataset.href) { i.setAttribute("href", i.dataset.href); delete i.dataset.href; } }, "150% 0px"));
 
 /* ── Rows that go sideways ─────────────────────────────────────────── */
 /** As many copies of a row as fill its box, and one more. They can be clicked like the row, but the keyboard and a screen reader meet everything once. */
@@ -94,9 +100,11 @@ function flow(box: HTMLElement) {
   box.addEventListener("focusout", () => free());
   box.addEventListener("touchstart", hold, { passive: true });
   for (const end of ["touchend", "touchcancel"]) box.addEventListener(end, () => free(2500), { passive: true });
-  new ResizeObserver(fill).observe(box);
-  still.addEventListener("change", fill);
-  seen(box, (v) => { on = v; update(); }, "80px");
+  // The copies fetch their pictures at once, so they are not made before the row is a screen away.
+  let made = false;
+  seen(box, (v) => { if (v && !made) { made = true; new ResizeObserver(fill).observe(box); } }, "100% 0px");
+  still.addEventListener("change", () => { if (made) fill(); });
+  seen(box, (v) => { on = v; update(); }, "0px"); // not before it is seen: the first names should be the first ones read
 }
 all("[data-flow]").forEach(flow);
 
@@ -168,26 +176,10 @@ function sideways({ way, pin, track, view, rate = 1, paint }: { way: HTMLElement
 }
 
 /* ── News and student life ─────────────────────────────────────────── */
-/** On a wide screen the row goes past as the page is scrolled. On a narrow one it is swiped, and moves on by one photograph every few seconds. */
+/** The row goes by itself, without end (scripts/marquee.ts). */
 {
-  const box = one("[data-life]")!, cards = all("li", box), buttons = all<HTMLButtonElement>("[data-life-go]"), RATE = 2.2;
-  const row = sideways({ way: one("[data-life-way]")!, pin: one("[data-life-pin]")!, track: one(".flow-run", box)!, view: () => box.clientWidth, rate: RATE });
-  let on = false, busy = 0;
-  const wait = (ms = 0) => { busy = performance.now() + ms; };
-  const go = (by: number) => {
-    const pitch = cards[1].offsetLeft - cards[0].offsetLeft;
-    if (row.pinned()) { scrollBy({ top: (by * pitch) / RATE, behavior: "smooth" }); return; }
-    const end = box.scrollWidth - box.clientWidth, at = Math.round(box.scrollLeft / pitch) + by;
-    const to = by > 0 && box.scrollLeft > end - 4 ? 0 : by < 0 && box.scrollLeft < 4 ? end : at * pitch;
-    box.scrollTo({ left: to, behavior: still.matches ? "auto" : "smooth" });
-  };
-  for (const b of buttons) { b.hidden = false; b.addEventListener("click", () => { wait(5000); go(Number(b.dataset.lifeGo)); }); }
-  for (const e of ["touchstart", "touchmove", "wheel", "keydown"]) box.addEventListener(e, () => wait(4000), { passive: true });
-  setInterval(() => {
-    if (!on || row.pinned() || still.matches || document.hidden || typing(box) || performance.now() - busy < 3600 || document.querySelector("dialog[open]")) return;
-    wait(); go(1);
-  }, 400);
-  seen(box, (v) => { on = v; wait(); });
+  const goes = marquee(one("[data-life]")!, one("[data-life] ul")!).start();
+  for (const b of all<HTMLButtonElement>("[data-life-go]")) { b.hidden = false; b.addEventListener("click", () => { const [a, c] = goes.cards; goes.by(Number(b.dataset.lifeGo) * (c.offsetLeft - a.offsetLeft)); }); }
 }
 
 /* ── From the classroom to the clinic ──────────────────────────────── */

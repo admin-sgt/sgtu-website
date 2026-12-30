@@ -1,7 +1,6 @@
 /**
  * The room: the school's desks and chairs, one chair for every programme it
- * teaches. How they stand is in plans.ts; who sits on them and what lies on the
- * table is brought in from students.ts and tableware.ts.
+ * teaches. How they stand is in plans.ts.
  *
  * Light is added up, not faked. While anything moves, a frame is lit from a few
  * fixed directions. Once it stops, more directions are added over the next
@@ -168,8 +167,6 @@ export class Room {
   private soft = { k: 0, n: 1 };
   /** Whether the soft picture is still in its buffer. */
   private kept = false;
-  /** Set for a room that moves every few seconds: it keeps its buffers while it is in view. */
-  lively = false;
   private readonly watchers: (() => void)[] = [];
   private readonly things: { dispose(): void }[] = [];
   /** What the light falls on: its middle and how far it reaches. */
@@ -240,7 +237,7 @@ export class Room {
     canvas.addEventListener("webglcontextlost", lost);
     // A room out of sight keeps its picture while the window is being resized, and takes its new size once that is over.
     const ro = new ResizeObserver(() => { clearTimeout(this.later); if (this.seen) this.fit(); else this.later = window.setTimeout(() => this.fit(), 250); }); ro.observe(canvas);
-    const io = new IntersectionObserver((es) => { this.seen = es.at(-1)!.isIntersecting; if (this.seen) { this.fit(); this.ask(); } else if (this.lively) { this.rest(); if (this.blocks < REST) this.dirty = true; } }, { rootMargin: "80px 0px" }); io.observe(canvas);
+    const io = new IntersectionObserver((es) => { this.seen = es.at(-1)!.isIntersecting; if (this.seen) { this.fit(); this.ask(); } }, { rootMargin: "80px 0px" }); io.observe(canvas);
     this.watchers.push(() => clearTimeout(this.later), () => ro.disconnect(), () => io.disconnect(), () => canvas.removeEventListener("webglcontextlost", lost));
   }
 
@@ -296,8 +293,6 @@ export class Room {
     this.chairs.setColorAt(i, this.mixed.copy(this.from).lerp(this.to, k)); this.chairs.instanceColor!.needsUpdate = true;
     this.dirty = true;
   }
-  /** Brings something else in: people, what lies on the table. Whoever brings it also takes it away. */
-  bring(...what: Object3D[]) { this.scene.add(...what); this.dirty = true; }
   /** Where the light should fall: the middle of the furniture, and how far it spreads. */
   lightOn(x: number, z: number, r: number) { this.reach = { x, z, r }; this.dirty = true; }
 
@@ -423,7 +418,7 @@ export class Room {
     this.present();
     if (moving || this.blocks < REST) return this.ask();
     this.last = 0;
-    if (!this.lively) this.rest();
+    this.rest();
   };
   /** Settled, or out of sight. The buffers come back by themselves when something moves again. */
   private rest() { this.soft.k = 0; this.kept = false; for (const t of [this.pass, this.live, this.sum]) t.dispose(); }

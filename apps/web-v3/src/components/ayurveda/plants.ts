@@ -201,8 +201,8 @@ export function atlas() {
 const lead = (at: Pt, end: Pt, side: number) => { const level = Math.max(16, Math.abs(end[0] - at[0]) * 0.28), x = end[0] - side * level; return `M${xy(at)}L${xy([x, end[1]])}L${xy(end)}`; };
 
 /* ── The figures of About: each drawing has as many parts as the figure says ── */
-/** A seed head with `n` seeds, set as a sunflower sets them. 200 by 200. */
-export const seeds = (n: number) => Array.from({ length: n }, (_, i) => { const a = i * 2.39996, q = 82 * Math.sqrt((i + 0.6) / n); return { x: 100 + Math.cos(a) * q, y: 100 + Math.sin(a) * q, r: mix(4.2, 6, i / n), turn: (a * 180) / Math.PI }; });
+/** A seed head with `n` seeds, set as a sunflower sets them; fewer are larger. 200 by 200. */
+export const seeds = (n: number) => Array.from({ length: n }, (_, i) => { const a = i * 2.39996, q = 82 * Math.sqrt((i + 0.6) / n); return { x: 100 + Math.cos(a) * q, y: 100 + Math.sin(a) * q, r: mix(4.2, 6, i / n) * (100 / n) ** 0.34, turn: (a * 180) / Math.PI }; });
 /** A twig with `n` leaflets in pairs, on `arms` side twigs. 240 by 220. */
 export function leaflets(n: number, arms = 5) {
   const r = chance(7), each = n / arms / 2, stem = limb([[118, 218], [124, 160], [116, 100], [122, 44]], 3.4, 1.6, r), twigs: Mark[] = [], blades: Mark[][] = [];

@@ -8,18 +8,17 @@ import { live } from "@/data/site";
 import { articles, NEWS } from "./articles";
 import { DEAN, TEAM, team } from "./team";
 
-export const PROGRAMMES = "/ayurveda/programmes";
-export const DEPARTMENTS = "/ayurveda/departments";
-export const HOSPITAL = "/ayurveda/hospital";
-export const CREDENTIALS = "/ayurveda/ncism-credentials";
-export const departmentPage = (d: Department) => `${DEPARTMENTS}/${d.id}`;
+export const PROGRAMMES = "/ims/programmes";
+export const DEPARTMENTS = "/ims/departments";
+export const HOSPITAL = "/ims/hospital";
+export const CREDENTIALS = "/ims/ncism_credentials";
+export const departmentPage = (d: Department) => `${DEPARTMENTS}/${d.href.split("/").pop()!.replace(/\.html$/, "")}`;
 export const programmePages = programmes.filter((p) => p.school === "ims").map((p) => ({ ...p, slug: p.href.split("/").pop()!.replace(/\.html$/, "") })).map((p) => ({ ...p, page: `${PROGRAMMES}/${p.slug}` }));
 
 const key = (href: string) => decodeURIComponent(new URL(href, live("/")).pathname).replace(/(\/index)?(\.html|\/)?$/, "").toLowerCase();
 const own = new Map<string, string>([
-  ["/ims", "/ayurveda"],
-  ["/ims/about", "/ayurveda#about"],
-  ["/ims/about#faculty", TEAM],
+  ["/ims", "/ims"],
+  ["/ims/about", TEAM],
   ["/ims/meet-the-dean", DEAN],
   ["/ims/programmes", PROGRAMMES],
   ["/ims/departments", DEPARTMENTS],
@@ -37,5 +36,6 @@ const own = new Map<string, string>([
 export function here(href: string): string {
   const url = new URL(href, live("/"));
   if (url.origin !== new URL(live("/")).origin || /\.pdf$/i.test(url.pathname)) return href;
-  return own.get(key(href) + url.hash) ?? own.get(key(href)) ?? href;
+  const to = own.get(key(href));
+  return to ? to + (to.includes("#") || url.hash === "#faculty" ? "" : url.hash) : href;
 }

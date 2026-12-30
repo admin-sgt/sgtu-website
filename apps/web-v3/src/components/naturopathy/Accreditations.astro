@@ -9,6 +9,6 @@ const marks = a.list.map((m) => { const src = media(m.file); return { name: m.na
 <div class="in side"><h2 id="accreditations-title">{a.title}</h2><a class="way" href={a.href}>All accreditations and rankings<Icon name="arrow-right" size={18} /></a></div>
 <div class="flow marks" data-flow="30" role="group" aria-labelledby="accreditations-title" tabindex="0">
   <div class="flow-run">
-    <ul role="list">{marks.map((m) => <li><span><Image src={m.src} alt="" width={m.width} height={m.height} densities={[1, 2, 3]} loading="lazy" /></span>{m.href ? <a href={m.href}>{m.name}</a> : m.name}</li>)}</ul>
+    <ul role="list">{marks.map((m) => <li><span><Image src={m.src} alt="" width={m.width} height={m.height} densities={[1, 2]} loading="lazy" /></span>{m.href ? <a href={m.href}>{m.name}</a> : m.name}</li>)}</ul>
   </div>
 </div>

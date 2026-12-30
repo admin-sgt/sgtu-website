@@ -21,7 +21,7 @@ const { people } = Astro.props;
 const half = Math.ceil(departments.length / 2), { boughs } = atlas();
 const parts = import.meta.glob<{ default: ImageMetadata }>("../../media/schools/ayurveda/plates/atlas/atlas-*.webp", { eager: true });
 const gold = (i: number) => parts[`../../media/schools/ayurveda/plates/atlas/atlas-${i}.webp`].default;
-const size = { width: plate.width, height: plate.height, widths: [plate.width, 1200, whole.width], sizes: "(min-width: 80rem) 51vw, (min-width: 64rem) 60rem, min(45rem, 122vw)", formats: ["avif" as const], fallbackFormat: "webp" as const, quality: 60, loading: "lazy" as const };
+const size = { width: plate.width, height: plate.height, widths: [plate.width, 1200, whole.width], sizes: "(min-width: 80rem) 51vw, (min-width: 64rem) 60rem, min(45rem, 122vw)", formats: ["avif" as const], fallbackFormat: "webp" as const, quality: 50, loading: "lazy" as const };
 /** Everyone the directory lists under the department, once. */
 const staff = (area: string) => [...new Set(people?.people.filter((p) => p.area === area).map((p) => p.name))];
 const place = (p: [number, number]) => `--x:${((p[0] / plate.width) * 100).toFixed(1)}%;--y:${((p[1] / plate.height) * 100).toFixed(1)}%`;

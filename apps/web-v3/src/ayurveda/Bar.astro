@@ -5,21 +5,21 @@ import { site } from "@/data/site";
 type Props = { path: string; jumps?: { id: string; label: string }[] };
 const { path, jumps } = Astro.props;
 const school = [
-  { label: "Programme", href: "/ayurveda/programmes" },
-  { label: "Departments", href: "/ayurveda/departments" },
-  { label: "Teachers", href: "/ayurveda/our-team", of: "/ayurveda/professors" },
-  { label: "Dean", href: "/ayurveda/meet-the-dean" },
-  { label: "Hospital", href: "/ayurveda/hospital" },
-  { label: "News", href: "/ayurveda/news-and-events" },
-  { label: "Placements", href: "/ayurveda/placements" },
-  { label: "NCISM", href: "/ayurveda/ncism-credentials" },
+  { label: "Programme", href: "/ims/programmes" },
+  { label: "Departments", href: "/ims/departments" },
+  { label: "Teachers", href: "/ims/about", of: "/ims/professors" },
+  { label: "Dean", href: "/ims/meet-the-dean" },
+  { label: "Hospital", href: "/ims/hospital" },
+  { label: "News", href: "/ims/news-and-events" },
+  { label: "Placements", href: "/ims/placements" },
+  { label: "NCISM", href: "/ims/ncism_credentials" },
 ];
 const items = jumps?.map((j) => ({ label: j.label, href: `#${j.id}`, current: undefined })) ??
-  school.map((s) => ({ ...s, current: path === s.href ? ("page" as const) : path.startsWith(`${s.of ?? s.href}/`) ? ("true" as const) : undefined }));
+  school.map((s) => ({ ...s, current: path === s.href ? ("page" as const) : (path.startsWith(`${s.of ?? s.href}/`) || (s.label === "News" && path.startsWith("/ims/outreach-campus/"))) ? ("true" as const) : undefined }));
 ---
 <nav class="i-bar" aria-label={jumps ? "On this page" : "Faculty of Indian Medical System"} data-bar>
   <div class="in">
-    <a class="i-bar-name" href="/ayurveda">Ayurveda</a>
+    <a class="i-bar-name" href="/ims">Ayurveda</a>
     <ul role="list">{items.map((i) => <li><a href={i.href} aria-current={i.current}>{i.label}</a></li>)}</ul>
     <a class="i-bar-apply" href={site.applyUrl}>Apply</a>
     <button class="i-bar-menu" type="button" data-menu-open="main" aria-haspopup="dialog" aria-controls="site-menu" aria-label="SGT University menu and search"><Icon name="menu" size={24} /></button>

@@ -1,4 +1,4 @@
-/** Behaviour for the faculty's inner pages. Everything here improves a page that already works without it. The rows of logos, the alumni and the drawings move as on /medicine. */
+/** Behaviour for the faculty's inner pages. Everything here improves a page that already works without it. The rows of logos, the alumni and the drawings move as on /medical. */
 import "@/components/medicine/page";
 
 const bar = document.querySelector<HTMLElement>("[data-bar]"), list = bar?.querySelector("ul");

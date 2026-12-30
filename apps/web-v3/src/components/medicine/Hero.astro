@@ -13,7 +13,7 @@ import type { School } from "@/data/schools/types";
 import { site } from "@/data/site";
 import heart from "@/media/schools/medicine/heart/heart.bin?url";
 import still from "@/media/schools/medicine/heart/heart-still.webp";
-import { Image } from "astro:assets";
+import { Image, Picture } from "astro:assets";
 import { trace, TRACE, traceY } from "./beat";
 import { media, sized } from "./content";
 import Shot from "./Shot.astro";
@@ -69,7 +69,7 @@ const arteries = ["M20 50C31 50 34 27 46 27", "M20 52C33 53 35 80 46 80", "M20 5
       <defs><radialGradient id="pulse" gradientUnits="userSpaceOnUse" cx="20" cy="51" r="1" data-pulse><stop offset=".62" stop-color="#ffb9bd" stop-opacity="0" /><stop offset=".86" stop-color="#ffd3d2" /><stop offset="1" stop-color="#ffb9bd" stop-opacity="0" /></radialGradient></defs>
       {["wall", "blood", "shine", "beat"].map((layer) => <g class={`artery-${layer}`}>{arteries.map((d) => <path d={d} />)}</g>)}
     </svg>
-    <div class="hero-heart"><div class="heart" data-heart-box><Image src={still} alt="A human heart, seen from the front, with the great vessels above it and the coronary arteries on its surface" widths={[540, 1080]} sizes="(min-width: 64rem) 27rem, 64vw" loading="eager" fetchpriority="high" quality={88} /></div></div>
+    <div class="hero-heart"><div class="heart" data-heart-box><Picture src={still} alt="A human heart, seen from the front, with the great vessels above it and the coronary arteries on its surface" widths={[540, 1080]} sizes="(min-width: 64rem) 27rem, 64vw" loading="eager" fetchpriority="high" quality={68} formats={["avif"]} fallbackFormat="webp" /></div></div>
     <div class="hero-photos">
       {frames.map((photos, n) => (
         <div class="frame" data-frame>

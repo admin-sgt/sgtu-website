@@ -19,8 +19,8 @@ type Details = {
 };
 export type Member = Details & { listed: string; role: string; area: string; department: Department; photo: { src: ImageMetadata; name?: string }; live: string; href: string; dean: boolean };
 
-export const TEAM = "/ayurveda/our-team";
-export const DEAN = "/ayurveda/meet-the-dean";
+export const TEAM = "/ims/about";
+export const DEAN = "/ims/meet-the-dean";
 export const directory = ayurvedaSchool.sections.find((s): s is PeopleBlock => s.kind === "people")!;
 
 /** Everyone in the directory, in its order. `listed` is the name printed there, `name` the one their page has. */
@@ -28,6 +28,6 @@ export const team: Member[] = directory.people.map((p) => {
   const live = p.href!, file = live.split("/").pop()!.replace(/\.html$/, ""), slug = file === "dr.swati" ? "dr-swati-chauhan" : file.toLowerCase();
   const d = (details as Details[]).find((x) => x.slug === slug), department = departments.find((x) => x.area === p.area), photo = face(p.photo), dean = slug === "dr-geeta-singal";
   if (!d || !department || !photo) throw new Error(`Something is missing for ${p.name}`);
-  return { ...d, name: slug === "dr-elleri-anup-kumar" ? "Dr. Elleri Anup Kumar" : p.name, listed: p.name, role: p.role, area: p.area!, department, photo, live, dean, href: dean ? DEAN : `/ayurveda/professors/${slug}` };
+  return { ...d, name: slug === "dr-elleri-anup-kumar" ? "Dr. Elleri Anup Kumar" : p.name, listed: p.name, role: p.role, area: p.area!, department, photo, live, dean, href: dean ? DEAN : `/ims/professors/${file}` };
 });
 export const teachersOf = (d: Department) => team.filter((m) => m.department.id === d.id);

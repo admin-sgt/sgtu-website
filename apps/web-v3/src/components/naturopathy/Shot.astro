@@ -7,4 +7,4 @@ const { src, alt, at, widths = [400, 640, 960, 1280], sizes, eager = false } = A
 /** Nothing larger than its file. */
 const fit = [...new Set(widths.map((w) => Math.min(src.width, w)))], width = Math.max(...fit), height = Math.round((width * src.height) / src.width);
 ---
-<span class="shot" style={at && `--at:${at}`}><Picture src={src} alt={alt} width={width} height={height} widths={fit} sizes={sizes} formats={["avif"]} fallbackFormat="webp" quality={64} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} /></span>
+<span class="shot" style={at && `--at:${at}`}><Picture src={src} alt={alt} width={width} height={height} widths={fit} sizes={sizes} formats={["avif"]} fallbackFormat="webp" quality={54} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} /></span>

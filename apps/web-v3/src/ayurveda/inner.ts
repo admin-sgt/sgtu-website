@@ -1,4 +1,4 @@
-/** Behaviour for the faculty's inner pages. Everything here improves a page that already works without it. The rows, plates and drawings move as on /ayurveda. */
+/** Behaviour for the faculty's inner pages. Everything here improves a page that already works without it. The rows, plates and drawings move as on /ims. */
 import "@/components/ayurveda/page";
 
 const bar = document.querySelector<HTMLElement>("[data-bar]"), list = bar?.querySelector("ul");

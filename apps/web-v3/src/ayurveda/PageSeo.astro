@@ -11,7 +11,7 @@ const portrait = photo.height >= photo.width;
 const size = portrait ? { width: 800, height: 1000 } : { width: 1200, height: 630 };
 const image = abs((await getImage({ src: photo, ...size, fit: "cover", position: portrait ? "top" : "centre", format: "jpg", quality: 86 })).src);
 const graph = [
-  { "@type": "CollegeOrUniversity", "@id": `${abs("/ayurveda")}#school`, name: `Faculty of Indian Medical System (Ayurveda), ${site.name}`, url: abs("/ayurveda") },
+  { "@type": "CollegeOrUniversity", "@id": `${abs("/ims")}#school`, name: `Faculty of Indian Medical System (Ayurveda), ${site.name}`, url: abs("/ims") },
   {
     "@type": "BreadcrumbList",
     itemListElement: [{ label: site.name, href: "/" }, ...crumbs, { label: name, href: path }].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, item: abs(c.href) })),

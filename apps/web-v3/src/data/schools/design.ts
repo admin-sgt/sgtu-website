@@ -112,7 +112,7 @@ export const designSchool: School = {
     title: "Draw it, *make* it, show it.",
     text: "Degrees in fashion, interiors, products, communication and animation, taught in working studios in Gurugram.",
     photo: { src: hero, alt: "Two design students measuring and fitting a white dress on a stand" },
-    badges: ["Five B.Des. (Hons.) degrees", "Any Class 12 stream", "NAAC A+ university"],
+    badges: ["Five B.Des. (Hons.) degrees", "Any Class 12 stream"],
   },
   sections: [
     {
@@ -205,7 +205,7 @@ export const designSchool: School = {
           text: "Interior students model rooms in AutoCAD, SketchUp and Revit. Product designers prototype in Rhino and SolidWorks. Communication designers work in Adobe Creative Suite and Figma, and animators in Maya, Blender and Nuke.",
           points: ["CAD lab and a video, gaming and comics lab", "Portfolio sessions with the University of the Arts London and Leeds Arts University"],
           photo: { src: cad, alt: "Students working at computers in the CAD lab" },
-          link: { label: "Visiting experts", href: "/design/visiting-experts" },
+          link: { label: "Visiting experts", href: "/fashion/visiting-experts" },
           hue: "sky",
         },
       ],
@@ -217,7 +217,7 @@ export const designSchool: School = {
       kicker: "Studios and labs",
       title: "Rooms made for *work*.",
       text: "Seven labs, and a brand of our own to design for.",
-      links: [{ label: "See all ten rooms", href: "/design/labs" }],
+      links: [{ label: "See all ten rooms", href: "/fashion/labs" }],
       layout: "compact",
       items: [
         { photo: { src: garmentLab, alt: "" }, title: "Garment Construction Lab", text: "Industrial sewing machines for cutting, stitching and finishing." },
@@ -304,7 +304,8 @@ export const designSchool: School = {
         { name: "Sameeksha", role: "Internship, Fashion Management", org: "SK Overseas", photo: { src: sameeksha, alt: "" } },
         { name: "Pratibha", role: "Internship, Fashion Design", org: "Reliance Ritu Kumar", photo: { src: pratibha, alt: "" } },
       ],
-      recruiters: ["Zara", "Inditex", "Reliance Ritu Kumar", "Biba", "Asmara", "Richa Global", "PDS", "Newtimes Group", "Flixstock", "Navugam", "Dhruv Kapoor", "Concept Clothing"],
+      /** Largest company first (its own yearly revenue, looked up in December 2026; small private firms by estimate). The row under the hero shows them in this order. */
+      recruiters: ["Inditex", "Zara", "PDS", "Newtimes Group", "Richa Global", "Asmara", "Biba", "Reliance Ritu Kumar", "Flixstock", "Dhruv Kapoor", "Navugam", "Concept Clothing"],
       links: [
         { label: "Placements and training", href: design("placements.html") },
         { label: "Corporate Resource Centre", href: placementsUrl },
@@ -336,7 +337,7 @@ export const designSchool: School = {
       kicker: "Advised by people who do it.",
       title: "Industry Advisory Board",
       text: "The Industry Advisory Board helps shape the curriculum, and partners bring projects and workshops to campus.",
-      links: [{ label: "What the board asked for", href: "/design/industry-advisory-board" }],
+      links: [{ label: "What the board asked for", href: "/fashion/industry-advisory-board" }],
       people: [
         { name: "Mr. Nitesh Mittal", role: "Founder and CEO at Brawntex Industries Pvt Ltd", photo: { src: niteshMittal, alt: "" } },
         { name: "Mr. Rikhil Nagpal", role: "Founder and Design Evangelist, LWRN Studio, Sirsa", photo: { src: rikhilNagpal, alt: "" } },
@@ -388,7 +389,7 @@ export const designSchool: School = {
       kicker: "News and events",
       title: "Lately at the *school*.",
       items: events,
-      links: [{ label: "All news and events", href: design("news-and-events/index.html") }, { label: "Paridhanam, the fashion show", href: "/design/paridhanam" }],
+      links: [{ label: "All news and events", href: design("news-and-events/index.html") }, { label: "Paridhanam, the fashion show", href: "/fashion/paridhanam" }],
     },
     {
       kind: "faq",

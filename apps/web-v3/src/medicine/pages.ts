@@ -11,15 +11,15 @@ import { DEAN, departments, TEAM, team } from "./team";
 export { NEWS } from "./articles";
 export { PROGRAMMES } from "./programmes";
 export { DEAN, TEAM } from "./team";
-export const DEPARTMENTS = "/medicine/departments";
-export const HOSPITAL = "/medicine/hospital";
-export const PLACEMENTS = "/medicine/placements";
-export const NMC = "/medicine/nmc";
-export const departmentPage = (d: Department) => `${DEPARTMENTS}/${d.id}`;
+export const DEPARTMENTS = "/medical/departments";
+export const HOSPITAL = "/medical/hospital";
+export const PLACEMENTS = "/medical/placements";
+export const NMC = "/medical/nmc";
+export const departmentPage = (d: Department) => `${DEPARTMENTS}/${d.href.split("/").pop()!.replace(/\.html$/, "")}`;
 
 const key = (href: string) => decodeURIComponent(new URL(href, live("/")).pathname).replace(/(\/index)?(\.html|\/)?$/, "").toLowerCase();
 const own = new Map<string, string>([
-  ["/medical", "/medicine"],
+  ["/medical", "/medical"],
   // The official "About" is the directory with a few lines above it.
   ["/medical/about", TEAM],
   ["/medical/meet-the-dean", DEAN],
@@ -43,5 +43,6 @@ export function here(href: string): string {
   if (href === hospital.site) return HOSPITAL;
   const url = new URL(href, live("/"));
   if (url.origin !== new URL(live("/")).origin || /\.pdf$/i.test(url.pathname)) return href;
-  return own.get(key(href)) ?? href;
+  const to = own.get(key(href));
+  return to ? to + (to.includes("#") ? "" : url.hash) : href;
 }

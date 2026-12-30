@@ -1,0 +1,23 @@
+---
+/** The school's teachers, all twelve, each with a page of their own. */
+import { Picture } from "astro:assets";
+import Shell from "@/design/Shell.astro";
+import Top from "@/design/Top.astro";
+import { team } from "@/design/team";
+import patternCutting from "@/media/schools/design/pattern-cutting.jpg";
+---
+<Shell title="Teachers" name="Teachers" description="The twelve teachers of the School of Design at SGT University, Gurugram: textiles, fashion, interiors, architecture, UX, animation and game art." path="/fashion/about" photo={patternCutting}>
+  <Top title="Designers and makers who teach" text="Twelve people, from textile engineering and pattern making to architecture, interiors, UX and game art." />
+  <ul class="wrap-wide team">
+    {team.map((p, i) => (
+      <li>
+        <a href={p.href}>
+          <Picture src={p.cut ?? p.photo} alt="" class="lineup-img" formats={["avif", "webp"]} widths={[240, 360, 560].filter((w) => w <= Math.max(240, (p.cut ?? p.photo).width))} sizes="(min-width: 64rem) 22vw, (min-width: 40rem) 30vw, 44vw" loading={i < 4 ? "eager" : "lazy"} />
+          <strong>{p.name}</strong>
+        </a>
+        <p>{p.role}</p>
+        {p.teaching.length > 0 && <p class="team-teaches">{p.teaching.slice(0, 3).join(", ")}</p>}
+      </li>
+    ))}
+  </ul>
+</Shell>

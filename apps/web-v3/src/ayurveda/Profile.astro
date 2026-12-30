@@ -21,7 +21,7 @@ const about = [{
   "@type": "ProfilePage", url: new URL(p.href, Astro.site).href,
   mainEntity: {
     "@type": "Person", name: p.name, jobTitle: p.role, image: new URL(p.photo.src.src, Astro.site).href,
-    worksFor: { "@id": `${new URL("/ayurveda", Astro.site).href}#school` },
+    worksFor: { "@id": `${new URL("/ims", Astro.site).href}#school` },
     knowsAbout: [d.name, ...p.teaching, ...p.research], ...(p.awards && { award: p.awards }),
   },
 }];

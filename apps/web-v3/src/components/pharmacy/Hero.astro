@@ -20,8 +20,8 @@ type Props = { school: School; studyId: string };
 const { school, studyId } = Astro.props;
 const { hero } = school;
 
-const make = (src: ImageMetadata, format: "avif" | "webp", widths: number[]) => getImage({ src, format, widths, quality: format === "avif" ? 68 : 86 });
-const [wa, ww, na, nw, far, farSmall, photos] = await Promise.all([make(stillWide, "avif", [1200, 1600, 2200, 3200]), make(stillWide, "webp", [1200, 1600, 2200, 3200]), make(stillNarrow, "avif", [780, 1170, 1560]), make(stillNarrow, "webp", [780, 1170, 1560]), getImage({ src: behind, format: "webp" }), getImage({ src: behind, format: "avif", quality: 68 }), getImage({ src: levels, format: "webp", quality: 86 })]);
+const make = (src: ImageMetadata, format: "avif" | "webp", widths: number[]) => getImage({ src, format, widths, quality: format === "avif" ? 60 : 80 });
+const [wa, ww, na, nw, far, farSmall, photos] = await Promise.all([make(stillWide, "avif", [1200, 1600, 2200, 3200]), make(stillWide, "webp", [1200, 1600, 2200, 3200]), make(stillNarrow, "avif", [780, 1040, 1170, 1560]), make(stillNarrow, "webp", [780, 1170, 1560]), getImage({ src: behind, format: "webp" }), getImage({ src: behind, format: "avif", quality: 68 }), getImage({ src: levels, format: "webp", quality: 86 })]);
 
 /** Each level's name, where it leads, how long the word is in ems of its type, and where on the ring its middle stands, in degrees clockwise from the right. */
 const names: Record<string, { name: string; to: string; em: number; wide: number; narrow: number }> = {

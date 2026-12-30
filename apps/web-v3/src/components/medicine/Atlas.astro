@@ -13,7 +13,7 @@ import { academic, bodily, type Bodily, type Department } from "@/data/schools/m
 import { faculty } from "@/data/schools/medicine-people";
 import type { PeopleBlock } from "@/data/schools/types";
 import { here } from "@/medicine/pages";
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import { media, model } from "./content";
 import Organ from "./Organ.astro";
 import Shot from "./Shot.astro";
@@ -38,8 +38,8 @@ const teachers = (d: Department) => faculty.filter((p) => p.area === d.area).len
         {bodily.map((d) => <li><button type="button" data-department={d.id} data-organ aria-pressed={d.id === first ? "true" : "false"}><strong>{d.name}</strong><span>{d.part}</span></button></li>)}
       </ul>
       <div class="atlas-figure">
-        <Image src={model("body", "base")} alt="The human body as a figure of glass, from the front, with skeleton, brain, lungs, heart, liver, stomach and intestines" widths={[310, 620]} sizes="(min-width: 64rem) 19rem, 60vw" quality={86} loading="lazy" />
-        {bodily.map((d) => <Image class="atlas-lit" src={model("body", d.id)} alt="" widths={[310, 620]} sizes="(min-width: 64rem) 19rem, 60vw" quality={86} loading="lazy" data-lit={d.id} data-whole={whole.includes(d.id) ? "" : undefined} data-on={d.id === first ? "" : undefined} />)}
+        <Picture src={model("body", "base")} alt="The human body as a figure of glass, from the front, with skeleton, brain, lungs, heart, liver, stomach and intestines" widths={[310, 620]} sizes="(min-width: 64rem) 19rem, 60vw" quality={66} formats={["avif"]} fallbackFormat="webp" loading="lazy" />
+        {bodily.map((d) => <Picture class="atlas-lit" src={model("body", d.id)} alt="" widths={[310, 620]} sizes="(min-width: 64rem) 19rem, 60vw" quality={66} formats={["avif"]} fallbackFormat="webp" loading="lazy" data-lit={d.id} data-whole={whole.includes(d.id) ? "" : undefined} data-on={d.id === first ? "" : undefined} />)}
       </div>
       <svg class="atlas-lines" viewBox={`0 0 ${MAP.w} ${MAP.h}`} aria-hidden="true">
         {lines.map((l) => <g data-line={l.id} data-on={l.id === first ? "" : undefined}><path d={l.d} /><path class="hot" d={l.d} pathLength="1" /><circle cx={l.x.toFixed(1)} cy={l.y.toFixed(1)} r="6" /><circle class="hit" cx={l.x.toFixed(1)} cy={l.y.toFixed(1)} r="17" /></g>)}

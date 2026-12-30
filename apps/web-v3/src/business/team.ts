@@ -16,14 +16,14 @@ type Details = {
 };
 export type Member = Partial<Omit<Details, "slug">> & { name: string; role: string; area?: string; photo: Photo; href?: string; slug?: string; dean: boolean };
 
-export const DEAN = "/business/meet-the-dean";
+export const DEAN = "/cm/meet-the-dean";
 const people = businessSchool.sections.flatMap((s) => (s.kind === "people" ? s.people : []));
 
 /** Everyone on the school's page. Those without a page of their own have no `href`. */
 export const team: Member[] = people.map((p) => {
   const slug = p.href?.split("/").pop()!.replace(/\.html$/, "");
   const d = (details as Details[]).find((x) => x.slug === slug), dean = p.role === "Dean";
-  return { ...d, name: p.name, role: p.role, area: p.area, photo: local(p.photo!), dean, href: d && (dean ? DEAN : `/business/professors/${slug}`) };
+  return { ...d, name: p.name, role: p.role, area: p.area, photo: local(p.photo!), dean, href: d && (dean ? DEAN : `/cm/professors/${slug}`) };
 });
 export const withPage = team.filter((m): m is Member & Details & { href: string } => !!m.href);
 export const pictureOf = (m: Member) => m.photo.src as ImageMetadata;

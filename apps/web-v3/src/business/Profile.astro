@@ -9,7 +9,7 @@ import { pictureOf, withPage } from "./team";
 
 type Props = { person: (typeof withPage)[number] };
 const { person: p } = Astro.props;
-const trail = [{ label: "Teachers", href: "/business/our-team" }];
+const trail = [{ label: "Teachers", href: "/cm/about" }];
 const facts = [
   { term: "Experience", text: p.experience },
   { term: "Recent publications", text: p.publications },
@@ -24,7 +24,7 @@ const about = [{
   "@type": "ProfilePage", url: new URL(p.href, Astro.site).href,
   mainEntity: {
     "@type": "Person", name: p.name, jobTitle: p.role, image: new URL(photo.src, Astro.site).href,
-    worksFor: { "@id": `${new URL("/business", Astro.site).href}#school` },
+    worksFor: { "@id": `${new URL("/cm", Astro.site).href}#school` },
     knowsAbout: [...new Set([...p.teaching, ...p.research])], ...(p.awards && { award: p.awards }),
   },
 }];
@@ -56,5 +56,5 @@ const about = [{
       </div>
     </div>
   </article>
-  <Beside items={beside} all={{ label: "Everyone who teaches here", href: "/business/our-team" }} name="More teachers" kind="people" />
+  <Beside items={beside} all={{ label: "Everyone who teaches here", href: "/cm/about" }} name="More teachers" kind="people" />
 </Shell>

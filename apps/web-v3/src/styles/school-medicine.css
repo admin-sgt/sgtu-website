@@ -1,5 +1,5 @@
 /*
- * Faculty of Medicine & Health Sciences (/medicine). Every rule is under .med, so nothing here can reach another page.
+ * Faculty of Medicine & Health Sciences (/medical). Every rule is under .med, so nothing here can reach another page.
  *
  * Ground   Midnight navy where something is shown by its own light: the hero, the viewing box, the atlas, the last words. Porcelain, white
  *          and pale blues where there is reading; the two take turns down the page.
@@ -12,6 +12,9 @@
 @font-face { font-family: "Source Serif Medicine"; src: url("../media/schools/medicine/fonts/source-serif-4-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
 @font-face { font-family: "Jakarta Medicine"; src: url("../media/schools/medicine/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Jakarta Medicine"; src: url("../media/schools/medicine/fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+/* The rupee sign by itself: without this, one "₹" would fetch the whole file of rare letters. It must stand after that file. */
+@font-face { font-family: "Source Serif Medicine"; src: url("../media/schools/medicine/fonts/source-serif-4-rupee.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+20B9; }
+@font-face { font-family: "Jakarta Medicine"; src: url("../media/schools/medicine/fonts/plus-jakarta-sans-rupee.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+20B9; }
 
 :root:has(.med) { --header-height: 5.75rem; } /* what the masthead measures, for the parts that stay under it */
 
@@ -137,7 +140,7 @@
 .med .arteries { display: none; }
 .med .hero-heart { position: relative; order: 1; block-size: min(60cqi, 22rem); }
 .med .heart { position: absolute; inset: 50% auto auto 52%; block-size: 122%; aspect-ratio: 9 / 10; translate: -50% -50%; filter: brightness(0.86) saturate(0.86) drop-shadow(0 1.25rem 1.75rem rgb(2 8 18 / 0.55)); pointer-events: none; }
-.med .heart > :is(img, canvas) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; }
+.med .heart :is(img, canvas) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; }
 .med .heart canvas { opacity: 0; }
 .med .heart[data-live] canvas { opacity: 1; }
 .med .heart[data-live] img { visibility: hidden; }
@@ -253,7 +256,6 @@
 .med .life-go button:hover svg { translate: 0.375rem 0; }
 .med .life-go button:first-child:hover svg { translate: -0.375rem 0; }
 .med .life-go button[data-end] { opacity: 0.3; }
-.med .life[data-pinned] .life-go { display: none; }
 .med .news :focus-visible { outline-color: var(--cyan); }
 /* The lit panel with its rail; the films hang from the rail and move along it */
 .med .box { position: relative; background: linear-gradient(180deg, #fff, #e8f3fb 45%, #f7fbfe); box-shadow: inset 0 0 3rem #fff, 0 0 4rem rgb(176 221 250 / 0.42); }
@@ -290,7 +292,6 @@
 @media (min-width: 64rem) {
   .med .life-row { --w: calc((var(--in) - 3rem) / 3); scroll-snap-type: none; }
   .med .life-row > ul { padding-inline: max(var(--space-gutter), (100cqi - 90rem) / 2); }
-  .med .life[data-pinned] .life-pin { position: sticky; inset-block-start: var(--header-height); }
 }
 /* A report in its own window */
 .med .sheet { inline-size: min(100vw - 2rem, 68rem); max-inline-size: none; max-block-size: calc(100dvh - 3rem); margin: auto; padding: 0; border: 0; border-radius: 4px; background: #fff; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
@@ -364,13 +365,30 @@
   .med .route-degree a[data-on] small { color: inherit; }
 }
 @media (min-width: 64rem) and (scripting: enabled) {
-  .med .study-open { --accent: var(--cyan); --soft: #b9cbdc; --rule: rgb(148 184 216 / 0.28); position: sticky; inset-block-start: calc(var(--header-height) + 1rem); min-block-size: min(46rem, 100svh - var(--header-height) - 2rem); max-block-size: calc(100svh - var(--header-height) - 2rem); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3f6184 transparent; border-radius: 5px; background: linear-gradient(175deg, #0d3158, var(--navy) 60%); color: var(--porcelain); }
-  .med .study-open .programme { gap: 1rem; padding-block-end: 1.25rem; }
+  .med .study-open { --accent: var(--cyan); --soft: #b9cbdc; --rule: rgb(148 184 216 / 0.28); position: sticky; inset-block-start: calc(var(--header-height) + 1rem); --clear: 4.75rem; block-size: min(46rem, 100svh - var(--header-height) - 1rem - var(--clear)); overflow: clip; border-radius: 5px; background: linear-gradient(175deg, #0d3158, var(--navy) 60%); color: var(--porcelain); }
+  /* The card never scrolls: the words take the height they need and the photograph the rest. --clear keeps its foot above the page's floating buttons. */
+  .med .study-open .programme { display: flex; flex-direction: column; gap: 0.75rem; block-size: 100%; padding-block-end: 1rem; }
+  .med .study-open .programme:not([data-on]) { display: none; }
+  .med .study-open .programme > * { flex: none; }
+  .med .study-open .programme-photo { flex: 1 1 0; min-block-size: 0; aspect-ratio: auto; container-type: size; }
+  @container (height < 6rem) { .med .study-open .programme-photo .shot { display: none; } }
+  .med .study-open h3 { font-size: 1.5rem; line-height: 1.15; }
+  .med .study-open .terms > div { padding-block: 0.4375rem; line-height: 1.4; }
+  .med .study-open .apply { min-block-size: 3rem; padding-inline: 1.25rem 1rem; font-size: 1.0625rem; }
+  .med .study-open .way { min-block-size: 2.25rem; }
   .med .study-open .programme > :not(.programme-photo) { margin-inline: 1.75rem; }
-  .med .study-open .terms { font-size: 0.9375rem; }
+  .med .study-open :is(.terms, .way) { font-size: 0.9375rem; }
   .med .study-open :focus-visible { outline-color: var(--cyan); outline-offset: -3px; }
 }
-@media (min-width: 64rem) and (max-width: 79.99rem) { .med .study { grid-template-columns: minmax(0, 1fr) 23rem; column-gap: 2.25rem; } .med .route-degree ul.two { column-gap: 0.75rem; } .med .route-degree a { flex-direction: column; justify-content: center; gap: 0; } }
+@media (min-width: 64rem) and (max-width: 79.99rem) { .med .study { grid-template-columns: minmax(0, 1fr) 26rem; column-gap: 2rem; } .med .route-degree ul.two { column-gap: 0.75rem; } .med .route-degree a { flex-direction: column; justify-content: center; gap: 0; } }
+@media (min-width: 64rem) and (max-height: 47.99rem) and (scripting: enabled) {
+  .med .study-open { inset-block-start: calc(var(--header-height) + 0.5rem); block-size: calc(100svh - var(--header-height) - 0.5rem - var(--clear)); }
+  .med .study-open .programme { gap: 0.5rem; padding-block-end: 0.5rem; }
+  .med .study-open h3 { font-size: 1.3125rem; }
+  .med .study-open :is(.terms, .way) { font-size: 0.875rem; }
+  .med .study-open .terms > div { padding-block: 0.3125rem; }
+}
+@media (min-width: 64rem) and (max-height: 38.5rem) { .med .study-open { --clear: 0.5rem; } }
 
 /* ── Departments ── */
 .med .atlas { position: relative; padding-block: var(--pad); background: radial-gradient(46rem 44rem at 66% 34%, rgb(33 100 155 / 0.5), transparent 74%), linear-gradient(180deg, #061a31, #08223e); overflow: clip; }
@@ -395,14 +413,14 @@
 .med .atlas-open { min-inline-size: 0; scroll-margin-block: calc(var(--header-height) + 1rem) 1rem; }
 .med .department { display: grid; align-content: start; gap: 1.5rem 2rem; }
 .med .organ { position: relative; }
-.med .organ > img { inline-size: min(100%, 26rem); block-size: auto; margin-inline: auto; }
+.med .organ img { inline-size: min(100%, 26rem); block-size: auto; margin-inline: auto; }
 .med .organ > svg { display: none; }
 .med .organ figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.125rem 1.25rem; margin-block-start: 0.75rem; font-size: 0.9375rem; font-weight: 600; color: #a5e6ef; }
 .med .department-photo { aspect-ratio: 3 / 2; }
 .med .department-text { display: grid; align-content: start; gap: 0.875rem; }
 .med .department-text > p { color: #dbe6f0; }
 .med .department-ways { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
-@media (scripting: enabled) { .med .department:not([data-on]) { display: none; } .med .department[data-on] :is(.organ > img, .department-photo) { animation: med-organ 0.7s var(--slow); } .med .department[data-on] :is(.organ > svg, figcaption, .department-text) { animation: med-in 0.6s var(--slow) 0.12s backwards; } }
+@media (scripting: enabled) { .med .department:not([data-on]) { display: none; } .med .department[data-on] :is(.organ img, .department-photo) { animation: med-organ 0.7s var(--slow); } .med .department[data-on] :is(.organ > svg, figcaption, .department-text) { animation: med-in 0.6s var(--slow) 0.12s backwards; } }
 @keyframes med-organ { from { opacity: 0; scale: 0.9; } }
 @media (scripting: none) { .med .atlas-open { display: grid; gap: 4rem; } }
 .med .atlas-groups { display: grid; gap: 2rem; }
@@ -440,7 +458,7 @@
   .med .department:not(.with-organ) .department-text { max-inline-size: 38rem; }
   .med .department.with-organ .department-photo { order: 1; }
   .med .organ { aspect-ratio: 768 / 430; }
-  .med .organ > img { position: absolute; inset: 0; inline-size: auto; block-size: 100%; margin-inline: auto; max-inline-size: none; aspect-ratio: 1; }
+  .med .organ img { position: absolute; inset: 0; inline-size: auto; block-size: 100%; margin-inline: auto; max-inline-size: none; aspect-ratio: 1; }
   .med .organ > svg { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; }
   .med .organ path { fill: none; stroke: #a5e6ef; stroke-width: 1.75; }
   .med .organ path.under { stroke: rgb(5 24 44 / 0.75); stroke-width: 4.5; }

@@ -7,7 +7,7 @@ import { deanMessage, team, type Member } from "./team";
 
 type Props = { person: Member };
 const { person: p } = Astro.props;
-const trail = [{ label: "Teachers", href: "/design/our-team" }];
+const trail = [{ label: "Teachers", href: "/fashion/about" }];
 const facts = [
   { term: "Experience", text: p.experience },
   { term: "Recent publications", text: p.publications },
@@ -21,7 +21,7 @@ const about = [{
   "@type": "ProfilePage", url: new URL(p.href, Astro.site).href,
   mainEntity: {
     "@type": "Person", name: p.name, jobTitle: p.role, image: new URL(p.photo.src, Astro.site).href,
-    worksFor: { "@id": `${new URL("/design", Astro.site).href}#school` },
+    worksFor: { "@id": `${new URL("/fashion", Astro.site).href}#school` },
     knowsAbout: [...new Set([...p.teaching, ...p.research])], ...(p.awards && { award: p.awards }),
   },
 }];
@@ -67,6 +67,6 @@ const portrait = { formats: ["avif", "webp"] as ("avif" | "webp")[], class: "lin
         <span><small>{b.label}</small><strong>{b.person.name}</strong></span>
       </a>
     ))}
-    <a class="go" href="/design/our-team">Everyone who teaches here</a>
+    <a class="go" href="/fashion/about">Everyone who teaches here</a>
   </nav>
 </Shell>

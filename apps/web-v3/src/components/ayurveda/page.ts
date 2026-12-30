@@ -1,10 +1,12 @@
 /**
- * What moves on /ayurveda. Three things carry the page: the manuscript in the hero (manuscript.ts), the departments' plate whose chosen part
- * turns to gold, and the stem that grows along the stages of learning. The rest is quiet: two rows that drift, the row of news that goes with
- * the page's scroll, figures that draw themselves once, voices that take turns. All of it is an addition: without this file everything is open.
+ * What moves on /ims. Three things carry the page: the manuscript in the hero (manuscript.ts), the departments' plate whose chosen part
+ * turns to gold, and the stem that grows along the stages of learning. The rest is quiet: two rows that drift, the row of news that goes
+ * by itself, figures that draw themselves once, voices that take turns. All of it is an addition: without this file everything is open.
  */
 import { picture, type Sheet } from "./leaf-page";
 import type { Manuscript } from "./manuscript";
+import { weak } from "@/scripts/connection";
+import { marquee } from "@/scripts/marquee";
 
 const root = document.querySelector<HTMLElement>(".ayu")!;
 const all = <T extends Element = HTMLElement>(q: string, from: ParentNode = root) => [...from.querySelectorAll<T>(q)];
@@ -72,7 +74,7 @@ if (hero) {
   const flat = () => { hero.removeAttribute("data-live"); hero.setAttribute("data-flat", ""); };
   const end = () => { live?.dispose(); live = undefined; one("canvas", scene)?.remove(); flat(); };
   async function start() {
-    if (live || starting || given || !hero || !wide.matches || still.matches) { if (!live && !starting) flat(); return; }
+    if (live || starting || given || !hero || weak() || !wide.matches || still.matches) { if (!live && !starting) flat(); return; }
     starting = true;
     const canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true"); scene.append(canvas);
     try {
@@ -198,67 +200,31 @@ function drift(box: HTMLElement) {
   box.addEventListener("focusout", () => letGo(60));
   box.addEventListener("touchstart", hold, { passive: true });
   for (const end of ["touchend", "touchcancel"]) box.addEventListener(end, () => letGo(2500), { passive: true });
-  new ResizeObserver(start).observe(box);
-  still.addEventListener("change", start);
-  seen(box, (v) => { on = v; update(); }, "80px");
+  // The copies fetch their pictures at once, so they are not made before the row is a screen away.
+  let made = false;
+  seen(box, (v) => { if (v && !made) { made = true; new ResizeObserver(start).observe(box); } }, "100% 0px");
+  still.addEventListener("change", () => { if (made) start(); });
+  seen(box, (v) => { on = v; update(); }, "0px"); // not before it is seen: the first names should be the first ones read
 }
 all("[data-drift]").forEach(drift);
 
 /* ── News and student life ─────────────────────────────────────────── */
-/** On a wide screen the section stays put for a while and the page's scroll moves the row; its own sideways scroll goes on working. */
+/** The row goes by itself, without end (scripts/marquee.ts). */
 function life(section: HTMLElement) {
-  const pin = one("[data-life-pin]", section)!, row = one("[data-life-row]", section)!;
-  const FACTOR = 2.2, CARDS = 9, photos = all<HTMLElement>(".shot img", row);
-  let travel = 0, before = 0, x = 0, goal = 0, frame = 0;
-  const pitch = () => { const [a, b] = all<HTMLElement>("li", row); return b.offsetLeft - a.offsetLeft; };
-  const progress = () => clamp(parseFloat(getComputedStyle(pin).top) - section.getBoundingClientRect().top, 0, travel);
-  const fit = () => {
-    section.toggleAttribute("data-pinned", wide.matches && !still.matches);
-    const top = parseFloat(getComputedStyle(pin).top) || 0;
-    if (section.hasAttribute("data-pinned") && pin.offsetHeight + top > innerHeight) section.removeAttribute("data-pinned");
-    travel = section.hasAttribute("data-pinned") ? Math.round((pitch() * CARDS) / FACTOR) : 0;
-    section.style.blockSize = travel ? `${pin.offsetHeight + travel}px` : "";
-    before = travel ? progress() : 0;
-  };
-  const move = () => {
-    if (!travel) return;
-    const now = progress(), by = now - before;
-    before = now;
-    if (!by) return;
-    if (!frame) goal = x = row.scrollLeft; // it may have been moved by hand since
-    goal = clamp(goal + by * FACTOR, 0, row.scrollWidth - row.clientWidth);
-    frame ||= requestAnimationFrame(glide);
-  };
-  /** The row runs after the page and comes softly to rest. */
-  const glide = () => { x += (goal - x) * 0.16; if (Math.abs(goal - x) < 0.6) x = goal; row.scrollLeft = x; frame = x === goal ? 0 : requestAnimationFrame(glide); };
-  const stop = () => { cancelAnimationFrame(frame); frame = 0; };
-  for (const e of ["touchstart", "pointerdown", "keydown"]) row.addEventListener(e, stop, { passive: true });
-  row.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
-  /** The photograph in the middle is seen from a little further away than those that come and go. */
-  const breathe = () => { if (still.matches) return; const half = innerWidth / 2; for (const p of photos) { const r = p.parentElement!.getBoundingClientRect(); if (r.right < -200 || r.left > innerWidth + 200) continue; p.style.setProperty("--k", (1 + 0.09 * Math.min(1, Math.abs(r.left + r.width / 2 - half) / half)).toFixed(4)); } };
-  const buttons = all<HTMLButtonElement>("[data-life-go]", section);
-  const ends = () => { const max = row.scrollWidth - row.clientWidth; for (const b of buttons) b.toggleAttribute("data-end", b.dataset.lifeGo === "-1" ? row.scrollLeft < 4 : row.scrollLeft > max - 4); };
-  for (const b of buttons) {
-    b.hidden = false;
-    b.addEventListener("click", () => { stop(); row.scrollBy({ left: Number(b.dataset.lifeGo) * pitch() * (wide.matches ? 3 : 1), behavior: still.matches ? "auto" : "smooth" }); });
-  }
-  /** It goes on by itself, a photograph at a time and from the last back to the first, unless the reader is busy with it or the page is moving. */
-  let shown = false, rested = 0;
-  const busy = () => { rested = performance.now(); };
-  seen(row, (v) => { shown = v; });
-  addEventListener("scroll", busy, { passive: true });
-  for (const e of ["touchstart", "touchmove", "pointerdown", "wheel", "keydown"]) section.addEventListener(e, busy, { passive: true });
-  setInterval(() => {
-    if (!shown || still.matches || document.hidden || frame || performance.now() - rested < 2500 || document.querySelector("dialog[open]") || section.querySelector(":focus-visible") || (matchMedia("(hover: hover)").matches && row.matches(":hover"))) return;
-    if (row.scrollLeft > row.scrollWidth - row.clientWidth - 4) row.scrollTo({ left: 0, behavior: "smooth" }); else row.scrollBy({ left: pitch(), behavior: "smooth" });
-  }, 3200);
+  const row = one("[data-life-row]", section)!, buttons = all<HTMLButtonElement>("[data-life-go]", section);
+  let photos: { img: HTMLElement; at: number; k: number }[] = [], across = 1;
+  const goes = marquee(row, one("ul", row)!, {
+    laid: () => { across = row.clientWidth; const edge = one("ul", row)!.getBoundingClientRect().left; photos = all(".shot img", row).map((img) => { const r = img.closest("li")!.getBoundingClientRect(); return { img, at: r.left - edge + r.width / 2, k: 0 }; }); },
+    moved: (x) => {
+      if (!goes.live) { const max = row.scrollWidth - row.clientWidth; for (const b of buttons) b.toggleAttribute("data-end", b.dataset.lifeGo === "-1" ? x < 4 : x > max - 4); return; }
+      // The photograph in the middle is seen from a little further away than those that come and go.
+      for (const p of photos) { const k = 1 + 0.09 * Math.min(1, Math.abs(p.at - x - across / 2) / (across / 2)); if (k !== p.k) { p.k = k; p.img.style.setProperty("--k", k.toFixed(4)); } }
+    },
+  });
+  const pitch = () => { const [a, b] = goes.cards; return b.offsetLeft - a.offsetLeft; };
+  for (const b of buttons) { b.hidden = false; b.addEventListener("click", () => goes.by(Number(b.dataset.lifeGo) * pitch() * (wide.matches ? 3 : 1))); }
   one("[data-albums]", section)!.hidden = false;
-  addEventListener("scroll", move, { passive: true });
-  row.addEventListener("scroll", () => { ends(); breathe(); }, { passive: true });
-  addEventListener("resize", fit);
-  still.addEventListener("change", fit);
-  document.fonts?.ready.then(fit);
-  fit(); ends(); breathe();
+  goes.start();
 }
 all("[data-life]").forEach(life);
 

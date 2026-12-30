@@ -40,7 +40,7 @@ const about = [{ "@type": "ProfilePage", url: new URL("/pharmacy/meet-the-dean",
           <div class="dean-first">{dean.paragraphs!.map((p) => <p>{typeset(p)}</p>)}</div>
         </div>
         <div class="dean-stage">
-          <Picture src={structure} alt="" formats={["avif", "webp"]} widths={[945, 1400, 1890]} sizes="(min-width: 64rem) 70vw, 120vw" quality={80} loading="eager" class="dean-structure" />
+          <Picture src={structure} alt="" formats={["avif", "webp"]} widths={[945, 1400, 1890]} sizes="(min-width: 64rem) 70vw, 120vw" quality={60} loading="eager" class="dean-structure" />
           <Picture src={cutout} alt={dean.name} formats={["avif", "webp"]} widths={[480, 768, 1152]} sizes="(min-width: 64rem) 40vw, 80vw" loading="eager" fetchpriority="high" class="dean-photo" />
         </div>
       </div>

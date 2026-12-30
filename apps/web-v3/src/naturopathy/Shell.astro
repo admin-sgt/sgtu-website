@@ -21,7 +21,7 @@ const { title, description, path, trail = [], name, photo, about = [] } = Astro.
 <Base title={title.length > 40 ? title : `${title}, School of Naturopathy & Yogic Sciences`} description={description} path={path} index>
   <Fragment slot="head">
     {[display, text].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
-    <PageSeo path={path} crumbs={[{ label: "School of Naturopathy & Yogic Sciences", href: "/naturopathy" }, ...trail]} name={name} photo={photo} about={about} />
+    <PageSeo path={path} crumbs={[{ label: "School of Naturopathy & Yogic Sciences", href: "/fnys" }, ...trail]} name={name} photo={photo} about={about} />
   </Fragment>
   <div class="nat inn" id="top">
     <Bar path={path} />

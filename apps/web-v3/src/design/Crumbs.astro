@@ -3,4 +3,4 @@
 type Props = { trail?: { label: string; href: string }[] };
 const { trail = [] } = Astro.props;
 ---
-<nav class="crumbs" aria-label="Breadcrumb"><ol>{[{ label: "School of Design", href: "/design" }, ...trail].map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ol></nav>
+<nav class="crumbs" aria-label="Breadcrumb"><ol>{[{ label: "School of Design", href: "/fashion" }, ...trail].map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ol></nav>
