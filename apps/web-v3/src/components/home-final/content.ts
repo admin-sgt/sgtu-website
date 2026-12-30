@@ -65,15 +65,31 @@ const accent: Record<ClusterId, string> = {
   arts: "var(--color-magenta)",
 };
 
-/** The four families of study, each with its faculties. */
+/**
+ * A faculty's page in this site, if it is built: the address site.ts gives it,
+ * or a page file named after its slug (Allied Health Sciences has a page at
+ * /ahs that site.ts does not list yet).
+ */
+const pageFiles = Object.keys(import.meta.glob("../../pages/*.astro"));
+/** INTERIM: faculties with a page that is not ready to show; hidden from the homepage until it is. */
+const notReady: string[] = [];
+const builtUrl = (slug: string) => {
+  if (notReady.includes(slug)) return undefined;
+  const url = facultyUrl(slug);
+  if (url.startsWith("/")) return url;
+  return pageFiles.some((p) => p.endsWith(`/pages/${slug}.astro`)) ? `/${slug}` : undefined;
+};
+
+/** The four families of study, each with its faculties that have a built page. */
 export const families = clusters.map((c) => ({
   id: c.id,
   label: c.label,
   accent: accent[c.id],
   photo: familyPhoto[c.id],
   list: faculties
-    .filter((f) => f.cluster === c.id)
-    .map((f) => ({ slug: f.slug, name: f.name, href: facultyUrl(f.slug), accent: accent[c.id], family: c.label, photo: facultyPhoto[f.slug] ?? familyPhoto[c.id] })),
+    // INTERIM: only faculties whose page is built in this site; the rest are hidden until theirs is.
+    .filter((f) => f.cluster === c.id && builtUrl(f.slug))
+    .map((f) => ({ slug: f.slug, name: f.name, href: builtUrl(f.slug)!, accent: accent[c.id], family: c.label, photo: facultyPhoto[f.slug] ?? familyPhoto[c.id] })),
 }));
 export type Family = (typeof families)[number];
 

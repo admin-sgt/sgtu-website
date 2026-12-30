@@ -1,5 +1,5 @@
 /**
- * Scripts for /home-final.
+ * Scripts for the homepage (pages/index.astro).
  *
  * Scroll animations: marks the parts of each band that are still below the
  * screen, then lets each one in as it is scrolled to (text rises, photographs
