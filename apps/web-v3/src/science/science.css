@@ -6,6 +6,9 @@
  * The yellow of a sodium lamp marks the main buttons.
  */
 @import "@fontsource-variable/archivo/wdth.css";
+/* Only the characters this school needs beyond the basic set, a kilobyte or two in place of the full extended font. */
+@font-face { font-family: "Archivo Variable"; font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap; src: url("../lib/fonts/archivo-rupee.woff2") format("woff2-variations"); unicode-range: U+20B9; }
+@font-face { font-family: "Archivo Variable"; font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap; src: url("../lib/fonts/archivo-signs.woff2") format("woff2-variations"); unicode-range: U+2080-2089, U+2190, U+2192; }
 
 /* The masthead keeps its own colours; it is only given room on two narrow ranges. */
 @media (max-width: 21.5rem) {

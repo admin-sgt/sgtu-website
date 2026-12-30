@@ -1,9 +1,10 @@
 ---
 /** Funded projects, each bar shows a grant on a scale of ₹100 lakh, then the faculty's record. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import Contours from "../Contours.astro";
 import { departments, grants, professorUrl, record } from "../content";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 const lakh = (v: string) => Number(v.replace(/[^\d.]/g, ""));
 const dept = (who: string) => departments.find((d) => who.endsWith(d.name))!.id;
 ---
@@ -13,7 +14,7 @@ const dept = (who: string) => departments.find((d) => who.endsWith(d.name))!.id;
     <div class="lead">
       <h2 class="title" id="research-title">Research</h2>
       <p class="lede">From nanomaterials for storing energy to drug design, mathematical modelling, cyber forensics and the health risks of air pollution.</p>
-      <figure><Image class="fill" src={pic("centrifuge")} alt="Three researchers in white coats beside an open centrifuge" widths={[480, 1000]} sizes="(min-width: 60rem) 38vw, 100vw" /></figure>
+      <figure><Image class="fill" src={pic("centrifuge")} alt="Three researchers in white coats beside an open centrifuge" widths={steps(480, 1000)} sizes="(min-width: 75rem) max(46rem, 38vw), (min-width: 60rem) 116vw, 100vw" /></figure>
     </div>
     <div>
       <h3 class="head">Funded projects</h3>

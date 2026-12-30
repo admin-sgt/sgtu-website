@@ -1,10 +1,11 @@
 ---
 /** Where graduates work, who recruits here, and training outside the classroom: everything on the live placements page. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import Page from "@/science/Page.astro";
 import Recruiters from "@/science/sections/Recruiters.astro";
 import { alumni, training, voice } from "@/science/content";
 import { pic } from "@/science/pic";
+import { steps, vw } from "@/lib/steps";
 ---
 <Page path="/science/placements" within="careers" name="Placements and training" dept="forensic" motif="Fs"
   lede="Graduates work in police and forensic laboratories, pollution control, environmental testing, technology and teaching."
@@ -30,7 +31,7 @@ import { pic } from "@/science/pic";
   <section class="on-coat band" id="training" aria-labelledby="training-title">
     <h2 class="title" id="training-title">Training <em>outside the classroom</em></h2>
     <ul class="shots">
-      {training.map((f) => <li><figure><Image class="fill" src={pic(`field/${f.id}`)} alt={f.alt} widths={[420, 800, 1200]} sizes="(min-width: 60rem) 31vw, (min-width: 40rem) 47vw, 100vw" loading="lazy" /></figure><h3 class="head">{f.title}</h3><p class="soft">{f.text}</p></li>)}
+      {training.map((f, i) => <li><figure><Image class="fill" src={pic(`field/${f.id}`)} alt={f.alt} widths={steps(420, 800, 1200)} sizes={i === 0 || i === training.length - 1 ? "(min-width: 60rem) 62vw, 105vw" : `(min-width: 60rem) ${vw(pic(`field/${f.id}`), 30, 1.6)}, ${vw(pic(`field/${f.id}`), 46, 1.6)}`} loading="lazy" /></figure><h3 class="head">{f.title}</h3><p class="soft">{f.text}</p></li>)}
     </ul>
   </section>
 </Page>
