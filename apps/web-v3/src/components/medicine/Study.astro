@@ -48,7 +48,7 @@ const fee = (f: string) => f.replace(/₹([\d,]+) per (\w+)/, (_, n: string, per
       const g = groups.find((x) => x.id === p.group)!;
       return (
         <article class="programme" data-programme-body={p.id} data-on={p.id === "mbbs" ? "" : undefined} aria-label={p.name}>
-          <div class="programme-photo"><Shot src={media("photos", p.photo)} alt={looks[p.photo]?.alt ?? ""} at={looks[p.photo]?.at} widths={[440, 660, 880]} sizes="(min-width: 64rem) 28rem, 92vw" /></div>
+          <div class="programme-photo"><Shot src={media("photos", p.photo)} alt={looks[p.photo]?.alt ?? ""} at={looks[p.photo]?.at} widths={[440, 660, 880, 1320]} sizes="(min-width: 64rem) 40rem, 92vw" /></div>
           <h3>{p.name}</h3>
           <p class="fee"><strong>{fee(p.fee)}</strong><span>{p.duration}</span></p>
           <dl class="terms">

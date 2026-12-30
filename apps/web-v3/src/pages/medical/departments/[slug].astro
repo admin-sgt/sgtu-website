@@ -14,7 +14,7 @@ import { programmesOf } from "@/medicine/programmes";
 import ProgrammeRows from "@/medicine/ProgrammeRows.astro";
 import Shell from "@/medicine/Shell.astro";
 import { departments, perRow, teachersOf } from "@/medicine/team";
-export const getStaticPaths = () => departments.map((d, i) => ({ params: { slug: d.id }, props: { d, i } }));
+export const getStaticPaths = () => departments.map((d, i) => ({ params: { slug: departmentPage(d).split("/").pop()! }, props: { d, i } }));
 const { d, i } = Astro.props, says = departmentTexts[d.id];
 if (!says) throw new Error(`No text for ${d.name}`);
 const people = teachersOf(d), programmes = programmesOf(d), photo = media("photos", d.photo.file);

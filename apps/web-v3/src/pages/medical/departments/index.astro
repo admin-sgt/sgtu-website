@@ -1,6 +1,6 @@
 ---
 /** The 21 departments: the nine that care for a part of the body with its organ, the other twelve in their three groups with their photographs. */
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import { media, model } from "@/components/medicine/content";
 import Shot from "@/components/medicine/Shot.astro";
 import { academic, bodily } from "@/data/schools/medicine-details";
@@ -15,7 +15,7 @@ import Top from "@/medicine/Top.astro";
     <div class="in">
       <h2 id="body-title">Each for a part of the body</h2>
       <ul role="list">
-        {bodily.map((d, i) => <li><a href={departmentPage(d)}><Image src={model("organs", d.id)} alt="" widths={[300, 440, 600]} sizes="(min-width: 64rem) 17rem, 40vw" quality={86} loading={i < 3 ? "eager" : "lazy"} /><div><h3>{d.name}</h3><p>{d.part}</p><small>{teachersOf(d).length} teachers</small></div></a></li>)}
+        {bodily.map((d, i) => <li><a href={departmentPage(d)}><Picture src={model("organs", d.id)} alt="" widths={[300, 440, 600]} sizes="(min-width: 64rem) 17rem, 40vw" quality={66} formats={["avif"]} fallbackFormat="webp" loading={i < 3 ? "eager" : "lazy"} /><div><h3>{d.name}</h3><p>{d.part}</p><small>{teachersOf(d).length} teachers</small></div></a></li>)}
       </ul>
     </div>
   </section>

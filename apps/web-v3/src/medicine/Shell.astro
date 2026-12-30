@@ -26,7 +26,7 @@ const { title, description, path, trail = [], name, photo, about = [], jumps } =
 <Base title={title.length > 34 ? title : `${title}, Faculty of Medicine & Health Sciences`} description={description} path={path} index>
   <Fragment slot="head">
     {[serif, sans].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
-    <PageSeo path={path} crumbs={[{ label: medicineSchool.name, href: "/medicine" }, ...trail]} name={name} photo={photo} about={about} />
+    <PageSeo path={path} crumbs={[{ label: medicineSchool.name, href: "/medical" }, ...trail]} name={name} photo={photo} about={about} />
   </Fragment>
   <div class="med inn" id="top">
     <Bar path={path} jumps={jumps} />

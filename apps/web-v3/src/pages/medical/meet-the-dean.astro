@@ -20,7 +20,7 @@ const [greeting, ...message] = b.paragraphs!;
 const helpers = ["dr-mukesh-sharma", "dr-rana-anil-kumar-singh"].map((slug) => team.find((m) => m.slug === slug)!);
 const about = [{
   "@type": "ProfilePage", url: new URL(DEAN, Astro.site).href,
-  mainEntity: { "@type": "Person", name: b.name, jobTitle: b.role, image: new URL((await getImage({ src: photo, width: Math.min(photo.width, 800), format: "webp" })).src, Astro.site).href, worksFor: { "@id": `${new URL("/medicine", Astro.site).href}#school` }, knowsAbout: [...(p.teaching ?? []), ...(p.research ?? [])] },
+  mainEntity: { "@type": "Person", name: b.name, jobTitle: b.role, image: new URL((await getImage({ src: photo, width: Math.min(photo.width, 800), format: "webp" })).src, Astro.site).href, worksFor: { "@id": `${new URL("/medical", Astro.site).href}#school` }, knowsAbout: [...(p.teaching ?? []), ...(p.research ?? [])] },
 }];
 ---
 <Shell title="Meet the Dean" name={b.name} description={`${b.name}, ${b.role}, SGT University, Gurugram: message, qualifications, teaching and research, and how to reach the Dean's office.`} path={DEAN} photo={photo} about={about}>

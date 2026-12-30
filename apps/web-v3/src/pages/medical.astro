@@ -1,18 +1,19 @@
 ---
 /**
- * Faculty of Medicine & Health Sciences, /medicine. The content is the faculty's file in data/schools (or the CMS), as for every school,
+ * Faculty of Medicine & Health Sciences, /medical. The content is the faculty's file in data/schools (or the CMS), as for every school,
  * with medicine-details, -programmes, -people and -stories beside it; only the layout is its own.
  *
  * Every section is one thing from the world of medicine, and each is used once: the beating heart with its trace and arteries (heart.ts), a
  * microscope slide, an X-ray viewing box, a nerve that leads to a programme, the anatomical atlas, a stethoscope whose tube
  * joins the stages of training, the door plate of an office with a letter beside it.
  *
- * Links to the official site go through `here` (src/medicine/pages.ts), which leads to our own page under /medicine/ where there is one.
+ * Links to the official site go through `here` (src/medicine/pages.ts), which leads to our own page under /medical/ where there is one.
  * Styles are all under .med in styles/school-medicine.css. The university's masthead and footer stay as they are on every page.
  */
 import Base from "@/layouts/Base.astro";
 import "@/styles/school-medicine.css";
 import Hero from "@/components/medicine/Hero.astro";
+import Standing from "@/components/standing/Standing.astro";
 import Companies from "@/components/medicine/Companies.astro";
 import About from "@/components/medicine/About.astro";
 import Life from "@/components/medicine/Life.astro";
@@ -46,10 +47,11 @@ const organisation = {
   contactPoint: { "@type": "ContactPoint", telephone: site.tollFree, contactType: "Admissions" },
 };
 ---
-<Base title={school.seo.title} description={school.seo.description} path="/medicine" index>
+<Base title={school.seo.title} description={school.seo.description} path="/medical" index>
   {[serif, sans].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
   <div class="med" id="top">
     <Hero school={school} studyId={study?.id ?? "departments"} />
+    <Standing school="medicine" />
     {careers && <Companies block={careers} />}
     {about && <section id={about.id} class="part porcelain" aria-labelledby={`${about.id}-title`}><About block={about} /></section>}
     {news && <section id={news.id} class="news" aria-labelledby={`${news.id}-title`}><Life block={news} /></section>}

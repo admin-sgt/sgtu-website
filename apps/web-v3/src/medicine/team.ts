@@ -22,12 +22,12 @@ type Details = {
 export type Group = "pre" | "para" | "clinical";
 export type Member = Omit<Details, "id"> & { slug: string; name: string; role: string; department: Department; group: Group; photo?: ImageMetadata; live: string; href: string; dean: boolean };
 
-export const TEAM = "/medicine/our-team";
-export const DEAN = "/medicine/meet-the-dean";
+export const TEAM = "/medical/about";
+export const DEAN = "/medical/meet-the-dean";
 
-/** All 21, those with an organ first, as on /medicine. */
+/** All 21, those with an organ first, as on /medical. */
 export const departments: (Department & Partial<Bodily>)[] = [...bodily, ...academic.flatMap((g) => g.items)];
-/** The colour of a staff card: pre-clinical, para-clinical or clinical, as in the row on /medicine. */
+/** The colour of a staff card: pre-clinical, para-clinical or clinical, as in the row on /medical. */
 export const groupOf = (d: Department): Group => (["pre", "para"] as const)[academic.slice(0, 2).findIndex((g) => g.items.some((x) => x.id === d.id))] ?? "clinical";
 
 const known = new Map((details as Details[]).map((d) => [d.id, d]));
@@ -36,7 +36,7 @@ export const team: Member[] = faculty.map((p) => {
   const department = departments.find((d) => d.area === p.area);
   if (!department) throw new Error(`No department for ${p.name}: ${p.area}`);
   const { id, ...more } = known.get(p.id) ?? { id: p.id }, slug = id.toLowerCase(), dean = id === "dr-satya-vrat-arya";
-  return { ...more, slug, name: p.name, role: p.role, department, group: groupOf(department), photo: face(id), live: p.href!, dean, href: dean ? DEAN : `/medicine/professors/${slug}` };
+  return { ...more, slug, name: p.name, role: p.role, department, group: groupOf(department), photo: face(id), live: p.href!, dean, href: dean ? DEAN : `/medical/professors/${id}` };
 });
 if (new Set(team.map((m) => m.slug)).size !== team.length) throw new Error("Two teachers share an address");
 export const teachersOf = (d: Department) => team.filter((m) => m.department.id === d.id);

@@ -38,7 +38,7 @@ const near = (by: number) => programmePages[(i + by + programmePages.length) % p
 const beside = [{ label: "Previous", rel: "prev", x: near(-1) }, { label: "Next", rel: "next", x: near(1) }].map(({ x, ...r }) => ({ ...r, title: x.group === "MBBS" ? "MBBS" : x.name, href: x.href, photo: x.image.src, at: x.image.at }));
 const years = { "4½ years and a compulsory internship of 1 year": "P5Y6M", "3 years": "P3Y" }[p.duration] ?? (/^2 years/.test(p.duration) ? "P2Y" : undefined);
 const about = [
-  { "@type": "Course", name: p.name, description: p.text[0], url: new URL(p.href, Astro.site).href, provider: { "@id": `${new URL("/medicine", Astro.site).href}#school` }, educationalCredentialAwarded: label, coursePrerequisites: p.eligibility, ...(years && { timeRequired: years }) },
+  { "@type": "Course", name: p.name, description: p.text[0], url: new URL(p.href, Astro.site).href, provider: { "@id": `${new URL("/medical", Astro.site).href}#school` }, educationalCredentialAwarded: label, coursePrerequisites: p.eligibility, ...(years && { timeRequired: years }) },
   ...(asked.length ? [{ "@type": "FAQPage", mainEntity: asked.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
 ];
 ---
