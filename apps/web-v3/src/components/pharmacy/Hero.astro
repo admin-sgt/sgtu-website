@@ -1,0 +1,110 @@
+---
+/**
+ * Hero. One environment: the molecule stands in it and the faculty's name is set in the same space. Its five
+ * large atoms are the five levels of study, each a lens on a photograph and a link to its programmes; the name of
+ * the level is engraved in the ring round it. The picture is there at once; the live molecule (molecule.ts) takes
+ * over from it without anything moving.
+ */
+import { getImage } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import type { School } from "@/data/schools/types";
+import { site } from "@/data/site";
+import behind from "@/media/schools/pharmacy/molecule/behind.webp";
+import stillNarrow from "@/media/schools/pharmacy/molecule/hero-students-narrow.webp";
+import stillWide from "@/media/schools/pharmacy/molecule/hero-students-wide.webp";
+import levels from "@/media/schools/pharmacy/molecule/students.webp";
+import { logo, typeset } from "./content";
+import { atRest, BOND, GAP, narrow, wide, type Formation } from "./formations";
+
+type Props = { school: School; studyId: string };
+const { school, studyId } = Astro.props;
+const { hero } = school;
+
+const make = (src: ImageMetadata, format: "avif" | "webp", widths: number[]) => getImage({ src, format, widths, quality: format === "avif" ? 68 : 86 });
+const [wa, ww, na, nw, far, farSmall, photos] = await Promise.all([make(stillWide, "avif", [1200, 1600, 2200, 3200]), make(stillWide, "webp", [1200, 1600, 2200, 3200]), make(stillNarrow, "avif", [780, 1170, 1560]), make(stillNarrow, "webp", [780, 1170, 1560]), getImage({ src: behind, format: "webp" }), getImage({ src: behind, format: "avif", quality: 68 }), getImage({ src: levels, format: "webp", quality: 86 })]);
+
+/** Each level's name, where it leads, how long the word is in ems of its type, and where on the ring its middle stands, in degrees clockwise from the right. */
+const names: Record<string, { name: string; to: string; em: number; wide: number; narrow: number }> = {
+  diploma: { name: "Diploma", to: "diploma", em: 3.99, wide: -90, narrow: -90 },
+  bachelor: { name: "Bachelor’s", to: "bachelor", em: 5.07, wide: -90, narrow: -90 },
+  master: { name: "Master’s", to: "master", em: 4.09, wide: -52, narrow: 48 },
+  pharmd: { name: "Doctor of Pharmacy", to: "p-phd-in-pharm-d", em: 9.47, wide: 90, narrow: 90 },
+  phd: { name: "Ph.D.", to: "doctoral", em: 2.56, wide: -130, narrow: 90 },
+};
+const TURN = 2 * Math.PI;
+const rings = (f: Formation, set: "wide" | "narrow", size: number) => {
+  const atoms = atRest(f);
+  return atoms.flatMap((a, i) => {
+    const n = a.id && names[a.id]; if (!n) return [];
+    const R = a.size + 20, at = (t: number, r = R) => [(a.x + r * Math.cos(t)).toFixed(1), (a.y + r * Math.sin(t)).toFixed(1)];
+    const mid = (n[set] * Math.PI) / 180, word = ((n.em / 2 + 0.42) * size) / R;
+    // What breaks the ring besides its own name: each bond that goes through it, and any atom that stands in it.
+    const breaks: [middle: number, half: number][] = [];
+    for (const b of f.bonds) {
+      const j = b.from === i ? b.to : b.to === i ? b.from : -1; if (j < 0) continue;
+      breaks.push([Math.atan2(atoms[j].y - a.y, atoms[j].x - a.x), ((b.double ? GAP * 100 + BOND * 0.62 : b.r ?? BOND) + 7) / R]);
+    }
+    atoms.forEach((o, j) => {
+      const d = Math.hypot(o.x - a.x, o.y - a.y), r = o.size + 6;
+      if (j !== i && Math.abs(d - R) < r) breaks.push([Math.atan2(o.y - a.y, o.x - a.x), Math.acos(Math.min(1, (d * d + R * R - r * r) / (2 * d * R)))]);
+    });
+    // Once round, clockwise, from the end of the name back to its beginning.
+    const gone = breaks.flatMap(([t, half]) => { const c = (((t - mid) % TURN) + TURN) % TURN; return [[c - half, c + half], [c - half + TURN, c + half + TURN]]; }).sort((p, q) => p[0] - q[0]);
+    let ring = "", open = word;
+    for (const [from, to] of [...gone, [TURN, TURN]]) {
+      const end = Math.min(from, TURN - word);
+      if ((end - open) * R > 9) ring += `M${at(mid + open).join(" ")}A${R.toFixed(1)} ${R.toFixed(1)} 0 ${end - open > Math.PI ? 1 : 0} 1 ${at(mid + end).join(" ")}`;
+      open = Math.max(open, to);
+    }
+    // Below the atom the letters stand on the outside of the curve, so it runs the other way round.
+    const below = Math.sin(mid) > 0, r = R + (below ? 0.35 : -0.35) * size, [s, e] = below ? [mid + 1.45, mid - 1.45] : [mid - 1.45, mid + 1.45];
+    return [{ i, id: `${set}-${a.id}`, ...n, x: a.x, y: a.y, size: a.size, ring, dots: [at(mid - word), at(mid + word)], line: `M${at(s, r).join(" ")}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${below ? 0 : 1} ${at(e, r).join(" ")}` }];
+  });
+};
+const sets = [{ set: "wide", f: wide, size: 21 }, { set: "narrow", f: narrow, size: 35 }] as const;
+const cut = hero.title.lastIndexOf(" ");
+/** The two bodies that judge the college itself; the others, with the documents, are in the accreditations. The grade is the one given there. */
+const [pci, qci] = await Promise.all([logo("accreditations", "Pharmacy Council of India", { area: 3600, widest: 60 }), logo("accreditations", "Quality Council of India", { area: 5000, widest: 116 })]);
+const grade = school.sections.flatMap((s) => (s.kind === "partners" ? s.groups.flatMap((g) => g.items) : [])).find((p) => p.name === "Quality Council of India")?.note;
+---
+<section class="hero" aria-labelledby="hero-title" data-hero data-aia-avoid>
+  <div class="hero-far" aria-hidden="true" data-hero-far><picture><source type="image/avif" srcset={farSmall.src} /><img src={far.src} width={behind.width} height={behind.height} alt="" fetchpriority="high" decoding="async" /></picture></div>
+  <div class="hero-scene" data-hero-scene data-photos={photos.src}>
+    <picture data-hero-still>
+      <source media="(min-width: 64rem)" type="image/avif" srcset={wa.srcSet.attribute} sizes="max(100vw, 90rem)" />
+      <source media="(min-width: 64rem)" type="image/webp" srcset={ww.srcSet.attribute} sizes="max(100vw, 90rem)" />
+      <source type="image/avif" srcset={na.srcSet.attribute} sizes="(min-width: 40rem) 40rem, 100vw" />
+      <source type="image/webp" srcset={nw.srcSet.attribute} sizes="(min-width: 40rem) 40rem, 100vw" />
+      <img src={ww.src} alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
+    </picture>
+    <canvas aria-hidden="true"></canvas>
+    {sets.map(({ set, f, size }) => (
+      <svg class={`hero-names hero-names-${set}`} viewBox={`0 0 ${f.frame.join(" ")}`} role="group" aria-label="Levels of study">
+        {rings(f, set, size).map((n) => (
+          <a href={`#${n.to}`} data-atom={n.i} data-x={n.x.toFixed(1)} data-y={n.y.toFixed(1)}>
+            <circle class="hit" cx={n.x} cy={n.y} r={n.size + 20} />
+            <path class="ring" d={n.ring} />
+            {n.dots.map(([x, y]) => <circle class="dot" cx={x} cy={y} r={set === "wide" ? 3 : 4.5} />)}
+            <path id={n.id} class="line" d={n.line} />
+            <text font-size={size}><textPath href={`#${n.id}`} startOffset="50%">{n.name}</textPath></text>
+          </a>
+        ))}
+      </svg>
+    ))}
+  </div>
+  <div class="in hero-copy">
+    <h1 id="hero-title"><span>{hero.title.slice(0, cut)}</span> <span>{hero.title.slice(cut + 1)}</span></h1>
+    <div class="hero-acts">
+      <a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>
+      <a class="apply hero-more" href={`#${studyId}`}>Explore programmes<Icon name="arrow-down" size={22} /></a>
+    </div>
+    <p class="hero-text">{hero.text}</p>
+    <div class="hero-marks">
+      <p id="hero-marks">Approved and accredited by</p>
+      <ul role="list" aria-labelledby="hero-marks">
+        {pci && <li><img src={pci.src} width={pci.width} height={pci.height} alt="" /><span>Pharmacy Council <br />of India</span></li>}
+        {qci && <li><span class="hero-plate"><img src={qci.src} width={qci.width} height={qci.height} alt="Quality Council of India" /></span>{grade && <span>{typeset(grade)}</span>}</li>}
+      </ul>
+    </div>
+  </div>
+</section>

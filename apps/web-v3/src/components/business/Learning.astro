@@ -1,7 +1,8 @@
 ---
 /**
- * How you learn, as one process: three steps cut from the same arrow, each fitting
- * into the next, and one line through their numbers. On a phone the line runs down.
+ * How you learn, kept as one file on a desk: a folder for each way, with its index tab, and one of
+ * them open. On a phone the folders lie one under another. page.ts opens and closes them; without
+ * it, all of them are open.
  */
 import { titleHtml } from "@/data/schools/format";
 import type { ChaptersBlock } from "@/data/schools/types";
@@ -10,25 +11,24 @@ import Shot from "./Shot.astro";
 type Props = { block: ChaptersBlock };
 const { block: b } = Astro.props;
 ---
-<div class="in learn">
-  <header class="head">
-    {b.kicker && <p class="kick">{b.kicker}</p>}
-    <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
-    {b.text && <p class="lead">{b.text}</p>}
-  </header>
-  <ol class="steps" data-steps>
-    {b.items.map((c, i) => (
-      <li class="step">
-        <Shot photo={c.photo} class="step-photo" sizes="(min-width: 64rem) 34vw, (min-width: 48rem) 40vw, 86vw" widths={[400, 640, 960]} />
-        <p class="step-no" aria-hidden="true">{i + 1}</p>
-        <div class="step-copy">
-          {c.kicker && <p class="step-kick">{c.kicker}</p>}
+<header class="in head">
+  {b.kicker && <p class="kick">{b.kicker}</p>}
+  <h2 id={`${b.id}-title`} set:html={titleHtml(b.title)} />
+  {b.text && <p class="lead">{b.text}</p>}
+</header>
+<ul class="in file" data-file>
+  {b.items.map((c, i) => (
+    <li data-open={i === 0 || undefined}>
+      <button class="file-tab" type="button" aria-expanded={i === 0 ? "true" : "false"} aria-controls={`${b.id}-${i + 1}`}>{c.kicker ?? c.title}</button>
+      <div class="file-body" id={`${b.id}-${i + 1}`}>
+        <Shot photo={c.photo} class="file-photo" sizes="(min-width: 64rem) 46rem, 92vw" widths={[400, 640, 960, 1440]} />
+        <div class="file-copy">
           <h3>{c.title}</h3>
           <p>{c.text}</p>
           {c.points && <ul>{c.points.map((p) => <li>{p}</li>)}</ul>}
           {c.link && <Go {...c.link} />}
         </div>
-      </li>
-    ))}
-  </ol>
-</div>
+      </div>
+    </li>
+  ))}
+</ul>

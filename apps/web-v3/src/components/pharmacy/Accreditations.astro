@@ -1,0 +1,41 @@
+---
+/**
+ * What each body gives, said over its logo, because an approval, a grade, a recognition, a ranking and a certificate
+ * are five different things. They go by in one row without an end, as the companies do: it is there three times, and only
+ * the first is read out.
+ */
+import Icon from "@/components/Icon.astro";
+import { pciLetter, qciStory } from "@/data/schools/pharmacy-details";
+import type { PartnersBlock } from "@/data/schools/types";
+import { here } from "@/pharmacy/pages";
+import { logo, typeset } from "./content";
+type Props = { block: PartnersBlock };
+const { block: b } = Astro.props;
+/** One file has the body's short name. */
+const files: Record<string, string> = { "University Grants Commission": "ugc" };
+/** Every mark says for itself what it is, because its neighbours change as the row moves. */
+const marks = await Promise.all(b.groups.flatMap((g) => g.items.map(async (p) => ({ ...p, kind: g.title, mark: await logo("accreditations", files[p.name] ?? p.name, { area: 15000, widest: 190, tallest: 138 }) }))));
+const links: Record<string, string> = { "Pharmacy Council of India": pciLetter, "Quality Council of India": qciStory };
+---
+<div class="marks">
+  <h2 class="in" id={`${b.id}-title`}>{b.title}</h2>
+  <div class="marks-row" data-belt role="group" aria-labelledby={`${b.id}-title`} tabindex="0">
+    <div class="marks-run">
+      {[0, 1, 2].map((copy) => (
+        <ul role="list" aria-hidden={copy ? "true" : undefined}>
+          {marks.map((p) => {
+            const m = p.mark, href = links[p.name];
+            return (
+              <li>
+                <h3>{p.kind}</h3>
+                <span class="mark-plate">{m ? <img src={m.src} width={m.width} height={m.height} alt={copy ? "" : p.name} loading="lazy" decoding="async" /> : <strong>{p.name}</strong>}</span>
+                {href ? <a class="mark-note" href={here(href)} tabindex={copy ? -1 : undefined}>{typeset(p.note ?? "")}<span class="visually-hidden">, {p.name}</span></a> : p.note && <span class="mark-note">{typeset(p.note)}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      ))}
+    </div>
+  </div>
+  {b.links?.map((l) => <div class="in"><a class="way" href={here(l.href)}>{typeset(l.label)}<Icon name="arrow-right" size={18} /></a></div>)}
+</div>

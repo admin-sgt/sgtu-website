@@ -1,0 +1,118 @@
+---
+/** A seated leg bends as the page scrolls, read off a goniometer's scale drawn round the joint. */
+import { Image } from "astro:assets";
+import { knee } from "../content";
+import { pic } from "../pic";
+
+// The scale is drawn over the model in the same 3:2 frame; the script moves it to the joint.
+const W = 1500, H = 1000, R = 330;
+const at = (d: number, r: number) => [r * Math.cos((d * Math.PI) / 180), r * Math.sin((d * Math.PI) / 180)].map((n) => +n.toFixed(1)) as [number, number];
+const ticks = Array.from({ length: 28 }, (_, i) => i * 5);
+---
+<section class="knee on-plaster" id="movement" aria-labelledby="movement-title" data-knee>
+  <div class="pin">
+    <figure>
+      <Image src={pic("render/knee-still")} alt="A leg from the outer side, bent at the knee, showing the muscles of the thigh and calf" widths={[900, 1500]} sizes="(min-width: 64rem) 75vw, 120vw" />
+      <canvas role="img" aria-label="The same leg, bending at the knee as the page scrolls"></canvas>
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        <g data-joint>
+          <g data-zero>
+            <g class="scale">
+              {ticks.map((d) => { const big = d % 15 === 0, [x1, y1] = at(d, R), [x2, y2] = at(d, R + (big ? 26 : 14)); return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke-width={big ? 3 : 1.6} />; })}
+              {[0, 30, 60, 90, 120, 135].map((d) => { const [x, y] = at(d, R + 58); return <text x={x} y={y}>{d}</text>; })}
+            </g>
+            <line class="fixed" x1="0" y1="0" x2="-900" y2="0" />
+          </g>
+          <path class="sweep" d="" data-sweep />
+          <line class="moving" x1="0" y1="0" x2={R + 40} y2="0" data-arm />
+          <circle r="11" />
+        </g>
+      </svg>
+    </figure>
+    <div class="say">
+      <h2 class="title" id="movement-title">To climb a stair, a knee must bend past 90°</h2>
+      <p class="read" aria-hidden="true" data-read>0°</p>
+      <div class="layers" role="group" aria-label="What to show">
+        <button type="button" data-layer="muscle" aria-pressed="true">Muscle</button>
+        <button type="button" data-layer="bone" aria-pressed="false">Bone only</button>
+      </div>
+      <ol>
+        {knee.steps.map((s) => <li data-at={s.at}><h3>{s.title}</h3><p>{s.text}</p></li>)}
+      </ol>
+      <p class="note">Angles from <a href={knee.sourceHref}>{knee.source}</a>, measured in healthy older adults. The leg is an illustrative model.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .knee.live { height: 340svh; }
+  .pin { position: relative; display: grid; gap: 1rem; padding-block: var(--air); overflow: clip; background: radial-gradient(70% 90% at 30% 40%, #f2f5f1, var(--plaster) 75%); }
+  .live .pin { position: sticky; top: var(--collar); height: var(--room); padding: 0; }
+  figure { position: relative; width: 118vw; aspect-ratio: 3 / 2; }
+  figure > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  canvas { opacity: 0; } .ready canvas { opacity: 1; } .ready figure :global(img) { visibility: hidden; }
+  figure svg { display: none; overflow: visible; }
+  .ready svg { display: block; }
+  .scale line { stroke: var(--ink); }
+  .scale text { fill: var(--ink); font: 560 25px var(--text); text-anchor: middle; dominant-baseline: central; font-variant-numeric: lining-nums tabular-nums; }
+  .sweep { fill: none; stroke: var(--muscle); stroke-width: 9; }
+  .fixed { stroke: var(--ink); stroke-width: 2.500; stroke-dasharray: 2 9; stroke-linecap: round; }
+  .moving { stroke: var(--muscle); stroke-width: 4; }
+  circle { fill: var(--plaster); stroke: var(--muscle); stroke-width: 5; }
+
+  .say { padding-inline: var(--g); }
+  .read { display: none; font: 480 clamp(4rem, 9.500vw, 10rem) / 0.8 var(--display); letter-spacing: -0.06em; font-variant-numeric: lining-nums tabular-nums; color: var(--muscle); }
+  .live .read { display: block; }
+  li h3 { font: 560 1.25rem / 1.25 var(--display); }
+  li + li { margin-top: 1rem; }
+  .live li { color: var(--soft); transition: color 0.3s; }
+  .live li.now { color: var(--ink); }
+  .live li p { display: none; } .live li.now p { display: block; }
+  .live li { margin: 0; padding-block: 0.4rem; }
+  .layers { display: none; justify-self: start; }
+  .live .layers { display: inline-flex; border: 2px solid var(--ink); border-radius: 2px; }
+  .layers button { min-height: 2.75rem; padding-inline: 1.1rem; font-weight: 600; }
+  .layers [aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+
+  @media (min-width: 64rem) {
+    .pin { grid-template-columns: minmax(0, 1fr) minmax(24rem, 32vw); } .say { display: grid; gap: 1.25rem; align-content: center; padding-left: 0; }
+    figure { width: min(75vw, calc(var(--room) * 1.5)); align-self: end; }
+    .live figure { position: absolute; left: 0; top: 50%; transform: translateY(-46%); }
+    .live .say { grid-column: 2; align-self: center; display: grid; gap: clamp(0.75rem, 2.2vh, 1.6rem); padding: 1rem var(--g) 1rem 0; }
+    .title { font-size: clamp(2rem, min(3.2vw, 5.6vh), 3.6rem); }
+    .live li { min-height: 0; }
+    .live ol { min-height: 14rem; }
+    .live .note { font-size: 0.8125rem; line-height: 1.35; }
+  }
+  @media (max-width: 63.99rem) {
+    .live .pin { grid-template: auto 1fr / minmax(0, 1fr); gap: 0; }
+    .live figure { width: min(118vw, calc(var(--room) * 0.72)); }
+    .live .say { position: relative; padding-bottom: 1rem; }
+    .live .title { font-size: clamp(1.5rem, 6.4vw, 2.6rem); padding-right: 0; }
+    .live ol { margin-top: 0.75rem; }
+    .live li { padding-block: 0.2rem; } .live li p { font-size: 1rem; line-height: 1.4; }
+    .live .read { position: absolute; right: var(--g); bottom: calc(100% + 0.5rem); font-size: clamp(3.2rem, 16vw, 6rem); }
+    .live .note { margin-top: 0.6rem; font-size: 0.8125rem; }
+    .live .layers { margin-top: 0.6rem; }
+  }
+</style>
+
+<script>
+  // Bends the knee with the scroll: straight as the section settles, 135 degrees as it leaves.
+  const box = document.querySelector<HTMLElement>("[data-knee]")!, pin = box.firstElementChild as HTMLElement, q = <T extends Element>(s: string) => box.querySelector<T>(s)!;
+  const steps = [...box.querySelectorAll<HTMLElement>("[data-at]")], layers = [...box.querySelectorAll<HTMLButtonElement>("[data-layer]")], read = q<HTMLElement>("[data-read]"), sweep = q<SVGPathElement>("[data-sweep]"), arm = q<SVGLineElement>("[data-arm]"), joint = q<SVGGElement>("[data-joint]"), zeroed = q<SVGGElement>("[data-zero]"), R = 330;
+  const load = async () => {
+    const { leg } = await import("../three/leg");
+    const m = await leg(q<HTMLCanvasElement>("canvas"), ({ knee, zero, now }) => {
+      const pt = (d: number) => `${R * Math.cos((d * Math.PI) / 180)} ${R * Math.sin((d * Math.PI) / 180)}`;
+      joint.setAttribute("transform", `translate(${knee[0] * 1500} ${knee[1] * 1000})`); zeroed.setAttribute("transform", `rotate(${zero})`); arm.setAttribute("transform", `rotate(${now})`);
+      sweep.setAttribute("d", `M${pt(zero)}A${R} ${R} 0 0 1 ${pt(Math.max(now, zero + 0.01))}`);
+      read.textContent = `${Math.round(m?.angle ?? 0)}°`; let k = 0; steps.forEach((s, i) => { if ((m?.angle ?? 0) >= Number(s.dataset.at) - 12) k = i; }); steps.forEach((s, i) => s.classList.toggle("now", i === k));
+    });
+    const measure = () => { const top = parseFloat(getComputedStyle(pin).top) || 0, r = box.getBoundingClientRect(), t = (top - r.top) / (r.height - pin.clientHeight); m.bend(Math.min(1, Math.max(0, (t - 0.06) / 0.86)) * 135); };
+    layers.forEach((b) => b.addEventListener("click", () => { layers.forEach((o) => o.setAttribute("aria-pressed", String(o === b))); m.muscle(b.dataset.layer === "muscle"); }));
+    measure(); m.jump(m.angle); m.view.settle(); box.classList.add("ready"); addEventListener("scroll", measure, { passive: true }); addEventListener("resize", measure);
+  };
+  // Without WebGL the section stays a page: the still picture and all four steps.
+  if (document.createElement("canvas").getContext("webgl2")) { box.classList.add("live"); steps[0]!.classList.add("now"); new IntersectionObserver(([e], o) => { if (e!.isIntersecting) { o.disconnect(); load().catch(() => box.classList.remove("live")); } }, { rootMargin: "900px" }).observe(box); }
+</script>

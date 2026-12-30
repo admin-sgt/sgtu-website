@@ -1,11 +1,12 @@
 ---
 /**
  * The thinking behind each hero piece, as a working drawing: a letter being
- * constructed, a room in plan, a lamp taken apart and a ball timed to bounce.
+ * constructed, a room in plan, headphones taken apart and a ball timed to bounce.
  * They are illustrations, never student work. Each one draws itself when it is
  * first seen and again when pointed at (page.ts); without that it is simply finished.
  */
-import { lampWidth, type FormId } from "./forms";
+import Headphones from "./Headphones.astro";
+import type { FormId } from "./forms";
 type Props = { id: FormId };
 const { id } = Astro.props;
 const r = (n: number) => Math.round(n * 10) / 10;
@@ -15,20 +16,8 @@ const letter = "M272 46.5L272 53.5L263 45L263 410Q263 428 253.8 438.5Q244.5 449 
 const points = [[272, 46], [263, 410], [231, 449], [194, 357], [102, 273], [39, 336], [253, 458], [445, 314], [445, 67], [493, 70], [368, -10], [11, 100], [230, 229], [189, 125], [237, 40], [144, -10]];
 const handles = [[[140, 458], [253, 458], [372, 458]], [[445, 396], [445, 314], [445, 252]], [[11, 164], [11, 100], [11, 44]], [[76, -10], [144, -10], [206, -10]]];
 
-/* Product: the lamp's shade turned about its axis, with ribs that twist from ring to ring. */
-const TOP = 142, TALL = 118;
-const wide = (t: number) => 64 * lampWidth(t);
-const side = (s: 1 | -1) => Array.from({ length: 25 }, (_, i) => `${r(132 + s * wide(i / 24))} ${r(TOP + (TALL * i) / 24)}`);
-const shade = `M${side(-1).join("L")}A${r(wide(1))} 4.5 0 0 0 ${side(1)[24]}L${side(1).reverse().join("L")}A${r(wide(0))} 2.5 0 0 0 ${side(-1)[0]}Z`;
-const ribs = Array.from({ length: 24 }, (_, k) => {
-  const line: string[] = [];
-  for (let i = 0; i <= 20; i++) {
-    const t = i / 20, a = (k / 24) * Math.PI * 2 + t * 1.5;
-    if (Math.sin(a) < 0.02) continue;
-    line.push(`${r(132 + wide(t) * Math.cos(a))} ${r(TOP + TALL * t + 5.5 * Math.sin(a))}`);
-  }
-  return line.length > 1 ? `M${line.join("L")}` : "";
-}).join("");
+/* Product: the numbers of an assembly drawing, and the point on each part they lead to. */
+const labels = [[108, 138], [104, 204], [72, 218], [46, 236]].map((to, i) => ({ n: i + 1, y: 100 + 32 * i, to }));
 
 /* Animation: one pose every 15 units, so time runs evenly from left to right and the timeline lines up underneath. */
 const poses = Array.from({ length: 16 }, (_, i) => {
@@ -80,12 +69,8 @@ const NOW = 8; // the top of the second bounce
 )}
 {id === "product" && (
   <svg class="drawing d-parts" viewBox="0 0 264 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-    <path class="thin axis" d="M132 -200V340" />
-    <g class="late"><path class="thin" d="M147 66H230M147 112H230M186 198H230M156 282H230" />{[66, 112, 198, 282].map((y, i) => <><circle class="fill" cx="239" cy={y} r="9" /><text x="239" y={y + 3.6}>{i + 1}</text></>)}</g>
-    <g class="part p1"><path class="ink" d="M118 60v12a14 4 0 0 0 28 0V60z" /><ellipse class="fill" cx="132" cy="60" rx="14" ry="4" /></g>
-    <g class="part p2"><path class="fill" d="M125 87v13h14V87z" /><path d="M125 91h14M125 95h14" /><path class="fill" d="M126.5 100c0 4-8 7-8 15.5a13.5 13.5 0 0 0 27 0c0-8.5-8-11.5-8-15.5z" /><path d="M128.5 116l1.800-6 1.700 6 1.700-6 1.800 6" /></g>
-    <g class="part p3"><path class="tint" d={shade} /><path class="rib" d={ribs} /><ellipse class="fill" cx="132" cy={TOP} rx={r(wide(0))} ry="2.5" /></g>
-    <g class="part p4"><path class="fill" d="M108 280v4a24 5.5 0 0 0 48 0v-4" /><path class="fill" fill-rule="evenodd" d="M108 280a24 5.5 0 1 0 48 0a24 5.5 0 1 0-48 0M114 279.5a18 3.400 0 1 0 36 0a18 3.400 0 1 0-36 0" /></g>
+    <Headphones turn={0.84} down={0.2} size={82} at={[122, 170]} />
+    <g class="late two">{labels.map(({ n, y, to: [tx, ty] }) => <><path class="thin" d={`M22 ${y}L${tx} ${ty}`} /><circle class="dot" cx={tx} cy={ty} r="1.2" /><circle class="fill" cx="22" cy={y} r="9" /><text x="22" y={y + 3.6}>{n}</text></>)}</g>
   </svg>
 )}
 {id === "animation" && (

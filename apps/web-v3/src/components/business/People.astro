@@ -1,10 +1,12 @@
 ---
 /**
- * The faculty, each with a photograph and a name plate like those on the table. They
- * are shown a slide at a time, two rows to a slide, as on the school's own faculty
- * page. The list scrolls sideways by itself; page.ts adds the buttons and moves it on.
+ * The faculty, each with a photograph and a name plate like those on the table, in one row
+ * that goes by without end (page.ts). It waits while the mouse is on it, so that a name can
+ * be read and a card opened, and it can be pulled along by hand. Stopping it for good is on
+ * the keyboard's way, and seen only there. Without the script the row is scrolled along.
  */
 import Icon from "@/components/Icon.astro";
+import { here } from "@/business/pages";
 import { titleHtml } from "@/data/schools/format";
 import type { PeopleBlock } from "@/data/schools/types";
 import Go from "./Go.astro";
@@ -23,25 +25,21 @@ const { block: b } = Astro.props;
     </div>
   </header>
   {b.stats && <Tally stats={b.stats} />}
-  <div class="slides" data-slides role="group" aria-labelledby={`${b.id}-title`}>
-    <ul class="faces">
-      {b.people.map((p) => (
-        <li class:list={{ "no-photo": !p.photo }}>
-          {p.photo && <span class="face"><Shot photo={{ ...p.photo, alt: p.photo.alt || p.name }} sizes="(min-width: 64rem) 21rem, (min-width: 48rem) 30vw, 46vw" widths={[256, 384, 512, 768]} /></span>}
-          <div class="face-plate">
-            <h3>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</h3>
-            <p>{p.role}</p>
-            {p.area && <p class="face-area">{p.area}</p>}
-          </div>
-        </li>
-      ))}
-    </ul>
-    <div class="slides-nav" data-slides-nav hidden>
-      <div class="slides-dots" data-slides-dots></div>
-      <button class="hold" type="button" data-slides-hold><Icon name="pause" size={18} /><span>Pause</span></button>
-      <button class="slides-go" type="button" aria-label="Previous faculty" data-slides-go="-1"><Icon name="arrow-left" size={22} /></button>
-      <button class="slides-go" type="button" aria-label="Next faculty" data-slides-go="1"><Icon name="arrow-right" size={22} /></button>
-      <p class="visually-hidden" aria-live="polite" data-slides-said></p>
+  <div class="passing" data-belt="64" data-pull role="group" aria-labelledby={`${b.id}-title`}>
+    <div class="passing-view">
+      <ul class="faces">
+        {b.people.map((p) => (
+          <li class:list={{ "no-photo": !p.photo }}>
+            {p.photo && <span class="face"><Shot photo={{ ...p.photo, alt: p.photo.alt || p.name }} sizes="(min-width: 100rem) 20rem, (min-width: 48rem) 20vw, 15rem" widths={[256, 384, 512, 640]} /></span>}
+            <div class="face-plate">
+              <h3>{p.href ? <a href={here(p.href)}>{p.name}</a> : p.name}</h3>
+              <p>{p.role}</p>
+              {p.area && <p class="face-area">{p.area}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
+    <button class="hold hold-quiet" type="button" data-belt-hold hidden><Icon name="pause" size={18} /><span>Pause</span></button>
   </div>
 </div>

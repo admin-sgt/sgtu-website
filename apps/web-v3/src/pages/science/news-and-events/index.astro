@@ -1,0 +1,130 @@
+---
+/** The news as the paper of a chart recorder: scroll, and the pen draws; every story leaves its department's mark on the line. */
+import { Image } from "astro:assets";
+import { byYear } from "@/data/stories";
+import Shell from "@/science/Shell.astro";
+import PageSeo from "@/science/PageSeo.astro";
+import Crumbs from "@/science/Crumbs.astro";
+import Motif from "@/science/Motif.astro";
+import More from "@/science/parts/More.astro";
+import { deptName, name as faculty, newsUrl } from "@/science/content";
+import { pic } from "@/science/pic";
+import { news } from "@/science/stories";
+const topics = [["", "All news"], ...Object.entries(deptName).filter(([id]) => news.some((n) => n.topic === id)), ["faculty", "Whole faculty"]];
+const trail = [{ label: faculty, href: "/science" }];
+const about = [{ "@type": "ItemList", name: "Basic and Applied Sciences news and events", itemListElement: news.map((n, i) => ({ "@type": "ListItem", position: i + 1, name: n.title, url: new URL(n.href, Astro.site).href })) }];
+---
+<Shell title={`News and events, ${faculty}`} description="News and events from Basic and Applied Sciences at SGT University, Gurugram: conferences, workshops, educational visits and science days since 2023." path={newsUrl} within="news">
+  <PageSeo slot="head" path={newsUrl} name="News and events" crumbs={trail} photo={pic("news/ramanujan")} about={about} />
+  <div class="record" data-record>
+    <script is:inline>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.currentScript.parentElement.classList.add("run", ...(matchMedia("(min-width: 64rem) and (min-height: 38rem)").matches ? ["sideways"] : []));</script>
+    <div class="view" data-view>
+      <div class="track" data-track>
+        <header class="open" data-open data-aia-avoid>
+          <div><Crumbs trail={trail} /><h1>News <span>and events</span></h1></div>
+          <div class="under"><p class="lede">Conferences, workshops, visits and festivals across the five departments.</p><p class="hint small">Scroll, and the recorder runs. Each department has a wave of its own.</p></div>
+        </header>
+        {byYear(news).map((y) => (
+          <section data-group aria-labelledby={`y${y.year}`}>
+            <h2 id={`y${y.year}`}>{y.year}</h2>
+            <ul>{y.items.map((s) => (
+              <li data-of={s.topic} data-d={s.topic === "faculty" ? "physics" : s.topic}>
+                <a href={s.href}>
+                  <span class="shot">{s.photo ? <Image src={s.photo.src} alt="" widths={[360, 640, 900]} sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 46vw, 100vw" loading="lazy" /> : <span class="none" data-live><Motif id="Ph" /></span>}</span>
+                  <span class="says"><time class="small" datetime={s.date}>{s.when}</time><b class="head">{s.title}</b><span class="soft sum">{s.summary}</span></span>
+                </a>
+              </li>
+            ))}</ul>
+          </section>
+        ))}
+      </div>
+      <div class="trace" aria-hidden="true"><canvas data-trace></canvas></div>
+      <span class="when small" data-when aria-hidden="true"></span>
+      <div class="topics" role="group" aria-label="Show news by department" data-topics hidden>{topics.map(([id, label]) => <button type="button" data-topic={id} aria-pressed={id ? "false" : "true"}>{label}</button>)}</div>
+      <div class="years" data-years role="group" aria-label="Go to a year"></div>
+    </div>
+  </div>
+  <More />
+</Shell>
+
+<style>
+  /* Without the recorder (no script, or less motion asked for) this is a plain list by year. */
+  .record { --soft: #505658; --rule: #191c1d33; background: var(--tile); }
+  .view { position: relative; }
+  .track { background: linear-gradient(#191c1d17 1px, transparent 1px) 0 0 / 100% 7.5rem, linear-gradient(90deg, #191c1d17 1px, transparent 1px) 0 0 / 7.5rem 100%, linear-gradient(#191c1d0b 1px, transparent 1px) 0 0 / 100% 1.5rem, linear-gradient(90deg, #191c1d0b 1px, transparent 1px) 0 0 / 1.5rem 100%, var(--tile); }
+  .open { display: grid; gap: 1.25rem; padding: 0.75rem var(--g) 2.25rem; background: linear-gradient(#ffffff0a 1px, transparent 1px) 0 0 / 100% 1.5rem, linear-gradient(90deg, #ffffff0a 1px, transparent 1px) 0 0 / 1.5rem 100%, var(--deep); color: #fff; --focus: #fff; }
+  h1 { font: 740 clamp(3.25rem, 8.4vw, 9.5rem) / 0.86 var(--display); font-stretch: 112%; letter-spacing: -0.05em; }
+  h1 span { display: block; font: italic 0.8em / 1.05 Georgia, serif; letter-spacing: -0.045em; color: var(--sodium); }
+  .lede { max-width: 27em; }
+  .hint { display: none; margin-top: 0.75rem; color: #d0d4d3; }
+  .run .hint { display: block; }
+  section { padding: clamp(1.5rem, 3vw, 3rem) var(--g); }
+  section[hidden], li[hidden] { display: none; }
+  h2 { margin-bottom: 1rem; font: 740 clamp(3.5rem, 7vw, 7rem) / 0.9 var(--display); font-stretch: 118%; letter-spacing: -0.05em; }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2rem var(--gap); }
+  a { display: grid; align-content: start; gap: 0.6rem; text-decoration: none; line-height: 1.38; }
+  .open a { display: inline-flex; }
+  .shot { display: block; overflow: hidden; border-bottom: 0.3rem solid var(--c); background: #fff; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .none { display: grid; place-items: center; aspect-ratio: 1.6; background: var(--bench); color: var(--c); --run: running; } .none :global(svg) { width: 40%; height: auto; }
+  .says { display: grid; gap: 0.15rem; }
+  time { font-weight: 640; }
+  a:hover .head { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  .trace, .when, .years { display: none; }
+  .topics:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.6rem var(--g); background: #fff; }
+  button { min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 0; border-radius: 0.25rem; background: none; color: inherit; font: 580 1rem / 1.2 var(--text); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+  button:hover { background: #191c1d14; }
+  button[aria-pressed="true"] { background: var(--bench); color: #fff; }
+
+  /* Running down the side */
+  .run:not(.sideways) .trace { display: block; position: absolute; left: 0; width: 4.5rem; inset-block: 0; pointer-events: none; }
+  .run:not(.sideways) canvas { position: sticky; top: var(--collar); display: block; width: 100%; height: var(--room); }
+  .run:not(.sideways) .view { display: flex; flex-direction: column; }
+  .run:not(.sideways) .topics { order: -1; overflow-x: auto; flex-wrap: nowrap; position: sticky; z-index: 3; top: var(--collar); border-bottom: 1px solid var(--rule); scrollbar-width: none; }
+  .run:not(.sideways) .topics button { flex: none; }
+  .run:not(.sideways) .open { position: relative; z-index: 1; }
+  .run:not(.sideways) section { padding-left: 5.25rem; }
+  .run:not(.sideways) ul { grid-template-columns: minmax(0, 34rem); }
+  .run:not(.sideways) .shot { transition: clip-path 0.8s var(--ease); clip-path: inset(0 100% 0 0); } .run:not(.sideways) .on .shot { clip-path: inset(0); }
+
+  /* Running sideways: the scroll of the page pulls the paper */
+  .sideways .view { position: sticky; top: var(--collar); height: var(--room); overflow: hidden; }
+  .sideways .track { display: flex; width: max-content; height: 100%; padding-right: 18vw; will-change: transform; }
+  .sideways .open { flex: none; grid-template-rows: 1fr 1fr; gap: 0; width: 60vw; padding: 3.75rem calc(var(--g) * 1.5) 3.75rem var(--g); }
+  .sideways .open > div { display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
+  .sideways .open > :first-child { padding-bottom: 3.75rem; } .sideways .open > .under { justify-content: flex-start; padding-top: 4.5rem; }
+  .sideways h1 { font-size: min(9.4vw, 21svh); }
+  .sideways section { position: relative; flex: none; display: flex; padding: 0 0 0 7rem; }
+  /* The year is printed large on the paper, behind its stories. */
+  .sideways h2 { position: absolute; left: 1.5rem; top: 50%; margin: 0; translate: 0 -50%; font-size: min(38svh, 21rem); color: #191c1d12; white-space: nowrap; pointer-events: none; }
+  .sideways ul { display: flex; gap: 0; padding-right: 18rem; }
+  .sideways li { position: relative; flex: none; width: 27rem; margin-right: -9rem; height: 50%; pointer-events: none; }
+  .sideways li[data-side="below"] { align-self: end; }
+  .sideways li::before { content: ""; position: absolute; left: 40px; bottom: 0; height: 4.4rem; border-left: 1.5px dashed var(--c); opacity: 0.9; scale: 1 0; transform-origin: 50% 100%; transition: scale 0.4s; }
+  .sideways li[data-side="below"]::before { bottom: auto; top: 0; transform-origin: 50% 0; }
+  .sideways li.on::before { scale: 1 1; }
+  .sideways li a { position: absolute; inset: 4.6rem 2rem 4.4rem 40px; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: auto; opacity: 0.13; filter: grayscale(1); transition: opacity 0.5s, filter 0.6s; }
+  .sideways li[data-side="below"] a { inset: 4.4rem 2rem 3.4rem 40px; }
+  .sideways li.on a { opacity: 1; filter: none; }
+  .sideways li[data-side="above"] .shot { order: 2; border-bottom-width: 0.35rem; } .sideways li[data-side="below"] .shot { border-width: 0.35rem 0 0; border-top: 0.35rem solid var(--c); }
+  .sideways .shot { flex: 1; min-height: 0; align-self: start; max-width: 100%; box-shadow: 0 0.6rem 1.6rem -0.8rem #0007; clip-path: inset(100% 0 0 0); transition: clip-path 0.75s var(--ease), translate 0.4s var(--ease); }
+  .sideways li[data-side="below"] .shot { clip-path: inset(0 0 100% 0); }
+  .sideways li:not(.on) .shot { clip-path: none; }
+  .sideways li.on .shot { clip-path: inset(0); animation: print 0.8s var(--ease); }
+  @keyframes print { from { clip-path: inset(100% 0 0 0); } }
+  .sideways li.on[data-side="below"] .shot { animation-name: print-down; }
+  @keyframes print-down { from { clip-path: inset(0 0 100% 0); } }
+  .sideways .shot img { width: auto; max-width: 100%; height: 100%; object-fit: cover; } .sideways .none { height: 100%; }
+  .sideways .sum { display: none; }
+  .sideways a:hover .shot { translate: 0 -0.3rem; } .sideways li[data-side="below"] a:hover .shot { translate: 0 0.3rem; }
+  .sideways .trace { display: block; position: absolute; inset: 0; pointer-events: none; } .sideways canvas { display: block; width: 100%; height: 100%; }
+  .sideways .when { display: block; position: absolute; z-index: 2; left: 1.4rem; top: 50%; margin-top: -0.95rem; padding: 0.2rem 0.6rem; border-radius: 0.2rem; background: var(--sodium); font-weight: 680; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+  .sideways .topics { position: absolute; z-index: 3; right: var(--g); top: 0.6rem; flex-wrap: nowrap; padding: 0.25rem; border-radius: 0.35rem; box-shadow: 0 0.4rem 1.4rem -0.5rem #0006; }
+  .sideways .years { display: block; position: absolute; z-index: 2; inset: auto 0 0; height: 2.75rem; border-top: 1px solid var(--bench); background: repeating-linear-gradient(90deg, #24282a 0 1px, transparent 1px 1rem) 0 0 / 100% 0.45rem no-repeat, repeating-linear-gradient(90deg, #24282a 0 1px, transparent 1px 5rem) 0 0 / 100% 0.8rem no-repeat, #fff; }
+  .sideways .years::before { content: ""; position: absolute; inset: 0; background: var(--sodium); opacity: 0.6; transform-origin: 0 50%; scale: var(--p, 0) 1; }
+  .years :global(button) { position: absolute; bottom: 0; min-height: 2.25rem; padding: 0.5rem 0.75rem 0; border: 0; background: none; color: inherit; font: 680 1rem / 1 var(--text); cursor: pointer; }
+  .years :global(button:hover) { text-decoration: underline; text-decoration-thickness: 2px; }
+  @media (max-width: 84rem) { .sideways .topics button { padding-inline: 0.6rem; font-size: 0.9375rem; } }
+</style>
+
+<script>import "@/science/recorder";</script>

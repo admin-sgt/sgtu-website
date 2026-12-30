@@ -112,14 +112,17 @@ export const impact = {
 };
 
 /** Faculties that have a v3 microsite (data/schools), by faculty slug. "cm" is the business school, "fashion" the design school. */
-const microsites: Record<string, string> = { cm: "/business", engineering: "/engineering", law: "/law", fashion: "/design",  masscomm: "/masscomm"  };
+const microsites: Record<string, string> = { cm: "/business", engineering: "/engineering", law: "/law", fashion: "/design",  masscomm: "/masscomm", education: "/education", agri: "/agri", science: "/science", bhs: "/bhs", physiotherapy: "/physiotherapy" };
 /** Faculties that have a v3 microsite (data/schools), by faculty slug. "cm" is the business school. */
 
 /** Where a faculty's link goes: its v3 microsite if it has one, otherwise its page on the live site. */
 export const facultyUrl = (slug: string) => microsites[slug] ?? live(`/${slug}/index.html`);
 
+/** The section with a microsite's programmes, where it is not called "study". */
+const studySections: Record<string, string> = { engineering: "programmes", masscomm: "programmes", ims: "bams", pharmacy: "programmes", fnys: "programme" };
+
 /** A faculty's programmes: the Programmes section of its v3 microsite, otherwise its page on the live site. */
-export const facultyProgrammesUrl = (slug: string) => (microsites[slug] ? `${microsites[slug]}#study` : facultyUrl(slug));
+export const facultyProgrammesUrl = (slug: string) => (microsites[slug] ? `${microsites[slug]}#${studySections[slug] ?? "study"}` : facultyUrl(slug));
 
 export type ClusterId = "health" | "science" | "business" | "arts";
 

@@ -1,0 +1,73 @@
+---
+/**
+ * The Dean, at the head of the Faculty section: a framed portrait, and a thread from it to a card
+ * for each of the Dean's research interests. On small screens the thread joins the cards only. The same thread carries the staff below.
+ */
+import { Image } from "astro:assets";
+import { links } from "../content";
+import { dean } from "../people";
+import { pic } from "../pic";
+---
+<div class="dean" data-dean>
+  <svg aria-hidden="true"><path class="shadow" /><path class="thread" /></svg>
+  <div class="frame"><Image src={pic("photos/dean")} alt={`Portrait of ${dean.name}`} width={512} height={512} sizes="(max-width: 62rem) 90vw, 30rem" /><i class="pin" data-pin aria-hidden="true"></i></div>
+  <div class="words">
+    <p class="role">{dean.role}</p>
+    <h2 class="title" id="dean-title">{dean.name}</h2>
+    <p class="lede">{dean.about}</p>
+    <dl>
+      <div><dt>Qualifications</dt><dd>{dean.degrees}</dd></div>
+      <div><dt>Teaches</dt><dd>{dean.teaches}</dd></div>
+    </dl>
+    <p><a class="button card" href={links.dean}>Meet the Dean</a></p>
+  </div>
+  <div class="studies">
+    <h3 id="dean-studies">What the Dean studies</h3>
+    <ul aria-labelledby="dean-studies">{dean.studies.map((s, i) => <li class={`s${i}`}><i class="pin" data-pin aria-hidden="true"></i>{s}</li>)}</ul>
+  </div>
+</div>
+
+<style>
+  .dean { position: relative; isolation: isolate; display: grid; grid-template-columns: min(36%, 32rem) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: clamp(1.75rem, 2.6vw, 2.75rem) clamp(2rem, 5vw, 5.5rem); padding: clamp(3rem, 4.6vw, 5rem) var(--g); background: radial-gradient(60rem 34rem at 20% 8%, #34636d, #1f434c 62%, #193840); color: #fff; --focus: #fff; --rule: #ffffff4d; }
+  /* An oak frame with a card mount, hung on the wall. */
+  .frame { position: relative; grid-row: 1 / 3; align-self: end; padding: clamp(1rem, 1.9vw, 1.9rem); border: clamp(0.7rem, 1.1vw, 1.1rem) solid #b98a55; border-color: #d6aa73 #a87642 #8a5d31 #c08f59; background: var(--card); box-shadow: inset 0 0.35rem 0.7rem #0005, 0 2px 3px #0006, 0 2.2rem 2.8rem -0.6rem #06181dcc; }
+  .frame :global(img) { width: 100%; height: auto; box-shadow: 0 0 0 1px #0002; }
+  .words { align-self: center; }
+  .role { font-size: 1.125rem; font-weight: 650; color: var(--lamp); }
+  .title { margin-top: 0.4rem; }
+  .lede { max-width: 38rem; margin-top: 1rem; }
+  dl { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0 2rem; margin: 1.4rem 0 1.5rem; }
+  dl div { padding-top: 0.75rem; border-top: 1px solid var(--rule); }
+  dt { font-size: 1rem; color: #c9dadc; }
+  dd { line-height: 1.38; }
+  h3 { font-size: 1rem; color: #c9dadc; }
+  .studies ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.6rem, 1.2vw, 1.25rem); margin-top: 1.25rem; }
+  .studies li { position: relative; display: flex; align-items: end; min-height: 6.4rem; padding: 1.4rem 0.85rem 0.7rem; background: linear-gradient(transparent 1.75rem, #a83d1f59 1.75rem 1.82rem, transparent 1.82rem), var(--card); color: var(--ink); font: 400 clamp(1.0625rem, 1.25vw, 1.25rem) / 1.12 var(--display); box-shadow: 0 1px 2px #0006, 0 1rem 1.2rem -0.5rem #06181db3; }
+  .s0 { transform: rotate(-2deg); } .s1 { transform: translateY(0.6rem) rotate(1.4deg); } .s2 { transform: translateY(-0.3rem) rotate(-0.8deg); } .s3 { transform: translateY(0.5rem) rotate(1.8deg); } .s4 { transform: rotate(-1.3deg); }
+  .pin { position: absolute; z-index: 2; left: 50%; top: -0.4rem; width: 0.95rem; height: 0.95rem; margin-left: -0.475rem; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ff9d80, #c23a20 45%, #6f1a0a); box-shadow: 0.15rem 0.4rem 0.35rem #0007; }
+  .frame .pin { left: auto; right: -1rem; top: auto; bottom: 6.2rem; }
+  svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+  path { fill: none; }
+  .thread { stroke: #ee6242; stroke-width: 2.4; }
+  .shadow { stroke: #06181d80; stroke-width: 3; transform: translate(4px, 9px); filter: blur(2px); }
+  @media (max-width: 61.99rem) {
+    .dean { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .frame { grid-row: auto; justify-self: start; width: min(100%, 27rem); }
+    .frame .pin { display: none; }
+  }
+  @media (min-width: 62rem) and (max-width: 84rem) { .studies li { padding-inline: 0.6rem; font-size: 1rem; } }
+  @media (min-width: 62rem) and (max-width: 74.99rem) { .studies ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 1rem; } .frame .pin { bottom: 14.2rem; } }
+  @media (max-width: 40rem) { dl { grid-template-columns: 1fr; gap: 0.9rem; } .studies ul { grid-template-columns: 1fr 1fr; gap: 1.1rem 0.9rem; } }
+</style>
+
+<script>
+  import { lay, string } from "../thread";
+  const root = document.querySelector<HTMLElement>("[data-dean]")!;
+  const pins = [...root.querySelectorAll<HTMLElement>("[data-pin]")], paths = [...root.querySelectorAll("path")];
+  const tie = (move: boolean) => {
+    const o = root.getBoundingClientRect();
+    lay(paths, string(pins.filter((p) => p.offsetWidth).map((p) => { const r = p.getBoundingClientRect(); return { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2 }; })), move);
+  };
+  new ResizeObserver(() => tie(false)).observe(root);
+  new IntersectionObserver((e, w) => { if (e.some((x) => x.isIntersecting)) { w.disconnect(); tie(true); } }, { threshold: 0.6 }).observe(root.querySelector("ul")!);
+</script>

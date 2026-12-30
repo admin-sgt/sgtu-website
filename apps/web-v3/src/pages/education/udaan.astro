@@ -1,0 +1,57 @@
+---
+/** Udaan, for the parents of a child with special needs as much as for student teachers. */
+import Page from "@/education/Page.astro";
+import Feature from "@/education/parts/Feature.astro";
+import Photos from "@/education/parts/Photos.astro";
+import Points from "@/education/parts/Points.astro";
+import { pic, udaanUrl } from "@/education/content";
+const form = "https://udaan.sgtuniversity.ac.in/doc/registration-form.pdf";
+const offers = [
+  { term: "An education plan for each child", text: "An individualised education programme, built on the child’s strengths, needs and goals." },
+  { term: "Life skills", text: "Functional academics and everyday tasks, for independence and confidence." },
+  { term: "Social and emotional growth", text: "Communication and handling feelings, learned in groups and with friends." },
+  { term: "Therapy", text: "Occupational, speech, physiotherapy and behavioural (ABA) therapy." },
+  { term: "Vocational training", text: "Art and craft, baking, gardening, computers, packaging, paper bags and jewellery." },
+  { term: "Work with parents", text: "Regular contact, shared goals and training for home." },
+  { term: "Life after school", text: "Guidance towards supported employment, enterprise or a part in the community." },
+];
+/** From udaan.sgtuniversity.ac.in/event, read 29 Dec 2026. */
+const events = [
+  { src: pic("udaan/visit"), alt: "Nursing students from Bhaikaka University visiting Udaan", term: "A visit from Gujarat", text: "22 July 2026. 16 nursing students of Bhaikaka University toured the school." },
+  { src: pic("udaan/parents"), alt: "Parents at the orientation on speech and development", term: "Speech practice at home", text: "22 May 2026. Parents learned speech exercises and basic signs, with the audiology department." },
+  { src: pic("udaan/autism"), alt: "The Autism and Humanity event at SGT University", term: "Autism and Humanity", text: "2 April 2026. Expert talks, a dance by the children and an assessment camp." },
+  { src: pic("udaan/ptm"), alt: "Parents and teachers in front of the parent training banner", term: "Parent training", text: "6 March 2026. Physiotherapy that families can practise safely at home." },
+  { src: pic("udaan/christmas"), alt: "Children and teachers outside the school under a Merry Christmas sign", term: "Christmas", text: "24 December 2025." },
+  { src: pic("udaan/inauguration"), alt: "A guest greeting a child at a desk while others look on", term: "Opening day", text: "5 December 2024. Dr. Mallika Nadda, President of Special Olympics Bharat, was chief guest." },
+];
+---
+<Page path="/education/udaan" within="udaan" name="Udaan, School for Experiential Learning" title="Udaan" sub="School for Experiential Learning"
+  lede="A school on our campus for children with disabilities and special educational needs. Student teachers learn here beside its educators."
+  description="Udaan at SGT University, Gurugram: a school for children with special needs, with individual education plans, therapy, vocational training and support for parents."
+  photo={pic("corridor/signing")} alt="A teacher, a child and a student teacher making the same sign">
+  <p slot="top" class="doors"><a class="button" href="#visit">Admission for your child</a><a class="link" href={udaanUrl}>Udaan’s website</a></p>
+  <Feature title="From a clinic to a school" photo={pic("udaan/children")} alt="Children and educators of Udaan together in the school playground" text={["Udaan began as an outpatient department for children with special needs. It opened as a full school on 5 December 2024, under the guidance of the Rehabilitation Council of India.", "Its vision is to recognise each learner’s abilities and potential, guide their education, and help them face life with confidence and take their place in society."]} />
+  <Points title="What the school offers" items={offers} ground="on-page-2" columns={4} link={{ label: "Assessment and therapy in detail", href: "/education/centre-for-ability" }} />
+  <Feature title="Skills that lead to work" photo={pic("udaan/vocational")} alt="Student teachers and pupils working with their hands around a table at Udaan" text={["Vocational training builds daily living skills, confidence and a way to earn.", "In October 2025, pupils sold diyas and decorations they had made at HPCL in Ghaziabad, and learned about customers and marketing by doing it."]} flip />
+  <Photos title="At Udaan lately" items={events} />
+  <section class="visit on-board band" id="visit" aria-labelledby="visit-title">
+    <div><h2 class="title" id="visit-title">Admission and visits</h2><p class="lede">Admissions are open for 2027–28. Call, write or come and see the school.</p><p class="doors"><a class="button" href={form}>Registration form (PDF)</a><a class="link" href={udaanUrl}>Udaan’s website</a></p></div>
+    <dl>
+      <div><dt>Phone</dt><dd class="head"><a href="tel:+919319080367">93190 80367</a></dd></div>
+      <div><dt>Email</dt><dd class="head"><a href="mailto:udaan@sgtuniversity.org">udaan@sgtuniversity.org</a></dd></div>
+      <div><dt>Hours</dt><dd class="head">Monday to Saturday, 8:30 am to 3 pm</dd></div>
+      <div><dt>Head of Udaan</dt><dd class="head"><a href="/education/professors/dr-poonam-talwar">Dr. Poonam Talwar</a></dd></div>
+      <div><dt>Address</dt><dd class="head">SGT University, Budhera, Gurugram–Badli Road, Gurugram 122505</dd></div>
+    </dl>
+  </section>
+</Page>
+
+<style>
+  .visit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem calc(var(--g) * 1.5); align-items: start; scroll-margin-top: var(--collar); }
+  .visit > div { display: grid; gap: 1.25rem; }
+  dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.1rem 1rem; align-items: baseline; padding: 0.8rem 0 0.6rem; border-top: 1px solid var(--rule); }
+  dt { color: var(--soft); }
+  dd { overflow-wrap: anywhere; }
+  @media (max-width: 59.99rem) { .visit { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 30rem) { dl > div { grid-template-columns: minmax(0, 1fr); } }
+</style>

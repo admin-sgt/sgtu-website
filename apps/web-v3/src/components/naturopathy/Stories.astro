@@ -1,0 +1,25 @@
+---
+/** Every story and album in full: its photographs and posters whole, the text as published, and the way to its own page. Opened by anything with data-open. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { albums, news, pages } from "@/data/schools/naturopathy";
+import { media, written } from "./content";
+const all = [...news, ...albums];
+---
+{all.map((s) => (
+  <dialog class="story" id={`story-${s.id}`} aria-labelledby={`story-${s.id}-title`}>
+    <div class="story-in">
+      <header>
+        <div>{(s.date || s.when) && <p>{s.date ? written(s.date) : s.when}</p>}<h2 id={`story-${s.id}-title`}>{s.title}</h2></div>
+        <button type="button" data-close aria-label="Close"><Icon name="close" size={24} /></button>
+      </header>
+      <div class="story-text">
+        {s.text.map((p) => <p class={p.startsWith("• ") ? "point" : undefined}>{p.replace(/^• /, "")}</p>)}
+        <p class="story-ways"><a class="way" href={s.href}>{s.href.startsWith(pages.yoga) ? "The Yoga Center" : s.date ? "Open this story as a page" : "All news and events"}<Icon name="arrow-right" size={18} /></a></p>
+      </div>
+      <div class="story-photos" data-many={s.photos.length > 1 ? "" : undefined}>
+        {s.photos.map((f, i) => { const src = media(f), w = Math.min(1400, src.width); return <Picture src={src} alt={`${s.short}, picture ${i + 1} of ${s.photos.length}`} width={w} height={Math.round((w * src.height) / src.width)} widths={[...new Set([Math.min(700, w), w])]} sizes="(min-width: 64rem) 56rem, 92vw" formats={["webp"]} quality={80} loading="lazy" />; })}
+      </div>
+    </div>
+  </dialog>
+))}

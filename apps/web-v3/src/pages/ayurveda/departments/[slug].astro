@@ -1,0 +1,48 @@
+---
+/** One department: its part of the drawn plant in gold, as on /ayurveda; its vision, its mission, and everyone who teaches there. */
+import Beside from "@/ayurveda/Beside.astro";
+import Crumbs from "@/ayurveda/Crumbs.astro";
+import Leaf from "@/ayurveda/Leaf.astro";
+import { DEPARTMENTS, departmentPage } from "@/ayurveda/pages";
+import Shell from "@/ayurveda/Shell.astro";
+import { teachersOf } from "@/ayurveda/team";
+import { media } from "@/components/ayurveda/content";
+import { plate } from "@/components/ayurveda/plants";
+import Shot from "@/components/ayurveda/Shot.astro";
+import { departments } from "@/data/schools/ayurveda-details";
+import whole from "@/media/schools/ayurveda/plates/atlas.svg";
+export const getStaticPaths = () => departments.map((d, i) => ({ params: { slug: d.id }, props: { d, i } }));
+const { d, i } = Astro.props;
+const parts = import.meta.glob<{ default: ImageMetadata }>("../../../media/schools/ayurveda/plates/atlas-*.svg", { eager: true });
+const gold = parts[`../../../media/schools/ayurveda/plates/atlas-${i}.svg`].default;
+const people = teachersOf(d), photo = media("departments", d.photo.file);
+const trail = [{ label: "Departments", href: DEPARTMENTS }];
+const near = (by: number) => departments[(i + by + departments.length) % departments.length];
+const beside = [{ label: "Previous", rel: "prev", d: near(-1) }, { label: "Next", rel: "next", d: near(1) }].map(({ d, ...r }) => ({ ...r, title: d.name, href: departmentPage(d), photo: media("departments", d.photo.file), at: d.photo.at }));
+const text = d.vision[0].length > 120 ? `${d.vision[0].slice(0, d.vision[0].lastIndexOf(" ", 118))}…` : d.vision[0];
+---
+<Shell title={d.name} name={d.name} description={`Department of ${d.name}${d.english ? ` (${d.english})` : ""}, Faculty of Indian Medical System, SGT University. ${text}`} path={departmentPage(d)} trail={trail} photo={photo}>
+  <header class="i-dept dark">
+    <div class="ground" aria-hidden="true"><span class="ground-shade"></span></div>
+    <div class="in">
+      <div class="i-dept-name">
+        <Crumbs trail={trail} />
+        <h1>{d.name}{d.english && <small>{d.english}</small>}</h1>
+      </div>
+      <div class="i-plant" aria-hidden="true"><img src={whole.src} width={plate.width} height={plate.height} alt="" decoding="async" /><img src={gold.src} width={plate.width} height={plate.height} alt="" decoding="async" /></div>
+    </div>
+  </header>
+  <div class="paper i-aims">
+    <div class="in">
+      <figure><Shot src={photo} alt={d.photo.alt} at={d.photo.at} widths={[480, 760, 1000, 1400]} sizes="(min-width: 64rem) 46vw, 92vw" eager /></figure>
+      <div>
+        <section><h2>Vision</h2>{d.vision.length > 1 ? <ul class="points" role="list">{d.vision.map((v) => <li>{v}</li>)}</ul> : <p class="lead">{d.vision[0]}</p>}</section>
+        <section><h2>Mission</h2><ul class="points" role="list">{d.mission.map((m) => <li>{m}</li>)}</ul></section>
+      </div>
+    </div>
+  </div>
+  <section class="i-shelf" aria-labelledby="teachers-title">
+    <div class="in"><section class={people.length < 6 ? "i-few" : undefined} style={`--n:${people.length}`}><h2 id="teachers-title">Teachers</h2><ul class="i-leaves" role="list">{people.map((m) => <Leaf person={m} />)}</ul></section></div>
+  </section>
+  <Beside items={beside} all={{ label: "All fourteen departments", href: DEPARTMENTS }} name="More departments" />
+</Shell>

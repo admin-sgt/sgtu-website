@@ -1,0 +1,39 @@
+---
+/** One event, told in full, set as a story in the business pages. */
+import { Picture } from "astro:assets";
+import Shell from "@/business/Shell.astro";
+import Crumbs from "@/business/Crumbs.astro";
+import Beside from "@/business/Beside.astro";
+import { articles, day } from "@/business/articles";
+export const getStaticPaths = () => articles.map((a, i) => ({ params: { slug: a.slug }, props: { a, newer: articles[i - 1], older: articles[i + 1] } }));
+const { a, newer, older } = Astro.props;
+const trail = [{ label: "News and events", href: "/business/news-and-events" }];
+const about = [{
+  "@type": "NewsArticle", headline: a.title, datePublished: a.date, url: new URL(a.href, Astro.site).href, image: new URL(a.photo.src, Astro.site).href,
+  publisher: { "@id": `${new URL("/business", Astro.site).href}#school` },
+}];
+const text = a.first.length > 155 ? `${a.first.slice(0, a.first.lastIndexOf(" ", 152))}…` : a.first;
+const beside = [{ label: "Newer", rel: "prev", a: newer }, { label: "Older", rel: "next", a: older }].flatMap(({ a, ...r }) => (a ? [{ ...r, title: a.title, href: a.href, photo: a.photo }] : []));
+/** Many of the photographs are small. They are shown at about their own size, with the words beside them. */
+const size = a.photo.width < 900 ? "small" : "large";
+const words = a.body.reduce((n, b) => n + (b.p ?? b.h ?? b.li!.join(" ")).length, 0);
+---
+<Shell title={a.title} name={a.title} description={text} path={a.href} trail={trail} photo={a.photo} about={about} paper>
+  <article class="in story" data-size={size}>
+    <header>
+      <Crumbs trail={trail} />
+      <h1>{a.title}</h1>
+      <p class="dateline"><time datetime={a.date}>{day(a.date)}</time><span>{a.tag}</span></p>
+    </header>
+    <figure><Picture src={a.photo} alt="" formats={["avif", "webp"]} widths={[480, 640, 1000, 1600].filter((w) => w < a.photo.width).concat(Math.min(a.photo.width, 2000))} sizes={size === "large" ? "(min-width: 64rem) 84vw, 92vw" : "(min-width: 64rem) 40vw, 92vw"} loading="eager" fetchpriority="high" /></figure>
+    <div class="story-text" data-long={words > 1500 || undefined}>
+      {a.body.map((b) => (b.h ? <h2>{b.h}</h2> : b.li ? <ul>{b.li.map((l) => <li>{l}</li>)}</ul> : <p>{b.p}</p>))}
+    </div>
+  </article>
+  {a.more.length > 0 && (
+    <ul class="in story-more" data-count={a.more.length} aria-label="More photographs">
+      {a.more.map((p) => <li><Picture src={p} alt="" formats={["avif", "webp"]} widths={[320, 480, 800, 1200].filter((w) => w <= p.width)} sizes="(min-width: 48rem) 33vw, 92vw" loading="lazy" /></li>)}
+    </ul>
+  )}
+  <Beside items={beside} all={{ label: "All news and events", href: "/business/news-and-events" }} name="More events" />
+</Shell>

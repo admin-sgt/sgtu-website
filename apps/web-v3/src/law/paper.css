@@ -1,0 +1,10 @@
+/* The school's news is a newspaper, read on a leather-topped desk. */
+.desk { --rule: #1311142e; --soft: #57505a; --col: calc(2.25 * var(--u)); --row: calc(3 * var(--u)); padding: calc(1.75 * var(--u)) var(--gutter) calc(4 * var(--u)); overflow: clip; perspective: 2200px; perspective-origin: 50% 20rem;
+  background: radial-gradient(120% 60rem at 50% 0, #7a2434 0, #4c0f1b 55%, #35090f) , #4c0f1b; }
+.sheet { position: relative; max-width: 105rem; margin-inline: auto; padding: calc(1.1 * var(--u)) calc(2.5 * var(--u)) calc(2.25 * var(--u)); color: var(--gown); --focus: var(--tape);
+  background: radial-gradient(circle, #0000000a 0.5px, transparent 0.9px) 0 0 / 3px 3px, linear-gradient(90deg, #0000000f, transparent 2.5% 49.7%, #0000000a 50%, transparent 50.3% 97.5%, #0000000f), #f4f0e4;
+  box-shadow: 0 1px 2px #0006, 0 1.5rem 3rem -0.75rem #0009; }
+.desk .folio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5em; font-weight: 700; line-height: 1.3; }
+.desk .columns { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--row) var(--col); overflow: clip; overflow-clip-margin: 6px; padding-top: 1px; }
+@media (max-width: 59.99rem) { .sheet { padding-inline: calc(1.75 * var(--u)); } }
+@media (max-width: 47.99rem) { .desk .columns { grid-template-columns: minmax(0, 1fr); } .desk { --row: calc(2 * var(--u)); padding: calc(0.6 * var(--u)) calc(0.6 * var(--u)) calc(2 * var(--u)); } .sheet { padding: calc(0.4 * var(--u)) calc(1 * var(--u)) calc(1.5 * var(--u)); } }

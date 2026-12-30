@@ -1,0 +1,33 @@
+---
+/** How an inner page opens: its name on cream, a photograph beside it, and a line of soil below. */
+import Crumbs from "../Crumbs.astro";
+import Pic from "../Pic.astro";
+type Props = { trail: { label: string; href: string }[]; title: string; lede?: string; photo: string; alt: string; focus?: "left" | "right" | "top" };
+const { trail, title, lede, photo, alt, focus } = Astro.props;
+---
+<header class="inner-top" data-aia-avoid>
+  <div class="words">
+    <Crumbs trail={trail} />
+    <h1>{title}</h1>
+    {lede && <p class="lead">{lede}</p>}
+    <slot />
+  </div>
+  <figure class={focus && `at-${focus}`}><Pic name={photo} alt={alt} sizes="(min-width: 60rem) 46vw, 100vw" quality={82} eager /></figure>
+</header>
+
+<style>
+  .inner-top { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); background: var(--cream); border-bottom: 0.625rem solid var(--soil); }
+  .words { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; gap: 1.1rem; min-height: min(28rem, calc(var(--room) - 4rem)); padding: 1.25rem clamp(1.75rem, 4vw, 4.5rem) clamp(2rem, 3.2vw, 3.25rem) max(var(--g), (100vw - 94rem) / 2); }
+  h1 { font-weight: 620; font-size: clamp(2rem, 3.3vw, 3.25rem); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: break-word; }
+  .lead { max-width: 38rem; }
+  figure { position: relative; min-height: 100%; background: var(--leaf-pale); overflow: hidden; }
+  figure :global(img) { position: absolute; inset: 0; }
+  .at-left :global(img) { object-position: 22% 50%; }
+  .at-right :global(img) { object-position: 78% 50%; }
+  .at-top :global(img) { object-position: 50% 15%; }
+  @media (max-width: 59.99rem) {
+    .inner-top { grid-template-columns: minmax(0, 1fr); }
+    .words { min-height: 0; padding: 0.75rem var(--g) 2rem; }
+    figure { min-height: 0; aspect-ratio: 16 / 10; }
+  }
+</style>

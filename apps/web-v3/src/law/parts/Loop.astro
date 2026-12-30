@@ -1,0 +1,78 @@
+---
+/**
+ * An endless row of list items, always moving, with a court instrument keeping time: the
+ * gavel falls, or the scales tip, once for every item that passes. The row is set twice,
+ * so the join never shows. It rests under the pointer. Without JavaScript the row still
+ * runs; with reduced motion it is an ordinary row to scroll by hand.
+ *
+ * Anything in the same section marked data-beat="gavel", "ring", "beam" or "pan" keeps time.
+ */
+type Props = { /** Seconds for one item to pass. */ beat?: number };
+const { beat = 2 } = Astro.props;
+---
+<div class="loop" data-loop={beat}>
+  <div class="track"><ul><slot /></ul><ul aria-hidden="true"><slot /></ul></div>
+</div>
+
+<style>
+  .loop { min-width: 0; overflow: hidden; }
+  .track { display: flex; width: max-content; }
+  /* Never narrower than the screen, so the second copy is always there to follow the first. */
+  ul { display: flex; flex: none; justify-content: space-around; min-width: 100vw; }
+  @media (prefers-reduced-motion: no-preference) {
+    .loop:not(.beats) .track { animation: law-loop 20s linear infinite; }
+    @keyframes law-loop { to { transform: translateX(-50%); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .loop { overflow-x: auto; } ul[aria-hidden] { display: none; } }
+</style>
+
+<script>
+  /* When, within each beat, the gavel lands. */
+  const HIT = 0.62;
+  const turn = (deg: number) => `rotate(${deg}deg)`;
+  const TIP = 13;
+
+  /** One instrument's movement, and how many beats it takes. */
+  const parts: Record<string, { beats: number; frames: Keyframe[] }> = {
+    gavel: { beats: 1, frames: [
+      { offset: 0, transform: turn(0) },
+      { offset: HIT - 0.3, transform: turn(0), easing: "cubic-bezier(0.4, 0, 0.3, 1)" },
+      { offset: HIT - 0.07, transform: turn(27), easing: "cubic-bezier(0.7, 0, 1, 0.6)" },
+      { offset: HIT, transform: turn(0), easing: "ease-out" },
+      { offset: HIT + 0.05, transform: turn(6), easing: "ease-in" },
+      { offset: HIT + 0.1, transform: turn(0) },
+      { offset: 1, transform: turn(0) },
+    ] },
+    ring: { beats: 1, frames: [
+      { offset: 0, opacity: 0 }, { offset: HIT - 0.005, opacity: 0 }, { offset: HIT, opacity: 1, easing: "ease-out" }, { offset: HIT + 0.14, opacity: 0 }, { offset: 1, opacity: 0 },
+    ] },
+    beam: { beats: 2, frames: tips(1) },
+    pan: { beats: 2, frames: tips(-1) },
+  };
+  /** The beam sways one way, then the other; the pans turn back by as much, so they hang level. */
+  function tips(way: number): Keyframe[] {
+    return [-1, 1, -1].map((side) => ({ transform: turn(side * way * TIP), easing: "ease-in-out" }));
+  }
+
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    for (const loop of document.querySelectorAll<HTMLElement>("[data-loop]")) {
+      const track = loop.querySelector<HTMLElement>(".track")!;
+      const beat = Number(loop.dataset.loop) * 1000;
+      const count = track.firstElementChild!.childElementCount;
+      const run = [{ transform: "none" }, { transform: "translateX(-50%)" }];
+      loop.classList.add("beats");
+      const moving = [track.animate(run, { duration: beat * count, iterations: Infinity })];
+      for (const el of loop.closest("section")!.querySelectorAll<SVGElement>("[data-beat]")) {
+        const { beats, frames } = parts[el.dataset.beat!];
+        moving.push(el.animate(frames, { duration: beat * beats, iterations: Infinity }));
+      }
+      // Everything stops and starts together: out of sight, or under the pointer.
+      let seen = false, held = false;
+      const set = () => moving.forEach((m) => (seen && !held ? m.play() : m.pause()));
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; set(); }).observe(loop);
+      loop.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { held = true; set(); } });
+      loop.addEventListener("pointerleave", () => { held = false; set(); });
+      set();
+    }
+  }
+</script>

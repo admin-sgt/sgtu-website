@@ -1,0 +1,11 @@
+---
+import type { FaqBlock } from "@/data/schools/types";
+import Ground from "./Ground.astro";
+type Props = { block: FaqBlock };
+const { block: b } = Astro.props, half = Math.ceil(b.items.length / 2);
+---
+<Ground is="shatavari" />
+<div class="in faq">
+  <h2 id={`${b.id}-title`}>{b.title}</h2>
+  <div class="asked">{[b.items.slice(0, half), b.items.slice(half)].map((items) => <div>{items.map((f) => <details><summary>{f.q}<i aria-hidden="true"></i></summary><p>{f.a}</p></details>)}</div>)}</div>
+</div>

@@ -1,0 +1,29 @@
+---
+/**
+ * The companies, straight after the hero: a heading and logos that go by on plain white, large, with nothing drawn round them.
+ */
+import Icon from "@/components/Icon.astro";
+import type { CareersBlock } from "@/data/schools/types";
+import { PLACEMENTS } from "@/pharmacy/pages";
+import { logo } from "./content";
+type Props = { block: CareersBlock };
+const { block: b } = Astro.props;
+const all = await Promise.all((b.recruiters ?? []).map(async (name) => ({ name, mark: await logo("companies", name, { area: 13500, widest: 236, tallest: 100 }) })));
+---
+<section class="placed" id={b.id} aria-labelledby={`${b.id}-title`}>
+  <div class="in placed-top">
+    <h2 id={`${b.id}-title`}>{b.title}</h2>
+    <a class="way" href={PLACEMENTS}>Placements and internships<Icon name="arrow-right" size={18} /></a>
+  </div>
+  <div class="chain" data-belt role="group" aria-labelledby={`${b.id}-title`} tabindex="0">
+    <div class="chain-run">
+      {[0, 1, 2].map((copy) => (
+        <ul aria-hidden={copy ? "true" : undefined}>
+          {all.map((c) => (
+            <li>{c.mark ? <img src={c.mark.src} width={c.mark.width} height={c.mark.height} alt={copy ? "" : c.name} loading="lazy" decoding="async" /> : <span>{c.name}</span>}</li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>

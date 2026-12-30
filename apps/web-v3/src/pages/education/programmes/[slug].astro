@@ -1,0 +1,121 @@
+---
+/** One programme: what it is, what is studied, what it costs, how to get in and where it leads. */
+import { site } from "@/data/site";
+import Shell from "@/education/Shell.astro";
+import PageSeo from "@/education/PageSeo.astro";
+import Top from "@/education/parts/Top.astro";
+import Jumps from "@/education/parts/Jumps.astro";
+import Points from "@/education/parts/Points.astro";
+import Terms from "@/education/parts/Terms.astro";
+import Fees from "@/education/parts/Fees.astro";
+import Apply from "@/education/parts/Apply.astro";
+import { starts } from "@/education/content";
+import { programmePages } from "@/education/programmes";
+
+export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const trail = [{ label: "School of Education", href: "/education" }, { label: "Programmes", href: "/education/programmes" }];
+const full = `${p.title}, ${p.sub}`;
+const syllabus = p.documents.find((d) => d.label.startsWith("Syllabus"));
+const start = starts.find((s) => s.ids.includes(p.id))!;
+/** The rest of its own group first, then the others. */
+const others = [...programmePages].filter((o) => o.id !== p.id).sort((a, b) => Number(start.ids.includes(b.id)) - Number(start.ids.includes(a.id))).slice(0, 6);
+const facts = [
+  { term: "Length", text: p.length },
+  { term: "Fee", text: p.fee },
+  { term: "You can start", text: start.heading },
+  ...(p.seats ? [{ term: "Seats a year", text: p.seats }] : [{ term: "Admission", text: "Twice a year, July and December" }]),
+];
+const jumps = [
+  ...(p.fields ? [{ id: "fields", label: "Research areas" }] : []),
+  ...(p.course ? [{ id: "syllabus", label: "What you study" }] : []),
+  ...(p.stages ? [{ id: "stages", label: "Course work to viva" }] : []),
+  { id: "fees", label: "Fees and scholarships" }, { id: "apply", label: "Eligibility and applying" }, { id: "after", label: "Careers" }, { id: "questions", label: "Questions" },
+];
+/** Search results have room for the degree and its subject, not the stage as well. */
+const name = `${p.title}, ${p.sub.replace(", preparatory stage (ISITEP)", "").replace("Special education, i", "I")}`;
+const description = `${name}: ${p.length.split(",")[0]}, ${p.fee}. ${p.course ? "Course" : "Research areas"}, eligibility and careers at SGT University, Gurugram.`;
+const url = new URL(p.href, Astro.site).href;
+const about = [
+  {
+    "@type": "Course", name: full, description: p.overview, url, provider: { "@id": `${new URL("/education", Astro.site).href}#school` },
+    educationalCredentialAwarded: p.title, coursePrerequisites: p.needs.join("; "), ...(p.years && { timeRequired: `P${p.years}Y` }), ...(p.fields && { teaches: p.fields }),
+  },
+  { "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Shell title={name} description={description} path={p.href} within="study">
+  <PageSeo slot="head" path={p.href} crumbs={trail} photo={p.photo} alt={full} about={about} />
+  <Top trail={trail} title={p.title} sub={p.sub} lede={p.overview} photo={p.photo} alt={p.alt} focus={p.focus}>
+    <dl class="facts">{facts.map((f) => <div><dt class="small">{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+    <p class="doors"><a class="button" href={site.applyUrl}>Apply now</a><a class="link" href={p.documents[0].href}>{p.documents[0].label}</a></p>
+  </Top>
+  <Jumps items={jumps} />
+
+  {p.choices && <Points title={p.choices.title} items={p.choices.items} ground="on-page-2" columns={p.choices.items.length % 3 ? 4 : 3} />}
+  {p.fields && (
+    <section class="fields on-page band" id="fields" aria-labelledby="fields-title">
+      <h2 class="title" id="fields-title">What you can research</h2>
+      <ul>{p.fields.map((f) => <li class="head">{f}</li>)}</ul>
+    </section>
+  )}
+  {p.course && <Terms {...p.course} file={syllabus} />}
+  {p.stages && <Points id="stages" title="From course work to viva" items={p.stages} ground="on-board" numbered />}
+  <Fees p={p} />
+  <Apply p={p} />
+
+  <section class="after on-page-2 band" id="after" aria-labelledby="after-title">
+    <h2 class="title" id="after-title">What you will be able to do</h2>
+    <ol class:list={[`n${p.outcomes.length}`]}>{p.outcomes.map((o) => <li>{o.term && <h3 class="head">{o.term}</h3>}<p>{o.text}</p></li>)}</ol>
+    <div class="careers"><h3 class="title">Where it can lead</h3><p class="lede">{p.careers.join(", ")}.</p></div>
+  </section>
+
+  <section class="questions on-page band" id="questions" aria-labelledby="questions-title">
+    <div>
+      <h2 class="title" id="questions-title">Questions people ask</h2>
+      <p class="files">{p.documents.map((d) => <a class="link" href={d.href}>{d.label}</a>)}</p>
+    </div>
+    <div>{p.faq.map((f) => <details name="faq"><summary class="head">{f.q}<i class="plus" aria-hidden="true"></i></summary><p>{f.a}</p></details>)}</div>
+  </section>
+
+  <nav class="others on-page-2 band" aria-labelledby="others-title">
+    <div class="top"><h2 class="title" id="others-title">Other programmes</h2><a class="link" href="/education/programmes">All programmes</a></div>
+    <ul>{others.map((o) => <li><a href={o.href}><b class="head">{o.title}</b><span class="small soft">{o.sub}. {o.length.split(",")[0]}</span></a></li>)}</ul>
+  </nav>
+</Shell>
+
+<style>
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(1.25rem, 2.4vw, 2.5rem); width: 100%; border-bottom: 1px solid var(--rule); }
+  .facts > div { padding: 0.65rem 0 0.5rem; border-top: 1px solid var(--rule); line-height: 1.3; }
+  .facts dt { color: var(--soft); }
+  .facts dd { font-weight: 650; }
+
+  .fields ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0 clamp(1.5rem, 2.8vw, 3rem); margin-top: clamp(1.5rem, 2.6vw, 2.75rem); }
+  .fields li { padding-top: 0.9rem; border-top: 2px solid var(--red); }
+
+  .after ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.5rem clamp(1.5rem, 2.8vw, 3rem); margin-top: clamp(1.5rem, 2.6vw, 2.75rem); }
+  .after li { padding-top: 0.9rem; border-top: 2px solid var(--board); line-height: 1.42; }
+  .after h3.head { margin-bottom: 0.3rem; color: var(--red); }
+  .careers { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0.75rem var(--g); margin-top: clamp(2.25rem, 4vw, 4rem); padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  .careers .title { font-size: clamp(1.625rem, 2.3vw, 2.5rem); }
+
+  .questions { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.5rem var(--g); align-items: start; }
+  .files { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  .questions details { border-top: 1px solid var(--rule); }
+  .questions details:last-child { border-bottom: 1px solid var(--rule); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0 0.85rem; }
+  summary:hover { color: var(--red); }
+  .plus { color: var(--red); }
+  details p { max-width: 46rem; padding-bottom: 1.1rem; color: var(--soft); }
+
+  .others ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(1.5rem, 2.8vw, 3rem); }
+  .others li a { display: grid; gap: 0.1rem; height: 100%; padding: 0.95rem 0 0.85rem; border-top: 1px solid var(--rule); text-decoration: none; }
+  .others li a:hover b { color: var(--red); text-decoration: underline; text-decoration-thickness: 2px; }
+  /* Whole rows only: four, five, or two lines of three. */
+  @media (min-width: 72rem) {
+    .after .n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .after .n5, .fields ul { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem clamp(1.25rem, 1.8vw, 2rem); }
+    .after .n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 59.99rem) { .careers, .questions { grid-template-columns: minmax(0, 1fr); } .others ul { grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); } }
+</style>

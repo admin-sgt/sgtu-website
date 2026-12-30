@@ -1,0 +1,50 @@
+---
+/** One valley on a slider, from smoke and waste to clear air and fish. --p runs from 0 (dirty) to 1 (clean). */
+import Intro from "./Intro.astro";
+const puffs = Array.from({ length: 15 }, (_, i) => ({ c: i % 3, w: -((i * 0.618) % 1) * 7, r: 26 + (i * 11) % 22 }));
+const trees = [[470, 568, 1], [524, 574, 0.8], [586, 566, 1.15], [905, 572, 0.9], [962, 566, 1.05], [1290, 566, 1.1], [1348, 572, 0.85], [1404, 566, 1.2], [60, 572, 0.9], [118, 566, 1.1]];
+const wave = (y: number) => `M-400 ${y}` + "q50-9 100 0t100 0".repeat(10) + "V900H-400Z";
+---
+<article class="world environment" id="environment" data-d="environment" data-valley>
+  <svg class="land" viewBox="0 0 1440 780" preserveAspectRatio="xMidYMax slice" aria-hidden="true" data-live>
+    <circle class="sun" cx="980" cy="250" r="74" />
+    <path class="hill far" d="M0 470q180-120 380-40t420-50 340 30 300-60V780H0Z" /><path class="hill near" d="M0 540q240-90 520-20t520-30 400 10V780H0Z" />
+    <g class="turbines">{[[1080, 500, 1], [1190, 510, 0.8], [880, 515, 0.7]].map(([x, y, s]) => <g transform={`translate(${x} ${y}) scale(${s})`}><g class="turbine"><path d="M-4 0-2-190H2L4 0Z" /><g class="blades">{[0, 120, 240].map((a) => <path d="M0 0q9-34 0-92-8 50 0 92Z" transform={`rotate(${a})`} />)}<circle r="6" /></g></g></g>)}</g>
+    <g class="works" transform="translate(400 0)"><path d="M250 580V430l60 34v-34l60 34v-34l60 34V580Z" /><path d="M262 440V262h34v190ZM330 440V300h30v160ZM398 450V236h36v230Z" /><path d="M270 500h28v24h-28ZM316 500h28v24h-28ZM362 500h28v24h-28Z" class="lit" /></g>
+    <g class="smoke">{puffs.map((p) => <circle cx={[679, 745, 816][p.c]} cy={[250, 288, 224][p.c]} r={p.r} style={`--w:${p.w.toFixed(2)}s`} />)}</g>
+    <path class="bank" d="M0 572q360-22 720 0t720 0V780H0Z" />
+    <g class="trees">{trees.map(([x, y, s]) => <g transform={`translate(${x} ${y}) scale(${s})`}><g class="tree"><path d="M-4 0V-40H4V0Z" class="trunk" /><path d="M0-128c30 26 36 62 22 84-10 14-34 14-44 0-14-22-8-58 22-84Z" /><path d="M0-112V-34M0-70l14-14M0-58l-14-14" class="vein" /></g></g>)}</g>
+    <path class="water back" d={wave(618)} /><path class="water" d={wave(630)} />
+    <g class="waste">{[[180, 632], [470, 640], [860, 634], [1240, 640]].map(([x, y], i) => <g transform={`translate(${x} ${y})`}><g class="bob" style={`--w:${-i}s`}>{i % 2 ? <path d="M-22-14h32v-5h9v5q9 2 9 11t-9 11h-41q-9 0-9-11t9-11Z" /> : <circle r="15" />}</g></g>)}</g>
+    <g class="fish">{[[0, 690, 1, 17], [-500, 724, 0.8, 23], [-900, 676, 0.7, 20], [-300, 745, 1.1, 27]].map(([x, y, s, t], i) => <g class="swim" style={`--t:${t}s;--w:${-i * 6 - 3}s`}><path transform={`translate(${x! < 0 ? 0 : 0} ${y}) scale(${s})`} d="M46 0C28-20-6-20-26-3L-46-17V17L-26 3C-6 20 28 20 46 0Z" /></g>)}</g>
+  </svg>
+  <Intro id="environment" />
+  <div class="tool"><label for="clean">Clean up the valley</label><input id="clean" type="range" min="0" max="100" value="100" /><output for="clean">Clean air, living river</output></div>
+</article>
+
+<style>
+  .environment { --p: 1; --q: calc(1 - var(--p)); display: grid; grid-template: auto 1fr / minmax(0, 1fr) clamp(13rem, 18vw, 22rem); padding: 1.5rem var(--g) 1rem; color: #0d2b12; background: linear-gradient(color-mix(in srgb, #d8f3c9 calc(var(--p) * 100%), #b59468), color-mix(in srgb, #fbffe9 calc(var(--p) * 100%), #d9bd8d) 70%); }
+  .land { position: absolute; inset: 0 0 auto; z-index: -1; width: 100%; height: calc(100% + 5vw); max-width: none; }
+  .environment :global(h3) { color: color-mix(in srgb, #1d6322 calc(var(--p) * 100%), #3a2810); }
+  .sun { transform: translate(-60px, 85px); fill: #ffc20e; opacity: calc(0.25 + var(--p) * 0.75); }
+  .hill.far { fill: color-mix(in srgb, #a5d58c calc(var(--p) * 100%), #a18a66); } .hill.near { fill: color-mix(in srgb, #6fb858 calc(var(--p) * 100%), #85704e); }
+  .bank { fill: color-mix(in srgb, #3f8f3a calc(var(--p) * 100%), #5e4d33); }
+  .works { fill: #4a4038; opacity: calc(1 - var(--p) * 0.45); } .works .lit { fill: #ffc20e; }
+  .smoke circle { fill: #4b3f36; opacity: 0; transform-box: fill-box; transform-origin: center; animation: smoke 7s var(--w) infinite linear; }
+  .smoke { opacity: var(--q); }
+  @keyframes smoke { from { transform: scale(0.3); opacity: 0.85; } to { transform: translate(360px, -130px) scale(3); opacity: 0; } }
+  .turbine { fill: #fff; transform: translateY(calc(var(--q) * 230px)); } .turbines { clip-path: inset(-300px -300px 0 -300px); opacity: calc(var(--p) * 1.6); }
+  .blades { transform: translateY(-190px); } .blades path, .blades circle { transform-origin: 0 0; }
+  .blades { animation: blades 6s infinite linear; }
+  @keyframes blades { from { transform: translateY(-190px) rotate(0); } to { transform: translateY(-190px) rotate(1turn); } }
+  .tree { fill: #1f6b25; transform: scale(calc(0.12 + var(--p) * 0.88)); } .trunk { fill: #5a3d1e; } .vein { fill: none; stroke: #8fd06f; stroke-width: 2.5; stroke-linecap: round; }
+  .water { fill: color-mix(in srgb, #1b8a6b calc(var(--p) * 100%), #4d3f22); animation: drift 7s infinite linear; } .water.back { fill: color-mix(in srgb, #5cc39f calc(var(--p) * 100%), #75623a); animation-duration: 11s; }
+  @keyframes drift { to { transform: translateX(200px); } }
+  .waste { fill: #d9cdb8; opacity: var(--q); } .bob { animation: bob 3s var(--w) infinite alternate ease-in-out; } @keyframes bob { from { transform: rotate(-8deg); } to { transform: translateY(8px) rotate(9deg); } }
+  .fish { fill: #ffc20e; opacity: calc((var(--p) - 0.55) * 2.4); } .swim { animation: swim var(--t) var(--w) infinite linear; } @keyframes swim { from { transform: translateX(-80px); } to { transform: translateX(1540px); } }
+  .environment :global(.shot) { align-self: start; }
+  @media (min-width: 80rem) { .environment.world :global(.intro ul) { max-width: 35rem; } }
+  .tool { grid-column: 1 / -1; align-self: end; justify-self: start; position: relative; z-index: 2; padding: 0 1rem; border-radius: 0.25rem; background: #fff; }
+  output { min-width: 13rem; font-weight: 480; }
+  @media (max-width: 59.99rem) { .environment { grid-template: none / minmax(0, 1fr); gap: 1rem; padding-block: 1.5rem; } .sun { transform: none; } .land { position: relative; inset: auto; z-index: 0; order: 1; width: calc(100% + 2 * var(--g)); height: clamp(15rem, 48vw, 26rem); margin: -1rem calc(var(--g) * -1) -1.5rem; } .tool { position: absolute; left: var(--g); bottom: 1rem; } output { min-width: 0; } }
+</style>

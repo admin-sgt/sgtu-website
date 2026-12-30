@@ -1,0 +1,14 @@
+---
+/** The School's own mark and the university's go past in one line, on and without end. */
+import { Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { accreditations as a } from "@/data/schools/naturopathy";
+import { media, sized } from "./content";
+const marks = a.list.map((m) => { const src = media(m.file); return { name: m.name, href: "href" in m ? m.href : undefined, src, ...sized(src, 13500, 132) }; });
+---
+<div class="in side"><h2 id="accreditations-title">{a.title}</h2><a class="way" href={a.href}>All accreditations and rankings<Icon name="arrow-right" size={18} /></a></div>
+<div class="flow marks" data-flow="30" role="group" aria-labelledby="accreditations-title" tabindex="0">
+  <div class="flow-run">
+    <ul role="list">{marks.map((m) => <li><span><Image src={m.src} alt="" width={m.width} height={m.height} densities={[1, 2, 3]} loading="lazy" /></span>{m.href ? <a href={m.href}>{m.name}</a> : m.name}</li>)}</ul>
+  </div>
+</div>

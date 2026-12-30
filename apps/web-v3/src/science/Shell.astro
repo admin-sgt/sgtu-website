@@ -1,0 +1,55 @@
+---
+/**
+ * Every Basic and Applied Sciences page inside the university's own layout: Base.astro brings the masthead,
+ * footer and assistant every page shares; .sci holds the faculty's subheader and its design. The homepage's
+ * link preview and structured data are here; an inner page brings its own in the "head" slot (PageSeo.astro).
+ */
+import "./science.css";
+import archivo from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import crest from "@sgtu/design-system/assets/brand/crest.svg?url";
+import { getImage } from "astro:assets";
+import Base from "@/layouts/Base.astro";
+import { site } from "@/data/site";
+import Subheader from "./Subheader.astro";
+import { departments, name, path as home, seo } from "./content";
+import { programmes } from "./programmes";
+import { pic } from "./pic";
+
+type Props = { title?: string; description?: string; path?: string; /** The homepage section an inner page belongs to. */ within?: string };
+const { title = seo.title, description = seo.description, path = home, within } = Astro.props;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const url = abs(home);
+const card = abs((await getImage({ src: pic("labs/forensic"), width: 1200, height: 630, fit: "cover", format: "jpg", quality: 88 })).src);
+// "<" is escaped so no text can close the script element.
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "CollegeOrUniversity", "@id": `${url}#school`, name: `${seo.title}, ${site.name}`, url, telephone: site.tollFree, parentOrganization: { "@type": "CollegeOrUniversity", name: site.fullName, url: abs("/") }, department: departments.map((d) => ({ "@type": "Organization", name: `Department of ${d.name}` })) },
+    { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: site.name, item: abs("/") }, { "@type": "ListItem", position: 2, name: seo.title, item: url }] },
+    ...programmes.map((p) => ({ "@type": "Course", name: `${p.degree} ${p.subject}`, url: abs(p.href), provider: { "@id": `${url}#school` } })),
+  ],
+}).replace(/</g, "\\u003c");
+---
+<Base title={title} description={description} path={path}>
+  <Fragment slot="head">
+    <link rel="icon" type="image/svg+xml" href={crest} />
+    <link rel="preload" as="font" type="font/woff2" href={archivo} crossorigin />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:url" content={abs(path)} />
+    {path === home && <>
+      <meta property="og:image" content={card} />
+      <meta property="og:image:alt" content="A forensic science student working behind crime scene tape in the laboratory" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <script is:inline type="application/ld+json" set:html={jsonLd} />
+    </>}
+    <slot name="head" />
+  </Fragment>
+  <div class="sci">
+    <Subheader name={name} within={within} />
+    <slot />
+  </div>
+</Base>
+
+<script>
+  import "./motion";
+</script>

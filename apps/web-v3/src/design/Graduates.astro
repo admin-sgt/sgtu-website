@@ -1,0 +1,24 @@
+---
+/** Graduates and interns, each with the company they work for: the cards of the school's line of graduates, standing still. Batch years are left out, as there. */
+import Photo from "@/components/school/Photo.astro";
+import { designSchool } from "@/data/schools/design";
+type Props = { only?: string[] };
+const { only } = Astro.props;
+const all = designSchool.sections.flatMap((s) => (s.kind === "careers" ? s.alumni ?? [] : []));
+const people = only ? only.flatMap((n) => all.filter((a) => a.name === n)) : all;
+const width = (p: (typeof all)[number]) => (typeof p.photo?.src === "string" ? p.photo.width : p.photo?.src.width) ?? 999;
+---
+<ul class="grads grads-wall" aria-label="Graduates and interns, with the company they work for">
+  {people.map((a) => {
+    const small = width(a) < 240;
+    return (
+      <li data-small={String(small)}>
+        <div class="grad-pic">
+          {a.photo && <Photo photo={a.photo} class="grad-img" sizes={small ? "9rem" : "(min-width: 64rem) 20vw, (min-width: 40rem) 32vw, 46vw"} widths={small ? [140] : [360, 560, 840]} />}
+          <p class="grad-org"><strong>{a.org}</strong>{a.role}</p>
+        </div>
+        <p class="grad-name">{a.name}</p>
+      </li>
+    );
+  })}
+</ul>

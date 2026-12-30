@@ -1,0 +1,27 @@
+---
+/** The same bar as on the faculty's page. There it lists the parts of the page; here the faculty's own pages, or, on a long page, the parts of that page. */
+import Icon from "@/components/Icon.astro";
+import { site } from "@/data/site";
+type Props = { path: string; jumps?: { id: string; label: string }[] };
+const { path, jumps } = Astro.props;
+const faculty = [
+  { label: "Programmes", href: "/pharmacy/programmes" },
+  { label: "Teachers", href: "/pharmacy/our-team", of: "/pharmacy/professors" },
+  { label: "Dean", href: "/pharmacy/meet-the-dean" },
+  { label: "Laboratories", href: "/pharmacy/labs" },
+  { label: "Placements", href: "/pharmacy/placements" },
+  { label: "News", href: "/pharmacy/news-and-events" },
+  { label: "Student life", href: "/pharmacy#student-life" },
+  { label: "Partners", href: "/pharmacy#partners" },
+];
+const items = jumps?.map((j) => ({ label: j.label, href: `#${j.id}`, current: undefined })) ??
+  faculty.map((s) => ({ ...s, current: path === s.href ? ("page" as const) : path.startsWith(`${s.of ?? s.href}/`) ? ("true" as const) : undefined }));
+---
+<nav class="bar dark" aria-label={jumps ? "On this page" : "Faculty of Pharmacy"} data-bar>
+  <div class="in">
+    <a class="bar-name" href="/pharmacy">Pharmacy</a>
+    <ul>{items.map((i) => <li><a href={i.href} aria-current={i.current}>{i.label}</a></li>)}</ul>
+    <a class="bar-apply" href={site.applyUrl}>Apply</a>
+    <button class="bar-menu" type="button" data-menu-open="main" aria-haspopup="dialog" aria-controls="site-menu" aria-label="SGT University menu and search"><Icon name="menu" size={24} /></button>
+  </div>
+</nav>

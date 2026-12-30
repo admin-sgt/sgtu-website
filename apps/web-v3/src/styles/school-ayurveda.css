@@ -1,0 +1,731 @@
+/*
+ * Faculty of Indian Medical System (/ayurveda). Every rule is under .ayu, so nothing here can reach another page.
+ *
+ * The page is a manuscript that is still being studied.
+ * Ground   Handmade paper in ivory, sage and an older parchment; deep forest where something is shown by its own light. A plate enters
+ *          some sections from the edge, at 5 to 9 parts in 100. No plate is used twice.
+ * Gold     What is chosen, what is applied for, and the rules of the manuscript's border.
+ * Drawing  From components/ayurveda/plants.ts, made into files in media/schools/ayurveda/plates by draw.mjs.
+ * Type     Fraunces 600 for headings and figures, Manrope for the rest. Both are under the SIL Open Font License, kept beside them
+ *          in media/schools/ayurveda/fonts.
+ */
+@font-face { font-family: "Fraunces Ayurveda"; src: url("../media/schools/ayurveda/fonts/fraunces-latin-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fraunces Ayurveda"; src: url("../media/schools/ayurveda/fonts/fraunces-latin-ext-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Manrope Ayurveda"; src: url("../media/schools/ayurveda/fonts/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Manrope Ayurveda"; src: url("../media/schools/ayurveda/fonts/manrope-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0100-02BA, U+1E80-1E9F, U+20A0-20AB, U+20AD-20C0; }
+/* The letters with marks that Sanskrit names use, and the rupee sign, in small files of their own: the page needs no other of the extended ones. */
+@font-face { font-family: "Fraunces Ayurveda"; src: url("../media/schools/ayurveda/fonts/fraunces-sanskrit-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-0101, U+012A-012B, U+015A-015B, U+016A-016B, U+1E0C-1E0D, U+1E24-1E25, U+1E42-1E43, U+1E46-1E47, U+1E5A-1E5B, U+1E62-1E63, U+1E6C-1E6D, U+20B9; }
+@font-face { font-family: "Manrope Ayurveda"; src: url("../media/schools/ayurveda/fonts/manrope-sanskrit-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0100-0101, U+012A-012B, U+015A-015B, U+016A-016B, U+20B9; }
+/* How far a drawing has come out of the paper, 0 to 1, so that it can be animated. */
+@property --ayu-grow { syntax: "<number>"; inherits: false; initial-value: 1; }
+
+:root:has(.ayu) { --header-height: 5.75rem; } /* what the masthead measures, for the parts that stay under it */
+
+.ayu {
+  --forest: #082f25;
+  --green: #174b37;
+  --sage: #dde8d9;
+  --ivory: #f8f4e9;
+  --old: #f0e8d4;
+  --gold: #c7a45a;
+  --terracotta: #a65338;
+  --accent: #a65338; /* terracotta where there is reading; a shade deeper on sage and old paper */
+  --ink: #20372b;
+  --paper: url("../media/schools/ayurveda/plates/paper.webp");
+  --rule: color-mix(in srgb, var(--green) 26%, transparent);
+  --serif: "Fraunces Ayurveda", Georgia, serif;
+  --sans: "Manrope Ayurveda", var(--font-sans);
+  --in: min(100cqi - 2 * var(--space-gutter), 90rem);
+  --pad: clamp(4rem, 3rem + 3.4vw, 6.75rem);
+  --slow: cubic-bezier(0.22, 0.7, 0.2, 1);
+  container-type: inline-size;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.62;
+  overflow-x: clip;
+}
+.ayu .in { position: relative; inline-size: var(--in); margin-inline: auto; }
+.ayu .part { position: relative; padding-block: var(--pad); overflow: clip; }
+.ayu .paper { background: var(--ivory) var(--paper) 0 0 / 20rem; background-blend-mode: multiply; }
+.ayu .paper.sage { --accent: #8c4129; background-color: var(--sage); }
+.ayu .paper.pale { --accent: #96472d; background-color: #ebeee1; }
+.ayu .paper.old { --accent: #8c4129; background-color: var(--old); }
+.ayu .dark { background: var(--forest); color: var(--ivory); }
+
+:where(.ayu) :is(ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; list-style: none; }
+:where(.ayu) p { margin: 0; }
+.ayu :is(h1, h2, h3, h4) { margin: 0; font-family: var(--serif); font-weight: 600; color: inherit; text-wrap: balance; }
+.ayu h2 { font-size: clamp(2.25rem, 1.7rem + 2.1vw, 3.25rem); line-height: 1.06; letter-spacing: -0.022em; }
+.ayu h3 { font-size: clamp(1.5rem, 1.35rem + 0.65vw, 1.9375rem); line-height: 1.18; letter-spacing: -0.012em; }
+.ayu .lead { font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem); line-height: 1.6; }
+.ayu picture { display: contents; }
+.ayu source { display: none; }
+.ayu img { display: block; }
+.ayu small { font-size: 0.875em; }
+.ayu a { color: inherit; }
+.ayu :focus-visible { outline: 3px solid var(--terracotta); outline-offset: 3px; box-shadow: none; }
+.ayu .dark :focus-visible { outline-color: var(--gold); }
+
+/* A photograph in its frame. --at is where to look, --zoom how close, --k the breath of the row it is in. */
+.ayu .shot { position: relative; display: block; inline-size: 100%; block-size: 100%; overflow: hidden; }
+.ayu .shot img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; object-position: var(--at, 50% 50%); scale: calc(var(--zoom, 1) * var(--k, 1)); transform-origin: var(--at, 50% 50%); }
+
+/* Actions */
+.ayu .apply { display: inline-flex; align-items: center; gap: 1rem; min-block-size: 3.75rem; padding-inline: 1.75rem 1.5rem; border-radius: 2px; background: var(--gold); color: #0d2a20; font-size: 1.125rem; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: background-color 0.25s; }
+.ayu .apply:hover { background: #dcbd78; color: #0d2a20; }
+.ayu .way { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 2.75rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 1.5px; text-underline-offset: 0.42em; transition: color 0.2s; }
+.ayu .way:hover { color: var(--accent); text-decoration-thickness: 3px; }
+.ayu .dark .way:hover { color: var(--gold); }
+.ayu :is(.apply, .way) svg { flex: none; transition: translate 0.3s var(--slow); }
+.ayu :is(.apply, .way):hover svg { translate: 0.25rem 0; }
+/* A long thin arrow, to turn a page or move a row */
+.ayu :is(.hero-turn, .life-go) button { display: grid; place-items: center; inline-size: 4rem; block-size: 2.75rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.ayu :is(.hero-turn, .life-go) svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.35s var(--slow), stroke 0.2s; }
+.ayu :is(.hero-turn, .life-go) button:hover svg { translate: 0.375rem 0; }
+.ayu :is(.hero-turn, .life-go) button:first-child:hover svg { translate: -0.375rem 0; }
+
+/* What opens: a line of text with a plus */
+.ayu :is(summary, .opener) { display: flex; align-items: center; justify-content: space-between; gap: 1rem; inline-size: 100%; min-block-size: 3.25rem; padding: 0; border: 0; background: none; color: inherit; font: 700 1.0625rem/1.4 var(--sans); text-align: start; cursor: pointer; list-style: none; transition: color 0.2s; }
+.ayu .opener[hidden] { display: none; }
+.ayu summary::-webkit-details-marker { display: none; }
+.ayu :is(summary, .opener) i { position: relative; flex: none; inline-size: 1.125rem; block-size: 1.125rem; color: var(--accent); }
+.ayu :is(summary, .opener) i::before, .ayu :is(summary, .opener) i::after { content: ""; position: absolute; inset: calc(50% - 1px) 0; background: currentColor; transition: rotate 0.35s var(--slow); }
+.ayu :is(summary, .opener) i::after { rotate: 90deg; }
+.ayu details[open] > summary i::after, .ayu .opener[aria-expanded="true"] i::after { rotate: 0deg; }
+.ayu :is(summary, .opener):hover { color: var(--accent); }
+@supports (interpolate-size: allow-keywords) {
+  .ayu details { interpolate-size: allow-keywords; }
+  .ayu details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 0.45s var(--slow), opacity 0.35s, content-visibility 0.45s allow-discrete; }
+  .ayu details[open]::details-content { block-size: auto; opacity: 1; }
+}
+.ayu .points li { position: relative; padding-inline-start: 1.375rem; }
+.ayu .points li + li { margin-block-start: 0.5rem; }
+.ayu .points li::before { content: ""; position: absolute; inset: 0.52em auto auto 0; inline-size: 0.625rem; block-size: 0.625rem; background: var(--gold); border-radius: 0 100% 0 100%; }
+
+/* The border of a leaf of the manuscript */
+.ayu .corners { position: absolute; z-index: 1; inset: 0.875rem; border: 4rem solid transparent; border-image: url("../media/schools/ayurveda/plates/frame.svg") 96 / 4rem stretch; pointer-events: none; }
+
+/* A plate in the ground */
+.ayu .ground { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+/* They come when their section is near, and lie on a layer of their own while it is on the screen. */
+@media (scripting: enabled) { .ayu .ground .ground-art:not([data-near]) { background-image: none; } }
+.ayu .ground-art[data-near] { will-change: translate; }
+.ayu .ground-art { position: absolute; background: no-repeat 50% / contain; translate: 0 calc(var(--p, 0) * -4.5rem); }
+.ayu .of-pippali { inset: 6% auto auto -7rem; inline-size: 40rem; aspect-ratio: 380 / 420; background-image: url("../media/schools/ayurveda/plates/pippali-line.avif"); opacity: 0.085; }
+.ayu .of-heartwood { inset: -9rem -16rem auto auto; inline-size: 46rem; aspect-ratio: 1; background-image: url("../media/schools/ayurveda/plates/heartwood-line.avif"); opacity: 0.075; }
+.ayu .of-amla { inset: 4rem -4rem auto auto; inline-size: 52rem; aspect-ratio: 460 / 320; background-image: url("../media/schools/ayurveda/plates/amla-line.avif"); opacity: 0.08; }
+.ayu .of-neem { inset: auto auto -9rem -5rem; inline-size: 38rem; aspect-ratio: 420 / 380; background-image: url("../media/schools/ayurveda/plates/neem-line.avif"); opacity: 0.09; }
+.ayu .of-shatavari { inset: -2rem 3% auto auto; inline-size: 34rem; aspect-ratio: 420 / 460; background-image: url("../media/schools/ayurveda/plates/shatavari-line.avif"); opacity: 0.085; }
+.ayu .of-aloe { inset: auto auto -7rem -6rem; inline-size: 58rem; max-inline-size: 130cqi; aspect-ratio: 560 / 460; background-image: url("../media/schools/ayurveda/plates/aloe-line.avif"); opacity: 0.09; }
+/* The shadow of leaves outside a window, as on the manuscript */
+.ayu .ground-shade { position: absolute; inset: -6% -4%; background: url("../media/schools/ayurveda/plates/foliage.avif") 50% / cover; opacity: 0.1; }
+
+/* A drawing as a picture, with what grows over the edge of its frame (Drawing.astro) */
+.ayu .drawing { position: relative; }
+.ayu .drawing img { position: absolute; max-inline-size: none; block-size: auto; }
+
+/* ── The manuscript ── */
+.ayu .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 2.5rem 1rem; overflow: clip; isolation: isolate; background: radial-gradient(70% 90% at 66% 40%, #1d5a42 0%, #114031 46%, var(--forest) 100%); }
+.ayu .hero-light { position: absolute; z-index: -1; inset: -8%; background: url("../media/schools/ayurveda/plates/foliage.avif") 50% / cover; opacity: 0.55; }
+.ayu .hero h1 { font-size: clamp(2.25rem, 12.2cqi, 4.25rem); line-height: 0.98; letter-spacing: -0.032em; }
+.ayu .hero h1 span { display: block; white-space: nowrap; }
+.ayu .hero h1 small { display: block; margin-block-end: 0.875rem; font: 600 1.1875rem/1.3 var(--sans); letter-spacing: 0; }
+.ayu .hero .hero-last { margin-block-start: 0.1em; font-size: 0.72em; letter-spacing: -0.015em; color: var(--gold); }
+.ayu .hero-copy p { max-inline-size: 29rem; margin-block: 1.375rem 1.75rem; font-size: 1.125rem; line-height: 1.6; }
+.ayu .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1.75rem; }
+/* Who recognises the faculty. The marks keep their own colours, so each lies on a disc of light paper with a gold rim. */
+.ayu .recognised { margin-block-start: 1.5rem; font-size: 1rem; line-height: 1.25; }
+.ayu .recognised h2 { margin-block-end: 0.5rem; font: 500 1rem/1.25 var(--sans); letter-spacing: 0; color: rgb(248 244 233 / 0.82); }
+.ayu .recognised ul { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+.ayu .recognised li { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; white-space: nowrap; }
+.ayu .recognised .full { display: none; }
+.ayu .recognised abbr { text-decoration: none; }
+.ayu .seal { display: grid; place-items: center; flex: none; inline-size: 4.5rem; block-size: 4.5rem; border-radius: 50%; background: #fffdf6; box-shadow: 0 0 0 1.5px var(--gold); }
+@media (max-width: 39.99rem) { .ayu .recognised ul { gap: 0.75rem 1rem; } .ayu .recognised li { gap: 0.5rem; } .ayu .seal { inline-size: 3.5rem; block-size: 3.5rem; } .ayu .seal img { scale: 0.8; } }
+@media (min-width: 90rem) { .ayu .recognised .full { display: inline; } .ayu .recognised abbr { display: none; } }
+.ayu .hero-scene { order: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; touch-action: pan-y; }
+.ayu .hero-scene canvas { display: none; }
+.ayu .hero-turn { order: 2; display: flex; justify-content: center; gap: 0.5rem; color: var(--ivory); }
+.ayu .hero-turn[hidden] { display: none; }
+/* Their place is kept until the script shows them, so that nothing below moves. */
+@media (scripting: enabled) { .ayu .hero-turn[hidden] { display: flex; visibility: hidden; } }
+.ayu .hero-turn button:hover { color: var(--gold); }
+
+/* The book in HTML */
+.ayu .book { position: relative; inline-size: min(106cqi, 60rem); aspect-ratio: 1500 / 1050; filter: drop-shadow(0 1.5rem 1.75rem rgb(3 18 13 / 0.5)); }
+.ayu .book::before { content: ""; position: absolute; inset: -1.6% -1.2%; border-radius: 4px; background: linear-gradient(90deg, #5c2f20, #4a2418 49%, #381a11 50%, #4a2418 51%, #5c2f20); }
+.ayu .book::after { content: ""; position: absolute; z-index: 5; inset: 0 44%; background: linear-gradient(90deg, transparent, rgb(74 50 20 / 0.2) 38%, rgb(52 32 10 / 0.46) 50%, rgb(74 50 20 / 0.2) 62%, transparent); pointer-events: none; }
+.ayu .spread { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; perspective: 2400px; visibility: hidden; }
+/* Pages that are not open yet are not loaded either: page.ts makes the next ones ready. */
+@media (scripting: enabled) { .ayu .spread:not([data-ready]) { display: none; } }
+.ayu .spread[data-on] { z-index: 1; visibility: visible; }
+.ayu .spread[data-out] { z-index: 2; visibility: visible; }
+.ayu .page { container-type: inline-size; position: relative; background: #f8f1df var(--paper) 0 0 / 16rem; background-blend-mode: multiply; color: var(--ink); box-shadow: inset 0 0 3cqi rgb(170 130 70 / 0.4), 0 1px 0 #cfc09c, 0 2px 0 #f5ecd6, 0 3px 0 #cfc09c, 0 4px 0 #f5ecd6; backface-visibility: hidden; }
+.ayu .page:first-child { transform-origin: 100% 50%; }
+.ayu .page:last-child { transform-origin: 0 50%; }
+.ayu .page::before { content: ""; position: absolute; inset: 2.4% 3.4%; border: 1.5px solid var(--gold); outline: 1px solid var(--gold); outline-offset: -5px; }
+.ayu .page > * { position: absolute; }
+.ayu .page-corner { inline-size: 10%; block-size: auto; }
+.ayu .corner-bl .page-corner { inset: auto auto 3.8% 5.3%; scale: 1 -1; }
+.ayu .corner-br .page-corner { inset: auto 5.3% 3.8% auto; scale: -1 -1; }
+.ayu .corner-tl .page-corner { inset: 3.8% auto auto 5.3%; }
+.ayu .corner-tr .page-corner { inset: 3.8% 5.3% auto auto; scale: -1 1; }
+.ayu .page-photo { overflow: hidden; outline: 0.9cqi solid #fffdf6; box-shadow: 0 1cqi 3cqi rgb(60 40 14 / 0.4); }
+.ayu .book img { -webkit-user-drag: none; }
+.ayu .page-photo img { inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; object-position: var(--at); }
+.ayu .page-art { position: absolute; object-fit: contain; -webkit-mask: radial-gradient(circle farthest-side at var(--from), #000 calc(var(--ayu-grow) * 300% - 40%), transparent calc(var(--ayu-grow) * 300%)); mask: radial-gradient(circle farthest-side at var(--from), #000 calc(var(--ayu-grow) * 300% - 40%), transparent calc(var(--ayu-grow) * 300%)); }
+.ayu .page-title { font: 600 6.13cqi/1.11 var(--serif); letter-spacing: -0.01em; color: var(--green); }
+.ayu .page-text { font-size: 3.47cqi; font-weight: 500; line-height: 1.5; }
+.ayu .page-name { font-size: 3.2cqi; font-weight: 600; line-height: 1.33; color: var(--terracotta); }
+@media (prefers-reduced-motion: no-preference) {
+  .ayu .spread[data-on] .page-art { animation: ayu-grow 2.8s 0.3s cubic-bezier(0.4, 0, 0.5, 1) backwards; }
+  /* The leaf goes over in two halves: the old page to upright, the new one down from there. */
+  .ayu .spread[data-out] .page { animation: ayu-stay 0.9s both; }
+  .ayu .book[data-dir="on"] .spread[data-out] .page:last-child { animation: ayu-lift 0.45s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+  .ayu .book[data-dir="on"] .spread[data-on] .page:first-child { z-index: 3; animation: ayu-down 0.5s 0.45s cubic-bezier(0.1, 0.5, 0.4, 1) both; }
+  .ayu .book[data-dir="on"] .spread[data-on] { z-index: auto; }
+  .ayu .book[data-dir="back"] .spread[data-out] .page:first-child { animation: ayu-lift-back 0.45s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+  .ayu .book[data-dir="back"] .spread[data-on] .page:last-child { z-index: 3; animation: ayu-down-back 0.5s 0.45s cubic-bezier(0.1, 0.5, 0.4, 1) both; }
+  .ayu .book[data-dir="back"] .spread[data-on] { z-index: auto; }
+  .ayu .hero-light { animation: ayu-air 14s ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) { .ayu .spread[data-out] { visibility: hidden; } }
+@keyframes ayu-grow { from { --ayu-grow: 0; } }
+@keyframes ayu-stay { from, to { opacity: 1; } }
+@keyframes ayu-lift { to { transform: rotateY(-90deg); } }
+@keyframes ayu-down { from { transform: rotateY(90deg); } }
+@keyframes ayu-lift-back { to { transform: rotateY(90deg); } }
+@keyframes ayu-down-back { from { transform: rotateY(-90deg); } }
+@keyframes ayu-air { from { translate: -0.6% -0.4%; rotate: -0.4deg; } to { translate: 0.8% 0.6%; rotate: 0.5deg; } }
+@media (max-width: 39.99rem) {
+  /* On a phone the page keeps its photograph, plant and title; the sentence is in the sections below. */
+  .ayu :is(.page-text, .page-name) { display: none; }
+  .ayu .page-title { font-size: 8.4cqi; }
+}
+@media (min-width: 64rem) {
+  .ayu .hero { display: block; block-size: clamp(38rem, 100svh - var(--header-height), 56rem); padding: 0; }
+  .ayu .hero::after { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, rgb(6 34 27 / 0.86), rgb(6 34 27 / 0.55) 26%, transparent 45%), linear-gradient(0deg, rgb(6 34 27 / 0.5), transparent 16%); pointer-events: none; }
+  .ayu .hero-in { z-index: 2; display: flex; align-items: center; block-size: 100%; pointer-events: none; }
+  .ayu .hero-copy { inline-size: 37cqi; max-inline-size: 38rem; padding-block-end: 2.5rem; }
+  .ayu .hero-copy > * { pointer-events: auto; inline-size: fit-content; }
+  .ayu .hero h1 { font-size: clamp(3.25rem, 4.75cqi, 5.5rem); }
+  .ayu .hero-copy p { max-inline-size: 31cqi; }
+  .ayu .hero-scene { position: absolute; inset: 0; display: block; }
+  .ayu .hero-scene canvas { display: block; position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity 0.9s; }
+  .ayu .book { position: absolute; inset: 50% 4.5% auto auto; inline-size: min(55.5cqi, (100svh - var(--header-height) - 5rem) * 1.42, 73rem); transform: translateY(-50%) perspective(2600px) rotateX(18deg); transition: opacity 0.7s 0.25s; }
+  /* While the live one is being made ready, the pages lie there without their plants; those grow once, wherever they are seen first. */
+  .ayu[data-live] .hero:not([data-live], [data-flat]) .page-art { animation-play-state: paused; }
+  .ayu .hero[data-live] canvas { opacity: 1; }
+  .ayu .hero[data-live] .book { opacity: 0; pointer-events: none; }
+  /* The canvas covers it by then. */
+  .ayu .hero[data-live] .hero-light { visibility: hidden; transition: visibility 0s 1s; }
+  .ayu .hero-turn { position: absolute; z-index: 2; inset: auto auto 1.25rem calc((100cqi - var(--in)) / 2 - 0.5rem); }
+}
+
+/* On a low screen everything beside the book is a little smaller, so that it stays clear of the header and of the arrows; the heading over the two marks is only read out. */
+@media (min-width: 64rem) and (max-height: 53rem) {
+  .ayu .hero-copy { padding-block-end: 4rem; }
+  .ayu .hero h1 { font-size: clamp(2.875rem, 4.1cqi, 4.25rem); }
+  .ayu .hero h1 small { margin-block-end: 0.5rem; font-size: 1.0625rem; }
+  .ayu .hero-copy p { margin-block: 1rem 1.125rem; font-size: 1.0625rem; line-height: 1.5; }
+  .ayu .hero .acts { gap: 0.25rem 1.25rem; }
+  .ayu .hero .apply { gap: 0.75rem; min-block-size: 3.25rem; padding-inline: 1.25rem 1.125rem; font-size: 1.0625rem; }
+  .ayu .recognised { margin-block-start: 1rem; }
+  .ayu .recognised h2 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ayu .seal { inline-size: 3.5rem; block-size: 3.5rem; }
+  .ayu .seal img { scale: 0.8; }
+}
+
+/* ── Rows that drift ── */
+.ayu .drift { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.ayu .drift::-webkit-scrollbar { display: none; }
+.ayu .drift-run { display: flex; inline-size: max-content; will-change: transform; }
+.ayu .drift-run > ul { display: flex; flex: none; }
+
+/* ── Companies ── Each on a plaque; the one under the pointer comes forward. */
+.ayu .companies { overflow: clip; }
+.ayu .companies.old { padding-block: clamp(2.5rem, 3.6vw, 3.5rem) 0.75rem; }
+.ayu .companies h2 { font-size: clamp(1.75rem, 1.3rem + 1.7vw, 2.75rem); line-height: 1.1; text-align: center; text-wrap: balance; }
+.ayu .companies .drift { padding-block: 1.5rem 2.75rem; }
+.ayu .companies .drift:focus-visible { outline-offset: -4px; }
+.ayu .companies li { inline-size: clamp(15.5rem, 13.5rem + 5vw, 19rem); padding-inline: 0.5rem; }
+.ayu .plaque { position: relative; display: grid; grid-template-rows: 1fr auto; place-items: center; gap: 0.875rem; block-size: 14.5rem; padding: 1.75rem 1.5rem 1.625rem; background: #fffefa; text-align: center; box-shadow: 0 0.75rem 1.5rem -0.75rem rgb(32 40 28 / 0.4); scale: 0.92; transition: scale 0.4s var(--slow), box-shadow 0.4s; }
+.ayu .plaque::before { content: ""; position: absolute; inset: 0.5rem; border: 1.5px solid color-mix(in srgb, var(--gold) 55%, transparent); pointer-events: none; transition: border-color 0.3s, box-shadow 0.3s; }
+.ayu .plaque-logo { display: grid; place-items: center; }
+.ayu .plaque-logo img { max-inline-size: 100%; block-size: auto; }
+.ayu .plaque-name { font: 600 1.125rem/1.25 var(--serif); text-wrap: balance; color: var(--green); }
+.ayu .plaque strong { grid-row: 1 / -1; font: 600 1.625rem/1.2 var(--serif); text-wrap: balance; color: var(--green); }
+@media (hover: hover) {
+  .ayu .companies li:hover .plaque { scale: 1.04; box-shadow: 0 1.5rem 2.25rem -0.875rem rgb(32 40 28 / 0.55); }
+  .ayu .companies li:hover .plaque::before { border-color: var(--gold); box-shadow: inset 0 0 0 3px #fffefa, inset 0 0 0 4px var(--gold); }
+}
+
+/* ── About ── */
+.ayu .about { display: grid; gap: 2.5rem; }
+.ayu .about h2 { font-size: clamp(2.5rem, 1.8rem + 2.6vw, 4rem); line-height: 1; }
+.ayu .about-photos { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 3fr 5.6fr 2.6fr 1.8fr; aspect-ratio: 1 / 0.8; }
+.ayu .about-photos figure { position: relative; padding: clamp(0.4rem, 0.7cqi, 0.7rem); background: #fffdf6; box-shadow: 0 1px 2px rgb(32 40 28 / 0.25), 0 1.25rem 2.25rem -0.75rem rgb(32 40 28 / 0.42); }
+.ayu .about-photos .ph-a { grid-area: 1 / 1 / 4 / 11; }
+.ayu .about-photos .ph-b { z-index: 1; grid-area: 2 / 9 / 4 / 13; margin-block: 0 -8%; }
+.ayu .about-photos .ph-c { z-index: 2; grid-area: 3 / 2 / 5 / 8; margin-block-start: 6%; }
+.ayu .about-photos::before { content: ""; position: absolute; inset: 9% auto 4% -1.25rem; inline-size: 62%; border: 1.5px solid var(--gold); }
+.ayu .about-text .lead { margin-block: 1.375rem 1.25rem; }
+.ayu .about-text .opener { border-block: 1px solid var(--rule); }
+.ayu .about-more > div { display: grid; gap: 2rem; }
+.ayu .about-words { display: grid; gap: 1rem; align-content: start; }
+.ayu .about-more dl { display: grid; gap: 1rem 2rem; align-content: start; }
+.ayu .about-more dl div { padding-block-start: 0.875rem; border-block-start: 1px solid var(--rule); }
+.ayu .about-more dt { font: 600 1.25rem/1.3 var(--serif); color: var(--green); }
+@media (scripting: enabled) { .ayu[data-live] .about-more:not([data-open]) { display: none; } }
+@media (min-width: 40rem) { .ayu .about-more dl { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) {
+  .ayu .about { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3.5rem 6rem; align-items: center; }
+  .ayu .about-more { grid-column: 1 / -1; padding-block-start: 2rem; border-block-start: 2px solid var(--green); }
+  .ayu .about-more > div { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 5rem; }
+}
+.ayu .about-more[data-open] > div { animation: ayu-unroll 0.7s var(--slow); }
+@keyframes ayu-unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
+/* The figures: a leaf of the manuscript on which every drawing can be counted */
+.ayu .codex ul { display: grid; gap: 2.5rem; }
+.ayu .codex { position: relative; margin-block-start: clamp(4rem, 6vw, 6rem); padding: 4rem 2.25rem; background: #fbf6e8 var(--paper) 0 0 / 20rem; background-blend-mode: multiply; box-shadow: 0 1px 2px rgb(60 44 14 / 0.2), 0 2rem 3.5rem -2rem rgb(60 44 14 / 0.5); }
+.ayu .codex li { position: relative; z-index: 2; display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+.ayu .codex svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.ayu .cx-twig { position: relative; }
+.ayu .cx-leaflets { position: absolute; inset: 0; }
+.ayu .codex b { display: block; font: 600 clamp(3.25rem, 2.4rem + 3vw, 5rem)/0.9 var(--serif); letter-spacing: -0.045em; color: var(--green); white-space: nowrap; }
+.ayu .codex p { position: relative; padding-block-start: 1.125rem; border-block-start: 1.5px solid var(--gold); }
+.ayu .codex p::before { content: ""; position: absolute; inset: -0.3125rem auto auto -0.75rem; inline-size: 0.5625rem; block-size: 0.5625rem; border-radius: 50%; background: var(--gold); }
+.ayu .codex strong { display: block; margin-block-start: 0.5rem; font-size: 1.1875rem; line-height: 1.3; }
+.ayu .codex span { font-size: 1rem; line-height: 1.45; }
+.ayu .codex .corners { z-index: 1; }
+.ayu .cx-disc { fill: #efe2c0; stroke: #8d6a33; stroke-width: 1.4; }
+.ayu .cx-seed { fill: #6b4a24; stroke: #3d270f; stroke-width: 0.6; }
+.ayu .cx-ring { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round; }
+.ayu .cx-ring.last { stroke: var(--gold); stroke-width: 7; }
+.ayu .cx-pith { fill: var(--green); }
+@media (min-width: 64rem) {
+  .ayu .codex { padding: 5.5rem 5rem 5rem; }
+  .ayu .codex ul { grid-template-columns: repeat(24, 1fr); gap: 3.5rem 0; }
+  .ayu .codex li { gap: 1.75rem; }
+  .ayu .codex .cx-seats { grid-area: 1 / 1 / 2 / 12; grid-template-columns: 15.5rem minmax(0, 1fr); }
+  .ayu .codex .cx-seats b { font-size: clamp(5.5rem, 8.2cqi, 8.25rem); }
+  .ayu .codex .cx-founded { grid-area: 1 / 13 / 2 / 25; grid-template-columns: 9rem minmax(0, 1fr); align-self: end; }
+  .ayu .codex .cx-departments { grid-area: 2 / 1 / 3 / 8; grid-template-columns: 8.5rem minmax(0, 1fr); align-self: end; }
+  .ayu .codex .cx-beds { grid-area: 2 / 8 / 3 / 17; grid-template-columns: 12.5rem minmax(0, 1fr); padding-inline-start: 1.5rem; }
+  .ayu .codex .cx-years { grid-area: 2 / 17 / 3 / 25; grid-template-columns: 8.5rem minmax(0, 1fr); align-self: end; padding-inline-start: 1.5rem; }
+  .ayu .codex :is(.cx-years, .cx-departments) b { font-size: clamp(3rem, 4.1cqi, 4.25rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ayu .cx-seed { transition: opacity 0.4s calc(var(--i) * 11ms); }
+  /* From the lowest side twig to the tip */
+  .ayu .cx-leaflets img { -webkit-mask: linear-gradient(0deg, #000 50%, transparent 62%) 0 100% / 100% 300%; mask: linear-gradient(0deg, #000 50%, transparent 62%) 0 100% / 100% 300%; transition: -webkit-mask-position 1.5s 0.2s linear, mask-position 1.5s 0.2s linear; }
+  .ayu .cx-ring { stroke-dasharray: 1 2; transition: stroke-dashoffset 0.9s calc(var(--i) * 0.16s) var(--slow); }
+  .ayu :is(.cx-founded, .cx-departments) .drawing { transition: clip-path 1.5s var(--slow); clip-path: inset(-10%); }
+  .ayu[data-live] .codex:not([data-in]) .cx-seed { opacity: 0; }
+  .ayu[data-live] .codex:not([data-in]) .cx-leaflets img { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  .ayu[data-live] .codex:not([data-in]) .cx-ring { stroke-dashoffset: 1; }
+  .ayu[data-live] .codex:not([data-in]) .cx-founded .drawing { clip-path: inset(100% -10% -10% -10%); }
+  .ayu[data-live] .codex:not([data-in]) .cx-departments .drawing { clip-path: circle(0 at 50% 50%); }
+  .ayu .cx-departments .drawing { clip-path: circle(75% at 50% 50%); }
+}
+
+/* ── News, events, student life ── */
+.ayu .life-pin { position: relative; padding-block: 3.25rem 2.25rem; overflow: clip; }
+.ayu #student-life .ground-shade { opacity: 0.13; }
+.ayu .life-head { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-block-end: 1.75rem; }
+.ayu .life-head h2 { font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); }
+.ayu .life-go { display: flex; gap: 0.25rem; color: var(--green); }
+.ayu .life-go button[hidden] { display: none; }
+.ayu .life-go button { transition: opacity 0.25s, color 0.2s; }
+.ayu .life-go button:hover { color: var(--accent); }
+.ayu .life-go button[data-end] { opacity: 0.3; }
+.ayu .life-row { --w: min(82cqi, 36.25rem); position: relative; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-gutter); }
+.ayu .life-row::-webkit-scrollbar { display: none; }
+.ayu .life-row > ul { position: relative; display: flex; gap: 1.75rem; inline-size: max-content; padding-inline: var(--space-gutter); }
+.ayu .life-row li { flex: none; inline-size: var(--w); scroll-snap-align: start; }
+.ayu .life-row a { display: block; text-decoration: none; }
+.ayu .life-row a:focus-visible { outline-offset: -3px; }
+.ayu .life-photo { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; }
+.ayu .life-photo::after { content: ""; position: absolute; inset: 0.625rem; border: 1px solid rgb(248 244 233 / 0.62); transition: inset 0.45s var(--slow), border-color 0.3s; pointer-events: none; }
+.ayu .life-row a:hover .life-photo::after { inset: 1.125rem; border-color: var(--gold); }
+.ayu .life-cap { display: grid; grid-template-columns: 1fr; gap: 0.125rem; margin-block-start: -1.125rem; }
+/* The date is a leaf laid over the lower edge of the photograph; the title begins at the photograph's own edge. */
+.ayu .life-cap time { position: relative; z-index: 1; justify-self: start; margin-block-end: 0.5rem; padding: 0.4375rem 1.25rem 0.4375rem 1rem; border-radius: 0 1.125rem 0 1.125rem; background: var(--green); font-size: 0.9375rem; font-weight: 700; line-height: 1.4; color: var(--ivory); }
+.ayu .life-photo.poster + .life-cap time { background: var(--gold); color: #0d2a20; }
+.ayu .life-title { display: -webkit-box; overflow: hidden; min-block-size: 2.7em; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font: 600 1.1875rem/1.35 var(--serif); }
+.ayu .life-row a:hover .life-title { color: var(--accent); }
+.ayu .life-photo.poster { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: 2rem; background: var(--green); color: var(--ivory); }
+.ayu .poster strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; font: 600 clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem)/1.2 var(--serif); }
+.ayu .poster small { font-size: 1rem; font-weight: 700; color: #e3cb95; }
+.ayu .life-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2rem; margin-block-start: 1.25rem; padding-block-start: 0.5rem; border-block-start: 1px solid var(--rule); }
+.ayu .albums { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-inline-end: auto; }
+.ayu .albums[hidden] { display: none; }
+.ayu .albums button { min-block-size: 2.75rem; padding: 0; border: 0; background: linear-gradient(var(--accent), var(--accent)) 0 calc(100% - 0.5rem) / 0 2px no-repeat; color: var(--green); font: 600 1.0625rem/1.3 var(--serif); text-align: start; cursor: pointer; transition: background-size 0.4s var(--slow), color 0.2s; }
+.ayu .albums button:hover { background-size: 100% 2px; color: var(--accent); }
+@media (min-width: 64rem) {
+  /* Three at a time, up to 580 by 387 pixels each. */
+  .ayu .life-row { --w: min((100cqi - 2 * var(--space-gutter) - 3.5rem) / 3, 36.25rem); scroll-snap-type: none; }
+  .ayu .life-row > ul { padding-inline: max(var(--space-gutter), (100cqi - 3 * 36.25rem - 3.5rem) / 2); }
+  .ayu .life[data-pinned] .life-pin { position: sticky; inset-block-start: var(--header-height); }
+}
+
+/* The window with a whole report */
+.ayu .sheet { inline-size: min(100vw - 2rem, 68rem); max-inline-size: none; max-block-size: calc(100dvh - 3rem); margin: auto; padding: 0; border: 0; background: #fcf9f0; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+.ayu .sheet::backdrop { background: rgb(6 30 24 / 0.86); }
+.ayu .sheet[open] { animation: ayu-sheet 0.45s var(--slow); }
+@keyframes ayu-sheet { from { opacity: 0; translate: 0 1.5rem; } }
+.ayu [data-sheet-close] { position: sticky; z-index: 2; float: inline-end; inset-block-start: 0; display: grid; place-items: center; inline-size: 3.25rem; block-size: 3.25rem; padding: 0; border: 0; background: var(--green); color: var(--ivory); cursor: pointer; }
+.ayu [data-sheet-close]:hover { background: var(--terracotta); }
+.ayu [data-sheet-close] span::before, .ayu [data-sheet-close] span::after { content: ""; position: absolute; inset: calc(50% - 1px) 1rem; background: currentColor; rotate: 45deg; }
+.ayu [data-sheet-close] span::after { rotate: -45deg; }
+.ayu [data-sheet-close]:focus-visible { outline-color: var(--gold); outline-offset: -5px; }
+.ayu [data-sheet-body] { padding: clamp(1.25rem, 3vw, 2.5rem); padding-block-start: 3.75rem; }
+.ayu .sheet-photos { display: grid; justify-items: center; gap: 1rem; clear: both; }
+.ayu .sheet-photos img { inline-size: auto; max-inline-size: 100%; block-size: auto; max-block-size: 80dvh; }
+.ayu .sheet-text { display: grid; justify-items: start; gap: 1rem; max-inline-size: 46rem; margin: 1.75rem auto 0; overflow-wrap: anywhere; }
+.ayu .sheet-text:first-child { margin-block: 0 1.75rem; margin-inline: 0; }
+.ayu .sheet-day { font-weight: 700; color: var(--accent); }
+@media (min-width: 48rem) { .ayu .sheet-photos.many { grid-template-columns: 1fr 1fr; align-items: center; } }
+
+/* ── The prospectus of BAMS ── */
+.ayu .study { display: grid; gap: 2.5rem; }
+.ayu .study-photo { position: relative; aspect-ratio: 5 / 4; }
+.ayu .study h2 { font-size: clamp(1.75rem, 1.45rem + 1.35vw, 2.625rem); line-height: 1.12; }
+.ayu .study h2 b { display: block; margin-block-end: 0.08em; font-size: 3.1em; font-weight: 600; line-height: 0.86; letter-spacing: -0.05em; color: var(--green); }
+.ayu .study h2 span { display: block; }
+.ayu .study-head > p { max-inline-size: 38rem; margin-block-start: 1.25rem; }
+.ayu .study-ways { display: flex; flex-wrap: wrap; gap: 0 2rem; }
+.ayu .years ol { display: flex; }
+.ayu .years li { --h: clamp(6.5rem, 17cqi, 14rem); --c: var(--green); flex: 1 1 0; min-inline-size: 0; background: linear-gradient(var(--c), var(--c)) 0 calc(var(--h) * 0.928) / 100% 4px no-repeat; text-align: center; }
+.ayu .years li.half { flex-grow: 0.5; }
+.ayu .years .drawing { inline-size: calc(var(--h) * 130 / 222); block-size: var(--h); margin-inline: calc(50% - var(--h) * 65 / 222); }
+.ayu .years .intern { --c: var(--gold); }
+.ayu .years li span { display: block; margin-block-start: 0.375rem; font-size: clamp(0.8125rem, 0.7rem + 0.4vw, 1.0625rem); font-weight: 600; line-height: 1.25; }
+.ayu .years figcaption { display: flex; gap: 0; margin-block-start: 0.875rem; }
+.ayu .years figcaption p { flex: 4.5 1 0; padding-block-start: 0.75rem; border: solid var(--green); border-width: 1.5px 1.5px 0; border-image: linear-gradient(var(--green), transparent 80%) 1; text-align: center; line-height: 1.35; }
+.ayu .years figcaption p + p { flex-grow: 1; min-inline-size: 5.5rem; font-size: clamp(0.875rem, 0.7rem + 0.6vw, 1rem); border-image: linear-gradient(var(--gold), transparent 80%) 1; }
+.ayu .years figcaption b { display: block; font: 600 clamp(1.375rem, 1.1rem + 1.4vw, 2.25rem)/1.15 var(--serif); letter-spacing: -0.02em; color: var(--green); }
+@media (prefers-reduced-motion: no-preference) {
+  .ayu .years .drawing { transition: clip-path 1.1s calc(var(--i) * 0.16s) var(--slow); clip-path: inset(-20% -20% -10%); }
+  .ayu[data-live] .years:not([data-in]) .drawing { clip-path: inset(92% -20% -10%); }
+}
+.ayu .entry-way { padding-block-start: 1.75rem; border-block-start: 1px solid var(--rule); }
+.ayu .entry-way ol { display: grid; margin-block-start: 1.25rem; }
+.ayu .entry-way li { position: relative; display: grid; justify-items: start; align-content: start; padding: 0 1.5rem 1.75rem 2.25rem; }
+.ayu .entry-way li::before { content: ""; position: absolute; z-index: 1; inset: 0.375rem auto auto 0; box-sizing: border-box; inline-size: 1.125rem; block-size: 1.125rem; border: 3px solid var(--green); border-radius: 50%; background: var(--ivory); }
+.ayu .entry-way li:last-child::before { border-color: var(--gold); background: var(--gold); }
+.ayu .entry-way li:not(:last-child)::after { content: ""; position: absolute; inset: 0.75rem auto -0.75rem calc(0.5625rem - 1.5px); inline-size: 3px; background: linear-gradient(var(--green), var(--gold)); }
+.ayu .entry-way strong { font: 600 1.5rem/1.25 var(--serif); }
+.ayu .entry-way span { margin-block-start: 0.25rem; }
+.ayu .trades { display: flex; flex-wrap: wrap; gap: 0.25rem 0; font: 600 clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem)/1.5 var(--serif); }
+.ayu .trades li:not(:last-child)::after { content: ""; display: inline-block; inline-size: 0.5rem; block-size: 0.5rem; margin-inline: 0.75rem; background: var(--gold); border-radius: 0 100% 0 100%; vertical-align: 0.12em; }
+/* Fee, careers and papers: a photograph takes up whatever height the words beside it have over */
+.ayu .terms { display: grid; gap: 2.5rem; }
+.ayu .terms-fee { display: grid; grid-template-rows: auto 1fr; background: var(--green); color: var(--ivory); }
+.ayu .terms-fee dl { display: grid; gap: 1.25rem 2rem; padding: 2rem; }
+.ayu .terms-fee dt { font-weight: 600; color: #e3cb95; }
+.ayu .terms-fee dd { font: 600 clamp(1.625rem, 1.3rem + 1.1vw, 2.25rem)/1.2 var(--serif); }
+.ayu .terms-fee small { display: block; margin-block-start: 0.375rem; font: 400 1rem/1.45 var(--sans); }
+.ayu .terms-fee figure { min-block-size: 16rem; }
+.ayu .terms h3 { color: var(--accent); }
+.ayu .terms-text .trades { margin-block: 0.625rem 2rem; }
+.ayu .terms-text .points { margin-block-start: 0.875rem; }
+.ayu .terms-papers > div { display: grid; gap: 0.25rem 2rem; padding-block: 0.75rem; border-block-start: 1px solid var(--rule); }
+.ayu .terms-papers dt { font: 600 1.125rem/1.6 var(--serif); }
+.ayu .terms-papers dd { display: flex; flex-wrap: wrap; gap: 0.125rem 1.75rem; }
+.ayu .terms-papers a { font-weight: 500; text-decoration-color: var(--gold); text-underline-offset: 0.32em; }
+.ayu .terms-papers a:hover { color: var(--accent); text-decoration-thickness: 2px; }
+@media (min-width: 40rem) { .ayu .terms-fee dl { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) {
+  .ayu .study { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 2rem; }
+  .ayu .study-photo { grid-area: 1 / 1 / 3 / 8; aspect-ratio: 1.36; margin-inline-start: calc((var(--in) - 100cqi) / 2); }
+  .ayu .study-head { position: relative; z-index: 1; grid-area: 1 / 7 / 2 / 13; align-self: center; margin-block: 2.5rem; padding: 2.75rem 0 2rem 3rem; }
+  .ayu .study-head::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--ivory) var(--paper) 0 0 / 20rem; background-blend-mode: multiply; -webkit-mask: linear-gradient(90deg, #000 60%, transparent); mask: linear-gradient(90deg, #000 60%, transparent); }
+  .ayu .years { grid-column: 1 / -1; grid-row: 3; margin-block-start: 3.5rem; }
+  .ayu .entry-way { grid-column: 1 / -1; grid-row: 4; margin-block-start: 3rem; display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 2rem; }
+  .ayu .entry-way ol { grid-template-columns: 1fr 1.4fr 1.1fr; margin: 0; }
+  .ayu .entry-way li { padding: 2.25rem 2rem 1rem 0; }
+  .ayu .entry-way li:not(:last-child)::after { inset: calc(0.375rem + 0.5625rem - 1.5px) 0 auto 0.75rem; inline-size: auto; block-size: 3px; background: linear-gradient(90deg, var(--green), var(--gold)); }
+  .ayu .terms { grid-column: 1 / -1; grid-row: 5; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem 4rem; margin-block-start: 2.5rem; }
+  .ayu .terms-papers { grid-column: 1 / -1; }
+  .ayu .terms-papers > div { grid-template-columns: 14rem minmax(0, 1fr); }
+}
+
+/* ── The plate of the departments ── */
+.ayu .atlas-part { position: relative; isolation: isolate; padding-block: var(--pad) calc(var(--pad) * 1.1); background: radial-gradient(90% 70% at 50% 20%, #15503b, var(--forest) 78%); overflow: clip; }
+.ayu .atlas-part .ground-shade { opacity: 0.5; }
+.ayu .atlas-head h2 { font-size: clamp(2.5rem, 1.7rem + 3.2vw, 4.5rem); line-height: 1; }
+.ayu .atlas { --accent: #96472d; position: relative; margin-block-start: 2.5rem; padding: 2.25rem 1.5rem; background: var(--ivory) var(--paper) 0 0 / 20rem; background-blend-mode: multiply; color: var(--ink); box-shadow: 0 2px 0 #d8caa6, 0 4px 0 #f3ead2, 0 6px 0 #d8caa6, 0 2.5rem 4rem -1rem rgb(2 14 10 / 0.7); }
+.ayu .atlas :focus-visible { outline-color: var(--terracotta); }
+.ayu .atlas .way:hover { color: var(--accent); }
+.ayu .atlas > .corners { z-index: 0; }
+.ayu .atlas-plate { position: relative; z-index: 1; }
+/* A layer of its own: while the plant grows, the paper around it is not painted again. */
+.ayu .atlas-grow { position: relative; will-change: transform; }
+.ayu .atlas-grow img { inline-size: 100%; block-size: auto; }
+.ayu .atlas-gold { position: absolute; inset: 0; clip-path: circle(0% at var(--x) var(--y)); opacity: 0; transition: clip-path 0s 0.4s, opacity 0.4s; }
+.ayu .atlas-gold[data-on] { clip-path: circle(92% at var(--x) var(--y)); opacity: 1; transition: clip-path 1.2s cubic-bezier(0.3, 0, 0.3, 1), opacity 0.05s; }
+/* Without a box a picture is not loaded: the others wait until it is nearly their turn. */
+.ayu[data-live] .atlas li:not([data-ready]) .facing img, .ayu[data-live] .atlas-gold:not([data-ready]) { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* It grows from the ground, up and down at once. The picture is clipped, not the box that is watched. */
+  .ayu .atlas-whole { transition: clip-path 2.2s var(--slow); clip-path: inset(0); }
+  .ayu[data-live] .atlas-grow:not([data-in]) .atlas-whole { clip-path: inset(74% 0 24% 0); }
+  .ayu[data-live] .atlas-grow:not([data-in]) .atlas-gold { opacity: 0; }
+}
+.ayu .atlas-name-of { position: absolute; inset: auto 0 -0.5rem; font-weight: 600; text-align: center; color: var(--accent); }
+.ayu .dept { display: block; border: 0; background: none; color: inherit; font: 500 1rem/1.3 var(--sans); text-align: start; cursor: pointer; transition: color 0.2s; }
+.ayu .dept strong { font: 600 1.1875rem/1.2 var(--serif); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 0.22em; transition: text-decoration-color 0.3s; }
+.ayu .dept span { display: block; margin-block-start: 0.125rem; }
+.ayu .dept:is(:hover, [data-near], [aria-expanded="true"]) { color: var(--accent); }
+.ayu .dept[aria-expanded="true"] strong { text-decoration-color: var(--gold); }
+.ayu .facing figure { position: relative; aspect-ratio: 3 / 2; background: #dde3cf; }
+.ayu .facing-text { display: grid; justify-items: start; gap: 0.875rem; padding-block-start: 1.5rem; }
+.ayu .facing h3 { font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2.25rem); line-height: 1.1; color: var(--green); }
+.ayu .facing h3 small { display: block; margin-block-start: 0.375rem; font: 600 1.0625rem/1.4 var(--sans); letter-spacing: 0; color: var(--accent); }
+.ayu .facing details { inline-size: 100%; border-block: 1px solid var(--rule); }
+.ayu .facing details > div { display: grid; gap: 1rem; padding-block: 0.25rem 1.25rem; }
+/* All pages stand in one cell, so nothing moves when the next one opens. */
+.ayu .atlas { display: grid; }
+.ayu .atlas ol, .ayu .atlas li { display: contents; }
+.ayu .facing { position: relative; z-index: 1; align-self: start; visibility: hidden; }
+.ayu .atlas li:is([data-on], [data-was]) .facing { visibility: visible; }
+.ayu .atlas li[data-on] .facing { z-index: 2; }
+.ayu .atlas li[data-was]:not([data-on]) .facing-text { visibility: hidden; }
+@media (max-width: 63.99rem) {
+  .ayu .atlas-lines { display: none; }
+  .ayu .atlas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; padding-block-end: 5.25rem; } /* the last names stay clear of the corner ornaments */
+  .ayu .atlas-plate { grid-area: 1 / 1 / 2 / -1; inline-size: 100%; max-inline-size: 30rem; margin: 0 auto 2.5rem; }
+  .ayu .atlas-grow { inline-size: 150%; margin-inline: -25%; }
+  .ayu .facing { grid-area: 2 / 1 / 3 / -1; margin-block-end: 1.75rem; }
+  .ayu .dept { position: relative; z-index: 1; min-block-size: 3.5rem; padding: 0.625rem 0; border-block-start: 1px solid var(--rule); }
+  .ayu .dept strong { font-size: 1.0625rem; }
+}
+@media (min-width: 64rem) {
+  /* The plate is 860 by 760: names stand on it at the height of their line. */
+  .ayu .atlas { --pw: min(var(--in) - 6rem, 60rem); --ph: calc(var(--pw) * 760 / 860); display: grid; justify-content: center; grid-template-columns: var(--pw); row-gap: 3rem; padding: 3.5rem 3rem; }
+  .ayu .atlas-plate { grid-area: 1 / 1; inline-size: var(--pw); block-size: var(--ph); }
+  .ayu .atlas-lines { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+  .ayu .atlas-lines path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ayu .atlas-lines .reach { stroke: transparent; stroke-width: 52; pointer-events: stroke; cursor: pointer; }
+  .ayu .atlas-lines .lead { stroke: #5b4a2c; stroke-width: 1.5; transition: stroke 0.2s; }
+  .ayu .atlas-lines .lit { stroke: #a87f2e; stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0s 0.3s, opacity 0.3s; }
+  .ayu .atlas-lines circle { fill: var(--ivory); stroke: #5b4a2c; stroke-width: 2; transition: fill 0.2s, stroke 0.2s; }
+  .ayu .atlas-lines [data-near] .lead:not(.lit) { stroke: var(--accent); stroke-width: 2.5; }
+  .ayu .atlas-lines [data-on] .lit { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.6s 0.55s var(--slow), opacity 0.1s 0.5s; }
+  .ayu .atlas-lines [data-on] circle { fill: var(--gold); stroke: #7a5a1c; }
+  .ayu .dept { position: relative; z-index: 2; grid-area: 1 / 1; align-self: start; inline-size: 22%; margin-block-start: calc(var(--ph) * var(--row) / 760); padding: 0.25rem 0; translate: 0 -50%; }
+  .ayu .dept strong { text-shadow: 0 0 0.25rem #f6efdd, 0 0 0.25rem #f6efdd, 0 0 0.125rem #f6efdd, 0 0 0.5rem #f6efdd; }
+  .ayu .dept.left { justify-self: start; text-align: end; }
+  .ayu .dept.right { justify-self: end; }
+  .ayu .facing { grid-area: 2 / 1; }
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .ayu .facing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .ayu .facing-text { padding: 0; }
+}
+@media (min-width: 80rem) {
+  /* Two leaves side by side: the plant, and the page that faces it, whose photograph runs off its upper edge. */
+  .ayu .atlas { --side: clamp(25rem, var(--in) * 0.335, 30.5rem); --pw: calc(var(--in) - var(--side) - 8.25rem); grid-template-columns: var(--pw) var(--side); column-gap: 3.75rem; justify-content: start; padding: 4rem 2.25rem 4.5rem; align-items: start; }
+  .ayu .atlas::before { content: ""; position: absolute; z-index: 0; inset: 0 auto 0 calc(2.25rem + var(--pw)); inline-size: 3.75rem; background: linear-gradient(90deg, transparent, rgb(96 70 30 / 0.12) 34%, rgb(70 46 14 / 0.34) 50%, rgb(96 70 30 / 0.12) 66%, transparent); pointer-events: none; }
+  .ayu .facing { grid-area: 1 / 2; margin-block-start: -6.5rem; }
+  .ayu .facing figure { inline-size: calc(100% + 1rem); box-shadow: 0 1rem 2rem -0.5rem rgb(40 26 6 / 0.45); }
+  .ayu .facing-text { padding-inline-end: 1rem; }
+}
+
+/* ── The path of learning ── */
+/* The ground of each scene is a sheet of its own that is faded in, since repainting the whole section in every step of a changing colour takes long. */
+.ayu .tint { position: absolute; inset: 0; background: var(--sage) var(--paper) 0 0 / 20rem; background-blend-mode: multiply; opacity: 0; transition: opacity 1.1s; pointer-events: none; }
+.ayu .tint + .tint { background-color: #efe9d6; }
+.ayu #learning > .in { position: relative; }
+.ayu #learning:is([data-env="1"], [data-env="2"]) { --accent: #8c4129; }
+.ayu #learning[data-env="1"] .tint:first-child, .ayu #learning[data-env="2"] .tint { opacity: 1; }
+.ayu #learning h2 { max-inline-size: 16ch; }
+.ayu .path { --grown: 1; position: relative; margin-block-start: 3rem; }
+.ayu .stage h3 { margin-block-end: 0.5rem; color: var(--green); }
+.ayu .stage p { max-inline-size: 34rem; }
+.ayu .stage figure { position: relative; aspect-ratio: 1.6; }
+.ayu .stage-docs { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-block-start: 0.375rem; }
+.ayu .stage-docs a { display: inline-block; padding-block: 0.375rem; font-weight: 600; text-decoration-color: var(--gold); text-underline-offset: 0.32em; }
+.ayu .stage-docs a:hover { color: var(--accent); text-decoration-thickness: 2px; }
+/* Each photograph is a leaf of the vine: it hangs by a twig from the corner next to the vine, and its edge is the twig's, going on around it.
+   --leaf rounds the two corners that are neither the base nor the tip. */
+.ayu .stage { --leaf: 0 24% 0 24% / 0 38% 0 38%; --base: 0% 0%; }
+.ayu .stage .shot { border-radius: var(--leaf); box-shadow: 0 0 0 5px #6f7d4e, 0 0 0 6.5px #35482f, 0 1.5rem 2rem -1rem rgb(32 40 28 / 0.45); transform-origin: var(--base); }
+.ayu .twig { position: absolute; inset: 0 100% auto auto; inline-size: var(--twig); block-size: auto; aspect-ratio: 1; translate: 0 -100%; overflow: visible; }
+.ayu :is(.path-stem, .twig) path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ayu .ps-shade { stroke: #35482f; stroke-width: 15; }
+.ayu .ps-body { stroke: #6f7d4e; stroke-width: 12; }
+.ayu .ps-light { stroke: #a9b27c; stroke-width: 3.5; transform: translateX(-3px); }
+.ayu .twig .ps-shade { stroke-width: 10; }
+.ayu .twig .ps-body { stroke-width: 7; }
+.ayu .twig .ps-light { stroke-width: 2; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The photograph is there from the start; when the vine has reached it, the twig comes out and the leaf unfolds to its full size. */
+  .ayu .twig { transition: clip-path 0.6s var(--slow); clip-path: inset(-10%); }
+  .ayu .stage .shot { transition: scale 1.2s 0.2s var(--slow); }
+  .ayu .path[data-live] [data-hang]:not([data-hung]) .twig { clip-path: inset(-10% -10% 110%); }
+  .ayu .path[data-live] [data-hang]:not([data-hung]) .shot { scale: 0.86; }
+}
+@media (max-width: 63.99rem) {
+  .ayu :is(.path-stem, .path-leaves) { display: none; }
+  .ayu .path { padding-inline-start: 2.25rem; }
+  .ayu .path::before, .ayu .path::after { content: ""; position: absolute; inset: 0 auto 0 0.25rem; inline-size: 5px; border-radius: 3px; background: var(--rule); }
+  .ayu .path::after { background: linear-gradient(90deg, #8f9a64 45%, #5f6b42 55%); transform: scaleY(var(--grown)); transform-origin: top; }
+  .ayu .stage { --twig: 1.84rem; position: relative; padding-block-start: 1.84rem; }
+  .ayu .stage, .ayu .scene + .scene { margin-block-start: 1.5rem; }
+  .ayu .twig .ps-shade { stroke-width: 6; }
+  .ayu .twig .ps-body { stroke-width: 4.5; }
+  .ayu .twig .ps-light { stroke-width: 1.25; }
+  .ayu .stage .shot { box-shadow: 0 0 0 3px #6f7d4e, 0 0 0 4px #35482f; }
+  .ayu .stage figure { max-inline-size: 38rem; margin-block-end: 1.25rem; }
+}
+@media (min-width: 64rem) {
+  .ayu .path { --space: 7.5rem; display: grid; grid-auto-rows: 1fr; row-gap: var(--space); }
+  /* The vine and its leaves lie in the same rows as the scenes, so every piece meets the next. */
+  .ayu :is(.path-stem, .path-leaves) { position: absolute; z-index: 1; inset: 0; display: grid; grid-auto-rows: 1fr; row-gap: var(--space); pointer-events: none; }
+  .ayu .path-leaves { z-index: 2; }
+  .ayu :is(.path-stem, .path-leaves) > span { position: relative; display: block; }
+  .ayu .path-stem { will-change: clip-path; clip-path: inset(-6rem -10% calc((1 - var(--grown)) * 100%) -10%); }
+  .ayu .path-stem svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+  .ayu .path-beside { position: absolute; inset: 0; }
+  .ayu :is(.path-over, .path-stem .path-over) { position: absolute; inset: 100% 0 auto; inline-size: 100%; block-size: var(--space); }
+  .ayu .way-leaf { position: absolute; inline-size: 18.333%; block-size: auto; aspect-ratio: 1; translate: -50% -50%; transition: scale 0.9s var(--slow), opacity 0.3s; }
+  .ayu .path[data-live] .way-leaf:not([data-out]) { scale: 0; opacity: 0; }
+  /* Two moments at a time: a large photograph with its words below, a smaller one with its words above. */
+  .ayu .scene { position: relative; display: grid; grid-template-columns: 57.5% 34%; justify-content: space-between; align-items: end; }
+  .ayu .scene:nth-of-type(even) { grid-template-columns: 34% 57.5%; }
+  .ayu .scene:nth-of-type(even) .stage:first-child { order: 2; }
+  /* Room above the large one for its twig, which is half the gap wide: 4.25 of 57.5, and 4.25 of 34. */
+  .ayu .stage:first-child { --twig: 7.4%; align-self: start; padding-block-start: 7.4%; }
+  .ayu .stage:last-child { --twig: 12.5%; }
+  /* The photographs left of the vine are the same, mirrored. */
+  .ayu .scene:nth-of-type(odd) .stage:first-child, .ayu .scene:nth-of-type(even) .stage:last-child { --leaf: 24% 0 24% 0 / 38% 0 38% 0; --base: 100% 0%; }
+  .ayu :is(.scene:nth-of-type(odd) .stage:first-child, .scene:nth-of-type(even) .stage:last-child) .twig { inset: 0 auto auto 100%; transform: scaleX(-1); }
+  .ayu .stage:first-child > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 1.5rem; padding-block-start: 1.75rem; }
+  .ayu .stage:first-child > div > :not(h3) { grid-column: 2; }
+  .ayu .stage:last-child { display: flex; flex-direction: column-reverse; gap: 2rem; }
+  /* room for the vine's leaves, on the side where the vine is */
+  .ayu .stage:last-child > div { padding-inline-start: 3.25rem; }
+  .ayu .scene:nth-of-type(even) .stage:last-child > div { padding-inline: 0 3.25rem; }
+  .ayu .stage:last-child figure { aspect-ratio: 1.36; }
+}
+
+/* ── Logos of partners and accreditations ── */
+.ayu .marks img { max-inline-size: 100%; block-size: auto; }
+.ayu #partners { padding-block: 3.5rem; }
+.ayu :is(#partners, #accreditations) h2 { font-size: clamp(1.625rem, 1.4rem + 0.8vw, 2rem); letter-spacing: -0.012em; }
+.ayu .partners { margin-block-start: 1.25rem; mix-blend-mode: multiply; }
+.ayu .partners ul { align-items: center; }
+.ayu .partners li { display: grid; place-items: center; inline-size: 14.5rem; block-size: 7.75rem; font-weight: 600; text-align: center; }
+.ayu .partners .drift:focus-visible { outline-offset: -4px; }
+.ayu #accreditations { padding-block: 3.75rem; }
+.ayu .marks-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; }
+.ayu .marks-top h2 { flex: 1 1 20rem; }
+.ayu .marks { margin-block-start: 1.5rem; mix-blend-mode: multiply; }
+.ayu .marks ul { align-items: center; }
+.ayu .marks li { display: grid; place-items: center; inline-size: clamp(12rem, 10.5rem + 4vw, 15rem); min-block-size: 8.5rem; padding-inline: 1rem; }
+.ayu .marks .drift:focus-visible { outline-offset: -4px; }
+.ayu .marks a { display: block; transition: scale 0.3s var(--slow); }
+.ayu .marks a:hover { scale: 1.05; }
+
+/* ── Dean ── */
+.ayu .dean { display: grid; gap: 2.5rem; }
+/* The photograph is 300 by 449 pixels and is shown at that size, on a leaf of its own. */
+.ayu .dean figure { position: relative; justify-self: start; padding: 4.25rem 4rem; background: #fcf7ea var(--paper) 0 0 / 20rem; background-blend-mode: multiply; box-shadow: 0 1px 2px rgb(60 44 14 / 0.25), 0 1.75rem 3rem -1.25rem rgb(60 44 14 / 0.5); }
+.ayu .dean figure .shot { inline-size: min(300px, 100cqi - 11rem); block-size: auto; aspect-ratio: 300 / 449; box-shadow: 0 0.5rem 1.25rem -0.25rem rgb(40 26 6 / 0.4); }
+.ayu .dean h2 { font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem); letter-spacing: -0.01em; color: var(--accent); }
+.ayu .dean blockquote { max-inline-size: 46rem; margin-block: 1.25rem 1.75rem; font: 600 clamp(1.5rem, 1.15rem + 1.35vw, 2.375rem)/1.28 var(--serif); letter-spacing: -0.012em; color: var(--green); text-wrap: pretty; }
+.ayu .dean-name { margin-block-end: 1.25rem; padding-inline-start: 1.25rem; border-inline-start: 3px solid var(--gold); }
+.ayu .dean-name strong { display: block; font: 600 1.375rem/1.35 var(--serif); }
+.ayu .more-text { max-inline-size: 46rem; border-block: 1px solid var(--rule); }
+.ayu .more-text > div { display: grid; gap: 1rem; padding-block: 0.25rem 1.25rem; }
+.ayu .dean-ways { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-block-start: 0.75rem; }
+@media (min-width: 64rem) { .ayu .dean { grid-template-columns: auto minmax(0, 1fr); gap: 6rem; align-items: center; } }
+
+/* ── Teachers ── */
+.ayu .people-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.5rem 2rem; margin-block-end: 1.5rem; }
+/* A dark shelf across the page, and on it one leaf for each teacher. */
+.ayu .people { padding-block: 2.25rem 3.25rem; background: linear-gradient(180deg, #1b5540, var(--forest)); border-block: 3px double var(--gold); }
+.ayu .people-group { flex: none; display: grid; grid-template-rows: auto 1fr; padding-inline-start: 1.5rem; }
+.ayu .people-group h3 { display: flex; align-items: center; gap: 1.25rem; margin-block-end: 1.25rem; font-size: 1.4375rem; line-height: 1.25; color: var(--ivory); }
+.ayu .people-group h3::after { content: ""; flex: 1; block-size: 1.5px; background: var(--gold); }
+.ayu .people-group h3 span { white-space: nowrap; }
+/* One teacher's group is only as wide as the leaf: there the name may take two lines. */
+.ayu .people-group:has(li:only-child) h3 { inline-size: 16.25rem; min-block-size: 2.5em; }
+.ayu .people-group:has(li:only-child) h3 span { white-space: normal; }
+.ayu .people-group:not(:has(li:only-child)) h3 { min-block-size: 2.5em; }
+.ayu .people-group > ul { display: flex; gap: 1.25rem; }
+.ayu .people-group li { display: grid; inline-size: 16.25rem; }
+.ayu .people-group a { position: relative; display: block; padding: 1.25rem 1.25rem 1.5rem; background: #f6efdd var(--paper) 0 0 / 20rem; background-blend-mode: multiply; color: var(--ink); text-align: center; text-decoration: none; box-shadow: 0 2px 0 #d8caa6, 0 4px 0 #f3ead2, 0 1.25rem 1.75rem -0.5rem rgb(2 14 10 / 0.6); transition: translate 0.4s var(--slow); }
+.ayu .people-group a::before { content: ""; position: absolute; inset: 0.5rem; border: 1.5px solid var(--gold); outline: 1px solid var(--gold); outline-offset: -5px; pointer-events: none; }
+.ayu .people-group a:hover { translate: 0 -0.5rem; }
+.ayu .people-group a:focus-visible { outline-offset: -3px; outline-color: var(--terracotta); }
+/* Printed on the leaf: the paper shows where the photograph is white. */
+.ayu .portrait { position: relative; display: block; inline-size: 13.75rem; block-size: 16.875rem; overflow: hidden; mix-blend-mode: multiply; }
+.ayu .portrait img { position: absolute; max-inline-size: none; block-size: auto; }
+.ayu .people-group strong { position: relative; display: block; margin-inline: 0.5rem; padding-block-start: 0.875rem; border-block-start: 2px solid var(--gold); font: 600 1.1875rem/1.3 var(--serif); color: var(--green); }
+.ayu .people-group a:hover strong { color: var(--accent); }
+.ayu .people-role { display: block; margin: 0.25rem 0.5rem 0; font-size: 1rem; line-height: 1.4; }
+
+/* ── Alumni ── */
+.ayu #alumni { padding-block: 4rem; background: linear-gradient(100deg, var(--forest), var(--green)); }
+.ayu .alumni { display: grid; gap: 1.5rem 5rem; }
+.ayu .alumni h2 { font-size: clamp(1.75rem, 1.5rem + 1vw, 2.375rem); }
+.ayu .alumni-mark { inline-size: 4.5rem; block-size: auto; margin-block-end: 1rem; fill: var(--gold); }
+.ayu .voices { display: grid; align-items: center; touch-action: pan-y; }
+.ayu .voices figure { grid-area: 1 / 1; visibility: hidden; }
+.ayu .voices figure[data-on] { visibility: visible; }
+.ayu .voices blockquote { font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem); line-height: 1.62; }
+.ayu .voices blockquote > div { display: grid; gap: 0.75rem; max-inline-size: 58rem; }
+.ayu .voices figcaption { position: relative; display: grid; align-content: center; min-block-size: 5rem; margin-block-start: 1.25rem; padding-inline-start: 4.5rem; }
+/* signed with a sprig of the plant */
+.ayu .voices figcaption::before { content: ""; position: absolute; inset: 0 auto 0 0; inline-size: 3.5rem; background: url("../media/schools/ayurveda/plates/sprig.avif") 50% / contain no-repeat; }
+.ayu .voices figcaption strong { display: block; font: 600 1.5rem/1.3 var(--serif); }
+@media (prefers-reduced-motion: no-preference) {
+  /* The words are uncovered from above, as a page is read; the last ones leave the same way. */
+  .ayu .voices figure[data-on] blockquote { animation: ayu-read 1.1s 0.3s var(--slow) backwards; }
+  .ayu .voices figure[data-on] figcaption { animation: ayu-sign 0.7s 0.75s var(--slow) backwards; }
+  .ayu .voices figure[data-was] { visibility: visible; animation: ayu-gone 0.35s both; }
+}
+@keyframes ayu-read { from { clip-path: inset(0 0 100% 0); opacity: 0; } to { clip-path: inset(0); } }
+@keyframes ayu-sign { from { opacity: 0; translate: -0.75rem 0; } }
+@keyframes ayu-gone { to { opacity: 0; } }
+@media (min-width: 64rem) { .ayu .alumni { grid-template-columns: 20rem minmax(0, 1fr); align-items: center; } }
+@media (prefers-reduced-motion: reduce) { .ayu .voices { gap: 2.5rem; } .ayu .voices figure { grid-area: auto; visibility: visible; } }
+
+/* ── Questions ── */
+.ayu .faq h2 { font-size: clamp(2.25rem, 1.7rem + 2vw, 3.25rem); }
+.ayu .asked { display: grid; margin-block-start: 1.75rem; }
+.ayu .asked details { border-block-end: 1px solid var(--rule); transition: border-color 0.3s; }
+.ayu .asked details[open] { border-color: var(--gold); }
+.ayu .asked summary { min-block-size: 4.5rem; padding-block: 0.875rem; font: 600 1.3125rem/1.35 var(--serif); }
+.ayu .asked details p { max-inline-size: 40rem; padding-block-end: 1.5rem; }
+@media (min-width: 64rem) { .ayu .asked { grid-template-columns: 1fr 1fr; column-gap: 5rem; align-items: start; } }
+
+/* ── Talk to the School ── */
+.ayu .closing { position: relative; padding-block: var(--pad); overflow: clip; background: radial-gradient(80% 90% at 82% 30%, #1a5540, var(--forest) 72%); }
+.ayu .closing-in { display: grid; gap: 3rem; }
+.ayu .closing h2 { font-size: clamp(2.75rem, 1.9rem + 3.4vw, 5rem); line-height: 0.98; }
+.ayu .closing .lead { max-inline-size: 34rem; margin-block: 1.25rem 2rem; }
+.ayu .reach { --accent: #a65338; position: relative; padding: clamp(3.25rem, 5vw, 4.25rem) clamp(2.25rem, 4vw, 4rem); background: #fdfaf1 var(--paper) 0 0 / 20rem; background-blend-mode: multiply; color: var(--ink); box-shadow: 0 2.5rem 4rem -1.5rem rgb(2 14 10 / 0.7); }
+.ayu .reach :focus-visible { outline-color: var(--terracotta); }
+.ayu .desk { position: relative; z-index: 2; display: grid; }
+.ayu .desk li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 1.125rem; padding-block: 1.125rem; }
+.ayu .desk li + li { border-block-start: 1px solid var(--rule); }
+.ayu .desk svg { margin-block-start: 0.25rem; color: var(--accent); }
+.ayu .desk p > a { display: block; font-size: clamp(1rem, 0.55rem + 1.9vw, 1.1875rem); font-weight: 700; text-decoration-color: var(--gold); text-underline-offset: 0.32em; overflow-wrap: anywhere; }
+.ayu .desk a:hover { color: var(--accent); }
+.ayu .desk span { display: block; }
+@media (min-width: 64rem) { .ayu .closing-in { grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); column-gap: 6rem; align-items: center; } }
+
+/* Without the script: every department and every voice is open. */
+@media (scripting: none) {
+  .ayu .voices { gap: 2.5rem; }
+  .ayu .voices figure { grid-area: auto; visibility: visible; }
+  .ayu .atlas .facing { grid-area: auto / 1 / auto / -1; margin: 0; visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .ayu *, .ayu *::before, .ayu *::after { animation: none !important; transition: none !important; } }

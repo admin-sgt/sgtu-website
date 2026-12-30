@@ -1,0 +1,37 @@
+---
+/**
+ * Faculty of Agricultural Sciences homepage, /agri. A design of its own in src/agriculture/,
+ * under the university's own header and footer. What it says is in src/agriculture/content.ts and
+ * team.json, except the admission links and contact details, which it shares with the site.
+ */
+import Shell from "@/agriculture/Shell.astro";
+import Seo from "@/agriculture/Seo.astro";
+import { seo } from "@/agriculture/content";
+import Opening from "@/agriculture/sections/Opening.astro";
+import About from "@/agriculture/sections/About.astro";
+import Recruiters from "@/agriculture/sections/Recruiters.astro";
+import Graduates from "@/agriculture/sections/Graduates.astro";
+import Study from "@/agriculture/sections/Study.astro";
+import Farm from "@/agriculture/sections/Farm.astro";
+import Labs from "@/agriculture/sections/Labs.astro";
+import Year from "@/agriculture/sections/Year.astro";
+import Research from "@/agriculture/sections/Research.astro";
+import People from "@/agriculture/sections/People.astro";
+import Admission from "@/agriculture/sections/Admission.astro";
+const path = "/agri";
+---
+<Shell title={seo.title} description={seo.description} path={path}>
+  <Seo slot="head" path={path} />
+  <Opening />
+  <About>
+    <Recruiters />
+    <Graduates />
+  </About>
+  <Study />
+  <Farm />
+  <Labs />
+  <Research />
+  <People />
+  <Year />
+  <Admission />
+</Shell>

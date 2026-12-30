@@ -1,0 +1,32 @@
+---
+/** Head data for the faculty's inner pages: link preview, breadcrumbs and what the page is about. */
+import { getImage } from "astro:assets";
+import crest from "@sgtu/design-system/assets/brand/crest.svg?url";
+import { site } from "@/data/site";
+import { pic } from "./content";
+
+type Props = { path: string; name: string; crumbs: { label: string; href: string }[]; photo: string; about: Record<string, unknown>[]; article?: boolean };
+const { path, name, crumbs, photo, about, article = false } = Astro.props;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const src = pic(photo);
+const portrait = src.height >= src.width;
+const size = portrait ? { width: 800, height: 1000 } : { width: 1200, height: 630 };
+const image = abs((await getImage({ src, ...size, fit: "cover", format: "jpg", quality: 86 })).src);
+const graph = [
+  { "@type": "CollegeOrUniversity", "@id": `${abs("/agri")}#school`, name: `Faculty of Agricultural Sciences, ${site.name}`, url: abs("/agri") },
+  { "@type": "BreadcrumbList", itemListElement: [{ label: site.name, href: "/" }, ...crumbs, { label: name, href: path }].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, item: abs(c.href) })) },
+  ...about,
+];
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+---
+<link rel="icon" type="image/svg+xml" href={crest} />
+<meta property="og:url" content={abs(path)} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content="en_IN" />
+{article && <meta property="og:type" content="article" />}
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content={String(size.width)} />
+<meta property="og:image:height" content={String(size.height)} />
+<meta property="og:image:alt" content={name} />
+<meta name="twitter:card" content={portrait ? "summary" : "summary_large_image"} />
+<script is:inline type="application/ld+json" set:html={jsonLd} />

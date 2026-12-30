@@ -1,0 +1,191 @@
+---
+/** The faculty in figures, who recruits from it, and then a few sentences about it. */
+import { live } from "@/data/site";
+import { programmes } from "@/data/programmes";
+import Specimen from "./Specimen.astro";
+import Pic from "../Pic.astro";
+import { departments, labs, team } from "../content";
+const notes = [
+  { photo: "cabbage", caption: "Inspecting cabbage plants", alt: "Two students examining cabbage plants in the field" },
+  { photo: "soil", caption: "Testing soil samples" },
+  { photo: "horticulture", caption: "Caring for seedlings" },
+];
+const facts = [
+  { plant: "wheat", n: "1st", t: "ICAR-accredited private institute in Delhi NCR and Haryana" },
+  { plant: "sunflower", n: "75+", t: "acres of research farm" },
+  { plant: "pea", n: String(programmes.filter((p) => p.school === "agri").length), t: "programmes, from B.Sc. to Ph.D." },
+  { plant: "leaves", n: String(team.length), t: `faculty members in ${["no", "one", "two", "three", "four", "five", "six"][departments.length]} departments` },
+  { plant: "mushroom", n: String(labs.length), t: "laboratories and growing units" },
+] as const;
+---
+<section class="on-soil facts" aria-label="Key facts">
+  <dl>
+    {facts.map((f) => (
+      <div>
+        <dt>{f.t}</dt>
+        <dd>{f.n}<Specimen plant={f.plant} /></dd>
+      </div>
+    ))}
+  </dl>
+</section>
+<slot />
+<section class="about band" aria-labelledby="about-title">
+  <div class="journal" role="group" aria-label="Campus field notes" data-journal>
+    <div class="paper"></div>
+    <div class="stack">
+      {notes.map((note, index) => (
+        <div class="print" data-position={index} aria-hidden={index !== 0 ? "true" : "false"}>
+          <Pic name={note.photo} alt={note.alt ?? labs.find(l => l.photo === note.photo)?.alt ?? ""} sizes="(min-width: 60rem) 43vw, 90vw" />
+        </div>
+      ))}
+    </div>
+    <div class="foot">
+      <p aria-live="polite" aria-atomic="true">
+        {notes.map((note, index) => (
+          <span hidden={index !== 0}><small>Field notes / 0{index + 1}</small>{note.caption}</span>
+        ))}
+      </p>
+      {[-1, 1].map(step => (
+        <button type="button" data-step={step} aria-label={step === 1 ? "Next photograph" : "Previous photograph"}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M3 12h17m-7-7 7 7-7 7"/>
+          </svg>
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="words">
+    <p class="location">
+      <svg width="17" height="20" viewBox="0 0 18 22" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true">
+        <path d="M9 21S1 13 1 9a8 8 0 1 1 16 0q0 4-8 12Z"/><circle cx="9" cy="9" r="3"/>
+      </svg>
+      Budhera, Gurugram
+    </p>
+    <h2 class="title" id="about-title">Classroom, laboratory and field <em>on one campus</em></h2>
+    <p class="lead">In the fields around our Budhera campus, students put classroom lessons into practice. They examine crops, test soil samples and try out modern farming techniques as part of their research.</p>
+    <p class="soft">The faculty is accredited by the Indian Council of Agricultural Research (ICAR), so its courses follow national standards for agricultural education. SGT University holds a NAAC A+ rating.</p>
+    <a href={live("/about/accreditations-ranking.html")}>Accreditations and rankings <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+<style>
+  .facts { padding: 1.25rem var(--g); }
+  dl { display: grid; grid-template-columns: 1.25fr repeat(4, 1fr); gap: .75rem; max-width: 100rem; margin: auto; }
+  dl div {
+    --paper: #cedda6;
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: .5rem;
+    padding: .875rem 1rem;
+    background: var(--paper);
+    color: #23381e;
+    border-radius: 3px;
+    transition: transform .25s var(--ease);
+  }
+  dl div:nth-child(2) { --paper: #e6c67e; }
+  dl div:nth-child(3) { --paper: #ebe2c8; }
+  dl div:nth-child(4) { --paper: #b5cba4; }
+  dl div:nth-child(5) { --paper: #dfb696; }
+  dd {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    font-size: clamp(2.25rem, 3.2vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.035em;
+  }
+  dd :global(svg) { width: 2.35em; max-width: 48%; border-bottom: 1px solid; }
+  dt { font-size: .9rem; line-height: 1.3; font-weight: 500; text-wrap: pretty; }
+  @media (hover: hover) {
+    dl div:hover { transform: translateY(-.25rem); }
+  }
+  @media (max-width: 64rem) {
+    dl { grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+    dl div { padding: .75rem; }
+    dl div:first-child { grid-column: span 2; }
+    dt { font-size: .875rem; }
+  }
+  .about {
+    display: grid;
+    align-items: center;
+    gap: 2.75rem 7vw;
+    padding: clamp(3.5rem, 5vw, 6rem) 6vw;
+    background: #faf6e9;
+    color: #183821;
+  }
+  .journal {
+    position: relative;
+    isolation: isolate;
+    margin: 0 2%;
+    padding: clamp(.6rem, 1vw, 1rem);
+    background: transparent;
+    box-shadow: 0 10px 30px #3926061c;
+    transform: rotate(-1.5deg);
+  }
+  .journal::before, .journal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #e7c37a;
+    transform: rotate(-2deg);
+    box-shadow: 0 2px 10px #39260617;
+  }
+  .journal::after { z-index: -2; background: #becda2; transform: rotate(4deg); }
+  .paper { position: absolute; inset: 0; background: white; z-index: -1; }
+  .stack { position: relative; aspect-ratio: 1.55; }
+  .stack::after {
+    content: "";
+    position: absolute;
+    width: 28%;
+    height: 10%;
+    top: -7%;
+    left: 36%;
+    background: repeating-linear-gradient(90deg, #e4ce98cc 0 2px, #ecd7a8cc 2px 4px);
+    transform: rotate(-4deg);
+  }
+  .print { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .4s; }
+  .print[data-position="0"] { opacity: 1; }
+  .print:first-child :global(img) { object-position: center bottom; }
+  .foot { display: flex; align-items: center; gap: .5rem; padding: .9rem .35rem .15rem; }
+  .foot p { margin-right: auto; font: italic 500 clamp(1.1rem, 1.7vw, 1.75rem)/1.1 "STIX Two Text Variable", Georgia, serif; }
+  small, .location { font: 650 .75rem/1.2 var(--text); text-transform: uppercase; letter-spacing: .14em; color: #49632c; }
+  small { display: block; font-size: .65rem; margin-bottom: .3rem; }
+  .foot button { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid #21462666; border-radius: 50%; color: inherit; background: transparent; cursor: pointer; }
+  .foot button:first-of-type svg { transform: rotate(180deg); }
+  .foot button:hover { background: #214626; color: white; }
+  .words { display: grid; gap: 1.15rem; max-width: 40rem; }
+  .location { display: flex; align-items: center; gap: .5rem; }
+  .words .title { font-size: clamp(2.1rem, 3.65vw, 4rem); line-height: 1.04; letter-spacing: -.045em; text-wrap: pretty; }
+  em { font: italic 500 1.1em/1 "STIX Two Text Variable", Georgia, serif; color: #47712b; white-space: nowrap; }
+  .words .lead { font-size: clamp(1.05rem, 1.3vw, 1.25rem); }
+  .words .soft { font-size: 1rem; }
+  .words a { justify-self: start; font-weight: 600; text-decoration: none; border-bottom: 2px solid #c99a41; padding-block: .3rem; }
+  .words a:hover { color: var(--leaf); }
+  @media (min-width: 60rem) { .about { grid-template-columns: 1.08fr 1fr; } }
+  @media (max-width: 59.99rem) {
+    .about { justify-items: center; }
+    .journal { width: 94%; max-width: 36rem; box-sizing: border-box; }
+    .stack { aspect-ratio: 4/3; }
+    .foot { padding-inline: 0; }
+    .foot p { min-height: 3.3em; }
+  }
+</style>
+<script>
+  document.querySelectorAll("[data-journal]").forEach((journal) => {
+    const prints = journal.querySelectorAll(".print");
+    const captions = journal.querySelectorAll<HTMLElement>(".foot span");
+    let current = 0;
+    journal.querySelectorAll<HTMLButtonElement>("[data-step]").forEach(button => {
+      button.addEventListener("click", () => {
+        current = (current + Number(button.dataset.step) + prints.length) % prints.length;
+        prints.forEach((print, i) => {
+          print.setAttribute("data-position", String((i - current + prints.length) % prints.length));
+          print.setAttribute("aria-hidden", String(i !== current));
+          captions[i].hidden = i !== current;
+        });
+      });
+    });
+  });
+</script>

@@ -1,0 +1,29 @@
+---
+/** The programmes of the faculty. There is one, so instead of a comparison it stands here at a glance, with its years, its facts and the way in. */
+import Icon from "@/components/Icon.astro";
+import { PROGRAMMES, programmePages } from "@/ayurveda/pages";
+import Shell from "@/ayurveda/Shell.astro";
+import Top from "@/ayurveda/Top.astro";
+import Way from "@/ayurveda/Way.astro";
+import { media } from "@/components/ayurveda/content";
+import Shot from "@/components/ayurveda/Shot.astro";
+import Years from "@/components/ayurveda/Years.astro";
+import { bams } from "@/data/schools/ayurveda-details";
+import { site } from "@/data/site";
+const photo = media("photos", "PHD-Ayurveda-Kayachikitsa.webp"), [p] = programmePages;
+const facts = [...bams.facts, { label: "Fee", value: bams.fee, note: "As printed on the programme page" }];
+---
+<Shell title="Programmes" name="Programmes" description="The programme of the Faculty of Indian Medical System at SGT University, Gurugram: Bachelor of Ayurvedic Medicine and Surgery (BAMS), 100 seats, 4½ years and a year of internship." path={PROGRAMMES} photo={photo}>
+  <Top title="One programme, five and a half years" text="The faculty teaches the Bachelor of Ayurvedic Medicine and Surgery, BAMS." />
+  <section class="part paper" aria-labelledby="bams-title">
+    <div class="in i-one">
+      <figure><Shot src={photo} alt="Students grinding ingredients in white mortars along a laboratory bench" at="100% 40%" widths={[640, 1000, 1400]} sizes="(min-width: 64rem) 52vw, 92vw" eager /></figure>
+      <div>
+        <h2 id="bams-title"><a href={p.page}><b>{p.degree}</b> Bachelor of Ayurvedic Medicine and Surgery</a></h2>
+        <dl class="i-facts">{facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}<small>{f.note}</small></dd></div>)}</dl>
+        <p class="i-ways"><a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a><Way href={p.page} label="All about BAMS" /></p>
+      </div>
+    </div>
+    <div class="in"><Years /></div>
+  </section>
+</Shell>

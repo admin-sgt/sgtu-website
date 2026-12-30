@@ -1,0 +1,18 @@
+---
+/** The one before and the one after, at the foot of a page. */
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+type Item = { label: string; rel?: string; title: string; href: string; photo?: ImageMetadata };
+type Props = { items: Item[]; all: { label: string; href: string }; name: string; kind?: "people" };
+const { items, all, name, kind } = Astro.props;
+import Go from "@/components/business/Go.astro";
+---
+<nav class="in beside" data-kind={kind} aria-label={name}>
+  {items.map((i) => (
+    <a href={i.href} rel={i.rel}>
+      {i.photo && <Picture src={i.photo} alt="" formats={["avif", "webp"]} widths={[160, 320].filter((w) => w <= i.photo!.width)} sizes="9rem" loading="lazy" />}
+      <span><small>{i.label}</small><strong>{i.title}</strong></span>
+    </a>
+  ))}
+  <Go {...all} />
+</nav>

@@ -1,0 +1,36 @@
+---
+/**
+ * The Dean at the door of the office: the portrait stands before a deep blue wall with the heart drawn on it, with the name on the door
+ * plate below. The message lies beside it as a letter, over the edge of the wall; what the Dean names as the aim of the training stands out
+ * in it. The photograph itself is unchanged.
+ */
+import Icon from "@/components/Icon.astro";
+import { dean } from "@/data/schools/medicine-details";
+import type { LeaderBlock } from "@/data/schools/types";
+import { here } from "@/medicine/pages";
+import Shot from "./Shot.astro";
+type Props = { block: LeaderBlock };
+const { block: b } = Astro.props;
+/** The four values in the Dean's own sentence. Another sentence is set without emphasis. */
+const words = (b.quote ?? "").split(/(patient safety|ethical practices|compassion|professional integrity)/);
+---
+<div class="dean-wall" aria-hidden="true"><span class="ground-art of-heart at-wall"></span></div>
+<div class="in dean">
+  {b.photo && typeof b.photo.src !== "string" && <figure class="dean-photo"><Shot src={b.photo.src} alt={b.photo.alt} at="50% 0%" widths={[360, 512]} sizes="22.5rem" /></figure>}
+  <div class="plate">
+    <h3>{b.name}</h3>
+    <p>{b.role}</p>
+    <p class="plate-small">{dean.credentials}</p>
+  </div>
+  <div class="letter">
+    <span class="letter-mark" aria-hidden="true"><span class="of-heart"></span></span>
+    <h2 id={`${b.id}-title`}>{b.title}</h2>
+    <blockquote><p>{words.map((w, i) => (i % 2 ? <strong>{w}</strong> : w))}</p></blockquote>
+    <details><summary>Read the whole message<i aria-hidden="true"></i></summary><div class="open-text">{b.paragraphs?.map((p) => <p>{p}</p>)}</div></details>
+    <ul role="list" class="dean-ways">
+      <li><Icon name="phone" size={22} /><p><a href={dean.phoneHref}>{dean.phone}</a><span>Extensions {dean.extensions}</span></p></li>
+      <li><Icon name="mail" size={22} /><p><a href={`mailto:${dean.email}`}>{dean.email}</a><span>The Dean’s office</span></p></li>
+      {b.link && <li><a class="way" href={here(b.link.href)}>{b.link.label}<Icon name="arrow-right" size={18} /></a></li>}
+    </ul>
+  </div>
+</div>

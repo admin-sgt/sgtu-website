@@ -1,0 +1,49 @@
+---
+/** The faculty: the dean's message, its departments and heads, its laboratories and partners. */
+import { Image } from "astro:assets";
+import Page from "@/agriculture/Page.astro";
+import { labs, mark, partners } from "@/agriculture/content";
+import { dean, departments, letter } from "@/agriculture/team";
+import { programmes } from "@/agriculture/programmes";
+---
+<Page path="/agri/about" name="About the faculty"
+  lede="An ICAR-accredited faculty of agriculture in Budhera, Gurugram, with its own research farm, laboratories and five departments."
+  description="About the Faculty of Agricultural Sciences, SGT University, Gurugram: the Dean’s message, departments, laboratories and partners of an ICAR-accredited faculty."
+  photo="genetics" alt="Two students comparing seed samples in jars in the genetics and plant breeding lab">
+  <section class="band split" aria-labelledby="letter-title">
+    <div><h2 class="title" id="letter-title">A message <em>from the Dean</em></h2><p class="row"><a class="button line" href={dean.href}>Meet the Dean</a></p></div>
+    <div class="letter"><p>Dear students,</p>{letter.map((t) => <p>{t}</p>)}<p><b>{dean.name}</b><br />{dean.role}</p></div>
+  </section>
+  <section class="band on-pale split" aria-labelledby="departments-title">
+    <div><h2 class="title" id="departments-title">Five <em>departments</em></h2><p class="row"><a class="button line" href="/agri/our-team">See all faculty</a></p></div>
+    <ul>{departments.map((d) => { const head = d.people.find((p) => p.head); return <li><a class="head" href={`/agri/our-team#${d.id}`}>{d.name}</a><span class="soft">{d.people.length} faculty members{head && `, headed by ${head.name}`}</span></li>; })}</ul>
+  </section>
+  <section class="band split" aria-labelledby="work-title">
+    <div><h2 class="title" id="work-title">Study <em>and practice</em></h2></div>
+    <ul>
+      <li><a class="head" href="/agri/programmes">{programmes.length} programmes</a><span class="soft">B.Sc. (Hons.), M.Sc., MBA in Agribusiness and Ph.D.</span></li>
+      <li><a class="head" href="/agri#labs">Laboratories and units</a><span class="soft">{labs.map((l) => l.name).join(", ")}</span></li>
+      <li><a class="head" href="/agri#farm">Research farm</a><span class="soft">75+ acres for field trials and practical work</span></li>
+      <li><a class="head" href="/agri/star-alumni">Star alumni</a><span class="soft">Where our graduates work and study</span></li>
+    </ul>
+  </section>
+  <section class="band cream" aria-labelledby="partners-title">
+    <h2 class="title" id="partners-title">Partners and <em>collaborations</em></h2>
+    <ul class="partners">{partners.map((p) => <li><span><Image src={mark(p.mark)} alt="" height={56} /></span>{p.name}</li>)}</ul>
+  </section>
+</Page>
+
+<style>
+  em { font: italic 480 1.06em/1 var(--display); color: var(--leaf); }
+  .cream { background: var(--cream); }
+  .split { display: grid; gap: 1.75rem calc(var(--g) * 1.5); align-items: start; }
+  .split .row { margin-top: 1.25rem; }
+  .letter { display: grid; gap: 1.1rem; max-width: 50rem; line-height: 1.65; }
+  .split li { display: grid; gap: 0.25rem 1.5rem; padding-block: 1rem; border-top: 1px solid var(--rule); }
+  .partners { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 0.75rem; margin-top: clamp(1.25rem, 2.2vw, 2rem); }
+  .partners li { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1rem; background: #fff; line-height: 1.35; }
+  .partners span { flex: none; display: grid; place-items: center; width: 5rem; height: 3.5rem; }
+  .partners img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  @media (min-width: 64rem) { .partners { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 60rem) { .split { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } .split li { grid-template-columns: 1fr 1.4fr; align-items: baseline; } }
+</style>

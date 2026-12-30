@@ -1,0 +1,43 @@
+---
+/**
+ * How students learn: five steps on one tube, and a stage beside them whose photographs go out over the edge of the
+ * screen. As the page goes down, liquid goes down the tube; when it reaches a step its number turns amber and its
+ * photograph is drawn over the last one. On a phone or a tablet, or without the script, each photograph simply stands
+ * with its step. The laboratories follow (Labs.astro).
+ */
+import Photo from "@/components/school/Photo.astro";
+import { stepPhotos, stepTurns } from "@/data/schools/pharmacy-details";
+import type { CardsBlock, ChaptersBlock } from "@/data/schools/types";
+import { local, media } from "./content";
+import Labs from "./Labs.astro";
+type Props = { block: ChaptersBlock; more?: CardsBlock };
+const { block: b, more } = Astro.props;
+const widths = [480, 720, 1080, 1440], sizes = "(min-width: 64rem) 62rem, (min-width: 48rem) 50vw, 90vw";
+/** The second one is much wider than its frame, so it is drawn wider than it looks. */
+const wider = "(min-width: 64rem) 88rem, (min-width: 48rem) 75vw, 139vw";
+---
+<div class="learn" data-learn>
+  <h2 id={`${b.id}-title`}>{b.title}</h2>
+  <ol role="list" class="learn-steps">
+    {b.items.map((s, i) => (
+      <li class="learn-step" data-learn-step>
+        <b class="learn-ball">{i + 1}</b>
+        <h3>{s.title}</h3>
+        <p>{s.text}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="learn-stage">
+    {b.items.map((s, i) => {
+      const second = stepPhotos[s.title], other = second && media("photos", second.file), turn = stepTurns[s.title], next = turn && media(turn.folder, turn.file);
+      return (
+        <figure class:list={["learn-view", { two: other }]} data-learn-view data-step={i + 1}>
+          <i aria-hidden="true">{i + 1}</i>
+          {other && <span class="learn-frame learn-other"><Photo photo={{ src: other, alt: second.alt }} widths={[360, 720]} sizes="(min-width: 64rem) 41rem, (min-width: 48rem) 45vw, 78vw" /></span>}
+          <span class="learn-frame" data-slides={next ? "" : undefined}><Photo photo={local(s.photo)} widths={widths} sizes={i === 1 ? wider : sizes} />{next && <Photo photo={{ src: next, alt: turn.alt }} widths={widths} sizes={sizes} />}</span>
+        </figure>
+      );
+    })}
+  </div>
+</div>
+{more && <Labs block={more} />}

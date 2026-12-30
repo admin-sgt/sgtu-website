@@ -1,21 +1,43 @@
 ---
-/** Where graduates are now: the post first, then who holds it. */
+/** Where graduates are now: the post first, then who holds it. On the homepage they pass to the beat of a gavel. */
+import Gavel from "../parts/Gavel.astro";
+import Loop from "../parts/Loop.astro";
 import { graduates } from "../proof";
-/** A degree's own page shows its own graduates. */
-type Props = { degree?: string };
-const { degree } = Astro.props;
+type Props = {
+  /** A degree's own page shows its own graduates. */
+  degree?: string;
+  /** On the homepage they pass in an endless row. */
+  loop?: boolean;
+};
+const { degree, loop = false } = Astro.props;
 const people = degree ? graduates.filter((g) => g.degree === degree) : graduates;
 ---
 <section class="graduates on-cloth" id="graduates" aria-labelledby="graduates-title">
+  <div class="heading">
   <h2 id="graduates-title" class="display ruled"><span><span class="light">Where our {degree && `${degree} `}graduates</span> are now</span></h2>
-  <ul class:list={["swipe", { few: people.length < 4 }]} tabindex="0" aria-label="Graduates and their posts">
-    {people.map((g) => (
-      <li>
-        <img src={g.photo.src} loading="lazy" decoding="async" alt="" width={g.photo.width} height={g.photo.height} />
-        <p><strong class="head">{g.post}</strong><span>{g.at}</span><span class="soft">{g.name}, {g.degree}</span></p>
-      </li>
-    ))}
-  </ul>
+  {loop && <span class="gavel"><Gavel /></span>}
+  </div>
+  {loop ? (
+    <div class="passing">
+      <Loop beat={2}>
+        {people.map((g) => (
+          <li>
+            <img src={g.photo.src} loading="eager" fetchpriority="low" decoding="async" alt="" width={g.photo.width} height={g.photo.height} />
+            <p><strong class="head">{g.post}</strong><span>{g.at}</span><span class="soft">{g.name}, {g.degree}</span></p>
+          </li>
+        ))}
+      </Loop>
+    </div>
+  ) : (
+    <ul class:list={["swipe", { few: people.length < 4 }]} tabindex="0" aria-label="Graduates and their posts">
+      {people.map((g) => (
+        <li>
+          <img src={g.photo.src} loading="lazy" decoding="async" alt="" width={g.photo.width} height={g.photo.height} />
+          <p><strong class="head">{g.post}</strong><span>{g.at}</span><span class="soft">{g.name}, {g.degree}</span></p>
+        </li>
+      ))}
+    </ul>
+  )}
 </section>
 
 <style>
@@ -34,4 +56,12 @@ const people = degree ? graduates.filter((g) => g.degree === degree) : graduates
   }
   @media (min-width: 48rem) { .graduates { gap: calc(1.75 * var(--u)); padding-block: calc(3 * var(--u)); } ul { grid-template-columns: 1fr 1fr; } li { grid-template-columns: calc(5 * var(--u)) 1fr; padding-block: calc(0.9 * var(--u)); } }
   @media (min-width: 60rem) { ul { grid-template-columns: repeat(3, 1fr); } }
+  /* On the homepage it follows the recruiters closely. */
+  .graduates:has(.passing) { gap: calc(1.1 * var(--u)); padding-block: calc(1.25 * var(--u)) calc(1.5 * var(--u)); }
+  .heading { display: flex; align-items: end; gap: calc(1.25 * var(--u)); }
+  h2 { flex: 1; min-width: 0; }
+  .gavel { flex: none; width: clamp(5.5rem, 11vw, 12rem); }
+  .passing { min-width: 0; margin-inline: calc(-1 * var(--gutter)); }
+  /* Each one on white legal paper, with its red double margin. */
+  .passing li { flex: none; grid-template-columns: calc(5.5 * var(--u)) minmax(0, 1fr); width: clamp(18.5rem, 27vw, 28rem); margin-right: clamp(0.9rem, 1.5vw, 1.75rem); padding: calc(0.9 * var(--u)); border: solid var(--rule); border-width: 1px 1px 1px 0; background: linear-gradient(90deg, var(--tape) 2px, transparent 2px 5px, var(--tape) 5px 6px, transparent 6px) 0 0 / 100% no-repeat border-box #fff; padding-left: calc(1.4 * var(--u)); }
 </style>

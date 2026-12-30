@@ -1,0 +1,19 @@
+---
+/** The eight names of the official page, moving on without end, each on a plaque of its own; the one under the pointer comes forward. Six have a sharp logo from their owner's own site. For the other two only a picture of 93 pixels exists, so their names are set in type until a better file comes: put it in companies/ and take the name out of `unsharp`. */
+import type { CareersBlock } from "@/data/schools/types";
+import { companyLogo, sized } from "./content";
+import Logo from "./Logo.astro";
+type Props = { block: CareersBlock; titled?: boolean };
+/** `titled`: the heading is shown. Elsewhere the page around it has one already. */
+const { block: b, titled = false } = Astro.props;
+const unsharp = ["Association Ayurveda Academy", "Astanga Wellness Pvt Ltd"];
+const logos = (b.recruiters ?? []).map((name) => { const file = unsharp.includes(name) ? undefined : companyLogo(name); return { name, file, size: file && sized(file, { area: 12500, widest: 204, tallest: Math.min(112, file.height / 1.4) }) }; });
+---
+<section class:list={["companies paper", { old: titled }]} id={b.id} aria-labelledby={`${b.id}-title`}>
+  <h2 id={`${b.id}-title`} class={titled ? "in" : "visually-hidden"}>{b.title}</h2>
+  <div class="drift" data-drift="46" data-steady tabindex="0" role="region" aria-labelledby={`${b.id}-title`}>
+    <div class="drift-run">
+      <ul role="list">{logos.map((l) => <li><div class="plaque">{l.file && l.size ? <><span class="plaque-logo"><Logo file={l.file} size={l.size} alt="" /></span><span class="plaque-name">{l.name}</span></> : <strong>{l.name}</strong>}</div></li>)}</ul>
+    </div>
+  </div>
+</section>

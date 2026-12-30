@@ -1,0 +1,20 @@
+---
+/** The desk's shelf with the whole syllabus: a pile of books for each year, a book for each subject. */
+import { programme as p } from "@/data/schools/naturopathy";
+import { media } from "./content";
+import Shot from "./Shot.astro";
+/** Its level among the headings of the page it is on. */
+const { level: H = "h2" } = Astro.props as { level?: "h2" | "h3" };
+---
+<div class="shelf dark">
+  <H id="course-title">What you study, year by year</H>
+  <div class="years" data-books>
+    {p.course.map((c, y) => (
+      <div class="year" style={`--years:${c.years}`}>
+        <h4 aria-level={H === "h2" ? 3 : undefined}>{c.name}<small>{c.length}</small></h4>
+        {c.photo && <figure><Shot src={media(c.photo)} alt={c.alt!} at={c.at} widths={[320, 640]} sizes="(min-width: 64rem) 15vw, 60vw" /></figure>}
+        <ul role="list">{c.list.map((x, i) => { const dx = (i * 53) % 13; return <li style={`--dx:${dx}px;--dw:${dx + ((i * 37) % 19)}px;--d:${y * 3 + c.list.length - 1 - i}`}>{x}</li>; })}</ul>
+      </div>
+    ))}
+  </div>
+</div>

@@ -1,0 +1,9 @@
+---
+/** Questions of the faculty's FAQ that belong to a page, in the form they have on the faculty's own. */
+import Faq from "@/components/pharmacy/Faq.astro";
+import type { FaqBlock } from "@/data/schools/types";
+type Props = { items: FaqBlock["items"]; title: string };
+const { items, title } = Astro.props;
+const block: FaqBlock = { kind: "faq", id: "questions", title, items };
+---
+<section id="questions" class="part p-faq" aria-labelledby="questions-title"><Faq block={block} /></section>

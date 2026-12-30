@@ -1,8 +1,8 @@
 ---
 /** The rooms, on one long sheet that slides past as you scroll (rooms.ts). Each photograph opens uncropped. */
 import { getImage } from "astro:assets";
-import Icon from "@/components/Icon.astro";
 import Photo from "@/components/school/Photo.astro";
+import Viewer from "./Viewer.astro";
 import { plain } from "./text";
 import type { CardsBlock } from "@/data/schools/types";
 type Props = { block: CardsBlock };
@@ -16,7 +16,7 @@ const items = await Promise.all(b.items.map(async (c) => ({ ...c, full: c.photo 
     <header class="wrap-wide">
       <div>{b.kicker && <p class="kick">{b.kicker}</p>}
       <h2 id={`${b.id}-title`}>{plain(b.title)}</h2></div>
-      {b.text && <p class="lead">{b.text}</p>}
+      {b.text && <div><p class="lead">{b.text}</p>{b.links?.map((l) => <a class="go" href={l.href}>{l.label}</a>)}</div>}
     </header>
     <div class="rooms-view" data-rooms-view>
       <ul>
@@ -34,16 +34,6 @@ const items = await Promise.all(b.items.map(async (c) => ({ ...c, full: c.photo 
         ))}
       </ul>
     </div>
-    {b.links && <p class="wrap-wide">{b.links.map((l) => <a class="go" href={l.href}>{l.label}</a>)}</p>}
   </div>
 </div>
-<dialog class="viewer" data-viewer aria-label="Studio photographs">
-  <img alt="" />
-  <div class="viewer-bar">
-    <p><strong data-title></strong><span data-text></span></p>
-    <span data-place aria-live="polite"></span>
-    <button type="button" data-prev aria-label="Previous photograph"><Icon name="arrow-left" size={22} /></button>
-    <button type="button" data-next aria-label="Next photograph"><Icon name="arrow-right" size={22} /></button>
-    <button type="button" data-close aria-label="Close"><Icon name="close" size={22} /></button>
-  </div>
-</dialog>
+<Viewer label="Studio photographs" />

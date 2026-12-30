@@ -1,0 +1,103 @@
+---
+/** One news story, as a page of the class scrapbook: photographs taped in, a leaf of the calendar for the date, and the margin line down the side. */
+import { short, type Dated } from "@/data/stories";
+import Shell from "./Shell.astro";
+import PageSeo from "./PageSeo.astro";
+import Crumbs from "./Crumbs.astro";
+import Pic from "./Pic.astro";
+import Chalk from "./Chalk.astro";
+import Card from "./parts/Card.astro";
+import More from "./parts/More.astro";
+import { newsUrl, pic } from "./content";
+import { news } from "./stories";
+import "./board.css";
+type Props = { story: Dated };
+const { story: s } = Astro.props;
+const trail = [{ label: "School of Education", href: "/education" }, { label: "News and events", href: newsUrl }];
+const at = news.findIndex((n) => n.slug === s.slug);
+const others = [1, 2, 3, 4].map((n) => news[(at + n) % news.length]!);
+const photo = s.photo?.src ?? pic("conference");
+const [day, month, year] = s.when.split(" ");
+const weekday = new Intl.DateTimeFormat("en-IN", { weekday: "long", timeZone: "UTC" }).format(new Date(s.date));
+const about = [{ "@type": "NewsArticle", url: new URL(s.href, Astro.site).href, headline: s.title, datePublished: s.date, description: short(s.summary), ...(s.lang && { inLanguage: s.lang }), publisher: { "@id": `${new URL("/education", Astro.site).href}#school` } }];
+---
+<Shell title={`${s.title}, School of Education`} description={short(s.summary)} path={s.href} within="news">
+  <PageSeo slot="head" path={s.href} crumbs={trail} photo={photo} alt={s.title} about={about} />
+  <Chalk />
+  <article class="book">
+    <div class="leaf">
+      <header data-aia-avoid>
+        <Crumbs trail={trail} />
+        <h1 lang={s.lang}>{s.title}</h1>
+        <svg class="under" viewBox="0 0 520 34" aria-hidden="true"><path pathLength="1" d="M4 20C110 5 250 5 514 13C380 13 210 19 112 29" /></svg>
+        <p class="lede" lang={s.lang}>{s.summary}</p>
+      </header>
+      <time class="calendar" datetime={s.date}><b>{month}</b><span class="day">{day}</span><span class="small">{weekday}</span><span class="small">{year}</span></time>
+      {s.photo && <figure class="taped main" style={`--ratio:${s.photo.src.width / s.photo.src.height}`}><Pic src={s.photo.src} alt={s.photo.alt} sizes="(min-width: 75rem) 62rem, 100vw" quality={80} class="whole" eager /></figure>}
+      <div class="text" lang={s.lang}>{s.text.map((b) => typeof b === "string" ? <p>{b}</p> : "h" in b ? <h2 class="head"><span>{b.h}</span></h2> : <ul>{b.ul.map((t) => <li>{t}</li>)}</ul>)}</div>
+      {s.gallery && <div class="gallery" data-count={s.gallery.length}>{s.gallery.map((g) => <figure class="taped" style={`--ratio:${g.src.width / g.src.height}`}><Pic src={g.src} alt={g.alt} sizes="(min-width: 60rem) 34rem, 100vw" quality={78} class="whole" /></figure>)}</div>}
+    </div>
+  </article>
+  <nav class="wall next" data-wall aria-labelledby="next-title">
+    <div class="top"><h2 class="title chalk" id="next-title">More news</h2><p><a class="link" href={newsUrl}>The notice board</a></p></div>
+    <ul>{others.map((o, i) => <Card story={o} index={i + at} />)}</ul>
+  </nav>
+  <More />
+</Shell>
+
+<style>
+  .book { overflow: clip; background: repeating-linear-gradient(transparent 0 2.2rem, #7fb0c247 2.2rem 2.27rem), var(--page); --rule: #14312a33; --soft: #4a5f57; }
+  .leaf { position: relative; max-width: 84rem; margin-inline: auto; padding: 0.75rem var(--g) clamp(3.5rem, 6vw, 6rem); }
+  header { display: grid; justify-items: start; padding-bottom: clamp(1.5rem, 2.8vw, 2.75rem); }
+  h1 { margin-top: 0.6rem; font: 640 clamp(2.5rem, 5.8vw, 6.5rem) / 0.96 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  h1:lang(hi) { font-family: "Kohinoor Devanagari", "Noto Serif Devanagari", "Nirmala UI", var(--display); line-height: 1.25; }
+  .under { width: min(70%, 26rem); margin: 0.1rem 0 0.8rem; fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; }
+  .under path { stroke-dasharray: 1; }
+  .lede { max-width: 36rem; }
+  /* A leaf of the wall calendar */
+  .calendar { display: inline-grid; justify-items: center; width: 10rem; margin-bottom: 1.75rem; padding-bottom: 0.6rem; background: linear-gradient(#0000 48%, #14312a1f 48% 48.7%, #0000 48.7%), #fff; box-shadow: 0 1px 1px #0003, 0 0.3rem 0 -1px #fff, 0 0.35rem 0 -1px #0003, 0 1rem 1.6rem -0.5rem #0006; rotate: -4deg; transform-origin: 50% 0; }
+  .calendar b { position: relative; justify-self: stretch; padding: 0.95rem 0 0.25rem; background: var(--red); color: #fff; font: 640 1.3rem / 1 var(--display); text-align: center; }
+  .calendar b::before { content: ""; position: absolute; inset: -0.45rem 1.6rem auto; height: 0.95rem; border-inline: 0.4rem solid #6e7a74; border-radius: 0.2rem; }
+  .day { font: 640 5.6rem / 0.98 var(--display); letter-spacing: -0.05em; }
+  .calendar .small { line-height: 1.2; }
+  /* Photographs, held in with tape */
+  .taped { position: relative; padding: 0.7rem 0.7rem 0.7rem; background: #fff; box-shadow: 0 1px 2px #0004, 0.3rem 1rem 1.75rem -0.5rem #0006; transition: rotate 0.6s var(--ease), scale 0.6s var(--ease); }
+  .taped:is(::before, ::after), .taped::before, .taped::after { content: ""; position: absolute; z-index: 1; width: 7.5rem; height: 2.1rem; background: linear-gradient(90deg, #ffffff30, #0000 20% 80%, #ffffff40), #ffd84dc4; clip-path: polygon(0 0, 2% 12%, 0 25%, 2% 38%, 0 50%, 2% 62%, 0 75%, 2% 88%, 0 100%, 100% 100%, 98% 88%, 100% 75%, 98% 62%, 100% 50%, 98% 38%, 100% 25%, 98% 12%, 100% 0); }
+  .taped::before { left: -2.4rem; top: -0.35rem; rotate: -41deg; } .taped::after { right: -2.4rem; top: -0.35rem; rotate: 40deg; }
+  .taped:hover { rotate: 0deg; scale: 1.015; z-index: 1; }
+  .taped :global(.whole) { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio); }
+  .main { width: min(100%, calc(38rem * var(--ratio))); rotate: -1.2deg; }
+  .text { display: grid; gap: 1.1rem; max-width: 46rem; margin-top: clamp(2.25rem, 3.6vw, 3.5rem); padding: clamp(1.25rem, 2vw, 2rem) clamp(1.25rem, 2.4vw, 2.5rem); background: #fbf9f2e8; font-size: 1.06em; line-height: 1.6; }
+  .text h2 { justify-self: start; margin-top: 0.75rem; font-size: clamp(1.5rem, 2vw, 2rem); }
+  /* Marked with a highlighter */
+  .text h2 span { padding: 0.08em 0.35em 0 0.2em; margin-left: -0.2em; background: linear-gradient(#ffd84d, #ffd84d) 0 70% / 100% 62% no-repeat; }
+  .text li { position: relative; padding: 0.4rem 0 0.4rem 2.1rem; line-height: 1.42; }
+  .text li::before { content: ""; position: absolute; left: 0.15rem; top: 0.6rem; width: 0.55rem; height: 1rem; border: solid var(--red); border-width: 0 0.2rem 0.2rem 0; rotate: 42deg; }
+  .gallery { display: grid; gap: 2.5rem; margin-top: 3.5rem; align-items: center; }
+  .gallery .taped:nth-child(odd) { rotate: 2deg; } .gallery .taped:nth-child(even) { rotate: -1.7deg; } .gallery .taped:hover { rotate: 0deg; }
+  .next { padding: clamp(2.5rem, 4.4vw, 4.5rem) var(--g) clamp(3.5rem, 5vw, 5rem); overflow: clip; }
+  .next .title { font-size: clamp(2.75rem, 5vw, 5.25rem); }
+  .next ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem clamp(1.25rem, 2.2vw, 2.25rem); align-items: start; padding-top: 0.5rem; }
+  .next .link:hover { background: var(--chalk); color: var(--ink); }
+  @media (min-width: 48rem) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gallery[data-count="1"] { grid-template-columns: minmax(0, 40rem); } }
+  @media (min-width: 72rem) { .gallery[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 60rem) {
+    .leaf { --margin: 15rem; padding-left: calc(var(--g) + var(--margin)); }
+    .leaf::before { content: ""; position: absolute; inset-block: 0; left: calc(var(--g) + var(--margin) - 2.5rem); width: 6px; border-inline: 1.5px solid #b4281f99; }
+    .calendar { position: absolute; left: calc(var(--g) + 0.25rem); top: 4.75rem; }
+    /* Holes punched for the ring binder */
+    .leaf::after { content: ""; position: absolute; left: calc(var(--g) * 0.12); inset-block: 0; width: 1.5rem; background: radial-gradient(circle at 50% 50%, #cfc9b6 0 0.6rem, #b9b29c 0.62rem 0.68rem, transparent 0.72rem) 0 3rem / 1.5rem 21rem repeat-y; }
+  }
+  @media (max-width: 71.99rem) { .next ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 59.99rem) { .taped::before { left: -1.5rem; } .taped::after { right: -1.5rem; } .taped::before, .taped::after { width: 5rem; height: 1.6rem; } .calendar { width: 7.5rem; } .day { font-size: 3.8rem; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .under path { animation: draw 0.8s 0.45s var(--ease) backwards; }
+    @keyframes draw { from { stroke-dashoffset: 1; } }
+    .calendar { animation: flip 0.8s 0.25s cubic-bezier(0.3, 0.4, 0.3, 1.4) backwards; }
+    @keyframes flip { from { transform: perspective(40rem) rotateX(-95deg); } }
+    .main { animation: stick 0.7s 0.1s var(--ease) backwards; }
+    @keyframes stick { from { transform: rotate(5deg) scale(1.1); opacity: 0; } }
+  }
+</style>
+
+<script>import "./board";</script>
