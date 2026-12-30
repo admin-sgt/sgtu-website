@@ -1,0 +1,19 @@
+---
+/** The paragraphs, lists and links of one chapter. */
+import List from "./List.astro";
+import type { Block } from "../stories";
+type Props = { blocks: Block[]; lead?: boolean };
+const { blocks, lead = false } = Astro.props;
+const first = lead ? blocks.findIndex((b) => b.p) : -1;
+---
+{blocks.map((b, i) => b.h ? <h3 class="head">{b.h}</h3>
+  : b.ul ? <List items={b.ul} />
+  : b.link ? <p><a class="button line" href={b.link}>{b.text}</a></p>
+  : <p class={i === first ? (b.p!.length > 480 ? "lead long" : "lead") : undefined}>{b.p}</p>)}
+
+<style>
+  p { text-wrap: pretty; line-height: 1.68; }
+  .head { margin-top: 0.4rem; }
+  .lead { font-size: clamp(1.25rem, 1.6vw, 1.5rem); line-height: 1.5; letter-spacing: -0.008em; }
+  .lead.long { font-size: clamp(1.125rem, 1.3vw, 1.25rem); line-height: 1.6; }
+</style>

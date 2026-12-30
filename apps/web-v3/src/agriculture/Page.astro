@@ -11,7 +11,7 @@ const url = new URL(path, Astro.site).href;
 ---
 <Shell title={`${name}, Agricultural Sciences`} description={description} path={path} within={within}>
   <PageSeo slot="head" path={path} name={name} crumbs={trail} photo={photo} about={[{ "@type": "WebPage", "@id": url, url, name, description, inLanguage: "en-IN" }, ...about]} />
-  <Top trail={trail} title={title} lede={lede} photo={photo} alt={alt} focus={focus}><slot name="top" /></Top>
+  <slot name="opening"><Top trail={trail} title={title} lede={lede} photo={photo} alt={alt} focus={focus}><slot name="top" /></Top></slot>
   <slot />
   <More />
 </Shell>

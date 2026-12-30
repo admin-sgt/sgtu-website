@@ -1,0 +1,30 @@
+---
+/** One event as a photograph with its name on it. The parent sets the size. */
+import Pic from "./Pic.astro";
+import type { Dated } from "./stories";
+type Props = { story: Dated; sizes: string; big?: boolean; eager?: boolean; level?: "h2" | "h3" };
+const { story: s, sizes, big = false, eager = false, level: H = "h3" } = Astro.props;
+---
+<a class:list={["tile", { big }]} href={s.href}>
+  <span class="shot" style={s.event.focus && `--at:${s.event.focus}`}><Pic name={s.photo.src} alt="" sizes={sizes} eager={eager} quality={big ? 80 : 72} /></span>
+  <span class="words"><span class="kind">{s.label}</span><H>{s.title}</H><time datetime={s.date}>{s.event.on ?? s.when}</time></span>
+</a>
+
+<style>
+  .tile { position: relative; display: flex; align-items: end; width: 100%; height: 100%; min-height: 15rem; overflow: hidden; background: var(--soil); color: #fff; text-decoration: none; }
+  /* The photograph stops above the last lines of text and fades into the soil, so faces stay clear. */
+  .shot { position: absolute; inset: 0 0 3.5rem; overflow: hidden; }
+  .shot :global(img) { object-position: var(--at, 50% 35%); transition: scale 0.7s var(--ease); }
+  .tile:hover .shot :global(img) { scale: 1.05; }
+  .tile::after { content: ""; position: absolute; inset: auto 0 0; height: 10.25rem; background: linear-gradient(transparent, #2c1d13c7 36%, var(--soil) 64%); }
+  .words { position: relative; z-index: 1; display: grid; gap: 0.2rem; padding: 1rem 1.25rem; }
+  .kind { font: italic 500 1.125rem/1.2 var(--display); color: var(--gold); }
+  :is(h2, h3) { font-weight: 600; font-size: 1.125rem; line-height: 1.25; text-wrap: balance; }
+  .tile:hover :is(h2, h3) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  time { font-size: 0.9375rem; color: #f0e6da; }
+  .big .shot { bottom: 5rem; }
+  .big::after { height: 14rem; }
+  .big .words { gap: 0.4rem; padding: clamp(1.25rem, 2.4vw, 2.25rem); }
+  .big .kind { font-size: 1.5rem; }
+  .big :is(h2, h3) { max-width: 34rem; font-size: clamp(1.5rem, 2.3vw, 2.25rem); line-height: 1.15; letter-spacing: -0.018em; }
+</style>

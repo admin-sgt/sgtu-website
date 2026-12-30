@@ -186,7 +186,7 @@ export const mark = (name: string) => marks[`./media/marks/${name}.png`].default
 
 /** From the B.Sc. programme page's own questions, and its eligibility and fee sections. */
 export const faqs = [
-  { q: "Who can apply for B.Sc. (Hons.) Agriculture?", a: "Students with Class 12 in physics, chemistry and biology or mathematics, or in agriculture subjects, with at least 50% marks." },
+  { q: "What are the eligibility criteria for B.Sc. (Hons.) Agriculture?", a: "Students with Class 12 in physics, chemistry and biology or mathematics, or in agriculture subjects, with at least 50% marks." },
   { q: "How much practical work is there?", a: "Laboratory experiments, field visits, a village attachment (RAWE), experiential learning units and internships in agricultural industries." },
   { q: "What is the Student READY programme?", a: "The part of the degree that covers skill development, entrepreneurship training, agribusiness exposure and hands-on experience, to prepare you for work." },
   { q: "Are there scholarships?", a: "Yes. Merit scholarships of up to 100% are offered on the B.Sc., the MBA and most M.Sc. programmes." },
