@@ -26,7 +26,7 @@ const { id, name, alt, sizes, first } = Astro.props, still = pic(`render/${id}-s
     if (!e.isIntersecting) return; near.unobserve(e.target);
     const box = e.target as HTMLElement, canvas = box.querySelector("canvas")!;
     heavy(() => import("../three/exhibit")).then(async ({ exhibit }) => {
-      canvas.hidden = false; const view = await exhibit(canvas, box.dataset.exhibit as Parameters<typeof exhibit>[1], box.dataset.name!);
+      canvas.hidden = false; const view = await exhibit(canvas, box.dataset.exhibit as Parameters<typeof exhibit>[1], box.dataset.name!, (time, spots) => box.dispatchEvent(new CustomEvent("work", { detail: { time, spots } })));
       view.settle(); view.draw(); box.classList.add("ready");
     }).catch(() => { canvas.hidden = true; }); // no WebGL: the still picture stays
   }), { rootMargin: "300px" });

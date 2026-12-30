@@ -4,7 +4,7 @@ import chestUrl from "../media/model/chest.glb?url";
 import neuroUrl from "../media/model/neuro.glb?url";
 import pelvisUrl from "../media/model/pelvis.glb?url";
 import { Figure, loadBody, loadStill, nameOf, type Pose } from "./body";
-import { lights, turnable, View } from "./studio";
+import { anatomyLights, turnable, View } from "./studio";
 
 const FOV = 23.9, set = (s: string) => new Set(s.split(" "));
 const trunk = set("skull mandible upper_teeth lower_teeth cervical_vertebrae thoracic_vertebrae intervertebral_discs ribs_r ribs_l costal_cartilage_r costal_cartilage_l sternum clavicle_r clavicle_l scapula_r scapula_l humerus_r humerus_l lumbar_vertebrae");
@@ -12,7 +12,7 @@ const cuff = set("supraspinatus_r infraspinatus_r teres_minor_r subscapularis_r 
 const nerve = set("skull mandible upper_teeth cervical_vertebrae thoracic_vertebrae lumbar_vertebrae intervertebral_discs sacrum clavicle_l scapula_l ribs_l sternum"), opened = set("skull cervical_vertebrae thoracic_vertebrae lumbar_vertebrae");
 const chest = set("thoracic_vertebrae lumbar_vertebrae intervertebral_discs ribs_r costal_cartilage_r sternum clavicle_r cervical_vertebrae");
 
-type Setup = { /** Height looked at and how much of the body fills the frame, in metres. */ y: number; h: number; base: number; keep?: (id: string) => boolean; cut?: (id: string) => boolean; pose?: Pose; organs?: string; alone?: boolean; floor?: boolean; /** A loaded barbell in the hands. */ bar?: boolean; shade?: number; key?: number };
+type Setup = { /** Height looked at and how much of the body fills the frame, in metres. */ y: number; h: number; base: number; keep?: (id: string) => boolean; cut?: (id: string) => boolean; pose?: Pose; organs?: string; alone?: boolean; floor?: boolean; /** A loaded barbell in the hands. */ bar?: boolean; shade?: number };
 const running: Pose = {
   pelvis: { flexion: 8 }, spine_02: { flexion: 4, rotation: -8 }, spine_04: { rotation: -10 }, neck_01: { rotation: 10, flexion: -6 }, thigh_r: { flexion: 68 }, shin_r: { flexion: 92 }, foot_r: { dorsiflexion: 6 }, thigh_l: { flexion: -22 }, shin_l: { flexion: 16 }, foot_l: { dorsiflexion: -26 }, toes_l: { extension: 34 },
   upper_arm_r: { flexion: -46, abduction: 8 }, forearm_r: { flexion: 88 }, radius_r: { supination: -80 }, upper_arm_l: { flexion: 40, abduction: 2 }, forearm_l: { flexion: 96 }, radius_l: { supination: -80 },
@@ -63,9 +63,9 @@ export async function department(canvas: HTMLCanvasElement, id: string, title: s
   }
   if (s.floor) { const low = Math.min(...["foot_r", "foot_l", "toes_r", "toes_l"].map((j) => fig.joint(j).y)); fig.root.position.y = -low + (id === "sports" ? 0.02 : 0.0); box.copy(fig.joint("pelvis")); box.y = 0; }
   // The model turns about the middle of what is shown, at the height looked at.
-  fig.root.position.x -= box.x; fig.root.position.z -= box.z; if (!s.floor) fig.root.position.z += 0.02; fig.root.position.y -= s.y; hold.position.copy(at); spin.add(fig.root); hold.add(spin); view.scene.add(hold, lights(s.h * 0.8, at, { key: s.key, low: s.floor }));
-  if (s.floor) { const f = new THREE.Mesh(new THREE.CircleGeometry(3, 48), new THREE.ShadowMaterial({ opacity: 0.42 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; view.scene.add(f); }
-  view.camera.position.set(0, s.y + 0.04 * s.h, (s.h / 36) * 85 * 1.04); view.camera.lookAt(at);
+  fig.root.position.x -= box.x; fig.root.position.z -= box.z; if (!s.floor) fig.root.position.z += 0.02; fig.root.position.y -= s.y; hold.position.copy(at); spin.add(fig.root); hold.add(spin); view.scene.add(hold, anatomyLights(s.h * 0.8, at, s.floor));
+  if (s.floor) { const f = new THREE.Mesh(new THREE.CircleGeometry(3, 48), new THREE.ShadowMaterial({ opacity: 0.21 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; view.scene.add(f); }
+  view.scene.environmentIntensity = 0.48; view.camera.position.set(0, s.y + 0.04 * s.h, (s.h / 36) * 85 * 1.04); view.camera.lookAt(at);
   const hand = turnable(view, spin, (s.base * Math.PI) / 180, { label: title, tilt: s.floor ? 0.12 : 0.4 });
 
   // Point at a structure, or tap it, to read its name.

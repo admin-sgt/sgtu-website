@@ -32,10 +32,10 @@ export function finish(view: View, mid: number, exposure: number) {
     vec3 neutral(vec3 c){float s=.76,x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<s)return c;float d=1.-s,q=1.-d*d/(p+d-s);c*=q/p;return mix(vec3(q),c,1./(.15*(p-q)+1.));}
     void main(){
       vec4 f=texture2D(map,v);float o=texture2D(dark,v).r;vec3 c=f.a>.001?f.rgb/f.a:vec3(0.);
-      c=neutral(c*gain*mix(vec3(o),vec3(1.),vec3(.1,.08,.07)));c=mix(c,c*c*(3.-2.*c),.22);
+      c=neutral(c*gain*mix(vec3(o),vec3(1.),vec3(.1,.08,.07)));c=mix(c,c*c*(3.-2.*c),.08);
       c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));
       // On the floor the same dark becomes the soft shadow of contact.
-      float a=1.-(1.-f.a)*mix(1.,o,.72);c*=f.a/max(a,1e-4);vec2 e=smoothstep(vec2(0.),vec2(.07),v)*smoothstep(vec2(0.),vec2(.07),1.-v);a*=e.x*e.y;
+      float a=1.-(1.-f.a)*mix(1.,o,.96);c*=f.a/max(a,1e-4);vec2 e=smoothstep(vec2(0.),vec2(.07),v)*smoothstep(vec2(0.),vec2(.07),1.-v);a*=mix(e.x*e.y,1.,smoothstep(.45,.95,f.a));
       gl_FragColor=vec4(c*a,a);
     }`, { map: { value: full.texture }, dark: { value: a.texture }, gain: { value: exposure } });
   const quad = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)).setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)), print), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false;

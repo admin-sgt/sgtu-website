@@ -35,18 +35,18 @@ const quilt = () => tile(512, (g) => {
 export function surfaces() {
   const phys = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(o), skin = hide(), lines = brush(), cloth = weave(), smear = wiped(), channels = quilt(); channels.repeat.set(5, 2);
   return {
-    enamel: phys({ color: "#d3d7d3", roughness: 0.42, clearcoat: 0.85, clearcoatRoughness: 0.12, clearcoatRoughnessMap: smear, roughnessMap: smear }),
-    quilt: phys({ color: "#2a3436", roughness: 0.95, bumpMap: channels, bumpScale: 2.2, side: THREE.DoubleSide, sheen: 0.5, sheenRoughness: 0.55, sheenColor: new THREE.Color("#86a29f") }),
-    thread: phys({ color: "#c9a88f", roughness: 0.8 }),
-    stone: phys({ color: "#9aa39f", roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3 }),
-    coal: phys({ color: "#1d2324", roughness: 0.56, clearcoat: 0.18, clearcoatRoughness: 0.45 }),
-    rubber: phys({ color: "#101314", roughness: 0.88 }),
-    accent: phys({ color: "#7c1108", roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.14 }),
-    leather: phys({ color: "#4e0f0a", roughness: 0.47, bumpMap: skin, bumpScale: 0.7, sheen: 0.18, sheenRoughness: 0.45, sheenColor: new THREE.Color("#e79a82") }),
-    piping: phys({ color: "#2f0b08", roughness: 0.55 }),
+    enamel: phys({ color: "#dee3e7", roughness: 0.64, clearcoat: 0.28, clearcoatRoughness: 0.32, clearcoatRoughnessMap: smear, roughnessMap: smear }),
+    quilt: phys({ color: "#475765", roughness: 0.95, bumpMap: channels, bumpScale: 1.15, side: THREE.DoubleSide, sheen: 0.5, sheenRoughness: 0.55, sheenColor: new THREE.Color("#86a29f") }),
+    thread: phys({ color: "#81959d", roughness: 0.8 }),
+    stone: phys({ color: "#778692", metalness: 0.45, roughness: 0.44, clearcoat: 0.35, clearcoatRoughness: 0.3 }),
+    coal: phys({ color: "#303c46", roughness: 0.56, clearcoat: 0.18, clearcoatRoughness: 0.45 }),
+    rubber: phys({ color: "#1b2026", roughness: 0.78, bumpMap: cloth, bumpScale: 0.08 }),
+    accent: phys({ color: "#aa2817", roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.14 }),
+    leather: phys({ color: "#234557", roughness: 0.51, bumpMap: skin, bumpScale: 0.38, sheen: 0.18, sheenRoughness: 0.45, sheenColor: new THREE.Color("#87aab7") }),
+    piping: phys({ color: "#102431", roughness: 0.55 }),
     webbing: phys({ color: "#20292b", roughness: 0.92, bumpMap: cloth, bumpScale: 0.6, side: THREE.DoubleSide, sheen: 0.4, sheenRoughness: 0.6, sheenColor: new THREE.Color("#7f9a98") }),
     chrome: phys({ color: "#d9dcda", metalness: 1, roughness: 0.13 }),
-    steel: phys({ color: "#aeb3b1", metalness: 1, roughness: 0.42, roughnessMap: lines, bumpMap: lines, bumpScale: 0.25 }),
+    steel: phys({ color: "#c3cad1", metalness: 1, roughness: 0.42, roughnessMap: lines, bumpMap: lines, bumpScale: 0.1 }),
     lamp: phys({ color: "#0b1a16", emissive: "#7fe0b4", emissiveIntensity: 1.6, roughness: 0.3 }),
   };
 }
@@ -113,7 +113,17 @@ export function strap(points: V[], width: number, across: V, m: THREE.Material, 
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return solid(g, m);
 }
 /** Bolt heads. */
-export const bolts = (at: V[], m: THREE.Material, axis: "x" | "y" | "z", r = 0.007) => at.map((p) => drum(r, 0.006, m, p, axis));
+export const bolts = (at: V[], m: THREE.Material, axis: "x" | "y" | "z", r = 0.007) => at.map((p) => {
+  const head = new THREE.Group();
+  head.position.set(...p);
+  head.add(drum(r * 1.36, 0.002, m), drum(r, 0.006, m));
+  const socket = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.52, r * 0.52, 0.0064, 6), socketFinish);
+  head.add(socket);
+  if (axis === "x") head.rotation.z = -Math.PI / 2;
+  if (axis === "z") head.rotation.x = Math.PI / 2;
+  return head;
+});
+const socketFinish = new THREE.MeshStandardMaterial({ color: "#16191c" });
 /** A castor: a wheel in a fork under a swivel. */
 export function castor(s: Surfaces, x: number, z: number, turn = 0.4) {
   const g = new THREE.Group(), r = 0.045; g.position.set(x, 0, z); g.rotation.y = turn;

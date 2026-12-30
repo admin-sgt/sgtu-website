@@ -44,13 +44,20 @@ export function studio() {
   return shared;
 }
 
-export function lights(size: number, at: THREE.Vector3, o: { key?: number; rim?: number; shadow?: number; low?: boolean } = {}) {
+export function lights(size: number, at: THREE.Vector3, o: { key?: number; rim?: number; shadow?: number; anatomy?: "standing" | "detail" } = {}) {
   const g = new THREE.Group(), key = new THREE.DirectionalLight("#ffe9cf", o.key ?? 3.3), rim = new THREE.DirectionalLight("#d6ebff", o.rim ?? 2.3), low = new THREE.DirectionalLight("#ffe6cf", 0.35);
-  key.position.set(o.low ? -0.35 : -0.62, o.low ? 1.5 : 0.95, o.low ? 0.45 : 0.8).multiplyScalar(size * 2).add(at); rim.position.set(0.9, 0.7, -0.9).multiplyScalar(size * 2).add(at); low.position.set(0.8, -0.1, 1).multiplyScalar(size * 2).add(at);
+  if (o.anatomy) key.position.set(-1.1, o.anatomy === "standing" ? 1.7 : 0.82, 0.61).multiplyScalar(size * 1.65).add(at);
+  else key.position.set(-0.62, 0.95, 0.8).multiplyScalar(size * 2).add(at);
+  rim.position.set(0.9, 0.7, -0.9).multiplyScalar(size * 2).add(at); low.position.set(0.8, -0.1, 1).multiplyScalar(size * 2).add(at);
   for (const l of [key, rim, low]) { l.target.position.copy(at); g.add(l, l.target); }
   key.castShadow = true; const c = key.shadow.camera, r = size * 0.72; c.left = c.bottom = -r; c.right = c.top = r; c.near = size * 0.2; c.far = size * 5;
-  key.shadow.mapSize.setScalar(phone ? 1024 : 2048); key.shadow.radius = o.shadow ?? 3.5; key.shadow.normalBias = size * 0.0016; key.shadow.bias = -0.0004;
+  key.shadow.mapSize.setScalar(phone ? 1024 : 2048); key.shadow.radius = o.shadow ?? 3.5; key.shadow.normalBias = size * (o.anatomy ? 0.0009 : 0.0016); key.shadow.bias = o.anatomy ? -0.00019 : -0.0004;
   return g;
+}
+
+/** Raking light across fibres, with a softer edge for the figure on the floor. */
+export function anatomyLights(size: number, at: THREE.Vector3, standing = false) {
+  return lights(size, at, { anatomy: standing ? "standing" : "detail", key: 3.95, rim: 1.85, shadow: standing ? 9 : 5 });
 }
 
 export class View {
@@ -60,7 +67,8 @@ export class View {
   paint?: (w: number, h: number) => void;
   /** Runs before each picture; return true to keep moving. */
   tick?: (dt: number) => boolean | void; private last = 0;
-  constructor(canvas: HTMLCanvasElement, fov: number) {
+  /** `most` is the finest the canvas gets, in pixels to a CSS pixel; soft pictures need less. */
+  constructor(canvas: HTMLCanvasElement, fov: number, private most = 2) {
     this.canvas = canvas; this.out = canvas.getContext("2d")!; this.camera = new THREE.PerspectiveCamera(fov, 1, 0.02, 200);
     this.scene.environment = studio().room; this.scene.environmentIntensity = 0.62;
     new ResizeObserver(() => this.fit()).observe(canvas); new IntersectionObserver(([e]) => { this.seen = e!.isIntersecting; if (this.seen && this.dirty) this.draw(); }, { rootMargin: "60px" }).observe(canvas);
@@ -68,7 +76,7 @@ export class View {
   }
   get visible() { return this.seen; }
   private fit() {
-    const k = Math.min(devicePixelRatio || 1, phone ? 1.75 : 2), w = Math.round(this.canvas.clientWidth * k), h = Math.round(this.canvas.clientHeight * k);
+    const k = Math.min(devicePixelRatio || 1, phone ? Math.min(1.75, this.most) : this.most), w = Math.round(this.canvas.clientWidth * k), h = Math.round(this.canvas.clientHeight * k);
     if (!w || !h || (w === this.canvas.width && h === this.canvas.height)) return;
     this.canvas.width = w; this.canvas.height = h; this.camera.aspect = w / h; this.widen(); this.render();
   }
