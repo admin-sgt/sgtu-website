@@ -35,7 +35,7 @@ export const spreads: Spread[] = [
   ] },
   { name: "Clinical learning and the hospital", pages: [
     { photo: { src: advice, alt: "A doctor of the faculty advising a patient while students take notes", box: [22, 22, 706, 530], at: [0.42, 0.5] }, art: { src: vasa, box: [430, 530, 280, 460], from: [0.65, 0.07] },
-      title: { text: "Clinical learning", box: [74, 592, 350, 110] }, text: { text: "Practical training takes place in the attached 100-bed teaching hospital.", box: [74, 712, 340, 200] }, name: { text: "Justicia adhatoda", at: [74, 920] } },
+      title: { text: "Clinical learning", box: [74, 592, 350, 110] }, text: { text: "Practical training takes place in the attached teaching hospital.", box: [74, 712, 340, 200] }, name: { text: "Justicia adhatoda", at: [74, 920] } },
     { corner: "tl", photo: { src: pressure, alt: "Students measuring blood pressure at a health camp of the faculty", box: [22, 498, 706, 530], at: [0.55, 0.95] }, art: { src: neem, box: [400, 60, 300, 300], from: [0.55, 0.67] },
       title: { text: "SGT Ayurveda Hospital", box: [74, 124, 330, 110] }, text: { text: "Outpatient services in 18 specialties and inpatient care round the clock.", box: [74, 386, 600, 100] }, name: { text: "Azadirachta indica", at: [74, 340] } },
   ] },

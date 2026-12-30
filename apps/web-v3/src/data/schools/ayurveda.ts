@@ -1,5 +1,5 @@
 /**
- * Faculty of Indian Medical System (Ayurveda), /ayurveda.
+ * Faculty of Indian Medical System (Ayurveda), /ims.
  *
  * Checked 29 Dec 2026 against the faculty's own pages, sgtuniversity.ac.in/ims (home, about, 14 departments, hospital and its
  * documents, NCISM, outreach, dean, BAMS, all 33 news pages). The words are the faculty's own; only slips of typing are put
@@ -50,7 +50,7 @@ export const ayurvedaSchool: School = {
   hue: "mint",
   hero: {
     title: "Indian Medical System (Ayurveda)",
-    text: "Established in 2015 on a campus of its own of two acres, with a teaching hospital of 100 beds. Students learn the classical texts, the preparation of medicines and patient care, together with modern diagnostics.",
+    text: "Classical Ayurveda, modern diagnostics and a teaching hospital, on its own campus since 2015.", // two lines at most in the hero: a phone leaves out the part from ", on"
     photo: { src: hero, alt: "Students in white coats stirring a decoction in a large iron pan with their teacher" },
   },
   sections: [
@@ -58,7 +58,8 @@ export const ayurvedaSchool: School = {
       kind: "careers",
       id: "companies",
       title: "Companies and institutions our students have gone to",
-      recruiters: ["Association Ayurveda Academy", "Astanga Wellness Pvt Ltd", "Ayurveda College Coimbatore", "Bijapur Educational Association", "California College of Ayurveda", "Himalaya", "Jiva Ayurveda", "Union Yoga Ayurveda"],
+      /** Largest company first (its own yearly revenue, looked up in December 2026; small private firms by estimate). The row under the hero shows them in this order. */
+      recruiters: ["Himalaya", "Jiva Ayurveda", "Bijapur Educational Association", "Ayurveda College Coimbatore", "California College of Ayurveda", "Astanga Wellness Pvt Ltd", "Union Yoga Ayurveda", "Association Ayurveda Academy"],
     },
     {
       kind: "intro",
@@ -69,12 +70,12 @@ export const ayurvedaSchool: School = {
         "Keeping in mind the usefulness and importance of Ayurveda, SGT University established the Faculty of Indian Medical System in the year 2015. Promoting the Ayurvedic discipline to create a holistic and healthy world is our primary objective.",
         "Ayurveda is a medical specialty which caters to the preventive and curative aspects of health as a whole. This system of medicine has an age-old heritage which survived the tests of time gracefully owing to its eternal principles and concepts. It describes the well-being of an individual at physical, mental, social and spiritual levels through its eight branches, popularly known as Ashtanga Ayurveda.",
         "The college is functioning at its permanent building in a sprawling campus of 2 acres. The buildings are architecturally designed and built as per the CCIM/NCISM norms.",
-        "The college is attached to a teaching hospital of a strength of 100 beds, which offers healthcare facilities including Panchakarma procedures and classical Ayurveda therapies like Ksharsutra, Agnikarma, Snehan, Swedan and Raktmokshan.",
+        "The college is attached to a teaching hospital, which offers healthcare facilities including Panchakarma procedures and classical Ayurveda therapies like Ksharsutra, Agnikarma, Snehan, Swedan and Raktmokshan.",
       ],
       // Each has its place in the composition: see components/ayurveda/About.astro.
       stats: [
-        { value: "100", label: "BAMS seats", note: "Admission through NEET and centralised counselling" },
-        { value: "100", label: "hospital beds", note: "In the teaching hospital attached to the college" },
+        { value: "22", label: "therapies", note: "At the teaching hospital, from Shirodhara to leech therapy" },
+        { value: "18", label: "outpatient specialties", note: "Where students learn with patients" },
         { value: "2015", label: "established" },
         { value: "14", label: "departments" },
         { value: "4½ + 1", label: "years", note: "Study, then a compulsory internship" },
@@ -104,7 +105,7 @@ export const ayurvedaSchool: School = {
         { title: "Medicinal plants", text: "Students have a herbal garden of the faculty's own to learn from. The Department of Dravya Guna Vigyan teaches Ayurvedic pharmacology and materia medica, and works for the preservation of endangered medicinal plants and herbs.", photo: { src: jars, alt: "Two students examining a dried drug in front of shelves of labelled specimen jars" } },
         { title: "Practical preparation", text: "Students learn to prepare Ayurvedic medicines by hand, following standard operating procedures and good manufacturing practices. The laboratory has instruments, charts, models and geologically identified specimens.", photo: { src: mortars, alt: "Students grinding ingredients in white mortars along a laboratory bench" } },
         { title: "Laboratory education", text: "The faculty has well-equipped laboratories, and workshops in the departments teach advanced treatment skills. Students learn to diagnose with Ayurvedic and contemporary methods.", photo: { src: microscope, alt: "A student at a microscope, with others along the bench and their teacher behind them" } },
-        { title: "Clinical training", text: "Practical training takes place in the attached 100-bed teaching hospital, with hands-on work in kshara sutra and other surgical and parasurgical techniques. One year of compulsory internship completes the degree.", photo: { src: clinic, alt: "Doctors examining a patient at the surgical camp in SGT Ayurveda Hospital while students look on" } },
+        { title: "Clinical training", text: "Practical training takes place in the attached teaching hospital, with hands-on work in kshara sutra and other surgical and parasurgical techniques. One year of compulsory internship completes the degree.", photo: { src: clinic, alt: "Doctors examining a patient at the surgical camp in SGT Ayurveda Hospital while students look on" } },
         { title: "SGT Ayurveda Hospital", text: "Outpatient services in 18 specialties, inpatient care round the clock, a Panchakarma theatre with a separate one for children, and a laboratory with sections for pathology, biochemistry and microbiology.", photo: { src: hospital, alt: "The entrance of SGT Ayurveda Hospital" }, link: { label: "The hospital", href: page("hospital.html") } },
         { title: "Care in the villages", text: "The hospital offers additional medical services and preventive care in rural areas. Medical camps were held in Harsaru, Farrukhnagar, Dhankot, Iqbalpur and Kapashera in 2024 and 2025.", photo: { src: camp, alt: "Doctors and students seeing patients at the medical camp in Kapashera" }, link: { label: "Reports of the camps", href: page("outreach-campus/index.html") } },
       ],
@@ -248,6 +249,6 @@ export const ayurvedaSchool: School = {
   updated: "29 Dec 2026",
   seo: {
     title: "Best Ayurveda College in Gurgaon, Haryana & Delhi NCR",
-    description: "Study BAMS at the Faculty of Indian Medical System (Ayurveda), SGT University, Gurugram: established in 2015, 100 seats, 14 departments and a 100-bed teaching hospital.",
+    description: "Study BAMS at the Faculty of Indian Medical System (Ayurveda), SGT University, Gurugram: 14 departments and a teaching hospital with 18 outpatient specialties and 22 therapies.",
   },
 };

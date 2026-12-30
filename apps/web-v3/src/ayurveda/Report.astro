@@ -5,15 +5,15 @@ import type { ImageMetadata } from "astro";
 import Beside from "@/ayurveda/Beside.astro";
 import Crumbs from "@/ayurveda/Crumbs.astro";
 import Shell from "@/ayurveda/Shell.astro";
-import { articles, cut, day, NEWS } from "@/ayurveda/articles";
+import { cut, day, NEWS, type Article } from "@/ayurveda/articles";
 import { media } from "@/components/ayurveda/content";
-export const getStaticPaths = () => articles.map((a, i) => ({ params: { slug: a.slug }, props: { a, newer: articles[i - 1], older: articles[i + 1] } }));
+type Props = { a: Article; newer?: Article; older?: Article };
 const { a, newer, older } = Astro.props;
 const trail = [{ label: "News and events", href: NEWS }];
 const preview = a.photo?.src ?? media("photos", "ims-events4.webp");
 const about = [{
   "@type": "NewsArticle", headline: a.title, datePublished: a.date, url: new URL(a.href, Astro.site).href, ...(a.photo && { image: new URL(a.photo.src.src, Astro.site).href }),
-  publisher: { "@id": `${new URL("/ayurveda", Astro.site).href}#school` },
+  publisher: { "@id": `${new URL("/ims", Astro.site).href}#school` },
 }];
 const beside = [{ label: "Newer", rel: "prev", a: newer }, { label: "Older", rel: "next", a: older }].flatMap(({ a, ...r }) => (a ? [{ ...r, title: a.title, href: a.href, photo: a.poster ? undefined : a.photo?.src, at: a.photo?.at }] : []));
 const widths = (p: ImageMetadata) => [480, 800, 1200].filter((w) => w < p.width).concat(Math.min(p.width, 1800));

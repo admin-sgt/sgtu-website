@@ -1,5 +1,5 @@
 /**
- * What /ayurveda shows that a School has no field for: the 14 departments, the BAMS facts and documents, the hospital's
+ * What /ims shows that a School has no field for: the 14 departments, the BAMS facts and documents, the hospital's
  * documents and the albums. From sgtuniversity.ac.in/ims, 29 Dec 2026; slips of typing put right ("Evan", "Pathalogy",
  * "Opthalmology"). Photographs are files in media/schools/ayurveda.
  */

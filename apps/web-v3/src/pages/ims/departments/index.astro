@@ -3,7 +3,6 @@
 import Shell from "@/ayurveda/Shell.astro";
 import Top from "@/ayurveda/Top.astro";
 import { DEPARTMENTS, departmentPage } from "@/ayurveda/pages";
-import { teachersOf } from "@/ayurveda/team";
 import { media } from "@/components/ayurveda/content";
 import Shot from "@/components/ayurveda/Shot.astro";
 import { departments } from "@/data/schools/ayurveda-details";
@@ -12,16 +11,12 @@ import { departments } from "@/data/schools/ayurveda-details";
   <Top title="Fourteen departments" text="From anatomy and the classical texts to surgery: each department teaches its own part of the science of Ayurveda." />
   <div class="part paper">
     <ul class="in i-depts" role="list">
-      {departments.map((d, i) => {
-        const n = teachersOf(d).length;
-        return (
+      {departments.map((d, i) => (
           <li>
             <span class="i-depts-photo"><Shot src={media("departments", d.photo.file)} alt="" at={d.photo.at} widths={[420, 640, 840]} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 92vw" eager={i < 3} /></span>
             <h2><a href={departmentPage(d)}>{d.name}</a>{d.english && <small>{d.english}</small>}</h2>
-            <p>{n === 1 ? "1 teacher" : `${n} teachers`}</p>
           </li>
-        );
-      })}
+      ))}
     </ul>
   </div>
 </Shell>

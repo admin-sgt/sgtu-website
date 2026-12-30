@@ -17,7 +17,7 @@ const b = ayurvedaSchool.sections.find((s): s is LeaderBlock => s.kind === "lead
 const p = team.find((m) => m.dean)!, next = team[team.indexOf(p) + 1];
 const about = [{
   "@type": "ProfilePage", url: new URL(DEAN, Astro.site).href,
-  mainEntity: { "@type": "Person", name: b.name, jobTitle: b.role, image: new URL(p.photo.src.src, Astro.site).href, worksFor: { "@id": `${new URL("/ayurveda", Astro.site).href}#school` }, knowsAbout: [...p.teaching, ...p.research] },
+  mainEntity: { "@type": "Person", name: b.name, jobTitle: b.role, image: new URL(p.photo.src.src, Astro.site).href, worksFor: { "@id": `${new URL("/ims", Astro.site).href}#school` }, knowsAbout: [...p.teaching, ...p.research] },
 }];
 ---
 <Shell title="Meet the Dean" name={b.name} description={`${b.name}, ${b.role}, SGT University, Gurugram: message, qualifications and thirty-five years of teaching and clinic.`} path={DEAN} photo={p.photo.src} about={about}>

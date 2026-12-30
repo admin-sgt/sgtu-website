@@ -28,7 +28,7 @@ const to: Record<string, string> = { "Medicinal plants": "dravya-guna", "Practic
 const links: Record<string, { href: string; label: string }> = Object.fromEntries(Object.entries(to).map(([t, id]) => { const d = departments.find((x) => x.id === id)!; return [t, { href: departmentPage(d), label: d.name }]; }));
 const photo = media("photos", "Bachelor-of-Ayurvedic-Medicine-and-Surgery.webp");
 const about = [
-  { "@type": "Course", name: p.name, description: overview, url: new URL(p.page, Astro.site).href, provider: { "@id": `${new URL("/ayurveda", Astro.site).href}#school` }, educationalCredentialAwarded: p.degree, coursePrerequisites: "NEET qualified", timeRequired: "P5Y6M" },
+  { "@type": "Course", name: p.name, description: overview, url: new URL(p.page, Astro.site).href, provider: { "@id": `${new URL("/ims", Astro.site).href}#school` }, educationalCredentialAwarded: p.degree, coursePrerequisites: "NEET qualified", timeRequired: "P5Y6M" },
   { "@type": "FAQPage", mainEntity: faq.items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
 ];
 ---
@@ -100,7 +100,7 @@ const about = [
   </section>
 
   <section id="careers" class="part paper sage" aria-labelledby="careers-title">
-    <div class="in i-pair"><h2 id="careers-title">Careers</h2><div><ul class="trades" role="list">{bams.careers.map((c) => <li>{c}</li>)}</ul><p class="i-ways"><Way href="/ayurveda/placements" label="Where our students have gone" /><Way href={HOSPITAL} label="The teaching hospital" /></p></div></div>
+    <div class="in i-pair"><h2 id="careers-title">Careers</h2><div><ul class="trades" role="list">{bams.careers.map((c) => <li>{c}</li>)}</ul><p class="i-ways"><Way href="/ims/placements" label="Where our students have gone" /><Way href={HOSPITAL} label="The teaching hospital" /></p></div></div>
   </section>
 
   <section id="papers" class="part paper" aria-labelledby="papers-title">

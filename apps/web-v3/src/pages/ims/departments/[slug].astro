@@ -1,5 +1,5 @@
 ---
-/** One department: its part of the drawn plant in gold, as on /ayurveda; its vision, its mission, and everyone who teaches there. */
+/** One department: its part of the drawn plant in gold, as on /ims; its vision, its mission, and everyone who teaches there. */
 import Beside from "@/ayurveda/Beside.astro";
 import Crumbs from "@/ayurveda/Crumbs.astro";
 import Leaf from "@/ayurveda/Leaf.astro";
@@ -11,7 +11,7 @@ import { plate } from "@/components/ayurveda/plants";
 import Shot from "@/components/ayurveda/Shot.astro";
 import { departments } from "@/data/schools/ayurveda-details";
 import whole from "@/media/schools/ayurveda/plates/atlas.svg";
-export const getStaticPaths = () => departments.map((d, i) => ({ params: { slug: d.id }, props: { d, i } }));
+export const getStaticPaths = () => departments.map((d, i) => ({ params: { slug: departmentPage(d).split("/").pop()! }, props: { d, i } }));
 const { d, i } = Astro.props;
 const parts = import.meta.glob<{ default: ImageMetadata }>("../../../media/schools/ayurveda/plates/atlas-*.svg", { eager: true });
 const gold = parts[`../../../media/schools/ayurveda/plates/atlas-${i}.svg`].default;

@@ -1,6 +1,6 @@
 ---
 /**
- * Faculty of Indian Medical System (Ayurveda), /ayurveda. The content is the faculty's file in data/schools (or the CMS), as
+ * Faculty of Indian Medical System (Ayurveda), /ims. The content is the faculty's file in data/schools (or the CMS), as
  * for every school, with ayurveda-details.ts and ayurveda-stories.ts beside it; only the layout is its own.
  *
  * A manuscript that is still being studied. In the hero it is a real book: modelled leaves that bend and turn on a green table, in the
@@ -13,6 +13,7 @@
 import Base from "@/layouts/Base.astro";
 import "@/styles/school-ayurveda.css";
 import Hero from "@/components/ayurveda/Hero.astro";
+import Standing from "@/components/standing/Standing.astro";
 import Companies from "@/components/ayurveda/Companies.astro";
 import About from "@/components/ayurveda/About.astro";
 import Life from "@/components/ayurveda/Life.astro";
@@ -46,12 +47,13 @@ const organisation = {
   contactPoint: { "@type": "ContactPoint", telephone: site.tollFree, contactType: "Admissions" },
 };
 ---
-<Base title={school.seo.title} description={school.seo.description} path="/ayurveda" index>
+<Base title={school.seo.title} description={school.seo.description} path="/ims" index>
   {[serif, sans].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
   <link rel="preload" href={foliage.src} as="image" type="image/avif" />
   <link rel="preload" href={paper.src} as="image" type="image/webp" />
   <div class="ayu" id="top">
     <Hero school={school} studyId={study?.id ?? "departments"} />
+    <Standing school="ayurveda" />
     {careers && <Companies block={careers} titled />}
     {about && <section id={about.id} class="part paper" aria-labelledby={`${about.id}-title`}><About block={about} /></section>}
     {news && <section id={news.id} class="paper sage" aria-labelledby={`${news.id}-title`}><Life block={news} /></section>}

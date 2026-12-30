@@ -1,0 +1,9 @@
+---
+/** A report whose official address is among the news. */
+import Report from "@/ayurveda/Report.astro";
+import { articles } from "@/ayurveda/articles";
+import type { ComponentProps } from "astro/types";
+export const getStaticPaths = () => articles.map((a, i) => ({ params: { slug: decodeURIComponent(a.href.split("/").pop()!) }, props: { a, newer: articles[i - 1], older: articles[i + 1] } })).filter((r) => !r.props.a.href.includes("/outreach-campus/"));
+const props = Astro.props as ComponentProps<typeof Report>;
+---
+<Report {...props} />

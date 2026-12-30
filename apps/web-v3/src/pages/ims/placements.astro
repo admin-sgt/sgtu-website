@@ -18,7 +18,7 @@ const says = faq.items.find((f) => /placements/.test(f.q))!.a.replace(/^Yes\. /,
 const ready = ["mou-signing-sgt-university-uma-ivf-guest-lecture", "empowering-innovation-in-wellness-and-entrepreneurship", "workshop-on-ayurpreneurship"].map((slug) => { const a = articles.find((x) => x.slug === slug); if (!a) throw new Error(`No report ${slug}`); return a; });
 const photo = media("photos", "Bachelor-of-Ayurvedic-Medicine-and-Surgery.webp");
 ---
-<Shell title="Placements" name="Placements" description="Companies and institutions that students of Ayurveda at SGT University, Gurugram, have gone to, careers after BAMS, and what former students say." path="/ayurveda/placements" photo={photo}>
+<Shell title="Placements" name="Placements" description="Companies and institutions that students of Ayurveda at SGT University, Gurugram, have gone to, careers after BAMS, and what former students say." path="/ims/placements" photo={photo}>
   <Top title="After BAMS" text={says} />
   <section class="paper i-gone" aria-labelledby="gone-title"><h2 class="in" id="gone-title">{careers.title}</h2><Companies block={{ ...careers, id: "companies" }} /></section>
   <section class="part paper" aria-labelledby="careers-title">

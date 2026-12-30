@@ -1,5 +1,5 @@
 /**
- * News, events and student life on /ayurveda: all 33 entries of sgtuniversity.ac.in/ims/news-and-events, checked 29 Dec 2026,
+ * News, events and student life on /ims: all 33 entries of sgtuniversity.ac.in/ims/news-and-events, checked 29 Dec 2026,
  * each with the full text of its own page. The words are the faculty's; only spacing, stray marks and hashtags were put right,
  * and the longest headings were shortened.
  *

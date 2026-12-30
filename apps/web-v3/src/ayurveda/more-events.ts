@@ -1,5 +1,5 @@
 /**
- * Events of the faculty which are not in the list on /ayurveda, because the official news list does not have them either: six that only
+ * Events of the faculty which are not in the list on /ims, because the official news list does not have them either: six that only
  * the NCISM page links to, nine from the page of the outreach campus. Read 29 Dec 2026. Words are the faculty's; spacing, stray marks and
  * hashtags were put right, and the longest headings shortened. The date is the one each page carries.
  */
