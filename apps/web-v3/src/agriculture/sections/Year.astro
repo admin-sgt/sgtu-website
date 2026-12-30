@@ -24,12 +24,12 @@ const calendar = seasons.map((season, index) => {
           <p>{s.crops}</p>
         </div>
         {s.seasonPhoto?.photo && <div class="seasonPhoto">
-          <Pic name={s.seasonPhoto.photo} alt={s.seasonPhoto.alt ?? ""} sizes="(min-width: 52rem) 30vw, 100vw" />
+          <Pic name={s.seasonPhoto.photo} alt={s.seasonPhoto.alt ?? ""} sizes="(min-width: 52rem) 30vw, 94vw" />
           <span class="harvest">Harvest · {months[s.cut - 1].slice(0,3)}{s.cut < s.to - 1 && `–${months[s.to - 2].slice(0,3)}`}</span>
         </div>}
         {s.events.map(e => (
           <article>
-            {e.photo && e !== s.seasonPhoto && <div class="thumb"><Pic name={e.photo} alt={e.alt ?? ""} sizes="5rem" /></div>}
+            {e.photo && e !== s.seasonPhoto && <div class="thumb"><Pic name={e.photo} alt={e.alt ?? ""} sizes="8rem" /></div>}
             <p class="date">{e.when}</p>
             <h4><a href={e.href}>{e.title}</a></h4>
             <p>{e.text}</p>

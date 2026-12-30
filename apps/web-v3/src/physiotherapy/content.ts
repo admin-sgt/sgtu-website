@@ -7,7 +7,8 @@
  * To confirm with the faculty before launch:
  *  - its name: the live site says both "School of" and "Faculty of Physiotherapy";
  *  - BPT eligibility: the programme page asks for 50% under Eligibility but 60% in its FAQ. 50% is used here;
- *  - the BPT page's subject list is a nursing careers list by mistake, so BPT subjects are left out;
+ *  - the BPT page's subject list is a nursing careers list by mistake, so the subjects in data/courses.ts come from the official blogs;
+ *  - the BPT internship: the programme page says one year, the blogs six months. One year is used here;
  *  - the 2026 brochure (assets/brochures-2026/physio.pdf) is a broken link, so it is left out;
  *  - the graduates' consent to their portraits.
  */
@@ -21,11 +22,10 @@ export const seo = {
     "Study physiotherapy at SGT University, Gurugram: BPT, MPT in six specialisations, sports science, strength and conditioning and Ph.D., with clinical training at the 800+ bed SGT Hospital.",
 };
 
-/** The page's sections in order, as in the faculty menu. */
+/** The faculty menu: the homepage's main sections in order. */
 export const contents = [
   { id: "careers", label: "Careers" },
   { id: "study", label: "Programmes" },
-  { id: "movement", label: "Movement" },
   { id: "departments", label: "Departments" },
   { id: "training", label: "Training" },
   { id: "instruments", label: "Labs" },
@@ -36,7 +36,7 @@ export const contents = [
 ];
 
 /* ── Programmes ────────────────────────────────────────────────────── */
-const programme = (slug: string) => live(`/physiotherapy/programmes/${slug}.html`);
+const programme = (slug: string) => `${path}/programmes/${slug}`;
 export type Programme = { degree: string; subject: string; level: string; time: string; fee: string; entry: string; about: string; learn: string[]; work: string[]; href: string; tracks?: { name: string; fee: string }[]; tracksTitle?: string };
 export const programmes: Programme[] = [
   {
@@ -105,7 +105,7 @@ export const knee = {
 };
 
 /* ── Departments ───────────────────────────────────────────────────── */
-const department = (slug: string) => live(`/physiotherapy/departments/${slug}.html`);
+const department = (slug: string) => `${path}/departments/${slug}`;
 export const departments = [
   { id: "orthopaedics", name: "Orthopaedics", head: "Dr. Priyanka Rishi", about: "The prevention, assessment and rehabilitation of conditions of bone, joint and muscle, taught with manual therapy, joint mobilisation models and motion analysis.", treats: ["Fractures", "Ligament injuries", "Joint replacement recovery", "Spinal dysfunction", "Tendinopathy"], shows: "The shoulder blade from behind, with the rotator cuff that steadies the joint", href: department("orthopaedics") },
   { id: "neurology", name: "Neurology", head: "Dr. Saurabh Kumar", about: "Restoring independence after injury to the brain, spinal cord or nerves, through motor relearning, sensory integration, balance training and task-specific exercise.", treats: ["Stroke", "Spinal cord injury", "Parkinson’s disease", "Multiple sclerosis", "Cerebral palsy"], shows: "The brain and the spinal column, with the near side of the skull removed", href: department("neurology") },
@@ -139,7 +139,7 @@ export const equipment = [
 export const labPhotos = [
   { id: "dynamometers", text: "Testing grip strength on dynamometers at Physio Exuberance 2025.", alt: "A visitor squeezes a digital hand dynamometer; more dynamometers lie on the table in front of him" },
   { id: "treadmill", text: "Around the treadmill in the exercise laboratory.", alt: "Students in white coats gather round a treadmill with a supervisor" },
-  { id: "equipment-room", text: "The shoulder wheel, Swiss ball and hand-exercise pegs.", alt: "A student stands in the equipment room in front of a shoulder wheel and a purple Swiss ball" },
+  { id: "elbow", text: "Supporting the arm through its range on a patient simulator.", alt: "Students gather round a patient simulator while one supports its arm on a pillow" },
 ];
 
 /* ── Dean ──────────────────────────────────────────────────────────── */
@@ -149,11 +149,11 @@ export const dean = {
   quote: "The faculty prides itself on creating an environment of substantial academic freedom, overlaid by rigorous, self-imposed standards of excellence and socially responsive practices.",
   more: "We willingly submit ourselves to a unique, rigorous, open and continuous process of appraisal and feedback from the students. Our faculty plays a hands-on role in the governance of the teaching methodology and assumes total ownership of collective decisions.",
   bio: "Ph.D. in sports physiotherapy, with 21 years’ experience, 40 publications and 11 awards. Took part in a collaborative research programme at the University of Tsukuba on a Japanese Government scholarship.",
-  href: live("/physiotherapy/meet-the-dean.html"),
+  href: `${path}/meet-the-dean`,
 };
 
 /* ── Research ──────────────────────────────────────────────────────── */
-export const professor = (slug: string) => live(`/physiotherapy/professors/${slug}.html`);
+export const professor = (slug: string) => `${path}/professors/${slug}`;
 export const research: { kind: string; title: string; text: string; who: string; href: string }[] = [
   { kind: "Funded study", title: "Sudden cardiac death in Indian athletes", text: "A ₹16 lakh grant from the Ministry of Youth Affairs and Sports for artificial-intelligence-driven risk stratification.", who: "Dr. Pooja Bhati", href: professor("dr-pooja-bhati") },
   { kind: "Patent", title: "A connected device that detects diabetic neuropathy", text: "An IoT-based device. Its inventor also holds an international research grant from the International Headache Society, UK.", who: "Dr. Piyush Singh", href: professor("dr-piyush-singh") },
@@ -165,7 +165,7 @@ export const conference = { title: "14th World Joint Conference 2027", text: "Ad
 export const amaze = {
   title: "Amaze the Balance", by: "Annu, Palak, Jaskaran and Akansha, BPT fourth year, with Dr. Anushree Rai, Dr. Aarti Gupta and Dr. Aditi",
   text: "A balance trainer for children with neurological disorders. A picture board, textured surfaces and a base that turns and tilts work on sight, touch and the inner ear together. Final-year students showed it at Synergy 2024.",
-  alt: "Students in white coats stand with their balance trainer at the Synergy 2024 exhibition", href: live("/physiotherapy/blogs/amaze-the-balance-paediatric-balance-training.html"),
+  alt: "Students in white coats stand with their balance trainer at the Synergy 2024 exhibition", href: `${path}/blogs/amaze-the-balance-paediatric-balance-training`,
 };
 
 /* ── Careers ───────────────────────────────────────────────────────── */
@@ -185,7 +185,7 @@ export const organisations = [
   { id: "park", name: "Park Hospital" }, { id: "esic", name: "ESIC" }, { id: "rml-institute", name: "Dr. Ram Manohar Lohia Institute, Lucknow" }, { id: "podiatry", name: "Indian Podiatry Association" },
   { id: "special-olympics", name: "Special Olympics Bharat" }, { id: "spastic-society", name: "Spastic Society of Gurgaon" }, { id: "nus", name: "National University of Singapore" }, { id: "binawan", name: "Universitas Binawan" },
 ];
-export const placementsHref = live("/physiotherapy/placements.html");
+export const placementsHref = `${path}/placements`;
 
 /* ── Student life ──────────────────────────────────────────────────── */
 export const voices = [
@@ -193,18 +193,25 @@ export const voices = [
   { quote: "Teachers focus not just on academic but personality growth too.", who: "Annu", of: "BPT, batch of 2021" },
   { quote: "I came from Assam and my first campus visit left me awestruck.", who: "Epsitha Kakoti", of: "MPT, batch of 2022" },
 ];
-const news = (slug: string) => live(`/physiotherapy/news-and-events/${slug}.html`);
+const news = (slug: string) => `${path}/news-and-events/${slug}`;
 export const events = [
   { id: "antenatal-camp", when: "December 2025", title: "Antenatal physiotherapy camp", text: "MPT and BPT students guided around 20 expectant mothers through posture, Swiss ball and TheraBand exercise.", alt: "Students and faculty outside the health centre where the antenatal camp was held", href: news("antenatal-physiotherapy-health-camp") },
   { id: "exuberance", when: "September 2025", title: "Physio Exuberance 2025", text: "Twelve days for World Physiotherapy Day: over 400 employees screened and more than 750 students taking part.", alt: "Students and village elders gathered for a group photograph at Physio Exuberance", href: news("physio-exuberance-2025") },
   { id: "kho-kho", when: "June 2025", title: "International Kho Kho Course", text: "Level III-A coaching with the Kho Kho Federation of India, with participants from 10 countries.", alt: "Participants of the international Kho Kho course fill a stage", href: news("international-kho-kho-course-level-III-a-2025") },
   { id: "psychology", when: "March 2025", title: "Sports psychology for athletes", text: "Dr. Garry Kuan of Universiti Sains Malaysia on how athletes and their muscles respond to pressure.", alt: "Dr. Garry Kuan and faculty members light a lamp before his talk", href: news("expert-talk-on-sports-psychology-organized-at-sgt-university") },
 ];
-export const newsHref = live("/physiotherapy/news-and-events/index.html");
+export const newsHref = `${path}/news-and-events`;
+
+/** The faculty's other pages, listed at the foot of each one. */
+export const pages = [
+  { label: "About the faculty", href: `${path}/about` }, { label: "Meet the Dean", href: `${path}/meet-the-dean` }, { label: "Our team", href: `${path}/our-team` },
+  { label: "All programmes", href: `${path}/programmes` }, { label: "Departments", href: `${path}/departments` }, { label: "Placements", href: placementsHref },
+  { label: "News and events", href: newsHref }, { label: "Articles", href: `${path}/blogs` }, { label: "Scholarships", href: `${path}/scholarships` },
+];
 
 /* ── Admission ─────────────────────────────────────────────────────── */
 export const admission = [
   { text: "How to apply", href: live("/admissions/admission-procedure.html") },
-  { text: "Scholarships", href: live("/about/docs/scholarship-policy-2026-27-I.pdf") },
+  { text: "Scholarships", href: `${path}/scholarships` },
   { text: "Questions and answers", href: live("/faq.html") },
 ];

@@ -1,0 +1,47 @@
+---
+import Image from "@/components/Photo.astro";
+import { live } from "@/data/site";
+import Shell from "@/physiotherapy/Shell.astro";
+import Passing from "@/physiotherapy/Passing.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import Model from "@/physiotherapy/parts/Model.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import { graduates, organisations, placementsHref } from "@/physiotherapy/content";
+import { all } from "@/physiotherapy/data/courses";
+import { pic } from "@/physiotherapy/pic";
+const halves = [organisations.slice(0, 8), organisations.slice(8)], where = [...new Set(graduates.map((g) => g.at))];
+---
+<Shell title="Placements" description="Where graduates of the Faculty of Physiotherapy at SGT University work: clinics, hospitals and national sport, with the faculty's recruiters and partners." path={placementsHref} within="careers" photo={pic("photo/ringside")} alt="Two physiotherapy students attend to a kickboxer beside a competition mat">
+  <section class="top on-drape" aria-labelledby="page-title">
+    <div class="say"><Crumbs /><h1 id="page-title">From the clinic to the ring</h1><p class="lead">Graduates of the faculty work in pain and spine clinics, hospitals and national sport. A placement cell helps students find internships and posts.</p><p class="doors"><a class="act" href="#graduates">See the graduates</a><a class="go" href={live("/corporate-resource-center.html")}>Corporate Resource Centre</a></p></div>
+    <Model id="sports" shows="The muscles of a body in full running stride" first />
+  </section>
+  <section class="alum on-clot" aria-labelledby="alum-title">
+    <Image src={pic("photo/abhishek-kumar")} alt="Abhishek Kumar" widths={[512]} sizes="(min-width: 48rem) 30vw, 100vw" />
+    <div><p class="soft">Batch of 2014–18</p><h2 id="alum-title">Abhishek Kumar</h2><p class="post">Senior Sports Physiotherapist, Boxing Federation of India</p></div>
+  </section>
+  <section class="grads on-sheet" id="graduates" aria-labelledby="grads-title">
+    <header><h2 class="title" id="grads-title">Where graduates practise</h2></header>
+    <Passing label="Graduates and where they work" speed={50}><ul>{graduates.map((g) => <li><Image src={pic(`people/grad-${g.id}`)} alt="" width={360} height={360} draggable="false" /><h3>{g.name}</h3><p>{g.at}</p><p class="soft">Batch of {g.batch}</p></li>)}</ul></Passing>
+  </section>
+  <section class="where on-drape" aria-labelledby="where-title"><h2 class="head" id="where-title">They joined</h2><Passing label="Clinics and hospitals that graduates joined" speed={-46}><ul>{where.map((w) => <li>{w}</li>)}</ul></Passing></section>
+  <section class="marks" aria-labelledby="marks-title">
+    <h2 class="head" id="marks-title">Recruiters and partners</h2>
+    {halves.map((h, i) => <Passing label={i ? "More recruiters and partners" : "Recruiters and partners"} speed={i ? -34 : 38}><ul>{h.map((o) => { const p = pic(`logos/${o.id}`); return <li style={`--r:${(p.width / p.height).toFixed(3)}`}><Image src={p} alt={o.name} draggable="false" /></li>; })}</ul></Passing>)}
+  </section>
+  <section class="roles on-plaster" aria-labelledby="roles-title">
+    <h2 class="title" id="roles-title">Work each programme leads to</h2>
+    <ul>{all.map((c) => <li><h3><a href={c.href}>{c.degree}<span> {c.subject}</span></a></h3><p>{c.work.join(", ")}.</p></li>)}</ul>
+  </section>
+  <More anatomy />
+</Shell>
+<style>
+  .top { --tall: calc(var(--room) - 6rem); display: grid; gap: 1rem var(--gap); padding: 1.25rem var(--g); background: linear-gradient(#1b514b, var(--drape) 60%); } .say { display: grid; gap: 1.1rem; align-content: center; } h1 { font: 500 clamp(2.6rem, 1.2rem + 5.6vw, 7rem) / 0.96 var(--display); letter-spacing: -0.05em; text-wrap: balance; } .lead { max-width: 28em; } .doors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; }
+  .alum { display: grid; align-items: center; } .alum :global(img) { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 30%; } .alum div { padding: 1.5rem var(--g) 1.75rem; } .alum h2 { font: 500 clamp(2.2rem, 1.2rem + 3.8vw, 5rem) / 1 var(--display); letter-spacing: -0.045em; } .post { margin-top: 0.7rem; font: 480 clamp(1.25rem, 1rem + 1vw, 1.95rem) / 1.25 var(--display); letter-spacing: -0.02em; }
+  .grads { padding-block: clamp(2.25rem, 4vw, 3.5rem) 2.25rem; } header { margin-bottom: 1.25rem; padding-inline: var(--g); } .grads .title { font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.9rem); } .grads li { width: clamp(12rem, 18vw, 17rem); line-height: 1.4; } .grads li :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; } .grads h3 { margin-top: 0.7rem; font: 560 1.35rem / 1.2 var(--display); letter-spacing: -0.02em; }
+  .where { padding-block: 1.25rem 0.9rem; } .where .head { padding-inline: var(--g); font-size: 1.2rem; color: var(--soft); } .where li { padding-bottom: 0.16em; font: 480 clamp(2rem, 1.1rem + 3.8vw, 5rem) / 1.14 var(--display); letter-spacing: -0.045em; white-space: nowrap; } .where li:nth-child(even) { color: #a9c4ba; }
+  .marks { padding-block: 1.5rem 1rem; background: #fff; --soft: #465c58; } .marks .head { padding-inline: var(--g); } .marks li { display: grid; place-items: center; height: 8.25rem; margin-inline: 1.5rem; } .marks li :global(img) { width: calc(sqrt(var(--r)) * 6.25rem); height: auto; }
+  .roles { padding: clamp(2.25rem, 4vw, 3.5rem) var(--g); } .roles .title { font-size: clamp(1.9rem, 1.2rem + 2.3vw, 3.4rem); } .roles ul { margin-top: 1.25rem; } .roles li { display: grid; gap: 0.35rem var(--gap); padding-block: 1rem; border-top: 1px solid var(--rule); } .roles h3 { font: 500 clamp(1.6rem, 1.2rem + 1.4vw, 2.6rem) / 1.05 var(--display); letter-spacing: -0.035em; color: var(--muscle); } .roles h3 a { text-decoration: none; } .roles h3 a:hover { text-decoration: underline; } .roles h3 span { display: block; margin-top: 0.3rem; font: 600 1rem / 1.35 var(--text); letter-spacing: 0; color: var(--ink); } .roles p { max-width: 52em; line-height: 1.5; }
+  @media (min-width: 48rem) { .alum { grid-template-columns: 34vw 1fr; } .alum :global(img) { aspect-ratio: 1; max-height: 28rem; } .roles li { grid-template-columns: 4fr 8fr; } }
+  @media (min-width: 64rem) { .top { grid-template-columns: 1fr 1fr; min-height: calc(var(--room) - 2rem); } }
+</style>

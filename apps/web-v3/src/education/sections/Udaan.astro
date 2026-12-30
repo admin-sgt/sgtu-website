@@ -19,9 +19,9 @@ const rooms = [
       <ul>{services.map((s) => <li>{s}</li>)}</ul>
       <p class="doors"><a class="link" href="/education/udaan">More about Udaan</a><a class="link" href={udaanUrl}>Udaan’s website</a></p>
     </div>
-    <figure><Pic src={c.signing.src} alt={c.signing.alt} sizes="(min-width: 60rem) 56vw, 100vw" /></figure>
+    <figure><Pic src={c.signing.src} alt={c.signing.alt} sizes="(min-width: 60rem) max(74rem, 63vw), 100vw" /></figure>
   </div>
-  <ul class="rooms">{rooms.map((r) => <li><figure><Pic src={r.src} alt={r.alt} sizes="(min-width: 60rem) 25vw, 70vw" /><figcaption class="small">{r.text}</figcaption></figure></li>)}</ul>
+  <ul class="rooms">{rooms.map((r) => <li><figure><Pic src={r.src} alt={r.alt} sizes="(min-width: 60rem) 23vw, (min-width: 40rem) 50vw, 72vw" /><figcaption class="small">{r.text}</figcaption></figure></li>)}</ul>
 </section>
 
 <style>

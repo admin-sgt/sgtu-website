@@ -1,0 +1,8 @@
+---
+import type { InferGetStaticPropsType } from "astro";
+import Profile from "@/behavioural/Profile.astro";
+import { profiled } from "@/behavioural/team";
+export const getStaticPaths = () => profiled.map((p) => ({ params: { slug: p.page.split("/").pop()! }, props: { p } }));
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+---
+<Profile p={Astro.props.p} />

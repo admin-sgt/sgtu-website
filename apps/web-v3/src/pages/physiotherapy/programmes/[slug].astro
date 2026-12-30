@@ -1,0 +1,196 @@
+---
+/** A programme: the body it studies, what it asks of you, what it costs and where it leads. */
+import Image from "@/components/Photo.astro";
+import { live, site } from "@/data/site";
+import Shell from "@/physiotherapy/Shell.astro";
+import Passing from "@/physiotherapy/Passing.astro";
+import Aid from "@/physiotherapy/parts/Aid.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import Jumps from "@/physiotherapy/parts/Jumps.astro";
+import Model from "@/physiotherapy/parts/Model.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import Plate from "@/physiotherapy/parts/Plate.astro";
+import Waivers from "@/physiotherapy/parts/Waivers.astro";
+import { graduates, path, placementsHref } from "@/physiotherapy/content";
+import { all, type Full } from "@/physiotherapy/data/courses";
+import { aid, scholarshipsHref, standing } from "@/physiotherapy/data/scholarships";
+import { units } from "@/physiotherapy/data/wards";
+import { pic } from "@/physiotherapy/pic";
+import { steps as between } from "@/lib/steps";
+export const getStaticPaths = () => all.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+type Props = { c: Full };
+const { c } = Astro.props;
+const title = c.degree.length < 5 && c.subject.startsWith("B") || c.degree === "MPT" ? c.subject : `${c.degree} ${c.subject}`;
+const mpt = c.degree === "MPT", clinic = ["BPT", "MPT"].includes(c.degree);
+const help = aid.filter((a) => a.slug === c.slug), covered = help[0]?.kind === "covered";
+const half = Math.ceil(c.work.length / 2), rows = [c.work.slice(0, half), c.work.slice(half)];
+const steps = [
+  { t: "Register", p: "Choose the programme on the admission portal, fill in the form and pay the ₹1,500 registration fee." },
+  mpt ? { t: "Examination", p: "Sit the entrance examination conducted by SGT University." } : { t: "Interview", p: "A personal interview, over Zoom or at the university." },
+  { t: "Offer", p: "If you are eligible you receive a provisional offer. Pay the acceptance fee by the date it gives." },
+  { t: "Documents", p: "Bring your original marksheets, degrees and certificates to be checked." },
+];
+const links = [{ id: "study", label: c.plateTitle }, ...(mpt ? [{ id: "tracks", label: "Specialisations" }] : []), { id: "outcomes", label: "What you will be able to do" }, { id: "entry", label: "Fees and entry" }, ...(help.length ? [{ id: "scholarships", label: "Scholarships" }] : []), { id: "work", label: "Careers" }, { id: "questions", label: "Questions" }];
+const url = new URL(c.href, Astro.site).href;
+const about = [
+  { "@type": "Course", "@id": url, url, name: title, description: c.about, educationalCredentialAwarded: title, provider: { "@id": `${new URL(path, Astro.site).href}#faculty` } },
+  { "@type": "FAQPage", mainEntity: c.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+---
+<Shell title={title} description={c.about} path={c.href} within="study" photo={pic(`photo/${c.photo.id}`)} alt={c.photo.alt} trail={[{ label: "Programmes", href: `${path}/programmes` }]} about={about}>
+  <section class="top on-drape" aria-labelledby="page-title">
+    <div class="say">
+      <Crumbs trail={[{ label: "Programmes", href: `${path}/programmes` }]} />
+      <h1 id="page-title"><span class="degree" style={`--n:${c.degree.length}`}>{c.degree}</span> <span class:list={["subject", /[gpqy]/.test(c.degree) && "clear"]}>{c.subject}</span></h1>
+      <p class="lead">{c.intro[0]}</p>
+      <p>{c.intro[1]}</p>
+      <p class="doors"><a class="act" href={site.applyUrl}>Apply for {c.degree}</a><a class="go" href="#entry">Fees and entry</a></p>
+    </div>
+    <Model id={c.model} shows={c.shows} first hint />
+    <dl>
+      <div><dt>Length</dt><dd>{c.time}</dd></div>
+      <div><dt>Tuition</dt><dd>{c.fee}</dd></div>
+      <div><dt>Study</dt><dd>Full time, on campus</dd></div>
+      <div><dt>Level</dt><dd>{c.level}</dd></div>
+    </dl>
+  </section>
+
+  <Jumps label={`On this page: ${title}`} links={links} />
+
+  <section class="study on-deep" id="study" aria-labelledby="study-title">
+    <h2 class="title" id="study-title">{c.plateTitle}</h2>
+    <Plate marks={c.marks} />
+  </section>
+
+  {mpt && (
+    <section class="tracks on-tray" id="tracks" aria-labelledby="tracks-title">
+      <h2 class="title" id="tracks-title">Six specialisations</h2>
+      <ul>
+        {units.map((u) => (
+          <li>
+            <a href={u.href}>
+              <Image src={pic(`render/dept-${u.id}-still`)} alt="" widths={between(300, 600)} sizes="(min-width: 64rem) 15vw, 40vw" />
+              <h3>{u.name}</h3><p>{u.track}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="outcomes on-sheet" id="outcomes" aria-labelledby="outcomes-title">
+    <figure><Image src={pic(`photo/${c.photo.id}`)} alt={c.photo.alt} widths={between(640, 1000, 1500)} sizes="(min-width: 64rem) 46vw, 100vw" /><figcaption class="note">{c.photo.say}.</figcaption></figure>
+    <div>
+      <h2 class="title" id="outcomes-title">By the end you can</h2>
+      <ul>{c.outcomes.map((o) => <li>{o}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="entry on-plaster" id="entry" aria-labelledby="entry-title">
+    <h2 class="title" id="entry-title">Fees and entry</h2>
+    <div class="fees">
+      {c.fees.map((f) => <p class="fee"><strong>{f.v}</strong> {f.k}</p>)}
+      <p class="note">Tuition only. Hostel, transport, examination and registration charges are separate.</p>
+      {help.length > 0 && <p><a class="go" href="#scholarships">{covered ? "What a scholarship takes off" : c.degree === "BPT" ? "Plan your fee" : "Fee concessions"}</a></p>}
+    </div>
+    <dl>{c.entry.map((e) => <div><dt>{e.k}</dt><dd>{e.v}</dd></div>)}</dl>
+    <div class="how">
+      <h3 class="head">How to apply</h3>
+      <ol>{steps.map((s) => <li><h4>{s.t}</h4><p>{s.p}</p></li>)}</ol>
+      <p><a class="go" href={live("/admissions/admission-procedure.html")}>The full admission procedure</a></p>
+    </div>
+  </section>
+
+  {help.length > 0 && <section class:list={["aided", covered ? "on-drape" : "on-deep"]} id="scholarships" aria-labelledby="aid-title">
+    <h2 class:list={covered ? "title" : "sr"} id="aid-title">{covered ? "Set your marks. See your fee." : "Scholarships"}</h2>
+    <Aid aid={help} />
+    <p class="note">{standing} <a href={scholarshipsHref}>All scholarships</a></p>
+  </section>}
+  {covered && <details class="waive on-sheet"><summary><h3 class="head">Waivers for sport, siblings and more, and the rules</h3><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 10h18" /><path class="up" d="M10 1v18" /></svg></summary><div><Waivers tag="h4" later={help[0]?.kind === "covered" && help[0]!.split.length > 1} /></div></details>}
+
+  <section class="work on-drape" id="work" aria-labelledby="work-title">
+    <header><h2 class="title" id="work-title">Where it leads</h2>{clinic && <a class="go" href={placementsHref}>Graduates and recruiters</a>}</header>
+    <div class="roles">
+      {rows.map((r, i) => <Passing label={i ? "More careers after this programme" : "Careers after this programme"} speed={i ? -38 : 44}><ul>{r.map((w) => <li>{w}</li>)}</ul></Passing>)}
+    </div>
+    {clinic && (
+      <Passing label="Graduates of the faculty and where they work" speed={40}>
+        <ul class="grads">{graduates.map((g) => <li><Image src={pic(`people/grad-${g.id}`)} alt="" width={160} height={160} draggable="false" /><p><strong>{g.name}</strong>{g.at}</p></li>)}</ul>
+      </Passing>
+    )}
+  </section>
+
+  <section class="questions on-sheet" id="questions" aria-labelledby="questions-title">
+    <h2 class="title" id="questions-title">Questions</h2>
+    <div>{c.faq.map((f, i) => <details name="faq" open={i === 0}><summary><h3>{f.q}</h3><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 10h18" /><path class="up" d="M10 1v18" /></svg></summary><p>{f.a}</p></details>)}</div>
+  </section>
+
+  <nav class="others on-tray" aria-labelledby="others-title">
+    <h2 class="head" id="others-title">Other programmes</h2>
+    <ul>{all.filter((o) => o !== c).map((o) => <li><a href={o.href}><strong>{o.degree}</strong> {o.subject}<span>{o.time}</span></a></li>)}</ul>
+  </nav>
+  <More anatomy />
+</Shell>
+
+<style>
+  section { padding: clamp(2.5rem, 4.5vw, 4rem) var(--g); }
+  .top { --tall: calc(var(--room) - 9rem); display: grid; gap: 1.5rem var(--gap); padding-block: 1.25rem 0; background: linear-gradient(#1b514b, var(--drape) 60%); }
+  .say { display: grid; gap: 1.1rem; align-content: center; }
+  .say p { max-width: 34em; }
+  h1 { font-family: var(--display); }
+  .degree { display: block; font: 500 min(8.5rem, calc(118vw / (var(--n) + 2)))/ 0.95 var(--display); letter-spacing: -0.055em; white-space: nowrap; }
+  .subject { display: block; margin-top: 0.4rem; font: 480 clamp(1.5rem, 1.1rem + 1.5vw, 2.5rem) / 1.1 var(--display); letter-spacing: -0.02em; } .clear { margin-top: 1.4rem; }
+  .doors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 0.4rem; }
+  .top dl { display: grid; grid-template-columns: 1fr 1fr; margin-inline: calc(-1 * var(--g)); padding-inline: var(--g); background: var(--deep); }
+  .top dl div { padding-block: 0.9rem; } .top dt { color: var(--soft); font-size: 0.9375rem; line-height: 1.3; } .top dd { font: 560 clamp(1.05rem, 0.9rem + 0.6vw, 1.45rem) / 1.25 var(--display); font-variant-numeric: lining-nums; }
+
+  .study { overflow: clip; } .study .title { margin-bottom: 1.5rem; }
+
+  .tracks ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .tracks li a { display: block; height: 100%; padding: 0 1rem 1rem; background: var(--drape); color: var(--bone); text-decoration: none; transition: background-color 0.3s; } .tracks li a:hover { background: var(--deep); }
+  .tracks li :global(img) { width: 100%; aspect-ratio: 5 / 6; object-fit: contain; transition: transform 0.6s var(--ease); } .tracks li a:hover :global(img) { transform: scale(1.06); }
+  .tracks h3 { margin-top: 0.4rem; font: 560 1.2rem / 1.2 var(--display); hyphens: auto; } .tracks p { font-size: 0.9375rem; color: #cfdcd3; font-variant-numeric: lining-nums; }
+
+  .outcomes { display: grid; gap: 1.75rem var(--gap); padding-top: 0; }
+  .outcomes figure { margin-inline: calc(-1 * var(--g)); } .outcomes :global(img) { width: 100%; } .outcomes figcaption { padding: 0.6rem var(--g) 0; }
+  .outcomes ul { margin-top: 1.25rem; } .outcomes li { padding-block: 0.7rem; border-top: 1px solid var(--rule); font: 480 clamp(1.1rem, 1rem + 0.55vw, 1.5rem) / 1.3 var(--display); letter-spacing: -0.01em; }
+
+  .entry { display: grid; gap: 1.75rem var(--gap); }
+  .fee { padding-bottom: 1rem; line-height: 1.35; max-width: 24em; } .fee strong { display: block; font: 500 clamp(2.6rem, 1.6rem + 3vw, 4.6rem) / 1.05 var(--display); letter-spacing: -0.04em; color: var(--muscle); font-variant-numeric: lining-nums; }
+  .fees .note { margin-bottom: 0.75rem; }
+  .entry dl { border-top: 4px solid var(--ink); } .entry dl div { display: grid; gap: 0.1rem 1.5rem; padding-block: 0.85rem; border-bottom: 1px solid var(--rule); } .entry dt { font-weight: 650; } .entry dd { line-height: 1.45; }
+  .how { padding-top: 1rem; } .how ol { display: grid; gap: 1rem var(--gap); margin-block: 1rem 1.25rem; counter-reset: s; }
+  .how li { counter-increment: s; padding-top: 0.75rem; border-top: 1px solid var(--rule); } .how h4 { font: 560 1.25rem / 1.25 var(--display); } .how h4::before { content: counter(s) ". "; color: var(--muscle); } .how li p { margin-top: 0.25rem; font-size: 1rem; line-height: 1.45; }
+
+  .aided.on-drape { background: linear-gradient(#1b514b, var(--drape) 60%); } .aided > .title { margin-bottom: 1.5rem; } .waive { background: var(--sheet); } .waive > div { padding: 1.5rem var(--g) 2.5rem; } .waive summary { padding-inline: var(--g); } .aided .note { max-width: 60em; margin-top: 1.5rem; }
+
+  .work { padding-inline: 0; } .work header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; padding-inline: var(--g); } .work .title { margin-right: auto; }
+  .roles { margin-block: 1.25rem 0.5rem; } .roles li { padding-block: 0.1rem 0.7rem; font: 480 clamp(2rem, 1rem + 4vw, 5.2rem) / 1.12 var(--display); letter-spacing: -0.04em; white-space: nowrap; }
+  .roles > :global(:nth-child(2)) li, .roles li:nth-child(even) { color: #a9c4ba; }
+  .grads li { display: flex; align-items: center; gap: 0.9rem; margin-top: 1.25rem; padding-right: 0.75rem; white-space: nowrap; line-height: 1.35; } .grads li :global(img) { width: 5rem; height: 5rem; object-fit: cover; } .grads strong { display: block; font: 560 1.15rem / 1.3 var(--display); }
+
+  .questions { display: grid; gap: 1.25rem var(--gap); }
+  details { border-top: 1px solid var(--rule); } details:last-child { border-bottom: 1px solid var(--rule); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: 0.9rem; list-style: none; cursor: pointer; } summary::-webkit-details-marker { display: none; }
+  .questions h3 { font: 560 1.25rem / 1.3 var(--display); letter-spacing: -0.01em; } summary:hover h3 { text-decoration: underline; text-underline-offset: 0.2em; }
+  svg { flex: none; } .up { transform-origin: center; transition: transform 0.3s var(--ease); } [open] .up { transform: scaleY(0); }
+  details p { max-width: 38em; padding-bottom: 1.1rem; }
+
+  .others { padding: 1.75rem var(--g) 2rem; } .others ul { display: grid; gap: 0 var(--gap); margin-top: 0.9rem; }
+  .others a { display: block; height: 100%; padding-block: 0.8rem; border-top: 2px solid var(--ink); line-height: 1.35; text-decoration: none; } .others strong { display: block; font: 560 1.7rem / 1.15 var(--display); letter-spacing: -0.03em; } .others a:hover strong { color: var(--muscle); } .others span { display: block; font-size: 0.9375rem; color: var(--soft); }
+
+  @media (min-width: 40rem) { .others ul { grid-template-columns: repeat(3, 1fr); } .how ol { grid-template-columns: 1fr 1fr; } .entry dl div { grid-template-columns: 9rem 1fr; } .tracks ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 48rem) { .top dl { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 64rem) {
+    .top { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(calc(var(--room) - 9rem), auto) auto; } .top dl { grid-column: 1 / -1; }
+    .degree { font-size: min(13vw, calc(52vw / (var(--n) * 0.62 + 0.4)), 13rem); }
+    .study { position: relative; } .study .title { position: absolute; z-index: 1; left: var(--g); bottom: clamp(2rem, 4vw, 3.5rem); max-width: 6em; margin: 0; font-size: clamp(2rem, 3.6vw, 3.9rem); }
+
+    .outcomes { grid-template-columns: 47fr 53fr; padding-block: 0; padding-left: 0; } .outcomes figure { position: relative; margin: 0; min-height: 34rem; } .outcomes figure :global(img) { position: absolute; inset: 0; height: 100%; object-fit: cover; } .outcomes figcaption { position: absolute; left: 0; bottom: 0; padding: 0.45rem 1rem; background: var(--sheet); } .outcomes > div { align-self: center; padding-block: 2.5rem; padding-left: 1rem; }
+    .entry { grid-template-columns: 5fr 7fr; } .entry > .title { grid-column: 1 / -1; } .how { grid-column: 1 / -1; } .how ol { grid-template-columns: repeat(4, 1fr); }
+    .questions { grid-template-columns: 4fr 8fr; } .others ul { grid-template-columns: repeat(5, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .up, .tracks li :global(img) { transition: none; } }
+  @media (max-width: 39.99rem) { .tracks li a { padding: 0 0.55rem 0.9rem; } .tracks h3 { font-size: 0.95rem; } }
+  @media (min-width: 84rem) { .tracks ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+</style>

@@ -1,19 +1,20 @@
 ---
 import Contours from "../Contours.astro";
 /** The dean, then everyone who teaches here, by department. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { dean, departments } from "../content";
 import { people } from "../faculty";
 import Loop from "../Loop.astro";
 import Member from "../Member.astro";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 const order = departments.map((d) => d.id);
 const staff = [...people].sort((a, b) => order.indexOf(a.dept) - order.indexOf(b.dept));
 ---
 <section class="faculty on-tile" id="faculty" aria-labelledby="faculty-title">
   <div class="dean">
     <Contours />
-    <figure><Image class="fill" src={pic("dean-portrait")} alt={dean.name} widths={[480, 800, 1200]} sizes="(min-width: 60rem) 34vw, 100vw" /></figure>
+    <figure><Image class="fill" src={pic("dean-portrait")} alt={dean.name} widths={steps(480, 800, 1200)} sizes="(min-width: 60rem) max(27rem, 33vw), 100vw" /></figure>
     <blockquote>
       <h2>From the dean</h2>
       <p class="quote">“{dean.quote}”</p>

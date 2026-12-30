@@ -1,6 +1,6 @@
 ---
 /** Recruiters and partners, passing in the same endless row the School of Education uses. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import Loop from "@/education/Loop.astro";
 import { recruiters } from "../content";
 import { pic } from "../pic";
@@ -8,7 +8,7 @@ import { pic } from "../pic";
 <section class="recruiters" aria-labelledby="recruiters-title">
   <h2 id="recruiters-title">Recruiters and partners</h2>
   <Loop>
-    {recruiters.map((r) => <li><span class="logo"><Image src={pic(`marks/${r.logo}`)} alt="" quality={92} loading="eager" /></span><span class="who">{r.name}</span></li>)}
+    {recruiters.map((r) => <li><span class="logo"><Image src={pic(`marks/${r.logo}`)} alt="" quality={92} loading="eager" fetchpriority="low" /></span><span class="who">{r.name}</span></li>)}
   </Loop>
 </section>
 

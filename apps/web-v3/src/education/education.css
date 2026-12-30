@@ -10,6 +10,9 @@
  */
 @import "@fontsource-variable/anek-latin/wght.css";
 @import "@fontsource-variable/eczar/wght.css";
+/* Only the characters this school needs beyond the basic set, a kilobyte or two in place of the full extended font. */
+@font-face { font-family: "Anek Latin Variable"; font-weight: 100 800; font-style: normal; font-display: swap; src: url("../lib/fonts/anek-latin-rupee.woff2") format("woff2-variations"); unicode-range: U+20B9; }
+@font-face { font-family: "Eczar Variable"; font-weight: 400 800; font-style: normal; font-display: swap; src: url("../lib/fonts/eczar-rupee.woff2") format("woff2-variations"); unicode-range: U+20B9; }
 
 .edu {
   --board: #124a3c;

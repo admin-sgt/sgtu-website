@@ -1,6 +1,6 @@
 ---
 /** Just under the opening: the recruiters and partners, then the graduates by name, each in one passing row. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { graduates, organisations, placementsHref } from "../content";
 import Passing from "../Passing.astro";
 import { pic } from "../pic";
@@ -35,8 +35,8 @@ import { pic } from "../pic";
   /* Most of the marks come on white, so they run on a white strip, each given about the same area. */
   .strip { display: grid; align-items: center; background: #fff; color: var(--ink); --focus: var(--muscle); }
   .strip .head { padding: 0.9rem var(--g) 0; font-size: 1.25rem; }
-  .strip li { display: grid; place-items: center; height: 6.5rem; margin-inline: 0.75rem; }
-  .strip li :global(img) { width: calc(sqrt(var(--r)) * 4.900rem); height: auto; }
+  .strip li { display: grid; place-items: center; height: 8.25rem; margin-inline: 1rem; }
+  .strip li :global(img) { width: calc(sqrt(var(--r)) * 6.25rem); height: auto; }
   header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; margin: clamp(1.75rem, 3vw, 2.75rem) 0 1.25rem; padding-inline: var(--g); }
   .title { margin-right: auto; font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.9rem); }
   .people li { display: flex; align-items: center; gap: 1rem; padding-right: 1rem; }

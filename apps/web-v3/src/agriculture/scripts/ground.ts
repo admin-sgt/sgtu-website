@@ -34,6 +34,7 @@ export async function startGround(root: HTMLElement) {
   const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
   const image = root.querySelector<HTMLImageElement>("[data-foliage]")!;
   const sources = { uFoliage: image, uRoots: drawRoots(Math.min(limit, small ? 1000 : 1700)) };
+  image.loading = "eager";
   try {
     await image.decode();
   } catch {

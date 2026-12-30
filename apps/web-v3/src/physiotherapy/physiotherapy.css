@@ -10,6 +10,8 @@
  */
 @import "@fontsource-variable/besley/wght.css";
 @import "@fontsource-variable/libre-franklin/wght.css";
+/* Only the characters this school needs beyond the basic set, a kilobyte or two in place of the full extended font. */
+@font-face { font-family: "Libre Franklin Variable"; font-weight: 100 900; font-style: normal; font-display: swap; src: url("../lib/fonts/libre-franklin-rupee.woff2") format("woff2-variations"); unicode-range: U+20B9; }
 
 .phy {
   --drape: #184a45;

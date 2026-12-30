@@ -1,0 +1,25 @@
+---
+/**
+ * Astro's own <Image>, with an AVIF beside the WebP: the same picture at about a third less to download.
+ * AVIF reaches the quality of WebP at a number about 20 lower. The wrapper takes no part in the layout.
+ */
+import { getImage, type Image } from "astro:assets";
+import type { ComponentProps } from "astro/types";
+import { best } from "@/lib/steps";
+type Props = ComponentProps<typeof Image>;
+const { quality = 80, ...rest } = Astro.props;
+type Options = Parameters<typeof getImage>[0];
+const [webp, avif] = await Promise.all([
+  getImage({ ...rest, format: "webp", quality } as Options),
+  getImage({ ...rest, format: best, quality: best === "avif" ? Number(quality) - 20 : quality } as Options),
+]);
+const { class: name, ...attributes } = webp.attributes;
+const set = webp.srcSet.values.length ? webp.srcSet.attribute : undefined;
+---
+<picture><source type={`image/${best}`} srcset={avif.srcSet.values.length ? avif.srcSet.attribute : avif.src} sizes={rest.sizes ?? undefined} /><img src={webp.src} srcset={set} {...attributes} class={name} /></picture>
+
+<style>
+  picture { display: contents; }
+  /* Browsers give <source> a box of its own, which would take a cell in a grid. */
+  source { display: none; }
+</style>

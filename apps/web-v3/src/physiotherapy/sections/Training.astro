@@ -1,9 +1,10 @@
 ---
 /** The walk from classroom to clinic: a low band of photographs that passes by on its own, without an end. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { training } from "../content";
 import Passing from "../Passing.astro";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 ---
 <section class="training on-plaster" id="training" aria-labelledby="training-title" data-training>
   <header>
@@ -14,7 +15,7 @@ import { pic } from "../pic";
       <ol>
         {training.map((t) => { const p = pic(`photo/${t.id}`); return (
           <li style={`--r:${(p.width / p.height).toFixed(3)}`}>
-            <Image src={p} alt={t.alt} widths={[480, 900]} sizes="26rem" draggable="false" />
+            <Image src={p} alt={t.alt} widths={steps(480, 900)} sizes="26rem" draggable="false" />
             <h3 class="head">{t.stage}</h3>
             <p>{t.text}</p>
           </li>

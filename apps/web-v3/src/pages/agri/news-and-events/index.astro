@@ -1,30 +1,119 @@
 ---
-/** Every news story and event, by year, then the faculty's blog posts. */
+/** Every news story and event as one wall of photographs, newest first, with a marker where each year begins. */
 import Page from "@/agriculture/Page.astro";
-import Pic from "@/agriculture/Pic.astro";
+import Crumbs from "@/agriculture/Crumbs.astro";
+import Drawing from "@/agriculture/Drawing.astro";
+import EventTile from "@/agriculture/EventTile.astro";
+import { kinds, type Drawing as Name } from "@/agriculture/events";
+import { pic } from "@/agriculture/content";
 import { blogs, news } from "@/agriculture/stories";
-const years = [...new Set(news.map((s) => s.date.slice(0, 4)))].map((year) => ({ id: `y${year}`, title: year, items: news.filter((s) => s.date.startsWith(year)) }));
-const groups = [...years, { id: "blogs", title: "From the blog", items: blogs }];
+import { vw } from "@/lib/steps";
+const [latest, ...others] = news;
+const years = [...new Set(news.map((s) => s.date.slice(0, 4)))];
+const marks: Name[] = ["flower", "mango", "wheat", "millet"];
+/** A tile takes room in proportion to its photograph, so that wide group photographs stay wide. */
+const share = (src: string) => { const p = pic(src); return Math.min(2.1, Math.max(1.3, p.width / p.height)).toFixed(2); };
+const count = (kind: string) => news.filter((s) => s.event.kind === kind).length;
 ---
 <Page path="/agri/news-and-events" within="year" name="News and events"
   lede="Farmers’ workshops, flower shows, field visits, awards and research partnerships."
   description="News and events from the Faculty of Agricultural Sciences, SGT University, Gurugram: farmers’ programmes, Basant Utsav, educational visits, awards and partnerships."
   photo="kisan" alt="A speaker addressing a hall of farmers at the Kisan Mela">
-  {groups.map((g, i) => (
-    <section class:list={["band", { "on-pale": i % 2 }]} id={g.id} aria-labelledby={`${g.id}-title`}>
-      <h2 class="title" id={`${g.id}-title`}>{g.title}</h2>
-      <ul>{g.items.map((s) => <li><a href={s.href}><span class="shot"><Pic name={s.photo.src} alt="" sizes="(min-width: 64rem) 23vw, (min-width: 40rem) 46vw, 100vw" /></span><span class="small soft"><time datetime={s.date}>{s.when}</time></span><b class="head">{s.title}</b></a></li>)}</ul>
-    </section>
-  ))}
+  <header slot="opening" class="opening on-soil" data-aia-avoid>
+    <div class="panel">
+      <Crumbs trail={[{ label: "Agricultural Sciences", href: "/agri" }]} />
+      <div class="name"><h1>News and events</h1><p class="lead">Farmers’ workshops, flower shows, field visits, awards and research partnerships.</p></div>
+      <ul>{others.slice(0, 3).map((s) => <li><a href={s.href}><time datetime={s.date}>{s.event.on ?? s.when}</time><b>{s.title}</b></a></li>)}</ul>
+    </div>
+    <EventTile story={latest} big eager level="h2" sizes="(min-width: 60rem) max(50rem, 57vw), 113vw" />
+  </header>
+
+  <section class="wall band" aria-labelledby="wall-title" data-wall>
+    <div class="top">
+      <h2 class="title" id="wall-title">All events</h2>
+      <div class="tabs" role="group" aria-label="Show" hidden>
+        <button type="button" aria-pressed="true" data-kind="">All <span>{news.length}</span></button>
+        {kinds.map((k) => <button type="button" aria-pressed="false" data-kind={k.id}>{k.label} <span>{count(k.id)}</span></button>)}
+      </div>
+    </div>
+    <p class="sr-only" role="status"></p>
+    <ul class="tiles">
+      {years.map((year, i) => (
+        <>
+          <li class="year" data-year={year}><Drawing of={marks[i % marks.length]} /><b>{year}</b></li>
+          {news.filter((s) => s.date.startsWith(year)).map((s, _, row) => <li data-kind={s.event.kind} data-of={year} style={`--share:${share(s.photo.src)}`}><EventTile story={s} sizes={row.length === 1 ? "94vw" : `(min-width: 64rem) ${vw(pic(s.photo.src), 32, 1.7)}, (min-width: 54rem) 60vw, ${vw(pic(s.photo.src), 92, 1.7)}`} /></li>)}
+        </>
+      ))}
+    </ul>
+  </section>
+
+  <section class="blog band on-pale" id="blogs" aria-labelledby="blogs-title">
+    <h2 class="title" id="blogs-title">From the blog</h2>
+    <ul>{blogs.map((s) => <li><EventTile story={s} sizes="(min-width: 60rem) 36vw, 100vw" /></li>)}</ul>
+  </section>
 </Page>
 
 <style>
-  section { padding-block: clamp(2.5rem, 4vw, 4rem); }
-  ul { display: grid; gap: 2rem clamp(1rem, 1.8vw, 1.75rem); margin-top: clamp(1.25rem, 2vw, 1.75rem); }
-  a { display: grid; gap: 0.35rem; text-decoration: none; }
-  a:hover b { text-decoration: underline; }
-  .head { font-size: 1.125rem; }
-  .shot { display: block; aspect-ratio: 3 / 2; overflow: hidden; margin-bottom: 0.4rem; background: #fff; }
-  @media (min-width: 40rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 64rem) { ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .opening { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  .panel { display: grid; grid-template-rows: auto 1fr auto; gap: 1.25rem; min-height: min(33rem, calc(var(--room) - 5rem)); padding: 1rem clamp(1.5rem, 3vw, 3.25rem) clamp(1.25rem, 2.2vw, 2rem) max(var(--g), (100vw - 94rem) / 2); }
+  .name { align-self: center; display: grid; gap: 0.9rem; }
+  h1 { font-weight: 620; font-size: clamp(2rem, 3.3vw, 3.25rem); line-height: 1.1; letter-spacing: -0.03em; }
+  .panel li { border-top: 1px solid var(--rule); }
+  .panel li a { display: grid; gap: 0.1rem; padding-block: 0.7rem; text-decoration: none; line-height: 1.35; }
+  .panel li b { font-weight: 600; }
+  .panel li a:hover b { text-decoration: underline; text-underline-offset: 0.2em; }
+  .panel time { font-size: 0.9375rem; color: var(--gold); }
+
+  .wall, .blog { padding-block: clamp(2.5rem, 4vw, 4rem); }
+  .tabs { display: flex; flex-wrap: wrap; }
+  .tabs[hidden] { display: none; }
+  .tabs button { font: 600 1rem/1.25 var(--text); background: transparent; cursor: pointer; }
+  .tabs button:hover { border-color: var(--forest); }
+  .tabs span { font-weight: 450; opacity: 0.75; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .tiles { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .tiles li { flex: var(--share, 1) 1 calc(var(--share, 1) * 12.5rem); height: 17rem; min-width: 0; }
+  .tiles li[hidden] { display: none; }
+  .tiles .year { flex: 0 0 13rem; display: flex; align-items: end; justify-content: space-between; gap: 0.5rem; padding: 1.1rem 1.1rem 0.9rem; background: var(--soil); color: var(--gold); }
+  .year b { order: -1; font: italic 520 3.25rem/1 var(--display); letter-spacing: -0.02em; color: #fff; }
+  .tiles .year { position: relative; }
+  .year :global(.drawing) { position: absolute; top: 1.1rem; right: 1.1rem; width: 5.5rem; height: auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tiles li:not(.year) { transition: opacity 0.35s, scale 0.35s var(--ease); }
+    @starting-style { .tiles li:not(.year) { opacity: 0; scale: 0.96; } }
+  }
+
+  .blog ul { display: grid; gap: 0.75rem; margin-top: clamp(1.25rem, 2vw, 1.75rem); }
+  .blog li { height: 17rem; }
+  @media (min-width: 60rem) { .blog { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); } .blog ul { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  @media (max-width: 59.99rem) {
+    .opening { grid-template-columns: minmax(0, 1fr); }
+    .panel { min-height: 0; padding: 0.75rem var(--g) 1rem; }
+    .opening > :global(.tile) { min-height: 21rem; }
+  }
+  @media (max-width: 39.99rem) {
+    .tiles li { flex-basis: 100%; height: 15rem; }
+    .tiles .year { flex-basis: 100%; height: 6.5rem; align-items: center; }
+    .tiles .year :global(.drawing) { top: 0.9rem; width: 3.5rem; }
+  }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-wall]").forEach((wall) => {
+    const tabs = wall.querySelector<HTMLElement>(".tabs")!;
+    const buttons = [...tabs.querySelectorAll<HTMLButtonElement>("button")];
+    const tiles = [...wall.querySelectorAll<HTMLElement>("li[data-kind]")];
+    const years = [...wall.querySelectorAll<HTMLElement>("li[data-year]")];
+    const status = wall.querySelector<HTMLElement>("[role=status]")!;
+    tabs.hidden = false;
+    for (const button of buttons) button.addEventListener("click", () => {
+      const kind = button.dataset.kind;
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+      tiles.forEach((t) => (t.hidden = !!kind && t.dataset.kind !== kind));
+      years.forEach((y) => (y.hidden = !tiles.some((t) => !t.hidden && t.dataset.of === y.dataset.year)));
+      status.textContent = `${tiles.filter((t) => !t.hidden).length} events shown`;
+    });
+  });
+</script>

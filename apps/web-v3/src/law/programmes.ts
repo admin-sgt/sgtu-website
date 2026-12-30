@@ -47,7 +47,7 @@ const pages: Record<string, Page> = {
     careers: ["Advocate", "corporate lawyer", "legal advisor", "legal consultant", "legal analyst", "law officer", "legal executive", "judicial services officer", "civil services officer"],
     faq: [
       { q: "What is the duration and structure of the programme?", a: "It is a 5-year integrated programme combining undergraduate studies in liberal arts with professional legal education." },
-      { q: "Who can apply?", a: "Students who have completed Class 12 in any stream, with the minimum marks. Admission is based on merit." },
+      { q: "What are the eligibility criteria?", a: "Students who have completed Class 12 in any stream, with the minimum marks. Admission is based on merit." },
       { q: "What makes this different from a regular law degree?", a: "It integrates humanities with core law subjects, and emphasises research, real-world application and interdisciplinary learning from day one." },
       { q: "What teaching methods are used?", a: "Interactive lectures, moot courts, case studies, project work and field research. Several teachers often take a course together, so a social question is argued from more than one discipline." },
       { q: "Is there help with internships and careers?", a: "Students get guidance and support for internships at law firms, NGOs, courts and legal research bodies. Career support is provided through the university’s placement cell." },
@@ -123,7 +123,7 @@ const pages: Record<string, Page> = {
     ],
     careers: ["Judge", "civil judge", "public prosecutor", "advocate", "tax advocate", "corporate lawyer", "international lawyer", "legal advisor", "legal officer", "legal researcher", "law clerk", "guest faculty", "solicitor", "notary", "oath commissioner"],
     faq: [
-      { q: "Who can apply for the one-year LL.M.?", a: "Holders of an LL.B. (3-year or 5-year) from a recognised university, with the minimum qualifying percentage as per BCI norms." },
+      { q: "What are the eligibility criteria for the one-year LL.M.?", a: "Holders of an LL.B. (3-year or 5-year) from a recognised university, with the minimum qualifying percentage as per BCI norms." },
       { q: "Is it recognised by the Bar Council of India and the UGC?", a: "Yes. It follows the UGC guidelines for the one-year LL.M. and meets all BCI recognition standards." },
       { q: "Can I study part-time or by distance learning?", a: "No. This is a full-time, on-campus programme." },
       { q: "Are internships or court visits part of the curriculum?", a: "Yes. Internships, legal clinics and court observations are encouraged and supported." },

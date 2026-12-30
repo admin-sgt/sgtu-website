@@ -57,17 +57,17 @@ export const departments = [
   {
     id: "psychology", name: "Psychology",
     text: "The scientific study of mind and behaviour: cognition, emotion, personality, social life and development, taught through theory, laboratory sessions and experimental design.",
-    href: live("/bhs/departments/psychology.html"),
+    href: "/bhs/departments/psychology",
   },
   {
     id: "clinical", name: "Clinical Psychology",
     text: "Evaluation, diagnosis and therapy for people of every age. The department trains students in assessment and in cognitive-behavioural, psychoanalytic and family approaches.",
-    href: live("/bhs/departments/clinical-psychology.html"),
+    href: "/bhs/departments/clinical-psychology",
   },
   {
     id: "cognitive", name: "Cognitive Sciences",
     text: "Established in 2024, where psychology meets neuroscience, computing and artificial intelligence, with its own laboratory for recording the brain and body at work.",
-    href: live("/bhs/departments/cognitive-sciences.html"),
+    href: "/bhs/departments/cognitive-sciences",
   },
 ] as const;
 
@@ -78,27 +78,27 @@ export const equipment = [
 export const journal = {
   name: "Journal of Contemporary Behavioural and Social Research",
   href: "https://journals.lww.com/jcbsr/Pages/default.aspx",
-  about: live("/bhs/journal.html"),
+  about: "/bhs/journal",
 };
 
 /** Written by students for the faculty’s blog, and alumni quoted on its homepage. Quoted word for word. */
 export const voices = [
-  { quote: "I was no longer just exploring. I was beginning to understand myself.", by: "Vrinda Raheja", who: "B.Sc. (Hons.) Clinical Psychology, on the second year", href: live("/bhs/blogs/somewhere-between-growth-uncertainty-vrindas-journey-sgt-university.html") },
-  { quote: "I can honestly say that I won’t be the same person I am today without the guidance of my faculty advisors, internship supervisors, and seniors.", by: "Neel Setya", who: "B.Sc. Clinical Psychology, after three years", href: live("/bhs/blogs/psychology-student-journey-neel-setya-sgt-university.html") },
+  { quote: "I was no longer just exploring. I was beginning to understand myself.", by: "Vrinda Raheja", who: "B.Sc. (Hons.) Clinical Psychology, on the second year", href: "/bhs/blogs/somewhere-between-growth-uncertainty-vrindas-journey-sgt-university" },
+  { quote: "I can honestly say that I won’t be the same person I am today without the guidance of my faculty advisors, internship supervisors, and seniors.", by: "Neel Setya", who: "B.Sc. Clinical Psychology, after three years", href: "/bhs/blogs/psychology-student-journey-neel-setya-sgt-university" },
   { quote: "I had a name but not a sense of who I was; SGT helped me develop that sense by defining me as a psychologist.", by: "Richa Dhingra", who: "Alumna, Army Hospital Research and Referral" },
 ];
 
 export const events = [
-  { date: "9 July 2026", title: "School Mental Health Conclave 2026", text: "With Expressions India, at the India Habitat Centre, New Delhi.", href: live("/bhs/events/school-mental-health-conclave-2026.html") },
-  { date: "10 September 2025", title: "World Suicide Prevention Day", text: "An awareness rally and street plays across the campus, from E Block to A Block.", href: live("/bhs/events/world-suicide-prevention-day.html") },
-  { date: "August 2025", title: "National Debate Competition", text: "“Robotics: Science of Precision vs Human Emotion”, argued over four sessions.", href: live("/bhs/events/national-debate-competition.html") },
-  { date: "9 April 2025", title: "Applications of Trauma-Informed Therapy", text: "A workshop with the PSYCA academic club.", href: live("/bhs/events/applications-of-trauma-informed-therapy.html") },
-  { date: "16 to 19 September 2024", title: "Holistic Health, international conference", text: "The faculty’s tenth anniversary, with speakers from India and abroad.", href: live("/bhs/events/international-conference-hherw2024.html") },
+  { date: "9 July 2026", title: "School Mental Health Conclave 2026", text: "With Expressions India, at the India Habitat Centre, New Delhi.", href: "/bhs/events/school-mental-health-conclave-2026" },
+  { date: "10 September 2025", title: "World Suicide Prevention Day", text: "An awareness rally and street plays across the campus, from E Block to A Block.", href: "/bhs/events/world-suicide-prevention-day" },
+  { date: "August 2025", title: "National Debate Competition", text: "“Robotics: Science of Precision vs Human Emotion”, argued over four sessions.", href: "/bhs/events/national-debate-competition" },
+  { date: "9 April 2025", title: "Applications of Trauma-Informed Therapy", text: "A workshop with the PSYCA academic club.", href: "/bhs/events/applications-of-trauma-informed-therapy" },
+  { date: "16 to 19 September 2024", title: "Holistic Health, international conference", text: "The faculty’s tenth anniversary, with speakers from India and abroad.", href: "/bhs/events/international-conference-hherw2024" },
 ];
 export const lead = {
   date: "December 2025", title: "Five days inside the family system",
   text: "An international workshop on Family Therapy: Systemic and Integrative Approach. Participants worked through genograms, family life cycles and narrative therapy, then practised interviewing in role play.",
-  href: live("/bhs/events/family-therapy.html"),
+  href: "/bhs/events/family-therapy",
 };
 
 /** The placement logos on the faculty’s own page. Two more it lists, CIMBS and PALS, have no working picture there. */
@@ -125,10 +125,12 @@ export const links = {
   scholarships: live("/about/docs/scholarship-policy-2026-27-I.pdf"),
   cuet: live("/admissions/cuet-counseling-guidelines.html"),
   contact: live("/contact-us.html"),
-  dean: live("/bhs/meet-the-dean.html"),
-  events: live("/bhs/events/index.html"),
-  blogs: live("/bhs/blogs/index.html"),
-  phd: live("/bhs/programmes/phd-in-clinical-counseling-psychology.html"),
-  directory: live("/bhs/about.html"),
+  dean: "/bhs/meet-the-dean",
+  events: "/bhs/events",
+  blogs: "/bhs/blogs",
+  phd: "/bhs/programmes/phd-in-clinical-counseling-psychology",
+  directory: "/bhs/our-team",
+  programmes: "/bhs/programmes",
+  journal: "/bhs/journal",
   library: live("/about/library.html"),
 };

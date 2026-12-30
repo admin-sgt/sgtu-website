@@ -1,0 +1,159 @@
+---
+/** One department: its design in painted blocks, what it teaches, the questions it asks, and its people. blocks.ts renders the blocks. */
+import { getImage } from "astro:assets";
+import Shell from "@/behavioural/Shell.astro";
+import Crumbs from "@/behavioural/parts/Crumbs.astro";
+import Faces from "@/behavioural/parts/Faces.astro";
+import Folder from "@/behavioural/parts/Folder.astro";
+import Trace from "@/behavioural/parts/Trace.astro";
+import { designs } from "@/behavioural/blocks-designs";
+import { cases, departments, links } from "@/behavioural/content";
+import { inDepartment } from "@/behavioural/pages";
+import { pic } from "@/behavioural/pic";
+import { team } from "@/behavioural/team";
+
+const more = {
+  psychology: {
+    lede: "The scientific study of the mind, and of how it shapes what people do.",
+    about: ["Psychology looks at cognition, emotion, perception, personality and the way people grow. The department teaches the theories, then asks you to test them: in laboratory sessions, in experiments you design yourself, and in research.", "Courses cover abnormal, cognitive, social and developmental psychology, with experimental design and data analysis. Critical thinking and ethics run through all of them."],
+    fields: ["Cognition", "Emotion", "Personality", "Social life", "Development", "Disorders", "Experimental design"],
+    trace: { title: "Theory you can put to the test", photo: "practice/bench", alt: "Two students use a depth perception apparatus on a bench", points: ["Laboratory sessions with the instruments of experimental psychology", "Research projects of your own", "Psychological testing and assessment"] },
+  },
+  clinical: {
+    lede: "How to assess, understand and treat the difficulties people live with.",
+    about: ["Clinical psychology is about evaluation, diagnosis and therapy. Clinical psychologists see children, teenagers, adults and older people, in hospitals, clinics, schools and offices, and their research helps to find better treatments.", "The department teaches the courses recognised by the Rehabilitation Council of India. Its students learn cognitive-behavioural, psychoanalytic and family approaches, and use them under supervision."],
+    fields: ["Assessment", "Diagnosis", "Cognitive-behavioural therapy", "Psychoanalytic therapy", "Family therapy", "Rehabilitation", "Research"],
+    trace: { title: "Training that meets the council’s standard", photo: "practice/models", alt: "Students gather around anatomical models of the head and brain", points: ["Supervised clinical work with people of every age", "Rotations through in-patient and out-patient departments", "Case conferences, supervision and community outreach"] },
+  },
+  cognitive: {
+    lede: "Established in 2024, where psychology meets neuroscience, computing and artificial intelligence.",
+    about: ["The department teaches two degrees, the B.Sc. (Hons. with Research) and the M.Sc. in Cognitive Science, and runs a laboratory for recording the brain and the body at work.", "It works closely with Psychology and Clinical Psychology, so an experiment on attention can meet a question from the clinic."],
+    fields: ["Electroencephalography", "Biofeedback", "Psycho-feedback", "Physiological measures", "Audiometry", "Critical flicker fusion", "E-Prime with Chronos"],
+    trace: { title: "A laboratory for watching thought", photo: "photos/cognitive-lab", alt: "A student is guided by another at the cognitive laboratory’s test equipment", points: ["Electroencephalography records the brain’s electrical activity", "Biofeedback and physiological measures follow the body", "E-Prime with Chronos runs and times each experiment"] },
+  },
+} as const;
+export const getStaticPaths = () => departments.map((d) => ({ params: { slug: d.href.split("/").pop()! }, props: { d } }));
+type Props = { d: (typeof departments)[number] };
+const { d } = Astro.props;
+const m = more[d.id];
+const wood = (await getImage({ src: pic("materials/wood"), format: "webp", quality: 74 })).src;
+const list = inDepartment(d.id), people = team.filter((p) => p.department === d.name);
+const corner: Record<string, string> = { a: "0,0 1,0 0,1", b: "0,0 1,0 1,1", c: "1,0 1,1 0,1", d: "0,0 1,1 0,1" };
+const others = departments.filter((x) => x.id !== d.id);
+const about = [{ "@type": "Organization", name: `Department of ${d.name}`, url: new URL(d.href, Astro.site).href, description: d.text, parentOrganization: { "@id": `${new URL("/bhs", Astro.site).href}#faculty` } }];
+---
+<Shell title={`Department of ${d.name}`} description={`${m.lede} ${m.about[0]}`.slice(0, 300)} path={d.href} within="departments" photo={pic(m.trace.photo)} alt={m.trace.alt} about={about}>
+  <header class="hero" data-dep={d.id}>
+    <img class="wood" src={wood} alt="" />
+    <div class="sheet paper" data-aia-avoid>
+      <Crumbs />
+      <h1><span>Department of</span> {d.name}</h1>
+      <p class="lede">{m.lede}</p>
+      {m.about.map((t) => <p>{t}</p>)}
+      <p class="doors"><a class="button" href="#programmes">See its programmes</a><a class="button line" href="#people">Meet its people</a></p>
+    </div>
+    <div class="set">
+      <svg viewBox="-0.12 -0.12 3.24 3.24" aria-hidden="true" data-flat>{[...designs[d.id]].map((k, n) => <g transform={`translate(${n % 3} ${Math.floor(n / 3)})`}><rect width="1.01" height="1.01" class={k === "r" ? "red" : "white"} />{corner[k] && <polygon points={corner[k]} class="red" />}</g>)}</svg>
+      <canvas data-cubes aria-hidden="true"></canvas>
+      <p class="hint" data-hint hidden>Turn a block yourself. <button type="button" data-solve hidden>Put them back</button></p>
+    </div>
+  </header>
+
+  <ul class="fields" aria-label={d.id === "cognitive" ? "In the laboratory" : "What it covers"}>{m.fields.map((f) => <li>{f}</li>)}</ul>
+
+  <section class="asks band" aria-labelledby="asks-title">
+    <h2 class="title" id="asks-title">What {d.name} asks</h2>
+    <p class="lede">Three ordinary situations, and the question this department would begin with.</p>
+    <ol>{cases.map((c) => <li class="paper" data-see><p class="say">{c.say}</p><p class="q">{c[d.id]}</p></li>)}</ol>
+  </section>
+
+  <Trace title={m.trace.title} photo={m.trace.photo} alt={m.trace.alt} points={[...m.trace.points]} />
+
+  <section class="courses band" id="programmes" aria-labelledby="courses-title">
+    <header><h2 class="title" id="courses-title">Programmes</h2><p><a class="link" href={links.programmes}>All twelve</a></p></header>
+    <ul class={`n${list.length}`}>{list.map((p, i) => <li data-see><Folder p={p} at={i} /></li>)}</ul>
+  </section>
+
+  <section class="people band" id="people" aria-labelledby="people-title">
+    <header><h2 class="title" id="people-title">Who teaches here</h2><p><a class="link" href={links.directory}>Everyone in the faculty</a></p></header>
+    <Faces people={people} />
+  </section>
+
+  <nav class="next band" aria-label="The other departments">
+    {others.map((o) => (
+      <a href={o.href}>
+        <svg viewBox="-0.12 -0.12 3.24 3.24" aria-hidden="true">{[...designs[o.id]].map((k, n) => <g transform={`translate(${n % 3} ${Math.floor(n / 3)})`}><rect width="1.01" height="1.01" class={k === "r" ? "red" : "white"} />{corner[k] && <polygon points={corner[k]} class="red" />}</g>)}</svg>
+        <span><span class="soft">Department of</span><b class="head">{o.name}</b></span>
+      </a>
+    ))}
+  </nav>
+</Shell>
+
+<script>import "@/behavioural/parts/reveal";</script>
+<script>
+  import { heavy } from "@/scripts/slow";
+  const root = document.querySelector<HTMLElement>("[data-dep]")!, name = root.dataset.dep!;
+  const canvas = root.querySelector("canvas")!, hint = root.querySelector<HTMLElement>("[data-hint]")!, solve = root.querySelector<HTMLButtonElement>("[data-solve]")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The printed design stands in until the blocks are ready, and stays if they cannot be drawn.
+  heavy(() => import("@/behavioural/blocks")).then(({ makeBlocks }) => {
+    const blocks = makeBlocks(canvas, () => { solve.hidden = false; }, (lost) => root.classList.toggle("ready", !lost));
+    blocks.show(still ? name : name === "psychology" ? "cognitive" : "psychology", true);
+    root.classList.add("ready"); hint.hidden = false;
+    if (!still) setTimeout(() => blocks.show(name), 900);
+    solve.addEventListener("click", () => { blocks.show(name, still); solve.hidden = true; });
+  }).catch(() => {});
+</script>
+
+<style>
+  .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); min-height: var(--room); background: #8b5a38; }
+  .wood { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+  .hero .sheet { display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; margin: clamp(1.5rem, 3vw, 3.25rem) 0 clamp(1.5rem, 3vw, 3.25rem) var(--g); padding: clamp(1.5rem, 3.2vw, 3.5rem); }
+  h1 { font: 400 clamp(2.75rem, 1.4rem + 4.2vw, 5.75rem) / 0.97 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  h1 span { display: block; margin-bottom: 0.6rem; font: 400 clamp(1.25rem, 1.6vw, 1.625rem) / 1.2 var(--display); letter-spacing: 0; color: var(--leather); }
+  .set { position: relative; display: grid; place-items: center; min-height: 30rem; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; }
+  .set svg { width: min(62%, 30rem); rotate: -3deg; background: #fff; box-shadow: 0 1.6rem 2rem -0.6rem #2a0f05b3; }
+  .ready canvas { opacity: 1; } .ready .set svg { visibility: hidden; }
+  .red { fill: #b3301a; } .white { fill: #f7f1e6; }
+  .hint { position: absolute; left: 1.5rem; bottom: 1.5rem; padding: 0.4rem 0.9rem; background: var(--ink); color: #fff; font-weight: 600; --focus: #fff; }
+  .hint button { min-height: 2rem; text-decoration: underline; text-underline-offset: 0.2em; }
+
+  /* A strip of printed labels under the table's edge. */
+  .fields { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 0.9rem; padding: 1.4rem var(--g); background: var(--ink); }
+  .fields li { padding: 0.5rem 1rem 0.4rem; background: var(--card); font: 700 1.0625rem / 1.2 var(--typed); box-shadow: inset 0.3rem 0 0 var(--leather); }
+  .fields li:nth-child(even) { rotate: 0.7deg; } .fields li:nth-child(3n) { rotate: -0.8deg; }
+
+  .asks { background: linear-gradient(#efe9e1, #e4dace); }
+  .asks .lede { margin-top: 0.8rem; }
+  .asks ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.2vw, 2.25rem); margin-top: clamp(1.75rem, 3vw, 3rem); }
+  .asks li { display: grid; align-content: start; gap: 1.1rem; padding: 1.4rem clamp(1.1rem, 2vw, 2rem) 2rem; background: linear-gradient(#0000 0 100%), var(--card); }
+  .asks li:nth-child(1) { rotate: -0.8deg; } .asks li:nth-child(2) { rotate: 0.6deg; margin-top: 1.2rem; } .asks li:nth-child(3) { rotate: -0.4deg; }
+  .say { padding-bottom: 0.9rem; border-bottom: 2px solid #a83d1f80; font: 400 1.125rem / 1.3 var(--typed); }
+  .q { font: 400 clamp(1.375rem, 1.1rem + 1vw, 2rem) / 1.2 var(--display); letter-spacing: -0.01em; text-wrap: pretty; }
+
+  :is(.courses, .people) header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; margin-bottom: clamp(1.75rem, 3vw, 3rem); }
+  .courses { background: linear-gradient(#cfc8bc, #dcd6cb 60%, #c6beb0); }
+  .courses ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem clamp(1.1rem, 2.4vw, 2.5rem); }
+  .courses .n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .courses .n2 { grid-template-columns: repeat(2, minmax(0, 27rem)); }
+  .people { background: radial-gradient(60rem 34rem at 20% 8%, #34636d, #1f434c 62%, #193840); }
+  .people header { color: #fff; --focus: #fff; } .people .link:hover { color: var(--lamp); }
+
+  .next { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); padding-block: clamp(2.5rem, 4vw, 4rem); background: var(--card); }
+  .next a { display: grid; grid-template-columns: clamp(5rem, 9vw, 9rem) 1fr; gap: clamp(1rem, 2vw, 2rem); align-items: center; text-decoration: none; }
+  .next svg { width: 100%; background: #fff; box-shadow: 0 1px 3px #0004, 0 0.8rem 1.1rem -0.5rem #1d141780; transition: rotate 0.4s var(--ease), translate 0.4s var(--ease); }
+  .next a:hover svg { rotate: -4deg; translate: 0 -0.3rem; } .next a:hover b { color: var(--leather); }
+  .next b { display: block; }
+
+  @media (prefers-reduced-motion: no-preference) { .hero .sheet { animation: lay 0.8s var(--ease) both; } @keyframes lay { from { translate: 0 2.5rem; rotate: -1.4deg; opacity: 0; } } }
+  @media (max-width: 90rem) { .courses .n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 61.99rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .hero .sheet { margin: 0 var(--g) var(--g); }
+    .set { order: -1; min-height: 0; height: min(86vw, 52svh); }
+    .hint { bottom: 0.5rem; }
+    .asks ol { grid-template-columns: minmax(0, 1fr); } .asks li:nth-child(2) { margin-top: 0; }
+    .courses ul { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 47.99rem) { .courses ul, .courses .n2, .courses .n4, .next { grid-template-columns: minmax(0, 1fr); } }
+</style>

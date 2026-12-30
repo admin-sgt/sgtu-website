@@ -5,13 +5,14 @@
  */
 import commissioner from "@fontsource-variable/commissioner/files/commissioner-latin-wght-normal.woff2?url";
 import Base from "@/layouts/Base.astro";
+import { describe, headline } from "@/lib/school-schema";
 import Subheader from "./Subheader.astro";
 import "./agriculture.css";
 
-type Props = { title: string; description: string; path: string; /** On an inner page, the homepage section it belongs to. */ within?: string };
-const { title, description, path, within } = Astro.props;
+type Props = { title: string; description: string; path: string; /** On an inner page, the homepage section it belongs to. */ within?: string; /** A news story or a blog post. */ article?: boolean };
+const { title, description, path, within, article = false } = Astro.props;
 ---
-<Base title={title} description={description} path={path} noindex={false}>
+<Base title={headline(title, "Agricultural Sciences")} description={describe(description, "Faculty of Agricultural Sciences")} path={path} type={article ? "article" : "website"} noindex={false}>
   <Fragment slot="head">
     <link rel="preload" as="font" type="font/woff2" href={commissioner} crossorigin />
     <slot name="head" />

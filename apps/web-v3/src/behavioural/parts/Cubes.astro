@@ -1,0 +1,60 @@
+---
+/**
+ * The subjects of a course, painted on the blocks of the block design test. Each block starts with a
+ * pattern showing and turns over to its subject; spare blocks keep their pattern and fill the tray.
+ */
+type Props = { subjects: string[] };
+const { subjects } = Astro.props;
+const columns = 4;
+const spare = (columns - ((subjects.length + 1) % columns)) % columns + 1;
+/** Spread the spare blocks through the tray, away from its first place. */
+const total = subjects.length + spare;
+const gaps = new Set(Array.from({ length: spare }, (_, i) => Math.min(total - 1, Math.round(((i + 1) * total) / (spare + 0.35)) - 1)));
+let next = 0;
+const tray = Array.from({ length: total }, (_, i) => (gaps.has(i) || next >= subjects.length ? null : subjects[next++]));
+while (next < subjects.length) tray[tray.indexOf(null)] = subjects[next++];
+---
+<div class="tray" data-tray>
+  <ul>
+    {tray.map((s, i) => (
+      <li class:list={["cube", `k${(i * 5 + Math.floor(i / columns)) % 4}`, `c${(i + Math.floor(i / columns)) % 2}`, { spare: !s }]} aria-hidden={s ? undefined : "true"}>
+        <span class="turn"><span class="side pattern" aria-hidden="true"></span>{s && <span class="side name">{s}</span>}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  /* An oak tray, lined with felt. */
+  .tray { padding: clamp(0.6rem, 1.1vw, 1.1rem); border: clamp(0.6rem, 1.1vw, 1.1rem) solid #b98a55; border-color: #d6aa73 #a87642 #8a5d31 #c08f59; border-radius: 0.3rem; background: #3b221a; box-shadow: inset 0 0.6rem 1.2rem #000a, 0 2px 3px #0005, 0 2rem 2.6rem -0.8rem #1d1417a6; }
+  ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.25rem, 0.45vw, 0.45rem); }
+  .cube { aspect-ratio: 1; perspective: 50rem; }
+  .turn { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.9s cubic-bezier(0.4, 0.1, 0.2, 1.15); transition-delay: calc(var(--d, 0) * 70ms); }
+  .side { position: absolute; inset: 0; border-radius: 0.28rem; backface-visibility: hidden; box-shadow: inset 0 0.18rem 0.15rem #ffffff59, inset 0 -0.25rem 0.2rem #0000004d, inset 0.12rem 0 0.12rem #ffffff33, 0 0.4rem 0.5rem #0009; }
+  .pattern { --a: #b3301a; --b: #f2eadb; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50.4%); }
+  .k1 .pattern { background: linear-gradient(225deg, var(--a) 50%, var(--b) 50.4%); }
+  .k2 .pattern { background: linear-gradient(45deg, var(--a) 50%, var(--b) 50.4%); }
+  .k3 .pattern { background: linear-gradient(315deg, var(--a) 50%, var(--b) 50.4%); }
+  .name { display: flex; align-items: end; padding: 0.7rem 0.7rem 0.8rem; background: repeating-linear-gradient(3deg, #0000 0 5px, #6b1e0c14 5px 6px), #f2eadb; color: #4b160a; font: 400 clamp(1.0625rem, 1.32vw, 1.4375rem) / 1.08 var(--display); letter-spacing: -0.01em; hyphens: manual; overflow-wrap: break-word; transform: rotateY(180deg); }
+  .c0 .name { background: repeating-linear-gradient(3deg, #0000 0 5px, #3a0a0024 5px 6px), #b3301a; color: #fff; }
+  .cube:not(.spare) .turn { transform: rotateY(180deg); }
+  .hold .cube:not(.spare) .turn { transform: none; }
+  .cube:not(.spare):hover .turn { transform: rotateY(180deg) translateZ(1.2rem); transition-delay: 0s; }
+  @media (max-width: 75rem) and (min-width: 62rem) { .name { font-size: 1rem; padding: 0.5rem; } }
+  @media (max-width: 47.99rem) {
+    ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cube { aspect-ratio: 1.55; }
+    .spare { display: none; }
+    .cube:not(.spare):last-child:nth-child(odd) { grid-column: auto; }
+  }
+</style>
+
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll<HTMLElement>("[data-tray]").forEach((t) => {
+    t.querySelectorAll<HTMLElement>(".turn").forEach((x, i) => x.style.setProperty("--d", String(i)));
+    if (still || t.getBoundingClientRect().top < innerHeight * 0.7) return;
+    t.classList.add("hold");
+    new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); t.classList.remove("hold"); } }, { threshold: 0.35 }).observe(t);
+  });
+</script>

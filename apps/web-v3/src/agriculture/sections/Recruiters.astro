@@ -34,7 +34,7 @@ const items = partners.flatMap((partner, i) => [
               <svg viewBox="-10 -10 20 20" width="17" aria-hidden="true">
                 {Array.from({ length: 8 }, (_, i) => <ellipse transform={`rotate(${i * 45})`} cy="-5.7" rx="1.8" ry="4" />)}
               </svg>
-              {m.src && <Image src={m.src} alt={m.emblem ? "" : m.name} width={m.src.width} height={m.src.height} loading="eager" />}
+              {m.src && <Image src={m.src} alt={m.emblem ? "" : m.name} width={m.src.width} height={m.src.height} loading="eager" fetchpriority="low" />}
               {(m.emblem || !m.src) && <span>{m.name}</span>}
             </li>
           ))}

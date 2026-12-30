@@ -2,13 +2,14 @@
 export function pass(band: HTMLElement) {
   const run = band.firstElementChild as HTMLElement, row = run.firstElementChild as HTMLElement;
   const speed = Number(band.dataset.speed);
-  let x = 0, length = 0, pace = 0, throwing = 0, last = 0, frame = 0, short = false, seen = false, over = false, down = false, moved = 0, from = 0, at = 0;
+  let x = 0, length = 0, pace = 0, throwing = 0, last = 0, frame = 0, short = false, seen = false, over = false, down = false, moved = 0, from = 0, at = 0, near = false;
 
   const place = () => { x = short ? 0 : ((x % length) + length) % length; run.style.transform = `translate3d(${-x}px,0,0)`; };
+  // The copies are made as the row comes near: a copied picture is fetched at once, however far away it is.
   const fit = () => {
     band.classList.remove("short"); length = row.offsetWidth;
     short = length < band.clientWidth; band.classList.toggle("short", short); // a few people, after a choice: they stand still
-    const need = short ? 1 : Math.ceil(band.clientWidth / length) + 1;
+    const need = short || !near ? 1 : Math.ceil(band.clientWidth / length) + 1;
     while (run.children.length > need) run.lastElementChild!.remove();
     while (run.children.length < need) {
       const copy = row.cloneNode(true) as HTMLElement; copy.setAttribute("aria-hidden", "true");
@@ -29,7 +30,7 @@ export function pass(band: HTMLElement) {
   new ResizeObserver(fit).observe(band);
   band.addEventListener("refit", () => { while (run.children.length > 1) run.lastElementChild!.remove(); x = throwing = 0; fit(); wake(); });
   new IntersectionObserver(([e]) => { seen = e!.isIntersecting; last = 0; wake(); }).observe(band);
-  new IntersectionObserver(([e], o) => { if (e!.isIntersecting) { o.disconnect(); run.querySelectorAll("img").forEach((i) => { i.loading = "eager"; }); } }, { rootMargin: "800px" }).observe(band);
+  new IntersectionObserver(([e], o) => { if (e!.isIntersecting) { o.disconnect(); near = true; fit(); run.querySelectorAll("img").forEach((i) => { i.loading = "eager"; }); } }, { rootMargin: "800px" }).observe(band);
 
   // It waits under a mouse so it can be read, and can be dragged, swiped or stepped along by hand.
   band.addEventListener("pointerenter", (e) => { over = e.pointerType === "mouse"; }); band.addEventListener("pointerleave", () => { over = false; });

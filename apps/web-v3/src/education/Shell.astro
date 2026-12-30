@@ -5,6 +5,7 @@
  */
 import eczar from "@fontsource-variable/eczar/files/eczar-latin-wght-normal.woff2?url";
 import Base from "@/layouts/Base.astro";
+import { describe, headline } from "@/lib/school-schema";
 import Subheader from "./Subheader.astro";
 import "./education.css";
 
@@ -12,10 +13,12 @@ type Props = {
   title: string; description: string; path: string; noindex?: boolean;
   /** On the school's inner pages: the homepage section this page belongs to. */
   within?: string;
+  /** A news story. */
+  article?: boolean;
 };
-const { title, description, path, within, noindex = false } = Astro.props;
+const { title, description, path, within, noindex = false, article = false } = Astro.props;
 ---
-<Base title={title} description={description} path={path} noindex={noindex}>
+<Base title={headline(title, "School of Education")} description={describe(description, "School of Education")} path={path} type={article ? "article" : "website"} noindex={noindex}>
   <Fragment slot="head">
     <link rel="preload" as="font" type="font/woff2" href={eczar} crossorigin />
     <slot name="head" />

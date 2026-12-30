@@ -1,0 +1,62 @@
+---
+import Image from "@/components/Photo.astro";
+import Shell from "@/physiotherapy/Shell.astro";
+import Passing from "@/physiotherapy/Passing.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import { path } from "@/physiotherapy/content";
+import { all } from "@/physiotherapy/data/courses";
+import { units } from "@/physiotherapy/data/wards";
+import { stories } from "@/physiotherapy/data/stories";
+import { team } from "@/physiotherapy/data/profiles";
+import { pic } from "@/physiotherapy/pic";
+import { steps, vw } from "@/lib/steps";
+const facts = [{ n: "2013", t: "the year the faculty opened", href: "" }, { n: "800+", t: "beds at SGT Hospital, where students train", href: "" }, { n: String(units.length), t: "departments, each with its own MPT", href: `${path}/departments` }, { n: String(team.length), t: "faculty members", href: `${path}/our-team` }];
+const places = [
+  { id: "spine-model", h: "In the laboratory", p: "Anatomy in the hand, then on a volunteer’s back.", alt: "Students compare a model spine with the back of a volunteer lying on a treatment table" },
+  { id: "ward", h: "On the ward", p: "Clinical training at SGT Hospital, and practice on simulators first.", alt: "Students stand around a simulated intensive care bed" },
+  { id: "village-hands", h: "In the village", p: "Health camps and rehabilitation at home, across Gurugram’s villages.", alt: "A therapist guides a woman through an arm exercise" },
+  { id: "ringside", h: "At the mat", p: "Care for athletes, while the competition goes on.", alt: "Two physiotherapy students attend to a kickboxer beside a competition mat" },
+];
+---
+<Shell title="About the faculty" description="The Faculty of Physiotherapy at SGT University opened in 2013. Six departments, 26 faculty members and clinical training at the 800+ bed SGT Hospital, Gurugram." path={`${path}/about`} photo={pic("photo/about-lab")} alt="Students in white coats around a treadmill">
+  <section class="top on-drape" aria-labelledby="page-title">
+    <figure><Image src={pic("photo/about-lab")} alt="Six students in white coats stand round the console of a treadmill" widths={steps(800, 1400)} sizes="(min-width: 80rem) 105vw, 129vw" loading="eager" fetchpriority="high" /></figure>
+    <div class="say"><Crumbs /><h1 id="page-title">Teaching people to move again, since 2013</h1></div>
+  </section>
+  <section class="story on-sheet" aria-label="The faculty">
+    <p class="big">The faculty opened in 2013 and trains physiotherapists from their first year to a doctorate.</p>
+    <div><p>It offers the Bachelor of Physiotherapy, the Master of Physiotherapy in six specialisations and the Ph.D., with newer programmes in sports science and strength and conditioning.</p><p>Clinical training is given at SGT Hospital, a multi-specialty hospital of more than 800 beds. Laboratories and research facilities are open to undergraduate and postgraduate students alike. The faculty is a member of the Haryana State Council of Physiotherapy.</p></div>
+  </section>
+  <section class="figures on-clot" aria-label="The faculty in figures"><ul>{facts.map((f) => <li><strong>{f.n}</strong>{f.href ? <a class="go" href={f.href}>{f.t}</a> : <span>{f.t}</span>}</li>)}</ul></section>
+  <section class="places on-plaster" aria-labelledby="places-title">
+    <h2 class="title" id="places-title">Four places you will learn</h2>
+    <ul>{places.map((p) => <li><Image src={pic(`photo/${p.id}`)} alt={p.alt} widths={steps(600, 1000)} sizes="(min-width: 48rem) 50vw, 100vw" /><div><h3>{p.h}</h3><p>{p.p}</p></div></li>)}</ul>
+  </section>
+  <section class="study on-drape" aria-labelledby="study-title">
+    <header><h2 class="title" id="study-title">What we teach</h2><a class="go" href={`${path}/programmes`}>Compare programmes</a></header>
+    <Passing label="Programmes" speed={44}><ul>{all.map((c) => <li><a href={c.href}><Image src={pic(`render/dept-${c.model}-still`)} alt="" widths={steps(300, 600)} sizes="(min-width: 40rem) 15rem, 45vw" draggable="false" /><strong>{c.degree}</strong><span>{c.subject}</span></a></li>)}</ul></Passing>
+  </section>
+  <section class="now on-sheet" aria-labelledby="now-title">
+    <header><h2 class="title" id="now-title">Lately</h2><a class="go" href={`${path}/news-and-events`}>All news and events</a></header>
+    <ul>{stories.filter((s) => !s.photo!.poster).slice(0, 3).map((s) => <li><a href={s.href}><Image src={s.photo!.src} alt={s.photo!.alt} widths={steps(500, 900)} sizes={`(min-width: 48rem) ${vw(s.photo!.src, 29, 1.5)}, ${vw(s.photo!.src, 90, 1.5)}`} /><h3>{s.title}</h3></a><p>{s.when}</p></li>)}</ul>
+  </section>
+  <More anatomy />
+</Shell>
+<style>
+  .top { position: relative; display: grid; } figure { overflow: hidden; } figure :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .say { padding: 1.25rem var(--g) 1.75rem; } h1 { max-width: 10em; margin-top: 0.6rem; font: 500 clamp(2.4rem, 1.2rem + 4.6vw, 5.8rem) / 1 var(--display); letter-spacing: -0.045em; text-wrap: balance; }
+  .story { display: grid; gap: 1.25rem var(--gap); padding: clamp(2.25rem, 4vw, 3.5rem) var(--g); } .big { font: 480 clamp(1.6rem, 1.1rem + 2vw, 3rem) / 1.15 var(--display); letter-spacing: -0.03em; text-wrap: balance; } .story div { display: grid; gap: 1rem; align-content: start; } .story div p { max-width: 38em; }
+  .figures { padding: 1.5rem var(--g) 1.75rem; } .figures ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem var(--gap); } .figures strong { display: block; font: 480 clamp(2.8rem, 1.6rem + 4.4vw, 6.4rem) / 1 var(--display); letter-spacing: -0.055em; font-variant-numeric: lining-nums; } .figures :is(a, span) { display: block; max-width: 15em; margin-top: 0.4rem; line-height: 1.35; font-weight: 400; } .figures span { color: var(--soft); }
+  .places { padding-block: clamp(2.25rem, 4vw, 3.5rem) 0; } .places .title { margin-bottom: 1.5rem; padding-inline: var(--g); } .places ul { display: grid; } .places li { position: relative; overflow: hidden; } .places li :global(img) { width: 100%; height: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 1.2s var(--ease); } .places li:hover :global(img) { transform: scale(1.04); }
+  .places li div { position: absolute; left: 0; bottom: 0; max-width: min(26rem, 92%); padding: 0.9rem 1.25rem 0.9rem var(--g); background: var(--plaster); } .places h3 { font: 500 clamp(1.4rem, 1.1rem + 1vw, 2.1rem) / 1.1 var(--display); letter-spacing: -0.03em; } .places p { margin-top: 0.25rem; font-size: 1rem; line-height: 1.4; }
+  .study, .now { padding-block: clamp(2.25rem, 4vw, 3.5rem); } header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; margin-bottom: 1.1rem; padding-inline: var(--g); } header .title { margin-right: auto; font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.9rem); }
+  .study li { width: clamp(11rem, 16vw, 15rem); } .study li a { display: block; text-decoration: none; line-height: 1.35; } .study li :global(img) { width: 100%; height: clamp(11rem, 17vw, 17rem); object-fit: contain; } .study strong { display: block; margin-top: 0.6rem; font: 500 1.9rem / 1.15 var(--display); letter-spacing: -0.035em; } .study li span { color: var(--soft); } .study a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; }
+  .now ul { display: grid; gap: 1.5rem var(--gap); padding-inline: var(--g); } .now li a { text-decoration: none; } .now li :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; } .now h3 { margin-top: 0.8rem; font: 560 1.4rem / 1.2 var(--display); letter-spacing: -0.02em; } .now a:hover h3 { text-decoration: underline; } .now li p { color: var(--soft); font-size: 1rem; }
+  @media (min-width: 48rem) { .figures ul { grid-template-columns: repeat(4, 1fr); } .places ul { grid-template-columns: 1fr 1fr; } .now ul { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 64rem) {
+    .top { min-height: min(calc(var(--room) - 1rem), 50rem); } figure { position: absolute; inset: 0; } figure :global(img) { height: 100%; aspect-ratio: auto; object-position: 50% 30%; } .say { position: relative; align-self: end; justify-self: start; max-width: 58vw; padding: 1.25rem 3rem 1.75rem var(--g); background: var(--drape); }
+    .story { grid-template-columns: 7fr 5fr; column-gap: 6vw; } .places li :global(img) { aspect-ratio: 16 / 9; } .places li:nth-child(even) div { padding-left: 1.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .places li :global(img) { transition: none; } }
+</style>

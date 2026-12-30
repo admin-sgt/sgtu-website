@@ -19,7 +19,7 @@ import { volumes } from "../content";
         <div class="stand"><button type="button" class="spine" aria-expanded={i === 0 ? "true" : "false"} aria-controls={`volume-${v.id}`}><span class="label">{v.spine}</span><span class="sign" aria-hidden="true"></span></button></div>
         <div class="page on-cloth" id={`volume-${v.id}`}>
           <div class="leaf">
-            {v.photo && <Picture {...photoOptions(v.photo, [440, 800, 1280])} sizes="(min-width: 60rem) 40rem, 92vw" alt={v.alt ?? ""} />}
+            {v.photo && <Picture {...photoOptions(v.photo, [440, 800, 1280])} sizes={v.photo.width / v.photo.height > 1.65 ? "(min-width: 60rem) 61rem, 74vw" : "(min-width: 60rem) 52rem, 70vw"} alt={v.alt ?? ""} />}
             <div class="text">
               <h3 class="title">{v.title}</h3>
               <p>{v.text}</p>

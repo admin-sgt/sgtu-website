@@ -1,8 +1,9 @@
 ---
 /** Three stories with photographs, then the rest as a list. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { blogsUrl, news, newsUrl } from "../content";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 const seen = news.filter((n) => n.image), rest = news.filter((n) => !n.image);
 ---
 <section class="news on-coat band" id="news" aria-labelledby="news-title">
@@ -13,7 +14,7 @@ const seen = news.filter((n) => n.image), rest = news.filter((n) => !n.image);
   <div class="grid">
     {seen.map((n) => (
       <a href={n.href}>
-        <figure><Image class="fill" src={pic(`news/${n.image}`)} alt={n.alt ?? ""} widths={[480, 900]} sizes="(min-width: 60rem) 47vw, 100vw" /></figure>
+        <figure><Image class="fill" src={pic(`news/${n.image}`)} alt={n.alt ?? ""} widths={steps(480, 900)} sizes="(min-width: 60rem) 47vw, 100vw" /></figure>
         <time class="small soft" datetime={n.iso}>{n.date}</time>
         <h3 class="head">{n.title}</h3>
         <p>{n.text}</p>

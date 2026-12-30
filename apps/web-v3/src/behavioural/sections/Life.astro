@@ -3,9 +3,10 @@
  * A slide show. The room is dark, one slide is on the screen, and the rest lie in their mounts on
  * the light box below. Choosing a slide drops it into the projector.
  */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { events, lead, links } from "../content";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 const find = (t: string) => events.find((e) => e.title.includes(t))!;
 const slides = [
   { ...lead, src: "photos/family-therapy", alt: "A visiting therapist speaks to participants seated around tables in the family therapy workshop" },
@@ -23,7 +24,7 @@ const conclave = find("Conclave");
   </header>
   <div class="show">
     <div class="screen" data-screen>
-      {slides.map((s, i) => <figure class:list={[{ on: i === 0 }]} data-slide><Image src={pic(s.src)} alt={s.alt} widths={[700, 1200, 1500]} sizes="(max-width: 62rem) 92vw, 64vw" class="fill" /><figcaption><b>{s.title}</b><span class="when">{s.date}</span><span>{s.text}</span><a href={s.href}>More<span class="sr"> about {s.title}</span></a></figcaption></figure>)}
+      {slides.map((s, i) => <figure class:list={[{ on: i === 0 }]} data-slide><Image src={pic(s.src)} alt={s.alt} widths={steps(700, 1200, 1500)} sizes="(max-width: 62rem) 92vw, 64vw" class="fill" /><figcaption><b>{s.title}</b><span class="when">{s.date}</span><span>{s.text}</span><a href={s.href}>More<span class="sr"> about {s.title}</span></a></figcaption></figure>)}
     </div>
   </div>
   <div class="box" role="group" aria-label="Choose a slide">
