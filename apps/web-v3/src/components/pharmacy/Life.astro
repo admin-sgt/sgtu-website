@@ -1,8 +1,7 @@
 ---
 /**
  * News, events and student life: a wall of photographs, large ones and pairs of smaller ones, with the name and the date of the
- * story on each and a panel where a year begins. With a mouse or a trackpad it stands
- * still on the screen and goes by sideways as one scrolls down the page; on a touch screen it is swiped. Under
+ * story on each and a panel where a year begins. It goes by itself, without end; it can be swiped as well. Under
  * it a rod with a node where each year begins, and a ball that shows how far along one is and can be pulled. A photograph
  * opens its story, with every picture there is of it. All of the stories, posters among them, are in the list below.
  */
@@ -39,12 +38,11 @@ const all = [...new Set(stories.map((s) => s.year))].map((y) => ({ year: y, item
 const sizes = "(min-width: 64rem) 56rem, (min-width: 40rem) 37rem, 82vw", small = "(min-width: 64rem) 32rem, 21rem";
 ---
 <div class="life" data-life>
-<div class="life-pin" data-life-pin><div class="life-stay" data-life-stay>
 <div class="in life-head">
   <h2 id={`${b.id}-title`}>{b.title}</h2>
   {b.text && <p>{typeset(b.text)}</p>}
 </div>
-  <ul role="list" class="life-row" data-life-row aria-label="Student life in photographs, newest first" tabindex="0">
+  <div class="life-row" data-life-row role="region" aria-label="Student life in photographs, newest first" tabindex="0"><ul role="list" class="life-wall">
     {first && <li data-large><figure><span class="life-photo"><Photo photo={first} widths={[480, 720, 1080, 1440]} sizes={sizes} /></span><figcaption class="life-word"><b class="life-name">{first.alt}</b></figcaption></figure></li>}
     {wall.map(({ year, own }) => (
       <>
@@ -59,7 +57,7 @@ const sizes = "(min-width: 64rem) 56rem, (min-width: 40rem) 37rem, 82vw", small 
         ))}
       </>
     ))}
-  </ul>
+  </ul></div>
   <div class="in life-foot">
     <button type="button" class="step-go" data-life-go="-1" aria-label="Back along the photographs" hidden><Icon name="arrow-left" size={22} /></button>
     <button type="button" class="step-go" data-life-go="1" aria-label="On along the photographs" hidden><Icon name="arrow-right" size={22} /></button>
@@ -68,7 +66,6 @@ const sizes = "(min-width: 64rem) 56rem, (min-width: 40rem) 37rem, 82vw", small 
       <ol role="list" aria-label="Years">{years.map((y) => <li><a href={`#y-${y}`}>{y}</a></li>)}</ol>
     </div>
   </div>
-</div></div>
   <div class="in life-more">
     <details class="life-all">
       <summary><span>All {stories.length} stories and posters, year by year</span><i aria-hidden="true"></i></summary>

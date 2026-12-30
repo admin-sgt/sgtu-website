@@ -5,7 +5,7 @@ import Shell from "@/pharmacy/Shell.astro";
 import Top from "@/pharmacy/Top.astro";
 import { groups, team } from "@/pharmacy/team";
 ---
-<Shell title="Teachers" name="Teachers" description={`The ${team.length} teachers of the Faculty of Pharmacy at SGT University, Gurugram, with their qualifications, experience, teaching and research.`} path="/pharmacy/our-team" photo={team[0].photo}>
+<Shell title="Teachers" name="Teachers" description={`The ${team.length} teachers of the Faculty of Pharmacy at SGT University, Gurugram, with their qualifications, experience, teaching and research.`} path="/pharmacy/about" photo={team[0].photo}>
   <Top title="Teachers" text={`${team.length} teachers in five departments. Open a name for what each of them teaches and researches.`} />
   {groups.map((g, i) => (
     <section class="staff" aria-labelledby={`staff-${i}`}>
