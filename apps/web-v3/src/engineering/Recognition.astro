@@ -1,0 +1,39 @@
+---
+/** Accreditation and recognition, in one band: the NAAC grade leads, the other marks follow at a readable size. */
+import { Picture } from "astro:assets";
+import aiu from "@/media/engineering/accreditation/aiu.png";
+import iirf from "@/media/engineering/accreditation/iirf.png";
+import iso from "@/media/engineering/accreditation/iso.png";
+import qs from "@/media/engineering/accreditation/qs-i-gauge.png";
+import haryana from "@/media/engineering/accreditation/govt-of-haryana.png";
+import ugc from "@/media/engineering/accreditation/gyan-vigyan-vimuktey.png";
+import naac from "@sgtu/design-system/assets/brand/naac-a-plus.svg?url";
+
+const marks = [
+  { src: ugc, name: "University Grants Commission", h: 104 }, { src: aiu, name: "Association of Indian Universities", h: 104 },
+  { src: haryana, name: "Government of Haryana", h: 108 }, { src: qs, name: "QS I·GAUGE, Diamond", h: 72 },
+  { src: iirf, name: "Indian Institutional Ranking Framework", h: 96 }, { src: iso, name: "ISO certification", h: 96 },
+];
+---
+
+<section class="recog" aria-labelledby="acc-h">
+  <h2 id="acc-h">Accredited and recognised</h2>
+  <div class="recog-row">
+    <p class="recog-naac"><img src={naac} alt="" width="120" height="132" loading="lazy" /><span><b>A+</b>SGT University’s NAAC grade</span></p>
+    <ul>{marks.map((m) => <li><span class="recog-logo"><Picture src={m.src} alt="" formats={["webp"]} widths={[200, 400]} sizes="180px" style={`height:${m.h}px`} /></span>{m.name}</li>)}</ul>
+  </div>
+</section>
+
+<style>
+  .recog { padding: clamp(40px, 3.6vw, 64px) var(--g); background: #fff; z-index: 3; }
+  .recog h2 { font-size: clamp(36px, 3.9vw, 68px); margin-bottom: clamp(24px, 2.2vw, 36px); }
+  .recog-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch; gap: clamp(28px, 3vw, 56px); }
+  .recog-naac { display: flex; align-items: center; gap: 22px; padding: 22px 34px 22px 26px; background: #14171d; color: #d4d8de; }
+  .recog-naac img { width: auto; height: 116px; }
+  .recog-naac span { max-width: 13ch; font-size: 17px; font-weight: 550; line-height: 1.3; } .recog-naac b { display: block; margin-bottom: 8px; color: #fff; font-size: 88px; font-weight: 800; font-stretch: 66%; line-height: 0.78; }
+  .recog ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px clamp(16px, 1.8vw, 34px); align-items: center; }
+  .recog li { display: grid; gap: 14px; justify-items: center; align-content: start; text-align: center; font-size: 16.5px; font-weight: 600; line-height: 1.25; }
+  .recog-logo { display: grid; place-items: center; height: 108px; } .recog-logo :global(img) { width: auto; max-width: 100%; object-fit: contain; }
+  @media (max-width: 1100px) { .recog-row { grid-template-columns: 1fr; } .recog-naac { justify-self: start; } .recog ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; } }
+  @media (max-width: 560px) { .recog-naac { justify-self: stretch; } .recog ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
