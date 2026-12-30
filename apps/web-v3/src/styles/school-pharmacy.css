@@ -273,7 +273,7 @@
 /* A capsule of 720 by 1387; the word lies in the middle of its coloured half. */
 .phm .aim { position: relative; container-type: inline-size; aspect-ratio: 720 / 1387; }
 .phm .aim img { inline-size: 100%; block-size: 100%; }
-.phm .aim b { position: absolute; inset: 77.5% 0 auto; translate: 0 -50%; color: var(--deep); font: 700 10cqi / 1 var(--head); letter-spacing: -0.02em; text-align: center; }
+.phm .aim b { position: absolute; inset: 81.5% 0 auto; translate: 0 -50%; color: var(--deep); font: 700 10cqi / 1 var(--head); letter-spacing: -0.02em; text-align: center; }
 .phm .aim[data-shell="teal"] b { color: #fff; }
 @media (max-width: 63.99rem) {
   .phm .belief-photo { position: relative; aspect-ratio: 5 / 4; max-block-size: 34rem; inline-size: 100%; mask-image: linear-gradient(#000 52%, transparent); }
