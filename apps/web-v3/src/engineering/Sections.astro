@@ -1,0 +1,107 @@
+---
+/** Everything below the machine. Each section has its own form; see engineering-home.css. */
+import { Picture } from "astro:assets";
+import Centres from "./Centres.astro";
+import Made from "./Made.astro";
+import Industry from "./Industry.astro";
+import News from "./News.astro";
+import Research from "./Research.astro";
+import Recognition from "./Recognition.astro";
+import World from "./World.astro";
+import { apply, departments, eng, faqs, labs, levels, programmes } from "./content";
+import { live, site } from "@/data/site";
+import evLab from "@/media/engineering-ev-lab.jpg";
+import dean from "@/media/engineering/dean.jpg";
+
+const fmt = ["avif", "webp"] as const;
+const F = [...fmt];
+/** The programme finder leads with the departments most applicants look for. */
+const byDemand = (["cse", "ca", "ece", "mech", "civil"] as const).map((k) => departments.find((d) => d.key === k)!);
+---
+
+<section class="progs" id="programmes" aria-labelledby="progs-h" data-progs>
+  <header>
+    <h2 id="progs-h">Find your programme</h2>
+    <label class="find"><span>Search {programmes.length} programmes</span><input type="search" placeholder="Try robotics, VLSI or cloud" autocomplete="off" data-find /></label>
+  </header>
+  <p class="visually-hidden" role="status" data-count-live></p>
+  {/* Every programme in one view: a row for each department, a column for each level. The row names the subject, so a link repeats it only for screen readers. */}
+  <div class="board">
+    <div class="bhead" aria-hidden="true"><span></span>{levels.map((l) => <span>{l}</span>)}</div>
+    {byDemand.map((d) => (
+      <div class={`brow b-${d.key}`} data-row>
+        <h3><Picture src={d.photo} alt="" formats={F} widths={[320, 640]} sizes="(min-width: 1180px) 150px, 40vw" /><span>{d.name}</span></h3>
+        {levels.map((l) => {
+          const mine = programmes.filter((p) => p.dept === d.key && p.level === l);
+          return (
+            <div class="bcell"><h4>{l}</h4><ul class:list={{ two: mine.length > 1 }}>
+              {mine.map((p) => {
+                const [, degree, subject] = p.name.match(/^(B\.Tech\.|M\.Tech\.|Ph\.D\.) (.+)$/) ?? [null, p.name, ""];
+                const own = subject.startsWith(d.name) && !(mine.length > 2), rest = own ? subject.slice(d.name.length).replace(/^, /, "") : subject;
+                return <li data-prog={`${p.name} ${d.name} ${p.level} ${p.focus.join(" ")} ${p.tagline}`.toLowerCase()}><a href={p.href}><b>{degree} {own && <span class="visually-hidden">{d.name}{rest && ", "}</span>}{rest}</b><span>{p.duration}</span></a></li>;
+              })}
+            </ul></div>
+          );
+        })}
+      </div>
+    ))}
+  </div>
+  <p class="none" hidden data-none>No programme matches that. <button type="button" data-clear>Show all programmes</button></p>
+</section>
+
+<Industry />
+
+<section class="dean" id="dean" aria-labelledby="dean-h">
+  <figure><Picture src={dean} alt="Dr. Vivek Srivastava at his desk" formats={F} widths={[320, 512]} sizes="(min-width: 861px) 30vw, 100vw" /><figcaption><b>Dr. Vivek Srivastava</b>Dean, School of Engineering &amp; Technology</figcaption></figure>
+  <div class="dean-text">
+    <h2 id="dean-h">Message from the Dean</h2>
+    <blockquote>
+      <p class="lead">“At the School of Engineering and Technology, we don’t just educate; we inspire, empower, and uplift.”</p>
+      <p>Education is transformation—it ignites potential, shapes dreams, and prepares individuals to create a better world. With a legacy of nurturing minds and values, we have an environment where knowledge blends with life-changing skills and unshakable ethics.</p>
+      <p>Our commitment to excellence drives us to craft experiences that spark curiosity, ignite creativity, and build resilience.</p>
+    </blockquote>
+    <a class="ebtn is-ink" href={eng("about.html")}>Meet the Dean and faculty</a>
+  </div>
+</section>
+
+<section class="labs" id="labs" aria-labelledby="labs-h" data-labs>
+  <div class="lab-side">
+    <h2 id="labs-h">Laboratories</h2>
+    <div class="lab-names" role="tablist" aria-label="Laboratories" aria-orientation="vertical">
+      {labs.map((l, i) => <button type="button" role="tab" id={`labtab-${i}`} aria-controls={`lab-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}><b>{l.name} Lab</b><span>{l.text}</span></button>)}
+    </div>
+  </div>
+  <div class="lab-stage">
+    {labs.map((l, i) => (
+      <figure class:list={["lab", { on: i === 0 }]} id={`lab-${i}`} role="tabpanel" aria-labelledby={`labtab-${i}`} aria-hidden={i === 0 ? "false" : "true"}>
+        <Picture src={l.photo} alt={l.alt} formats={F} widths={[640, 1200, 2000]} sizes="(min-width: 861px) 64vw, 100vw" />
+      </figure>
+    ))}
+  </div>
+</section>
+
+<Centres />
+
+<Research />
+
+<World />
+
+<Recognition />
+
+<Made />
+
+<News />
+
+<section class="ask" aria-labelledby="ask-h">
+  <h2 id="ask-h">Before you apply</h2>
+  <div>{faqs.map(([q, a]) => <details name="eng-faq"><summary>{q}<i></i></summary><p>{a}</p></details>)}</div>
+</section>
+
+<section class="go" id="apply" aria-labelledby="go-h">
+  <div class="go-text">
+    <h2 id="go-h">Your turn to build.</h2>
+    <p>Applications go through the SGT admission portal. Questions first? Call <a href={site.tollFreeHref}>{site.tollFree}</a>.</p>
+    <div class="acts"><a class="ebtn" href={apply}>Apply now</a><a class="ebtn is-line" href={live("/admissions/admission-procedure.html")}>How to apply</a><a class="ebtn is-line" href={live("/about/docs/scholarship-policy-2026-27-I.pdf")}>Scholarships</a></div>
+  </div>
+  <Picture src={evLab} alt="Two SGT students assembling an electric kart in the EV Lab" formats={F} widths={[500, 1000]} sizes="(min-width: 861px) 34vw, 100vw" />
+</section>

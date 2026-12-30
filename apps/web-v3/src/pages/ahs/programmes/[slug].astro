@@ -1,0 +1,83 @@
+---
+/** One programme: the facts first, then what is taught and where it leads. */
+import { live } from "@/data/site";
+import Shell from "@/ahs/Shell.astro";
+import PageSeo from "@/ahs/PageSeo.astro";
+import Head from "@/ahs/Head.astro";
+import ProgrammeRows from "@/ahs/ProgrammeRows.astro";
+import Arrow from "@/ahs/Arrow.astro";
+import Admissions from "@/ahs/Admissions.astro";
+import { up } from "@/ahs/nav";
+import { deptById, deptUrl } from "@/ahs/departments";
+import { programmePhotos } from "@/ahs/programme-photos";
+import { levels, programmes, programmesOf, programmeUrl } from "@/ahs/programmes";
+
+export const getStaticPaths = () => programmes.map((p) => ({ params: { slug: p.slug }, props: { programme: p } }));
+const { programme: p } = Astro.props;
+const path = programmeUrl(p);
+const dept = p.dept && deptById[p.dept];
+const level = levels.find((l) => l.id === p.level)!;
+const photo = programmePhotos[p.slug]!;
+const trail = up({ label: "Programmes", href: "/ahs/programmes" });
+const unsaid = "Please confirm with the admissions office.";
+const facts = [
+  { term: "Duration", text: p.duration },
+  { term: "Eligibility", text: p.eligibility ?? unsaid },
+  ...(p.lateral ? [{ term: "Lateral entry", text: p.lateral }] : []),
+  ...(p.admission ? [{ term: "Admission", text: p.admission }] : []),
+  ...(p.intake ? [{ term: "Intake", text: p.intake }] : []),
+  { term: "Fee", text: p.fee ? `${p.fee}, as published by the university.` : unsaid },
+  ...(p.specialisations ? [{ term: "Specialisations", text: p.specialisations }] : []),
+];
+const related = (dept ? programmesOf(dept.id) : programmes.filter((o) => !o.dept)).filter((o) => o !== p);
+const description = `${p.name} at SGT University, Gurugram: ${p.duration.replace(/^As/, "duration as")}. Eligibility, subjects and careers.`;
+const about = [{ "@type": "Course", name: p.name, url: new URL(path, Astro.site).href, description: p.about[0], provider: { "@id": `${new URL("/ahs", Astro.site).href}#school` } }];
+---
+<Shell title={`${p.name}, Faculty of Allied Health Sciences`} description={description} path={path} within="programmes">
+  <PageSeo slot="head" path={path} trail={trail} label={p.name} image={photo.src} alt={photo.alt} about={about} />
+  <Head trail={trail} title={p.name} photo={photo}>
+    <p class="lede">{level.one}{dept && <>, <a href={deptUrl(dept)}>Department of {dept.name}</a></>}</p>
+  </Head>
+
+  <div class="record">
+    <section class="copy">
+      <h2>Overview</h2>
+      {p.about.map((t) => <p>{t}</p>)}
+      {p.source === "home" && <p class="advice">Detailed information on this programme has not yet been published. The admissions office can confirm the duration, eligibility, subjects and fee.</p>}
+      {p.outcomes && <><h3>Learning outcomes</h3><ul class="ticks">{p.outcomes.map((t) => <li>{t}</li>)}</ul></>}
+      {p.syllabus && <p><a class="tl" href={live(encodeURI(p.syllabus))}>{p.level === "p" ? "Ph.D. regulations 2024 (PDF)" : "Syllabus (PDF)"}<Arrow /></a></p>}
+    </section>
+    <section class="key" aria-labelledby="key-title">
+      <h2 id="key-title">Key information</h2>
+      <dl>{facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>
+      <p class="note">Confirm the current fee, eligibility and seats with the admissions office before applying.</p>
+    </section>
+  </div>
+
+  {p.subjects && (
+    <section class="tint">
+      <header><h2>{p.level === "p" ? "Areas of coursework" : "Subjects"}</h2></header>
+      <ul class="subjects">{p.subjects.map((t) => <li>{t}</li>)}</ul>
+    </section>
+  )}
+  {p.semesters && (
+    <section class="tint">
+      <header><h2>Subjects by semester</h2></header>
+      <div class="terms">{p.semesters.map((s) => <div><h3>{s.name}</h3><ul class="plainlist">{s.subjects.map((t) => <li>{t}</li>)}</ul></div>)}</div>
+    </section>
+  )}
+  {p.roles && (
+    <section>
+      <header><h2>Career roles</h2><p>Roles named on the university’s programme page. Some require registration or further study.</p></header>
+      <ul class="tags">{p.roles.map((t) => <li>{t}</li>)}</ul>
+    </section>
+  )}
+
+  {related.length > 0 && (
+    <section class:list={[!p.roles && "after"]}>
+      <header><h2>{dept ? "Other programmes in the department" : "Related programmes"}</h2><a class="tl" href="/ahs/programmes">All programmes<Arrow /></a></header>
+      <ProgrammeRows items={related} />
+    </section>
+  )}
+  <Admissions />
+</Shell>

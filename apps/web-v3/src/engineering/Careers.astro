@@ -1,0 +1,49 @@
+---
+/** Careers, straight after the hero: the companies first, then alumni and their packages. It is
+ *  opaque and sits above the machine's canvas, so the kart waits behind it for the departments. */
+import { Image } from "astro:assets";
+import robotics from "@/media/engineering/robotics-lab.jpg";
+import ev from "@/media/engineering-ev-lab.jpg";
+import ai from "@/media/engineering-ai-lab.jpg";
+import { eng, offers, recruiters } from "./content";
+---
+
+<section id="careers" aria-labelledby="car-h">
+<a class="funded" href="#labs">
+  <p class="funded-num">₹<span data-count="235">235</span> lakh+</p>
+  <p class="funded-text"><b>of labs funded by industry</b> for robotics, electric vehicles and cyber innovation.</p>
+  <span class="funded-pics">
+    <Image src={robotics} alt="Students programming an industrial robot arm" width={520} height={340} />
+    <Image src={ev} alt="Students assembling an electric kart" width={520} height={340} />
+    <Image src={ai} alt="Students at rows of computers in the AI lab" width={520} height={340} />
+  </span>
+</a>
+<div class="recruit">
+  <h2 class="recruit-h">Our recruiters</h2>
+  {[recruiters.slice(0, 12), recruiters.slice(12)].map((row, r) => (
+    <div class:list={["belt", { rev: r }]}>{[0, 1].map((k) => <ul aria-hidden={k ? "true" : undefined}>{row.map(([f, n, h]) => <li><img src={`/engineering/logos/${f}`} alt={k ? "" : n} style={`--h:${h}px`} loading="lazy" /></li>)}</ul>)}</div>
+  ))}
+</div>
+<div class="careers">
+  <header><h2 id="car-h">Where our graduates go</h2><p>Each figure is that graduate’s own yearly package, as published by the Training &amp; Placement Office, not an average.</p></header>
+  {/* One line that loops: the second copy only fills the gap, so it is hidden from screen readers. */}
+  <div class="grads">
+    <div class="belt">
+      {[0, 1].map((k) => (
+        <ol class="offers" aria-hidden={k ? "true" : undefined}>
+          {offers.map((o) => (
+            <li>
+              <Image src={o.photo} alt={k ? "" : o.name} width={368} height={368} loading="lazy" />
+              <strong>{o.name}</strong>
+              <span>{o.course}</span>
+              <span class="at">{o.company}</span>
+              <b>₹{o.lakh} lakh <small>a year</small></b>
+            </li>
+          ))}
+        </ol>
+      ))}
+    </div>
+  </div>
+  <div class="fair"><a class="ebtn is-inkline" href={eng("training-and-placement.html")}>Training and placement</a></div>
+</div>
+</section>

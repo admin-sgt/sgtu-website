@@ -1,0 +1,25 @@
+---
+/**
+ * An inner page of the faculty: the university's masthead, footer and assistant from Base.astro,
+ * the faculty's subheader, and the home page's design (ahs.css) with what only inner pages need (ahs-pages.css).
+ */
+import Base from "@/layouts/Base.astro";
+import Subheader from "./Subheader.astro";
+import type { Within } from "./nav";
+import "@/styles/ahs.css";
+import "@/styles/ahs-pages.css";
+
+type Props = { title: string; description: string; path: string; within?: Within };
+const { title, description, path, within } = Astro.props;
+---
+<Base title={title} description={description} path={path} noindex={false}>
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700&family=Funnel+Sans:wght@400;500;600&display=swap" />
+    <slot name="head" />
+  </Fragment>
+  <div>
+    <Subheader within={within} />
+    <div class="ahs inner"><slot /></div>
+  </div>
+</Base>

@@ -1,0 +1,63 @@
+---
+/** Hero, careers and departments: one machine that comes apart as you scroll. The canvas
+ *  (scene/stage.ts) is sticky; the chapters are ordinary sections that scroll. */
+import { Picture } from "astro:assets";
+import Careers from "./Careers.astro";
+import { apply, departments, programmes } from "./content";
+import poster from "@/media/engineering/kart-hero.png";
+const partOf = { mech: "motor", ece: "ecu", cse: "brain", ca: "cockpit", civil: "deck" } as const;
+---
+
+<div class="machine" data-machine>
+  <div class="stage" aria-hidden="true">
+    <canvas data-canvas></canvas>
+    <div class="tags">
+      {departments.map((d) => <span class={`tag k-${d.key}`} data-part={partOf[d.key]}><i></i><b>{d.short}</b><em>{d.part}</em></span>)}
+    </div>
+  </div>
+
+  <section class="chapter hero" id="top" data-state="0" data-aia-avoid aria-labelledby="h1">
+    <h1 id="h1"><span>School of</span> <span class="huge">Engineering</span> <span>&amp; Technology</span></h1>
+    <Picture src={poster} alt="" formats={["avif", "webp"]} widths={[640, 1200, 1800]} sizes="80vw" class="poster" loading="lazy" />
+    <div class="hero-foot">
+      <p>Five departments in Gurugram, where you learn by building the machine.</p>
+      <div class="acts">
+        <a class="ebtn hero-apply" href={apply}>Apply now</a>
+        <a class="ebtn is-line" href="#programmes">Explore programmes</a>
+      </div>
+    </div>
+    <label class="sweep"><span>Drawing</span><input type="range" min="0" max="100" value="0" data-sweep aria-label="Turn the kart from a line drawing into a finished machine" /><span>Machine</span></label>
+  </section>
+
+  <Careers />
+
+  <section class="chapter apart" id="departments" data-state="1" aria-labelledby="apart-h">
+    <div class="chap">
+      <h2 id="apart-h">One machine.<br />Five departments.</h2>
+      <p>An electric kart needs a motor, a control unit, a brain, a screen and a road. Take it apart and you have the school.</p>
+      <ul class="jump">{departments.map((d) => <li><a href={`#${d.key}`} class={`k-${d.key}`}>{d.name}</a></li>)}</ul>
+    </div>
+  </section>
+
+  {departments.map((d, i) => {
+    const mine = programmes.filter((p) => p.dept === d.key);
+    return (
+      <section class={`chapter dept d-${d.key}`} id={d.key} data-state={i + 2} aria-labelledby={`${d.key}-h`}>
+        <div class="chap">
+          <h2 id={`${d.key}-h`}>{d.name}</h2>
+          <p>{d.text}</p>
+          <div class="card">
+          <a class="shot" href={d.href}>
+            <Picture src={d.photo} alt={d.alt} formats={["avif", "webp"]} widths={[640, 1000, 1400]} sizes="(min-width: 861px) 47vw, 100vw" />
+            <span>Visit the department</span>
+          </a>
+          <div class="facts">
+            <div><h3>{d.labsLabel}</h3><p>{d.labs.join(", ")}</p></div>
+            <div><h3>Programmes</h3><ul>{mine.map((p) => <li><a href={p.href}>{p.name}</a></li>)}</ul></div>
+          </div>
+          </div>
+        </div>
+      </section>
+    );
+  })}
+</div>

@@ -1,0 +1,349 @@
+/* Everything is scoped to .ahs so the university header, footer and other pages are untouched. */
+html{scroll-behavior:smooth}
+.ahs{--p:#0d3d47;--r:#d23a24;--aq:#d8ece7;--sd:#f7f1e6;--ink:#16292e;--mu:#47595d;--ln:#c9d6d5;--g:max(16px,2.4vw,calc((100vw - 1536px)/2));background:#fff;color:var(--ink);font:17px/1.6 "Funnel Sans",system-ui,sans-serif;overflow-x:clip}
+.ahs *,.ahs *::before{box-sizing:border-box;min-width:0}
+.ahs img,.ahs svg{display:block;max-width:100%}
+.ahs h1,.ahs h2,.ahs h3{font-family:"Funnel Display",system-ui,sans-serif;margin:0;line-height:1.06;letter-spacing:-.02em;text-wrap:balance;font-weight:600}
+.ahs h1{font-size:clamp(40px,5vw,76px);letter-spacing:-.035em}
+.ahs h2{font-size:clamp(31px,3.5vw,52px)}
+.ahs h3{font-size:22px;line-height:1.2}
+.ahs p{margin:0;text-wrap:pretty}
+.ahs a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+.ahs :focus-visible{outline:3px solid var(--r);outline-offset:3px}
+.ahs figure,.ahs dl,.ahs dd,.ahs ul,.ahs ol{margin:0;padding:0;list-style:none}
+.ahs figcaption{font-size:14px;line-height:1.4;color:var(--mu)}
+.ahs button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.ahs section{padding:clamp(48px,5vw,84px) var(--g);position:relative;scroll-margin-top:72px}
+.ahs section>header{display:grid;grid-template-columns:1fr auto;gap:16px 48px;align-items:end;margin-bottom:clamp(24px,2.6vw,40px)}
+.ahs section>header p{color:var(--mu);max-width:58ch}
+.ahs .who{font-weight:600;line-height:1.4}
+.ahs .ar{width:20px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .2s;flex:none}
+.ahs a:hover .ar{transform:translateX(5px)}
+.ahs .cta{display:flex;flex-wrap:wrap;gap:12px}
+.ahs .bt{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:54px;padding:0 26px;background:var(--p);color:#fff;border:1.5px solid var(--p);border-radius:4px;font-weight:600;text-decoration:none;transition:background .2s,color .2s}
+.ahs .bt:hover{background:#0a2f38}
+.ahs .alt{background:none;color:var(--p)}.ahs .alt:hover{background:var(--p);color:#fff}
+.ahs .tl{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:600;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 7px)/100% 1.5px no-repeat;transition:background-size .3s}
+.ahs .tl:hover{background-size:30% 1.5px}
+
+.ahs.still *,.ahs.still *::before{animation-play-state:paused!important}
+
+@media(min-width:861px) and (prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.ahs .bld{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%;transform-origin:50% 100%}@keyframes rise{from{transform:perspective(1600px) rotateX(16deg) scale(.95)}to{transform:none}}}}
+
+.ahs .depts{background:var(--sd)}
+.ahs .dx{display:grid;grid-template-columns:minmax(260px,4fr) 9fr;gap:clamp(20px,3vw,48px)}
+.ahs [role=tablist]{display:flex;flex-direction:column;justify-content:space-between}
+.ahs [role=tab]{display:flex;align-items:center;gap:14px;text-align:left;padding:7px 10px 7px 0;min-height:64px;line-height:1.25;border-top:1px solid #dccfb8;font-weight:500;transition:padding .25s,color .2s}
+.ahs [role=tab] img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#fff;flex:none;transition:transform .3s}
+.ahs [role=tab]:hover img{transform:scale(1.1)}
+.ahs [role=tab][aria-selected=true]{color:var(--r);font-weight:600;padding-left:12px;box-shadow:inset 4px 0 var(--r)}
+.ahs .pn{display:grid}.ahs [role=tabpanel]{grid-area:1/1;display:grid;grid-template-columns:7fr 5fr;background:#fff;height:100%;min-height:660px}
+.ahs .pn figure{position:relative;overflow:hidden;background:#cfe6e0}
+.ahs [role=tabpanel][data-off]{visibility:hidden}
+.ahs .pn figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ahs [role=tabpanel]:not([data-off]) figure img{animation:open .75s cubic-bezier(.3,.6,.2,1),zoom 16s .75s ease-in-out infinite alternate}
+@keyframes zoom{to{transform:scale(1.09)}}
+.ahs [role=tabpanel]:not([data-off]) figure::after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--r);animation:wipe .75s cubic-bezier(.3,.6,.2,1) both}
+@keyframes wipe{from{left:0}98%{opacity:1}to{left:100%;opacity:0}}
+@keyframes open{from{clip-path:inset(0 100% 0 0);transform:scale(1.08)}to{clip-path:inset(0);transform:none}}
+.ahs .pn figcaption{position:absolute;left:0;bottom:0;background:#fff;padding:9px 16px 7px 0;padding-left:16px;color:var(--ink)}
+.ahs .dt{padding:clamp(22px,2.6vw,40px);display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.ahs .dt h3{font-size:clamp(25px,2.2vw,33px);line-height:1.1}
+.ahs .pts{width:100%}.ahs .pts li{border-top:1px solid var(--ln);padding:7px 0;font-weight:500}
+.ahs .hd{margin-top:auto!important;font-size:15px;color:var(--mu)}.ahs .hd a{color:var(--ink);font-weight:600;font-size:17px}
+
+.ahs .ctl{display:grid;grid-template-columns:auto minmax(220px,380px);justify-content:space-between;align-items:end;gap:20px;border-bottom:2px solid var(--p)}
+.ahs .lv{display:flex;gap:clamp(18px,3vw,44px)}
+.ahs .lv button{font:600 clamp(20px,2.4vw,32px)/1.1 "Funnel Display",sans-serif;padding:10px 0 16px;min-height:44px;color:var(--mu);border-bottom:5px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap}
+.ahs .lv i{font:500 15px "Funnel Sans",sans-serif;vertical-align:super}
+.ahs .lv [aria-pressed=true]{color:var(--ink);border-color:var(--r)}.ahs .lv button:hover{color:var(--ink)}
+.ahs .se{font-size:14px;font-weight:600;padding-bottom:14px}
+.ahs .se input{display:block;width:100%;height:48px;margin-top:6px;font:16px "Funnel Sans",sans-serif;padding:0 14px;border:1.5px solid #7b9195;border-radius:4px;background:#fff;color:var(--ink)}
+.ahs .pl details{border-bottom:1px solid var(--ln);transition:background .25s}.ahs .pl details[hidden]{display:none}.ahs .pl details:hover,.ahs .pl details[open]{background:#eef6f4}
+.ahs summary{cursor:pointer;list-style:none}.ahs summary::-webkit-details-marker{display:none}
+.ahs .ph,.ahs .pl summary{display:grid;grid-template-columns:56px 6fr 3fr 4fr 18px;gap:0 24px;align-items:center}
+.ahs .ph{font-size:14px;color:var(--mu);padding:12px 0 6px}.ahs .ph span:first-child{grid-column:1/3}
+.ahs .pl summary{padding:9px 14px 9px 0;min-height:76px}
+.ahs .pl summary img,.ahs .nt{width:56px;height:56px;object-fit:cover;background:var(--aq);transition:border-radius .3s,transform .3s}
+.ahs .nt{background:repeating-linear-gradient(90deg,var(--p) 0 1.5px,transparent 1.5px 8px) 50% 100%/80% 34% no-repeat,var(--aq)}
+.ahs .pl summary:hover img,.ahs [open]>summary img{border-radius:50%;transform:scale(1.06)}
+.ahs .pl summary b{font:600 clamp(18px,1.6vw,23px)/1.2 "Funnel Display",sans-serif;letter-spacing:-.01em;transition:transform .25s}.ahs .pl summary:hover b{transform:translateX(6px)}
+.ahs .pl em{font-style:normal;color:var(--mu)}
+.ahs .pm{width:18px;height:18px;background:linear-gradient(var(--r),var(--r)) center/100% 2px no-repeat,linear-gradient(var(--r),var(--r)) center/2px 100% no-repeat;transition:transform .25s}
+.ahs [open]>summary .pm{transform:rotate(45deg)}
+.ahs .pb{padding:4px 32px 24px 80px}.ahs .pb dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 32px}
+.ahs dt{font-size:14px;color:var(--mu)}
+.ahs .pb p{display:flex;gap:28px;flex-wrap:wrap;margin-top:12px}
+.ahs #none{padding:32px 0}
+
+.ahs .clin{background:var(--aq)}
+.ahs .roof svg{width:100%;height:90px}
+.ahs .rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:var(--p);padding:10px;border-top:14px solid var(--p)}
+.ahs .rooms figure{background:#fff;display:flex;flex-direction:column}
+.ahs .rooms svg{width:100%;height:auto;overflow:hidden}
+.ahs .rooms figcaption{padding:12px 16px 14px;font-size:15px}.ahs .rooms b{display:block;color:var(--ink);font-size:17px;line-height:1.25;margin-bottom:3px}
+.ahs .gnd{height:16px;background:#8fb8a9;margin-inline:calc(-1*var(--g))}
+.ahs .note{font-size:14px;color:var(--mu);margin-top:12px!important}
+.ahs .out{display:grid;grid-template-columns:4fr 6fr auto;gap:16px 48px;align-items:start;margin-top:48px}.ahs .out h3{font-size:27px}
+.ahs .spin{animation:spin 1.6s linear infinite}.ahs .slow{animation-duration:5s}@keyframes spin{to{transform:rotate(360deg)}}
+.ahs .pulse{animation:pulse 1.8s ease-out infinite}.ahs .d1{animation-delay:.3s}.ahs .d2{animation-delay:.6s}@keyframes pulse{0%,100%{opacity:.15}40%{opacity:1}}
+.ahs .run{animation:run 5s linear infinite}@keyframes run{from{transform:translateX(0)}to{transform:translateX(-32px)}}
+.ahs .bub{animation:bub 2s ease-in infinite}@keyframes bub{to{transform:translateY(-18px);opacity:0}}
+.ahs .steam{animation:st 3s ease-in-out infinite}@keyframes st{0%{opacity:0;transform:translateY(8px)}50%{opacity:.95}100%{opacity:0;transform:translateY(-10px)}}
+.ahs .grow{animation:pulse 4s infinite}.ahs .glow{animation:gl 5s ease-in-out infinite}@keyframes gl{50%{opacity:.6}}
+.ahs .breath{transform-origin:39px 122px;animation:br 3.4s ease-in-out infinite}@keyframes br{50%{transform:scaleY(.4)}}
+.ahs .table{animation:tb 9s ease-in-out infinite alternate}@keyframes tb{from{transform:translateX(26px)}to{transform:translateX(-14px)}}
+
+.ahs .dean{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4.4vw,80px);align-items:stretch;background:#ece8f6}
+.ahs .por{position:relative;aspect-ratio:7/8;background:linear-gradient(#d9d2ee,#c4badf);display:grid;place-items:end center;overflow:hidden}
+.ahs .por::before,.ahs .por::after{content:"";position:absolute;background:#a99ccb}.ahs .por::before{width:38%;aspect-ratio:.82;border-radius:50%;top:20%;left:31%}.ahs .por::after{width:84%;height:40%;left:8%;bottom:0;border-radius:50% 50% 0 0/70% 70% 0 0}
+.ahs .por i{position:absolute;inset:18px;z-index:2;--c:#fff;background:linear-gradient(var(--c),var(--c)) 0 0/34px 3px,linear-gradient(var(--c),var(--c)) 0 0/3px 34px,linear-gradient(var(--c),var(--c)) 100% 0/34px 3px,linear-gradient(var(--c),var(--c)) 100% 0/3px 34px,linear-gradient(var(--c),var(--c)) 0 100%/34px 3px,linear-gradient(var(--c),var(--c)) 0 100%/3px 34px,linear-gradient(var(--c),var(--c)) 100% 100%/34px 3px,linear-gradient(var(--c),var(--c)) 100% 100%/3px 34px;background-repeat:no-repeat}
+.ahs .por img{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:cover}
+.ahs .por figcaption{z-index:2;color:var(--ink);background:#ece8f6;padding:8px 14px;margin-bottom:36px;font-weight:500}
+.ahs .dean>div{align-self:center}.ahs .dean h2{margin:10px 0 24px;font-size:clamp(34px,4.3vw,70px);letter-spacing:-.03em;line-height:1}.ahs .dean p{font-size:clamp(17px,1.25vw,20px)}.ahs .dean p+p{margin:14px 0 20px}
+
+
+.ahs .res{background:var(--p);color:#fff}
+.ahs .pls{display:grid;grid-template-columns:1.2fr 1fr .85fr;gap:clamp(12px,4vw,72px);align-items:end;margin-bottom:clamp(36px,5vw,72px)}
+.ahs .pls canvas{display:block;width:100%;height:clamp(110px,27vw,400px);object-fit:contain;object-position:50% 100%}
+.ahs .res figcaption{color:#cfe6e0;text-align:center;margin-top:14px;padding-top:10px;border-top:1px solid #5b8b92}
+.ahs .rt{display:grid;grid-template-columns:repeat(3,1fr);gap:32px clamp(24px,4vw,64px)}.ahs .rt h2{grid-column:1/-1;max-width:24ch}
+.ahs .rt h3{margin-bottom:8px}.ahs .rt p{color:#dbebe8}.ahs .lk{display:flex;flex-wrap:wrap;gap:0 20px}.ahs .lk a{min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+
+.ahs .rec dl{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5px;background:var(--ln);border:1.5px solid var(--ln)}
+.ahs .rec dl div{background:#fff;padding:0 0 24px;transition:background .3s}.ahs .rec dl div:hover{background:#eef6f4}
+.ahs .rec dt{height:190px;display:grid;place-items:center;font:700 clamp(34px,3.7vw,58px)/1 "Funnel Display",sans-serif;letter-spacing:-.04em;color:var(--p);background:#f3f8f7;margin-bottom:20px}
+.ahs .rec dt img{width:auto;height:min(118px,76%);max-width:74%;object-fit:contain}
+.ahs .rec dd{font-size:15px;line-height:1.45;color:var(--mu);padding:0 20px}.ahs .rec dd b{display:block;color:var(--ink);font:600 20px/1.2 "Funnel Display",sans-serif;margin-bottom:8px}
+
+.ahs .life{background:var(--sd)}.ahs .life>header{grid-template-columns:1fr auto}
+.ahs .ft{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto auto;gap:28px clamp(16px,2.4vw,36px)}
+.ahs .ft a{text-decoration:none;display:flex;flex-direction:column}.ahs .f0{grid-row:span 2}.ahs .f3{grid-column:2/4}
+.ahs .im{overflow:hidden;display:block;height:230px;background:#cfe6e0;margin-bottom:12px}.ahs .f0 .im{flex:1;min-height:320px}
+.ahs .im img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.ahs .ft a:hover img{transform:scale(1.05)}.ahs .f3 img{object-fit:contain}
+.ahs .f3 .im{height:210px}.ahs .ft small{font-size:14px;color:var(--mu)}.ahs .ft b{font:600 21px/1.2 "Funnel Display",sans-serif}.ahs .f0 b{font-size:34px}
+.ahs .ev{margin-top:44px;columns:2;column-gap:clamp(28px,4vw,72px)}.ahs .ev li{break-inside:avoid;border-top:1px solid #dccfb8}
+.ahs .ev a{display:grid;grid-template-columns:104px 1fr 20px;gap:14px;align-items:center;padding:14px 0;min-height:76px;text-decoration:none;line-height:1.35}.ahs .ev time{font-size:15px;color:var(--mu)}.ahs .ev b{font-weight:500}
+
+
+.ahs .adm{background:var(--p);color:#fff;padding-bottom:170px!important;border-top:1px solid #35606a}
+.ahs .adm{display:grid;grid-template-columns:7fr 5fr;gap:48px clamp(32px,6vw,100px)}
+.ahs .adm h2{font-size:clamp(38px,5vw,74px);margin-bottom:20px}.ahs .adm .cta{margin-top:30px}
+.ahs .adm .bt{background:#fff;color:var(--p);border-color:#fff}.ahs .adm .bt:hover{background:var(--aq)}.ahs .adm .alt{background:none;color:#fff}.ahs .adm .alt:hover{background:#fff;color:var(--p)}
+.ahs .adm dl{display:grid;gap:22px;align-content:end}.ahs .adm dl div{border-top:1px solid #5b8b92;padding-top:12px}.ahs .adm dt{color:#cfe6e0}.ahs .adm dd{font-size:18px}.ahs .adm div:first-child>dd{font:600 34px/1.2 "Funnel Display",sans-serif}
+.ahs .cr{padding:18px var(--g);font-size:15px;color:var(--mu)}.ahs .cr summary{font-weight:600;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}.ahs .cr p{max-width:90ch;padding-bottom:16px}
+.ahs .rv.w img{clip-path:inset(0 0 100% 0)}.ahs .rv img{transition:clip-path .75s cubic-bezier(.2,.7,.2,1)}
+
+@media(max-width:1080px){
+.ahs [role=tabpanel]{grid-template-columns:1fr;min-height:0}.ahs .pn figure{height:clamp(280px,46vw,440px)}
+.ahs .rec dl{grid-template-columns:repeat(6,1fr)}.ahs .rec dl div{grid-column:span 2}.ahs .rec dl div:nth-child(-n+2){grid-column:span 3}.ahs .rec dt{height:140px}
+}
+@media(max-width:860px){
+.ahs section>header,.ahs .dean,.ahs .adm,.ahs .out{grid-template-columns:1fr}
+.ahs .dx{grid-template-columns:1fr}.ahs [role=tablist]{flex-direction:row;overflow-x:auto;justify-content:flex-start;gap:4px;margin-inline:calc(-1*var(--g));padding:4px var(--g) 10px}
+.ahs [role=tab]{flex:0 0 116px;flex-direction:column;border:0;font-size:14px;text-align:center;padding:8px 4px;gap:8px}.ahs [role=tab] img{width:68px;height:68px}
+.ahs [role=tab][aria-selected=true]{padding-left:4px;box-shadow:inset 0 -4px var(--r)}
+.ahs .ctl{grid-template-columns:1fr;border:0;gap:16px}.ahs .lv{border-bottom:2px solid var(--p);order:2;justify-content:space-between}.ahs .se{padding:0}
+.ahs .ph{display:none}.ahs .pl summary{grid-template-columns:56px 1fr 18px;gap:2px 16px;padding:12px 0}.ahs .pl summary img,.ahs .nt{grid-row:1/3}.ahs .pl summary em{display:none}.ahs .pl summary b{align-self:end}.ahs .pl summary span{grid-column:2;grid-row:2;font-size:15px;color:var(--mu);align-self:start}.ahs .pm{grid-column:3;grid-row:1/3}.ahs .pb{padding:4px 0 20px}
+.ahs .rooms{grid-template-columns:1fr 1fr;gap:7px;padding:7px}.ahs .rooms figure:first-child{grid-column:1/-1}.ahs .rooms figcaption{padding:10px 12px}
+.ahs .por{width:100%}
+.ahs .rt{grid-template-columns:1fr}.ahs .ev{columns:1}
+.ahs .ft{grid-template-columns:1fr 1fr}.ahs .f0,.ahs .f3{grid-column:1/-1;grid-row:auto}.ahs .im{height:44vw}.ahs .f0 .im{min-height:0;height:60vw;flex:none}
+}
+@media(max-width:480px){.ahs .rooms{grid-template-columns:1fr}.ahs .rooms figure:first-child{grid-column:auto}.ahs .rec dl{grid-template-columns:1fr}.ahs .rec dl div,.ahs .rec dl div:nth-child(-n+2){grid-column:auto;display:grid;grid-template-columns:118px 1fr;padding:0;align-items:stretch}.ahs .rec dt{height:auto;min-height:118px;margin:0;font-size:25px;text-align:center}.ahs .rec dd{padding:16px}.ahs .life>header{grid-template-columns:1fr}.ahs .tl{justify-self:start}.ahs .cta .bt{flex:1 1 100%}.ahs .ev a{grid-template-columns:92px 1fr 20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ahs *,.ahs *::before,.ahs *::after{animation:none!important;transition:none!important}.ahs .pn figure::after{display:none}}
+
+/* ---- Real SGT photos: dean portrait, HOD monograms, lab photo, campus gallery ---- */
+.ahs .dean .por figcaption{position:relative;z-index:4}
+.ahs .clin .labreal{position:relative;overflow:hidden;background:#cfe6e0;margin-bottom:clamp(28px,4vw,56px)}
+.ahs .clin .labreal img{width:100%;height:clamp(280px,42vw,520px);object-fit:cover;object-position:50% 36%}
+.ahs .clin .labreal figcaption{position:absolute;left:0;bottom:0;background:#fff;color:var(--ink);padding:9px 16px 7px 16px;font-weight:500}
+.ahs .snap{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.6vw,20px)}
+.ahs .snap li{position:relative;overflow:hidden;background:#cfe6e0;height:clamp(210px,20vw,280px)}
+.ahs .snap .wide{grid-column:span 2}
+.ahs .snap img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.ahs .snap li:hover img{transform:scale(1.06)}
+.ahs .snap b{position:absolute;left:0;bottom:0;background:#fff;font:600 16px "Funnel Display",sans-serif;padding:7px 14px 6px 14px}
+@media(max-width:860px){.ahs .snap{grid-template-columns:1fr 1fr}.ahs .snap .wide{grid-column:1/-1}.ahs .snap li{height:46vw}}
+@media(max-width:480px){.ahs .snap{grid-template-columns:1fr}.ahs .snap li,.ahs .snap .wide{height:60vw}}
+
+/* ---- Lab photo row, news photo row, graduate cards (real SGT photos) ---- */
+.ahs .labrow,.ahs .photorow{display:flex;gap:clamp(12px,1.4vw,18px);overflow-x:auto;scroll-snap-type:x proximity;padding:4px 0 18px;margin-inline:calc(-1*var(--g));padding-inline:var(--g);scrollbar-width:thin}
+.ahs .labrow::-webkit-scrollbar,.ahs .photorow::-webkit-scrollbar{height:8px}
+.ahs .labrow::-webkit-scrollbar-thumb,.ahs .photorow::-webkit-scrollbar-thumb{background:var(--ln);border-radius:4px}
+.ahs .labrow figure{flex:0 0 clamp(260px,30vw,380px);scroll-snap-align:start;position:relative;overflow:hidden;background:#cfe6e0}
+.ahs .labrow img{width:100%;height:clamp(210px,23vw,300px);object-fit:cover;transition:transform .5s}
+.ahs .labrow figure:hover img{transform:scale(1.05)}
+.ahs .labrow figcaption{position:absolute;left:0;bottom:0;background:#fff;color:var(--ink);padding:8px 16px 7px 16px;font:600 16px "Funnel Display",sans-serif}
+.ahs .photorow a{flex:0 0 clamp(240px,28vw,340px);scroll-snap-align:start;text-decoration:none;color:inherit;display:flex;flex-direction:column}
+.ahs .photorow .im{display:block;height:clamp(200px,22vw,260px);overflow:hidden;background:#cfe6e0;margin-bottom:12px}
+.ahs .photorow .im img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.ahs .photorow a:hover .im img{transform:scale(1.05)}
+.ahs .photorow small{font-size:14px;color:var(--mu)}
+.ahs .photorow b{font:600 22px/1.15 "Funnel Display",sans-serif;display:flex;align-items:center;gap:10px;margin-top:2px}
+@media(max-width:480px){.ahs .photorow a{flex-basis:70vw}.ahs .labrow figure{flex-basis:80vw}}
+
+/* ---- Round 2: admissions text white, auto-scrolling lab marquee ---- */
+.ahs .adm h2,.ahs .adm p{color:#fff}
+/* Lab and event strips: continuous smooth marquee (pauses on hover or when motion is paused) */
+.ahs .labrow,.ahs .photorow{display:block;overflow:hidden;scroll-snap-type:none}
+.ahs .labrow .track,.ahs .photorow .track{display:flex;width:max-content;padding-block:4px 18px;animation:ahsmarquee 55s linear infinite;will-change:transform}
+.ahs .photorow .track{animation-duration:90s}
+.ahs .labrow .track figure,.ahs .photorow .track a{margin-right:clamp(12px,1.4vw,18px)}
+.ahs .labrow:hover .track,.ahs .photorow:hover .track,.ahs .photorow:focus-within .track,.ahs.still .labrow .track{animation-play-state:paused}
+@keyframes ahsmarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ahs .labrow,.ahs .photorow{overflow-x:auto}.ahs .labrow .track{animation:none}}
+
+/* ---- ECG strips and the motion switch ---- */
+.ahs .ecg{position:absolute;left:0;bottom:0;width:100%;height:112px;pointer-events:none}
+
+/* ---- Hero: exactly one screen below the site header (--hd is set in ahs.js).
+   Words left, brain right, heartbeat line, then a moving strip of department photos. Nothing overlaps. ---- */
+.ahs .hero{--strip:clamp(112px,21svh,230px);background:radial-gradient(52% 70% at 74% 36%,#1d6470,transparent 72%),#0a2f38;color:#fff;height:calc(100svh - var(--hd,92px));min-height:500px;max-height:1200px;padding-block:0;display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr);grid-template-rows:minmax(0,1fr) auto auto;overflow:hidden}
+.ahs .hl{grid-area:1/1;align-self:center;position:relative;z-index:1}
+.ahs .hero h1{font-size:min(6.9vw,15svh,136px);font-weight:700;line-height:.92;letter-spacing:-.04em;color:#fff}
+.ahs .hero h1 span{display:block;white-space:nowrap}
+.ahs .hero h1 .sm{font-size:.27em;font-weight:600;letter-spacing:-.01em;line-height:1.1;margin-bottom:.45em;color:#a9d8d0}
+.ahs .hero h1 .big{margin-left:-.045em}
+.ahs .hero .acc{display:flex;gap:clamp(18px,2.2vw,38px);margin-top:clamp(18px,3.6svh,40px)}
+.ahs .acc li{width:clamp(62px,5.4vw,90px);height:clamp(56px,9.6svh,90px);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+/* Original colours; the thin white outline keeps the black lettering readable on the dark hero */
+.ahs .acc img{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(.7px 0 0 #fff) drop-shadow(-.7px 0 0 #fff) drop-shadow(0 .7px 0 #fff) drop-shadow(0 -.7px 0 #fff)}
+.ahs .hero .cta{margin-top:clamp(14px,2.8svh,30px)}
+.ahs .hero .bt{min-height:50px;padding:0 22px;background:#fff;color:var(--p);border-color:#fff}.ahs .hero .bt:hover{background:var(--aq)}
+.ahs .hero .alt{background:none;color:#fff;border-color:#7fb0b2}.ahs .hero .alt:hover{background:#fff;color:var(--p)}
+.ahs .hero .hl>*,.ahs .hero h1 span{animation:heroin .9s cubic-bezier(.2,.7,.2,1) backwards}
+.ahs .hero h1 .big:nth-child(3){animation-delay:.1s}.ahs .hero .acc{animation-delay:.2s}.ahs .hero .cta{animation-delay:.36s}
+@keyframes heroin{from{opacity:0;transform:translateY(26px)}}
+.ahs .stage{grid-area:1/2;position:relative;margin:-8px calc(-.6*var(--g)) -34px 0;touch-action:pan-y;cursor:grab}.ahs .stage:active{cursor:grabbing}
+.ahs .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.ahs .stage canvas[hidden]{display:none}.ahs #flat{object-fit:contain}
+.ahs .hero .ecg{grid-area:2/1/3/3;position:static;height:clamp(44px,8svh,76px);max-width:none;margin-inline:calc(-1*var(--g));width:calc(100% + 2*var(--g))}
+/* The strip holds its photos twice, each with its own margin, so -50% loops without a jump. */
+.ahs .reel{grid-area:3/1/4/3;height:var(--strip);margin-inline:calc(-1*var(--g));overflow:hidden}
+.ahs .reel>div{display:flex;width:max-content;height:100%;animation:ahsmarquee 60s linear infinite;will-change:transform}
+.ahs .reel:hover>div,.ahs .reel:focus-within>div{animation-play-state:paused}
+.ahs .reel a{position:relative;flex:none;height:100%;aspect-ratio:3/2;margin-right:6px;overflow:hidden;color:#fff;text-decoration:none}
+.ahs .reel img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.ahs .reel a:hover img{transform:scale(1.06)}
+.ahs .reel span{position:absolute;inset:auto 0 0;padding:30px 14px 10px;font-weight:600;font-size:15px;line-height:1.2;background:linear-gradient(transparent,rgba(6,34,41,.85))}
+@keyframes reelup{to{transform:translateY(-50%)}}
+
+/* ---- Blood: a slim band ---- */
+.ahs .blood{background:#fbe6df;padding-block:clamp(30px,3.2vw,48px);overflow:hidden}
+.ahs .blood canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ahs .blood div{position:relative;width:min(620px,52%)}.ahs .blood h2{font-size:clamp(25px,2.5vw,38px);margin-bottom:12px}
+
+/* ---- Facts: photo cards that keep moving, and a timeline that draws itself ---- */
+.ahs .fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.2vw,18px)}
+.ahs .fc{position:relative;display:block;height:clamp(300px,25vw,420px);overflow:hidden;background:var(--p);color:#fff;text-decoration:none}
+.ahs .fc::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--r);transform:scaleX(0);transform-origin:0 50%;transition:transform .45s}.ahs .fc:hover::after{transform:none}
+.ahs .fn{position:absolute;z-index:2;inset:auto 0 0;padding:90px 20px 18px;background:linear-gradient(transparent,rgba(6,34,41,.9) 72%);font-weight:600;font-size:17px;line-height:1.3}
+.ahs .fn b{display:block;font:700 clamp(64px,7vw,112px)/.86 "Funnel Display",sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.ahs .fade img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:fade 13.5s linear infinite}
+.ahs .fade img:first-child{opacity:1}.ahs .fade img:nth-child(2){animation-delay:4.5s}.ahs .fade img:nth-child(3){animation-delay:9s}
+.ahs .ph2 .fade img{animation-duration:15s}.ahs .ph2 .fade img:nth-child(2){animation-delay:5s}.ahs .ph2 .fade img:nth-child(3){animation-delay:10s}
+@keyframes fade{0%{opacity:0;transform:scale(1.02)}5%,37%{opacity:1}43%{opacity:0;transform:scale(1.13)}100%{opacity:0;transform:scale(1.02)}}
+.ahs .roll{position:absolute;inset:0;padding:0 20px}
+.ahs .roll ul{animation:reelup 60s linear infinite}
+.ahs .roll li{padding:9px 0;border-bottom:1px solid #2c5a64;font-weight:500;font-size:16px;line-height:1.3;color:#d8ece7}
+.ahs .pr .fn{padding-top:120px;background:linear-gradient(transparent,var(--p) 46%)}
+.ahs .ed{background:#a32a18}.ahs .ed .fn{background:none;padding-top:0}
+.ahs .faces{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.ahs .faces img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center top;animation:face 8s ease-in-out infinite}
+.ahs .faces img:nth-child(2){animation-delay:1s}.ahs .faces img:nth-child(3){animation-delay:2s}.ahs .faces img:nth-child(4){animation-delay:3s}.ahs .faces img:nth-child(8){animation-delay:4s}.ahs .faces img:nth-child(7){animation-delay:5s}.ahs .faces img:nth-child(6){animation-delay:6s}.ahs .faces img:nth-child(5){animation-delay:7s}
+@keyframes face{0%,22%,100%{transform:none;z-index:0;position:relative}11%{transform:scale(1.22);z-index:1;position:relative}}
+.ahs .time{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0 clamp(10px,1.2vw,18px);margin-top:clamp(36px,4vw,60px)!important}
+.ahs .time::before,.ahs .time::after{content:"";position:absolute;left:0;top:71px;height:2px}
+.ahs .time::before{width:100%;background:var(--p);transform-origin:0 50%;transition:transform 2s cubic-bezier(.4,.1,.3,1)}
+.ahs .time::after{width:120px;background:linear-gradient(90deg,transparent,var(--r));animation:beam 5s 2s linear infinite backwards}
+@keyframes beam{from{left:-120px}to{left:100%}}
+.ahs .facts{overflow:hidden;padding-block:clamp(40px,4.4vw,72px)}
+.ahs .time li{position:relative;padding-right:20px;transition:opacity .6s,transform .6s}
+.ahs .time li::before{content:"";position:absolute;z-index:1;top:64px;left:0;width:16px;height:16px;border-radius:50%;background:var(--r)}
+.ahs .time li:nth-child(2){transition-delay:.5s}.ahs .time li:nth-child(3){transition-delay:1s}.ahs .time li:nth-child(4){transition-delay:1.5s}
+.ahs .time.wait::before{transform:scaleX(0)}.ahs .time.wait li{opacity:0;transform:translateY(16px)}
+.ahs .th{display:flex;height:52px;margin-bottom:44px}
+.ahs .th img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin-left:-10px;transition:transform .3s}.ahs .th img:first-child{margin-left:0}.ahs .time li:hover .th img{transform:translateY(-5px) scale(1.08)}
+.ahs .time b{display:block;font:600 30px/1 "Funnel Display",sans-serif;margin-bottom:8px}
+
+/* Short laptop screens: tighten the hero so its first line clears the header */
+@media(min-width:861px) and (max-height:720px){.ahs .hero h1{font-size:min(6.9vw,11.4svh)}.ahs .hero .acc{margin-top:14px}.ahs .acc li{height:54px}.ahs .hero .cta{margin-top:12px}.ahs .hero .bt{min-height:46px}}
+@media(max-width:1080px){.ahs .fgrid{grid-template-columns:1fr 1fr}.ahs .fc{height:clamp(230px,44vw,380px)}}
+@media(max-width:860px){
+.ahs .hero{--strip:clamp(104px,16svh,170px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr) auto auto;min-height:540px;padding-top:clamp(16px,2.6svh,30px)}
+.ahs .hero h1{font-size:min(15.4vw,13svh)}.ahs .hero .acc{gap:8px;margin-top:16px}.ahs .acc li{flex:1 1 0;width:auto;height:clamp(48px,7.4svh,62px)}.ahs .hero .cta{margin-top:14px}
+.ahs .hero .bt{flex:1 1 0;padding:0 10px;min-height:48px;font-size:15px;line-height:1.2;text-align:center}.ahs .hero .bt .ar{display:none}
+.ahs .hl{grid-area:1/1}.ahs .stage{grid-area:2/1;margin:6px calc(-1*var(--g)) 0}
+.ahs .hero .ecg{grid-area:3/1;height:44px}.ahs .reel{grid-area:4/1}
+.ahs .blood{padding-block:26px 108px}.ahs .blood div{width:auto}.ahs .blood canvas{inset:auto 0 0;height:104px}
+.ahs .time{grid-template-columns:1fr 1fr;row-gap:30px}.ahs .time::before,.ahs .time::after{display:none}.ahs .th{margin-bottom:12px}.ahs .time li::before{display:none}
+}
+@media(max-width:480px){.ahs .fn{padding:60px 12px 12px;font-size:15px}.ahs .fn b{font-size:56px}.ahs .roll{padding:0 12px}.ahs .roll li{font-size:14px}.ahs .th img{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.ahs .reel{overflow:auto}}
+
+.ahs .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.ahs .chips button{min-height:44px;padding:6px 18px;border:1.5px solid var(--p);border-radius:4px;font-size:16px;font-weight:600;line-height:1.2;transition:background .2s,color .2s}
+.ahs .chips button:hover{background:var(--aq)}.ahs .chips [aria-pressed=true]{background:var(--p);color:#fff}
+
+.ahs .facts h2{margin-bottom:clamp(20px,2.2vw,34px)}
+@media(max-width:860px){.ahs .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--g));padding:0 var(--g) 8px}.ahs .chips button{white-space:nowrap;flex:none}}
+
+/* ---- Auto-advance bar, shared by the department list and the alumni roster ---- */
+.ahs [role=tab],.ahs .grads button{position:relative}
+.ahs .live [role=tab][aria-selected=true]::after,.ahs .live .grads [aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--r);transform-origin:0 50%;animation:ahsbar 5s linear both}
+.ahs .live .grads [aria-pressed=true]::after{animation-duration:4.5s}
+@keyframes ahsbar{from{transform:scaleX(0)}to{transform:none}}
+@media(hover:hover){.ahs .dx:hover [role=tab]::after,.ahs .star:hover .grads button::after{animation-play-state:paused!important}}
+.ahs .dx:has(:focus-visible) [role=tab]::after,.ahs .star:has(:focus-visible) .grads button::after,.ahs.still [role=tab]::after,.ahs.still .grads button::after{animation-play-state:paused!important}
+
+/* ---- Faculty: a single row of portraits ---- */
+.ahs .tile{display:flex;gap:clamp(10px,1.1vw,16px);overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--g))!important;padding-inline:var(--g)!important;overscroll-behavior-x:contain}
+.ahs .tile::-webkit-scrollbar{display:none}.ahs .tile[hidden]{display:none}
+.ahs .tile li{flex:0 0 clamp(200px,16.4vw,268px)}
+.ahs .tile.fits{justify-content:flex-start}.ahs .tile.fits li{flex:1 1 0;max-width:360px}
+.ahs .tile a{display:flex;flex-direction:column;height:100%;background:var(--aq);text-decoration:none;transition:background .3s,color .3s}
+.ahs .tile img,.ahs .tile .mono{width:100%;aspect-ratio:1/1.12;object-fit:cover;object-position:50% 12%;background:#dfe9e7}
+.ahs .tile .mono{display:grid;place-items:center;font:600 64px/1 "Funnel Display",sans-serif;color:var(--p)}
+.ahs .tile .tx{display:flex;flex-direction:column;gap:4px;padding:16px 16px 18px;flex:1;border-top:3px solid var(--p);transition:border-color .3s}
+.ahs .tile b{font:600 clamp(19px,1.4vw,23px)/1.15 "Funnel Display",sans-serif;letter-spacing:-.01em}
+.ahs .tile .tx span{font-size:15px;line-height:1.35}.ahs .tile small{font-size:14px;line-height:1.35;color:var(--mu);transition:color .3s}
+.ahs .tile a:hover{background:var(--p);color:#fff}.ahs .tile a:hover small{color:#cfe6e0}.ahs .tile a:hover .tx{border-color:var(--r)}
+.ahs .step{display:flex;gap:8px;margin-top:20px}.ahs .step[hidden]{display:none}
+.ahs .step button{width:48px;height:48px;display:grid;place-items:center;border:1.5px solid var(--p);border-radius:4px;color:var(--p);transition:background .2s,color .2s}.ahs .step button:hover{background:var(--p);color:#fff}
+.ahs .step button:first-child .ar{transform:scaleX(-1)}
+
+/* ---- Alumni: one graduate in the spotlight, the rest beside it ---- */
+.ahs .alum{background:#f4efe4}
+.ahs .star{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,6fr);gap:clamp(14px,1.6vw,26px);margin-bottom:20px}
+.ahs .spot{display:grid;background:var(--p);color:#fff;overflow:hidden}
+.ahs .spot figure{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);transition:opacity .6s}
+.ahs .spot [data-off]{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+.ahs .spot figure>img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:scale(1.05);transition:transform 5s ease-out}.ahs .spot [data-off]>img{transform:none;transition-delay:.6s}
+.ahs .spot figcaption{display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,2.4vw,40px);color:#cfe6e0;font-size:15px;line-height:1.4}
+.ahs .spot small{font-size:15px}
+.ahs .spot b{font:600 clamp(21px,1.7vw,28px)/1.15 "Funnel Display",sans-serif;color:#fff;border-top:1px solid #4d7f87;padding-top:18px;margin:32px 0 4px}
+.ahs .grads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,.9vw,14px)}
+.ahs .grads button{display:flex;flex-direction:column;width:100%;height:100%;padding:0;text-align:left;background:#fff;overflow:hidden}
+.ahs .grads button>img{width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:50% 20%;transition:transform .5s}.ahs .grads button:hover>img{transform:scale(1.05)}
+.ahs .grads b{position:relative;background:inherit;font:600 clamp(16px,1.15vw,19px)/1.15 "Funnel Display",sans-serif;padding:12px 12px 0;width:100%}
+.ahs .grads [aria-pressed=true]{background:var(--p);color:#fff}
+@media(max-width:1080px){.ahs .star{grid-template-columns:1fr}.ahs .spot{grid-template-rows:460px}.ahs .spot figure{height:100%;grid-template-rows:minmax(0,1fr)}}
+@media(max-width:560px){.ahs .spot{grid-template-rows:auto}.ahs .spot figure{height:auto;grid-template-columns:1fr;grid-template-rows:auto 1fr}.ahs .spot figure>img{aspect-ratio:1/1.05}.ahs .spot b{margin-top:16px}.ahs .grads{display:flex;overflow-x:auto;margin-inline:calc(-1*var(--g))!important;padding-inline:var(--g)!important;scrollbar-width:none}.ahs .grads li{flex:0 0 132px}}
+
+/* ---- Company logos: moving band under the hero, and on the alumni cards. .dk is for a logo that is drawn in white. ---- */
+.ahs .cos{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(20px,3vw,52px);padding-block:clamp(16px,1.7vw,26px);padding-right:0;background:#fff}
+.ahs .cos h2{font-size:clamp(20px,1.6vw,26px);line-height:1.15;max-width:8.5em;padding-right:clamp(20px,3vw,52px);border-right:1px solid var(--ln)}
+.ahs .win{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.ahs .cos .track{display:flex;width:max-content;animation:ahsmarquee 70s linear infinite reverse;will-change:transform}
+.ahs .win:hover .track{animation-play-state:paused}
+.ahs .cos li{flex:none;width:clamp(128px,11vw,176px);height:clamp(64px,5.4vw,84px);margin-right:clamp(24px,3vw,48px);display:grid;place-items:center}
+.ahs .cos li img{width:100%;height:100%;object-fit:contain;transition:transform .35s}.ahs .cos li:hover img{transform:scale(1.07)}
+.ahs .cos .dk{padding:10px 14px}.ahs .dk{background:#14213d}
+.ahs .co{display:grid;place-items:center;background:#fff}.ahs .co img{width:100%;height:100%;object-fit:contain}
+.ahs .spot .co{align-self:flex-start;width:min(100%,250px);height:clamp(96px,9vw,136px);padding:16px 20px;margin:12px 0 auto}
+.ahs .grads .co{width:100%;height:64px;padding:8px 14px 12px;margin-top:auto;position:relative}
+.ahs .grads .dk,.ahs .spot .dk{background:#14213d}
+.ahs .grads b{padding-bottom:10px}
+/* A definite row, so a tall logo scales down instead of spilling out of its box */
+.ahs .cos li,.ahs .co,.ahs .rec dt{grid-template:minmax(0,1fr)/minmax(0,1fr)}.ahs .cos li img,.ahs .co img,.ahs .rec dt img{min-height:0}
+@media(max-width:860px){.ahs .cos{grid-template-columns:1fr;gap:12px}.ahs .cos h2{max-width:none;border:0;padding:0}.ahs .win{margin-left:calc(-1*var(--g))}}
+@media(prefers-reduced-motion:reduce){.ahs .win{overflow-x:auto}}

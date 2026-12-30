@@ -1,0 +1,17 @@
+---
+/** Members of the faculty as a grid of portraits, each opening the person's page. */
+import { deptById } from "./departments";
+import { memberPhoto, memberUrl, monogram, type Member } from "./team";
+type Props = { people: Member[]; showDept?: boolean };
+const { people, showDept = false } = Astro.props;
+---
+<ul class="people">
+  {people.map((m) => (
+    <li data-dept={m.dept} data-head={m.head ? "" : undefined}>
+      <a href={memberUrl(m)}>
+        {memberPhoto(m) ? <img src={memberPhoto(m)} alt="" loading="lazy" width="512" height="512" /> : <span class="mono" aria-hidden="true">{monogram(m)}</span>}
+        <span class="tx"><b>{m.name}</b><span>{m.role}</span>{showDept && <small>{deptById[m.dept].name}</small>}</span>
+      </a>
+    </li>
+  ))}
+</ul>

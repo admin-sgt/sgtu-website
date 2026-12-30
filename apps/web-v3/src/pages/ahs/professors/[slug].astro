@@ -1,0 +1,55 @@
+---
+/** One member of the faculty. */
+import Shell from "@/ahs/Shell.astro";
+import PageSeo from "@/ahs/PageSeo.astro";
+import Head from "@/ahs/Head.astro";
+import People from "@/ahs/People.astro";
+import Arrow from "@/ahs/Arrow.astro";
+import { up } from "@/ahs/nav";
+import { deptById, deptUrl } from "@/ahs/departments";
+import { memberPhoto, memberUrl, membersOf, monogram, team } from "@/ahs/team";
+
+export const getStaticPaths = () => team.map((m) => ({ params: { slug: m.slug }, props: { member: m } }));
+const { member: m } = Astro.props;
+const dept = deptById[m.dept];
+const path = memberUrl(m);
+const photo = memberPhoto(m);
+const trail = up({ label: "Our team", href: "/ahs/our-team" });
+const facts = [
+  { term: "Experience", text: m.experience },
+  { term: "Publications", text: m.publications },
+  { term: "Conferences, seminars and workshops", text: m.conferences },
+  { term: "Awards", text: m.awards },
+].filter((f) => f.text);
+const colleagues = membersOf(m.dept).filter((o) => o !== m);
+const description = `${m.name}, ${m.role}, Department of ${dept.name}, Faculty of Allied Health Sciences, SGT University, Gurugram.`;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const about = [{
+  "@type": "ProfilePage", url: abs(path),
+  mainEntity: { "@type": "Person", name: m.name, jobTitle: m.role, ...(photo && { image: abs(photo) }), worksFor: { "@id": `${abs("/ahs")}#school` }, ...((m.teaching || m.research) && { knowsAbout: [...new Set([...(m.teaching ?? []), ...(m.research ?? [])])] }) },
+}];
+---
+<Shell title={`${m.name}, Faculty of Allied Health Sciences`} description={description} path={path} within="faculty">
+  <PageSeo slot="head" path={path} trail={trail} label={m.name} image={photo ?? dept.photo.src} alt={photo ? m.name : dept.photo.alt} about={about} />
+  <Head trail={trail} title={m.name} lede={m.role} photo={photo ? { src: photo, alt: `Portrait of ${m.name}` } : undefined} portrait>
+    <p class="under"><a href={deptUrl(dept)}>Department of {dept.name}</a></p>
+    {m.email && <p class="under"><a href={`mailto:${m.email}`}>{m.email}</a></p>}
+    {facts.length > 0 && <dl class="facts">{facts.map((f) => <div><dt>{f.term}</dt><dd>{f.text}</dd></div>)}</dl>}
+    {!photo && <span class="mono big" aria-hidden="true">{monogram(m)}</span>}
+  </Head>
+
+  <div class="record">
+    {m.bio.length > 0 && <section class="copy"><h2>Profile</h2>{m.bio.map((t) => <p>{t}</p>)}</section>}
+    <section class="lists">
+      <div><h3>Qualifications</h3><ul class="plainlist">{m.qualifications.map((q) => <li>{q}</li>)}</ul></div>
+      {m.honours && <div><h3>Honours</h3><ul class="plainlist">{m.honours.map((q) => <li>{q}</li>)}</ul></div>}
+      {m.teaching && <div><h3>Teaching</h3><ul class="plainlist">{m.teaching.map((q) => <li>{q}</li>)}</ul></div>}
+      {m.research && <div><h3>Research interests</h3><ul class="plainlist">{m.research.map((q) => <li>{q}</li>)}</ul></div>}
+    </section>
+  </div>
+
+  <section class="tint">
+    <header><h2>Department colleagues</h2><a class="tl" href={deptUrl(dept)}>{dept.name}<Arrow /></a></header>
+    <People people={colleagues} />
+  </section>
+</Shell>

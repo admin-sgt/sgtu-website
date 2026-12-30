@@ -1,0 +1,82 @@
+---
+/** One department: what it teaches, its head and faculty, its programmes and recent events. */
+import Shell from "@/ahs/Shell.astro";
+import PageSeo from "@/ahs/PageSeo.astro";
+import Head from "@/ahs/Head.astro";
+import People from "@/ahs/People.astro";
+import ProgrammeRows from "@/ahs/ProgrammeRows.astro";
+import Stories from "@/ahs/Stories.astro";
+import Arrow from "@/ahs/Arrow.astro";
+import Admissions from "@/ahs/Admissions.astro";
+import { up } from "@/ahs/nav";
+import { departments, deptUrl } from "@/ahs/departments";
+import { programmesOf } from "@/ahs/programmes";
+import { memberPhoto, memberUrl, membersOf } from "@/ahs/team";
+import { news } from "@/ahs/stories";
+
+export const getStaticPaths = () => departments.map((d) => ({ params: { slug: d.slug }, props: { dept: d } }));
+const { dept: d } = Astro.props;
+const path = deptUrl(d);
+const trail = up({ label: "Departments", href: "/ahs/departments" });
+const members = membersOf(d.id);
+const head = members.find((m) => m.head)!;
+const programmes = programmesOf(d.id);
+const events = news.filter((s) => s.depts?.includes(d.id)).slice(0, 3);
+const at = departments.indexOf(d);
+const next = departments[(at + 1) % departments.length]!;
+---
+<Shell title={`${d.name}, Faculty of Allied Health Sciences`} description={d.lede} path={path} within="departments">
+  <PageSeo slot="head" path={path} trail={trail} label={d.name} image={d.photo.src} alt={d.photo.alt} />
+  <Head trail={trail} title={d.name} lede={d.lede} photo={d.photo}>
+    <dl class="facts">
+      {d.established && <div><dt>Established</dt><dd>{d.established}</dd></div>}
+      <div><dt>Programmes</dt><dd>{programmes.length}</dd></div>
+      <div><dt>Faculty members</dt><dd>{members.length}</dd></div>
+    </dl>
+  </Head>
+
+  <div class="record">
+    <section class="copy">
+      <h2>About the department</h2>
+      {d.about.map((t) => <p>{t}</p>)}
+      <h3>Areas of study</h3>
+      <ul class="tags">{d.focus.map((f) => <li>{f}</li>)}</ul>
+      {d.approval && <p><a class="tl" href={d.approval.href}>{d.approval.by}: approval document (PDF)<Arrow /></a></p>}
+    </section>
+    <section class="lists">
+      <a class="headcard" href={memberUrl(head)}>
+        <img src={memberPhoto(head)} alt="" loading="lazy" width="512" height="512" />
+        <span><small>Head of department</small><b>{head.name}</b><span>View profile<Arrow /></span></span>
+      </a>
+    </section>
+  </div>
+
+  <div class="pair">{d.photos.map((p) => <figure><img src={p.src} alt={p.alt} loading="lazy" /></figure>)}</div>
+
+  {d.facilities && (
+    <section>
+      <header><h2>Facilities</h2></header>
+      <dl class="cells">{d.facilities.map((f) => <div><dt>{f.name}</dt><dd>{f.text}</dd></div>)}</dl>
+    </section>
+  )}
+
+  <section class="tint">
+    <header><h2>Programmes</h2><a class="tl" href="/ahs/programmes">All programmes<Arrow /></a></header>
+    <ProgrammeRows items={programmes} />
+  </section>
+
+  <section>
+    <header><h2>Faculty</h2><a class="tl" href={`/ahs/our-team#${d.id}`}>Our team<Arrow /></a></header>
+    <People people={members} />
+  </section>
+
+  {events.length > 0 && (
+    <section class="tint">
+      <header><h2>Department news</h2><a class="tl" href="/ahs/news-and-events">All news and events<Arrow /></a></header>
+      <Stories stories={events} />
+    </section>
+  )}
+
+  <a class="onward" href={deptUrl(next)}><small>Next department</small><b>{next.name}</b><Arrow /></a>
+  <Admissions />
+</Shell>

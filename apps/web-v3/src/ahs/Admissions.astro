@@ -1,0 +1,15 @@
+---
+/** The last band of every inner page: how to apply and whom to ask. */
+import { live, site } from "@/data/site";
+import Arrow from "./Arrow.astro";
+type Props = { title?: string; text?: string };
+const { title = "Admissions 2026–27", text = "Applications are accepted through the university’s official admission portal. The admissions office can confirm fees, eligibility and seats." } = Astro.props;
+---
+<aside class="join" aria-labelledby="join-title">
+  <div><h2 id="join-title">{title}</h2><p>{text}</p></div>
+  <p class="cta">
+    <a class="bt" href={site.applyUrl}>Apply now<Arrow /></a>
+    <a class="bt alt" href={live("/admissions/admission-procedure.html")}>Admission procedure</a>
+    <a class="bt alt" href={site.tollFreeHref}>Call {site.tollFree}</a>
+  </p>
+</aside>

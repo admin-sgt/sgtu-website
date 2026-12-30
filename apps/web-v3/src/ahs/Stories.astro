@@ -1,0 +1,19 @@
+---
+/** News stories as cards. A story without a photograph of its own shows its date in the photograph's place. */
+import type { Story } from "./stories";
+type Props = { stories: Story[]; level?: 2 | 3 };
+const { stories, level = 3 } = Astro.props;
+const H = `h${level}` as "h2" | "h3";
+---
+<ul class="stories">
+  {stories.map((s) => (
+    <li>
+      <a href={s.href}>
+        {s.photo ? <img src={s.photo.src} alt="" loading="lazy" /> : <span class="plain" aria-hidden="true">{s.when.split(" ").slice(1).join(" ")}</span>}
+        <time datetime={s.date}>{s.when}</time>
+        <H>{s.title}</H>
+        <p>{s.summary}</p>
+      </a>
+    </li>
+  ))}
+</ul>

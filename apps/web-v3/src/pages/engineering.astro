@@ -1,72 +1,39 @@
 ---
 /**
- * School of Engineering & Technology — microsite home (/engineering).
+ * School of Engineering & Technology home (/engineering).
  *
- * The approved redesign lives here. It uses the shared site chrome (Base layout
- * → site Header + Footer, same as every other page); the design's own markup is
- * injected inside a `.eng-root` scope so its full-page theme can't leak into the
- * header/footer and vice-versa.
+ * One 3D electric kart, modelled on the kart students build in the EV Lab,
+ * carries the hero and the five departments: it comes apart as you scroll.
  *
- * - `src/data/engineering-body.html` — the design's markup (its own <header>/<footer>
- *   are kept in the DOM for the vendored JS to bind to, but hidden via engineering.css).
- * - `src/styles/engineering.css`     — the design's CSS, scoped under `.eng-root`.
- * - `public/engineering/app.js`      — the vendored GSAP + Three.js + app bundle.
+ * - src/engineering/content.ts     every fact on the page, with its sources
+ * - src/engineering/Subheader.astro the school's menu, under the masthead
+ * - src/engineering/Machine.astro  hero and department chapters (scene/ is the 3D)
+ * - src/engineering/Sections.astro everything after them
+ * - src/engineering/main.ts        behaviour; the 3D loads on its own, after it
  *
- * `/engineering` is excluded from the generic `[school].astro` registry
- * (see data/schools/index.ts) so this page owns the route.
+ * The page uses the shared site header, footer and assistant. `/engineering` is
+ * excluded from `[school].astro` (see data/schools/index.ts), so it owns the route.
  */
 import Base from "@/layouts/Base.astro";
-import "@/styles/engineering.css";
-import "@/styles/engineering-overrides.css";
-import body from "../data/engineering-body.html?raw";
+import Subheader from "@/engineering/Subheader.astro";
+import Machine from "@/engineering/Machine.astro";
+import Sections from "@/engineering/Sections.astro";
+import "@/engineering/engineering-home.css";
+const description = "B.Tech., BCA, M.Tech., MCA and Ph.D. at SGT University, Gurugram: five engineering departments, with labs and centres backed by FORVIA HELLA, UltraTech, Mankind Pharma and the Government of India.";
+const schema = { "@context": "https://schema.org", "@type": "CollegeOrUniversity", name: "School of Engineering & Technology, SGT University", url: "https://sgtuniversity.ac.in/engineering", description, telephone: "1800 102 5661", address: { "@type": "PostalAddress", streetAddress: "Gurgaon-Badli Road, Chandu, Budhera", addressLocality: "Gurugram", addressRegion: "Haryana", postalCode: "122505", addressCountry: "IN" }, parentOrganization: { "@type": "CollegeOrUniversity", name: "SGT University" } };
 ---
 
-<Base title="School of Engineering & Technology" noindex={false}>
-  {/* Preload the design font so the swap to Archivo is instant (no flash); declare an
-      icon so the browser doesn't 404 on /favicon.ico (matches the design's own markup). */}
+<Base title="School of Engineering & Technology" description={description} path="/engineering" noindex={false}>
   <link slot="head" rel="preload" as="font" type="font/woff2" href="/engineering/fonts/archivo.woff2" crossorigin />
   <link slot="head" rel="icon" href="data:," />
-  <div class="eng-root" set:html={body}></div>
-  <script is:inline src="/engineering/app.js"></script>
-  <script>
-    // Added behaviours (bundled by Astro → external file, CSP-safe).
-    // 1) Programme name search — composes with the existing level/department
-    //    filters: the filter toggles [hidden]; this toggles a .searchhide class,
-    //    so an entry shows only when both allow it.
-    const q = document.getElementById("progsearch") as HTMLInputElement | null;
-    const qbtn = document.getElementById("progsearchbtn");
-    const items = Array.from(
-      document.querySelectorAll<HTMLDetailsElement>("#programmes .plist details")
-    );
-    const count = document.getElementById("pcount");
-    const runSearch = () => {
-      const v = (q?.value || "").trim().toLowerCase();
-      let n = 0;
-      for (const d of items) {
-        const name = (d.querySelector("summary b")?.textContent || "").toLowerCase();
-        const match = !v || name.includes(v);
-        d.classList.toggle("searchhide", !match);
-        if (!match) d.open = false;
-        if (match && !d.hidden) n++;
-      }
-      if (count) count.textContent = `${n} ${n === 1 ? "programme" : "programmes"}`;
-    };
-    q?.addEventListener("input", runSearch);
-    qbtn?.addEventListener("click", runSearch);
-    q?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(); } });
-    document.querySelectorAll("#programmes .filters button").forEach((b) =>
-      b.addEventListener("click", () => setTimeout(runSearch, 0))
-    );
-
-    // 2) Alumni avatar — show the selected alumnus's initials.
-    const init = document.getElementById("ainit");
-    const setInit = (name: string) => {
-      if (!init || !name) return;
-      const p = name.trim().split(/\s+/);
-      init.textContent = ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase();
-    };
-    document.querySelectorAll(".alum .anames button").forEach((b) =>
-      b.addEventListener("click", () => setInit(b.querySelector("b")?.textContent || ""))
-    );
-  </script>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <div class="set">
+    <Subheader name="Engineering & Technology" />
+    <Machine />
+    <Sections />
+  </div>
 </Base>
+
+<script>
+  import "@/engineering/main";
+</script>

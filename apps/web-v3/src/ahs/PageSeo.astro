@@ -1,0 +1,28 @@
+---
+/** Head data for the inner pages: link preview, breadcrumbs and what the page is about. */
+import crest from "@sgtu/design-system/assets/brand/crest.svg?url";
+import { site } from "@/data/site";
+import type { Crumb } from "./nav";
+
+type Props = { path: string; trail: Crumb[]; label: string; image: string; alt: string; about?: Record<string, unknown>[] };
+const { path, trail, label, image, alt, about = [] } = Astro.props;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const graph = [
+  { "@type": "CollegeOrUniversity", "@id": `${abs("/ahs")}#school`, name: `Faculty of Allied Health Sciences, ${site.name}`, url: abs("/ahs") },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [{ label: site.name, href: "/" }, ...trail, { label, href: path }].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, item: abs(c.href) })),
+  },
+  ...about,
+];
+// "<" is escaped so no text can close the script element.
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+---
+<link rel="icon" type="image/svg+xml" href={crest} />
+<meta property="og:url" content={abs(path)} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content="en_IN" />
+<meta property="og:image" content={abs(image)} />
+<meta property="og:image:alt" content={alt} />
+<meta name="twitter:card" content="summary_large_image" />
+<script is:inline type="application/ld+json" set:html={jsonLd} />

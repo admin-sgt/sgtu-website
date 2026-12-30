@@ -1,0 +1,47 @@
+---
+/**
+ * Faculty of Allied Health Sciences — microsite home (/ahs).
+ *
+ * The approved redesign lives here. It uses the shared site chrome (Base layout
+ * → site Header + Footer, same as every other page); the design's own markup is
+ * injected inside the `.ahs` scope so its full-page theme can't leak into the
+ * header/footer and vice-versa.
+ *
+ * - `src/data/ahs-body.html` — the design's markup (a single <main class="ahs">).
+ * - `src/styles/ahs.css`     — the design's CSS, scoped under `.ahs`.
+ * - `public/ahs/`            — Three.js, the brain data, the app scripts and images.
+ *
+ * `/ahs` is its own page route, so it is NOT registered with the generic
+ * `[school].astro` template (see data/schools/index.ts).
+ */
+import Base from "@/layouts/Base.astro";
+import Subheader from "@/ahs/Subheader.astro";
+import "@/styles/ahs.css";
+import body from "../data/ahs-body.html?raw";
+
+const title = "Faculty of Allied Health Sciences";
+const description =
+  "Allied Health Sciences at SGT University, Gurugram: bachelor's, master's and doctoral programmes across nine departments, beside an on-campus multispecialty teaching hospital.";
+---
+
+<Base title={title} description={description} noindex={false}>
+  <link
+    slot="head"
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  />
+  <link
+    slot="head"
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700&family=Funnel+Sans:wght@400;500;600&display=swap"
+  />
+  <div>
+    <Subheader />
+    <Fragment set:html={body} />
+  </div>
+  <script is:inline src="/ahs/three.min.js"></script>
+  <script is:inline src="/ahs/brain.js"></script>
+  <script is:inline src="/ahs/scenes.js"></script>
+  <script is:inline src="/ahs/ahs.js"></script>
+</Base>
