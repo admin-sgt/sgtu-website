@@ -14,6 +14,7 @@ export function initFilter(bar: HTMLElement, done?: (topic: string) => void) {
   const seen = () => items.filter((i) => { const r = i.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; });
   const name = (list: HTMLElement[]) => list.forEach((i) => { i.style.viewTransitionName = `item-${items.indexOf(i)}`; });
   bar.hidden = false;
+  delete bar.dataset.wait;
   buttons.forEach((b) => b.addEventListener("click", () => {
     const topic = b.dataset.topic!;
     const change = () => {

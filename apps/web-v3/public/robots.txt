@@ -1,0 +1,76 @@
+# ==========================
+# AI & Search Engine Crawlers
+# ==========================
+
+# OpenAI
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+# Google AI
+User-agent: Google-Extended
+Allow: /
+
+# Anthropic
+User-agent: ClaudeBot
+Allow: /
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+
+# ==========================
+# General Rules For All Bots
+# ==========================
+
+User-agent: *
+
+# Disallow specific outdated or non-SEO PDF directories
+Disallow: /assets/docs/*
+Disallow: /ims/docs/*
+Disallow: /ims/attendance/*
+Disallow: /docs/*
+Disallow: /about/docs/*
+Disallow: /academics/all-date-sheet/*
+Disallow: /ahs/docs/*
+Disallow: /bhs/docs/*
+Disallow: /dental/docs/*
+Disallow: /education/docs/*
+Disallow: /hsla/docs/*
+Disallow: /law/docs/*
+Disallow: /medical/docs/*
+Disallow: /pharmacy/docs/*
+Disallow: /research/docs/*
+
+# Conference Pages
+Disallow: /i-shine-2025-ai/*
+
+# Block admin, login and backend sections
+Disallow: /careers-backend/*
+Disallow: /sgt-lead-manager/*
+Disallow: /itep/assets/docs/*
+
+# Prevent crawling duplicate parameter URLs
+Disallow: /*?orderby=
+Disallow: /*?filter_
+Disallow: /*?utm=
+Disallow: /*?replytocom=
+
+# Optional: Block all PDFs
+# If you want PDFs to rank in Google and AI search,
+# remove the next line.
+Disallow: /*.pdf$
+
+# ==========================
+# XML Sitemaps, one for each school built here
+# (written by integrations/school-sitemaps.mjs)
+# ==========================
+
+Sitemap: https://sgtuniversity.ac.in/law/law_sitemap.xml
+Sitemap: https://sgtuniversity.ac.in/education/education_sitemap.xml
+Sitemap: https://sgtuniversity.ac.in/agri/agri_sitemap.xml
+Sitemap: https://sgtuniversity.ac.in/science/science_sitemap.xml
+Sitemap: https://sgtuniversity.ac.in/physiotherapy/physiotherapy_sitemap.xml
+Sitemap: https://sgtuniversity.ac.in/bhs/bhs_sitemap.xml

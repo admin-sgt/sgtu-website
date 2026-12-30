@@ -15,8 +15,10 @@ type Props = {
   index?: boolean;
   /** The page's public path, when the built file name ("/law.html") differs from it. */
   path?: string;
+  /** What link previews call the page: a news story or an article is an "article". */
+  type?: "website" | "article";
 };
-const { title, description = site.description, noindex = true, index = !noindex, path = Astro.url.pathname } = Astro.props;
+const { title, description = site.description, noindex = true, index = !noindex, path = Astro.url.pathname, type = "website" } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, Gurugram | NAAC A+ Multidisciplinary University`;
 const canonical = new URL(path, Astro.site);
 ---
@@ -32,7 +34,7 @@ const canonical = new URL(path, Astro.site);
     <meta name="theme-color" content="#0063a8" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta name="robots" content={index ? "index, follow" : "noindex"} />
     <slot name="head" />
   </head>
