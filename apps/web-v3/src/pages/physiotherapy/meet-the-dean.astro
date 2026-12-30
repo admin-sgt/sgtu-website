@@ -1,0 +1,55 @@
+---
+import Image from "@/components/Photo.astro";
+import Shell from "@/physiotherapy/Shell.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import { dean, path } from "@/physiotherapy/content";
+import { team } from "@/physiotherapy/data/profiles";
+import { pic } from "@/physiotherapy/pic";
+const me = team[0]!, others = team.slice(1, 6);
+const marks = [
+  { h: "Tsukuba, Japan", p: "A collaborative research programme at the University of Tsukuba, on a Japanese Government scholarship." },
+  { h: "Bangladesh", p: "Resource person for a course in sports rehabilitation at the Bangladesh institute of sports science." },
+  { h: "Bangkok, 2019", p: "Papers presented at an international conference." },
+  { h: "New Delhi", p: "Organising secretary of the 7th Asia-Pacific Conference on Exercise and Sports Science, at Jawaharlal Nehru Stadium." },
+];
+const figures = [{ n: me.years!, t: "years’ experience" }, { n: String(me.papers), t: "publications" }, { n: me.talks!, t: "conferences and workshops" }, { n: me.awards!, t: "awards" }];
+---
+<Shell title="Meet the Dean" description={`${dean.name}, Professor and Dean of the Faculty of Physiotherapy at SGT University: message, career and research in sports physiotherapy.`} path={dean.href} within="faculty" photo={pic("photo/dean")} alt={dean.name} about={[{ "@type": "Person", name: dean.name, jobTitle: dean.role, url: new URL(dean.href, Astro.site).href, worksFor: { "@id": `${new URL(path, Astro.site).href}#faculty` } }]}>
+  <section class="top on-clot" aria-labelledby="page-title">
+    <figure><Image src={pic("photo/dean")} alt={dean.name} widths={[425]} sizes="(min-width: 64rem) 33vw, 100vw" loading="eager" fetchpriority="high" /></figure>
+    <div class="say">
+      <Crumbs />
+      <h1 id="page-title">{dean.name}</h1><p class="role">{dean.role}</p>
+      <blockquote><p class="quote">“{dean.quote}</p><p>{dean.more}”</p></blockquote>
+      <dl>{figures.map((f) => <div><dd>{f.n}</dd><dt>{f.t}</dt></div>)}</dl>
+    </div>
+  </section>
+  <section class="path on-sheet" aria-labelledby="path-title">
+    <div><h2 class="title" id="path-title">A career in the athlete’s body</h2>{me.bio.map((b, i) => i !== 1 && <p class:list={[i === 0 && "lead"]}>{b}</p>)}<p><a class="go" href={me.href}>Full profile</a></p></div>
+    <ol>{me.study.slice().reverse().map(([d, w]) => <li><strong>{d}</strong><span>{w}</span></li>)}</ol>
+  </section>
+  <section class="abroad on-drape" aria-labelledby="abroad-title">
+    <h2 class="title" id="abroad-title">Beyond the campus</h2>
+    <ul>{marks.map((m) => <li><h3>{m.h}</h3><p>{m.p}</p></li>)}</ul>
+  </section>
+  <section class="with on-plaster" aria-labelledby="with-title">
+    <header><h2 class="head" id="with-title">Leading the faculty with the Dean</h2><a class="go" href={`${path}/our-team`}>The whole team</a></header>
+    <ul>{others.map((p) => <li><a href={p.href}><Image src={pic(`people/${p.photo}`)} alt="" width={360} height={360} /><h3>{p.name}</h3></a><p>{p.role}</p></li>)}</ul>
+  </section>
+  <More />
+</Shell>
+<style>
+  .top { display: grid; } figure { overflow: hidden; height: 24rem; background: #fff; } figure :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+  .say { display: grid; gap: 1rem; align-content: center; padding: 1.75rem var(--g) 2rem; }
+  h1 { font: 500 clamp(2.4rem, 1.2rem + 4.6vw, 5.6rem) / 0.98 var(--display); letter-spacing: -0.045em; } .role { margin-top: -0.4rem; color: var(--soft); font-size: 1.1875rem; }
+  blockquote { display: grid; gap: 0.9rem; } .quote { font: 480 clamp(1.3rem, 1rem + 0.95vw, 1.9rem) / 1.26 var(--display); letter-spacing: -0.018em; } blockquote p { max-width: 42em; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem var(--gap); padding-top: 1rem; border-top: 1px solid var(--rule); } dl div { display: flex; flex-direction: column; } dd { font: 500 clamp(2rem, 1.4rem + 1.7vw, 3.2rem) / 1 var(--display); letter-spacing: -0.04em; font-variant-numeric: lining-nums; } dt { margin-top: 0.25rem; font-size: 0.9375rem; line-height: 1.3; color: var(--soft); }
+  .path, .abroad, .with { padding: clamp(2.25rem, 4vw, 3.5rem) var(--g); }
+  .path { display: grid; gap: 2rem var(--gap); } .path .title { font-size: clamp(1.9rem, 1.2rem + 2.3vw, 3.4rem); } .path div { display: grid; gap: 1.1rem; align-content: start; } .path p { max-width: 36em; }
+  ol { align-self: center; } ol li { position: relative; padding: 0 0 1.75rem 2rem; border-left: 3px solid var(--muscle); line-height: 1.35; } ol li:last-child { padding-bottom: 0; border-color: transparent; } ol li::before { content: ""; position: absolute; left: -10px; top: 0.2em; width: 17px; height: 17px; border-radius: 50%; background: var(--muscle); } ol strong { display: block; font: 560 clamp(1.3rem, 1.1rem + 0.7vw, 1.8rem) / 1.2 var(--display); letter-spacing: -0.02em; } ol span { color: var(--soft); }
+  .abroad .title { font-size: clamp(1.9rem, 1.2rem + 2.3vw, 3.4rem); } .abroad ul { display: grid; gap: 1.25rem var(--gap); margin-top: 1.5rem; } .abroad li { padding-top: 0.9rem; border-top: 4px solid var(--bone); } .abroad h3 { font: 500 clamp(1.4rem, 1.1rem + 1vw, 2.1rem) / 1.1 var(--display); letter-spacing: -0.03em; } .abroad li p { margin-top: 0.4rem; line-height: 1.45; color: var(--soft); }
+  .with header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1.1rem; } .with ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; } .with a { text-decoration: none; } .with li :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; } .with h3 { margin-top: 0.7rem; font: 560 1.2rem / 1.2 var(--display); } .with a:hover h3 { text-decoration: underline; } .with li p { margin-top: 0.2rem; font-size: 0.9375rem; line-height: 1.4; color: var(--soft); }
+  @media (min-width: 48rem) { dl { grid-template-columns: repeat(4, auto); } .abroad ul { grid-template-columns: repeat(4, 1fr); } .with ul { grid-template-columns: repeat(5, 1fr); } }
+  @media (min-width: 64rem) { .top { grid-template-columns: 33vw 1fr; min-height: min(var(--room), 54rem); } figure { position: relative; height: auto; } figure :global(img) { position: absolute; inset: 0; } .say { padding-left: clamp(2rem, 4vw, 4.5rem); } .path { grid-template-columns: 7fr 5fr; column-gap: 7vw; } }
+</style>

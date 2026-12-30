@@ -1,6 +1,6 @@
 ---
 /** One news story as an observation: its department's wave runs across the bench, the photograph is scanned in, and a lens can be passed over it. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { short, type Dated, type Photo } from "@/data/stories";
 import Crumbs from "./Crumbs.astro";
 import Motif from "./Motif.astro";
@@ -10,6 +10,7 @@ import More from "./parts/More.astro";
 import { deptName, name as faculty, newsUrl, type DeptId } from "./content";
 import { pic } from "./pic";
 import { news } from "./stories";
+import { steps } from "@/lib/steps";
 type Props = { story: Dated };
 const { story: s } = Astro.props;
 const trail = [{ label: faculty, href: "/science" }, { label: "News and events", href: newsUrl }];
@@ -21,8 +22,8 @@ const about = [{ "@type": "NewsArticle", url: new URL(s.href, Astro.site).href, 
 const plates: Photo[] = s.gallery ?? [];
 const ratio = (p: Photo) => `--ratio:${p.src.width / p.src.height}`;
 ---
-<Shell title={`${s.title}, ${faculty}`} description={short(s.summary)} path={s.href} within="news">
-  <PageSeo slot="head" path={s.href} name={s.title} crumbs={trail} photo={s.photo?.src ?? pic("labs/forensic")} about={about} article />
+<Shell title={`${s.title}, ${faculty}`} description={short(s.summary)} path={s.href} within="news" article>
+  <PageSeo slot="head" path={s.href} name={s.title} crumbs={trail} photo={s.photo?.src ?? pic("labs/forensic")} about={about} />
   <article data-d={dept(s.topic)}>
     <header class:list={{ bare: !s.photo }} data-aia-avoid>
       <canvas data-wave={s.topic} data-echoes="7" aria-hidden="true"></canvas>
@@ -30,7 +31,7 @@ const ratio = (p: Photo) => `--ratio:${p.src.width / p.src.height}`;
       <h1>{s.title}</h1>
       <p class="lede">{s.summary}</p>
     </header>
-    {s.photo && <figure class="plate main" style={ratio(s.photo)} data-lens><Image src={s.photo.src} alt={s.photo.alt} widths={[480, 900, 1400, 2000]} sizes="(min-width: 75rem) 72rem, 100vw" quality={84} loading="eager" fetchpriority="high" /><i class="scan"></i></figure>}
+    {s.photo && <figure class="plate main" style={ratio(s.photo)} data-lens><Image src={s.photo.src} alt={s.photo.alt} widths={steps(480, 900, 1400, 2000)} sizes="(min-width: 75rem) 72rem, 100vw" quality={84} loading="eager" fetchpriority="high" /><i class="scan"></i></figure>}
     <div class="report">
       <aside data-live>
         <span class="mark"><Motif id={motif[s.topic]!} /></span>
@@ -39,14 +40,14 @@ const ratio = (p: Photo) => `--ratio:${p.src.width / p.src.height}`;
       </aside>
       <div class="text">{s.text.map((b) => typeof b === "string" ? <p>{b}</p> : "h" in b ? <h2>{b.h}</h2> : <ul>{b.ul.map((t) => <li>{t}</li>)}</ul>)}</div>
     </div>
-    {plates.map((g) => <figure class="plate" style={ratio(g)} data-lens><Image src={g.src} alt={g.alt} widths={[420, 800, 1400]} sizes="(min-width: 60rem) 60rem, 100vw" loading="lazy" /></figure>)}
+    {plates.map((g) => <figure class="plate" style={ratio(g)} data-lens><Image src={g.src} alt={g.alt} widths={steps(420, 800, 1400)} sizes="(min-width: 60rem) 60rem, 100vw" loading="lazy" /></figure>)}
   </article>
   <nav class="next on-bench" aria-labelledby="next-title">
     <div class="top"><h2 class="title" id="next-title">Next <em>readings</em></h2><p class="doors"><a class="link" href={newsUrl}>All news</a></p></div>
     <ul>{others.map((o) => (
       <li data-d={dept(o.topic)}><a href={o.href}>
         <canvas data-wave={o.topic} aria-hidden="true"></canvas>
-        <span class="shot">{o.photo ? <Image src={o.photo.src} alt="" widths={[360, 640, 900]} sizes="(min-width: 60rem) 30vw, 100vw" loading="lazy" /> : <span class="none" data-live><Motif id={motif[o.topic]!} /></span>}</span>
+        <span class="shot">{o.photo ? <Image src={o.photo.src} alt="" widths={steps(360, 640, 900)} sizes="(min-width: 60rem) 30vw, 100vw" loading="lazy" /> : <span class="none" data-live><Motif id={motif[o.topic]!} /></span>}</span>
         <time class="small soft" datetime={o.date}>{o.when}</time><b class="head">{o.title}</b><span class="soft">{o.summary}</span>
       </a></li>
     ))}</ul>

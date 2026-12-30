@@ -1,0 +1,97 @@
+---
+/** A band between two sections with one machine at work in it. What the machine does fills the band: strength as a landscape of lines, warmth as a heat picture. */
+import Machine from "./Machine.astro";
+interface Props { id: "dynamometer" | "diathermy"; name: string; title: string; text: string; alt: string }
+const { id, name, title, text, alt } = Astro.props;
+/** The parts the page points at: `dot` is where each is in the still picture, `at` where its words stand, both in hundredths of the picture. */
+const notes = {
+  dynamometer: [
+    { part: "Screen", does: "draws every push", dot: [53.5, 9.1], at: [84, 9] },
+    { part: "Motor", does: "holds one steady speed", dot: [44.6, 59.6], at: [97, 71] },
+    { part: "Lever", does: "moves with the shin", dot: [70.1, 67.4], at: [88, 40] },
+  ],
+  diathermy: [
+    { part: "Electrodes", does: "pass heat through the joint", dot: [62.8, 9.4], at: [96, 6] },
+    { part: "Dial", does: "sets the strength", dot: [53.5, 43.8], at: [98, 40] },
+    { part: "Timer", does: "counts the minutes left", dot: [47.8, 48.4], at: [98, 63] },
+  ],
+}[id];
+---
+<section class:list={["show", id]} aria-labelledby={`show-${id}`} data-show={id}>
+  <canvas class="field" aria-hidden="true"></canvas>
+  <div class="say"><h2 id={`show-${id}`}>{title}</h2><p>{text}</p></div>
+  <div class="on">
+    <Machine id={id} name={name} alt={alt} sizes="(min-width: 64rem) 52rem, 100vw" />
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{notes.map((n) => <line x1={n.dot[0]} y1={n.dot[1]} x2={n.at[0]} y2={n.at[1]} vector-effect="non-scaling-stroke" />)}</svg>
+    <ul>{notes.map((n) => <li class={n.at[0]! < n.dot[0]! ? "before" : "after"} style={`--x:${n.at[0]}%;--y:${n.at[1]}%;--dx:${n.dot[0]}%;--dy:${n.dot[1]}%`}><i aria-hidden="true"></i><span><strong>{n.part}</strong> {n.does}</span></li>)}</ul>
+  </div>
+</section>
+
+<style>
+  .show { position: relative; isolation: isolate; display: grid; gap: 0 var(--gap); padding: 0 var(--g); overflow: clip; color: var(--bone); --rule: #f3ecdd47; --focus: var(--bone); }
+  .dynamometer { background: radial-gradient(70% 80% at 72% 30%, #2f7d73 0%, #1f5b54 46%, var(--drape) 100%); }
+  .diathermy { background: radial-gradient(46% 70% at 28% 22%, #f0a04e 0%, #b8391c 26%, #5a130d 58%, #240807 100%); }
+  .field { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+  h2 { font: 480 clamp(2.75rem, 7vw, 7.5rem) / 0.96 var(--display); letter-spacing: -0.042em; text-wrap: balance; }
+  p { max-width: 24em; margin-top: 1.4rem; font-size: clamp(1.0625rem, 1.45vw, 1.4375rem); line-height: 1.45; }
+  .on { position: relative; justify-self: center; }
+  .on :global(.machine) { height: clamp(26rem, 42.5vw, 42rem); }
+  .dynamometer :is(p, li span) { text-shadow: 0 0 0.35rem #1c534d, 0 0 0.7rem #1c534d, 0 0 1.1rem #1c534d; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  line { stroke: var(--bone); stroke-width: 1px; opacity: 0.6; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  strong { font: 560 1.125rem / 1.2 var(--display); }
+
+  @media (min-width: 64rem) {
+    .show { grid-template-columns: minmax(0, 1fr) auto; }
+    .diathermy { grid-template-columns: auto minmax(0, 1fr); }
+    .diathermy .say { order: 1; align-self: center; padding-left: clamp(6rem, 12vw, 13rem); }
+    .dynamometer .say { padding-top: clamp(2rem, 3.6vw, 4rem); }
+    .dynamometer .on { margin: 0 clamp(1rem, 7vw, 8rem) 0 -10vw; }
+    ul { position: absolute; inset: 0; pointer-events: none; }
+    li i { position: absolute; left: var(--dx); top: var(--dy); width: 0.7rem; height: 0.7rem; margin: -0.35rem; border-radius: 50%; background: var(--bone); box-shadow: 0 0 0 0.3rem #f3ecdd40; }
+    li span { position: absolute; left: var(--x); top: var(--y); width: max-content; max-width: 9.5rem; font-size: 1rem; line-height: 1.35; }
+    li strong { display: block; }
+    .after span { transform: translate(0.6rem, -0.7rem); }
+    .before span { transform: translate(calc(-100% - 0.6rem), -0.7rem); text-align: right; }
+  }
+  @media (min-width: 64rem) and (max-width: 79.99rem) { li span { max-width: 7rem; font-size: 0.9375rem; } }
+  @media (max-width: 63.99rem) {
+    .show { padding-block: 3rem 1.75rem; }
+    .on { width: min(100% + var(--g) * 2, 40rem); margin-inline: calc(var(--g) * -1); }
+    .on :global(.machine) { height: auto; width: 100%; margin-inline: auto; }
+    .diathermy .on :global(.machine) { width: 84%; }
+    /* The heat gathers at the top of the band, so here the machine comes first and the words stand in the cooler part. */
+    .diathermy { padding-top: 1rem; display: flex; flex-direction: column; } .diathermy .on { display: contents; } .diathermy .on :global(.machine) { order: 0; align-self: center; width: min(88%, 30rem); } .diathermy .say { order: 1; margin-top: 0.75rem; } .diathermy ul { order: 2; padding-inline: 0; margin-top: 0.75rem; }
+    /* The landscape ends above the list of parts. */
+    .dynamometer .field { height: calc(100% - 9.5rem); mask-image: linear-gradient(#000 90%, transparent); }
+    svg, li i { display: none; }
+    ul { display: grid; gap: 0.35rem; padding: 0.75rem var(--g) 0; }
+    li { padding-top: 0.35rem; border-top: 1px solid var(--rule); }
+  }
+</style>
+
+<script>
+  import { heavy, painted } from "@/scripts/slow";
+  import { ridges } from "../scripts/ridges";
+  type Work = CustomEvent<{ time: number; spots: [number, number][] }>;
+  document.querySelectorAll<HTMLElement>("[data-show]").forEach((band) => {
+    const field = band.querySelector<HTMLCanvasElement>(".field")!, machine = band.querySelector<HTMLElement>(".machine")!, lines = [...band.querySelectorAll("line")], notes = [...band.querySelectorAll<HTMLElement>("li")];
+    let hear: ((time: number, spots: [number, number][]) => void) | undefined;
+    if (band.dataset.show === "dynamometer") { const beat = ridges(field, band); hear = (time) => beat(time); }
+    else {
+      const near = new IntersectionObserver(([e]) => {
+        if (!e!.isIntersecting) return; near.disconnect();
+        heavy(() => import("../three/heat")).then(({ heat }) => {
+          const glow = heat(field, band), on = (s: [number, number]): [number, number] => { const b = band.getBoundingClientRect(), m = machine.getBoundingClientRect(); return [(m.left - b.left + s[0] * m.width) / b.width, 1 - (m.top - b.top + s[1] * m.height) / b.height]; };
+          glow(on([0.3, 0.14]), on([0.7, 0.14])); hear = (_, s) => glow(on(s[3]!), on(s[0]!));
+        }).catch(() => {}); // no WebGL: the painted warmth behind stays
+      }, { rootMargin: "900px" });
+      painted().then(() => near.observe(band));
+    }
+    machine.addEventListener("work", (e) => {
+      const { time, spots } = (e as Work).detail; hear?.(time, spots);
+      notes.forEach((n, i) => { const [x, y] = spots[i]!; n.style.setProperty("--dx", `${x * 100}%`); n.style.setProperty("--dy", `${y * 100}%`); lines[i]!.setAttribute("x1", String(x * 100)); lines[i]!.setAttribute("y1", String(y * 100)); });
+    });
+  });
+</script>

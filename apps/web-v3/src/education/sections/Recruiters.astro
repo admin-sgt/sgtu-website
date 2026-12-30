@@ -9,7 +9,7 @@ import { partners } from "../content";
     <h2 class="head" id="recruiters-title">Recruiters and partners</h2>
   </div>
   <Loop>
-    {partners.map((m) => <li><span class="logo"><Image src={m.src} alt="" quality={92} loading="eager" /></span><span class="head">{m.name}</span></li>)}
+    {partners.map((m) => <li><span class="logo"><Image src={m.src} alt="" quality={92} loading="eager" fetchpriority="low" /></span><span class="head">{m.name}</span></li>)}
   </Loop>
 </section>
 

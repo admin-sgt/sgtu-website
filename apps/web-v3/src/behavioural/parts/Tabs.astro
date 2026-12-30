@@ -1,0 +1,21 @@
+---
+/** The dividers of the file: a row of tabs that stays in view and marks the part being read. */
+type Props = { parts: { id: string; label: string }[] };
+const { parts } = Astro.props;
+---
+<nav class="tabs" aria-label="On this page"><ul data-tabs>{parts.map((p) => <li><a href={`#${p.id}`}>{p.label}</a></li>)}</ul></nav>
+
+<style>
+  .tabs { position: sticky; z-index: 3; top: var(--collar); padding: 0.45rem var(--g) 0; background: #cdb07a; box-shadow: inset 0 -0.35rem 0.5rem -0.3rem #5a42188c, 0 0.5rem 0.9rem -0.5rem #1d141780; }
+  ul { display: flex; gap: 0.3rem; overflow-x: auto; scrollbar-width: none; }
+  li { flex: 1 0 auto; }
+  a { display: grid; place-items: center; min-height: 2.75rem; padding: 0 clamp(0.8rem, 1.4vw, 1.5rem); background: linear-gradient(#dcc08c, #d2b47c); font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; clip-path: polygon(0.55rem 0, calc(100% - 0.55rem) 0, 100% 100%, 0 100%); transition: background-color 0.2s; }
+  a:hover { background: #f0dcb4; }
+  a[aria-current] { background: var(--card); color: var(--leather); }
+  a:focus-visible { outline-offset: -4px; }
+</style>
+
+<script>
+  import { follow } from "@/law/reading";
+  follow(document.querySelector<HTMLElement>("[data-tabs]")!);
+</script>

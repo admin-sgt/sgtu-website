@@ -5,13 +5,17 @@
  * behind a button. The masthead's Menu button hangs over the right end, so that end is left clear.
  */
 import { site } from "@/data/site";
-import { contents, name } from "./content";
+import { contents, name, path } from "./content";
+/** On the faculty’s other pages the links lead back to the homepage, and `within` marks the section the page belongs to. */
+type Props = { inner?: boolean; within?: string };
+const { inner, within } = Astro.props;
+const at = inner ? path : "";
 ---
 <nav class="fac" aria-label={`${name} sections`} data-fac>
   <div class="wrap-wide row">
-    <a class="name" href="#main">{name}</a>
+    <a class="name" href={inner ? path : "#main"}>{name}</a>
     <button type="button" class="fold" aria-expanded="false" aria-controls="fac-list">Sections</button>
-    <ul id="fac-list">{contents.map((c) => <li><a href={`#${c.id}`}>{c.label}</a></li>)}</ul>
+    <ul id="fac-list" data-inner={inner ? "" : undefined}>{contents.map((c) => <li><a href={`${at}#${c.id}`} aria-current={c.id === within ? "true" : undefined}>{c.label}</a></li>)}</ul>
     <a class="now" href={site.applyUrl}>Apply</a>
   </div>
 </nav>
@@ -56,5 +60,5 @@ import { contents, name } from "./content";
   list.addEventListener("click", () => set(false));
   bar.addEventListener("keydown", (e) => { if (e.key === "Escape" && bar.classList.contains("open")) { set(false); fold.focus(); } });
   document.addEventListener("click", (e) => { if (!bar.contains(e.target as Node)) set(false); });
-  follow(list);
+  if (!("inner" in list.dataset)) follow(list);
 </script>

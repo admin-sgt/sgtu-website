@@ -1,9 +1,10 @@
 ---
 /** Questions the staff are working on, each with the person asking it, and the faculty's journal lying beside them. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { journal } from "../content";
 import { member, questions } from "../people";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 ---
 <section class="research" id="research" aria-labelledby="research-title">
   <div class="ask">
@@ -19,7 +20,7 @@ import { pic } from "../pic";
   </div>
   <aside aria-labelledby="journal-title">
     <a class="book" href={journal.href}>
-      <Image src={pic("journal")} alt={journal.name} />
+      <Image src={pic("journal")} alt={journal.name} widths={steps(320, 600, 800)} sizes="18.5rem" />
     </a>
     <div>
       <h3 class="head" id="journal-title">The faculty’s own journal</h3>

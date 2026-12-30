@@ -2,9 +2,17 @@
 /** A story in the paper. `size` is its place on the page: the feature of an edition, a column, or half the width with its picture beside it. */
 import type { Dated } from "@/data/stories";
 import Print from "./Print.astro";
+import { vw } from "@/lib/steps";
 type Props = { story: Dated; size?: "feature" | "column" | "third" | "half"; /** Also on the front page, so only listed when a topic is chosen. */ again?: boolean };
 const { story: s, size = "column", again = false } = Astro.props;
-const sizes = { feature: "(min-width: 60rem) 45vw, 100vw", third: "(min-width: 60rem) 31vw, (min-width: 48rem) 45vw, 100vw", column: "(min-width: 60rem) 24vw, (min-width: 48rem) 45vw, 100vw", half: "(min-width: 60rem) 22vw, 100vw" }[size];
+// An announcement is shown whole, so it is never wider than its frame.
+const p = s.photo!.poster ? { width: 1, height: 1 } : s.photo!.src;
+const sizes = {
+  feature: `(min-width: 60rem) ${vw(p, 36, 1.5)}, 92vw`,
+  third: `(min-width: 60rem) ${vw(p, 28, 1.5)}, ${vw(p, 31, 1)}`,
+  column: `(min-width: 60rem) ${vw(p, 20, 1.5)}, ${vw(p, 31, 1)}`,
+  half: `(min-width: 60rem) 22vw, ${vw(p, 31, 1)}`,
+}[size];
 const opening = s.text.find((b): b is string => typeof b === "string")!;
 ---
 <li class:list={["entry", size, { again }]} data-of={s.topic}>

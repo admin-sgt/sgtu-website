@@ -22,7 +22,7 @@ const people = degree ? graduates.filter((g) => g.degree === degree) : graduates
       <Loop beat={2}>
         {people.map((g) => (
           <li>
-            <img src={g.photo.src} loading="eager" fetchpriority="low" decoding="async" alt="" width={g.photo.width} height={g.photo.height} />
+            <img src={g.photo.src} loading="lazy" decoding="async" alt="" width={g.photo.width} height={g.photo.height} />
             <p><strong class="head">{g.post}</strong><span>{g.at}</span><span class="soft">{g.name}, {g.degree}</span></p>
           </li>
         ))}

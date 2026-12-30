@@ -4,11 +4,12 @@
  * without end. The row is set twice and slides by exactly one copy, so the join never shows. It rests
  * under the pointer, or while a link in it has focus; "See all" lays everyone out at once.
  */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import Dean from "./Dean.astro";
 import { distinguished, staff } from "../people";
 import { links } from "../content";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 const people = staff.flatMap((s) => s.members);
 const photo = (id: string) => { try { return pic(`people/${id}`); } catch { return null; } };
 const initials = (name: string) => name.replace(/^\S+ /, "").split(" ").map((w) => w[0]).join("");
@@ -28,7 +29,7 @@ const initials = (name: string) => name.replace(/^\S+ /, "").split(" ").map((w) 
               <li class={`n${i % 5}`}>
                 <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1Q50 19 100 1" /></svg>
                 <Tag href={p.page} tabindex={copy && p.page ? -1 : undefined}>
-                  <span class="pin">{src ? <Image src={src} alt="" widths={[240, 400]} sizes="14rem" loading="lazy" /> : <b class="initials" aria-hidden="true">{initials(p.name)}</b>}</span>
+                  <span class="pin">{src ? <Image src={src} alt="" widths={steps(240, 400)} sizes="(max-width: 75rem) 10.5rem, 14.5rem" loading="lazy" /> : <b class="initials" aria-hidden="true">{initials(p.name)}</b>}</span>
                   <span class="name">{p.name}</span>
                   <span class="role">{p.role}</span>
                   {p.studies && <span class="studies">{p.studies}</span>}

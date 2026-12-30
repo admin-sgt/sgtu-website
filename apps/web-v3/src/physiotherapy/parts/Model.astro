@@ -1,0 +1,43 @@
+---
+/** One of the three-dimensional models, turning by itself. Without WebGL the still picture stays. */
+import Image from "@/components/Photo.astro";
+import { pic } from "../pic";
+import { steps } from "@/lib/steps";
+type Props = { id: string; shows: string; /** The picture is the first thing on the page. */ first?: boolean; hint?: boolean };
+const { id, shows, first, hint } = Astro.props;
+const whole = ["sports", "community", "jerk", "squat"].includes(id), still = pic(`render/dept-${id}-still`);
+---
+<figure class="model-box" style={`--shape:${still.width / still.height}`}>
+  <div class:list={["model", !whole && "fade"]} data-turning={id} data-name={shows}>
+    <Image src={still} alt={shows} widths={steps(480, 800, 1100).filter((w) => w <= still.width)} sizes="(min-width: 64rem) 46vw, 90vw" loading={first ? "eager" : "lazy"} fetchpriority={first ? "high" : "auto"} />
+    <canvas hidden></canvas>
+    <output aria-live="polite"></output>
+  </div>
+  {hint && <figcaption class="note">{shows}. <span class="hint">Drag to turn it. Point at a part, or tap it, for its name.</span></figcaption>}
+</figure>
+<style>
+  .model-box { width: min(100%, calc(var(--tall, calc(var(--room) * 0.86)) * var(--shape))); margin-inline: auto; }
+  .model { position: relative; aspect-ratio: var(--shape); }
+  .model :global(img), canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fade canvas, .fade :global(img) { mask-image: linear-gradient(transparent, #000 7%, #000 84%, transparent 99%); }
+  .ready :global(img) { visibility: hidden; }
+  output { position: absolute; z-index: 1; left: 0; top: 0.5rem; max-width: 100%; padding: 0.3rem 0.7rem; background: var(--bone); color: var(--ink); font: 560 1.125rem / 1.3 var(--display); pointer-events: none; }
+  output:empty { display: none; }
+  figcaption { max-width: 32em; margin-inline: auto; text-align: center; }
+  .hint { visibility: hidden; } .ready + figcaption .hint { visibility: visible; }
+</style>
+<script>
+  import { heavy } from "@/scripts/slow";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll<HTMLElement>("[data-turning]").forEach((box) => {
+    const canvas = box.querySelector("canvas")!, out = box.querySelector("output")!;
+    new IntersectionObserver(([e], o) => {
+      if (!e!.isIntersecting) return; o.disconnect();
+      heavy(() => import("../three/departments")).then(async ({ department }) => {
+        canvas.hidden = false;
+        const m = await department(canvas, box.dataset.turning!, box.dataset.name!, (n) => { if (out.textContent !== n) out.textContent = n; });
+        m.view.settle(); box.classList.add("ready"); m.enter(); if (!calm) m.turn(() => {});
+      }).catch(() => { canvas.hidden = true; });
+    }, { rootMargin: "500px" }).observe(box);
+  });
+</script>

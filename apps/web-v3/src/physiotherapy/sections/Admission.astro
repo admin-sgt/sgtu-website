@@ -1,15 +1,16 @@
 ---
 /** The close answers the opening: from a crouch, back to standing. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { session } from "@/data/admission-open";
 import { site } from "@/data/site";
 import { admission } from "../content";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 ---
 <section class="admission on-drape" id="admission" aria-labelledby="admission-title" data-rise>
   <h2 id="admission-title">Help someone stand again</h2>
   <figure>
-    <Image src={pic("render/rise-still")} alt="An anatomical figure standing upright, seen from the side" widths={[500, 900]} sizes="(min-width: 64rem) 38vw, 70vw" />
+    <Image src={pic("render/rise-still")} alt="An anatomical figure standing upright, seen from the side" widths={steps(500, 900)} sizes="(min-width: 64rem) 32rem, (min-width: 30rem) 18rem, 70vw" />
     <canvas role="img" aria-label="An anatomical figure rises from a deep crouch to standing as the page scrolls" hidden></canvas>
   </figure>
   <div class="way">
@@ -26,7 +27,7 @@ import { pic } from "../pic";
   .admission { position: relative; display: grid; gap: 1.5rem var(--gap); padding: clamp(2.5rem, 4.500vw, 4rem) var(--g); overflow: clip; background: linear-gradient(#1b514b, var(--drape) 60%); }
   h2 { max-width: 8em; font: 480 clamp(2.6rem, 1rem + 5.2vw, 6.5rem) / 0.96 var(--display); letter-spacing: -0.045em; }
   figure { position: relative; height: 19rem; aspect-ratio: 9 / 10; margin-inline: auto; }
-  figure > :global(*) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  figure > canvas, figure :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .ready figure :global(img) { visibility: hidden; }
   .way { display: grid; gap: 1.75rem var(--gap); }
   .way .lead { max-width: 27em; font-size: 1.1875rem; }
@@ -44,10 +45,11 @@ import { pic } from "../pic";
 </style>
 
 <script>
+  import { heavy } from "@/scripts/slow";
   const box = document.querySelector<HTMLElement>("[data-rise]")!, canvas = box.querySelector("canvas")!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   new IntersectionObserver(([e], o) => {
     if (!e!.isIntersecting) return; o.disconnect();
-    import("../three/rise").then(async ({ rise }) => {
+    heavy(() => import("../three/rise")).then(async ({ rise }) => {
       canvas.hidden = false; const m = await rise(canvas), at = () => { const r = box.getBoundingClientRect(); return calm ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.72 - r.top) / (innerHeight * 0.62))); };
       m.jump(at()); m.view.settle(); box.classList.add("ready"); addEventListener("scroll", () => m.to(at()), { passive: true });
     }).catch(() => { canvas.hidden = true; }); // no WebGL: the still picture stays

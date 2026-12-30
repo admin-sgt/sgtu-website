@@ -1,9 +1,10 @@
 ---
 /** What the faculty is, with its two counts read off measuring cylinders, all on one scale. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { departments } from "../content";
 import { pic } from "../pic";
 import { programmes } from "../programmes";
+import { steps } from "@/lib/steps";
 const facts = [
   { n: departments.length, label: "departments", d: "physics" },
   { n: programmes.length, label: "programmes", d: "mathematics" },
@@ -12,7 +13,7 @@ const facts = [
 const y = (n: number) => 236 - n * 5;
 ---
 <section class="about on-coat" id="about" aria-labelledby="about-title">
-  <figure><Image class="fill" src={pic("anatomy")} alt="A teacher explains a human skeleton to four students in a laboratory" widths={[480, 900, 1400]} sizes="(min-width: 60rem) 46vw, 100vw" /></figure>
+  <figure><Image class="fill" src={pic("anatomy")} alt="A teacher explains a human skeleton to four students in a laboratory" widths={steps(480, 900, 1400)} sizes="(min-width: 60rem) max(45rem, 48vw), 100vw" /></figure>
   <div class="text">
     <h2 class="title" id="about-title">Science taught <em>in the laboratory</em></h2>
     <p class="lede">Students work with spectrometers, analyse evidence and model data across five departments.</p>

@@ -1,0 +1,75 @@
+---
+/** One member of the faculty. */
+import Image from "@/components/Photo.astro";
+import Shell from "@/physiotherapy/Shell.astro";
+import Passing from "@/physiotherapy/Passing.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import { dean, path } from "@/physiotherapy/content";
+import { team, type Member } from "@/physiotherapy/data/profiles";
+import { units } from "@/physiotherapy/data/wards";
+import { pic } from "@/physiotherapy/pic";
+export const getStaticPaths = () => team.map((p, i) => ({ params: { slug: p.slug }, props: { p, prev: team.at(i - 1)!, next: team[(i + 1) % team.length]! } }));
+type Props = { p: Member; prev: Member; next: Member };
+const { p, prev, next } = Astro.props;
+const near = team.filter((o) => o !== p && o.fields.some((f) => p.fields.includes(f))), home = units.filter((u) => p.fields.includes(u.field));
+const figures = [{ n: p.years, t: "years’ experience" }, { n: p.papers ? String(p.papers) : undefined, t: p.papers === 1 ? "publication" : "publications" }, { n: p.talks, t: "conferences and workshops" }, { n: p.awards, t: p.awards === "1" ? "award" : "awards" }].filter((f) => f.n);
+const url = new URL(p.href, Astro.site).href, photo = pic(`people/${p.photo}`);
+---
+<Shell title={p.name} description={`${p.name}, ${p.role}, Faculty of Physiotherapy, SGT University. ${p.interests}.`} path={p.href} within="faculty" photo={photo} alt={p.name} trail={[{ label: "Our team", href: `${path}/our-team` }]} about={[{ "@type": "Person", "@id": url, url, name: p.name, jobTitle: p.role, knowsAbout: p.skills, worksFor: { "@id": `${new URL(path, Astro.site).href}#faculty` } }]}>
+  <section class="top on-drape" aria-labelledby="page-title">
+    <Image src={photo} alt={p.name} widths={[photo.width]} sizes="24rem" loading="eager" fetchpriority="high" />
+    <div class="say">
+      <Crumbs trail={[{ label: "Our team", href: `${path}/our-team` }]} />
+      <h1 id="page-title">{p.name}</h1>
+      <p class="role">{p.role}</p>
+      <p class="line">{p.line}</p>
+    </div>
+    <dl style={`--n:${figures.length}`}>{figures.map((f) => <div><dd data-count={f.n}>{f.n}</dd><dt>{f.t}</dt></div>)}</dl>
+  </section>
+  <section class="life on-sheet" aria-label={`About ${p.name}`}>
+    <div class="bio">{p.bio.map((b, i) => <p class:list={[i === 0 && "lead"]}>{b}</p>)}{p.slug === "dr-pooja-anand" && <p><a class="go" href={dean.href}>The Dean’s message</a></p>}</div>
+    <aside>
+      <h2 class="head">Training</h2>
+      <ol>{p.study.map(([d, w]) => <li><strong>{d}</strong>{w && <span>{w}</span>}</li>)}</ol>
+      {home.length > 0 && <><h2 class="head">Department{home.length > 1 && "s"} in this field</h2><ul>{home.map((u) => <li><a class="go" href={u.href}>{u.name}</a></li>)}</ul></>}
+    </aside>
+  </section>
+  <section class="skills on-clot" aria-labelledby="skills-title">
+    <h2 class="head" id="skills-title">Expertise</h2>
+    <Passing label={`Expertise of ${p.name}`} speed={46}><ul>{p.skills.map((s) => <li>{s}</li>)}</ul></Passing>
+  </section>
+  <section class="near on-plaster" aria-labelledby="near-title">
+    <header><h2 class="head" id="near-title">Colleagues in the same field</h2><a class="go" href={`${path}/our-team`}>The whole team</a></header>
+    <Passing label="Colleagues in the same field" speed={-42}><ul>{near.map((o) => <li><a href={o.href}><Image src={pic(`people/${o.photo}`)} alt="" width={200} height={200} draggable="false" /><span><strong>{o.name}</strong>{o.role.split(",")[0]!.split(" and Head")[0]}</span></a></li>)}</ul></Passing>
+    <nav class="turn" aria-label="Other profiles"><a href={prev.href}><span>Previous</span>{prev.name}</a><a href={next.href}><span>Next</span>{next.name}</a></nav>
+  </section>
+  <More />
+</Shell>
+<style>
+  .top { display: grid; gap: 1.5rem var(--gap); padding: 1.5rem var(--g) 0; background: linear-gradient(#1b514b, var(--drape) 60%); }
+  .top > :global(picture > img) { width: min(100%, 22rem); aspect-ratio: 1; object-fit: cover; }
+  .say { display: grid; gap: 0.7rem; align-content: center; }
+  h1 { font: 500 clamp(2.4rem, 1.2rem + 5vw, 6rem) / 0.98 var(--display); letter-spacing: -0.045em; text-wrap: balance; }
+  .role { font-size: 1.1875rem; line-height: 1.4; color: var(--soft); max-width: 34em; }
+  .line { max-width: 24em; margin-top: 0.6rem; padding-left: 1.1rem; border-left: 4px solid var(--bone); font: 480 clamp(1.3rem, 1rem + 1vw, 2rem) / 1.25 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+  .top dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem var(--gap); margin-inline: calc(-1 * var(--g)); padding: 1rem var(--g); background: var(--deep); }
+  .top dl div { display: flex; flex-direction: column; } .top dd { font: 500 clamp(2.2rem, 1.4rem + 2.4vw, 4rem) / 1 var(--display); letter-spacing: -0.04em; font-variant-numeric: lining-nums tabular-nums; } .top dt { margin-top: 0.3rem; color: var(--soft); font-size: 1rem; line-height: 1.3; }
+  .life { display: grid; gap: 2rem var(--gap); padding: clamp(2.25rem, 4vw, 3.5rem) var(--g); }
+  .bio { display: grid; gap: 1.1rem; align-content: start; } .bio p { max-width: 38em; } .bio .lead { max-width: 30em; }
+  aside { align-self: start; } aside ol, aside ul { margin-block: 0.6rem 1.75rem; } aside ol li { position: relative; padding: 0 0 1.1rem 1.6rem; line-height: 1.35; border-left: 2px solid var(--muscle); } aside ol li:last-child { border-color: transparent; padding-bottom: 0; } aside ol li::before { content: ""; position: absolute; left: -7px; top: 0.3em; width: 12px; height: 12px; border-radius: 50%; background: var(--muscle); }
+  aside strong { display: block; font: 560 1.15rem / 1.3 var(--display); } aside ol span { color: var(--soft); font-size: 1rem; } aside ul li { padding-block: 0.25rem; }
+  .skills { padding-block: 1.4rem 1rem; } .skills .head { padding-inline: var(--g); font-size: 1.2rem; color: var(--soft); } .skills li { padding-bottom: 0.18em; font: 480 clamp(1.8rem, 1rem + 3vw, 4rem) / 1.14 var(--display); letter-spacing: -0.04em; white-space: nowrap; } .skills li:nth-child(even) { color: #e3a893; }
+  .near { padding-block: 1.75rem 0; } .near header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1rem; padding-inline: var(--g); }
+  .near li a { display: flex; align-items: center; gap: 1rem; padding-right: 1rem; text-decoration: none; white-space: nowrap; line-height: 1.35; } .near li :global(img) { width: 6rem; height: 6rem; object-fit: cover; } .near li span { font-size: 0.9375rem; color: var(--soft); } .near li strong { display: block; font: 560 1.2rem / 1.3 var(--display); color: var(--ink); } .near li a:hover strong { text-decoration: underline; }
+  .turn { display: grid; grid-template-columns: 1fr 1fr; margin-top: 1.75rem; border-top: 1px solid var(--rule); } .turn a { padding: 1rem var(--g); font: 560 clamp(1.1rem, 0.9rem + 0.9vw, 1.7rem) / 1.2 var(--display); text-decoration: none; } .turn a:hover { background: var(--tray); } .turn a + a { text-align: right; border-left: 1px solid var(--rule); } .turn span { display: block; font: 400 0.9375rem / 1.4 var(--text); color: var(--soft); }
+  @media (min-width: 48rem) { .top { grid-template-columns: minmax(16rem, 27rem) 1fr; align-items: center; } .top > :global(picture > img) { width: 100%; align-self: end; } .top dl { grid-column: 1 / -1; grid-template-columns: repeat(var(--n), 1fr); margin-top: -1.5rem; } }
+  @media (min-width: 64rem) { .life { grid-template-columns: 7fr 4fr; column-gap: 7vw; } }
+</style>
+<script>
+  // The figures count up once, as they come into view.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
+    const full = el.dataset.count!, to = parseInt(full), t0 = performance.now(), step = (t: number) => { const k = Math.min(1, (t - t0) / 1100); el.textContent = k < 1 ? String(Math.round(to * (1 - (1 - k) ** 3))) : full; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+</script>

@@ -1,9 +1,10 @@
 ---
 /** Training outside the timetable: visits, workshops and internships, as the placements page records them, passing in an endless row. Each photograph carries an evidence marker, as the ones the students are taught to place. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { field, placementsUrl } from "../content";
 import Loop from "../Loop.astro";
 import { pic } from "../pic";
+import { steps } from "@/lib/steps";
 const order = ["exhumation", "polygraph", "evidence", "stereozoom", "jaipur", "tem", "air"];
 const shots = order.map((id) => field.find((f) => f.id === id)!);
 ---
@@ -15,7 +16,7 @@ const shots = order.map((id) => field.find((f) => f.id === id)!);
   <Loop label="Fieldwork photographs" lap="55s">
     {shots.map((f, i) => (
       <li>
-        <div class="shot"><Image src={pic(`field/${f.id}`)} alt={f.alt} widths={[360, 640, 900]} sizes="(min-width: 92rem) 20vw, 19rem" loading="lazy" /><i class="marker" aria-hidden="true">{i + 1}</i></div>
+        <div class="shot"><Image src={pic(`field/${f.id}`)} alt={f.alt} widths={steps(360, 640, 900)} sizes={pic(`field/${f.id}`).width / pic(`field/${f.id}`).height > 1.7 ? "(min-width: 92rem) 28vw, 26rem" : "(min-width: 92rem) 21vw, 19rem"} loading="lazy" /><i class="marker" aria-hidden="true">{i + 1}</i></div>
         <b>{f.title}</b><span class="small soft">{f.text}</span>
       </li>
     ))}

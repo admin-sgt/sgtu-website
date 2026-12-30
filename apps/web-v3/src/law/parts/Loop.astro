@@ -27,6 +27,8 @@ const { beat = 2 } = Astro.props;
 </style>
 
 <script>
+  import { loadTogether } from "@/scripts/row";
+  document.querySelectorAll("[data-loop]").forEach(loadTogether);
   /* When, within each beat, the gavel lands. */
   const HIT = 0.62;
   const turn = (deg: number) => `rotate(${deg}deg)`;

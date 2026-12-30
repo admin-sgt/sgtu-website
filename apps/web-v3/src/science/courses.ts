@@ -100,7 +100,7 @@ export const courses: Record<string, Course> = {
     outcomes: ["Understand environmental systems, pollution and the science of sustainability", "Use remote sensing, GIS and impact assessment to judge ecological effects", "Plan for waste, green infrastructure and better use of resources", "Design and carry out research on sustainability and climate adaptation"],
     careers: ["Environmental scientist", "Environmental consultant", "Sustainability manager", "Environmental auditor", "Health and safety officer", "Waste management officer", "Water resource specialist", "Conservation hydrologist", "Environmental journalist", "Research associate"],
     faq: [
-      { q: "Who can apply?", a: "Graduates in environmental, life, agricultural or non-medical science, or in environmental, civil or chemical engineering, with 50%, or 45% for SC candidates of Haryana." },
+      { q: "What are the eligibility criteria?", a: "Graduates in environmental, life, agricultural or non-medical science, or in environmental, civil or chemical engineering, with 50%, or 45% for SC candidates of Haryana." },
       { q: "Is there practical training?", a: "Yes. Students do research projects, and internships with pollution control boards, consultancies and environmental agencies." },
       { q: "What about placement?", a: "The university gives placement support, with openings in government, the private sector, NGOs and international agencies." },
     ],

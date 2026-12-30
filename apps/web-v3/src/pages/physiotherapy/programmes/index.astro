@@ -1,0 +1,73 @@
+---
+/** All six programmes: the list on one side, the body each one studies on the other. */
+import Image from "@/components/Photo.astro";
+import { live, site } from "@/data/site";
+import Shell from "@/physiotherapy/Shell.astro";
+import Crumbs from "@/physiotherapy/parts/Crumbs.astro";
+import More from "@/physiotherapy/parts/More.astro";
+import { path } from "@/physiotherapy/content";
+import { scholarshipsHref } from "@/physiotherapy/data/scholarships";
+import { all } from "@/physiotherapy/data/courses";
+import { pic } from "@/physiotherapy/pic";
+import { steps } from "@/lib/steps";
+const starts = [
+  { from: "I have finished Class 12", to: [{ i: 0, why: "Physics, Chemistry and Biology, 50%" }, { i: 1, why: "Any stream, 50%, with English" }] },
+  { from: "I have a bachelor’s degree", to: [{ i: 2, why: "BPT, and the entrance examination" }, { i: 3, why: "Sports science, physiotherapy or a related field, 50%" }, { i: 4, why: "Any subject, 50%" }] },
+  { from: "I have an MPT", to: [{ i: 5, why: "MPT, 55%" }] },
+];
+---
+<Shell title="Programmes" description="Six programmes in physiotherapy, sports science and strength and conditioning at SGT University, from BPT to Ph.D., with length, fees and entry." path={`${path}/programmes`} within="study">
+  <section class="choose on-drape" aria-labelledby="page-title" data-choose>
+    <div class="list">
+      <Crumbs />
+      <h1 class="title" id="page-title">Six ways to study the moving body</h1>
+      <ul>{all.map((c, i) => <li><a href={c.href} class:list={[i === 0 && "on"]}><strong>{c.degree}</strong><span class="what">{c.subject}<span>{c.time}</span></span></a></li>)}</ul>
+    </div>
+    <div class="stage" aria-hidden="true">{all.map((c, i) => <figure class:list={[i === 0 && "on"]}><Image src={pic(`render/dept-${c.model}-still`)} alt="" widths={steps(500, 800, 1100).filter((w) => w <= pic(`render/dept-${c.model}-still`).width)} sizes="50vw" loading="eager" /><figcaption>{c.fee}</figcaption></figure>)}</div>
+  </section>
+
+  <section class="starts on-sheet" aria-labelledby="starts-title">
+    <h2 class="title" id="starts-title">Where are you starting from?</h2>
+    {starts.map((s) => (
+      <div class="start">
+        <h3>{s.from}</h3>
+        <ul>{s.to.map((t) => { const c = all[t.i]!; return <li><a href={c.href}><strong>{c.degree}</strong> {c.subject}</a><span>{t.why}</span><span>{c.time}</span><span class="fee">{c.fee}</span></li>; })}</ul>
+      </div>
+    ))}
+    <p class="doors"><a class="act" href={site.applyUrl}>Apply online</a><a class="go" href={live("/admissions/admission-procedure.html")}>How to apply</a><a class="go" href={scholarshipsHref}>Scholarships</a></p>
+  </section>
+  <More anatomy />
+</Shell>
+<style>
+  .choose { display: grid; padding: 1.25rem var(--g) 1.5rem; background: linear-gradient(#1b514b, var(--drape) 60%); overflow: hidden; }
+  h1.title { max-width: 11em; margin-block: 0.7rem 1.25rem; font-size: clamp(2.1rem, 1rem + 3.2vw, 4rem); }
+  .list { position: relative; z-index: 1; }
+  .list li { border-top: 1px solid var(--rule); }
+  .list a { display: grid; grid-template-columns: minmax(6.2rem, 40%) 1fr; gap: 0 1rem; align-items: baseline; padding-block: 0.55rem; text-decoration: none; }
+  .list strong { font: 500 clamp(1.5rem, 0.9rem + 2.3vw, 3.2rem) / 1.1 var(--display); letter-spacing: -0.045em; white-space: nowrap; transition: color 0.3s, transform 0.4s var(--ease); }
+  .what { font-weight: 600; line-height: 1.3; } .what span { display: block; font-weight: 400; font-size: 0.9375rem; color: var(--soft); }
+  .stage { display: none; }
+  .starts { padding: clamp(2.5rem, 4.5vw, 4rem) var(--g); }
+  .start { display: grid; gap: 0.5rem var(--gap); margin-top: 1.75rem; padding-top: 0.9rem; border-top: 4px solid var(--ink); } .start h3 { font: 560 clamp(1.3rem, 1rem + 1vw, 1.9rem) / 1.2 var(--display); letter-spacing: -0.02em; }
+  .start li { display: grid; gap: 0.1rem 1rem; padding-block: 0.8rem; border-top: 1px solid var(--rule); line-height: 1.35; font-size: 1rem; } .start li:first-child { border: 0; padding-top: 0.2rem; } .start a { font-size: 1.0625rem; font-weight: 600; } .start a strong { font: 560 1.35rem / 1.2 var(--display); color: var(--muscle); margin-right: 0.3rem; } .start li span { color: var(--soft); } .start li .fee { color: inherit; font-weight: 600; font-variant-numeric: lining-nums; }
+  .doors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2rem; }
+  @media (min-width: 48rem) { .start li { grid-template-columns: 2.6fr 2.4fr 1.6fr 1.5fr; align-items: baseline; } }
+  @media (min-width: 64rem) {
+    .choose { grid-template-columns: 56fr 44fr; column-gap: var(--gap); min-height: var(--room); align-items: center; }
+    .list .on { box-shadow: inset 4px 0 var(--bone); } .list .on strong { transform: translateX(1.1rem); } .list strong { color: #a9c4ba; } .list .on strong { color: var(--bone); }
+    .stage { position: relative; display: block; align-self: stretch; }
+    figure { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: translateX(3rem) scale(0.96); transition: opacity 0.35s, transform 0.8s var(--ease); } figure.on { opacity: 1; transform: none; transition: opacity 0.7s, transform 1s var(--ease); }
+    figure :global(img) { width: 100%; height: min(100%, calc(var(--room) - 4rem)); object-fit: contain; }
+    figcaption { position: absolute; right: 0; top: 0.5rem; font: 560 1.5rem / 1.2 var(--display); font-variant-numeric: lining-nums; color: var(--soft); }
+    .start { grid-template-columns: 3fr 9fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .list strong, figure, figure.on { transition: none; transform: none; } }
+</style>
+<script>
+  // The stage goes round the programmes by itself until someone points at one.
+  const box = document.querySelector<HTMLElement>("[data-choose]")!, links = [...box.querySelectorAll<HTMLElement>(".list li a")], figs = [...box.querySelectorAll<HTMLElement>(".stage figure")];
+  let at = 0, seen = true; const show = (i: number) => { at = i; links.forEach((l, k) => l.classList.toggle("on", k === i)); figs.forEach((f, k) => f.classList.toggle("on", k === i)); };
+  links.forEach((l, i) => { l.addEventListener("pointerenter", () => show(i)); l.addEventListener("focus", () => show(i)); });
+  new IntersectionObserver(([e]) => { seen = e!.isIntersecting; }).observe(box);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { if (seen && !document.hidden && !box.querySelector(".list ul:hover, .list a:focus-visible")) show((at + 1) % links.length); }, 3200);
+</script>

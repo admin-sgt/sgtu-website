@@ -1,0 +1,190 @@
+---
+/**
+ * One person's page: the portrait on the wall, and a red thread from its pin to a card for each thing
+ * they study. Below, their own account of their work beside what they teach and where they trained.
+ */
+import Image from "@/components/Photo.astro";
+import Shell from "./Shell.astro";
+import Crumbs from "./parts/Crumbs.astro";
+import Faces from "./parts/Faces.astro";
+import { departments, links } from "./content";
+import { stories } from "./stories";
+import { deanProfile, profiled, team, type Person } from "./team";
+import { steps } from "@/lib/steps";
+type Props = { p: (typeof profiled)[number] | typeof deanProfile };
+const { p } = Astro.props;
+const isDean = p === deanProfile, v = p.profile;
+const plural = (n: string, one: string, many: string) => (n === "1" ? one : many);
+const facts = [
+  ...(v.years ? [{ n: v.years, of: plural(v.years, "year of experience", "years of experience") }] : []),
+  ...(v.publications ? [{ n: v.publications, of: plural(v.publications, "recent publication", "recent publications") }] : []),
+  ...(v.conferences ? [{ n: v.conferences, of: "conferences, seminars and workshops" }] : []),
+];
+/** Some pages are written by the person: those are set as their own words. */
+const own = /\bI (am|have)\b/.test(v.bio[0] ?? "");
+const at = isDean ? -1 : profiled.indexOf(p as (typeof profiled)[number]);
+const beside = isDean ? [] : [{ label: "Previous", rel: "prev", q: profiled.at(at - 1)! }, { label: "Next", rel: "next", q: profiled[(at + 1) % profiled.length] }];
+const dept = departments.find((d) => d.name === p.department);
+const colleagues = isDean ? [] : team.filter((t) => t.department === p.department && t.name !== p.name && t.page && !beside.some((b) => b.q === t)).slice(0, 5) as Person[];
+const heads = isDean ? ["amra-ahsan", "mridula-sharma", "vikas-sharma", "waheeda-khan"].map((id) => team.find((t) => t.id === id)!) : [];
+const about = [{ "@type": "ProfilePage", url: new URL(p.page, Astro.site).href, mainEntity: { "@type": "Person", name: p.name, jobTitle: p.role, image: new URL(p.photo.src, Astro.site).href, worksFor: { "@id": `${new URL("/bhs", Astro.site).href}#faculty` }, knowsAbout: [...new Set([...v.studies, ...v.teaches])] } }];
+const conclave = stories[0];
+const tilt = [-2, 1.4, -0.8, 1.8, -1.3, 0.9, -1.6, 1.2];
+---
+<Shell title={p.name} description={`${p.name}, ${p.role}${isDean ? "" : ", Faculty of Behavioural Sciences"}, SGT University, Gurugram. Studies ${v.studies.slice(0, 3).join(", ").toLowerCase()}.`} path={p.page} within="people" photo={p.photo} alt={`Portrait of ${p.name}`} trail={[{ label: "Our team", href: links.directory }]} about={about}>
+  <header class:list={["wall", { dean: isDean }]} data-wall>
+    <svg aria-hidden="true"><path class="shadow" /><path class="thread" /></svg>
+    <figure class={isDean ? "oak" : "print"}><Image src={p.photo} alt={`Portrait of ${p.name}`} widths={steps(300, 512)} sizes="(max-width: 30rem) 66vw, 23rem" quality={92} loading="eager" fetchpriority="high" /><i class="pin" data-pin aria-hidden="true"></i></figure>
+    <div class="words" data-aia-avoid>
+      <Crumbs trail={[{ label: "Our team", href: links.directory }]} />
+      <h1>{p.name}</h1>
+      <p class="role">{p.role}{!isDean && dept && <Fragment>, <a href={dept.href}>{p.department}</a></Fragment>}</p>
+      {facts.length > 0 && <dl>{facts.map((f) => <div><dt>{f.of}</dt><dd>{f.n}</dd></div>)}</dl>}
+      {v.email && <p><a class="button card" href={`mailto:${v.email}`} aria-label={`Email ${p.name}`}>Email</a></p>}
+    </div>
+    <div class="studies">
+      <h2 id="studies">{isDean ? "What the Dean studies" : "Studies"}</h2>
+      <ul aria-labelledby="studies" >{v.studies.map((s, i) => <li class={`s${i % tilt.length}`}><i class="pin" data-pin aria-hidden="true"></i>{s}</li>)}</ul>
+    </div>
+  </header>
+
+  <div class:list={["record", "band", { short: !v.bio.length }]}>
+    {v.bio.length > 0 && (
+      <article class:list={["bio", { own }]}>
+        <h2 class="title">{own ? "In their own words" : "Profile"}</h2>
+        {v.bio.map((t) => <p>{t}</p>)}
+      </article>
+    )}
+    <section class="teach paper" data-see>
+      <h2 class="head">Teaches</h2>
+      <ul>{(v.teaches.length ? v.teaches : ["Undergraduate, postgraduate, doctoral and postdoctoral students"]).map((t) => <li>{t}</li>)}</ul>
+    </section>
+    <section class="train paper" data-see>
+      <h2 class="head">Trained</h2>
+      <ul>{v.qualifications.map((t) => <li>{t}</li>)}</ul>
+    </section>
+  </div>
+
+  {isDean && (
+    <section class="led" aria-labelledby="led-title">
+      <a class="poster" href={conclave.href} tabindex="-1" aria-hidden="true"><Image src={conclave.photos[0].src} alt="" widths={steps(640, 1000)} sizes="(max-width: 62rem) 92vw, 44vw" quality={86} /></a>
+      <div>
+        <h2 class="title" id="led-title">Taking mental health to schools</h2>
+        <p class="lede">In 2026 Prof. Srivastava convened the {conclave.title}, with Dr Jitendra Nagpal of Moolchand Medcity and Expressions India.</p>
+        <p>{conclave.summary} Its theme was “{conclave.facts.find((f) => f.term === "Theme")!.text}”.</p>
+        <p><a class="button card" href={conclave.href}>About the conclave</a></p>
+      </div>
+    </section>
+    <section class="leads band" aria-labelledby="leads-title">
+      <h2 class="title" id="leads-title">Three departments</h2>
+      <ul>{departments.map((d) => <li class="paper" data-see><a href={d.href}><b class="head">{d.name}</b><span>{d.text}</span></a></li>)}</ul>
+    </section>
+    <section class="with band" aria-labelledby="with-title">
+      <header><h2 class="title" id="with-title">Working with the Dean</h2><p><a class="link" href={links.directory}>Everyone in the faculty</a></p></header>
+      <Faces people={heads} />
+    </section>
+  )}
+
+  {!isDean && (
+    <nav class="beside" aria-label="More of the team">
+      {beside.map((b) => (
+        <a href={b.q.page} rel={b.rel}><Image src={b.q.photo} alt="" width={240} height={240} quality={88} /><span><span class="soft">{b.label}</span><b class="head">{b.q.name}</b><span>{b.q.studies}</span></span></a>
+      ))}
+    </nav>
+  )}
+  {colleagues.length > 2 && (
+    <section class="with band" aria-labelledby="with-title">
+      <header><h2 class="title" id="with-title">Also in {p.department}</h2><p><a class="link" href={links.directory}>Everyone in the faculty</a></p></header>
+      <Faces people={colleagues} />
+    </section>
+  )}
+</Shell>
+
+<style>
+  .wall { position: relative; isolation: isolate; display: grid; grid-template-columns: min(33%, 28rem) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: clamp(1.75rem, 2.6vw, 2.75rem) clamp(2rem, 5vw, 5.5rem); padding: clamp(2.25rem, 3.6vw, 4rem) var(--g) clamp(3rem, 4.4vw, 4.75rem); background: radial-gradient(60rem 34rem at 20% 8%, #34636d, #1f434c 62%, #193840); color: #fff; --focus: #fff; --rule: #ffffff4d; }
+  figure { position: relative; grid-row: 1 / 3; align-self: center; }
+  figure :global(img) { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  .print { padding: clamp(0.8rem, 1.2vw, 1.25rem) clamp(0.8rem, 1.2vw, 1.25rem) clamp(2.6rem, 4vw, 4.2rem); background: linear-gradient(135deg, #fffefb, #ece7dd); box-shadow: 0 1px 3px #0006, 0 2rem 2.6rem -0.6rem #06181dcc; rotate: -1.6deg; }
+  .oak { padding: clamp(1rem, 1.9vw, 1.9rem); background: var(--card); box-shadow: inset 0 0.35rem 0.7rem #0005, 0 2px 3px #0006, 0 2.2rem 2.8rem -0.6rem #06181dcc; }
+  .words { align-self: end; }
+  h1 { margin-top: 0.4rem; font: 400 clamp(2.625rem, 1.2rem + 4.4vw, 6rem) / 0.98 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .role { margin-top: 0.9rem; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); font-weight: 600; line-height: 1.3; color: var(--lamp); }
+  .wall dl { display: flex; flex-wrap: wrap; gap: 1rem clamp(1.5rem, 3vw, 3.25rem); margin: 1.4rem 0; }
+  .wall dl div { display: grid; }
+  dd { order: -1; font: 400 clamp(2.25rem, 3.4vw, 3.5rem) / 1 var(--display); letter-spacing: -0.02em; }
+  dt { max-width: 12rem; font-size: 1.0625rem; line-height: 1.25; color: #d5e2e3; }
+  .studies { position: relative; z-index: 2; }
+  .studies h2 { font-size: 1.0625rem; color: #d5e2e3; }
+  .studies ul { display: flex; flex-wrap: wrap; gap: 1.5rem clamp(0.6rem, 1.2vw, 1.25rem); margin-top: 1.25rem; }
+  /* A card is never narrower than its longest word. */
+  .studies li { position: relative; flex: 1 1 8.4rem; max-width: 15rem; display: flex; align-items: end; min-height: 6.2rem; padding: 1.4rem 0.85rem 0.7rem; background: linear-gradient(transparent 1.75rem, #a83d1f59 1.75rem 1.82rem, transparent 1.82rem), var(--card); color: var(--ink); font: 400 clamp(1.0625rem, 1.25vw, 1.25rem) / 1.12 var(--display); box-shadow: 0 1px 2px #0006, 0 1rem 1.2rem -0.5rem #06181db3; }
+  .s0 { transform: rotate(-2deg); } .s1 { transform: translateY(0.5rem) rotate(1.4deg); } .s2 { transform: translateY(-0.3rem) rotate(-0.8deg); } .s3 { transform: translateY(0.4rem) rotate(1.8deg); } .s4 { transform: rotate(-1.3deg); } .s5 { transform: translateY(0.4rem) rotate(1deg); } .s6 { transform: rotate(-1.6deg); } .s7 { transform: rotate(1.2deg); }
+  .pin { position: absolute; z-index: 2; left: 50%; top: -0.4rem; width: 0.95rem; height: 0.95rem; margin-left: -0.475rem; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ff9d80, #c23a20 45%, #6f1a0a); box-shadow: 0.15rem 0.4rem 0.35rem #0007; }
+  figure .pin { left: auto; right: 7%; top: auto; bottom: 1.3rem; }
+  .oak .pin { right: -1rem; bottom: 22%; }
+  .wall > svg { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+  path { fill: none; }
+  .thread { stroke: #ee6242; stroke-width: 2.4; }
+  .shadow { stroke: #06181d80; stroke-width: 3; transform: translate(4px, 9px); filter: blur(2px); }
+
+  .record { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 1.75rem clamp(2rem, 6vw, 7rem); align-items: start; }
+  .bio { grid-row: 1 / 4; }
+  .bio p { max-width: 48rem; margin-top: 1.1rem; }
+  .bio p:first-of-type { font: 400 clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem) / 1.36 var(--display); letter-spacing: -0.008em; }
+  .own p { font-size: 1.25rem; }
+  .own p:first-of-type { padding-left: 1.4rem; border-left: 5px solid var(--leather); }
+  .teach, .train { padding: 1.4rem 1.5rem 1rem; background: linear-gradient(transparent 4.1rem, #a83d1f59 4.1rem 4.18rem, transparent 4.18rem), var(--card); }
+  .teach { rotate: 0.8deg; } .train { rotate: -0.6deg; }
+  .record .head { height: 2.7rem; }
+  .record li { padding: 0.6rem 0 0.55rem; border-bottom: 1px solid #2c5a6340; line-height: 1.3; }
+  .record li:last-child { border: 0; }
+  .record.short { grid-template-columns: 1fr 1fr; gap: 2rem clamp(1.5rem, 4vw, 4rem); max-width: 82rem; margin-inline: auto; }
+
+  .led { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 5vw, 5.5rem); align-items: center; padding: var(--air) var(--g); background: radial-gradient(60rem 34rem at 80% 0%, #b9502c, var(--leather) 50%, #842c14); color: #fff; --focus: #fff; }
+  .led div { display: grid; gap: 1.2rem; }
+  .poster { padding: 0.8rem; background: #fdfbf6; box-shadow: 0 1px 3px #0005, 0 2rem 2.6rem -0.8rem #2a0a02cc; rotate: -1.3deg; transition: rotate 0.5s var(--ease); }
+  .poster:hover { rotate: 0deg; }
+  .poster :global(img) { width: 100%; height: auto; }
+  .leads ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); margin-top: 1.75rem; }
+  .leads li { display: grid; }
+  .leads li:nth-child(odd) { rotate: -0.6deg; } .leads li:nth-child(even) { rotate: 0.6deg; }
+  .leads a { display: grid; align-content: start; gap: 0.9rem; padding: 1.5rem clamp(1.1rem, 2vw, 2rem) 1.75rem; border-top: 0.5rem solid var(--leather); text-decoration: none; }
+  .leads a:hover b { color: var(--leather); }
+
+  .beside { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); }
+  .beside a { display: grid; grid-template-columns: clamp(6rem, 11vw, 11rem) 1fr; gap: clamp(1rem, 2.2vw, 2.25rem); align-items: center; padding: clamp(1.25rem, 2.4vw, 2.25rem) var(--g); line-height: 1.3; text-decoration: none; transition: background-color 0.25s; }
+  .beside a + a { border-left: 1px solid var(--rule); }
+  .beside a:hover { background: var(--manila); }
+  .beside :global(img) { width: 100%; height: auto; padding: 0.4rem; background: #fff; box-shadow: 0 1px 3px #0005, 0 0.8rem 1.1rem -0.5rem #1d141780; rotate: -1.5deg; }
+  .beside b { display: block; margin-block: 0.15rem 0.3rem; }
+  .with { background: linear-gradient(#cfc8bc, #dcd6cb 60%, #c6beb0); }
+  .with header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; margin-bottom: clamp(1.5rem, 2.6vw, 2.5rem); }
+
+  @media (max-width: 61.99rem) {
+    .led, .leads ul { grid-template-columns: minmax(0, 1fr); }
+    .wall, .record { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    figure .pin { display: none; }
+    figure { grid-row: auto; justify-self: start; width: min(88%, 24rem); }
+    .bio { grid-row: auto; }
+  }
+  @media (max-width: 47.99rem) {
+    .record.short, .beside { grid-template-columns: minmax(0, 1fr); }
+    .beside a + a { border: 0; border-top: 1px solid var(--rule); }
+  }
+</style>
+
+<script>import "./parts/reveal";</script>
+<script>
+  import { lay, string } from "./thread";
+  const root = document.querySelector<HTMLElement>("[data-wall]")!;
+  const pins = [...root.querySelectorAll<HTMLElement>("[data-pin]")], paths = [...root.querySelectorAll<SVGPathElement>(":scope > svg path")];
+  /** Under the portrait on a narrow screen, only the cards are tied, so the thread never runs over the words. Cards that wrap to a second row are read back the other way, so the thread turns instead of crossing. */
+  const tie = (move: boolean) => {
+    const o = root.getBoundingClientRect(), stacked = matchMedia("(max-width: 61.99rem)").matches;
+    const at = pins.map((p) => { const r = p.getBoundingClientRect(); return { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2 }; });
+    const rows: (typeof at)[] = [];
+    for (const c of at.slice(1)) { const row = rows.at(-1); if (row && Math.abs(row[0].y - c.y) < 60) row.push(c); else rows.push([c]); }
+    lay(paths, string([...(stacked ? [] : [at[0]]), ...rows.flatMap((r, i) => (i % 2 ? r.reverse() : r))]), move);
+  };
+  document.fonts.ready.then(() => { tie(true); new ResizeObserver(() => tie(false)).observe(root); });
+</script>

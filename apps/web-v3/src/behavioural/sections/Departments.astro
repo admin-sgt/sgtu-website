@@ -94,6 +94,7 @@ const corner: Record<string, string> = { a: "0,0 1,0 0,1", b: "0,0 1,0 1,1", c: 
 </style>
 
 <script>
+  import { heavy } from "@/scripts/slow";
   const root = document.querySelector<HTMLElement>("[data-departments]")!;
   const all = <T extends Element>(s: string) => [...root.querySelectorAll<T>(s)];
   const canvas = root.querySelector<HTMLCanvasElement>("canvas")!, hint = root.querySelector<HTMLElement>("[data-hint]")!, solve = root.querySelector<HTMLButtonElement>("[data-solve]")!;
@@ -117,8 +118,8 @@ const corner: Record<string, string> = { a: "0,0 1,0 0,1", b: "0,0 1,0 1,1", c: 
     if (!seen.some((e) => e.isIntersecting)) return;
     o.disconnect();
     try {
-      const { makeBlocks } = await import("../blocks");
-      blocks = makeBlocks(canvas, () => { solve.hidden = false; });
+      const { makeBlocks } = await heavy(() => import("../blocks"));
+      blocks = makeBlocks(canvas, () => { solve.hidden = false; }, (lost) => root.classList.toggle("flat", lost));
       blocks.show("clinical", true);
       hint.hidden = false;
       new IntersectionObserver((s, me) => { if (s.some((e) => e.isIntersecting)) { me.disconnect(); setTimeout(() => blocks!.show(current, still), still ? 0 : 500); } }, { threshold: 0.45 }).observe(canvas);

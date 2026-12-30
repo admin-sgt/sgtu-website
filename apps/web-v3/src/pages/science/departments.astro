@@ -1,12 +1,13 @@
 ---
 /** The five departments: what each studies, its laboratory, programmes and people. */
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import Page from "@/science/Page.astro";
 import Motif from "@/science/Motif.astro";
 import { departments, professorUrl, type DeptId } from "@/science/content";
 import { people } from "@/science/faculty";
 import { pic } from "@/science/pic";
 import { programmes } from "@/science/programmes";
+import { steps } from "@/lib/steps";
 const motif: Record<DeptId, string> = { physics: "Ph", chemistry: "Ch", mathematics: "Ma", forensic: "Fs", environment: "En" };
 /** The departments' own descriptions on the live site, in plain English. */
 const text: Record<DeptId, string> = {
@@ -26,7 +27,7 @@ const text: Record<DeptId, string> = {
     const staff = people.filter((p) => p.dept === d.id), head = staff.find((p) => /Head$/.test(p.role));
     return (
       <section class:list={["dept", i % 2 ? "on-tile flip" : "on-coat"]} id={d.id} data-d={d.id} data-live aria-labelledby={`${d.id}-title`}>
-        <figure><Image class="fill" src={pic(`labs/${d.photo}`)} alt={d.alt} widths={[480, 900, 1400]} sizes="(min-width: 60rem) 46vw, 100vw" loading="lazy" style={`object-position:${d.at}`} /><figcaption class="small">{d.lab}</figcaption></figure>
+        <figure><Image class="fill" src={pic(`labs/${d.photo}`)} alt={d.alt} widths={steps(480, 900, 1400)} sizes="(min-width: 60rem) 46vw, 100vw" loading="lazy" style={`object-position:${d.at}`} /><figcaption class="small">{d.lab}</figcaption></figure>
         <div class="words">
           <div class="name"><h2 class="title" id={`${d.id}-title`}>{d.name}</h2><span class="emblem"><Motif id={motif[d.id]} /></span></div>
           <p>{text[d.id]}</p>

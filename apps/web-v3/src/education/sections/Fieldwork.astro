@@ -12,13 +12,13 @@ const [first, ...rest] = villages;
   <div class="cols">
     <div class="lead">
       <a class="first" href={first.href}>
-        <figure><Pic src={first.photo} alt={first.alt} sizes="(min-width: 60rem) 48vw, 100vw" /></figure>
+        <figure><Pic src={first.photo} alt={first.alt} sizes="(min-width: 60rem) max(47rem, 47vw), 94vw" /></figure>
         <h3 class="head">{first.name}</h3><p class="small soft">{first.date}</p><p>{first.text}</p>
       </a>
       <p><a class="link" href="/education/sgt-ka-sparsh">About SGT ka SPARSH</a></p>
     </div>
     <ul>
-      {rest.map((v) => <li><a href={v.href}><figure><Pic src={v.photo} alt={v.alt} sizes="11rem" /></figure><div><h3 class="head">{v.name}</h3><p class="small soft">{v.date}</p><p class="small">{v.text}</p></div></a></li>)}
+      {rest.map((v) => <li><a href={v.href}><figure><Pic src={v.photo} alt={v.alt} sizes="(min-width: 40rem) 11rem, 9rem" /></figure><div><h3 class="head">{v.name}</h3><p class="small soft">{v.date}</p><p class="small">{v.text}</p></div></a></li>)}
     </ul>
   </div>
 </section>

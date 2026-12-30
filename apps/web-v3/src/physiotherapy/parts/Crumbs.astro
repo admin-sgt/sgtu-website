@@ -1,0 +1,11 @@
+---
+import { path, seo } from "../content";
+type Props = { trail?: { label: string; href: string }[] };
+const { trail = [] } = Astro.props;
+---
+<nav class="crumbs" aria-label="Breadcrumb"><ol>{[{ label: seo.title, href: path }, ...trail].map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ol></nav>
+<style>
+  ol { display: flex; flex-wrap: wrap; gap: 0.2rem 0; font-size: 0.9375rem; line-height: 1.4; color: var(--soft); }
+  li:not(:last-child)::after { content: "/"; margin-inline: 0.55rem; opacity: 0.6; }
+  a { text-decoration-color: transparent; } a:hover { text-decoration-color: currentColor; }
+</style>

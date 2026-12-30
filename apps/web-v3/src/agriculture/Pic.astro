@@ -2,10 +2,11 @@
 /** A photograph from this faculty's media folder, in modern formats and only as large as it is shown. */
 import { Picture } from "astro:assets";
 import { pic } from "./content";
+import { best, steps } from "@/lib/steps";
 type Props = { name: string; alt: string; sizes: string; class?: string; eager?: boolean; quality?: number };
 const { name, alt, sizes, class: cls = "fill", eager = false, quality = 72 } = Astro.props;
 const src = pic(name);
-const widths = [...[360, 640, 960, 1400, 1900].filter((w) => w < src.width * 0.92), src.width];
+const widths = steps(...[360, 640, 960, 1400, 1900].filter((w) => w < src.width * 0.92), src.width);
 ---
-<Picture {src} {alt} {sizes} {widths} {quality} formats={["avif", "webp"]} class={cls}
+<Picture {src} {alt} {sizes} {widths} {quality} formats={[best]} fallbackFormat="webp" class={cls}
   loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} decoding="async" />

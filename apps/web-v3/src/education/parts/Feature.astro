@@ -12,7 +12,7 @@ const { id, title, text, list, photo, alt, flip = false, ground = "on-page", lin
     {list && <ul>{list.map((l) => <li>{l}</li>)}</ul>}
     {links && <p class="doors">{links.map((l) => <a class="link" href={l.href}>{l.label}</a>)}</p>}
   </div>
-  <figure><Pic src={photo} alt={alt} sizes="(min-width: 60rem) 50vw, 100vw" /></figure>
+  <figure><Pic src={photo} alt={alt} sizes="(min-width: 60rem) max(44rem, 51vw), 100vw" /></figure>
 </section>
 
 <style>

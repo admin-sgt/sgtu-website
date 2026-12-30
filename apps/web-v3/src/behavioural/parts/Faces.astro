@@ -1,0 +1,36 @@
+---
+/** Portraits as photographic prints, each a link to the person. */
+import Image from "@/components/Photo.astro";
+import { initials, type Person } from "../team";
+import { steps } from "@/lib/steps";
+type Props = { people: Person[]; note?: "studies" | "department" };
+const { people, note = "studies" } = Astro.props;
+---
+<ul class="faces">
+  {people.map((p, i) => { const Tag = p.page ? "a" : "div"; return (
+    <li class={`r${i % 5}`} data-person>
+      <Tag class="print" href={p.page}>
+        <span class="shot">{p.photo ? <Image src={p.photo} alt="" widths={steps(260, 420, 512)} sizes="(max-width: 48rem) 40vw, 16.5vw" quality={86} class="fill" /> : <b aria-hidden="true">{initials(p.name)}</b>}</span>
+        <span class="name">{p.name}</span>
+        <span class="role">{p.role}</span>
+        {p[note] && <span class="on">{p[note]}</span>}
+      </Tag>
+    </li>
+  ); })}
+</ul>
+
+<style>
+  .faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(9.75rem, 15vw)), 1fr)); gap: clamp(1rem, 1.8vw, 2rem) clamp(0.8rem, 1.6vw, 1.75rem); }
+  li { display: grid; transition: opacity 0.4s, filter 0.4s, transform 0.45s var(--ease); }
+  .r0 { transform: rotate(-0.7deg); } .r2 { transform: rotate(0.8deg); } .r3 { transform: rotate(-0.4deg); } .r4 { transform: rotate(0.5deg); }
+  .print { display: flex; flex-direction: column; padding: clamp(0.5rem, 0.8vw, 0.8rem) clamp(0.5rem, 0.8vw, 0.8rem) 1rem; background: linear-gradient(135deg, #fffefb, #f1ede5); color: var(--ink); line-height: 1.25; text-decoration: none; box-shadow: 0 1px 3px #0004, 0 1rem 1.4rem -0.6rem #1d141780; transition: box-shadow 0.4s; --focus: var(--leather); }
+  .shot { display: block; aspect-ratio: 1; margin-bottom: 0.8rem; overflow: hidden; background: #35565e; }
+  .shot b { display: grid; place-items: center; height: 100%; color: #fff; font: 400 clamp(2.5rem, 4vw, 4rem) / 1 var(--display); }
+  .shot :global(img) { transition: scale 0.7s var(--ease); }
+  .name { font: 400 clamp(1.125rem, 1rem + 0.45vw, 1.375rem) / 1.15 var(--display); }
+  .role { margin-top: 0.25rem; font-size: 1rem; color: var(--leather); font-weight: 600; }
+  .on { margin-top: 0.4rem; font-size: 1rem; color: #5c4d49; }
+  li:has(a:hover), li:has(a:focus-visible) { transform: translateY(-0.6rem); }
+  a.print:hover { box-shadow: 0 1px 3px #0003, 0 2rem 2rem -0.8rem #1d141780; }
+  a.print:hover .shot :global(img) { scale: 1.05; }
+</style>

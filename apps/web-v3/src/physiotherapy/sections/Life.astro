@@ -1,13 +1,14 @@
 ---
-import { Image } from "astro:assets";
+import Image from "@/components/Photo.astro";
 import { events, newsHref, voices } from "../content";
 import { pic } from "../pic";
+import { steps, vw } from "@/lib/steps";
 const [lead, ...rest] = events;
 const [first, ...others] = voices;
 ---
 <section class="life on-sheet" id="life" aria-labelledby="life-title">
   <div class="open">
-    <figure class="wide"><Image src={pic("photo/village-class")} alt="Physiotherapy students take part in a community session in a village" widths={[800, 1300, 2000]} sizes="100vw" class="fill" /></figure>
+    <figure class="wide"><Image src={pic("photo/village-class")} alt="Physiotherapy students take part in a community session in a village" widths={steps(800, 1300, 2000)} sizes="100vw" class="fill" /></figure>
     <h2 class="title" id="life-title">Beyond the classroom</h2>
   </div>
   <div class="voices">
@@ -16,11 +17,11 @@ const [first, ...others] = voices;
   </div>
   <div class="events">
     <article class="lead-event">
-      <Image src={pic(`photo/${lead!.id}`)} alt={lead!.alt} widths={[640, 1100]} sizes="(min-width: 64rem) 55vw, 100vw" />
+      <Image src={pic(`photo/${lead!.id}`)} alt={lead!.alt} widths={steps(640, 1100)} sizes="(min-width: 64rem) 50vw, 92vw" />
       <p class="when">{lead!.when}</p><h3><a href={lead!.href}>{lead!.title}</a></h3><p>{lead!.text}</p>
     </article>
     <ul>
-      {rest.map((e) => <li><Image src={pic(`photo/${e.id}`)} alt={e.alt} widths={[300, 600]} sizes="14rem" /><div><p class="when">{e.when}</p><h3><a href={e.href}>{e.title}</a></h3><p>{e.text}</p></div></li>)}
+      {rest.map((e) => <li><Image src={pic(`photo/${e.id}`)} alt={e.alt} widths={steps(300, 600, 900)} sizes={`(min-width: 40rem) 18rem, ${vw(pic(`photo/${e.id}`), 92, 1.5)}`} /><div><p class="when">{e.when}</p><h3><a href={e.href}>{e.title}</a></h3><p>{e.text}</p></div></li>)}
       <li class="all"><a class="go" href={newsHref}>All news and events</a></li>
     </ul>
   </div>

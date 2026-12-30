@@ -1,0 +1,86 @@
+---
+/** The blog as a writing desk: three students' own accounts, each a notebook with its writer clipped to it; then a shelf of articles by subject. */
+import { getImage } from "astro:assets";
+import Image from "@/components/Photo.astro";
+import Shell from "@/behavioural/Shell.astro";
+import Crumbs from "@/behavioural/parts/Crumbs.astro";
+import { links } from "@/behavioural/content";
+import { posts, topics } from "@/behavioural/blogs";
+import { pic } from "@/behavioural/pic";
+import { steps } from "@/lib/steps";
+const leather = (await getImage({ src: pic("materials/leather"), format: "webp", quality: 72 })).src;
+const students = posts.filter((p) => p.topic === "student");
+const shelves = topics.filter((t) => t.id !== "student").map((t) => ({ ...t, list: posts.filter((p) => p.topic === t.id) }));
+/** A picture of the work itself beside the two long shelves. */
+const shots: Record<string, string> = { choosing: "practice/cards", careers: "practice/listening" };
+const about = [{ "@type": "Blog", name: "Behavioural Sciences blog", blogPost: posts.map((p) => ({ "@type": "BlogPosting", headline: p.title, url: new URL(p.href, Astro.site).href, datePublished: p.iso })) }];
+---
+<Shell title="Blog" description="Students of the Faculty of Behavioural Sciences, SGT University, on their own years here, and articles on choosing a psychology course, careers and the mind." path={links.blogs} within="life" photo={pic("practice/library")} alt="A student reads between the shelves of the library" about={about}>
+  <header class="desk">
+    <img src={leather} alt="" />
+    <div class="top" data-aia-avoid><div><Crumbs /><h1 class="title">In their own words</h1></div><p class="lede">Three students on the years that changed them.</p></div>
+    <ul>
+      {students.map((p, i) => (
+        <li class={`b${i}`}>
+          <a href={p.href} lang={p.lang}>
+            <span class="who"><Image src={p.photo!} alt="" widths={steps(270, 480)} sizes="16rem" quality={90} class="fill" /></span>
+            <span class="line">{p.line}</span>
+            <span class="by"><b lang="en">{p.by}</b><span lang="en">{p.who}</span></span>
+            <span class="read" lang="en">{p.lang === "hi" ? "Read in Hindi" : "Read the story"}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </header>
+
+  {shelves.map((s) => (
+    <section class={`shelf band is-${s.id}`} aria-labelledby={`t-${s.id}`}>
+      <header><h2 class="title" id={`t-${s.id}`}>{s.label}</h2><p>{s.line}</p>{shots[s.id] && <figure><Image src={pic(shots[s.id])} alt="" widths={steps(400, 720)} sizes="(max-width: 62rem) 92vw, 26vw" quality={82} /></figure>}</header>
+      <ol>{s.list.map((p) => <li data-see><a href={p.href}><b>{p.title}</b><span class="sum">{p.line}</span><span class="meta">{p.by ?? p.date}{!p.by && `, ${p.minutes} min`}</span></a></li>)}</ol>
+    </section>
+  ))}
+</Shell>
+
+<script>import "@/behavioural/parts/reveal";</script>
+
+<style>
+  .desk { position: relative; isolation: isolate; padding: clamp(1.75rem, 3vw, 3rem) var(--g) clamp(3.5rem, 5.4vw, 6rem); background: var(--leather); color: #fff; --focus: #fff; }
+  .desk > img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.75rem 3rem; }
+  h1.title { margin-top: 0.4rem; font-size: clamp(2.75rem, 1.2rem + 5vw, 6.5rem); line-height: 0.96; }
+  .desk ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.6vw, 2.75rem); margin-top: clamp(2.5rem, 4vw, 4rem); }
+  .desk li { display: grid; transition: transform 0.45s var(--ease); }
+  /* A ring-bound notebook, open at a ruled page. */
+  .desk li a { position: relative; display: flex; flex-direction: column; padding: clamp(2.6rem, 3.4vw, 3.4rem) clamp(1.2rem, 2vw, 2rem) 1.6rem; background: radial-gradient(circle at 50% 1.05rem, #6b2410 0.3rem, #0000 0.34rem) 0 0 / 1.9rem 2.1rem repeat-x, linear-gradient(90deg, #0000 2.6rem, #a83d1f40 2.6rem 2.68rem, #0000 2.68rem), repeating-linear-gradient(#0000 0 1.9rem, #2c5a632e 1.9rem 1.95rem), var(--card); color: var(--ink); text-decoration: none; box-shadow: 0 1px 2px #0005, 0 2.2rem 2.4rem -0.9rem #2a0a02d9; --focus: #fff; }
+  .desk li a::before { content: ""; position: absolute; inset: -0.7rem 0 auto; height: 1.9rem; background: linear-gradient(90deg, #0000 0.75rem, #d9dede 0.75rem, #7f898b 1.15rem, #0000 1.15rem) 0 0 / 1.9rem 100% repeat-x; border-radius: 1rem; }
+  .who { flex: none; overflow: hidden; align-self: end; width: min(56%, 13rem); aspect-ratio: 0.86; margin: 0 0 1.2rem; padding: 0.5rem; background: #fff; box-shadow: 0 1px 3px #0005, 0 0.9rem 1.1rem -0.4rem #1d141799; rotate: 2.4deg; }
+  .who :global(img) { object-position: 50% 12%; }
+  .line { font: 400 clamp(1.3125rem, 1rem + 1vw, 1.875rem) / 1.24 var(--display); letter-spacing: -0.01em; text-wrap: pretty; }
+  [lang="hi"] .line { font-family: "Kohinoor Devanagari", "Nirmala UI", "Noto Serif Devanagari", serif; font-weight: 600; line-height: 1.42; }
+  .by { margin-top: auto; padding-top: 1.4rem; line-height: 1.32; }
+  .by b { display: block; font-weight: 650; }
+  .by span { color: #5c4d49; }
+  .read { margin-top: 0.9rem; color: var(--leather); font-weight: 650; text-decoration: underline; text-underline-offset: 0.2em; }
+  .b0 { transform: rotate(-1.1deg); } .b1 { transform: translateY(1rem) rotate(0.7deg); } .b2 { transform: rotate(1.2deg); }
+  .desk li:has(a:hover), .desk li:has(a:focus-visible) { transform: translateY(-0.5rem); }
+
+  .shelf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 1.5rem clamp(2rem, 4vw, 4.5rem); }
+  .shelf header { position: sticky; top: calc(var(--collar) + 2rem); align-self: start; display: grid; gap: 0.8rem; }
+  .shelf figure { margin-top: 0.9rem; padding: 0.7rem 0.7rem 2rem; background: linear-gradient(135deg, #fffefb, #ece7dd); box-shadow: 0 1px 3px #0004, 0 1.4rem 1.8rem -0.6rem #1d141799; rotate: -1.4deg; }
+  .shelf figure :global(img) { width: 100%; height: auto; aspect-ratio: 1.25; object-fit: cover; }
+  .shelf .title { font-size: clamp(2.25rem, 1.3rem + 2.5vw, 3.75rem); }
+  .shelf ol { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(1.25rem, 3vw, 3rem); }
+  .shelf li { display: grid; border-top: 1px solid var(--rule); }
+  .shelf li a { display: grid; align-content: start; gap: 0.35rem; padding: 1.1rem 0 1.3rem; line-height: 1.35; text-decoration: none; }
+  .shelf b { font: 400 clamp(1.25rem, 1.05rem + 0.65vw, 1.625rem) / 1.16 var(--display); letter-spacing: -0.01em; text-wrap: balance; background: linear-gradient(var(--leather), var(--leather)) 0 100% / 0 2px no-repeat; transition: background-size 0.45s var(--ease), color 0.2s; justify-self: start; }
+  .shelf a:hover b { color: var(--leather); background-size: 100% 2px; }
+  .meta { font: 400 1rem / 1.3 var(--typed); color: var(--soft); }
+  .is-careers { background: var(--card); }
+  .is-mind { background: radial-gradient(60rem 34rem at 20% 8%, #34636d, #1f434c 62%, #193840); color: #fff; --focus: #fff; --rule: #ffffff4d; --soft: #d5e2e3; }
+  .is-mind a:hover b { color: var(--lamp); }
+  @media (max-width: 61.99rem) {
+    .desk ul { grid-template-columns: minmax(0, 36rem); justify-content: center; gap: 2.75rem; } .b1 { transform: rotate(0.7deg); }
+    .shelf { grid-template-columns: minmax(0, 1fr); } .shelf header { position: static; } .shelf figure { display: none; }
+  }
+  @media (max-width: 47.99rem) { .shelf ol { grid-template-columns: minmax(0, 1fr); } }
+</style>

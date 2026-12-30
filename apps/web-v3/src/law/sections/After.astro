@@ -6,7 +6,7 @@ import { pathways, voice } from "../content";
 import alumni from "../media/alumni.jpg";
 ---
 <section id="after" class="after screen on-ledger" aria-labelledby="after-title">
-  <figure class="photo"><Picture {...photoOptions(alumni, [480, 1000])} sizes="(min-width: 60rem) 60vw, 100vw" alt="Five law alumni taking a photograph together at the school’s alumni meet" /></figure>
+  <figure class="photo"><Picture {...photoOptions(alumni, [480, 1000])} sizes="(min-width: 60rem) max(80rem, 67vw), 108vw" alt="Five law alumni taking a photograph together at the school’s alumni meet" /></figure>
   <div class="words">
     <h2 id="after-title" class="lede">After law school, work as</h2>
     <ul class="paths rise">{pathways.map((p) => <li>{p}</li>)}</ul>
