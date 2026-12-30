@@ -13,7 +13,7 @@ const shows = [
   { year: "2023", title: "Nine sequences, from blue pottery to graffiti", slug: "graduation-fashion-show-2023", text: "Tanya Dubey’s collection, drawn from street graffiti, was judged the best. Lalit Singh’s was the most creative and Tarun Jalal’s the most commercial." },
 ].map((s) => ({ ...s, a: article(s.slug) }));
 ---
-<Shell title="Paridhanam, the annual fashion show" name="Paridhanam" description="Paridhanam is the annual fashion show of the School of Design at SGT University, Gurugram, where final-year students present their own collections." path="/design/paridhanam" photo={runway} act="show">
+<Shell title="Paridhanam, the annual fashion show" name="Paridhanam" description="Paridhanam is the annual fashion show of the School of Design at SGT University, Gurugram, where final-year students present their own collections." path="/fashion/paridhanam" photo={runway} act="show">
   <div class="runway">
     <Top title="Paridhanam" text="The school’s annual fashion show. Final-year students design, cut and sew their own collections, then send them down the runway." />
     <figure class="runway-wide"><Picture src={runway} alt="Models in student designs lined up on the runway at a School of Design fashion show" formats={["avif", "webp"]} widths={[828, 1400, 2000].filter((w) => w <= runway.width)} sizes="100vw" loading="eager" fetchpriority="high" /></figure>

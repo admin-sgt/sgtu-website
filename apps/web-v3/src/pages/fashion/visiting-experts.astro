@@ -6,11 +6,11 @@ import Top from "@/design/Top.astro";
 import { experts } from "@/design/experts";
 const groups = [{ id: "abroad", title: "From abroad", items: experts.filter((e) => e.abroad) }, { id: "india", title: "From studios, labels and workshops", items: experts.filter((e) => !e.abroad) }];
 const partners = [
-  { name: "Keele University, UK", text: "Visiting students tried tie-dye and block printing at the school in August 2026, in a cultural immersion programme.", href: "/design/news-and-events/threads-of-innovation-reimagining-indias-handloom-heritage" },
-  { name: "Wall Art Pvt. Ltd.", text: "A partnership signed in March 2025 for workshops, internships, live projects and joint research.", href: "/design/news-and-events/mou-signing-with-wall-art-pvt-ltd" },
+  { name: "Keele University, UK", text: "Visiting students tried tie-dye and block printing at the school in August 2026, in a cultural immersion programme.", href: "/fashion/news-and-events/threads-of-innovation-reimagining-indias-handloom-heritage" },
+  { name: "Wall Art Pvt. Ltd.", text: "A partnership signed in March 2025 for workshops, internships, live projects and joint research.", href: "/fashion/news-and-events/mou-signing-with-wall-art-pvt-ltd" },
 ];
 ---
-<Shell title="Visiting experts" name="Visiting experts" description="Designers, artists and educators who have led sessions at the School of Design, SGT University, from the University of the Arts London to Indian craft and fashion." path="/design/visiting-experts" photo={experts[2].article.photo!}>
+<Shell title="Visiting experts" name="Visiting experts" description="Designers, artists and educators who have led sessions at the School of Design, SGT University, from the University of the Arts London to Indian craft and fashion." path="/fashion/visiting-experts" photo={experts[2].article.photo!}>
   <Top title="People who came to show us how" text="Designers, artists and teachers from London, Leeds, Hungary and Delaware, and from workshops and labels across India." />
   {groups.map((g) => (
     <section class="wrap-wide guests" aria-labelledby={g.id}>

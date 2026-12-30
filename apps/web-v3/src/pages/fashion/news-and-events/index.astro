@@ -6,7 +6,7 @@ import Top from "@/design/Top.astro";
 import { articles, day } from "@/design/articles";
 const years = [...new Set(articles.map((a) => a.date.slice(0, 4)))].map((y) => ({ y, items: articles.filter((a) => a.date.startsWith(y)) }));
 ---
-<Shell title="News and events" name="News and events" description="Fashion shows, workshops, expert sessions and field visits at the School of Design, SGT University, Gurugram." path="/design/news-and-events" photo={articles[0].photo!} act="show">
+<Shell title="News and events" name="News and events" description="Fashion shows, workshops, expert sessions and field visits at the School of Design, SGT University, Gurugram." path="/fashion/news-and-events" photo={articles[0].photo!} act="show">
   <Top title="Lately at the school" text="Fashion shows, workshops, expert sessions and visits to mills, fairs and museums." />
   <div class="wrap-wide years" data-years>
     <ul class="study-levels" aria-label="Year">{years.map(({ y }) => <li><a href={`#y${y}`}>{y}</a></li>)}</ul>

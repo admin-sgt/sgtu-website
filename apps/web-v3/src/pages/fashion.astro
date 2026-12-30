@@ -1,6 +1,6 @@
 ---
 /**
- * School of Design, /design. The content is the school's file in data/schools
+ * School of Design, /fashion. The content is the school's file in data/schools
  * (or the CMS), as for every school; only the layout is its own, because a
  * design school's page should show what it teaches.
  *
@@ -14,6 +14,7 @@
 import Base from "@/layouts/Base.astro";
 import "@/styles/school-design.css";
 import Hero from "@/components/design/Hero.astro";
+import Standing from "@/components/standing/Standing.astro";
 import Placed from "@/components/design/Placed.astro";
 import Nav from "@/components/design/Nav.astro";
 import About from "@/components/design/About.astro";
@@ -58,10 +59,11 @@ const careers = blocks.map((b) => b.block).find((b) => b.kind === "careers");
 const news = articles.find((a) => a.photo && !a.poster)!;
 const studyId = blocks.find((b) => b.kind === "programmes")?.block.id ?? "study";
 ---
-<Base title={school.seo.title} description={school.seo.description} path="/design" index>
-  <PageSeo slot="head" path="/design" crumbs={[]} name="School of Design" photo={news.photo!} about={[]} />
+<Base title={school.seo.title} description={school.seo.description} path="/fashion" index>
+  <PageSeo slot="head" path="/fashion" crumbs={[]} name="School of Design" photo={news.photo!} about={[]} />
   <div class="sod" id="top">
     <Hero school={school} studyId={studyId} />
+    <Standing school="design" />
     {careers?.recruiters?.length && <Placed block={careers} />}
     <Nav school={school} blocks={blocks.map((b) => b.block)} />
     {blocks.map(({ C, act, kind, id, block }) => (

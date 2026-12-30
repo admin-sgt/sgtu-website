@@ -7,12 +7,12 @@ import Crumbs from "@/design/Crumbs.astro";
 import Gallery from "@/design/Gallery.astro";
 import { articles, day } from "@/design/articles";
 import runway from "@/media/schools/design/runway-lineup.jpg";
-export const getStaticPaths = () => articles.map((a, i) => ({ params: { slug: a.slug }, props: { a, newer: articles[i - 1], older: articles[i + 1] } }));
+export const getStaticPaths = () => articles.map((a, i) => ({ params: { slug: decodeURIComponent(a.href.split("/").pop()!) }, props: { a, newer: articles[i - 1], older: articles[i + 1] } }));
 const { a, newer, older } = Astro.props;
-const trail = [{ label: "News and events", href: "/design/news-and-events" }];
+const trail = [{ label: "News and events", href: "/fashion/news-and-events" }];
 const about = [{
   "@type": "NewsArticle", headline: a.title, datePublished: a.date, url: new URL(a.href, Astro.site).href, ...(a.photo && { image: new URL(a.photo.src, Astro.site).href }),
-  publisher: { "@id": `${new URL("/design", Astro.site).href}#school` },
+  publisher: { "@id": `${new URL("/fashion", Astro.site).href}#school` },
 }];
 const text = a.first.length > 155 ? `${a.first.slice(0, a.first.lastIndexOf(" ", 152))}…` : a.first;
 /** "Term: what it means" in a list has its term in bold. */
@@ -38,7 +38,7 @@ const parts = (t: string) => { const m = t.match(/^([^:–]{3,60})(:| –) (.+)$
         <span><small>{b.label}</small><strong>{b.a.title}</strong></span>
       </a>
     ))}
-    <a class="go" href="/design/news-and-events">All news and events</a>
+    <a class="go" href="/fashion/news-and-events">All news and events</a>
   </nav>
   {a.more.length > 0 && <Viewer label="Photographs of the event" />}
 </Shell>

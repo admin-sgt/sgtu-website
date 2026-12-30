@@ -8,7 +8,7 @@ import Top from "@/design/Top.astro";
 import { rooms } from "@/design/rooms";
 const items = await Promise.all(rooms.map(async (r) => ({ ...r, full: (await getImage({ src: r.photo, width: Math.min(1800, r.photo.width), format: "webp" })).src })));
 ---
-<Shell title="Studios and labs" name="Studios and labs" description="Garment construction, dyeing, CAD, animation and gaming, visual merchandising and more: the rooms of the School of Design at SGT University, Gurugram." path="/design/labs" photo={rooms[0].photo}>
+<Shell title="Studios and labs" name="Studios and labs" description="Garment construction, dyeing, CAD, animation and gaming, visual merchandising and more: the rooms of the School of Design at SGT University, Gurugram." path="/fashion/labs" photo={rooms[0].photo}>
   <Top title="Rooms made for work" text="From the sewing floor to the gaming lab. Open a photograph to see the whole room." />
   <ul class="labs">
     {items.map((r, i) => (

@@ -1,5 +1,5 @@
 /*
- * The School of Design's inner pages (/design/…). Loaded after school-design.css, whose paper, type, tape and buttons they share.
+ * The School of Design's inner pages (/fashion/…). Loaded after school-design.css, whose paper, type, tape and buttons they share.
  * Every rule is under .sod.in, so nothing here reaches the school's home page or another school.
  *
  * Weight follows the headline there: draw (a programme's opening), make (teachers, labs), show (news, placements).
@@ -152,6 +152,7 @@
 @media (min-width: 90rem) { .sod .in-grads .grads.grads-wall { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
 .sod .degrees { padding-block: var(--pad); }
+.sod .degrees + .degrees { padding-block-start: 0; }
 .sod .degrees ul { margin-block-start: 2rem; border-block-start: 1px solid var(--ink); }
 .sod .degrees li { border-block-end: 1px solid var(--rule); }
 .sod .degrees a { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding-block: 0.9rem; color: inherit; text-decoration: none; }

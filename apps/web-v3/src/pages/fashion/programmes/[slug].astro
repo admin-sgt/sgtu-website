@@ -17,7 +17,7 @@ import type { FaqBlock } from "@/data/schools/types";
 
 export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 const { p } = Astro.props;
-const trail = [{ label: "Programmes", href: "/design#study" }];
+const trail = [{ label: "Programmes", href: "/fashion/programmes" }];
 const title = `${p.degree} ${p.subject}`;
 const phd = p.level === "phd";
 const jumps = [
@@ -42,7 +42,7 @@ const photo = "photo" in p.top ? (p.top.photo.src as ImageMetadata) : pieces[p.f
 const years = p.length.match(/^(\d) years/)?.[1];
 const about = [
   {
-    "@type": "Course", name: title, description: p.overview, url: new URL(p.href, Astro.site).href, provider: { "@id": `${new URL("/design", Astro.site).href}#school` },
+    "@type": "Course", name: title, description: p.overview, url: new URL(p.href, Astro.site).href, provider: { "@id": `${new URL("/fashion", Astro.site).href}#school` },
     educationalCredentialAwarded: p.degree, coursePrerequisites: p.apply.join("; "), teaches: p.subjects, ...(years && { timeRequired: `P${years}Y` }),
   },
   { "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
@@ -166,7 +166,7 @@ const about = [
       <h2 id="careers-title">Work it can lead to</h2>
       <ul class="roles">{p.careers.map((c) => <li>{c}</li>)}</ul>
       {p.graduates && <><h3>Placed or in training from this degree</h3><Graduates only={p.graduates} /></>}
-      <a class="go" href="/design/placements">Where our designers work</a>
+      <a class="go" href="/fashion/placements">Where our designers work</a>
     </div>
   </section>
 
