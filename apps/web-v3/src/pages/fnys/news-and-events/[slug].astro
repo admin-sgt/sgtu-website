@@ -6,7 +6,7 @@ import { news, pages } from "@/data/schools/naturopathy";
 import Beside from "@/naturopathy/Beside.astro";
 import Crumbs from "@/naturopathy/Crumbs.astro";
 import Shell from "@/naturopathy/Shell.astro";
-export const getStaticPaths = () => news.map((s, i) => ({ params: { slug: s.href.split("/").pop()! }, props: { s, newer: news[i - 1], older: news[i + 1] } }));
+export const getStaticPaths = () => news.map((s, i) => ({ params: { slug: decodeURIComponent(s.href.split("/").pop()!) }, props: { s, newer: news[i - 1], older: news[i + 1] } }));
 const { s, newer, older } = Astro.props;
 const trail = [{ label: "News and events", href: pages.news }];
 const [first, ...more] = s.photos.map(media);

@@ -1,5 +1,5 @@
 /**
- * School of Naturopathy & Yogic Sciences, /naturopathy. Everything here is taken from the School's own pages on sgtuniversity.ac.in/fnys
+ * School of Naturopathy & Yogic Sciences, /fnys. Everything here is taken from the School's own pages on sgtuniversity.ac.in/fnys
  * (home, about, programme, hospital, yoga centre, news, dean) and its PDFs, read on 29 December 2026. Nothing is added. The news stories
  * are in naturopathy-stories.json, word for word.
  *
@@ -16,10 +16,10 @@
 import { live, site } from "@/data/site";
 import stories from "./naturopathy-stories.json";
 
-/** The School's own pages (pages/naturopathy/…). */
-const page = (p: string) => `/naturopathy/${p}`;
+/** The School's own pages (pages/fnys/…). */
+const page = (p: string) => `/fnys/${p}`;
 export const pages = {
-  home: "/naturopathy", programmes: page("programmes"), bnys: page("programmes/bnys"), team: page("our-team"), dean: page("meet-the-dean"), hospital: page("hospital"),
+  home: "/fnys", programmes: page("programmes"), bnys: page("programmes/bnys-bachelor-in-naturopathy-and-yogic-Sciences"), team: page("about"), dean: page("meet-the-dean"), hospital: page("naturopathy-yogic-science-hospital"),
   yoga: page("yoga-center"), research: page("research"), news: page("news-and-events"),
 };
 /** Copies of the School's PDFs, kept with the site. */
@@ -40,16 +40,16 @@ export const hero = {
   ],
 };
 
-/** The university's healthcare recruiters, as on /medicine. When the School has a list of its own, it takes this one's place. */
+/** The university's healthcare recruiters, as on /medical, largest company first. When the School has a list of its own, it takes this one's place. */
 export const employers = {
   title: "Healthcare employers who recruit at SGT University",
   list: [
+    { name: "Cipla", file: "cipla.webp" },
+    { name: "Glenmark", file: "glenmark.webp" },
     { name: "Max Healthcare", file: "max-healthcare.svg" },
     { name: "Medanta The Medicity", file: "medanta-the-medicity.svg" },
-    { name: "Aakash Healthcare", file: "aakash-healthcare.webp" },
-    { name: "Glenmark", file: "glenmark.webp" },
     { name: "CK Birla Hospital", file: "ck-birla-hospital.webp" },
-    { name: "Cipla", file: "cipla.webp" },
+    { name: "Aakash Healthcare", file: "aakash-healthcare.webp" },
     { name: "Ozone Pharmaceuticals", file: "ozone-pharmaceuticals.webp" },
   ],
 };
@@ -82,8 +82,8 @@ export const about = {
 };
 
 export type Story = { id: string; short: string; title: string; date?: string; when?: string; href: string; photos: string[]; text: string[]; note?: string };
-/** A story's address is that of its official page, tidied. */
-const slug = (href: string) => decodeURIComponent(href).split("/").pop()!.replace(/\.html$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+/** A story's address is that of its official page, letter for letter. */
+const slug = (href: string) => href.split("/").pop()!.replace(/\.html$/, "");
 export const news = (stories as Story[]).map((s) => ({ ...s, href: `${pages.news}/${slug(s.href)}` }));
 
 const yoga = (...n: number[]) => n.map((i) => `yoga/${i}.webp`);

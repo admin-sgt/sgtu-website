@@ -11,7 +11,7 @@ const to = (name) => new URL(`hero/${name}`, media).pathname;
 const picture = await render({ shape: form(1), frame: FRAME, scale: 560, photos: await read(PHOTOS) });
 for (const width of [800, 1500]) {
   const p = sharp(picture).resize(width);
-  await p.clone().avif({ quality: width > 1000 ? 56 : 58, effort: 6 }).toFile(to(`sculpture-${width}.avif`));
+  await p.clone().avif({ quality: width > 1000 ? 56 : 46, effort: 6 }).toFile(to(`sculpture-${width}.avif`));
   await p.clone().webp({ quality: 76, alphaQuality: 80 }).toFile(to(`sculpture-${width}.webp`));
 }
 for (const [name, p] of Object.entries(PHOTOS)) {

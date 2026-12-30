@@ -1,5 +1,5 @@
 /*
- * School of Naturopathy & Yogic Sciences (/naturopathy). Every rule is under .nat, so nothing here can reach another page.
+ * School of Naturopathy & Yogic Sciences (/fnys). Every rule is under .nat, so nothing here can reach another page.
  *
  * Colour   Deep water green where something shines by itself, clay plaster where one reads. Ocean and aquamarine are the water, leaf green
  *          and clay the earth.
@@ -9,10 +9,13 @@
  * Line     One, 7 px and solid, in the learning journey only. The ribbons of the hero's sculpture stay in the hero.
  * Edge     A photograph has two corners far round and two nearly square (.lens).
  */
-@font-face { font-family: "Bricolage Nat"; src: url("../media/schools/naturopathy/fonts/bricolage-latin.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
-@font-face { font-family: "Bricolage Nat"; src: url("../media/schools/naturopathy/fonts/bricolage-latin-ext.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Bricolage Nat"; src: url("../media/schools/naturopathy/fonts/bricolage-latin.woff2") format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Bricolage Nat"; src: url("../media/schools/naturopathy/fonts/bricolage-latin-ext.woff2") format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
 @font-face { font-family: "Source Nat"; src: url("../media/schools/naturopathy/fonts/source-sans-latin-ext.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
 @font-face { font-family: "Source Nat"; src: url("../media/schools/naturopathy/fonts/source-sans-latin.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+/* The rupee sign by itself: without this, one "₹" would fetch the whole file of rare letters. It must stand after that file. */
+@font-face { font-family: "Bricolage Nat"; src: url("../media/schools/naturopathy/fonts/bricolage-rupee.woff2") format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+20B9; }
+@font-face { font-family: "Source Nat"; src: url("../media/schools/naturopathy/fonts/source-sans-rupee.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+20B9; }
 
 :root:has(.nat) { --header-height: 5.75rem; } /* what the masthead measures, for the part that stays under it */
 
@@ -263,11 +266,6 @@
 .nat .life a:hover strong { text-decoration: underline; text-decoration-color: var(--aqua); text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
 @media (min-width: 40rem) { .nat .life { --each: min(36.25rem, 46cqi); } }
 @media (min-width: 64rem) { .nat .life { --each: min(36.25rem, (var(--in) - 2 * var(--gap)) / 3); } }
-/* While the page scrolls, the heading and the row stay and the row goes past. */
-.nat .life-part:has([data-pinned]) { padding-block-start: 0; }
-.nat .life-way[data-pinned] .life-pin { position: sticky; inset-block-start: var(--header-height); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-block-size: calc(100svh - var(--header-height)); overflow: clip; }
-.nat .life-way[data-pinned] .life { --each: clamp(26rem, (100svh - var(--header-height) - 15rem) * 1.5, 36rem); margin-block-end: 0; overflow: visible; }
-.nat .life-way[data-pinned] .flow-run { padding-inline-end: calc(var(--edge) - var(--gap)); will-change: transform; }
 .nat .all-news { display: grid; gap: 0 2.5rem; max-inline-size: none !important; padding-block: 0.25rem 1.5rem; }
 .nat .all-news a { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; min-block-size: 2.75rem; padding-block: 0.5rem; text-decoration: none; line-height: 1.35; }
 .nat .all-news a:hover strong { text-decoration: underline; text-underline-offset: 0.25em; }
