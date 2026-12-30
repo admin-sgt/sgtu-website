@@ -1,0 +1,2027 @@
+---
+/**
+ * School of Humanities, Social Sciences & Liberal Arts (HSLA): "The Annotated
+ * Page". The school's page as a well-used university book that a student has
+ * marked up: chapter numbers, margin notes, underlines, footnotes and library
+ * index cards. Each chapter opens with a question from a discipline and has a
+ * layout of its own: the opening plate, a card catalogue of the programmes, a
+ * ballot paper for the psephology certificate, the dean's typed letter, an
+ * index of the faculty, a debate floor, the MoUs as footnotes, students'
+ * notes and photographs, a gallery of plates, and questions from the back row.
+ *
+ * Palette (paper, ink, one highlighter) is this page's own; the SGTU header
+ * and footer keep the brand. Type: the brand's Fraunces and Inter, a system
+ * typewriter face for the dean's letter and a system handwriting face for
+ * margin notes only (no handwriting webfont is installed: to confirm with
+ * Brand Communication).
+ *
+ * Content and photos are the school's own, word for word where quoted:
+ * sgtuniversity.ac.in/hsla (home, about, meet-the-dean, programme pages,
+ * departments, professors, placements, events), read 29 Dec 2026. Where the
+ * site disagrees with itself, the programme page's eligibility and fee
+ * sections are used and the conflict is noted beside the data. Anything the
+ * site doesn't say is marked [TO CONFIRM].
+ *
+ * No inline scripts or styles (strict CSP): one bundled script sets CSS custom
+ * properties through the CSSOM. Everything reads without the script, and
+ * prefers-reduced-motion stills it all.
+ */
+import { Image, Picture } from "astro:assets";
+import Base from "@/layouts/Base.astro";
+import Icon from "@/components/Icon.astro";
+import { live, site } from "@/data/site";
+import { session } from "@/data/admission-open";
+
+import heroPhoto from "@/media/hsla/hero/english-student.jpg";
+import deanPhoto from "@/media/hsla/faculty/shammi-nagpal.jpg";
+import vifPhoto from "@/media/hsla/mou/vif-signing.jpg";
+
+const glob = <T,>(files: Record<string, { default: T }>) => (name: string) => {
+  const hit = Object.entries(files).find(([path]) => path.endsWith(`/${name}`));
+  if (!hit) throw new Error(`hsla: missing image ${name}`);
+  return hit[1].default;
+};
+type Img = { default: ImageMetadata };
+const facultyPhoto = glob(import.meta.glob<Img>("../media/hsla/faculty/*", { eager: true }));
+const alumPhoto = glob(import.meta.glob<Img>("../media/hsla/alumni/*", { eager: true }));
+const eventPhoto = glob(import.meta.glob<Img>("../media/hsla/events/*", { eager: true }));
+const campusPhoto = glob(import.meta.glob<Img>("../media/hsla/campus/*", { eager: true }));
+const progPhoto = glob(import.meta.glob<Img>("../media/hsla/programmes/*", { eager: true }));
+const recruiterLogo = glob(import.meta.glob<Img>("../media/hsla/recruiters/*", { eager: true }));
+
+const hs = (p: string) => live(`/hsla/${p}`);
+const sessionLabel = session.replace("-", "–");
+
+/* The contents page: the chapters, in order. */
+const chapters = [
+  { id: "catalogue", n: 2, title: "The catalogue", note: "11 programmes", short: "Programmes" },
+  { id: "ballot", n: 3, title: "Polling the elections", short: "Psephology" },
+  { id: "dean", n: 4, title: "A letter from the dean", short: "Dean" },
+  { id: "faculty", n: 5, title: "Index of faculty", short: "Faculty" },
+  { id: "floor", n: 6, title: "The debate floor", short: "Debates" },
+  { id: "mou", n: 7, title: "Footnotes: our MoUs", short: "MoUs" },
+  { id: "students", n: 8, title: "Where students went", short: "Students" },
+  { id: "plates", n: 9, title: "Plates", short: "Gallery" },
+  { id: "back-row", n: 10, title: "Questions from the back row", short: "FAQs" },
+];
+
+/*
+ * Programmes, from sgtuniversity.ac.in/hsla/programmes/ and each programme's
+ * page (Key Information, Eligibility, Fees and Subjects), word for word.
+ */
+type Prog = { call: string; name: string; duration: string; fee: string; feeNote?: string; eligibility: string; covers: string[]; page: string };
+const drawers: { id: string; label: string; range: string; cards: Prog[] }[] = [
+  {
+    id: "ug", label: "Undergraduate", range: "B.A. (Hons.)",
+    cards: [
+      {
+        call: "BA · ENG", name: "Bachelor of Arts (Hons./ Hons. with Research) English", duration: "6 / 8 Semesters", fee: "₹50,000 per semester",
+        // the page's FAQ says 55% and INR 80,000 per year; its Eligibility and Fees sections say 50% and ₹50,000 per semester (used here)
+        eligibility: "10+2 from a recognized board, 50% aggregate, English as one of the main subjects",
+        covers: ["British Literature", "Literary Theory", "Creative Writing", "Postcolonial Literature", "Research Methodology"],
+        page: "programmes/ba-hons-in-english.html",
+      },
+      {
+        call: "BA · POL", name: "Bachelor of Arts (Hons./Hons. with Research) in Political Science", duration: "3 Years / 6 Semesters", fee: "₹50,000 per semester",
+        eligibility: "10+2 from a recognized board, 50% aggregate, English as one of the main subjects",
+        covers: ["Indian Political Thought and Theory", "Comparative Politics", "Public Policy and Governance", "Political Journalism", "Political Behaviour and Political Psychology"],
+        page: "programmes/ba-hons-in-political-science.html",
+      },
+      {
+        call: "BA · IR", name: "Bachelor of Arts (Hons./Hons. with Research) in International Relations", duration: "3 Years / 6 Semesters", fee: "₹50,000 per semester",
+        eligibility: "10+2 from a recognized board, 50% aggregate, English as one of the main subjects",
+        covers: ["National Security", "Human Rights", "Cyber Warfare", "AI in Security", "Foreign Policy"],
+        page: "programmes/ba-hons-in-international-relations.html",
+      },
+      {
+        call: "BA · ECO", name: "Bachelor of Arts (Hons./Hons. with Research) in Economics", duration: "3 Years / 6 Semesters", fee: "₹50,000 per semester",
+        eligibility: "10+2 from a recognized board, 50% aggregate, English as one of the main subjects",
+        covers: ["Microeconomic Theory and Practice", "Macroeconomic Theory and Policy", "Indian Economy and Development", "International Economics & Trade", "SPSS, Data Analysis, STATA"],
+        page: "programmes/ba-hons-in-economics.html",
+      },
+      {
+        call: "BA · SOC", name: "Bachelor of Arts (Hons./Hons. with Research) in Sociology", duration: "3 Years / 6 Semesters", fee: "₹50,000 per semester",
+        eligibility: "10+2 from a recognized board, 50% aggregate, English",
+        covers: ["Digital Society", "Gender Studies", "Globalization", "Inequality", "Urbanization"],
+        page: "programmes/ba-hons-in-sociology.html",
+      },
+      {
+        call: "BA · HIS", name: "Bachelor of Art (Hons./Hons. with Research) in History", duration: "3 Years / 6 Semesters", fee: "₹50,000 per semester",
+        eligibility: "10+2 from a recognized board, 50% aggregate, English",
+        covers: ["Ancient Indian Civilizations", "World Civilizations", "The British Raj and Indian Experience", "Freedom Struggles in India and the Global South", "Modern India and South Asia"],
+        page: "programmes/ba-hons-in-history.html",
+      },
+    ],
+  },
+  {
+    id: "pg", label: "Postgraduate", range: "M.A. · M.P.P.",
+    cards: [
+      {
+        call: "MA · ENG", name: "Master of Arts in English", duration: "2 Years / 4 Semesters", fee: "₹50,000 per semester", feeNote: "INR 1,00,000 per annum",
+        eligibility: "Bachelor’s degree in any discipline with at least 50% marks",
+        covers: ["Core Literature Courses", "Critical Theory", "Research Methodologies", "Electives: creative writing, digital humanities, comparative literature"],
+        page: "programmes/master-in-english.html",
+      },
+      {
+        call: "MA · PP", name: "Master of Public Policy", duration: "2 Years / 4 Semesters (3+2) · 1 Year (4+1 integrated)", fee: "₹50,000 per semester", feeNote: "INR 1,00,000 per annum",
+        eligibility: "Bachelor’s degree in any discipline with at least 50% marks, in the format of either 3+2 or 4+1",
+        covers: ["Public policy, governance and research", "Policy analysis and quantitative methods", "Case studies and fieldwork"],
+        page: "programmes/master-in-public-policy.html",
+      },
+      {
+        call: "MA · SAS", name: "Master of Arts in South Asian Studies: The Idea of South Asia", duration: "1 Year / 2 Semesters · 2 Years / 4 Semesters", fee: "₹3,50,000 per annum (1 year)", feeNote: "₹6,00,000 per annum (2 years)",
+        eligibility: "Bachelor's degree in any discipline, 60% aggregate; selection by interview",
+        covers: ["History, culture, politics and economy", "Political Economy, Public Policy, Cultural Policy, Development Studies", "Offered jointly with the Advanced Study Institute of Asia (ASIA)"],
+        page: "programmes/ma-in-south-asian-studies.html",
+      },
+    ],
+  },
+  {
+    id: "phd", label: "Research", range: "Ph.D.",
+    cards: [
+      {
+        call: "PHD · ENG", name: "Ph.D. (English)", duration: "As per UGC norms", fee: "₹150,000 per year",
+        eligibility: "Postgraduate in English with 55% marks",
+        covers: ["Literary Theory", "Translation Studies", "Indian Literature", "Gender Studies", "Linguistics"],
+        page: "programmes/phd-in-english.html",
+      },
+    ],
+  },
+  {
+    id: "cert", label: "Certificate", range: "Online",
+    cards: [
+      {
+        call: "CERT · PSE", name: "Certificate Course - Polling the Elections: Foundations of Psephology", duration: "4 months, including a 1-month internship/field engagement", fee: "₹30,000",
+        eligibility: "Final-year undergraduates and graduates in humanities, social sciences, media, law, public policy or related fields; professionals",
+        covers: ["Voting behaviour", "Polling methods", "Survey design and sampling", "Election forecasting in the Indian context"],
+        page: "programmes/certificate-course-polling-the-elections.html",
+      },
+    ],
+  },
+];
+/* each card's photograph: the school's own card image for that programme where it has one (sgtuniversity.ac.in/hsla/programmes), otherwise one of the school's own photos */
+const cardPhoto: Record<string, ImageMetadata> = {
+  "BA · ENG": heroPhoto,
+  "BA · POL": progPhoto("political-science.jpg"),
+  "BA · IR": progPhoto("international-relations.jpg"),
+  "BA · ECO": progPhoto("economics.jpg"),
+  "BA · SOC": progPhoto("sociology.jpg"),
+  "BA · HIS": progPhoto("history.jpg"),
+  "MA · ENG": progPhoto("classroom.jpg"),
+  "MA · PP": eventPhoto("lecture-series-a.jpg"),
+  "MA · SAS": eventPhoto("india-israel.jpg"),
+  "PHD · ENG": progPhoto("students-lawn.jpg"),
+  "CERT · PSE": progPhoto("students-steps.jpg"),
+};
+/* every programme as one card on the table, each with its level's divider tab */
+const cards = drawers.flatMap((d, level) => d.cards.map((c) => ({ ...c, level, levelName: d.label, photo: cardPhoto[c.call] })));
+/* the photographs the opening plate turns through */
+const heroPlates = [
+  { photo: heroPhoto, alt: "A student of the Department of English and Humanities holding a book", note: "Dept. of English & Humanities" },
+  { photo: progPhoto("sociology.jpg"), alt: "Students working together on the campus steps", note: "B.A. (Hons.) Sociology" },
+  { photo: progPhoto("history.jpg"), alt: "Two students talking in class", note: "B.A. (Hons.) History" },
+  { photo: progPhoto("students-steps.jpg"), alt: "A group of students gathered round a laptop", note: "students of the school" },
+  { photo: progPhoto("international-relations.jpg"), alt: "Students at a table with laptops", note: "B.A. (Hons.) International Relations" },
+];
+
+/* The psephology certificate, from its programme page. */
+const ballotRows = [
+  { label: "Duration", value: "4 months", note: "including a 1-month internship/field engagement" },
+  { label: "Delivery", value: "Online", note: "Full time" },
+  { label: "Fee", value: "₹30,000", note: "Program Fees" },
+  { label: "Open to", value: "Final-year undergraduates and graduates", note: "humanities, social sciences, media, law, public policy, or related fields; professionals interested in elections, research, or political communication" },
+];
+const ballotLearn = [
+  "Understand electoral systems and the democratic process",
+  "Analyse voting behaviour in a social context",
+  "Interpret public opinion data",
+  "Apply sampling techniques and field methods",
+  "Design effective survey instruments",
+  "Evaluate the reliability and limitations of polling data",
+];
+const ballotCareers = ["Political Consulting & Campaign Strategy", "Survey Research & Polling Agencies", "Media & Political Journalism", "Data Analytics (Political & Social Sector)", "Think tanks and research organisations"];
+
+/* Faculty, as listed on sgtuniversity.ac.in/hsla/about.html, with details from each profile page. */
+type Prof = { slug: string; name: string; sort: string; role: string; interest: string; exp: string; photo?: ImageMetadata; profile?: string };
+const prof = (slug: string, name: string, sort: string, role: string, interest: string, exp: string, file: string | null, profile = true): Prof => ({
+  slug, name, sort, role, interest, exp, photo: file ? facultyPhoto(file) : undefined, profile: profile ? hs(`professors/${slug}.html`) : undefined,
+});
+const departments: { id: string; name: string; people: Prof[] }[] = [
+  {
+    id: "english", name: "Department of English and Humanities",
+    people: [
+      prof("dr-girija-suri", "Dr. Girija Suri", "Suri, Girija", "Assistant Professor & HOD", "Postcolonial Literature, Popular Culture", "6.5 years", "girija-suri.jpg"),
+      prof("dr-sam-raj-nesamony", "Dr. Sam Raj Nesamony", "Nesamony, Sam Raj", "Professor", "English Language Teaching", "25 years", "sam-raj-nesamony.jpg"),
+      prof("dr-shweta-tiwari", "Dr. Shweta Tiwari", "Tiwari, Shweta", "Assistant Professor & Associate Dean", "Folk Studies, Translation Studies", "5 years", "shweta-tiwari.jpg"),
+      prof("mr-deepak", "Mr. Deepak", "Deepak", "Assistant Professor", "Victorian Literature; Caste and Aesthetics", "Five semesters at University of Delhi colleges", "deepak.jpg"),
+      prof("dr-longjam-loyangamba-meitei", "Dr. Longjam Loyangamba Meitei", "Meitei, Longjam Loyangamba", "Assistant Professor", "Postcolonial literature, comparative literary studies", "4 years", "longjam-loyangamba-meitei.jpg"),
+      prof("ms-neha-seotra", "Ms. Neha Seotra", "Seotra, Neha", "Assistant Professor", "Partition Literature", "5.5 years", "neha-seotra.jpg"),
+      prof("dr-shivangi-chaturvedi", "Dr. Shivangi Chaturvedi", "Chaturvedi, Shivangi", "Assistant Professor", "Spatial Studies and Urban Literature", "1.5 years", "shivangi-chaturvedi.jpg"),
+      prof("mr-abhimanyu-singh", "Mr. Abhimanyu Singh", "Singh, Abhimanyu", "Assistant Professor", "Comparative Literature", "[TO CONFIRM]", "abhimanyu-singh.jpg"),
+      prof("dr-palak-arora", "Dr. Palak Arora", "Arora, Palak", "Assistant Professor", "English Literature; Posthumanism", "5 years", "palak-arora.jpg"),
+      prof("dr-kanika-godara", "Dr. Kanika Godara", "Godara, Kanika", "Research Track Faculty", "Environmental Humanities", "5 years", "kanika-godara.jpg"),
+    ],
+  },
+  {
+    id: "liberal", name: "Department of Liberal Studies and Social Sciences",
+    people: [
+      prof("dr-tripti-chowdhury", "Dr. Tripti Chowdhury", "Chowdhury, Tripti", "Assistant Professor & HoD", "International Relations, Gender, Race", "4.5 years", "tripti-chowdhury.jpg"),
+      prof("dr-nazima-parveen", "Dr. Nazima Parveen", "Parveen, Nazima", "Associate Professor", "Modern Indian history, Contemporary India, Public policy", "15 years", "nazima-parveen.jpg"),
+      prof("dr-twinkal-dogra", "Dr. Twinkal Dogra", "Dogra, Twinkal", "Assistant Professor", "Public Administration; Gender and Governance", "5 years", "twinkal-dogra.jpg"),
+      prof("dr-deepika-chahal", "Dr. Deepika Chahal", "Chahal, Deepika", "Assistant Professor", "Microeconomics; Employment and Unemployment", "6 months", "deepika-chahal.jpg"),
+    ],
+  },
+  {
+    id: "cfl", name: "Centre for Foreign Languages",
+    people: [
+      // listed on the CFL page; her profile and photo links on the live site return 404
+      prof("ms-bhawna-tomar", "Ms. Bhawna Tomar", "Tomar, Bhawna", "Head, Centre for Foreign Languages | German Language Expert", "German", "[TO CONFIRM]", null, false),
+      prof("mansi-arora-tandon", "Ms. Mansi Arora Tandon", "Tandon, Mansi Arora", "French Language Expert and Soft Skills Trainer", "Communication skills; Soft Skills and Behavioural Analysis", "7 years", "mansi-arora-tandon.jpg"),
+    ],
+  },
+];
+const sortPeople = (p: Prof[]) => [...p].sort((a, b) => a.sort.localeCompare(b.sort));
+const everyone = departments.flatMap((d, k) => sortPeople(d.people).map((p) => ({ ...p, k, dept: d.name })));
+/* the reel shows only those with a photograph (and a profile); anyone without one is named in the line under it */
+const faculty = everyone.filter((p) => p.photo && p.profile);
+const unpictured = everyone.filter((p) => !p.photo || !p.profile);
+
+/* The debate floor, 16 April 2025: the wide shot the camera walks, the Government bench, and the debaters waiting. */
+const houseShots = [
+  { key: "floor", tab: "The floor", photo: eventPhoto("one-nation-c.jpg"), alt: "The debate floor: the Opposition and Government benches either side of the chair, with the motion on the screen", caption: "The floor: Opposition, the chair and Government, with the motion on the screen" },
+  { key: "gov", tab: "Government", photo: eventPhoto("one-nation-b.jpg"), alt: "A student speaks into the microphone from the Government bench", caption: "A speaker holds the floor from the Government bench" },
+  { key: "wait", tab: "Next to speak", photo: eventPhoto("one-nation-a.jpg"), alt: "Debaters in suits wait for their turn, notes in hand", caption: "Debaters on the day, notes in hand, waiting their turn" },
+];
+
+/* Seminars after the debate, from the school's News & Events. */
+const sessions = [
+  {
+    date: "25 August 2025", title: "Bridging Horizons: India, Israel and a Shared Vision for Progress and Unity",
+    who: ["Keynote: Mr. Fares Saeb, Deputy Chief of Mission, Embassy of Israel", "Ambassador Sanjay Bhattacharya; Ambassador Y.K. Sinha", "Lt Gen Dushyant Singh (Retd.), Director General, CLAWS"],
+    with: "With the Central Coordination Cell and the American Jewish Committee (AJC), at the University’s TV Studio, B-Block",
+    url: hs("events/seminar-on-bridging-horizons.html"),
+    photo: eventPhoto("india-israel.jpg"), alt: "Guests on stage at the Bridging Horizons seminar",
+  },
+  {
+    date: "29 May 2025", title: "Strategising India’s Role in Global Peace",
+    who: ["Chief Guest: Lt. Gen. (Retd.) Satish Dua, former Chief of Integrated Defence Staff", "Prof. Vasileious Syros, United Service Institution of India", "Dr. Manjari Singh, Centre for Land and Warfare Studies"],
+    url: hs("events/seminar-on-strategizing-indias-role-in-global-peace.html"),
+    photo: eventPhoto("global-peace.jpg"), alt: "The panel at the seminar on India’s role in global peace",
+  },
+  {
+    date: "17 April 2025", title: "The Rising Stature of India as a Global Power in Shaping the Trajectory of Emerging World Order",
+    who: ["Dr. Arvind Gupta, Director, Vivekananda International Foundation", "Former Deputy National Security Adviser (2014-17)"],
+    with: "The first lecture of the Distinguished Speaker Series",
+    url: hs("events/inauguration-of-the-distinguished-speaker-series.html"),
+    photo: eventPhoto("lecture-series-a.jpg"), alt: "Guests at the first lecture of the Distinguished Speaker Series",
+  },
+  {
+    date: "10 April 2025", title: "Public lecture: crime documentaries and public perceptions of horror, justice, and truth",
+    who: ["Dr. Asmita Kundu"],
+    with: "Department of Liberal Studies and Social Sciences",
+    url: hs("events/public-lecture.html"),
+    photo: eventPhoto("public-lecture.jpg"), alt: "Dr. Asmita Kundu speaking at the public lecture",
+  },
+];
+
+/* MoUs, from the MoU section of sgtuniversity.ac.in/hsla, kept to the MoU's own words. */
+const mous = [
+  {
+    id: "jkcpj", name: "Jammu & Kashmir Centre of Peace and Justice", short: "JKCPJ",
+    points: ["academic collaboration, skill development, community outreach, and research", "hands-on experience through internships in areas relevant to their academic skills", "collaboration in emerging fields such as Artificial Intelligence (AI)"],
+  },
+  {
+    id: "diplomatic", name: "The Diplomatic Club", short: "Diplomacy",
+    points: ["internship opportunities for practical exposure", "students’ participation in the Model United Nations (MUN)", "workshops on developing diplomatic skills, public speaking, and conflict resolution techniques", "educational trips to various embassies and diplomatic missions"],
+  },
+  {
+    id: "rajbala", name: "Rajbala Foundation", short: "Community",
+    points: ["research, development projects, seed grants and student dissertation in the areas of social sciences, psychology, behavioural traits and stress management", "live psychological counselling programs in Community Radio Station located in Gurugram", "setting up small-size community libraries in local communities surrounding SGT University"],
+  },
+  {
+    id: "vif", name: "Vivekananda International Foundation", short: "Policy",
+    points: ["better understanding of the foreign, economic and security policies of South Asian countries and their cultures", "bilateral seminars, symposiums, roundtables, briefings and panel discussions", "the establishment of “Centre of Excellence for Political Leadership” in SGT University, Gurugram campus"],
+  },
+];
+
+/*
+ * Recruiters: the HSLA pages' own "Our Recruiters" logos are borrowed from Behavioural Sciences (hospitals and
+ * mental-health bodies), so these are the University's placement recruiters from the CRC section of
+ * sgtuniversity.ac.in (home page), kept to those that hire for humanities careers: consulting, corporate,
+ * communication and BPO/IT services. Logos downloaded from sgtuniversity.ac.in/assets/images/homepage/placements/.
+ */
+const recruiters = [
+  ["accenture.webp", "Accenture"], ["deloitte.webp", "Deloitte"], ["tcs.webp", "Tata Consultancy Services"], ["amazon.svg", "Amazon"],
+  ["ibm.webp", "IBM"], ["wipro.svg", "Wipro"], ["tech-mahindra.webp", "Tech Mahindra"], ["dlf.webp", "DLF"],
+].map(([file, name]) => ({ logo: recruiterLogo(file), name }));
+/* the two rows: all eight in each, the second starting half-way round and running the other way */
+const recruiterRows = [recruiters, [...recruiters.slice(4), ...recruiters.slice(0, 4)]];
+
+/* Placed alumni, from sgtuniversity.ac.in/hsla/placements.html. */
+const alumni = [
+  ["surbhi.jpg", "Ms. Surbhi", "Teacher", "Mar Ivanios School (MIS), Gurugram"],
+  ["shruti-thakur.jpg", "Ms. Shruti Thakur", "Associate – LLM Post Training", "Ethara AU (Green Rider Technology LLP), Gurugram"],
+  ["riya-garg.jpg", "Ms. Riya Garg", "Career Counsellor", "UNIVO Pvt. Ltd. (Amity University Online)"],
+  ["ishita.jpg", "Ms. Ishita", "Teacher", "Green Valley International School, Najafgarh, Delhi"],
+  ["shreya-bajaj.jpg", "Ms. Shreya Bajaj", "Content Writer", "RAD Digitals, Gurugram"],
+  ["pravgunn-kaur.jpg", "Ms. Pravgunn Kaur", "PRT Teacher", "Central Academy International School, Dwarka"],
+  ["pranjal-sapra.jpg", "Ms. Pranjal Sapra", "Education Content Expert", "Collegedunia.com, Gurugram"],
+  ["radhika-dhingra.jpg", "Ms. Radhika Dhingra", "Admission Officer", "CECOS College, Bradford Campus, London"],
+  ["priya-pal.jpg", "Ms. Priya Pal", "Sales Manager", "Anhui Hanhai New Material Corp, Bangalore"],
+  ["aditi-sharma.jpg", "Ms. Aditi Sharma", "Marketing Executive", "Convergence IT Services"],
+].map(([file, name, role, org]) => ({ photo: alumPhoto(file), name, role, org }));
+
+/* Alumni testimonials from the school's home page, word for word. */
+const notes = [
+  // the home page spells the firm "Abhui Hanhai New Material Corp, Bangalores"; the placements page "Anhui Hanhai ... Bangalore" (used)
+  { file: "priya-pal.jpg", quote: "The practical training and mentorship at SGT shaped my approach to sales and leadership.", name: "Priya Pal", org: "Sales Manager, Anhui Hanhai New Material Corp, Bangalore" },
+  { file: "pranjal-sapra.jpg", quote: "Looking back on my experience at SGT University, one word comes to mind: excellent. I found the lessons enjoyable, which led to quick success in my work after graduation.", name: "Pranjal Sapra", org: "Education Content Expert, Collegedunia.com, Gurugram" },
+  { file: "shreya-bajaj.jpg", quote: "SGT University nurtured my creativity and helped me turn it into a full-time career", name: "Shreya Bajaj", org: "Content Writer, RAD Digitals, Gurugram" },
+  { file: "radhika-dhingra.jpg", quote: "SGT University gave me the skills and global confidence to grow beyond boundaries", name: "Radhika Dhingra", org: "Admission Officer, CECOS College, Bradford Campus, London" },
+].map((n) => ({ ...n, photo: alumPhoto(n.file) }));
+
+/* Plates: the school's event photographs, captioned from its News & Events. */
+const plates = [
+  { photo: eventPhoto("lecture-series-c.jpg"), caption: "Distinguished Speaker Series: lighting the lamp at the first lecture", date: "17 April 2025" },
+  { photo: eventPhoto("one-nation-a.jpg"), caption: "Debate Competition on “One Nation, One Election”: debaters on the day", date: "16 April 2025" },
+  { photo: eventPhoto("india-israel2.jpg"), caption: "Seminar panel: “Bridging Horizons: India, Israel and a Shared Vision for Progress and Unity”", date: "25 August 2025" },
+  { photo: eventPhoto("global-peace.jpg"), caption: "Seminar on Strategizing India’s Role in Global Peace", date: "29 May 2025" },
+  { photo: eventPhoto("public-lecture.jpg"), caption: "Public lecture by Dr. Asmita Kundu, Department of Liberal Studies and Social Sciences", date: "10 April 2025" },
+  { photo: eventPhoto("lecture-series-a.jpg"), caption: "Distinguished Speaker Series: guests at the first lecture", date: "17 April 2025" },
+  { photo: eventPhoto("india-israel.jpg"), caption: "“Bridging Horizons” seminar on India–Israel relations, with the Central Coordination Cell and the AJC", date: "25 August 2025" },
+  { photo: vifPhoto, caption: "Signing the MoU with the Vivekananda International Foundation", date: "" },
+  { photo: campusPhoto("lawn-reading.jpg"), caption: "Two students reading together on the campus lawn", date: "" },
+];
+
+/* Questions from the back row: FAQs from the programme pages, word for word. */
+const faqs = [
+  { q: "What is the duration of the B.A. in Political Science program?", a: "The program offers two tracks: a 3-year Bachelor's degree and a 4-year Honours with Research degree, as per the NEP 2020 framework.", from: "B.A. Political Science" },
+  { q: "Are internships part of the B.A. in Political Science curriculum?", a: "Yes, internships and fieldwork are integral to the curriculum, especially during the research year, providing hands-on experience and industry exposure.", from: "B.A. Political Science" },
+  { q: "What specializations are available in the B.A. (Hons./Hons. with Research) in Sociology?", a: "Students can specialize in diverse areas such as Sociology of Religion, Media and Culture, Crime and Deviance, Gender and Sexuality, Health, and more.", from: "B.A. Sociology" },
+  { q: "Does SGT University offer placements or career support?", a: "Yes, SGT University provides career counseling, internships, and placement assistance through its dedicated placement support services.", from: "B.A. English" },
+  { q: "What is the eligibility for MA in English at SGT University?", a: "To be eligible for the MA in English program at SGT University, candidates must have completed a bachelor’s degree in any discipline with at least 50% marks (45% for reserved categories).", from: "M.A. English" },
+  { q: "What is the eligibility for the M.A. in South Asian Studies: The Idea of South Asia at SGT University?", a: "The programme is open to graduates from diverse disciplines with a minimum of 60% marks, including applicants from non-social science backgrounds who show a clear interest in Indian Studies.", from: "M.A. South Asian Studies" },
+  { q: "Can I pursue a PhD part-time or while working?", a: "Yes, the university supports part-time research for eligible candidates who fulfill UGC norms, subject to supervisor availability and departmental approval.", from: "Ph.D. English" },
+  { q: "Can the outstation students avail hostel facilities?", a: "Yes, SGT University provides separate hostel facilities for boys and girls, with modern amenities, security, and recreational spaces.", from: "Master of Public Policy" },
+];
+
+/* How to apply, condensed from the online steps on sgtuniversity.ac.in/admissions/admission-procedure.html. */
+const steps = [
+  ["Pick your programme and fill in the application form", "Online"],
+  ["Pay the registration fee of ₹1,500", "Online"],
+  ["Personal interview", "On Zoom"],
+  ["If eligible, confirm your provisional admission", "Online"],
+];
+---
+
+<Base
+  title="School of Humanities, Social Sciences & Liberal Arts"
+  description="English, Political Science, International Relations, Economics, Sociology and History at SGT University, Gurugram: B.A. (Hons.), M.A. English, Public Policy, South Asian Studies, Ph.D. English and a certificate in psephology."
+>
+  <div class="hl">
+    <!-- ── Chapter 1: the opening plate. The school's name and its own question, underlined by hand as the page loads ── -->
+    <section class="open" aria-labelledby="open-title">
+      <div class="wrap-wide open-inner">
+        <div class="open-copy">
+          <p class="open-run"><span>Chapter 1</span><span>SGT University, Gurugram</span></p>
+          <h1 id="open-title" class="open-title">School of <span class="mk">Humanities</span>, <span class="mk">Social Sciences</span> &amp; <span class="mk">Liberal&nbsp;Arts</span></h1>
+          <p class="open-q">
+            What does it mean to <span class="uline">study English now?<svg class="uline-mark" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 11 C 48 5, 96 13, 150 8 S 252 4, 297 9" /></svg></span>
+          </p>
+          <p class="margin-note open-note" aria-hidden="true">↑ the school's own question, from its blog, June 2026</p>
+          <ul class="open-points">
+            <li>Learning-centric approach promoting innovation and entrepreneurship</li>
+            <li>Exposure to global perspectives through collaborations and exchanges</li>
+            <li>Emphasis on research, critical thinking, and societal relevance</li>
+          </ul>
+          <div class="hl-cta open-cta">
+            <a class="ink-btn" href="#catalogue">Open the catalogue <Icon name="arrow-down" size={18} /></a>
+            <a class="ink-btn ink-btn-line" href={site.applyUrl}>Apply for {sessionLabel} <Icon name="arrow-right" size={18} /></a>
+          </div>
+        </div>
+        <div class="collage">
+          <figure class="snap snap-main">
+            <span class="snap-photo">
+              {heroPlates.map((h, i) => (
+                <span class={i === 0 ? "plate-shot is-on" : "plate-shot"}><Picture src={h.photo} alt={h.alt} widths={[600, 900, 1200, 1600]} sizes="(min-width: 64rem) 44vw, 100vw" formats={["avif", "webp"]} loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} class="open-img" /></span>
+              ))}
+            </span>
+            <span class="tape tape-a" aria-hidden="true"></span>
+            <span class="tape tape-b" aria-hidden="true"></span>
+            <figcaption class="visually-hidden">Department of English and Humanities</figcaption>
+          </figure>
+          <figure class="snap snap-small">
+            <span class="snap-photo"><Picture src={campusPhoto("lawn-reading.jpg")} alt="Two students reading together on the campus lawn" widths={[400, 800]} sizes="16rem" formats={["avif", "webp"]} loading="eager" class="open-img" /></span>
+            <span class="tape tape-c" aria-hidden="true"></span>
+          </figure>
+          <p class="margin-note collage-note" aria-hidden="true">
+            <svg class="collage-arrow" viewBox="0 0 60 40" focusable="false"><path d="M56 34 C 40 34, 20 28, 8 8 M8 8 L 7 19 M8 8 L 18 12" /></svg>
+            <span class="collage-notes">{heroPlates.map((h, i) => <span class={i === 0 ? "is-on" : undefined}>{h.note}</span>)}</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── The sticky subheader: the school, its chapters, and the way to apply ── -->
+    <nav class="chapbar" aria-label="On this page">
+      <div class="wrap-wide chapbar-inner">
+        <span class="chapbar-brand" aria-hidden="true">HSLA</span>
+        <ol class="chapbar-list">
+          {chapters.map((c) => <li><a href={`#${c.id}`} data-bar={c.id}>{c.short}</a></li>)}
+        </ol>
+        <a class="chapbar-apply" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={16} /></a>
+      </div>
+      <span class="chapbar-track" aria-hidden="true"><span class="chapbar-fill"></span></span>
+    </nav>
+
+    <!-- ── Where graduates are hired: the recruiters' logos in two slow rows, running opposite ways ── -->
+    <section class="hire" aria-labelledby="hire-title">
+      <div class="wrap-wide hire-inner">
+        <div class="hire-copy">
+          <h2 id="hire-title" class="hire-title">Where our graduates are hired</h2>
+          <p class="hire-note">Recruiters at SGT University placement drives</p>
+        </div>
+        <div class="hire-rows">
+          {recruiterRows.map((row, r) => (
+            <div class={r ? "reel hire-reel hire-reel-back" : "reel hire-reel"} aria-hidden={r ? "true" : undefined}>
+              <div class="reel-track">
+                {[0, 1].map((copy) => (
+                  <ul class="reel-set hire-set" aria-hidden={copy ? "true" : undefined}>
+                    {row.map((c) => <li><Image src={c.logo} alt={copy || r ? "" : c.name} height={96} loading="eager" class="hire-logo" /></li>)}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Chapter 2: the programmes as a library catalogue, every one on show, filed by level ── -->
+    <section class="ch paper-2" id="catalogue" aria-labelledby="catalogue-title">
+      <div class="wrap-wide">
+        <div class="deck">
+        <div class="deck-stick">
+        <header class="ch-head" data-reveal>
+          <p class="ch-run"><span>Chapter 2</span>Programmes</p>
+          <h2 id="catalogue-title"><span class="mark">Our programmes, from B.A. to Ph.D.</span></h2>
+          <p class="margin-note ch-ask" aria-hidden="true">what should a person know?</p>
+          <p class="ch-lede">Eleven programmes, each on its own index card, filed under four tabs. <span class="deck-hint-wide">Keep scrolling to leaf through the drawer.</span><span class="deck-hint-touch">Swipe to leaf through the drawer.</span></p>
+          <ul class="glance" aria-label="Programmes by level">
+            {drawers.map((d, level) => (
+              <li><a href={`#card-${cards.findIndex((c) => c.level === level)}`} data-card={cards.findIndex((c) => c.level === level)}><b>{d.cards.length}</b> {d.label}</a></li>
+            ))}
+          </ul>
+        </header>
+        <ul class="table-cards" data-reveal>
+          {cards.map((c, i) => (
+            <li class={`xcard lv-${c.level}`} id={`card-${i}`}>
+              <a class="xcard-in" href={hs(c.page)} data-dlg={`pd-${i}`}>
+                <span class="xcard-tab">{c.levelName}</span>
+                <span class="xcard-photo"><Picture src={c.photo} alt="" widths={[360, 700]} sizes="21rem" formats={["avif", "webp"]} loading="eager" class="xcard-img" /></span>
+                <span class="xcard-call">{c.call}</span>
+                <strong class="xcard-name"><span>{c.name}</span></strong>
+                <span class="xcard-fields">
+                  <span><b>Duration</b>{c.duration}</span>
+                  <span><b>Fee</b><mark class="hi">{c.fee}</mark></span>
+                  <span><b>Eligibility</b><span class="xcard-elig">{c.eligibility}</span></span>
+                </span>
+                <span class="xcard-go">Open the full card <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+          ))}
+          <li class="xcard xcard-schol">
+            <a class="xcard-in" href={site.applyUrl}>
+              <span class="xcard-tab">Scholarships</span>
+              <span class="xcard-photo"><Picture src={campusPhoto("lawn-reading.jpg")} alt="" widths={[360, 700]} sizes="21rem" formats={["avif", "webp"]} class="xcard-img" /></span>
+              <span class="xcard-call">SGTU · MERIT</span>
+              <strong class="xcard-name"><span>Merit-based scholarships</span></strong>
+              <span class="xcard-fields">
+                <span><b>Up to</b><mark class="hi">100%</mark></span>
+                <span><b>Based on</b>10+2 marks, CUET percentile and sports achievements</span>
+                <span><b>For</b>Undergraduates</span>
+              </span>
+              <span class="xcard-go">Apply for {sessionLabel} <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        </ul>
+        <span class="deck-track" aria-hidden="true"><span class="deck-fill"></span></span>
+        </div>
+        </div>
+        <div class="brief" data-reveal>
+          <h3 class="brief-title">All eleven, in brief</h3>
+          <ul class="brief-grid" data-stagger>
+            {cards.map((c, i) => (
+              <li>
+                <a class="brief-cell" href={hs(c.page)} data-dlg={`pd-${i}`}>
+                  <span class="brief-lv">{c.levelName}</span>
+                  <span class="brief-name">{c.name}</span>
+                  <span class="brief-meta"><span>{c.duration}</span><b>{c.fee}</b></span>
+                </a>
+              </li>
+            ))}
+            <li>
+              <a class="brief-cell brief-schol" href={site.applyUrl}>
+                <span class="brief-lv">Scholarships</span>
+                <span class="brief-name">Merit-based scholarships for undergraduates</span>
+                <span class="brief-meta"><span>10+2 marks, CUET percentile, sports</span><b>Up to 100%</b></span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        {cards.map((c, i) => (
+          <dialog class="pdlg" id={`pd-${i}`} aria-labelledby={`pd-${i}-title`}>
+            <div class="pdlg-card">
+              <span class="pdlg-tab">{c.levelName}</span>
+              <button type="button" class="pdlg-x" data-close aria-label="Close">×</button>
+              <div class="pdlg-side">
+                <span class="pdlg-photo"><Picture src={c.photo} alt="" widths={[500, 900]} sizes="(min-width: 48rem) 24rem, 90vw" formats={["avif", "webp"]} loading="eager" decoding="async" class="pdlg-img" /></span>
+                <dl class="pdlg-fields">
+                  <div><dt>Duration</dt><dd>{c.duration}</dd></div>
+                  <div><dt>Fee</dt><dd><mark class="hi">{c.fee}</mark>{c.feeNote && <span>{c.feeNote}</span>}</dd></div>
+                  <div><dt>Eligibility</dt><dd>{c.eligibility}</dd></div>
+                </dl>
+              </div>
+              <div class="pdlg-body">
+                <p class="pdlg-call">{c.call}</p>
+                <h3 id={`pd-${i}-title`} class="pdlg-name">{c.name}</h3>
+                <p class="pdlg-k">What it covers</p>
+                <ul class="ticks">{c.covers.map((x) => <li>{x}</li>)}</ul>
+                <div class="hl-cta pdlg-cta">
+                  <a class="ink-btn" href={hs(c.page)}>Programme page <Icon name="arrow-up-right" size={16} /></a>
+                  <a class="ink-btn ink-btn-line" href={site.applyUrl}>Apply <Icon name="arrow-right" size={16} /></a>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        ))}
+        <div class="catalogue-foot" data-reveal>
+          <p class="margin-note cat-note">B.A. (Hons.) Liberal Arts is named in the school's About text, but has no programme page yet. [TO CONFIRM]</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Chapter 3: the psephology certificate as a polling booth: a ballot paper on the left, whose candidates are what you learn (each is stamped as it comes into view); the class and a results board on the right ── -->
+    <section class="ch paper" id="ballot" aria-labelledby="ballot-title">
+      <div class="wrap-wide">
+        <header class="ch-head poll-head" data-reveal>
+          <p class="ch-run"><span>Chapter 3</span>Political Science</p>
+          <h2 id="ballot-title"><span class="mark">Can you predict how a country will vote?</span></h2>
+          <p class="ch-lede">A short, practice-oriented certificate on the scientific study of elections, voting behaviour, and public opinion.</p>
+        </header>
+        <div class="poll">
+          <div class="ballot" data-reveal>
+            <p class="ballot-top"><span>Certificate Course</span><span>Online · Full time</span></p>
+            <h3 class="ballot-title">Polling the Elections: <span>Foundations of Psephology</span></h3>
+            <dl class="ballot-facts">
+              {ballotRows.slice(0, 3).map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
+            </dl>
+            <p class="ballot-say">You will learn to</p>
+            <ul class="ballot-rows">
+              {ballotLearn.map((x) => (
+                <li class="ballot-row">
+                  <span class="ballot-point"><span>{x}</span></span>
+                  <span class="ballot-box" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path class="stamp-x" d="M9 10 C 16 17, 24 24, 31 30 M30 9 C 23 17, 17 24, 10 31" /></svg></span>
+                </li>
+              ))}
+            </ul>
+            <div class="ballot-foot">
+              <a class="ink-btn" href={hs("programmes/certificate-course-polling-the-elections.html")}>Read the course page <Icon name="arrow-up-right" size={16} /></a>
+              <p class="ballot-fine">4 months, including a 1-month internship/field engagement</p>
+            </div>
+          </div>
+          <div class="poll-side">
+            <figure class="ballot-photo" data-reveal>
+              <span class="ballot-photo-in develop"><Picture src={progPhoto("students-steps.jpg")} alt="Students of the school working together round a laptop" widths={[500, 900, 1200]} sizes="(min-width: 64rem) 40vw, 92vw" formats={["avif", "webp"]} loading="eager" class="ballot-img" /></span>
+              <span class="tape tape-ballot" aria-hidden="true"></span>
+              <figcaption class="margin-note">survey design, sampling, questionnaires: all in 4 months</figcaption>
+            </figure>
+            <div class="board" data-reveal>
+              <p class="board-head"><span>Where it can lead</span><span>Open to final-year undergraduates, graduates and professionals</span></p>
+              <ul class="board-tiles">{ballotCareers.map((x) => <li><span>{x}</span></li>)}</ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Chapter 4: the dean, large and first; beside her, the heart of her message on letter paper, signed in her hand; the whole letter opens over the page ── -->
+    <section class="ch paper-2" id="dean" aria-labelledby="dean-title">
+      <div class="wrap-wide desk">
+        <figure class="dean-portrait" data-reveal>
+          <span class="dean-portrait-in develop"><Picture src={deanPhoto} alt="Prof. (Dr.) Shammi Nagpal, Dean" widths={[512]} sizes="(min-width: 64rem) 40vw, 92vw" formats={["avif", "webp"]} loading="eager" class="dean-portrait-img" /></span>
+          <span class="clip" aria-hidden="true"></span>
+          <figcaption class="dean-plate">
+            <span class="dean-name">Prof. (Dr.) Shammi Nagpal</span>
+            <span class="dean-role">Dean, School of Humanities, Social Sciences &amp; Liberal Arts</span>
+            <ul class="dean-facts" aria-label="About the dean">
+              <li>Ph.D. in English Literature</li>
+              <li>Over three decades in higher education</li>
+              <li>News Reader with Doordarshan for over sixteen years</li>
+            </ul>
+          </figcaption>
+        </figure>
+        <article class="letter" data-reveal>
+          <header class="letter-top">
+            <p class="ch-run"><span>Chapter 4</span>Education</p>
+            <h2 id="dean-title"><span class="mark">What is a university for?</span></h2>
+          </header>
+          <blockquote class="letter-quote">“Our dedicated faculty prepare students to be confident communicators, ethical leaders and lifelong learners.”</blockquote>
+          <ul class="ticks letter-points">
+            <li>A community of curious, critical and socially responsible thinkers</li>
+            <li>An interactive learning environment, in line with the vision of NEP 2020</li>
+            <li>Creativity, research, collaboration and meaningful community engagement</li>
+            <li>Every student encouraged to grow, learn and make a meaningful difference</li>
+          </ul>
+          <p class="letter-sign"><span class="letter-name">Shammi Nagpal</span></p>
+          <div class="letter-links">
+            <a class="ink-btn ink-btn-line" href={hs("index.html")} data-dlg="dean-letter">Read the full message</a>
+            <a class="letter-link" href={hs("meet-the-dean.html")}>About the dean <Icon name="arrow-up-right" size={15} /></a>
+          </div>
+        </article>
+      </div>
+      <dialog class="pdlg ddlg" id="dean-letter" aria-labelledby="dean-letter-title">
+        <div class="pdlg-card ddlg-card">
+          <button type="button" class="pdlg-x" data-close aria-label="Close">×</button>
+          <div class="ddlg-body">
+            <p class="ddlg-head">School of Humanities, Social Sciences &amp; Liberal Arts, SGT University, Gurugram</p>
+            <h3 id="dean-letter-title" class="ddlg-title">Message from our Dean</h3>
+            <p>Welcome to the Faculty of Humanities, Social Sciences and Liberal Arts @ SGT University.</p>
+            <p>Our Faculty is dedicated to develop a community of curious, critical and socially responsible thinkers. We believe that the humanities and social sciences are vital for students to understand people, cultures and the world they live in.</p>
+            <p>In line with the vision of NEP 2020, we provide an interactive learning environment which fosters creativity, research, collaboration and meaningful community engagement. Our dedicated faculty prepare students to be confident communicators, ethical leaders and lifelong learners.</p>
+            <p>We invite you to be part of our learning community, where all students are encouraged to grow, learn and make a meaningful difference.</p>
+            <p class="ddlg-sign"><span class="letter-name">Prof. (Dr.) Shammi Nagpal</span>Dean, School of Humanities, Social Sciences &amp; Liberal Arts</p>
+          </div>
+        </div>
+      </dialog>
+    </section>
+
+    <!-- ── Chapter 5: the faculty as a book's index, by department. A photograph appears for the name you point at ── -->
+    <section class="ch paper" id="faculty" aria-labelledby="faculty-title">
+      <div class="wrap-wide">
+        <header class="ch-head" data-reveal>
+          <p class="ch-run"><span>Chapter 5</span>History</p>
+          <h2 id="faculty-title"><span class="mark">Who are the people behind the books?</span></h2>
+          <p class="ch-lede">Sixteen teachers across three departments. Point at a portrait to pause the row and see what each one works on.</p>
+        </header>
+        <ul class="dept-key" aria-label="Departments">
+          {departments.map((d, k) => <li class={`dk-${k}`}><b>{d.people.length}</b> {d.name}</li>)}
+        </ul>
+        <div class="reel reel-faces" data-reveal>
+          <div class="reel-track">
+            {[0, 1].map((copy) => (
+              <ul class="reel-set faces" aria-hidden={copy ? "true" : undefined}>
+                {faculty.map((p) => (
+                  <li class={`face dk-${p.k}`}>
+                    <a class="face-in" href={p.profile} tabindex={copy ? -1 : undefined}>
+                      <span class="face-photo"><Picture src={p.photo!} alt="" widths={[200, 400]} sizes="11rem" formats={["avif", "webp"]} loading="eager" class="face-img" /><span class="face-more"><b>Interests</b>{p.interest}</span></span>
+                      <span class="face-name">{p.name}</span>
+                      <span class="face-role">{p.role.split(" | ")[0]}</span>
+                      <span class="visually-hidden">{p.dept}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+        <ul class="faces-text" aria-label="More of the faculty">
+          {unpictured.map((p) => <li><b>{p.name}</b>{p.role.replace(" | ", ", ")}</li>)}
+          <li><b>Dr. Girija Suri</b>also heads the Centre for Foreign Languages</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ── Chapter 6: the House in session. The camera walks the debate floor; then the floor stays open for seminars ── -->
+    <section class="ch paper-2" id="floor" aria-labelledby="floor-title">
+      <div class="wrap-wide">
+        <header class="ch-head floor-head" data-reveal>
+          <div class="floor-head-main">
+            <p class="ch-run"><span>Chapter 6</span>Political Science</p>
+            <h2 id="floor-title"><span class="mark">Should India hold its elections together?</span></h2>
+          </div>
+          <p class="ch-lede">The House sat on 16 April 2025 to debate it. Watch the floor, then the seminars that kept the argument going.</p>
+        </header>
+
+        <div class="house" data-house data-reveal>
+          <div class="house-stage">
+            {houseShots.map((h, i) => (
+              <figure class:list={["house-shot", `house-shot-${h.key}`, { "is-on": i === 0 }]} id={`house-shot-${i}`} aria-hidden={i === 0 ? undefined : "true"}>
+                <Picture src={h.photo} alt={h.alt} widths={[700, 1200, 1800]} sizes="(min-width: 64rem) 58vw, 100vw" formats={["avif", "webp"]} loading="eager" class="house-img" />
+                {h.key === "floor" && (
+                  <ul class="house-tags" aria-hidden="true">
+                    <li class="house-tag house-tag-opp">Opposition</li>
+                    <li class="house-tag house-tag-chair">The chair</li>
+                    <li class="house-tag house-tag-gov">Government</li>
+                  </ul>
+                )}
+              </figure>
+            ))}
+            <p class="house-cap" aria-live="polite">{houseShots[0].caption}</p>
+          </div>
+
+          <div class="motion">
+            <p class="motion-label">The motion before the House</p>
+            <p class="motion-text">“One Nation, One Election”</p>
+            <ul class="motion-facts">
+              <li>Asian Parliamentary format</li>
+              <li>10 teams from across the university</li>
+              <li>With Mannthan, the MUN and Debate Club</li>
+            </ul>
+            <p class="motion-quote">“Student participants emerged with a strong grasp of the benefits and challenges of “One Nation, One Election”, enriching their appreciation of India’s federal structure and democratic processes.”</p>
+            <div class="house-tabs" role="tablist" aria-label="On the floor">
+              {houseShots.map((h, i) => (
+                <button type="button" role="tab" class="house-tab" aria-selected={i === 0 ? "true" : "false"} aria-controls={`house-shot-${i}`} data-shot={i} data-cap={h.caption}>{h.tab}</button>
+              ))}
+            </div>
+            <a class="letter-link" href={hs("events/debate-one-nation-one-election.html")}>Read the report <Icon name="arrow-up-right" size={15} /></a>
+          </div>
+        </div>
+
+        <div class="talks" data-talks data-reveal>
+          <div class="talks-head">
+            <h3 class="talks-title">The floor stays open</h3>
+            <p class="talks-sub">Seminars and lectures at the school, 2025</p>
+          </div>
+          <div class="talks-grid">
+            <div class="talks-lead">
+              {sessions.map((t, i) => (
+                <article class:list={["talk", { "is-on": i === 0 }]} id={`talk-${i}`} aria-hidden={i === 0 ? undefined : "true"}>
+                  <div class="talk-photo"><Picture src={t.photo} alt={t.alt} widths={[600, 1000]} sizes="(min-width: 64rem) 40vw, 100vw" formats={["avif", "webp"]} loading="eager" class="talk-img" /></div>
+                  <div class="talk-body">
+                    <p class="talk-date">{t.date}</p>
+                    <a class="talk-title" href={t.url}>{t.title}</a>
+                    <ul class="talk-who">{t.who.map((w) => <li>{w}</li>)}</ul>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <ol class="talks-list" role="tablist" aria-label="Seminars and lectures">
+              {sessions.map((t, i) => (
+                <li>
+                  <button type="button" role="tab" class="talks-item" aria-selected={i === 0 ? "true" : "false"} aria-controls={`talk-${i}`} data-talk={i}>
+                    <span class="talks-thumb"><Image src={t.photo} alt="" widths={[160, 240]} sizes="6rem" loading="eager" class="talks-thumb-img" /></span>
+                    <span class="talks-text">
+                      <span class="talks-date">{t.date}</span>
+                      <span class="talks-name">{t.title}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <p class="club-line"><span class="club-tag">Student club</span> <strong>Mannthan: The MUN and Debate Club</strong> organised this debate with the school; Model United Nations runs through the MoU with The Diplomatic Club.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Chapter 7: four MoUs laid on the table like signed papers; one is read at a time ── -->
+    <section class="ch paper" id="mou" aria-labelledby="mou-title">
+      <div class="wrap-wide">
+        <header class="ch-head floor-head" data-reveal>
+          <div class="floor-head-main">
+            <p class="ch-run"><span>Chapter 7</span>International Relations</p>
+            <h2 id="mou-title"><span class="mark">How do nations understand one another?</span></h2>
+          </div>
+          <p class="ch-lede">Four signed Memoranda of Understanding bring internships, research, workshops and visiting faculty to the school.</p>
+        </header>
+        <div class="treaty" data-treaty data-reveal>
+          <figure class="treaty-photo">
+            <span class="treaty-photo-in develop"><Picture src={vifPhoto} alt="SGT University and the Vivekananda International Foundation at the MoU signing" widths={[600, 1100]} sizes="(min-width: 64rem) 38vw, 92vw" formats={["avif", "webp"]} loading="eager" class="treaty-img" /></span>
+            <span class="tape tape-fn" aria-hidden="true"></span>
+            <figcaption class="margin-note">signing the MoU with the Vivekananda International Foundation</figcaption>
+            <p class="margin-note treaty-note" aria-hidden="true">the M.A. South Asian Studies is run jointly with the Advanced Study Institute of Asia (ASIA)</p>
+          </figure>
+          <ul class="treaty-papers">
+            {mous.map((m, i) => (
+              <li class:list={["paper-doc", { "is-on": i === 0 }]} tabindex="0" data-doc={i} aria-label={`MoU with ${m.name}`}>
+                <p class="doc-kind">MoU · {m.short}</p>
+                <h3 class="doc-name"><span>{m.name}</span></h3>
+                <ul class="doc-points">{m.points.map((pt) => <li>{pt}</li>)}</ul>
+                <span class="doc-stamp" aria-hidden="true">Signed</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Chapter 8: students, as photographs with handwritten notes ── -->
+    <section class="ch paper-2" id="students" aria-labelledby="students-title">
+      <div class="wrap-wide">
+        <header class="ch-head floor-head" data-reveal>
+          <div class="floor-head-main">
+            <p class="ch-run"><span>Chapter 8</span>Sociology</p>
+            <h2 id="students-title"><span class="mark">Where does an arts degree lead?</span></h2>
+          </div>
+          <p class="ch-lede">Ten graduates, as the school lists them on its placements page: classrooms, content, counselling, admissions and AI.</p>
+        </header>
+        <div class="reel reel-prints" data-reveal>
+          <div class="reel-track">
+            {[0, 1].map((copy) => (
+              <ul class="reel-set prints" aria-hidden={copy ? "true" : undefined}>
+                {alumni.map((a) => (
+                  <li class="print">
+                    <span class="tape" aria-hidden="true"></span>
+                    <div class="print-photo"><Picture src={a.photo} alt={copy ? "" : a.name} widths={[240, 480]} sizes="13rem" formats={["avif", "webp"]} loading="eager" class="print-img" /></div>
+                    <p class="print-name">{a.name}</p>
+                    <p class="print-role">{a.role}, {a.org}</p>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+        <div class="voices" data-voices data-reveal>
+          <div class="voice-stage">
+            {notes.map((n, i) => (
+              <figure class:list={["voice", { "is-on": i === 0 }]} id={`voice-${i}`} aria-hidden={i === 0 ? undefined : "true"}>
+                <div class="voice-photo">
+                  <span class="tape" aria-hidden="true"></span>
+                  <div class="voice-photo-in"><Picture src={n.photo} alt={n.name} widths={[300, 600]} sizes="15rem" formats={["avif", "webp"]} loading="eager" class="voice-img" /></div>
+                </div>
+                <div class="voice-text">
+                  <p class="voice-kicker">In their own words</p>
+                  <blockquote class="voice-quote">“{n.quote}”</blockquote>
+                  <figcaption class="voice-by"><span class="voice-name">{n.name}</span>{n.org}</figcaption>
+                </div>
+              </figure>
+            ))}
+          </div>
+          <div class="voice-tabs" role="tablist" aria-label="Graduates">
+            {notes.map((n, i) => (
+              <button type="button" role="tab" class="voice-tab" aria-selected={i === 0 ? "true" : "false"} aria-controls={`voice-${i}`}>
+                <span class="voice-tab-face"><Image src={n.photo} alt="" widths={[160, 320]} sizes="8rem" loading="eager" class="voice-tab-img" /></span>
+                <span class="voice-tab-name">{n.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Chapter 9: the year pinned to a board; one print at a time is taken down to read, any print opens full size ── -->
+    <section class="ch paper" id="plates" aria-labelledby="plates-title">
+      <div class="wrap-wide">
+        <header class="ch-head floor-head" data-reveal>
+          <div class="floor-head-main">
+            <p class="ch-run"><span>Chapter 9</span>Visual Culture</p>
+            <h2 id="plates-title"><span class="mark">What is worth remembering?</span></h2>
+          </div>
+          <p class="ch-lede">The school's year in photographs, pinned up as it happened. Open any print to see it whole.</p>
+        </header>
+        <ul class="pinboard" data-board>
+          {plates.map((p, i) => (
+            <li class:list={["pin", { "pin-big": i === 0, "is-on": i === 0 }]}>
+              <a class="pin-link" href={p.photo.src} data-full={p.photo.src} data-cap={p.date ? `${p.caption} · ${p.date}` : p.caption}>
+                <span class="pin-photo"><Picture src={p.photo} alt={p.caption} widths={i === 0 ? [700, 1100, 1500] : [400, 700]} sizes={i === 0 ? "(min-width: 64rem) 48vw, 94vw" : "(min-width: 64rem) 24vw, 47vw"} formats={["avif", "webp"]} loading="eager" class="pin-img" /></span>
+                <span class="pin-cap"><span class="pin-t">{p.caption}</span>{p.date && <span class="pin-d">{p.date}</span>}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <dialog class="lightbox" aria-label="Photograph">
+        <button type="button" class="lightbox-close" data-close aria-label="Close">×</button>
+        <img class="lightbox-img" alt="" />
+        <p class="lightbox-cap"></p>
+      </dialog>
+    </section>
+
+    <!-- ── Chapter 10: questions from the back row, then how to apply ── -->
+    <section class="ch paper-2" id="back-row" aria-labelledby="back-title">
+      <div class="wrap-wide">
+        <header class="ch-head floor-head" data-reveal>
+          <div class="floor-head-main">
+            <p class="ch-run"><span>Chapter 10</span>Questions from the back row</p>
+            <h2 id="back-title"><span class="mark">What did you want to ask, but didn't?</span></h2>
+          </div>
+          <p class="ch-lede">Eight questions passed forward on chits, answered from the school's own programme pages. Point at one to read its answer.</p>
+        </header>
+        <div class="asks" data-asks data-reveal>
+          <div class="chits" role="tablist" aria-label="Questions">
+            {faqs.map((f, i) => (
+              <button type="button" role="tab" class="chit" aria-selected={i === 0 ? "true" : "false"} aria-controls={`ans-${i}`}>
+                <span class="chit-q">{f.q}</span>
+                <span class="chit-from">{f.from}</span>
+              </button>
+            ))}
+          </div>
+          <div class="answers">
+            {faqs.map((f, i) => (
+              <article class:list={["answer", { "is-on": i === 0 }]} id={`ans-${i}`} role="tabpanel" aria-hidden={i === 0 ? undefined : "true"}>
+                <p class="answer-kicker">The question</p>
+                <h3 class="answer-q">{f.q}</h3>
+                <p class="answer-kicker">The answer</p>
+                <p class="answer-a">{f.a}</p>
+                <p class="answer-from">From the {f.from} page</p>
+              </article>
+            ))}
+          </div>
+        </div>
+        <aside class="slip" aria-labelledby="apply-title" data-reveal>
+          <div class="slip-head">
+            <p class="slip-top">Admissions {sessionLabel}</p>
+            <h3 id="apply-title" class="slip-title">Apply to the School of Humanities, Social Sciences &amp; Liberal Arts</h3>
+          </div>
+          <ol class="slip-path" aria-label="How to apply">
+            {steps.map(([what, where]) => (
+              <li>
+                <svg class="slip-tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5 9.5 18 20 6" /></svg>
+                <span class="slip-what">{what}</span>
+                <span class="slip-where">{where}</span>
+              </li>
+            ))}
+          </ol>
+          <div class="hl-cta slip-cta">
+            <a class="ink-btn" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={18} /></a>
+            <a class="ink-btn ink-btn-line" href={live("/admissions/admission-procedure.html")}>How to apply</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hl {
+    --paper: #f6f1e7;
+    --paper-2: #efe8da;
+    --sheet: #fffdf8;
+    --ink: #1f2535;
+    --ink-2: #4f5463;
+    --rule: rgb(31 37 53 / 0.14);
+    --rule-2: rgb(31 37 53 / 0.26);
+    --hi: rgb(246 212 72 / 0.62); /* the one highlighter */
+    --hi-solid: #f2cf45;
+    --hand: "Bradley Hand", "Segoe Print", "Noteworthy", "Chalkboard SE", "Comic Neue", cursive;
+    --type: "American Typewriter", "Courier Prime", "Courier New", ui-monospace, monospace;
+    --head: 5.75rem; /* the real header height, set by the script */
+    --bar-h: 3.65rem; /* the subheader's height, likewise */
+    --gap: clamp(2.5rem, 1.75rem + 2.2vw, 4.25rem); /* one rhythm for every chapter */
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    overflow-x: clip;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .hl [id] { scroll-margin-block-start: calc(var(--head) + var(--bar-h) + 1rem); }
+  .hl h1, .hl h2, .hl h3 { margin: 0; color: inherit; font-family: var(--font-serif); font-variation-settings: "opsz" 144; font-weight: 500; letter-spacing: -0.015em; text-wrap: balance; }
+  .hl h2 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3.4rem); line-height: 1.06; }
+  .hl p { text-wrap: pretty; }
+  .paper { background: var(--paper); }
+  .paper-2 { background: var(--paper-2); }
+  .ch { padding-block: var(--gap); border-block-start: 1px solid var(--rule); }
+
+  /* the chapter head: a running head with the chapter and its discipline, then the question */
+  .ch-head { display: grid; gap: var(--space-3); max-inline-size: 46rem; margin-block-end: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem); }
+  .ch-head-center { margin-inline: auto; justify-items: center; text-align: center; }
+  .ch-run { display: flex; flex-wrap: wrap; gap: 0 0.9rem; align-items: baseline; margin: 0; color: var(--ink-2); font-size: 0.8rem; font-weight: var(--weight-semibold); letter-spacing: 0.08em; text-transform: uppercase; }
+  .ch-run > span { color: var(--ink); font: 500 1rem / 1 var(--font-serif); letter-spacing: 0; text-transform: none; }
+  .ch-run > span::after { content: "·"; margin-inline-start: 0.6rem; color: var(--ink-2); }
+  .ch-lede { margin: 0; color: var(--ink-2); font-size: var(--text-lead); line-height: 1.5; max-inline-size: 40rem; }
+
+  /* margin notes: handwriting, in pen ink, only here */
+  .margin-note { margin: 0; color: #2c4a86; font: 400 1.05rem / 1.3 var(--hand); }
+
+  /* highlighter: a soft band behind the words, drawn in from the left */
+  .hi { padding: 0 0.15em; background: linear-gradient(transparent 38%, var(--hi) 38%, var(--hi) 88%, transparent 88%) no-repeat 0 0 / 100% 100%; color: inherit; }
+
+  /* points: a short pen tick before each */
+  .ticks { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 0.93rem; line-height: 1.45; }
+  .ticks li { position: relative; padding-inline-start: 1.2rem; }
+  .ticks li::before { content: ""; position: absolute; inset: 0.5em auto auto 0; inline-size: 0.4rem; block-size: 0.4rem; border-radius: 1px; background: var(--ink); opacity: 0.55; }
+
+  /* buttons: ink on paper, and the outline twin */
+  .hl-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .ink-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-block-size: 3.1rem; padding-inline: 1.4rem; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--ink); color: var(--sheet); font: var(--weight-semibold) 0.98rem / 1 var(--font-sans); white-space: nowrap; text-decoration: none; transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s var(--ease); }
+  .ink-btn:hover { background: #333b52; transform: translateY(-1px); }
+  .ink-btn-line { background: transparent; color: var(--ink); }
+  .ink-btn-line:hover { background: var(--ink); color: var(--sheet); }
+  .hl a:focus-visible, .hl button:focus-visible, .hl summary:focus-visible, .plates-track:focus-visible { outline: 3px solid var(--hi-solid); outline-offset: 3px; }
+
+  /* ── Chapter 1: the opening ── */
+  .open { background: var(--paper); }
+  .open-inner { display: grid; gap: clamp(1rem, 3svh, 2rem); padding-block: clamp(1rem, 3svh, 2.5rem) clamp(1.5rem, 4svh, 3rem); }
+  .open-copy { display: grid; align-content: center; justify-items: start; gap: clamp(0.7rem, 2svh, 1.3rem); }
+  .open-run { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin: 0; color: var(--ink-2); font-size: 0.82rem; font-weight: var(--weight-semibold); letter-spacing: 0.08em; text-transform: uppercase; animation: fade 0.8s ease both; }
+  .open-run span:first-child { color: var(--ink); font: 500 1rem / 1 var(--font-serif); letter-spacing: 0; text-transform: none; }
+  .hl .open-title { font-size: clamp(2.1rem, min(4.9vw, 8.2svh), 5.2rem); font-weight: 400; line-height: 1.02; letter-spacing: -0.025em; animation: rise 0.9s var(--ease) 0.05s both; }
+  .open-q { margin: 0; font: 400 clamp(1.25rem, min(2.1vw, 3.6svh), 2rem) / 1.25 var(--font-serif); color: var(--ink-2); animation: rise 0.9s var(--ease) 0.2s both; }
+  .uline { position: relative; display: inline-block; color: var(--ink); white-space: nowrap; }
+  .uline-mark { position: absolute; inset: auto -2% -0.32em -2%; inline-size: 104%; block-size: 0.5em; overflow: visible; }
+  .uline-mark path { fill: none; stroke: var(--hi-solid); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 320; stroke-dashoffset: 320; animation: draw 1.1s cubic-bezier(0.6, 0, 0.3, 1) 0.9s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .open-points { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: clamp(0.9rem, 0.85rem + 0.2vw, 1rem); animation: fade 1s ease 0.4s both; }
+  .open-points li { display: flex; gap: 0.6rem; align-items: baseline; }
+  .open-points li::before { content: ""; flex: none; inline-size: 0.4rem; block-size: 0.4rem; border-radius: 1px; background: var(--ink); opacity: 0.55; transform: translateY(-0.2em); }
+  .open-cta { animation: rise 0.9s var(--ease) 0.35s both; }
+  /* the three disciplines in the name, marked with the highlighter one after another */
+  .mk { padding-inline: 0.06em; background: linear-gradient(var(--hi), var(--hi)) no-repeat 0 78% / 0% 42%; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: mark-name 0.7s cubic-bezier(0.6, 0, 0.3, 1) forwards; }
+  .mk:nth-of-type(1) { animation-delay: 0.7s; }
+  .mk:nth-of-type(2) { animation-delay: 1.15s; }
+  .mk:nth-of-type(3) { animation-delay: 1.6s; }
+  @keyframes mark-name { to { background-size: 100% 42%; } }
+  /* the collage: photographs taped onto the page */
+  .collage { position: relative; }
+  .snap { --r: -1.6deg; position: relative; margin: 0; padding: 0.55rem; background: var(--sheet); box-shadow: 0 1px 2px rgb(31 37 53 / 0.08), 0 1.4rem 2.4rem -1.4rem rgb(31 37 53 / 0.4); rotate: var(--r); animation: drop 0.9s var(--ease) 0.2s both; }
+  @keyframes drop { from { opacity: 0; translate: 0 -1.25rem; rotate: calc(var(--r) * 3); scale: 1.03; } }
+  .snap-photo { position: relative; display: block; overflow: hidden; block-size: clamp(8.5rem, 20svh, 15rem); }
+  /* phones and tablets: the whole opening, both buttons and the photo, fits above the chapter bar */
+  @media (max-width: 63.99rem) {
+    .open-inner { gap: clamp(0.9rem, 2.2svh, 1.5rem); padding-block: clamp(0.75rem, 2svh, 1.5rem) clamp(1rem, 2.5svh, 1.75rem); }
+    .open-copy { gap: clamp(0.55rem, 1.5svh, 1rem); }
+    .open-points { gap: 0.2rem; font-size: 0.86rem; line-height: 1.4; }
+    .open-cta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); inline-size: 100%; gap: 0.6rem; }
+    .open-cta .ink-btn { min-block-size: 2.8rem; padding-inline: 0.75rem; font-size: 0.86rem; }
+  }
+  @media (max-width: 26rem) { .open-cta .ink-btn :global(svg) { display: none; } }
+  .snap-photo > :global(picture), .plate-shot > :global(picture) { position: absolute; inset: 0; }
+  /* the opening plate turns through the school's photographs: each fades in and settles */
+  .plate-shot { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease; }
+  .plate-shot.is-on { z-index: 1; opacity: 1; }
+  .plate-shot :global(.open-img) { scale: 1.06; transition: scale 6s linear; }
+  .plate-shot.is-on :global(.open-img) { scale: 1; }
+  .collage-notes { display: grid; }
+  .collage-notes > span { grid-area: 1 / 1; opacity: 0; transition: opacity 0.6s ease; }
+  .collage-notes > span.is-on { opacity: 1; }
+  .snap :global(.open-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 22%; }
+  /* strips of tape across the corners */
+  .tape { position: absolute; z-index: 1; inline-size: 6.5rem; block-size: 1.6rem; background: rgb(240 226 180 / 0.72); box-shadow: 0 1px 2px rgb(31 37 53 / 0.12); }
+  .tape-a { inset: -0.7rem auto auto 1.2rem; rotate: -8deg; }
+  .tape-b { inset: -0.6rem 1.4rem auto auto; rotate: 7deg; }
+  .tape-c { inset: -0.75rem auto auto 50%; translate: -50% 0; rotate: -4deg; inline-size: 5rem; }
+  .snap-small, .collage-note { display: none; }
+  .collage-arrow { inline-size: 3.2rem; block-size: auto; overflow: visible; }
+  .collage-arrow path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 120; stroke-dashoffset: 120; animation: draw 0.9s ease 2.2s forwards; }
+  .open-note { margin-block-start: -0.4rem; padding-inline-start: 12rem; font-size: 0.98rem; transform: rotate(-1.5deg); animation: fade 0.8s ease 2s both; }
+  @media (max-width: 40rem) { .open-note { display: none; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(1rem); } }
+  @keyframes fade { from { opacity: 0; } }
+  @media (min-width: 64rem) {
+    .open-inner { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center; gap: clamp(2rem, 4vw, 4rem); min-block-size: calc(100svh - var(--head) - var(--bar-h)); padding-block: clamp(1.25rem, 3svh, 2.25rem); }
+    .collage { padding: 0.75rem 0 3.5rem 3rem; }
+    .snap-main .snap-photo { block-size: calc(100svh - var(--head) - var(--bar-h) - 8.5rem); max-block-size: 44rem; }
+    /* a second, smaller photograph taped over the corner, and a note in the margin */
+    .snap-small { --r: 3.5deg; position: absolute; inset: auto auto 0 0; z-index: 2; display: block; inline-size: 42%; animation-delay: 0.75s; }
+    .snap-small .snap-photo { block-size: auto; aspect-ratio: 16 / 10; }
+    .collage-note { position: absolute; inset: auto 0 0.4rem auto; display: flex; align-items: flex-end; gap: 0.5rem; font-size: 1.05rem; rotate: -2deg; animation: fade 0.8s ease 2.1s both; }
+  }
+
+  /* ── The sticky subheader: ink on paper; the chapter you are in, marked with the highlighter ── */
+  .chapbar { --p: 0; position: sticky; inset-block-start: var(--head); z-index: 20; border-block: 1px solid var(--rule); background: rgb(255 253 248 / 0.97); backdrop-filter: blur(8px); }
+  .chapbar-inner { display: flex; align-items: center; gap: var(--space-4); min-block-size: 3.6rem; padding-inline-end: var(--menu-clear, 0px); }
+  .chapbar-brand { flex: none; padding: 0.35rem 0.6rem; border-radius: 3px; background: var(--ink); color: var(--sheet); font: 500 1.02rem / 1 var(--font-serif); letter-spacing: 0.06em; }
+  .chapbar-list { display: flex; flex: 1; gap: 0.15rem; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  .chapbar-list::-webkit-scrollbar { display: none; }
+  .chapbar-list a { display: inline-flex; padding: 0.5rem 0.75rem; border-radius: 3px; color: var(--ink-2); font-size: 0.92rem; font-weight: var(--weight-semibold); white-space: nowrap; text-decoration: none; transition: color 0.2s ease, background-color 0.25s ease; }
+  .chapbar-list a:hover { color: var(--ink); background: rgb(31 37 53 / 0.05); }
+  .chapbar-list a.is-current { color: var(--ink); background: var(--hi); }
+  .chapbar-apply { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); padding: 0.55rem 0.95rem; border-radius: 4px; background: var(--ink); color: var(--sheet); font-size: 0.92rem; font-weight: var(--weight-semibold); text-decoration: none; transition: background-color 0.2s ease; }
+  .chapbar-apply:hover { background: #333b52; }
+  .chapbar-track { position: absolute; inset: auto 0 -1px; block-size: 2px; }
+  .chapbar-fill { position: absolute; inset: 0; background: var(--hi-solid); transform: scaleX(var(--p)); transform-origin: left; }
+
+  /* ── Where graduates are hired: a compact band of logos in two rows, in grey until pointed at ── */
+  .hire { padding-block: clamp(1.5rem, 1.2rem + 1vw, 2.25rem); border-block-end: 1px solid var(--rule); background: var(--sheet); }
+  .hire-inner { display: grid; gap: 1rem; align-items: center; }
+  @media (min-width: 64rem) { .hire-inner { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2.5rem; } }
+  .hire-copy { display: grid; gap: 0.35rem; }
+  .hl .hire-title { font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem); line-height: 1.15; }
+  .hire-note { margin: 0; color: var(--ink-2); font-size: 0.84rem; }
+  .hire-rows { display: grid; gap: 0.6rem; min-inline-size: 0; }
+  @media (min-width: 64rem) { .hire-rows .reel { margin-inline: 0; padding-inline: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); } }
+  .hire-reel { --reel-dur: 60s; --reel-gap: clamp(0.6rem, 0.4rem + 0.6vw, 1rem); }
+  .hire-reel-back .reel-track { animation-direction: reverse; }
+  .hire-set > li { flex: none; display: grid; place-items: center; inline-size: clamp(8.5rem, 7rem + 4vw, 11rem); block-size: 3.6rem; padding: 0.55rem 1rem; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+  .hire-set :global(.hire-logo) { display: block; inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: 2.1rem; filter: grayscale(1); opacity: 0.72; transition: filter 0.4s ease, opacity 0.4s ease; }
+  .hire-set > li:hover :global(.hire-logo) { filter: none; opacity: 1; }
+
+  /* ── Chapter 2: the index cards, a deck you leaf through; each card with its level's divider tab ── */
+  /* the deck: a row of cards; on phones you swipe it, on wide screens it moves as the page scrolls */
+  .deck-stick { position: relative; }
+  /* the question the chapter opens with, in the margin */
+  .ch-ask { margin-block-start: -0.3rem; font-size: 1.15rem; rotate: -1.5deg; justify-self: start; }
+  /* the programmes at a glance: one chip a level; each goes to that level's first card */
+  .glance { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.25rem 0 0; padding: 0; list-style: none; }
+  .glance a { display: inline-flex; align-items: baseline; gap: 0.4rem; padding: 0.4rem 0.8rem; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--sheet); color: var(--ink); font-size: 0.88rem; font-weight: var(--weight-semibold); text-decoration: none; transition: background-color 0.25s ease, border-color 0.25s ease; }
+  .glance a:hover { border-color: var(--ink); background: var(--hi); }
+  .glance b { font: 500 1.05rem / 1 var(--font-serif); }
+  .deck-hint-wide { display: none; }
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) { .deck-hint-wide { display: inline; } .deck-hint-touch { display: none; } }
+  .table-cards { display: flex; gap: clamp(1rem, 0.6rem + 1.2vw, 1.75rem); margin: 0; padding: 1.75rem 0.25rem 1.5rem; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .table-cards::-webkit-scrollbar { display: none; }
+  .xcard { --r: -0.7deg; flex: none; display: grid; inline-size: min(20.5rem, 82vw); scroll-snap-align: start; }
+  .xcard:nth-child(3n + 2) { --r: 0.6deg; }
+  .xcard:nth-child(3n) { --r: -0.3deg; }
+  .xcard:nth-child(4n) { --r: 0.9deg; }
+  .xcard-in { position: relative; display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem 1.15rem 1.75rem; border: 1px solid rgb(31 37 53 / 0.16); border-radius: 0 4px 4px 4px; background: var(--sheet); color: var(--ink); text-decoration: none; rotate: var(--r); box-shadow: 0 1px 1px rgb(31 37 53 / 0.06), 0 0.9rem 1.4rem -1.1rem rgb(31 37 53 / 0.45); transition: rotate 0.45s var(--ease), translate 0.45s var(--ease), box-shadow 0.45s ease; }
+  .xcard-in:hover, .xcard-in:focus-visible { box-shadow: 0 1px 1px rgb(31 37 53 / 0.06), 0 1.6rem 2rem -1.4rem rgb(31 37 53 / 0.55); }
+  /* the red rule under the call number, and the hole for the catalogue rod */
+  .xcard-call { padding-block-end: 0.45rem; border-block-end: 1.5px solid rgb(178 54 54 / 0.45); }
+  .xcard-in::after { content: ""; position: absolute; inset: auto auto 0.55rem 50%; inline-size: 0.65rem; block-size: 0.65rem; border-radius: 50%; background: var(--paper-2); box-shadow: inset 0 1px 2px rgb(31 37 53 / 0.3); translate: -50% 0; }
+  /* the divider tab: a different place along the top for each level, as in a real drawer */
+  .xcard-tab { position: absolute; inset: -1.45rem auto auto 0; padding: 0.3rem 0.75rem 0.35rem; border: 1px solid rgb(31 37 53 / 0.16); border-block-end: 0; border-radius: 6px 6px 0 0; background: var(--sheet); color: var(--ink); font: 600 0.7rem / 1 var(--type); letter-spacing: 0.06em; text-transform: uppercase; }
+  .lv-1 .xcard-tab { inset-inline-start: 24%; }
+  .lv-2 .xcard-tab { inset-inline-start: 48%; }
+  .lv-3 .xcard-tab { inset-inline: auto 0; }
+  .xcard-schol .xcard-tab { inset-inline: auto 0; background: var(--hi-solid); }
+  /* the photograph, pasted at the head of the card */
+  .xcard-photo { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; margin: -0.25rem -0.4rem 0.2rem; border-radius: 2px; background: var(--paper-2); }
+  .xcard-photo > :global(picture) { position: absolute; inset: 0; }
+  .xcard :global(.xcard-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 25%; transition: transform 0.8s var(--ease); }
+  .xcard-in:hover :global(.xcard-img) { transform: scale(1.06); }
+  .xcard-call { color: var(--ink-2); font: 600 0.72rem / 1.3 var(--type); letter-spacing: 0.06em; }
+  /* names and subjects keep the same room on every card, so the fields below line up across the deck */
+  .xcard-name { min-block-size: calc(1.28em * 3); align-self: flex-start; margin-block-start: 0.35rem; padding-inline: 0.04em; font: 500 clamp(1.05rem, 0.98rem + 0.25vw, 1.2rem) / 1.28 var(--font-serif); font-variation-settings: "opsz" 36; }
+  .xcard-name > span { background: linear-gradient(var(--hi), var(--hi)) no-repeat 0 88% / 0% 38%; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 0.55s var(--ease); }
+  .xcard-in:hover .xcard-name > span, .xcard-in:focus-visible .xcard-name > span { background-size: 100% 38%; }
+  .xcard-covers { display: -webkit-box; overflow: hidden; min-block-size: calc(1.45em * 2); color: var(--ink-2); font-size: 0.84rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .xcard-fields { display: grid; align-content: start; gap: 0.4rem; font-size: 0.86rem; line-height: 1.4; }
+  .xcard-fields > span { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0.5rem; }
+  .xcard-fields b { color: var(--ink-2); font: 600 0.66rem / 1.95 var(--type); letter-spacing: 0.05em; text-transform: uppercase; }
+  .xcard-fields .hi { justify-self: start; }
+  .xcard-elig { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+  .xcard-go { margin-block-start: auto; padding-block-start: 0.6rem; color: var(--ink); font-size: 0.85rem; font-weight: var(--weight-semibold); text-decoration: underline; text-decoration-color: var(--hi-solid); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .xcard-schol .xcard-in { background: #fff8dc; }
+  /* how far through the deck you are */
+  .deck-track { display: block; block-size: 2px; margin-block-start: 0.5rem; background: var(--rule); }
+  .deck-fill { display: block; block-size: 100%; background: var(--hi-solid); transform: scaleX(var(--p, 0)); transform-origin: left; }
+  /* wide screens: the deck holds still while the page scrolls, and slides past; each card tips in, straightens in the middle, and tips away */
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    .deck.is-pinned { block-size: var(--deck-h, auto); }
+    .deck.is-pinned .deck-stick { position: sticky; inset-block-start: var(--stick-top, calc(var(--head) + var(--bar-h) + 1.25rem)); }
+    .deck.is-pinned .ch-lede { display: none; }
+    /* pinned: the heading on the left and the chips on the right, in one band above the cards */
+    .deck.is-pinned .ch-head { grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; max-inline-size: none; margin-block-end: 0.25rem; }
+    .deck.is-pinned .ch-head > * { grid-column: 1; }
+    .deck.is-pinned .ch-head > .glance { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin: 0; }
+    .deck.is-pinned .ch-head h2 { font-size: clamp(2rem, 1.2rem + 1.8vw, 3rem); text-wrap: nowrap; }
+    /* the cards slide sideways as the page scrolls (set every frame by the script, so no reveal transition) */
+    .deck.is-pinned .table-cards { inline-size: max-content; overflow: visible; transform: translate3d(var(--x, 0px), 0, 0); }
+    .deck.is-pinned .xcard { inline-size: 21rem; }
+    .deck.is-pinned .xcard-in { rotate: calc(var(--t, 0) * 7deg + var(--r)); translate: 0 calc(var(--t, 0) * var(--t, 0) * 1.75rem); transition: box-shadow 0.45s ease; }
+    .deck.is-pinned .xcard-in:hover { translate: 0 calc(var(--t, 0) * var(--t, 0) * 1.75rem - 0.4rem); }
+  }
+  /* shorter screens: the deck keeps its heading but drops the line under it, so the cards fit */
+  @media (min-width: 64rem) and (max-height: 56rem) and (prefers-reduced-motion: no-preference) {
+    .deck.is-pinned .ch-lede { display: none; }
+    .deck.is-pinned .ch-head { gap: 0.4rem; }
+  }
+  /* with the script, the cards are dealt in one after another as the deck arrives */
+  .sh-js .table-cards[data-reveal] { transition: none; }
+  .sh-js .table-cards[data-reveal]:not(.is-in) { opacity: 1; transform: translate3d(var(--x, 0px), 0, 0); }
+  .sh-js .table-cards .xcard { transition: opacity 0.5s ease, translate 0.8s var(--ease); }
+  .sh-js .table-cards:not(.is-in) .xcard { opacity: 0; translate: 3rem 0; }
+  .sh-js .table-cards .xcard:nth-child(2) { transition-delay: 0.07s; }
+  .sh-js .table-cards .xcard:nth-child(3) { transition-delay: 0.14s; }
+  .sh-js .table-cards .xcard:nth-child(4) { transition-delay: 0.21s; }
+  .sh-js .table-cards .xcard:nth-child(5) { transition-delay: 0.28s; }
+  .sh-js .table-cards.is-in .hi { animation: mark 0.9s cubic-bezier(0.6, 0, 0.3, 1) 0.6s both; }
+  /* all eleven in brief: a compact grid of cells (name, level, duration, fee); each opens its full card */
+  .brief { margin-block-start: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); }
+  .hl .brief-title { margin-block-end: 1rem; font-size: clamp(1.4rem, 1.2rem + 0.6vw, 1.8rem); }
+  .brief-grid { display: grid; grid-auto-flow: column; grid-auto-columns: min(17rem, 78vw); gap: 0.75rem; margin: 0 calc(var(--space-gutter) * -1); padding: 0 var(--space-gutter) 0.5rem; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-gutter); scrollbar-width: none; }
+  .brief-grid::-webkit-scrollbar { display: none; }
+  .brief-grid > li { display: grid; scroll-snap-align: start; }
+  .brief-cell { display: grid; grid-template-rows: auto 1fr auto; gap: 0.4rem; padding: 0.85rem 1rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); color: var(--ink); text-decoration: none; transition: border-color 0.25s ease, background-color 0.25s ease; }
+  .brief-cell:hover { border-color: var(--rule-2); background: #fffaea; }
+  .brief-lv { color: var(--ink-2); font: 600 0.66rem / 1 var(--type); letter-spacing: 0.06em; text-transform: uppercase; }
+  .brief-name { font: 500 0.98rem / 1.3 var(--font-serif); }
+  .brief-cell:hover .brief-name { background: linear-gradient(transparent 58%, var(--hi) 58%); }
+  .brief-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.15rem 0.75rem; color: var(--ink-2); font-size: 0.8rem; line-height: 1.35; }
+  .brief-meta b { color: var(--ink); font-weight: var(--weight-semibold); white-space: nowrap; }
+  .brief-schol { background: #fff8dc; }
+  @media (min-width: 40rem) {
+    .brief-grid { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; margin-inline: 0; padding: 0; overflow: visible; }
+  }
+  @media (min-width: 64rem) { .brief-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* the full card, opened over the page */
+  .pdlg { inline-size: min(56rem, 94vw); max-block-size: 92svh; margin: auto; padding: 1.6rem 0 0; border: 0; background: transparent; color: var(--ink); overflow: visible; }
+  .pdlg::backdrop { background: rgb(31 37 53 / 0.55); backdrop-filter: blur(3px); }
+  .pdlg[open] { animation: pdlg-in 0.5s var(--ease); }
+  @keyframes pdlg-in { from { opacity: 0; transform: translateY(1.5rem) rotate(-1.5deg); } }
+  .pdlg-card { position: relative; display: grid; max-block-size: calc(92svh - 1.6rem); overflow: auto; border: 1px solid rgb(31 37 53 / 0.16); border-radius: 0 6px 6px 6px; background: var(--sheet); box-shadow: 0 2rem 4rem -1.5rem rgb(0 0 0 / 0.5); }
+  .pdlg-tab { position: absolute; inset: -1.6rem auto auto 0; padding: 0.35rem 0.85rem 0.4rem; border-radius: 6px 6px 0 0; background: var(--sheet); font: 600 0.72rem / 1 var(--type); letter-spacing: 0.06em; text-transform: uppercase; }
+  .pdlg-x { position: absolute; inset: 0.6rem 0.6rem auto auto; z-index: 2; display: grid; place-items: center; inline-size: 2.4rem; block-size: 2.4rem; border: 1px solid var(--rule-2); border-radius: 50%; background: var(--sheet); color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+  .pdlg-x:hover { background: var(--hi); }
+  /* the photograph at its own shape (no cropping), the card's facts under it */
+  .pdlg-side { display: grid; gap: 1rem; align-content: start; padding: 0.75rem 0.75rem 0; }
+  .pdlg-photo { position: relative; display: block; overflow: hidden; border-radius: 2px; background: var(--paper-2); }
+  .pdlg :global(.pdlg-img) { display: block; inline-size: 100%; block-size: auto; }
+  .pdlg-side .pdlg-fields { padding-inline: 0.5rem; }
+  /* phones: one column, read in order: photo, name, facts, what it covers */
+  @media (max-width: 47.99rem) {
+    .pdlg-card { gap: 0.8rem; padding: 1rem 1.25rem 1.5rem; }
+    .pdlg .pdlg-side, .pdlg .pdlg-body { display: contents; }
+    .pdlg-photo { order: 0; }
+    .pdlg-call { order: 1; }
+    .pdlg-name { order: 2; }
+    .pdlg-side .pdlg-fields { order: 3; padding-inline: 0; }
+    .pdlg-k { order: 4; }
+    .pdlg-card .ticks { order: 5; }
+    .pdlg-cta { order: 6; }
+  }
+  .pdlg-body { display: grid; gap: 0.8rem; align-content: start; padding: 1.4rem clamp(1.25rem, 3vw, 2.25rem) 1.75rem; }
+  .pdlg-call { margin: 0; padding-block-end: 0.5rem; border-block-end: 1.5px solid rgb(178 54 54 / 0.45); color: var(--ink-2); font: 600 0.75rem / 1.3 var(--type); letter-spacing: 0.06em; }
+  .hl .pdlg-name { font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.8rem); line-height: 1.15; }
+  .pdlg-fields { display: grid; gap: 0.5rem; margin: 0; }
+  .pdlg-fields div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.75rem; font-size: 0.92rem; line-height: 1.45; }
+  .pdlg-fields dt { color: var(--ink-2); font: 600 0.7rem / 2 var(--type); letter-spacing: 0.05em; text-transform: uppercase; }
+  .pdlg-fields dd { margin: 0; }
+  .pdlg-fields dd span { display: block; color: var(--ink-2); font-size: 0.84rem; }
+  .pdlg-k { margin: 0.3rem 0 0; color: var(--ink-2); font: 600 0.7rem / 1 var(--type); letter-spacing: 0.05em; text-transform: uppercase; }
+  .pdlg-cta { margin-block-start: 0.5rem; }
+  @media (min-width: 48rem) {
+    .pdlg-card { grid-template-columns: 24rem minmax(0, 1fr); }
+    .pdlg-side { padding: 1rem 0 1.75rem 1rem; }
+    .pdlg-body { align-content: center; padding-block: 1.75rem; }
+  }
+  .catalogue-foot { display: grid; gap: var(--space-4); margin-block-start: 1.25rem; }
+  .cat-schol { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+  .cat-note { max-inline-size: 30rem; }
+  @media (min-width: 64rem) {
+    .catalogue-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .cat-note { transform: rotate(-1.5deg); text-align: end; }
+  }
+
+  /* ── Chapter 3: the polling booth ── */
+  /* the question on the left, the line under it on the right: one band, so the booth sits within a screen */
+  @media (min-width: 64rem) {
+    .poll-head { max-inline-size: none; }
+    .poll-head h2 { text-wrap: nowrap; }
+    .poll-head .ch-lede { max-inline-size: none; }
+  }
+  .poll { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
+  @media (min-width: 64rem) { .poll { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); align-items: stretch; } }
+  /* the ballot paper: a counterfoil edge, the course on top, then the candidates, each with its box */
+  .ballot { position: relative; display: flex; flex-direction: column; gap: 0.85rem; padding: 1.4rem clamp(1.1rem, 2.6vw, 1.9rem) 1.5rem; background: var(--sheet); box-shadow: 0 1px 2px rgb(31 37 53 / 0.08), 0 18px 36px -24px rgb(31 37 53 / 0.45); }
+  .ballot::before { content: ""; position: absolute; inset: -6px 0 auto; block-size: 12px; background: radial-gradient(circle at 6px 6px, var(--paper) 3.5px, transparent 4px) 0 0 / 14px 12px repeat-x; }
+  .ballot-top { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding-block-end: 0.6rem; border-block-end: 2px solid var(--ink); font: 600 0.74rem / 1 var(--type); letter-spacing: 0.08em; text-transform: uppercase; }
+  .hl .ballot-title { font-size: clamp(1.4rem, 1.15rem + 0.8vw, 1.8rem); line-height: 1.12; }
+    .ballot-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid var(--ink); }
+  .ballot-facts div { display: grid; gap: 0.15rem; padding: 0.55rem 0.75rem; }
+  .ballot-facts div + div { border-inline-start: 1px solid var(--ink); }
+  .ballot-facts dt { color: var(--ink-2); font: 600 0.64rem / 1.2 var(--type); letter-spacing: 0.06em; text-transform: uppercase; }
+  .ballot-facts dd { margin: 0; font: 500 1rem / 1.25 var(--font-serif); }
+  .ballot-say { margin: 0.2rem 0 0; color: var(--ink-2); font: 600 0.7rem / 1 var(--type); letter-spacing: 0.08em; text-transform: uppercase; }
+  .ballot-rows { display: grid; flex: 1; margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--ink); }
+  .ballot-row { display: grid; grid-template-columns: minmax(0, 1fr) 2.1rem; gap: 1rem; align-items: center; padding-block: 0.4rem; border-block-end: 1px solid var(--rule-2); }
+  .ballot-point { font-size: 0.92rem; line-height: 1.35; }
+  .ballot-box { display: grid; place-items: center; inline-size: 2.1rem; block-size: 2.1rem; border: 1.5px solid var(--ink); }
+  .ballot-box svg { inline-size: 1.45rem; block-size: 1.45rem; overflow: visible; }
+  .stamp-x { fill: none; stroke: #2c4a86; stroke-width: 3.4; stroke-linecap: round; }
+  .ballot-foot { display: flex; flex-wrap: wrap; gap: 0.6rem 1.25rem; align-items: center; justify-content: space-between; }
+  .ballot-fine { margin: 0; max-inline-size: 16rem; color: var(--ink-2); font-size: 0.8rem; line-height: 1.4; }
+  /* the vote is cast row by row once the paper is in view: the stamp comes down, lands a little crooked, and the point is marked */
+  .sh-js .ballot .ballot-box svg { transition: opacity 0.18s ease, transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .sh-js .ballot:not(.is-in) .ballot-box svg { opacity: 0; transform: scale(1.7) rotate(-14deg); }
+  .sh-js .ballot.is-in .ballot-row:nth-child(even) svg { transform: rotate(4deg); }
+  .sh-js .ballot.is-in .ballot-row:nth-child(odd) svg { transform: rotate(-3deg); }
+  /* once its box is stamped, the point is marked with the page's highlighter */
+  .ballot-point > span { background: linear-gradient(var(--hi), var(--hi)) no-repeat 0 88% / 0% 32%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .sh-js .ballot .ballot-point > span { transition: background-size 0.6s var(--ease); }
+  .ballot.is-in .ballot-point > span, .ballot-row:hover .ballot-point > span { background-size: 100% 32%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sh-js .ballot .ballot-row:nth-child(1) :is(svg, .ballot-point > span) { transition-delay: 0.45s; }
+    .sh-js .ballot .ballot-row:nth-child(2) :is(svg, .ballot-point > span) { transition-delay: 0.75s; }
+    .sh-js .ballot .ballot-row:nth-child(3) :is(svg, .ballot-point > span) { transition-delay: 1.05s; }
+    .sh-js .ballot .ballot-row:nth-child(4) :is(svg, .ballot-point > span) { transition-delay: 1.35s; }
+    .sh-js .ballot .ballot-row:nth-child(5) :is(svg, .ballot-point > span) { transition-delay: 1.65s; }
+    .sh-js .ballot .ballot-row:nth-child(6) :is(svg, .ballot-point > span) { transition-delay: 1.95s; }
+  }
+  /* the side: the class at work, then the results board */
+  .poll-side { display: flex; flex-direction: column; gap: 1.5rem; }
+  .ballot-photo { position: relative; margin: 0; padding: 0.5rem 0.5rem 0.6rem; background: #fff; box-shadow: 0 1px 2px rgb(31 37 53 / 0.1), 0 1rem 1.8rem -1.2rem rgb(31 37 53 / 0.45); rotate: 0.8deg; }
+  .ballot-photo-in { position: relative; display: block; overflow: hidden; aspect-ratio: 1600 / 1065; }
+  .ballot-photo-in > :global(picture) { position: absolute; inset: 0; }
+  .ballot-photo :global(.ballot-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+  .sh-js .ballot-photo:not(.is-in) :global(.ballot-img) { transform: scale(1.08); }
+  .ballot-photo figcaption { padding: 0.45rem 0.25rem 0; font-size: 1rem; }
+  .tape-ballot { inset: -0.6rem auto auto 50%; translate: -50% 0; rotate: -3deg; }
+  /* the results board: careers on tiles that flip over one by one, like a counting-day board */
+  .board { display: grid; flex: 1; align-content: start; gap: 0.75rem; padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--rule-2); background: var(--sheet); }
+  .board-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.2rem 1rem; margin: 0; }
+  .board-head span:first-child { font: 500 1.25rem / 1.2 var(--font-serif); }
+  .board-head span:last-child { color: var(--ink-2); font-size: 0.8rem; }
+  .board-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: 0.45rem; margin: 0; padding: 0; list-style: none; perspective: 40rem; }
+  .board-tiles li { position: relative; display: flex; align-items: center; min-block-size: 2.9rem; padding: 0.45rem 0.75rem; border-radius: 3px; background: var(--paper-2); font: 600 0.8rem / 1.3 var(--type); letter-spacing: 0.02em; transform-origin: 50% 50%; transition: background-color 0.25s ease; }
+  .board-tiles li:hover { background: var(--hi); }
+  .board-tiles li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .sh-js .board .board-tiles li { transition: transform 0.55s cubic-bezier(0.3, 1.25, 0.5, 1), opacity 0.2s ease, background-color 0.25s ease; }
+  .sh-js .board:not(.is-in) .board-tiles li { opacity: 0; transform: rotateX(-90deg); }
+  .sh-js .board .board-tiles li:nth-child(1) { transition-delay: 0.3s; }
+  .sh-js .board .board-tiles li:nth-child(2) { transition-delay: 0.45s; }
+  .sh-js .board .board-tiles li:nth-child(3) { transition-delay: 0.6s; }
+  .sh-js .board .board-tiles li:nth-child(4) { transition-delay: 0.75s; }
+  .sh-js .board .board-tiles li:nth-child(5) { transition-delay: 0.9s; }
+  .sh-js .board .board-tiles li:hover { transition-delay: 0s; }
+
+  /* ── Chapter 4: the dean first and large, her message beside her on letter paper ── */
+  .desk { display: grid; gap: clamp(1.5rem, 3.5vw, 3rem); }
+  @media (min-width: 64rem) { .desk { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: stretch; } }
+  .dean-portrait { position: relative; display: flex; flex-direction: column; margin: 0; padding: 0.65rem 0.65rem 1.1rem; background: #fff; box-shadow: 0 1px 2px rgb(31 37 53 / 0.1), 0 1.4rem 2.4rem -1.4rem rgb(31 37 53 / 0.5); rotate: -0.6deg; }
+  .dean-portrait-in { position: relative; display: block; overflow: hidden; aspect-ratio: 512 / 341; background: var(--paper-2); }
+  .dean-portrait-in > :global(picture) { position: absolute; inset: 0; }
+  .dean-portrait :global(.dean-portrait-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .clip { position: absolute; inset: -1rem auto auto 2rem; z-index: 1; inline-size: 0.9rem; block-size: 2.6rem; border: 2px solid #8b8f99; border-radius: 0.5rem; }
+  /* the name plate under the print */
+  .dean-plate { display: grid; flex: 1; align-content: center; gap: 0.3rem; padding: 1rem 0.5rem 0; }
+  .dean-name { font: 500 clamp(1.5rem, 1.2rem + 1vw, 2.1rem) / 1.1 var(--font-serif); letter-spacing: -0.01em; }
+  .dean-role { color: var(--ink-2); font-size: 0.92rem; }
+  .dean-facts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+  .dean-facts li { padding: 0.3rem 0.65rem; border: 1px solid var(--rule-2); border-radius: 3px; background: var(--sheet); font-size: 0.8rem; }
+  /* the letter: paper, the question as its heading, one line from the message, the points, and her name written in */
+  .letter { position: relative; display: flex; flex-direction: column; gap: 1rem; padding: clamp(1.4rem, 3vw, 2.4rem); background: var(--sheet); box-shadow: 0 1px 2px rgb(31 37 53 / 0.08), 0 22px 40px -28px rgb(31 37 53 / 0.5); }
+  .letter-top { display: grid; gap: var(--space-3); }
+  .letter-quote { margin: 0.25rem 0 0; font: 400 clamp(1.3rem, 1.05rem + 0.9vw, 1.75rem) / 1.35 var(--font-serif); }
+  .letter-points { font-size: 0.95rem; }
+  .letter-sign { margin: auto 0 0; }
+  .letter-name { display: inline-block; color: #2c4a86; font: 400 2rem / 1.2 var(--hand); }
+  .letter-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
+  .letter-link { display: inline-flex; gap: 0.35rem; align-items: center; justify-self: start; color: var(--ink); font: var(--weight-semibold) 0.9rem / 1 var(--font-sans); text-decoration: underline; text-decoration-color: var(--hi-solid); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  /* her name writes itself in, left to right, once the letter is on screen */
+  .sh-js .letter .letter-name { transition: clip-path 1.6s cubic-bezier(0.45, 0, 0.3, 1) 0.9s; }
+  .sh-js .letter:not(.is-in) .letter-name { clip-path: inset(0 100% 0 0); }
+  .letter.is-in .letter-name { clip-path: inset(0 0 0 0); }
+  /* the whole message, opened over the page */
+  .ddlg { inline-size: min(40rem, 94vw); }
+  .hl .ddlg-card { display: block; padding: clamp(1.5rem, 4vw, 2.5rem); }
+  .ddlg-body { display: grid; gap: 0.9rem; font-family: var(--type); }
+  .ddlg-body p { margin: 0; font-size: 0.95rem; line-height: 1.75; }
+  .ddlg-body .ddlg-head { color: var(--ink-2); font-size: 0.8rem; }
+  .hl .ddlg-title { font-size: 1.6rem; }
+  .ddlg-body .ddlg-sign { display: grid; gap: 0.2rem; color: var(--ink-2); font-size: 0.82rem; }
+
+  /* ── Chapter 5: the faculty as a contact sheet: two rows of eight portraits, each marked with its department ── */
+  .dept-key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0 0 1.75rem; padding: 0; list-style: none; color: var(--ink-2); font-size: 0.88rem; }
+  .dept-key li { display: flex; align-items: center; gap: 0.5rem; }
+  .dept-key li::before { content: ""; inline-size: 0.8rem; block-size: 0.8rem; border-radius: 2px; background: var(--dk); }
+  .dept-key b { color: var(--ink); font: 500 1.05rem / 1 var(--font-serif); }
+  .dk-0 { --dk: var(--hi-solid); }
+  .dk-1 { --dk: #9fc3d6; }
+  .dk-2 { --dk: #e6b1a2; }
+  /* a reel: one slow row that drifts left and loops; pointing at it (or tabbing into it) holds it still */
+  .reel { --reel-gap: clamp(1rem, 0.7rem + 0.8vw, 1.5rem); overflow: hidden; margin-inline: calc(var(--space-gutter) * -1); padding-inline: var(--space-gutter); -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--space-gutter), #000 calc(100% - var(--space-gutter)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--space-gutter), #000 calc(100% - var(--space-gutter)), transparent); }
+  .reel-track { display: flex; inline-size: max-content; animation: hsla-reel var(--reel-dur, 80s) linear infinite; }
+  .reel:hover .reel-track, .reel:focus-within .reel-track { animation-play-state: paused; }
+  .reel-set { display: flex; gap: var(--reel-gap); margin: 0; padding: 0 var(--reel-gap) 0 0; list-style: none; }
+  @keyframes hsla-reel { to { transform: translate3d(-50%, 0, 0); } }
+  .reel-faces { --reel-dur: 95s; }
+  .faces > li { position: relative; flex: none; inline-size: clamp(9.5rem, 8rem + 3vw, 11rem); }
+  .reel-track { position: relative; }
+  .face-in { display: grid; gap: 0.25rem; align-content: start; color: var(--ink); text-decoration: none; }
+  .face-photo { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; margin-block-end: 0.4rem; border-block-end: 4px solid var(--dk); background: var(--paper-2); }
+  .face-photo > :global(picture) { position: absolute; inset: 0; }
+  .face :global(.face-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 18%; filter: grayscale(0.25); transition: transform 0.8s var(--ease), filter 0.5s ease; }
+  .face-none { display: grid; place-items: center; block-size: 100%; padding: 0.5rem; border: 1.5px dashed var(--rule-2); color: var(--ink-2); font-size: 0.75rem; text-align: center; }
+  /* what each works on, slid up over the portrait when you point at it */
+  .face-more { position: absolute; inset: auto 0 0; display: grid; gap: 0.15rem; padding: 0.6rem 0.65rem; background: rgb(255 253 248 / 0.95); color: var(--ink); font-size: 0.78rem; line-height: 1.35; translate: 0 101%; transition: translate 0.45s var(--ease); }
+  .face-more b { color: var(--ink-2); font: 600 0.62rem / 1.4 var(--type); letter-spacing: 0.05em; text-transform: uppercase; }
+  .face-in:hover .face-more, .face-in:focus-visible .face-more { translate: 0 0; }
+  .face-in:hover :global(.face-img) { filter: none; transform: scale(1.05); }
+  .face-name { font: 500 1rem / 1.2 var(--font-serif); }
+  .face-role { color: var(--ink-2); font-size: 0.8rem; line-height: 1.3; }
+  /* those without a photograph yet, by name only */
+  .faces-text { display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; margin: 1.75rem 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 0.88rem; line-height: 1.4; }
+  .faces-text b { margin-inline-end: 0.45rem; color: var(--ink); font: 500 0.98rem / 1.3 var(--font-serif); }
+
+  /* ── Chapter 6: the House in session ── */
+  .floor-head { display: grid; gap: var(--space-3); max-inline-size: none; }
+  @media (min-width: 64rem) { .floor-head { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end; column-gap: 4rem; } }
+  .floor-head-main { display: grid; gap: var(--space-3); }
+
+  .house { display: grid; gap: 1.25rem; }
+  @media (min-width: 64rem) { .house { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 2rem; align-items: stretch; } }
+  .house-stage { position: relative; overflow: hidden; aspect-ratio: 2400 / 1252; border: 8px solid var(--sheet); background: var(--paper); box-shadow: 0 1px 2px rgb(31 37 53 / 0.08), 0 18px 40px -22px rgb(31 37 53 / 0.35); }
+  @media (min-width: 64rem) { .house-stage { align-self: center; } }
+  .house-shot { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 0.9s ease, clip-path 1.1s cubic-bezier(0.65, 0, 0.25, 1); clip-path: inset(0 0 0 100%); }
+  .house-shot.is-on { opacity: 1; clip-path: inset(0 0 0 0); z-index: 1; }
+  .house-shot.is-off { opacity: 1; clip-path: inset(0 0 0 0); z-index: 0; }
+  .house-shot > :global(picture) { position: absolute; inset: 0; }
+  .house-shot :global(.house-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .house-shot-gov :global(.house-img) { object-position: 50% 30%; }
+  .house-shot-wait :global(.house-img) { object-position: 50% 15%; }
+  /* the paper tags name each part of the floor as the camera reaches it */
+  .house-tags { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+  .house-tag { position: absolute; padding: 0.35rem 0.6rem; background: var(--sheet); color: var(--ink); font: 600 0.72rem / 1 var(--type); letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 6px 16px -8px rgb(31 37 53 / 0.45); opacity: 0; translate: 0 0.5rem; }
+  .house-tag-opp { inset: 30% auto auto 9%; rotate: -2deg; }
+  .house-tag-chair { inset: 22% auto auto 50%; transform: translateX(-50%); rotate: 1.5deg; }
+  .house-tag-gov { inset: 28% 8% auto auto; rotate: -1.5deg; }
+  .house-cap { position: absolute; inset: auto 0 0; z-index: 2; margin: 0; padding: 1.6rem 0.75rem 0.5rem; background: linear-gradient(transparent, rgb(20 24 34 / 0.6)); color: #fff; font-size: 0.76rem; line-height: 1.3; }
+  @media (min-width: 48rem) { .house-cap { padding: 2.5rem 1rem 0.8rem; font-size: 0.88rem; } }
+
+  .motion { display: grid; align-content: center; gap: 1rem; padding: clamp(1.25rem, 2.5vw, 2rem); border: 1px solid var(--rule-2); background: var(--sheet); }
+  .motion-label { margin: 0; color: var(--ink-2); font: 600 0.75rem / 1 var(--type); letter-spacing: 0.08em; text-transform: uppercase; }
+  .motion-text { margin: 0; font: 400 clamp(1.7rem, 1.3rem + 1.3vw, 2.5rem) / 1.08 var(--font-serif); text-wrap: balance; }
+  .motion-facts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+  .motion-facts li { padding: 0.35rem 0.65rem; border: 1px solid var(--rule-2); background: var(--paper); font-size: 0.84rem; }
+  .motion-quote { margin: 0; color: var(--ink-2); font-size: 0.92rem; line-height: 1.55; }
+  .house-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+  .house-tab { position: relative; overflow: hidden; padding: 0.7rem 0.5rem 0.8rem; border: 1px solid var(--rule-2); background: var(--paper); color: var(--ink-2); font: 500 0.84rem / 1.2 var(--font-sans, inherit); cursor: pointer; transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+  .house-tab:hover { color: var(--ink); border-color: var(--ink); }
+  .house-tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+  .house-tab:focus-visible, .talks-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  /* the time left on the floor, as a highlighter running under the tab */
+  .house-tab::after, .talks-item::after { content: ""; position: absolute; inset: auto 0 0 0; block-size: 3px; background: #f6d448; transform: scaleX(0); transform-origin: 0 50%; }
+  .is-playing .house-tab[aria-selected="true"]::after, .is-playing .talks-item[aria-selected="true"]::after { animation: hsla-floor-time var(--dwell, 6s) linear both; }
+  .is-held .house-tab[aria-selected="true"]::after, .is-held .talks-item[aria-selected="true"]::after { animation-play-state: paused; }
+  @keyframes hsla-floor-time { to { transform: scaleX(1); } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* the camera walks the floor: in on the Opposition, across to the chair, over to Government, and back out */
+    .house-shot-floor.is-on :global(.house-img) { animation: hsla-floor-walk 10s cubic-bezier(0.45, 0, 0.3, 1) both; }
+    .house-shot-floor.is-on .house-tag-opp { animation: hsla-floor-tag 10s ease both; }
+    .house-shot-floor.is-on .house-tag-chair { animation: hsla-floor-tag 10s ease 2.4s both; }
+    .house-shot-floor.is-on .house-tag-gov { animation: hsla-floor-tag 10s ease 4.8s both; }
+    .house-shot:not(.house-shot-floor).is-on :global(.house-img) { animation: hsla-floor-drift 7s ease-out both; }
+  }
+  @keyframes hsla-floor-walk {
+    0% { transform: scale(1); transform-origin: 50% 55%; }
+    12% { transform: scale(1); transform-origin: 14% 58%; }
+    30% { transform: scale(1.55); transform-origin: 14% 58%; }
+    52% { transform: scale(1.55); transform-origin: 50% 60%; }
+    74% { transform: scale(1.55); transform-origin: 86% 55%; }
+    92%, 100% { transform: scale(1); transform-origin: 86% 55%; }
+  }
+  @keyframes hsla-floor-tag { 0%, 14% { opacity: 0; translate: 0 0.5rem; } 20%, 36% { opacity: 1; translate: 0 0; } 44%, 100% { opacity: 0; translate: 0 -0.25rem; } }
+  @keyframes hsla-floor-drift { from { transform: scale(1.08) translate(1.5%, 1%); } to { transform: scale(1) translate(0, 0); } }
+
+  /* the seminars: pick one, or let them turn by themselves */
+  .talks { display: grid; gap: 1.1rem; margin-block-start: clamp(2.25rem, 1.8rem + 1.8vw, 3.25rem); }
+  .talks-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; }
+  .hl .talks-title { margin: 0; font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); }
+  .talks-sub { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+  .talks-grid { display: grid; gap: 1.25rem; }
+  @media (min-width: 64rem) { .talks-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem; align-items: stretch; } }
+  .talks-lead { position: relative; display: grid; }
+  .talk { grid-area: 1 / 1; display: grid; grid-template-rows: auto 1fr; background: var(--sheet); border: 1px solid var(--rule-2); opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s linear 0.6s; }
+  .talk.is-on { opacity: 1; visibility: visible; transition: opacity 0.6s ease, visibility 0s; }
+  .talk-photo { position: relative; overflow: hidden; aspect-ratio: 16 / 9; }
+  .talk-photo > :global(picture) { position: absolute; inset: 0; }
+  .talk-photo :global(.talk-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 35%; }
+  .talk-body { display: grid; align-content: start; gap: 0.45rem; padding: 1rem 1.25rem 1.2rem; }
+  .talk-date { margin: 0; color: var(--ink-2); font: 600 0.78rem / 1.4 var(--type); }
+  .talk-title { color: var(--ink); font: 500 clamp(1.1rem, 1rem + 0.4vw, 1.3rem) / 1.3 var(--font-serif); text-decoration: none; }
+  .talk-title:hover { background: linear-gradient(transparent 55%, var(--hi) 55%); }
+  .talk-who { display: grid; gap: 0.15rem; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 0.86rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .talk.is-on .talk-photo { animation: hsla-talk-in 0.9s cubic-bezier(0.65, 0, 0.25, 1) both; }
+    .talk.is-on :global(.talk-img) { animation: hsla-floor-drift 7s ease-out both; }
+  }
+  @keyframes hsla-talk-in { from { clip-path: inset(0 0 100% 0); filter: sepia(0.5) brightness(1.1); } 60% { filter: sepia(0.2); } to { clip-path: inset(0 0 0 0); filter: none; } }
+  .talks-list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 64rem) { .talks-list { grid-auto-rows: 1fr; } }
+  .talks-list > li { display: grid; }
+  .talks-item { position: relative; overflow: hidden; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; gap: 1rem; padding: 0.6rem; border: 1px solid var(--rule-2); background: var(--paper); color: var(--ink); text-align: start; font: inherit; cursor: pointer; transition: background-color 0.3s ease, border-color 0.3s ease, translate 0.3s var(--ease); }
+  .talks-item:hover { border-color: var(--ink); }
+  .talks-item[aria-selected="true"] { background: var(--sheet); border-color: var(--ink); }
+  .talks-thumb { position: relative; overflow: hidden; aspect-ratio: 4 / 3; }
+  .talks-thumb :global(.talks-thumb-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; filter: grayscale(0.85); transition: filter 0.4s ease; }
+  .talks-item[aria-selected="true"] :global(.talks-thumb-img), .talks-item:hover :global(.talks-thumb-img) { filter: none; }
+  .talks-text { display: grid; gap: 0.25rem; }
+  .talks-date { color: var(--ink-2); font: 600 0.74rem / 1.3 var(--type); }
+  .talks-name { font: 500 0.98rem / 1.3 var(--font-serif); text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (min-width: 64rem) { .talks-item { grid-template-columns: 10rem minmax(0, 1fr); gap: 1.25rem; } .talks-name { font-size: 1.08rem; } }
+  .club-line { margin: 0; color: var(--ink-2); font-size: 0.92rem; line-height: 1.5; }
+  .club-line strong { color: var(--ink); font-weight: 600; }
+  .club-tag { display: inline-block; margin-inline-end: 0.4rem; padding: 0.2rem 0.45rem; background: var(--hi); color: var(--ink); font: 600 0.7rem / 1.2 var(--type); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  /* ── Chapter 7: the MoUs as signed papers ── */
+  .treaty { display: grid; gap: 2rem; }
+  @media (min-width: 64rem) { .treaty { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: 3rem; align-items: center; } }
+  .treaty-photo { position: relative; display: grid; gap: 0.5rem; margin: 0; padding: 0.55rem 0.55rem 0.75rem; background: #fff; box-shadow: 0 1px 2px rgb(31 37 53 / 0.1), 0 1.2rem 2rem -1.2rem rgb(31 37 53 / 0.45); rotate: -1.2deg; }
+  .treaty-photo-in { position: relative; display: block; overflow: hidden; aspect-ratio: 1379 / 867; }
+  .treaty-photo-in > :global(picture) { position: absolute; inset: 0; }
+  .treaty-photo :global(.treaty-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .treaty-photo figcaption { padding: 0.25rem 0.25rem 0; font-size: 1rem; }
+  .tape-fn { inset: -0.6rem auto auto 50%; translate: -50% 0; rotate: 2deg; }
+  .treaty-note { margin: 0.5rem 0.25rem 0; font-size: 0.95rem; color: var(--ink-2); }
+  /* on phones the papers sit in a row to swipe through; from tablets up, two by two */
+  .treaty-papers { display: grid; grid-auto-flow: column; grid-auto-columns: 84%; gap: 0.9rem; margin: 0 calc(-1 * var(--space-gutter, 1rem)); padding: 0.6rem var(--space-gutter, 1rem) 1rem; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .treaty-papers > li { scroll-snap-align: center; }
+  @media (min-width: 40rem) { .treaty-papers { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; margin: 0; padding: 0.4rem 0 0; overflow: visible; } }
+  .paper-doc { position: relative; display: grid; align-content: start; gap: 0.5rem; padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--rule-2); background: var(--paper-2); cursor: default; transition: background-color 0.4s ease, translate 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.4s ease; }
+  .paper-doc:nth-child(odd) { rotate: -0.6deg; }
+  .paper-doc:nth-child(even) { rotate: 0.5deg; }
+  .paper-doc.is-on { background: var(--sheet); border-color: var(--ink); translate: 0 -0.35rem; box-shadow: 0 1.1rem 1.8rem -1.2rem rgb(31 37 53 / 0.45); }
+  .paper-doc:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .doc-kind { margin: 0; color: var(--ink-2); font: 600 0.72rem / 1 var(--type); letter-spacing: 0.08em; text-transform: uppercase; }
+  .hl .doc-name { margin: 0; padding-inline-end: 4.5rem; font: 500 1.12rem / 1.3 var(--font-serif); }
+  .doc-name > span { background: linear-gradient(var(--hi), var(--hi)) 0 88% / 0% 30% no-repeat; transition: background-size 0.7s cubic-bezier(0.6, 0, 0.3, 1); }
+  .paper-doc.is-on .doc-name > span { background-size: 100% 30%; }
+  .doc-points { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 0.83rem; line-height: 1.42; transition: opacity 0.4s ease; }
+  @media (min-width: 40rem) { .paper-doc:not(.is-on) .doc-points { opacity: 0.6; } }
+  .doc-points li { position: relative; padding-inline-start: 0.95rem; }
+  .doc-points li::first-letter { text-transform: uppercase; }
+  .doc-points li::before { content: ""; position: absolute; inset: 0.55em auto auto 0; inline-size: 0.35rem; block-size: 0.35rem; border-radius: 1px; background: var(--ink); opacity: 0.5; }
+  /* the rubber stamp in the corner of every paper */
+  .doc-stamp { position: absolute; inset: 0.9rem 0.9rem auto auto; padding: 0.25rem 0.45rem; border: 2px solid #8c2f39; color: #8c2f39; font: 700 0.68rem / 1 var(--type); letter-spacing: 0.12em; text-transform: uppercase; rotate: -9deg; opacity: 0.85; }
+  .sh-js .treaty .paper-doc { transition: background-color 0.4s ease, translate 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.4s ease, opacity 0.6s ease; }
+  .sh-js .treaty:not(.is-in) .paper-doc { opacity: 0; translate: 0 2rem; }
+  .sh-js .treaty .doc-stamp { transition: scale 0.4s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s ease; }
+  .sh-js .treaty:not(.is-in) .doc-stamp { opacity: 0; scale: 2.2; }
+  .sh-js .treaty .paper-doc:nth-child(2) { transition-delay: 0s, 0s, 0s, 0s, 0.15s; }
+  .sh-js .treaty .paper-doc:nth-child(3) { transition-delay: 0s, 0s, 0s, 0s, 0.3s; }
+  .sh-js .treaty .paper-doc:nth-child(4) { transition-delay: 0s, 0s, 0s, 0s, 0.45s; }
+  .sh-js .treaty .paper-doc:nth-child(1) .doc-stamp { transition-delay: 0.7s; }
+  .sh-js .treaty .paper-doc:nth-child(2) .doc-stamp { transition-delay: 0.95s; }
+  .sh-js .treaty .paper-doc:nth-child(3) .doc-stamp { transition-delay: 1.2s; }
+  .sh-js .treaty .paper-doc:nth-child(4) .doc-stamp { transition-delay: 1.45s; }
+  .sh-js .treaty:not(.is-in) .treaty-photo { opacity: 0; translate: -2rem 0; }
+  .sh-js .treaty .treaty-photo { transition: opacity 0.8s ease, translate 1s var(--ease); }
+
+  /* ── Chapter 8: students ── */
+  .reel-prints { --reel-dur: 80s; --reel-gap: clamp(1.25rem, 0.8rem + 1.2vw, 2rem); padding-block: 1rem 0.75rem; }
+  .prints > li { flex: none; inline-size: clamp(11rem, 9.5rem + 3.5vw, 13rem); }
+  .print { position: relative; display: grid; gap: 0.3rem; align-content: start; padding: 0.55rem 0.55rem 0.9rem; background: #fff; box-shadow: 0 1px 2px rgb(31 37 53 / 0.1), 0 10px 20px -14px rgb(31 37 53 / 0.4); }
+  .print:nth-child(odd) { transform: rotate(-1deg); }
+  .print:nth-child(even) { transform: rotate(1deg); }
+  .tape { position: absolute; inset: -0.6rem auto auto 50%; inline-size: 3.6rem; block-size: 1.1rem; background: rgb(246 230 170 / 0.75); transform: translateX(-50%) rotate(-3deg); }
+  .print-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--paper-2); }
+  .print-photo > :global(picture) { position: absolute; inset: 0; }
+  .print-photo :global(.print-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 25%; }
+  .print-name { margin: 0.35rem 0 0; color: #2c4a86; font: 400 1.15rem / 1.15 var(--hand); }
+  .print-role { margin: 0; color: var(--ink-2); font-size: 0.8rem; line-height: 1.35; }
+  /* in their own words: one graduate at a time, a print and a note in pen; the faces beside pick who speaks */
+  .voices { display: grid; gap: 1.25rem; margin-block-start: clamp(1.25rem, 1rem + 1vw, 2rem); }
+  @media (min-width: 64rem) { .voices { grid-template-columns: minmax(0, 1fr) 19rem; gap: 2.5rem; align-items: center; } }
+  .voice-stage { display: grid; }
+  .voice { grid-area: 1 / 1; display: grid; gap: 1.25rem; margin: 0; padding: clamp(1.1rem, 2.5vw, 1.75rem); background: var(--sheet); box-shadow: 0 1px 2px rgb(31 37 53 / 0.08), 0 18px 36px -26px rgb(31 37 53 / 0.4); opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s linear 0.5s; }
+  .voice.is-on { opacity: 1; visibility: visible; transition: opacity 0.5s ease, visibility 0s; }
+  @media (min-width: 40rem) { .voice { grid-template-columns: 13rem minmax(0, 1fr); gap: 2rem; align-items: center; } .voice-photo { inline-size: 100%; } }
+  @media (min-width: 64rem) { .voice { grid-template-columns: 15rem minmax(0, 1fr); } }
+  .voice-photo { position: relative; justify-self: center; inline-size: min(100%, 10.5rem); padding: 0.5rem 0.5rem 1.4rem; background: #fff; box-shadow: 0 1px 2px rgb(31 37 53 / 0.12), 0 14px 24px -16px rgb(31 37 53 / 0.45); rotate: -2deg; }
+  .voice-photo-in { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--paper-2); }
+  .voice-photo-in > :global(picture) { position: absolute; inset: 0; }
+  .voice-photo :global(.voice-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 20%; }
+  .voice-text { display: grid; gap: 0.9rem; }
+  .voice-kicker { margin: 0; color: var(--ink-2); font: 600 0.74rem / 1 var(--type); letter-spacing: 0.08em; text-transform: uppercase; }
+  .voice-quote { margin: 0; color: #2c4a86; font: 400 clamp(1.35rem, 1.1rem + 1vw, 1.9rem) / 1.4 var(--hand); }
+  .voice-by { color: var(--ink-2); font-size: 0.88rem; line-height: 1.45; }
+  .voice-name { display: block; color: var(--ink); font: 500 1.1rem / 1.3 var(--font-serif); }
+  .voice-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+  @media (min-width: 64rem) { .voice-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; } }
+  .voice-tab { position: relative; overflow: hidden; display: grid; gap: 0.35rem; padding: 0.35rem 0.35rem 0.55rem; border: 1px solid var(--rule-2); background: var(--paper); color: var(--ink-2); font: inherit; text-align: center; cursor: pointer; transition: background-color 0.3s ease, border-color 0.3s ease, translate 0.35s var(--ease); }
+  .voice-tab:hover { border-color: var(--ink); }
+  .voice-tab[aria-selected="true"] { background: #fff; border-color: var(--ink); color: var(--ink); translate: 0 -0.25rem; }
+  .voice-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .voice-tab-face { overflow: hidden; aspect-ratio: 1; }
+  .voice-tab :global(.voice-tab-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 20%; filter: grayscale(1); transition: filter 0.4s ease; }
+  .voice-tab[aria-selected="true"] :global(.voice-tab-img), .voice-tab:hover :global(.voice-tab-img) { filter: none; }
+  .voice-tab-name { font-size: 0.78rem; line-height: 1.25; }
+  .voice-tab::after { content: ""; position: absolute; inset: auto 0 0 0; block-size: 3px; background: #f6d448; transform: scaleX(0); transform-origin: 0 50%; }
+  .is-playing .voice-tab[aria-selected="true"]::after { animation: hsla-floor-time var(--dwell, 6s) linear both; }
+  .is-held .voice-tab[aria-selected="true"]::after { animation-play-state: paused; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* the print drops onto the page; the note is written in, left to right */
+    .voice.is-on .voice-photo { animation: hsla-voice-drop 0.8s cubic-bezier(0.3, 1.25, 0.5, 1) both; }
+    .voice.is-on .voice-quote { animation: hsla-voice-write 1.8s cubic-bezier(0.45, 0, 0.3, 1) 0.25s both; }
+  }
+  @keyframes hsla-voice-drop { from { opacity: 0; translate: 0 -1.5rem; rotate: -7deg; } to { opacity: 1; translate: 0 0; rotate: -2deg; } }
+  @keyframes hsla-voice-write { from { clip-path: inset(-0.5em 100% -0.5em -0.5em); } to { clip-path: inset(-0.5em -0.5em -0.5em -0.5em); } }
+
+  /* ── Chapter 9: the board ── */
+  /* every cell is a 3:2 print (the big one too), so the photographs keep their shape */
+  .pinboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 64rem) { .pinboard { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
+  .pin { position: relative; }
+  .pin-big { grid-column: span 2; }
+  @media (min-width: 64rem) { .pin-big { grid-row: span 2; } }
+  .pin-link { position: relative; display: block; block-size: 100%; padding: 0.4rem; background: #fff; color: var(--ink); text-decoration: none; box-shadow: 0 1px 2px rgb(31 37 53 / 0.1), 0 10px 22px -16px rgb(31 37 53 / 0.45); transition: rotate 0.5s var(--ease), translate 0.5s var(--ease), box-shadow 0.5s var(--ease); }
+  .pin:nth-child(3n + 1) .pin-link { rotate: -0.8deg; }
+  .pin:nth-child(3n + 2) .pin-link { rotate: 0.7deg; }
+  .pin:nth-child(3n) .pin-link { rotate: -0.4deg; }
+  .pin.is-on .pin-link, .pin-link:hover, .pin-link:focus-visible { rotate: 0deg; translate: 0 -0.3rem; box-shadow: 0 1px 2px rgb(31 37 53 / 0.1), 0 22px 36px -20px rgb(31 37 53 / 0.55); z-index: 1; }
+  .pin-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .pin-photo { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; background: var(--paper-2); }
+  @media (min-width: 64rem) { .pin-big .pin-photo { aspect-ratio: auto; block-size: 100%; } }
+  .pin-photo > :global(picture) { position: absolute; inset: 0; }
+  .pin-photo :global(.pin-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 35%; transition: transform 1.2s var(--ease), filter 0.6s ease; }
+  .pin-link:hover :global(.pin-img) { transform: scale(1.04); }
+  /* the caption is a paper slip that slides up over the print in view */
+  .pin-cap { position: absolute; inset: auto 0.4rem 0.4rem; display: grid; gap: 0.15rem; padding: 0.6rem 0.75rem; background: rgb(255 253 248 / 0.95); font-size: 0.82rem; line-height: 1.35; opacity: 0; translate: 0 0.75rem; transition: opacity 0.4s ease, translate 0.5s var(--ease); }
+  .pin-big .pin-cap { font-size: 0.95rem; }
+  .pin.is-on .pin-cap, .pin-link:hover .pin-cap, .pin-link:focus-visible .pin-cap { opacity: 1; translate: 0 0; }
+  .pin-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pin-d { color: var(--ink-2); font: 600 0.72rem / 1.3 var(--type); }
+  @media (max-width: 40rem) { .pin-cap { display: none; } .pin-big .pin-cap { display: grid; opacity: 1; translate: none; } }
+  /* the prints are pinned up one by one, each coming up from sepia like a print in the tray */
+  .sh-js .pinboard .pin { transition: opacity 0.6s ease, translate 0.8s cubic-bezier(0.3, 1.25, 0.5, 1); transition-delay: calc(var(--i, 0) * 90ms); }
+  .sh-js .pinboard:not(.is-in) .pin { opacity: 0; translate: 0 -1.5rem; }
+  .sh-js .pinboard .pin :global(.pin-img) { transition: transform 1.2s var(--ease), filter 1.6s ease calc(0.4s + var(--i, 0) * 90ms); }
+  .sh-js .pinboard:not(.is-in) .pin :global(.pin-img) { filter: sepia(0.7) contrast(0.8) brightness(1.15); }
+  @media (prefers-reduced-motion: no-preference) {
+    .pin-big.is-on :global(.pin-img) { animation: hsla-board-drift 12s ease-in-out infinite alternate; }
+  }
+  @keyframes hsla-board-drift { from { transform: scale(1); } to { transform: scale(1.06) translate(-1%, -1%); } }
+  .lightbox { inline-size: min(64rem, calc(100vw - 2rem)); max-block-size: calc(100svh - 2rem); padding: 0.75rem; border: 0; background: #fff; color: var(--ink); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); }
+  .lightbox::backdrop { background: rgb(31 37 53 / 0.72); }
+  .lightbox-img { display: block; inline-size: 100%; block-size: auto; max-block-size: calc(100svh - 8rem); object-fit: contain; background: var(--paper-2); }
+  .lightbox-cap { margin: 0.6rem 0.25rem 0.1rem; color: var(--ink-2); font-size: 0.92rem; }
+  .lightbox-close { position: absolute; inset: 1.1rem 1.1rem auto auto; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border: 0; border-radius: 4px; background: rgb(255 255 255 / 0.92); color: var(--ink); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  .sh-js .lightbox[open] { animation: hsla-board-open 0.35s var(--ease) both; }
+  @keyframes hsla-board-open { from { opacity: 0; scale: 0.96; } to { opacity: 1; scale: 1; } }
+
+  /* ── Chapter 10: questions passed forward on chits, one answered at a time; then the application slip ── */
+  .asks { display: grid; gap: 1.25rem; }
+  @media (min-width: 64rem) { .asks { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2rem; align-items: stretch; } }
+  /* on phones the chits are one row to swipe, with the answer right under them */
+  .chits { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 0.6rem; margin-inline: calc(-1 * var(--space-gutter, 1rem)); padding: 0.4rem var(--space-gutter, 1rem) 0.6rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .chits > .chit { scroll-snap-align: center; }
+  @media (min-width: 40rem) { .chits { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; margin-inline: 0; padding: 0; overflow: visible; } }
+  .chit { position: relative; overflow: hidden; display: grid; align-content: space-between; gap: 0.4rem; padding: 0.7rem 0.9rem 0.75rem; border: 1px solid var(--rule-2); background: var(--paper); color: #2c4a86; text-align: start; font: inherit; cursor: pointer; transition: background-color 0.3s ease, border-color 0.3s ease, rotate 0.4s var(--ease), translate 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+  .chit:nth-child(4n + 1) { rotate: -0.7deg; }
+  .chit:nth-child(4n + 2) { rotate: 0.6deg; }
+  .chit:nth-child(4n + 3) { rotate: 0.4deg; }
+  .chit:nth-child(4n) { rotate: -0.5deg; }
+  .chit:hover { border-color: var(--ink); }
+  .chit[aria-selected="true"] { rotate: 0deg; translate: 0 -0.2rem; background: #fff; border-color: var(--ink); box-shadow: 0 14px 24px -18px rgb(31 37 53 / 0.5); }
+  .chit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .chit-q { font: 400 1.04rem / 1.3 var(--hand); }
+  .chit-from { color: var(--ink-2); font: 600 0.68rem / 1.2 var(--type); letter-spacing: 0.05em; text-transform: uppercase; }
+  .chit::after { content: ""; position: absolute; inset: auto 0 0 0; block-size: 3px; background: #f6d448; transform: scaleX(0); transform-origin: 0 50%; }
+  .is-playing .chit[aria-selected="true"]::after { animation: hsla-floor-time var(--dwell, 6s) linear both; }
+  .is-held .chit[aria-selected="true"]::after { animation-play-state: paused; }
+  .answers { display: grid; }
+  .answer { grid-area: 1 / 1; display: grid; align-content: center; gap: 0.6rem; padding: clamp(1.25rem, 2.5vw, 2rem); background: var(--sheet); box-shadow: 0 1px 2px rgb(31 37 53 / 0.08), 0 20px 36px -26px rgb(31 37 53 / 0.45); opacity: 0; visibility: hidden; transition: opacity 0.45s ease, visibility 0s linear 0.45s; }
+  .answer.is-on { opacity: 1; visibility: visible; transition: opacity 0.45s ease, visibility 0s; }
+  .answer-kicker { margin: 0; color: var(--ink-2); font: 600 0.72rem / 1 var(--type); letter-spacing: 0.08em; text-transform: uppercase; }
+  .hl .answer-q { margin: 0 0 0.6rem; color: #2c4a86; font: 400 clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem) / 1.35 var(--hand); }
+  .answer-a { margin: 0; font: 400 clamp(1.05rem, 1rem + 0.3vw, 1.2rem) / 1.55 var(--font-serif); }
+  .answer-from { margin: 0.4rem 0 0; color: var(--ink-2); font-size: 0.82rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .answer.is-on .answer-q { animation: hsla-voice-write 1.4s cubic-bezier(0.45, 0, 0.3, 1) both; }
+    .answer.is-on .answer-a { animation: hsla-answer-in 0.7s var(--ease) 0.5s both; }
+  }
+  @keyframes hsla-answer-in { from { opacity: 0; translate: 0 0.6rem; } to { opacity: 1; translate: 0 0; } }
+
+  .slip { display: grid; gap: 1.25rem; margin-block-start: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); padding: clamp(1.25rem, 3vw, 2rem); background: var(--sheet); box-shadow: 0 1px 2px rgb(31 37 53 / 0.08), 0 20px 36px -26px rgb(31 37 53 / 0.5); }
+  @media (min-width: 64rem) { .slip { grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr) auto; align-items: center; column-gap: 2.5rem; } }
+  .slip-head { display: grid; gap: 0.8rem; justify-items: start; }
+  .slip-top { margin: 0; padding: 0.4rem 0.65rem; border: 2px solid #2c4a86; border-radius: 3px; color: #2c4a86; font: 700 0.78rem / 1 var(--type); letter-spacing: 0.1em; text-transform: uppercase; rotate: -3deg; }
+  .hl .slip-title { margin: 0; font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); line-height: 1.2; }
+  .slip-path { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 40rem) { .slip-path { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .slip-path { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .slip-path li { display: grid; grid-template-rows: auto 1fr auto; gap: 0.45rem; padding: 0.85rem; border: 1px solid var(--rule-2); background: var(--paper); font-size: 0.9rem; line-height: 1.35; }
+  .slip-tick { inline-size: 1.5rem; block-size: 1.5rem; padding: 0.15rem; border: 1.5px solid var(--ink); fill: none; stroke: #2c4a86; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .slip-tick path { stroke-dasharray: 30; stroke-dashoffset: 0; }
+  .slip-where { justify-self: start; padding: 0.2rem 0.4rem; background: var(--hi); color: var(--ink); font: 600 0.68rem / 1.2 var(--type); letter-spacing: 0.05em; text-transform: uppercase; }
+  .slip-cta { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  @media (min-width: 64rem) { .slip-cta { flex-direction: column; } }
+  /* the boxes are ticked one after another as the slip arrives */
+  .sh-js .slip .slip-tick path { transition: stroke-dashoffset 0.45s ease; }
+  .sh-js .slip:not(.is-in) .slip-tick path { stroke-dashoffset: 30; }
+  .sh-js .slip .slip-path li:nth-child(1) .slip-tick path { transition-delay: 0.9s; }
+  .sh-js .slip .slip-path li:nth-child(2) .slip-tick path { transition-delay: 1.25s; }
+  .sh-js .slip .slip-path li:nth-child(3) .slip-tick path { transition-delay: 1.6s; }
+  .sh-js .slip .slip-path li:nth-child(4) .slip-tick path { transition-delay: 1.95s; }
+
+  /* ── Motion across the chapters: the page is annotated as you read it ── */
+  /* each chapter's question is marked with the highlighter as it arrives */
+  .mark { padding-inline: 0.04em; background: linear-gradient(var(--hi), var(--hi)) no-repeat 0 90% / 100% 26%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .sh-js [data-reveal] .mark { transition: background-size 1.1s cubic-bezier(0.6, 0, 0.3, 1) 0.45s; }
+  .sh-js [data-reveal]:not(.is-in) .mark { background-size: 0% 26%; }
+  /* photographs develop: the print slides into view from the top, then its colour comes up */
+  .sh-js [data-reveal] .develop, .sh-js [data-reveal] :global(.develop) { transition: clip-path 1.3s cubic-bezier(0.65, 0, 0.25, 1) 0.1s, filter 2.4s ease 0.7s; }
+  .sh-js [data-reveal]:not(.is-in) .develop, .sh-js [data-reveal]:not(.is-in) :global(.develop) { clip-path: inset(0 0 100% 0); filter: sepia(0.55) contrast(0.75) brightness(1.15); }
+  /* handwritten notes write themselves in, left to right */
+  .sh-js [data-reveal] .margin-note, .sh-js .margin-note[data-reveal] { transition: clip-path 1.7s cubic-bezier(0.45, 0, 0.3, 1) 0.8s, opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+  .sh-js [data-reveal]:not(.is-in) .margin-note, .sh-js .margin-note[data-reveal]:not(.is-in) { clip-path: inset(-1em 100% -1em -1em); }
+  .sh-js [data-reveal].is-in .margin-note, .sh-js .margin-note[data-reveal].is-in { clip-path: inset(-1em -1em -1em -1em); }
+  /* the House: the photograph and the motion paper come in from opposite sides */
+  .sh-js .house .house-stage, .sh-js .house .motion { transition: translate 1.1s var(--ease) 0.15s, opacity 0.9s ease 0.15s; }
+  .sh-js .house:not(.is-in) .house-stage { opacity: 0; translate: -3rem 0; }
+  .sh-js .house:not(.is-in) .motion { opacity: 0; translate: 3rem 0; }
+  /* the application slip is stamped */
+  .sh-js .slip .slip-top { transition: scale 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) 0.55s, opacity 0.2s ease 0.55s; }
+  .sh-js .slip:not(.is-in) .slip-top { opacity: 0; scale: 1.8; }
+  /* the gallery: the plate in view drifts slowly closer */
+
+  /* ── Reveals: with the script, blocks rise into place; lists follow one after another ── */
+  .sh-js [data-reveal] { transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+  .sh-js [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(1.5rem); }
+  .sh-js [data-stagger] > * { transition: opacity 0.7s var(--ease), translate 0.7s var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
+  .sh-js [data-stagger]:not(.is-in) > * { opacity: 0; translate: 0 1.5rem; }
+  /* the highlighter on fees is drawn in as its card arrives */
+  @keyframes mark { from { background-size: 0% 100%; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hl *, .hl *::before, .hl *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+    .uline-mark path { stroke-dashoffset: 0; animation: none; }
+    .sh-js .ballot:not(.is-in) .ballot-box svg { opacity: 1; transform: none; }
+    .sh-js .board:not(.is-in) .board-tiles li { opacity: 1; transform: none; }
+    .sh-js [data-reveal]:not(.is-in) .mark { background-size: 100% 26%; }
+    .sh-js [data-reveal]:not(.is-in) .develop, .sh-js [data-reveal]:not(.is-in) :global(.develop), .sh-js [data-reveal]:not(.is-in) .margin-note, .sh-js .margin-note[data-reveal]:not(.is-in), .sh-js .letter:not(.is-in) .letter-name { clip-path: none; filter: none; }
+    .sh-js .treaty:not(.is-in) :is(.paper-doc, .treaty-photo, .doc-stamp) { opacity: 1; translate: none; scale: none; }
+    .sh-js .house:not(.is-in) :is(.house-stage, .motion), .sh-js .slip:not(.is-in) .slip-top { opacity: 1; translate: none; scale: none; }
+    .sh-js [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
+    .sh-js [data-stagger]:not(.is-in) > * { opacity: 1; translate: none; }
+    .plates-track { scroll-behavior: auto; }
+    /* reels hold still: the first set scrolls sideways by hand, the loop copy is hidden */
+    .reel { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scrollbar-width: thin; padding-block-end: 0.75rem; }
+    .reel-track { animation: none; }
+    .reel-set[aria-hidden] { display: none; }
+  }
+</style>
+
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /** The subheader: the header's and its own height for sticky parts, the chapter you are in, progress, and room for the Menu & Search panel. */
+  function bar(root: HTMLElement) {
+    const header = document.querySelector<HTMLElement>("header.masthead, header");
+    const nav = root.querySelector<HTMLElement>(".chapbar");
+    const menuBtn = header?.querySelector<HTMLElement>(".menu-btn");
+    const inner = nav?.querySelector<HTMLElement>(".chapbar-inner");
+    const size = () => {
+      root.style.setProperty("--head", `${header?.offsetHeight ?? 0}px`);
+      if (nav) root.style.setProperty("--bar-h", `${nav.offsetHeight}px`);
+      // the Menu & Search box hangs below the header bar: keep the Apply button clear of it
+      if (!header || !menuBtn || !inner) return;
+      const m = menuBtn.getBoundingClientRect();
+      const hangs = m.bottom > header.getBoundingClientRect().bottom + 1;
+      root.style.setProperty("--menu-clear", `${Math.round(hangs ? Math.max(0, inner.getBoundingClientRect().right - m.left + 12) : 0)}px`);
+    };
+    size();
+    addEventListener("resize", size, { passive: true });
+    if (!nav) return;
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>("[data-bar]")];
+    const targets = links.map((a) => document.getElementById(a.dataset.bar!));
+    const list = nav.querySelector<HTMLElement>(".chapbar-list");
+    let last: HTMLElement | null = null;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const start = nav.offsetTop;
+      const end = document.documentElement.scrollHeight - innerHeight;
+      nav.style.setProperty("--p", String(Math.min(1, Math.max(0, (scrollY - start) / Math.max(1, end - start)))));
+      let current = -1;
+      targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < innerHeight / 3) current = i; });
+      links.forEach((a, i) => {
+        a.classList.toggle("is-current", i === current);
+        if (i === current) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+      const cur = links[current];
+      if (cur && cur !== last && list && list.scrollWidth > list.clientWidth) {
+        last = cur;
+        list.scrollTo({ left: cur.offsetLeft - list.offsetLeft - 16, behavior: still ? "auto" : "smooth" });
+      }
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue, { passive: true });
+    update();
+  }
+
+  /** Opening: the taped photograph turns through the school's photos while the opening is in view. */
+  function openingPlates(root: HTMLElement) {
+    const shots = [...root.querySelectorAll<HTMLElement>(".plate-shot")];
+    const notes = [...root.querySelectorAll<HTMLElement>(".collage-notes > span")];
+    const open = root.querySelector<HTMLElement>(".open");
+    if (shots.length < 2 || !open || still) return;
+    let at = 0;
+    let seen = true;
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(open);
+    setInterval(() => {
+      if (!seen || document.hidden) return;
+      at = (at + 1) % shots.length;
+      shots.forEach((s, i) => s.classList.toggle("is-on", i === at));
+      notes.forEach((n, i) => n.classList.toggle("is-on", i === at));
+    }, 4500);
+  }
+
+  /** Programmes: on wide screens the deck holds while the page scrolls past it, sliding sideways; each card tips by where it is on the screen. */
+  function deck(root: HTMLElement) {
+    const el = root.querySelector<HTMLElement>(".deck");
+    const stick = el?.querySelector<HTMLElement>(".deck-stick");
+    const track = el?.querySelector<HTMLElement>(".table-cards");
+    if (!el || !stick || !track) return;
+    const cards = [...track.querySelectorAll<HTMLElement>(".xcard")];
+    const fill = el.querySelector<HTMLElement>(".deck-fill");
+    const wide = matchMedia("(min-width: 64rem)");
+    let dist = 0;
+    const RATE = 1.6; // the cards travel 1.6px for each pixel scrolled, so the held stretch stays short
+    const size = () => {
+      const pin = wide.matches && !still;
+      el.classList.toggle("is-pinned", pin);
+      if (!pin) { el.style.removeProperty("--deck-h"); track.style.removeProperty("--x"); return; }
+      dist = Math.max(0, track.scrollWidth - stick.clientWidth);
+      el.style.setProperty("--deck-h", `${stick.offsetHeight + dist / RATE}px`);
+      // hold the heading and the cards in the middle of the space under the bars
+      const cs = getComputedStyle(root);
+      const above = (parseFloat(cs.getPropertyValue("--head")) || 0) + (parseFloat(cs.getPropertyValue("--bar-h")) || 0);
+      el.style.setProperty("--stick-top", `${Math.round(above + Math.max(12, (innerHeight - above - stick.offsetHeight) / 2))}px`);
+    };
+    let raf = 0;
+    const frame = () => {
+      raf = 0;
+      if (!el.classList.contains("is-pinned")) {
+        // phones: the bar follows the swipe
+        const max = track.scrollWidth - track.clientWidth;
+        fill?.style.setProperty("--p", (max > 0 ? track.scrollLeft / max : 0).toFixed(3));
+        return;
+      }
+      const top = parseFloat(getComputedStyle(stick).top) || 0;
+      const p = dist > 0 ? Math.min(1, Math.max(0, (top - el.getBoundingClientRect().top) / (dist / RATE))) : 0;
+      track.style.setProperty("--x", `${(-p * dist).toFixed(1)}px`);
+      fill?.style.setProperty("--p", p.toFixed(3));
+      cards.forEach((c) => {
+        const r = c.getBoundingClientRect();
+        const t = Math.max(-1, Math.min(1, (r.left + r.width / 2 - innerWidth / 2) / (innerWidth / 2)));
+        c.style.setProperty("--t", t.toFixed(3));
+      });
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    size();
+    addEventListener("resize", () => { size(); queue(); }, { passive: true });
+    addEventListener("scroll", queue, { passive: true });
+    track.addEventListener("scroll", queue, { passive: true });
+    frame();
+    // the chips at the top go to their level's first card, wherever the deck has got to
+    root.querySelectorAll<HTMLAnchorElement>(".glance [data-card]").forEach((a) => a.addEventListener("click", (e) => {
+      const card = cards[Number(a.dataset.card)];
+      if (!card) return;
+      e.preventDefault();
+      if (el.classList.contains("is-pinned")) {
+        const top = parseFloat(getComputedStyle(stick).top) || 0;
+        const p = dist > 0 ? Math.min(1, card.offsetLeft / dist) : 0;
+        scrollTo({ top: el.getBoundingClientRect().top + scrollY - top + (p * dist) / RATE + 2, behavior: still ? "auto" : "smooth" });
+      } else {
+        track.scrollTo({ left: card.offsetLeft - track.offsetLeft, behavior: still ? "auto" : "smooth" });
+      }
+    }));
+  }
+
+  /** Footnotes: a toggle opens each; a marker in the text opens its note and brings it into view. */
+  /** Chapter 7: one paper is read at a time; hover or focus picks it, and on screen they take turns by themselves. */
+  function treaty(root: HTMLElement) {
+    const box = root.querySelector<HTMLElement>("[data-treaty]");
+    const docs = [...(box?.querySelectorAll<HTMLElement>(".paper-doc") ?? [])];
+    if (!box || docs.length < 2) return;
+    let at = 0;
+    let timer = 0;
+    let seen = false;
+    let held = false;
+    const wide = matchMedia("(min-width: 40rem)");
+    const show = (i: number) => {
+      at = i;
+      docs.forEach((d, k) => d.classList.toggle("is-on", k === i));
+      plan();
+    };
+    const plan = () => {
+      clearTimeout(timer);
+      // on phones the papers are swiped through by hand, so they do not take turns there
+      if (!still && seen && !held && !document.hidden && wide.matches) timer = window.setTimeout(() => show((at + 1) % docs.length), 4500);
+    };
+    docs.forEach((d, i) => {
+      d.addEventListener("pointerenter", () => { held = true; show(i); });
+      d.addEventListener("pointerleave", () => { held = false; plan(); });
+      d.addEventListener("focus", () => show(i));
+    });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; plan(); }, { threshold: 0.35 }).observe(box);
+    document.addEventListener("visibilitychange", plan);
+  }
+
+  /** Chapter 9: one print at a time is taken down to read (hover or focus picks one); any print opens full size. */
+  function board(root: HTMLElement) {
+    const box = root.querySelector<HTMLElement>("[data-board]");
+    const pins = [...(box?.querySelectorAll<HTMLElement>(".pin") ?? [])];
+    if (!box || !pins.length) return;
+    pins.forEach((p, i) => p.style.setProperty("--i", String(i)));
+    let at = 0;
+    let timer = 0;
+    let seen = false;
+    let held = false;
+    const wide = matchMedia("(min-width: 40rem)");
+    const show = (i: number) => { at = i; pins.forEach((p, k) => p.classList.toggle("is-on", k === i)); plan(); };
+    const plan = () => {
+      clearTimeout(timer);
+      if (!still && seen && !held && !document.hidden && wide.matches) timer = window.setTimeout(() => show((at + 1) % pins.length), 3800);
+    };
+    pins.forEach((p, i) => {
+      p.addEventListener("pointerenter", () => { held = true; show(i); });
+      p.addEventListener("pointerleave", () => { held = false; plan(); });
+      p.addEventListener("focusin", () => show(i));
+    });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; plan(); }, { threshold: 0.3 }).observe(box);
+    document.addEventListener("visibilitychange", plan);
+
+    const dlg = root.querySelector<HTMLDialogElement>(".lightbox");
+    const img = dlg?.querySelector<HTMLImageElement>(".lightbox-img");
+    const cap = dlg?.querySelector<HTMLElement>(".lightbox-cap");
+    if (!dlg || !img || typeof dlg.showModal !== "function") return;
+    box.querySelectorAll<HTMLAnchorElement>(".pin-link").forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      img.src = a.dataset.full ?? a.href;
+      img.alt = a.dataset.cap ?? "";
+      if (cap) cap.textContent = a.dataset.cap ?? "";
+      dlg.showModal();
+    }));
+    dlg.querySelector("[data-close]")?.addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  }
+
+  /** Programmes: a card, or a line of the brief, opens that programme's full card over the page. */
+  function dialogs(root: HTMLElement) {
+    root.querySelectorAll<HTMLAnchorElement>("[data-dlg]").forEach((a) => a.addEventListener("click", (e) => {
+      const d = document.getElementById(a.dataset.dlg!) as HTMLDialogElement | null;
+      if (!d || typeof d.showModal !== "function") return;
+      e.preventDefault();
+      d.showModal();
+    }));
+    root.querySelectorAll<HTMLDialogElement>(".pdlg").forEach((d) => {
+      d.querySelector("[data-close]")?.addEventListener("click", () => d.close());
+      d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    });
+  }
+
+  /** A stage of shots driven by tabs: picks on click, hover or focus, and turns by itself while on screen (not with reduced motion). */
+  function rotator(box: HTMLElement, tabSel: string, shotSel: string, dwell: (i: number) => number, onShow?: (i: number, tab: HTMLElement) => void) {
+    const tabs = [...box.querySelectorAll<HTMLElement>(tabSel)];
+    const shots = [...box.querySelectorAll<HTMLElement>(shotSel)];
+    if (tabs.length < 2 || tabs.length !== shots.length) return;
+    let at = 0;
+    let timer = 0;
+    let seen = false;
+    let held = false;
+    const show = (i: number) => {
+      shots[at].classList.remove("is-off");
+      shots.forEach((s, k) => {
+        s.classList.toggle("is-off", k === at && k !== i);
+        s.classList.toggle("is-on", k === i);
+        if (k === i) s.removeAttribute("aria-hidden");
+        else s.setAttribute("aria-hidden", "true");
+      });
+      tabs.forEach((t, k) => t.setAttribute("aria-selected", String(k === i)));
+      at = i;
+      box.style.setProperty("--dwell", `${dwell(i)}ms`);
+      // restart the running time under the tab
+      box.classList.remove("is-playing");
+      void box.offsetWidth;
+      onShow?.(i, tabs[i]);
+      plan();
+    };
+    const plan = () => {
+      clearTimeout(timer);
+      const run = !still && seen && !held && !document.hidden;
+      box.classList.toggle("is-playing", run);
+      box.classList.toggle("is-held", held);
+      if (run) timer = window.setTimeout(() => show((at + 1) % tabs.length), dwell(at));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => show(i));
+      t.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && i !== at) show(i); });
+      t.addEventListener("focus", () => { if (i !== at) show(i); });
+    });
+    box.addEventListener("pointerenter", () => { held = true; plan(); });
+    box.addEventListener("pointerleave", () => { held = false; show(at); });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) show(at); else plan(); }, { threshold: 0.35 }).observe(box);
+    document.addEventListener("visibilitychange", plan);
+  }
+
+  /** Chapter 6: the debate floor and the seminars after it. */
+  function floor(root: HTMLElement) {
+    const house = root.querySelector<HTMLElement>("[data-house]");
+    const cap = house?.querySelector<HTMLElement>(".house-cap");
+    if (house) rotator(house, ".house-tab", ".house-shot", (i) => (i === 0 ? 10000 : 6500), (_i, tab) => { if (cap) cap.textContent = tab.dataset.cap ?? ""; });
+    const talks = root.querySelector<HTMLElement>("[data-talks]");
+    if (talks) rotator(talks, ".talks-item", ".talk", () => 6000);
+    const asks = root.querySelector<HTMLElement>("[data-asks]");
+    const chits = asks?.querySelector<HTMLElement>(".chits");
+    // on phones, keep the chit being answered in view in its row
+    if (asks) rotator(asks, ".chit", ".answer", () => 8000, (_i, tab) => { if (chits && chits.scrollWidth > chits.clientWidth) chits.scrollTo({ left: tab.offsetLeft - chits.offsetLeft - 16, behavior: still ? "auto" : "smooth" }); });
+    const voices = root.querySelector<HTMLElement>("[data-voices]");
+    if (voices) rotator(voices, ".voice-tab", ".voice", () => 7000);
+  }
+
+  /** Reveals: blocks rise into place as they arrive; the items of a list follow one after another. */
+  function reveal(root: HTMLElement) {
+    root.querySelectorAll<HTMLElement>("[data-stagger]").forEach((list) => {
+      [...list.children].forEach((c, i) => (c as HTMLElement).style.setProperty("--i", String(i % 5)));
+    });
+    const targets = root.querySelectorAll("[data-reveal], [data-stagger], .ballot, .pinboard");
+    if (still) { targets.forEach((el) => el.classList.add("is-in")); return; }
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("is-in");
+      io.unobserve(e.target);
+    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
+    targets.forEach((el) => io.observe(el));
+  }
+
+  const root = document.querySelector<HTMLElement>(".hl");
+  if (root) {
+    root.classList.add("sh-js");
+    bar(root);
+    deck(root);
+    openingPlates(root);
+    treaty(root);
+    dialogs(root);
+    board(root);
+    floor(root);
+    reveal(root);
+  }
+</script>
