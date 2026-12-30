@@ -1,0 +1,68 @@
+---
+/** All 45 programmes, by level, with a search. Without JavaScript the whole list is shown. */
+import Shell from "@/ahs/Shell.astro";
+import PageSeo from "@/ahs/PageSeo.astro";
+import Head from "@/ahs/Head.astro";
+import ProgrammeRows from "@/ahs/ProgrammeRows.astro";
+import Admissions from "@/ahs/Admissions.astro";
+import { up } from "@/ahs/nav";
+import { levels, programmes } from "@/ahs/programmes";
+import { programmePhotos } from "@/ahs/programme-photos";
+const path = "/ahs/programmes";
+const trail = up();
+const cover = programmePhotos["msc-in-medical-laboratory-technology"]!;
+---
+<Shell title="Programmes, Faculty of Allied Health Sciences" description={`The ${programmes.length} bachelor’s, master’s and doctoral programmes of the Faculty of Allied Health Sciences at SGT University, Gurugram.`} path={path} within="programmes">
+  <PageSeo slot="head" path={path} trail={trail} label="Programmes" image={cover.src} alt={cover.alt} />
+  <Head trail={trail} title="Programmes" lede={`${programmes.length} programmes at bachelor’s, master’s and doctoral level. Each page gives the duration, eligibility, subjects and fee.`} />
+  <section class="finder">
+    <form class="find" data-find hidden>
+      <div class="chips" role="group" aria-label="Filter by level">
+        <button type="button" data-level="" aria-pressed="true">All ({programmes.length})</button>
+        {levels.map((l) => <button type="button" data-level={l.id} aria-pressed="false">{l.label} ({programmes.filter((p) => p.level === l.id).length})</button>)}
+      </div>
+      <label>Search programmes<input type="search" autocomplete="off" /></label>
+    </form>
+    <p class="none" role="status" data-none></p>
+    {levels.map((l) => (
+      <div class="group" data-group>
+        <h2 id={l.id}>{l.label} programmes</h2>
+        <ProgrammeRows items={programmes.filter((p) => p.level === l.id)} showDept />
+      </div>
+    ))}
+  </section>
+  <Admissions />
+</Shell>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-find]")!;
+  const input = form.querySelector("input")!;
+  const buttons = [...form.querySelectorAll<HTMLButtonElement>("button")];
+  const groups = [...document.querySelectorAll<HTMLElement>("[data-group]")];
+  const none = document.querySelector<HTMLElement>("[data-none]")!;
+  let level = "";
+  form.hidden = false;
+  const apply = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const g of groups) {
+      let here = 0;
+      for (const r of g.querySelectorAll<HTMLElement>("li")) {
+        r.hidden = !((!level || r.dataset.level === level) && words.every((w) => r.dataset.name!.includes(w)));
+        if (!r.hidden) here++;
+      }
+      g.hidden = !here;
+      n += here;
+    }
+    none.textContent = n ? "" : "No programme matches this search.";
+  };
+  input.addEventListener("input", apply);
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+    if (!b) return;
+    level = b.dataset.level!;
+    for (const o of buttons) o.setAttribute("aria-pressed", String(o === b));
+    apply();
+  });
+</script>

@@ -1,0 +1,15 @@
+---
+/** The header of an inner page: the way back, the title, a line under it, and a photograph if there is one. */
+import type { Crumb } from "./nav";
+type Props = { trail: Crumb[]; title: string; lede?: string; photo?: { src: string; alt: string }; portrait?: boolean };
+const { trail, title, lede, photo, portrait = false } = Astro.props;
+---
+<header class:list={["head", { pic: photo, portrait }]} data-aia-avoid>
+  <div class="words">
+    <nav aria-label="Breadcrumb"><ol class="crumbs">{trail.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ol></nav>
+    <h1>{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+  {photo && <figure><img src={photo.src} alt={photo.alt} fetchpriority="high" /></figure>}
+</header>

@@ -1,0 +1,23 @@
+---
+/** Every story, newest first; the latest leads. */
+import Shell from "@/ahs/Shell.astro";
+import PageSeo from "@/ahs/PageSeo.astro";
+import Head from "@/ahs/Head.astro";
+import Stories from "@/ahs/Stories.astro";
+import { up } from "@/ahs/nav";
+import { news } from "@/ahs/stories";
+const path = "/ahs/news-and-events";
+const trail = up();
+const first = news.find((s) => s.photo)!;
+const years = [...new Set(news.map((s) => s.date.slice(0, 4)))].map((year) => ({ year, stories: news.filter((s) => s.date.startsWith(year)) }));
+---
+<Shell title="News and Events, Faculty of Allied Health Sciences" description="Workshops, clinical and laboratory visits, talks, placement fairs and community programmes of the Faculty of Allied Health Sciences at SGT University, Gurugram." path={path} within="news">
+  <PageSeo slot="head" path={path} trail={trail} label="News and events" image={first.photo!.src} alt={first.photo!.alt} />
+  <Head trail={trail} title="News and events" lede="Workshops, clinical and laboratory visits, talks, placement fairs and community programmes of the faculty." />
+  {years.map((y, i) => (
+    <section class:list={[i % 2 === 1 && "tint"]}>
+      <header><h2>{y.year}</h2></header>
+      <Stories stories={y.stories} />
+    </section>
+  ))}
+</Shell>

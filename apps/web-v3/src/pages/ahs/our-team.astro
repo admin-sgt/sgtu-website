@@ -1,0 +1,55 @@
+---
+/** Everyone who teaches in the faculty, by department. */
+import Shell from "@/ahs/Shell.astro";
+import PageSeo from "@/ahs/PageSeo.astro";
+import Head from "@/ahs/Head.astro";
+import People from "@/ahs/People.astro";
+import Arrow from "@/ahs/Arrow.astro";
+import { up } from "@/ahs/nav";
+import { departments } from "@/ahs/departments";
+import { dean, team } from "@/ahs/team";
+const path = "/ahs/our-team";
+const trail = up();
+const heads = team.filter((m) => m.head).length;
+const chips = [{ id: "all", label: `All faculty (${team.length})` }, { id: "head", label: `Heads of department (${heads})` }, ...departments.map((d) => ({ id: d.id, label: d.short }))];
+---
+<Shell title="Our Team, Faculty of Allied Health Sciences" description={`The ${team.length} members of the Faculty of Allied Health Sciences at SGT University, Gurugram, across nine departments.`} path={path} within="faculty">
+  <PageSeo slot="head" path={path} trail={trail} label="Our team" image={dean.photo} alt={dean.name} />
+  <Head trail={trail} title="Our team" lede={`${team.length} faculty members teach and carry out research across nine departments, led by the Dean and the heads of department.`} />
+
+  <a class="deanrow" href={dean.href}>
+    <img src={dean.photo} alt="" width="880" height="1100" />
+    <span><small>Dean of the faculty</small><b>{dean.name}</b><span>Profile and experience<Arrow /></span></span>
+  </a>
+
+  <section aria-labelledby="members">
+    <header><h2 id="members">Faculty members</h2><p id="count" role="status"></p></header>
+    <div class="chips" role="group" aria-label="Filter by department" data-filter hidden>
+      {chips.map((c, i) => <button type="button" data-show={c.id} aria-pressed={i === 0 ? "true" : "false"}>{c.label}</button>)}
+    </div>
+    <People people={team} showDept />
+  </section>
+</Shell>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-filter]")!;
+  const buttons = [...bar.querySelectorAll<HTMLButtonElement>("button")];
+  const people = [...document.querySelectorAll<HTMLElement>(".people li")];
+  const count = document.getElementById("count")!;
+  bar.hidden = false;
+  const show = (id: string, say = true) => {
+    let n = 0;
+    for (const p of people) { p.hidden = !(id === "all" || (id === "head" ? "head" in p.dataset : p.dataset.dept === id)); if (!p.hidden) n++; }
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.show === id));
+    if (say) count.textContent = `${n} ${n === 1 ? "person" : "people"} shown`;
+  };
+  bar.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+    if (!b) return;
+    show(b.dataset.show!);
+    history.replaceState(null, "", b.dataset.show === "all" ? location.pathname : `#${b.dataset.show}`);
+  });
+  // A link such as /ahs/our-team#opto opens the page already filtered.
+  const asked = location.hash.slice(1);
+  if (buttons.some((b) => b.dataset.show === asked)) show(asked);
+</script>

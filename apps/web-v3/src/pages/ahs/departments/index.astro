@@ -1,0 +1,39 @@
+---
+/** The nine departments. */
+import Shell from "@/ahs/Shell.astro";
+import PageSeo from "@/ahs/PageSeo.astro";
+import Head from "@/ahs/Head.astro";
+import Arrow from "@/ahs/Arrow.astro";
+import Admissions from "@/ahs/Admissions.astro";
+import { up } from "@/ahs/nav";
+import { departments, deptUrl } from "@/ahs/departments";
+import { programmesOf } from "@/ahs/programmes";
+import { membersOf } from "@/ahs/team";
+const path = "/ahs/departments";
+const trail = up();
+---
+<Shell title="Departments, Faculty of Allied Health Sciences" description="The nine departments of the Faculty of Allied Health Sciences at SGT University, Gurugram, with their programmes, faculty members and areas of study." path={path} within="departments">
+  <PageSeo slot="head" path={path} trail={trail} label="Departments" image={departments[0]!.photo.src} alt={departments[0]!.photo.alt} />
+  <Head trail={trail} title="Departments" lede="Nine departments teach the technical and clinical disciplines that support diagnosis, treatment and rehabilitation." />
+  <section>
+    <ul class="depts">
+      {departments.map((d) => {
+        const head = membersOf(d.id).find((m) => m.head);
+        return (
+          <li>
+            <a href={deptUrl(d)}>
+              <img src={d.photo.src} alt="" loading="lazy" />
+              <span class="tx">
+                <b>{d.name}</b>
+                <span>{d.lede}</span>
+                <small>{programmesOf(d.id).length} programmes · {membersOf(d.id).length} faculty members{head && <><br />Head: {head.name}</>}</small>
+                <Arrow />
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+  <Admissions />
+</Shell>
