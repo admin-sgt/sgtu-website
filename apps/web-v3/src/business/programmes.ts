@@ -557,6 +557,6 @@ const scales: Record<Page["scale"], Scale> = {
 
 export const programmePages = programmes.filter((p) => pages[p.id]).map((p) => {
   const page = pages[p.id], slug = p.href.split("/").pop()!.replace(/\.html$/, "");
-  return { ...page, id: p.id, slug, href: `/business/programmes/${slug}`, degree: p.degree, subject: p.subject, level: p.level, duration: p.duration, tags: p.tags, steps: page.steps ?? steps, scholarship: scales[page.scale] };
+  return { ...page, id: p.id, slug, href: `/cm/programmes/${slug}`, degree: p.degree, subject: p.subject, level: p.level, duration: p.duration, tags: p.tags, steps: page.steps ?? steps, scholarship: scales[page.scale] };
 });
 export type Programme = (typeof programmePages)[number];

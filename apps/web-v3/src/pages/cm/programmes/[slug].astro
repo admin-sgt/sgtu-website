@@ -17,7 +17,7 @@ import { programmePages } from "@/business/programmes";
 
 export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 const { p } = Astro.props;
-const trail = [{ label: "Programmes", href: "/business/programmes" }];
+const trail = [{ label: "Programmes", href: "/cm/programmes" }];
 const phd = p.level === "phd", master = p.level === "pg";
 const short = p.degree === "BBA-MBA" ? "Integrated" : p.subject;
 const title = `${p.degree} ${short}`;
@@ -45,7 +45,7 @@ const others = programmePages.filter((o) => o.id !== p.id).sort((a, b) => +(b.le
 const faq: FaqBlock = { kind: "faq", id: "faq", kicker: "Questions", title: "Before you *apply*.", items: p.faq };
 const about = [
   {
-    "@type": "Course", name: p.name, description: p.overview, url: new URL(p.href, Astro.site).href, provider: { "@id": `${new URL("/business", Astro.site).href}#school` },
+    "@type": "Course", name: p.name, description: p.overview, url: new URL(p.href, Astro.site).href, provider: { "@id": `${new URL("/cm", Astro.site).href}#school` },
     educationalCredentialAwarded: p.degree, coursePrerequisites: p.apply.join("; "), teaches: p.areas ?? p.terms!.flat(), ...(!phd && { timeRequired: `P${p.years - (p.maybe ?? 0)}Y` }),
   },
   { "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
@@ -172,7 +172,7 @@ const about = [
       <Still wide={wood} narrow={wood} sizes={["max(100vw, 120rem)", "80rem"]} widths={[[1353, 2706], [1353, 2706]]} />
       <ul class="in">{p.careers.map((c) => <li>{c}</li>)}</ul>
     </div>
-    <div class="in goes"><Go href="/business/placements" label="Where our students have gone" /></div>
+    <div class="in goes"><Go href="/cm/placements" label="Where our students have gone" /></div>
   </section>
 
   <section id="faq" class="part p-faq" aria-labelledby="faq-title"><Faq block={faq} /></section>
@@ -181,7 +181,7 @@ const about = [
     <div class="in">
       <h2 id="more-title">{master ? "Other MBAs, and more" : "Other programmes"}</h2>
       <ul>{others.map((o) => <li><a href={o.href}><span>{o.degree}</span><strong>{o.degree === "BBA-MBA" ? "Integrated" : o.subject}</strong><em>{o.duration.startsWith("As per") ? "Doctoral" : o.duration}</em></a></li>)}</ul>
-      <Go href="/business/programmes" label="Compare all sixteen" />
+      <Go href="/cm/programmes" label="Compare all sixteen" />
     </div>
   </nav>
 </Shell>

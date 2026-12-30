@@ -13,7 +13,7 @@ const p = withPage.find((m) => m.dean)!, next = withPage[withPage.indexOf(p) + 1
 const facts = [{ term: "Experience", text: p.experience }, { term: "Recent publications", text: p.publications }, { term: "Conferences, seminars and workshops", text: p.conferences }].filter((f) => f.text);
 const about = [{
   "@type": "ProfilePage", url: new URL(DEAN, Astro.site).href,
-  mainEntity: { "@type": "Person", name: p.name, jobTitle: block.role, image: new URL(pictureOf(p).src, Astro.site).href, worksFor: { "@id": `${new URL("/business", Astro.site).href}#school` }, knowsAbout: [...new Set([...p.teaching, ...p.research])] },
+  mainEntity: { "@type": "Person", name: p.name, jobTitle: block.role, image: new URL(pictureOf(p).src, Astro.site).href, worksFor: { "@id": `${new URL("/cm", Astro.site).href}#school` }, knowsAbout: [...new Set([...p.teaching, ...p.research])] },
 }];
 ---
 <Shell title="Meet the dean" name={p.name} description={`${p.name}, Dean of the School of Commerce and Management at SGT University, Gurugram: ${p.experience} in accounting and finance, teaching, research and consultancy.`} path={DEAN} photo={pictureOf(p)} about={about}>
@@ -29,5 +29,5 @@ const about = [{
       {p.email && <Go href={`mailto:${p.email}`} label={p.email} />}
     </div>
   </div>
-  <Beside items={[{ label: next.role, title: next.name, href: next.href, photo: pictureOf(next) }]} all={{ label: "Everyone who teaches here", href: "/business/our-team" }} name="More teachers" kind="people" />
+  <Beside items={[{ label: next.role, title: next.name, href: next.href, photo: pictureOf(next) }]} all={{ label: "Everyone who teaches here", href: "/cm/about" }} name="More teachers" kind="people" />
 </Shell>

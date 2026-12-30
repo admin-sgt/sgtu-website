@@ -22,9 +22,9 @@ const boards = [
   { name: "Editorial committee", people: [["Dr. Harpreet Kaur Sawhney", "Punjabi University Patiala"], ["Dr. Kapil Shrimal", "National Institute of Securities Markets"], ["Dr. Rupesh Kumar M.", "Alliance School of Business, Bangalore"], ["Prof. (Dr.) Divya Malhan", "Maharshi Dayanand University, Rohtak"], ["Dr. Sunil Kumar Jauhar", "IIM Sirmaur"], ["Dr. Abhishek Singh", "IIM Rohtak"], ["Dr. Rinki Dahiya", "IIM Sirmaur"], ["Dr. Vaneet Kashyap", "IIT Tirupati"], ["Dr. Sonia Rathee", SGT], ["Dr. Sunil Verma", SGT], ["Dr. Gunjan Tripathi", SGT], ["Dr. Vinod Sharma", "Symbiosis Centre for Management and Human Resource Development, Pune"], ["Dr. Namita Mangla", SGT], ["Dr. Mahalingam M.", SGT], ["Dr. Amita Arora", SGT]] },
   { name: "Review board", people: [["Dr. Prabha Kiran", "Westminster International University in Tashkent"], ["Dr. Subburaj Alagasamy", "Manipal Academy of Higher Education, Dubai"], ["Dr. Jayant Banerjee", "Manipal Academy of Higher Education, Dubai"]] },
 ];
-const about = [{ "@type": "Periodical", name: "Journal of Management Insights", url: new URL("/business/journal", Astro.site).href, publisher: { "@id": `${new URL("/business", Astro.site).href}#school` } }];
+const about = [{ "@type": "Periodical", name: "Journal of Management Insights", url: new URL("/cm/journal_of_management_insights", Astro.site).href, publisher: { "@id": `${new URL("/cm", Astro.site).href}#school` } }];
 ---
-<Shell title="Journal of Management Insights" name="Journal of Management Insights" description="The peer-reviewed journal of the School of Commerce and Management, SGT University, Gurugram, published twice a year: subjects, types of paper, editors and how to submit." path="/business/journal" photo={cover} about={about}>
+<Shell title="Journal of Management Insights" name="Journal of Management Insights" description="The peer-reviewed journal of the School of Commerce and Management, SGT University, Gurugram, published twice a year: subjects, types of paper, editors and how to submit." path="/cm/journal_of_management_insights" photo={cover} about={about}>
   <header class="book">
     <div class="in">
       <Crumbs />

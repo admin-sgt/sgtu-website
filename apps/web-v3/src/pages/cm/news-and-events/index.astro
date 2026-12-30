@@ -9,7 +9,7 @@ const lead = articles.find((a) => a.photo.width >= 1200)!;
 const cut = (t: string, n: number) => (t.length > n ? `${t.slice(0, t.lastIndexOf(" ", n))}…` : t);
 const years = [...new Set(articles.map((a) => a.date.slice(0, 4)))].map((y) => ({ y, items: articles.filter((a) => a !== lead && a.date.startsWith(y)) }));
 ---
-<Shell title="News and events" name="News and events" description="Conclaves, workshops, expert talks and study visits at the School of Commerce and Management, SGT University, Gurugram." path="/business/news-and-events" photo={lead.photo} paper>
+<Shell title="News and events" name="News and events" description="Conclaves, workshops, expert talks and study visits at the School of Commerce and Management, SGT University, Gurugram." path="/cm/news-and-events" photo={lead.photo} paper>
   <header class="in front">
     <Crumbs />
     <h1>Lately at the school</h1>

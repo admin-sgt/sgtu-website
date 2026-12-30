@@ -5,21 +5,21 @@ import { site } from "@/data/site";
 type Props = { path: string; jumps?: { id: string; label: string }[] };
 const { path, jumps } = Astro.props;
 const school = [
-  { label: "Programmes", href: "/business/programmes" },
-  { label: "Teachers", href: "/business/our-team", of: "/business/professors" },
-  { label: "Dean", href: "/business/meet-the-dean" },
-  { label: "Placements", href: "/business/placements" },
-  { label: "News", href: "/business/news-and-events" },
-  { label: "Journal", href: "/business/journal" },
-  { label: "Student life", href: "/business#life" },
-  { label: "Partners", href: "/business#partners" },
+  { label: "Programmes", href: "/cm/programmes" },
+  { label: "Teachers", href: "/cm/about", of: "/cm/professors" },
+  { label: "Dean", href: "/cm/meet-the-dean" },
+  { label: "Placements", href: "/cm/placements" },
+  { label: "News", href: "/cm/news-and-events" },
+  { label: "Journal", href: "/cm/journal_of_management_insights" },
+  { label: "Student life", href: "/cm#life" },
+  { label: "Partners", href: "/cm#partners" },
 ];
 const items = jumps?.map((j) => ({ label: j.label, href: `#${j.id}`, current: undefined })) ??
   school.map((s) => ({ ...s, current: path === s.href ? ("page" as const) : path.startsWith(`${s.of ?? s.href}/`) ? ("true" as const) : undefined }));
 ---
 <nav class="bar" aria-label={jumps ? "On this page" : "School of Commerce and Management"} data-bar>
   <div class="in">
-    <a class="bar-name" href="/business">Commerce &amp; Management</a>
+    <a class="bar-name" href="/cm">Commerce &amp; Management</a>
     <ul>{items.map((i) => <li><a href={i.href} aria-current={i.current}>{i.label}</a></li>)}</ul>
     <a class="bar-apply" href={site.applyUrl}>Apply</a>
     <button class="bar-menu" type="button" data-menu-open="main" aria-haspopup="dialog" aria-controls="site-menu" aria-label="SGT University menu and search"><Icon name="menu" size={24} /></button>

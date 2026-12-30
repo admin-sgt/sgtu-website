@@ -16,7 +16,7 @@ const rows: { term: string; of: (p: Programme) => string }[] = [
   { term: "Fee", of: (p) => `${p.fee} ${p.feePer}` },
 ];
 ---
-<Shell title="Compare the programmes" name="Programmes" description="The four MBAs, eleven bachelor’s programmes and the Ph.D. of the School of Commerce and Management at SGT University, Gurugram, side by side: subjects, fees, entry and careers." path="/business/programmes" photo={mbas[0].photo.src}>
+<Shell title="Compare the programmes" name="Programmes" description="The four MBAs, eleven bachelor’s programmes and the Ph.D. of the School of Commerce and Management at SGT University, Gurugram, side by side: subjects, fees, entry and careers." path="/cm/programmes" photo={mbas[0].photo.src}>
   <Top title="Compare the programmes" text="Four MBAs, eleven programmes after Class 12 and a doctorate, with what each costs and what it asks of you." />
   <section class="part i-compare" aria-labelledby="mba-title">
     <div class="in">
@@ -36,7 +36,7 @@ const rows: { term: string; of: (p: Programme) => string }[] = [
       <ul class="roll">{ug.map((p) => <li><a href={p.href}><span>{p.degree}</span><strong>{p.degree === "BBA-MBA" ? "Integrated" : p.subject}</strong><em>{p.duration}</em><b>{p.fee} {p.feePer}</b></a></li>)}</ul>
       <h2>To research</h2>
       <ul class="roll">{phd.map((p) => <li><a href={p.href}><span>{p.degree}</span><strong>{p.subject}</strong><em>{p.length}</em><b>{p.fee} {p.feePer}</b></a></li>)}</ul>
-      <div class="goes"><Go href={scholarshipPolicyUrl} label="Scholarship policy (PDF)" /><Go href="/business#study" label="See them as a plan" /></div>
+      <div class="goes"><Go href={scholarshipPolicyUrl} label="Scholarship policy (PDF)" /><Go href="/cm#study" label="See them as a plan" /></div>
     </div>
   </section>
 </Shell>

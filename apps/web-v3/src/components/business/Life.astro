@@ -3,7 +3,7 @@
  * Student life and the news as one chart from the business pages: small photographs
  * stand on its axis like columns, two photographs of the same thing side by side. Each
  * picture starts as a bar chart that rises off the axis and turns into the photograph
- * (page.ts). The row goes by sideways as you scroll; on a phone it is swiped. What the
+ * (page.ts). The row goes by without end, by itself; it can be swiped as well. What the
  * two lists share is shown once, with its date. The last one is from the placement office.
  */
 import { here } from "@/business/pages";
@@ -24,14 +24,14 @@ const [office, ...links] = careers?.links ?? [];
 const items: Item[] = [
   ...b.items.map((c) => ({ ...c, date: c.href && same(c.href)?.date })),
   ...stories.filter((n) => !b.items.some((c) => c.href === n.href)).map((n) => ({ ...n, meta: n.tag })),
-  ...(careers?.text && office ? [{ title: office.label, text: careers.text, meta: careers.kicker, href: "/business/placements", photo: { src: training, alt: "Students in a placement training session" } }] : []),
+  ...(careers?.text && office ? [{ title: office.label, text: careers.text, meta: careers.kicker, href: "/cm/placements", photo: { src: training, alt: "Students in a placement training session" } }] : []),
 ];
 const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 /** The word in italics keeps the one before it on its line: "a fest". */
 const title = titleHtml(b.title).replace(/ (?=<em)/, "&nbsp;");
 ---
 <div class="chart" data-chart>
-  <div class="chart-pin" data-chart-pin>
+  <div class="chart-pin">
     <header class="in head">
       {b.kicker && <p class="kick">{b.kicker}</p>}
       <h2 id={`${b.id}-title`} set:html={title} />

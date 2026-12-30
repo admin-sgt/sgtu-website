@@ -5,12 +5,12 @@ import Shell from "@/business/Shell.astro";
 import Crumbs from "@/business/Crumbs.astro";
 import Beside from "@/business/Beside.astro";
 import { articles, day } from "@/business/articles";
-export const getStaticPaths = () => articles.map((a, i) => ({ params: { slug: a.slug }, props: { a, newer: articles[i - 1], older: articles[i + 1] } }));
+export const getStaticPaths = () => articles.map((a, i) => ({ params: { slug: decodeURIComponent(a.href.split("/").pop()!) }, props: { a, newer: articles[i - 1], older: articles[i + 1] } }));
 const { a, newer, older } = Astro.props;
-const trail = [{ label: "News and events", href: "/business/news-and-events" }];
+const trail = [{ label: "News and events", href: "/cm/news-and-events" }];
 const about = [{
   "@type": "NewsArticle", headline: a.title, datePublished: a.date, url: new URL(a.href, Astro.site).href, image: new URL(a.photo.src, Astro.site).href,
-  publisher: { "@id": `${new URL("/business", Astro.site).href}#school` },
+  publisher: { "@id": `${new URL("/cm", Astro.site).href}#school` },
 }];
 const text = a.first.length > 155 ? `${a.first.slice(0, a.first.lastIndexOf(" ", 152))}…` : a.first;
 const beside = [{ label: "Newer", rel: "prev", a: newer }, { label: "Older", rel: "next", a: older }].flatMap(({ a, ...r }) => (a ? [{ ...r, title: a.title, href: a.href, photo: a.photo }] : []));
@@ -35,5 +35,5 @@ const words = a.body.reduce((n, b) => n + (b.p ?? b.h ?? b.li!.join(" ")).length
       {a.more.map((p) => <li><Picture src={p} alt="" formats={["avif", "webp"]} widths={[320, 480, 800, 1200].filter((w) => w <= p.width)} sizes="(min-width: 48rem) 33vw, 92vw" loading="lazy" /></li>)}
     </ul>
   )}
-  <Beside items={beside} all={{ label: "All news and events", href: "/business/news-and-events" }} name="More events" />
+  <Beside items={beside} all={{ label: "All news and events", href: "/cm/news-and-events" }} name="More events" />
 </Shell>

@@ -5,7 +5,7 @@ import Shell from "@/business/Shell.astro";
 import Top from "@/business/Top.astro";
 import { pictureOf, team } from "@/business/team";
 ---
-<Shell title="Teachers" name="Teachers" description="The teachers of the School of Commerce and Management at SGT University, Gurugram: accounting, finance, marketing, economics, operations, human resources and analytics." path="/business/our-team" photo={pictureOf(team[0])}>
+<Shell title="Teachers" name="Teachers" description="The teachers of the School of Commerce and Management at SGT University, Gurugram: accounting, finance, marketing, economics, operations, human resources and analytics." path="/cm/about" photo={pictureOf(team[0])}>
   <Top title="Teachers who have managed" text="Most of our faculty hold doctorates, and they bring an average of ten years’ work experience to class." />
   <ul class="in team">
     {team.map((p, i) => {

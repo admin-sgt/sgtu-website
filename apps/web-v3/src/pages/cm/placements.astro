@@ -25,7 +25,7 @@ const ready = [
 ];
 const graduates = await Promise.all(careers.alumni!.map(async (g) => ({ ...g, logo: await logoFor(g.org) })));
 ---
-<Shell title="Placements" name="Placements" description="Where students of the School of Commerce and Management at SGT University, Gurugram, have been placed or trained, the graduates it names, and how it prepares them." path="/business/placements" photo={training}>
+<Shell title="Placements" name="Placements" description="Where students of the School of Commerce and Management at SGT University, Gurugram, have been placed or trained, the graduates it names, and how it prepares them." path="/cm/placements" photo={training}>
   <Top title="From this table to theirs" text={careers.text} />
   <Placed block={careers} first />
   <section class="part i-grads" aria-labelledby="grads-title">

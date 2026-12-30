@@ -19,7 +19,7 @@ export const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day:
 /** Newest first. */
 export const articles: Article[] = texts.map((t) => {
   const body = t.body as Part[];
-  return { slug: t.slug, href: `/business/news-and-events/${t.slug}`, title: t.title, date: t.date, tag: t.tag, photo: photo(t.photos[0]), more: t.photos.slice(1).map(photo), body, first: body.find((b) => b.p)!.p! };
+  return { slug: t.slug, href: `/cm/news-and-events/${t.was}`, title: t.title, date: t.date, tag: t.tag, photo: photo(t.photos[0]), more: t.photos.slice(1).map(photo), body, first: body.find((b) => b.p)!.p! };
 });
 export const article = (slug: string) => {
   const a = articles.find((x) => x.slug === slug);

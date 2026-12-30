@@ -1,6 +1,6 @@
 ---
 /**
- * School of Commerce and Management, /business. The content is the school's file in
+ * School of Commerce and Management, /cm. The content is the school's file in
  * data/schools (or the CMS), as for every school; only the layout is its own.
  *
  * The idea is a table, and what managers and accountants put on one: in the hero a chair
@@ -10,11 +10,12 @@
  * the business pages, the approvals framed on the wall. One blue means one thing throughout: the one that is yours, and Apply.
  *
  * Styles are all under .biz in styles/school-business.css. One bar shows at a
- * time: the masthead scrolls away and the school's bar stays, as on /design.
+ * time: the masthead scrolls away and the school's bar stays, as on /fashion.
  */
 import Base from "@/layouts/Base.astro";
 import "@/styles/school-business.css";
 import Hero from "@/components/business/Hero.astro";
+import Standing from "@/components/standing/Standing.astro";
 import Placed from "@/components/business/Placed.astro";
 import Bar from "@/components/business/Bar.astro";
 import About from "@/components/business/About.astro";
@@ -44,9 +45,10 @@ const placeOf = (s: Block) => order.find((o) => o.id === s.id) ?? order.find((o)
 const blocks = order.flatMap((o) => school.sections.filter((s) => !s.hidden && placeOf(s) === o).map((block) => ({ ...o, block })));
 const groups = taught(study?.schools ?? ["cm"]);
 ---
-<Base title={school.seo.title} description={school.seo.description} path="/business" index>
+<Base title={school.seo.title} description={school.seo.description} path="/cm" index>
   <div class="biz" id="top">
     <Hero school={school} studyId={study?.id ?? "study"} seats={groups.flatMap((g) => g.items)} />
+    <Standing school="business" />
     {careers && <Placed block={careers} />}
     <Bar school={school} blocks={[...(careers ? [careers] : []), ...blocks.map((b) => b.block)]} />
     {blocks.map(({ C, kind, id, block }) => (
