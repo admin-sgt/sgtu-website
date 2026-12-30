@@ -27,10 +27,15 @@ const key = [...marks].sort((a, b) => a.y - b.y);
   .plate { --fig: min(74vw, 22rem); position: relative; }
   .body { position: relative; width: var(--fig); aspect-ratio: 1012 / 1590; margin-inline: auto; }
   .body :global(img), .under { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* The shadow on the floor fades out before the edge of the picture. */
+  .body :global(img) { mask: linear-gradient(#000 0 0) top / 100% 88.5% no-repeat, linear-gradient(90deg, #000 70%, transparent 97%) bottom / 100% 12% no-repeat; }
   /* The muscle is cut away exactly where the bone is shown, so neither shows through the other. */
   .body > :global(picture > img) { clip-path: inset(0 0 0 50%); animation: strip 13s ease-in-out infinite alternate; }
   .under { clip-path: inset(0 50% 0 0); animation: bare 13s ease-in-out infinite alternate; }
   .edge { position: absolute; top: -1%; bottom: 0; left: 50%; width: 1px; background: linear-gradient(transparent, var(--bone) 8% 92%, transparent); opacity: 0.55; animation: edge 13s ease-in-out infinite alternate; }
+  /* Until both pictures have arrived the line waits, with the muscle whole. */
+  .plate:not(.ready) :is(.body > :global(picture > img), .under, .edge) { animation-play-state: paused; }
+  .plate:not(.ready) .edge { opacity: 0; }
   @keyframes strip { 0%, 8% { clip-path: inset(0 0 0 0); } 92%, 100% { clip-path: inset(0 0 0 100%); } }
   @keyframes bare { 0%, 8% { clip-path: inset(0 100% 0 0); } 92%, 100% { clip-path: inset(0 0 0 0); } }
   @keyframes edge { 0%, 8% { left: 0; } 92%, 100% { left: 100%; } }
@@ -55,5 +60,14 @@ const key = [...marks].sort((a, b) => a.y - b.y);
     .dot.l { left: 0; width: var(--x); } .dot.l::before { left: 100%; } .dot.l::after { right: 7px; left: calc(-1 * var(--arm)); }
     .dot.r { right: 0; } .dot.r::before { left: 0; } .dot.r::after { left: 7px; right: calc(-1 * var(--arm)); }
   }
-  @media (prefers-reduced-motion: reduce) { .body > :global(picture > img), .under, .edge { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .body > :global(picture > img), .under, .edge { animation: none; } .plate:not(.ready) .edge { opacity: 0.55; } }
 </style>
+<script>
+  const here = (i: HTMLImageElement) => i.complete && i.naturalWidth ? Promise.resolve() : new Promise<void>((done) => i.addEventListener("load", () => done(), { once: true }));
+  document.querySelectorAll<HTMLElement>(".plate").forEach(async (plate) => {
+    const muscle = plate.querySelector<HTMLImageElement>(".body > picture > img")!, bone = plate.querySelector<HTMLImageElement>(".under img")!;
+    await here(muscle);
+    // A browser never fetches a lazy picture that is cut away to nothing, so the bone is asked for outright.
+    bone.loading = "eager"; await here(bone); plate.classList.add("ready");
+  });
+</script>
