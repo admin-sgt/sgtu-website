@@ -177,7 +177,7 @@ import { checks, journeyPath, priorities, shortlistMax } from "@/data/journeys/f
 
 <script>
   import { programmes, levels } from "@/data/programmes";
-  import { clusters, faculties, facultyUrl, live } from "@/data/site";
+  import { clusters, faculties, facultyUrl, programmeUrl } from "@/data/site";
   import { entryRoute, feeBySchool } from "@/data/journeys/future-students";
   import { loadAnswers, loadShortlist, saveShortlist, stateQuery } from "@/scripts/shortlist";
 
@@ -250,7 +250,7 @@ import { checks, journeyPath, priorities, shortlistMax } from "@/data/journeys/f
             row("Faculty", el("a", { href: facultyUrl(p.school), textContent: f.name })),
           ),
           el("p", { className: "dc-actions" },
-            el("a", { href: live(p.href), textContent: "Programme page" }),
+            el("a", { href: programmeUrl(p.href), textContent: "Programme page" }),
             remove,
           ),
         );

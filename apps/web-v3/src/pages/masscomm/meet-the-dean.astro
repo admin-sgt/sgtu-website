@@ -1,0 +1,63 @@
+---
+/** The dean: her portrait and profile, and her whole message on the teleprompter that quotes it on the home page. */
+import { Picture } from "astro:assets";
+import Faces from "@/masscomm/Faces.astro";
+import Crumbs from "@/masscomm/Crumbs.astro";
+import { DEAN, HOME, TEACHERS } from "@/masscomm/pages";
+import Shell from "@/masscomm/Shell.astro";
+import Head from "@/masscomm/Head.astro";
+import { team } from "@/masscomm/team";
+import photo from "@/media/masscomm/dean.png";
+const name = "Prof. (Dr.) Shammi Nagpal", role = "Dean, School of Emerging Media, Communication and Film Studies";
+/** From the official home page, "Message From Our Dean". */
+const message = [
+  "Welcome to the School of Emerging Media, Communication and Films at SGT University.",
+  "Media shapes how we understand the world. As technology evolves and new platforms emerge, the ability to communicate with clarity, creativity and integrity has never been more valuable.",
+  "Our School combines academic learning with practical experience to prepare students for careers in journalism, filmmaking, digital media, advertising, public relations, content creation and strategic communication. You will learn from experienced faculty, engage with the industry, and develop the confidence to question ideas, solve problems and tell stories that matter.",
+  "We encourage our students to think critically, communicate ethically and appreciate diverse perspectives. Through hands-on learning, research and creative practice, you will build the skills needed to succeed in a fast-changing media landscape while making a positive contribution to society.",
+  "My goal as Dean is to create an environment where talent is nurtured, ideas are welcomed and every student is encouraged to grow. I invite you to join us and become part of a community that is shaping the future of media and communication with purpose and responsibility.",
+  "I look forward to welcoming you to our School.",
+];
+/** From the official page about her. */
+const profile = [
+  "Dr. Shammi Nagpal is an accomplished academician, administrator, and communication professional with over three decades of distinguished experience in higher education. She holds a Ph.D. in English Literature and has served as Professor of English, making significant contributions to teaching, research, curriculum development, academic leadership, and institutional quality enhancement.",
+  "As the Dean of the Faculty of Humanities, Social Sciences & Liberal Arts and School of Emerging Media, Communication and Film Studies at SGT University, she is committed to fostering academic excellence, interdisciplinary learning, research innovation, and holistic student development in alignment with the vision of the National Education Policy (NEP) 2020. She actively promotes critical thinking, ethical leadership, creativity, and global perspectives among students.",
+  "Dr. Nagpal has held several important academic and administrative positions throughout her career and has played a key role in faculty development, accreditation processes, student engagement, and institutional governance. She has presented and published research in her areas of specialization and has been actively associated with academic, literary, and cultural initiatives.",
+  "In addition to her academic achievements, she served as a News Reader with Doordarshan for over sixteen years, an experience that strengthened her expertise in public communication, leadership, and professional engagement.",
+  "With a student-centric approach and a vision for transformative education, Dr. Shammi Nagpal continues to inspire learners and faculty alike while contributing to the advancement of humanities and liberal education through innovation, inclusivity, and academic excellence.",
+];
+const abs = (p: string) => new URL(p, Astro.site).href;
+const about = [{ "@type": "ProfilePage", url: abs(DEAN), mainEntity: { "@type": "Person", name: "Dr. Shammi Nagpal", jobTitle: role, image: abs(photo.src), worksFor: { "@id": `${abs(HOME)}#school` } } }];
+---
+<Shell title="Meet the Dean" name="Dean" description="Prof. (Dr.) Shammi Nagpal, Dean of the School of Emerging Media, Communication & Film Studies at SGT University: her message and profile, from English literature to sixteen years as a news reader." path={DEAN} photo={photo} about={about}>
+  <header class="mi-top mi-person">
+    <span class="mi-clap" aria-hidden="true"><i></i></span>
+    <div class="wrap-wide mi-person-in">
+      <span class="mi-focus"><Picture src={photo} alt="Dr. Shammi Nagpal at her desk" formats={["avif", "webp"]} widths={[320, 512]} sizes="(min-width: 48rem) 24rem, 80vw" quality={86} loading="eager" fetchpriority="high" /></span>
+      <div>
+        <Crumbs />
+        <h1>{name}</h1>
+        <p class="mi-lead">{role}</p>
+        <dl class="mi-facts"><div><dt>In higher education</dt><dd>30+ years</dd></div><div><dt>News Reader with Doordarshan</dt><dd>16+ years</dd></div></dl>
+      </div>
+    </div>
+  </header>
+  <section class="mi-sec mi-paper" aria-labelledby="message-title">
+    <div class="wrap-wide">
+      <Head id="message-title" title="A message from the dean." accent="dean." />
+      <div class="mi-prompt">{message.map((t) => <p>{t.split(" ").map((w) => <span class="lw">{w} </span>)}</p>)}</div>
+    </div>
+  </section>
+  <section class="mi-sec mi-white" aria-labelledby="profile-title">
+    <div class="wrap-wide">
+      <Head id="profile-title" title="Her profile." accent="profile." />
+      <div class="mi-prose mi-two">{profile.map((t) => <p>{t}</p>)}</div>
+    </div>
+  </section>
+  <nav class="mi-sec mi-paper" aria-labelledby="with-title">
+    <div class="wrap-wide">
+      <div class="mi-strip-head"><h2 id="with-title">Meet your <em>teachers.</em></h2><a class="mi-link" href={TEACHERS}>All teachers <span aria-hidden="true">→</span></a></div>
+      <Faces people={team.slice(0, 4)} />
+    </div>
+  </nav>
+</Shell>

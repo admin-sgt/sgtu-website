@@ -1,0 +1,46 @@
+---
+/** Everyone among the school's star alumni: their names in lights, and what five of them say about the school. */
+import { Picture } from "astro:assets";
+import { alumni } from "@/masscomm/content";
+import Head from "@/masscomm/Head.astro";
+import { ALUMNI } from "@/masscomm/pages";
+import Shell from "@/masscomm/Shell.astro";
+import Top from "@/masscomm/Top.astro";
+import studio from "@/media/masscomm/inner/clapper-studio.webp";
+/** The full words of those the home page quotes in one sentence (official home page, "Alumni Testimonials"). */
+const said: Record<string, string> = {
+  "Dikto Kare": "SMCF was the place where I discovered my voice. The faculty didn’t just teach—they mentored, guided, and believed in me. I’ll always carry their lessons, throughout my life.",
+  "Lokbhadra Singh": "My journey from classroom projects to real-time editing suites began here. The hands-on learning at SMCF gave me the confidence to work with industry professionals.",
+  "Mayank Upadhyay": "SMCF laid the foundation for my analytical thinking and creative problem-solving. Even in the corporate tech world, my communication skills give me a strong edge. The faculty’s mentorship and hands-on learning environment made all the difference. I’m proud to be an SMCF alumnus.",
+  "Swati Thakur": "What makes the School of Emerging Media, Communication and Film Studies special is the blend of discipline, creativity, and warmth. It gave me the right mix of theory and practice to step confidently into the media industry.",
+  "Mohit Yadav": "The supportive environment at SMCF turned my interest in photography into a career. The exposure we got here is unmatched! I miss those studio days, last-minute edits, and long discussions with mentors. SMCF was not just a place to study but to evolve.",
+};
+const quotes = alumni.filter((a) => said[a.name]);
+---
+<Shell title="Star alumni" name="Star alumni" description="Star alumni of the School of Emerging Media, Communication & Film Studies at SGT University: at Aaj Tak, Zee News, All India Radio, Republic Media Network, National Geographic and more." path={ALUMNI} photo={studio}>
+  <Top title="Star alumni" accent="alumni" text="Newsrooms, film sets, radio studios and media teams: where the school’s graduates work today." photo={{ src: studio, alt: "A clapperboard of SGT University in front of a camera and a presenter" }} />
+  <section class="mi-sec mi-paper" aria-labelledby="who-title">
+    <div class="wrap-wide">
+      <Head id="who-title" title="Now playing." accent="playing." />
+      <ul class="mi-stars">
+        {alumni.map((a) => (
+          <li>
+            <span class="mi-focus"><Picture src={a.photo} alt="" formats={["avif", "webp"]} widths={[160, 320].filter((w) => w <= a.photo.width)} sizes="10rem" quality={84} loading="lazy" /></span>
+            <h3>{a.name}</h3>
+            <p>{a.role}</p><p><b>{a.org}</b></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section class="mi-sec mi-white" aria-labelledby="said-title">
+    <div class="wrap-wide">
+      <Head id="said-title" title="In their own words." accent="words." />
+      <ul class="mi-said">
+        {quotes.map((a) => (
+          <li><figure><blockquote><p>{said[a.name]}</p></blockquote><figcaption><strong>{a.name}</strong>{a.role}, {a.org}</figcaption></figure></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Shell>

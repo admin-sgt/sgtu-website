@@ -6,6 +6,11 @@
 
 export const live = (path: string) => `https://sgtuniversity.ac.in${path}`;
 
+/** Schools whose programmes have their own pages in v3, at the live address without ".html". */
+const programmePages = ["masscomm"];
+/** A programme's page: ours if the school has them, otherwise the one on the live site. */
+export const programmeUrl = (path: string) => (programmePages.includes(path.split("/")[1]) ? path.replace(/\.html$/, "") : live(path));
+
 export const site = {
   name: "SGT University",
   fullName: "Shree Guru Gobind Singh Tricentenary University",

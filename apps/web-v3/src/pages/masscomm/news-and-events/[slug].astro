@@ -1,0 +1,38 @@
+---
+/** One story, with all its photographs. */
+import { Picture } from "astro:assets";
+import { articles, day } from "@/masscomm/articles";
+import Crumbs from "@/masscomm/Crumbs.astro";
+import { HOME, NEWS } from "@/masscomm/pages";
+import Shell from "@/masscomm/Shell.astro";
+import Strip from "@/masscomm/Strip.astro";
+export const getStaticPaths = () => articles.map((a, i) => ({ params: { slug: a.slug }, props: { a, newer: articles[i - 1], older: articles[i + 1] } }));
+const { a, newer, older } = Astro.props;
+const trail = [{ label: "News and events", href: NEWS }];
+const [photo, ...more] = a.photos;
+const first = a.body.find((b) => b.p)!.p!;
+const text = first.length > 155 ? `${first.slice(0, first.lastIndexOf(" ", 152))}…` : first;
+const about = [{ "@type": "NewsArticle", headline: a.title, datePublished: a.date, url: new URL(a.href, Astro.site).href, image: a.photos.map((p) => new URL(p.src.src, Astro.site).href), publisher: { "@id": `${new URL(HOME, Astro.site).href}#school` } }];
+const beside = [{ note: "Newer story", rel: "next", o: newer }, { note: "Older story", rel: "prev", o: older }].flatMap(({ o, ...r }) => (o ? [{ ...r, title: o.title, href: o.href, photo: o.photos[0].src, whole: o.photos[0].whole }] : []));
+const widths = (w: number, all: number[]) => all.filter((n) => n < w).concat(Math.min(w, 1800));
+---
+<Shell title={a.title} name={a.title} description={text} path={a.href} trail={trail} photo={photo.src} about={about}>
+  <article>
+    <header class="mi-top mi-story-top">
+      <span class="mi-clap" aria-hidden="true"><i></i></span>
+      <div class="wrap-wide">
+        <Crumbs trail={trail} />
+        <h1 data-long data-longer={a.title.length > 80 || undefined}>{a.title}</h1>
+        <p class="mi-lead"><time datetime={a.date}>{day(a.date)}</time></p>
+      </div>
+    </header>
+    <div class="mi-paper mi-story">
+      <div class="wrap-wide">
+        <figure class="mi-frame"><Picture src={photo.src} alt={photo.alt} formats={["avif", "webp"]} widths={widths(photo.src.width, [480, 800, 1200])} sizes="(min-width: 80rem) 70rem, 92vw" loading="eager" fetchpriority="high" /></figure>
+        <div class="mi-prose">{a.body.map((b) => (b.h ? <h2>{b.h}</h2> : b.li ? <ul>{b.li.map((l) => <li>{l}</li>)}</ul> : <p>{b.p}</p>))}</div>
+        {more.length > 0 && <ul class="mi-rushes" data-count={more.length} aria-label="More photographs">{more.map((m) => <li data-small={m.src.width < 700 || undefined}><Picture src={m.src} alt={m.alt} formats={["avif", "webp"]} widths={widths(m.src.width, [400, 800, 1200])} sizes="(min-width: 48rem) 45vw, 92vw" loading="lazy" /></li>)}</ul>}
+      </div>
+    </div>
+  </article>
+  <Strip title="More stories." accent="stories." items={beside} all={{ label: "All news and events", href: NEWS }} />
+</Shell>

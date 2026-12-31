@@ -1,0 +1,17 @@
+---
+/** The home page's sticky timeline. There it lists the parts of the page; here, the school's pages. */
+import Icon from "@/components/Icon.astro";
+import { site } from "@/data/site";
+import { HOME, pages } from "./pages";
+type Props = { path: string };
+const { path } = Astro.props;
+const items = pages.map((p) => ({ ...p, current: path === p.href ? ("page" as const) : path.startsWith(`${p.href}/`) || (p.of && path.startsWith(`${p.of}/`)) ? ("true" as const) : undefined }));
+---
+<nav class="mi-bar" aria-label="SMCF pages" data-bar>
+  <div class="wrap-wide mi-bar-in">
+    <a class="mi-brand" href={HOME} aria-label="SMCF home page">SMCF</a>
+    <ul>{items.map((i) => <li><a href={i.href} aria-current={i.current}>{i.label}</a></li>)}</ul>
+    <a class="mi-apply" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={16} /></a>
+  </div>
+  <span class="mi-run" aria-hidden="true"></span>
+</nav>

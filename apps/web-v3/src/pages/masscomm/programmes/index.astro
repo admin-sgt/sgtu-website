@@ -1,0 +1,63 @@
+---
+/** All programmes on the timeline of an editing suite: each is a clip, as long as the programme. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { scholarshipPolicyUrl } from "@/data/admissions";
+import { live } from "@/data/site";
+import { PROGRAMMES } from "@/masscomm/pages";
+import { levels, programmePages } from "@/masscomm/programmes";
+import Shell from "@/masscomm/Shell.astro";
+import Top from "@/masscomm/Top.astro";
+import museum from "@/media/masscomm/inner/media-museum.jpg";
+/** Lengths in half semesters, for the clip's class. */
+const units = (n: number) => n * 2;
+const long = levels.filter((l) => l.id !== "short"), short = levels.find((l) => l.id === "short")!;
+/** How many times a clip shows its picture: once a year. */
+const frames = (span?: [number, number]) => Array.from({ length: (span?.[1] ?? 8) / 2 });
+const about = [{ "@type": "ItemList", itemListElement: programmePages.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title, url: new URL(p.path, Astro.site).href })) }];
+---
+<Shell title="Programmes" name="Programmes" description="The eight programmes of the School of Emerging Media, Communication & Film Studies at SGT University, Gurugram: BA, MA, Ph.D. and five certificates, with duration, fee and eligibility." path={PROGRAMMES} photo={museum} about={about}>
+  <Top title="All programmes" accent="programmes" text="Eight programmes, from a three-month certificate to a Ph.D." photo={{ src: museum, alt: "Students at work in the Media Museum of the school" }} />
+  <div class="mi-sec mi-paper">
+    <div class="wrap-wide mi-time">
+      <div class="mi-ruler" aria-hidden="true"><span></span><ol>{[1, 2, 3, 4].map((y) => <li>Year {y}</li>)}</ol></div>
+      {long.map((l) => (
+        <section aria-labelledby={`level-${l.id}`}>
+          <h2 id={`level-${l.id}`}>{l.title}</h2>
+          <ul>
+            {l.items.map((p) => (
+              <li class="mi-track">
+                <div class="mi-track-text">
+                  <h3><a href={p.path}>{p.title}</a></h3>
+                  <p><b>{p.duration}</b></p>
+                  {p.short.map(([k, v]) => <p>{k}: {v}</p>)}
+                  {p.specialisations && <p>Specialisations: {p.specialisations.join(", ")}</p>}
+                </div>
+                <div class="mi-lane" aria-hidden="true">
+                  <span class="mi-clip" data-from={p.span ? units(p.span[0]) : "open"} data-to={p.span ? units(p.span[1]) : "open"}>
+                    {frames(p.span).map(() => <Picture src={p.photo} alt="" formats={["avif", "webp"]} widths={[400, 800]} sizes="(min-width: 64rem) 17vw, 90vw" loading="lazy" />)}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <section aria-labelledby="level-short">
+        <h2 id="level-short">{short.title}</h2>
+        <ul class="mi-shorts">
+          {short.items.map((p) => (
+            <li class="mi-track">
+              <Picture src={p.photo} alt="" formats={["avif", "webp"]} widths={[400, 800]} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 90vw" loading="lazy" />
+              <div class="mi-track-text"><h3><a href={p.path}>{p.title}</a></h3><p><b>{p.duration}</b></p>{p.short.map(([k, v]) => <p>{k}: {v}</p>)}</div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p class="mi-cta">
+        <a class="mi-cue mi-cue-light" href={live("/assets/docs/fees/mass-communication.pdf")}>Fees (PDF) <Icon name="download" size={18} /></a>
+        <a class="mi-link" href={scholarshipPolicyUrl}>Scholarship policy (PDF) <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </div>
+</Shell>

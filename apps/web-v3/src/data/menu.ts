@@ -220,9 +220,9 @@ const news = {
   nursing: { title: "School of Nursing wins at the ICC National Nursing Excellence Awards 2026", href: u("/nursing/news-and-events/winner-at-the-icc-national-nursing-excellence-awards-2026"), tag: "Achievement", image: nursingAward, alt: "School of Nursing team receiving the ICC award" },
   impact: { title: "61st in the world for Good Health in the THE Impact Rankings 2026", href: u("/life-at-sgt/blogs/sgt-university-ranked-among-the-worlds-top-universities-in-the-impact-rankings-2026.html"), tag: "Achievement", image: medical, alt: "Medical students attending to a patient on the ward" },
   womenastic: { title: "Alumni start-up Womenastic named among India's top six at UNDP Youth Co 2026", href: u("/life-at-sgt/news-and-events/womenastic-top-6-startup-undp-2026"), tag: "Alumni", image: womenastic, alt: "The Womenastic founders" },
-  air: { title: "Media students explore professional broadcasting at All India Radio", href: u("/masscomm/news-and-events/smcf-students-explore-professional-broadcasting-all-india-radio"), tag: "Event", image: airVisit, alt: "Students at All India Radio, New Delhi" },
+  air: { title: "Media students explore professional broadcasting at All India Radio", href: "/masscomm/news-and-events/smcf-students-explore-professional-broadcasting-all-india-radio", tag: "Event", image: airVisit, alt: "Students at All India Radio, New Delhi" },
   engineers: { title: "Engineers' Day 2026", href: u("/engineering/news-and-events/engineers-day-2026"), tag: "Event", image: engineersDay, alt: "Engineers' Day 2026 at SGT University" },
-  museo: { title: "Media students meet Museo Camera founder Aditya Arya", href: u("/masscomm/news-and-events/experiential-learning-smcf-students-museo-camera-aditya-arya"), tag: "Event", image: museo, alt: "Students at the Museo Camera museum" },
+  museo: { title: "Media students meet Museo Camera founder Aditya Arya", href: "/masscomm/news-and-events/experiential-learning-smcf-students-museo-camera-aditya-arya", tag: "Event", image: museo, alt: "Students at the Museo Camera museum" },
 } satisfies Record<string, Card>;
 
 export const storySections: StorySection[] = [

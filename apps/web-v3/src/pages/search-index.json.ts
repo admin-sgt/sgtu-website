@@ -4,7 +4,7 @@
  */
 import type { APIRoute } from "astro";
 import { azIndex, storySections } from "@/data/menu";
-import { clusters, faculties, facultyUrl, figures, footer, impact, live, site } from "@/data/site";
+import { clusters, faculties, facultyUrl, figures, footer, impact, programmeUrl, site } from "@/data/site";
 import { levels, programmes } from "@/data/programmes";
 
 const clusterLabel = Object.fromEntries(clusters.map((c) => [c.id, c.label]));
@@ -45,7 +45,7 @@ export const GET: APIRoute = () => {
       duration: p.duration,
       faculty: facultyName[p.school],
       ...(p.specialisations ? { specialisations: p.specialisations } : {}),
-      url: live(p.href),
+      url: programmeUrl(p.href),
     })),
     pages: unique.map((p) => ({ title: p.label, url: p.href })),
   };

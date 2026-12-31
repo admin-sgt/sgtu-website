@@ -6,7 +6,32 @@
  */
 const all = (base: string, names: string[], to: string) => Object.fromEntries(names.map((n) => [`${base}/${n}`, to]));
 
+/** The School of Emerging Media, Communication & Film Studies. */
+const masscomm: Record<string, string> = {
+  // The English degrees now belong to the Faculty of Humanities, Social Sciences & Liberal Arts.
+  "/masscomm/programmes/ba-hons-in-english": "/hsla",
+  "/masscomm/programmes/master-in-english": "/hsla",
+  "/masscomm/programmes/phd-in-english": "/hsla",
+  "/masscomm/programmes/ba-in-english": "/hsla",
+  // Addresses the official pages link to, but which do not open there.
+  "/masscomm/programmes/ba-in-journalism-and-mass-communication-bjmc-bjmc": "/masscomm/programmes/ba-in-journalism-and-mass-communication-bjmc",
+  "/masscomm/programmes/star-alumni": "/masscomm/star-alumni",
+  "/masscomm/professors/mr-virendra-kumar": "/masscomm/professors/dr-virendra-kumar",
+  "/masscomm/sgtu-about-masscommunication": "/masscomm/about",
+  "/masscomm/department": "/masscomm/about",
+  "/masscomm/news-and-events/SMCF-and-acic-celebrate-world-entrepreneurs-day-at-sgt-university": "/masscomm/news-and-events",
+  "/masscomm/news-and-events/SMCF-hosts-alumni-talk": "/masscomm/news-and-events/fmmt-hosts-alumni-talk",
+  "/masscomm/news-and-events/SMCF-hosts-5-day-workshop-with-renowned-editor-kalpana-sharma": "/masscomm/news-and-events/fmmt-hosts-5-day-workshop-with-renowned-editor-kalpana-sharma",
+  "/masscomm/news-and-events/SMCF-hosts-workshop-on-radio-broadcasting-production": "/masscomm/news-and-events/fmmt-hosts-workshop-on-radio-broadcasting-production",
+  "/masscomm/news-and-events/SMCF-students-explore-amrit-udyan-through-the-lens": "/masscomm/news-and-events/fmmt-students-explore-amrit-udyan-through-the-lens",
+  "/masscomm/news-and-events/SMCF-students-experience-the-thrill-of-live-broadcasting-at-akashvani": "/masscomm/news-and-events/fmmt-students-experience-the-thrill-of-live-broadcasting-at-akashvani",
+  "/masscomm/news-and-events/SMCF-students-of-sgt-university-participate-in-2nd-sustainable-agriculture-summit-and-awards-2025": "/masscomm/news-and-events/fmmt-students-of-sgt-university-participate-in-2nd-sustainable-agriculture-summit-and-awards-2025",
+  "/masscomm/news-and-events/gsss-budhera-students-experience-real-world-journalism-at-the-SMCF": "/masscomm/news-and-events/gsss-budhera-students-experience-real-world-journalism-at-the-fmmt",
+};
+
 export const redirects: Record<string, string> = {
+  ...masscomm,
+
   // The deans have a second page there, as teachers.
   "/fashion/professors/dr-sukhvir-singh": "/fashion/meet-the-dean",
   "/cm/professors/dr-birajit-mohanty": "/cm/meet-the-dean",
