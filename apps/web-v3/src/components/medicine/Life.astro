@@ -2,7 +2,7 @@
 /**
  * News, events and student life as films on a viewing box, the lit panel on which doctors read X-rays. The photographs hang from its rail,
  * three at a time and all the same size, with date and title exposed on the film's own edge. Those
- * in view are in full colour; one that is coming in or going out is still in the blue of an X-ray. On a wide screen the page's own scroll carries the row along; it can be moved by
+ * in view are in full colour; one that is coming in or going out is still in the blue of an X-ray. The row goes by itself, without end; it can be moved by
  * hand, wheel or keyboard at any time. A film opens with its poster, the other pictures and the whole report. The other reports are listed
  * below. Without the script every film leads to the report's own page.
  */
@@ -22,7 +22,7 @@ const whole = async (s: Story) => ({ ...s, day: day.format(new Date(s.date)), pa
 const all = await Promise.all(stories.map(whole)), row = all.filter((s) => s.row).sort((a, z) => a.row! - z.row!), rest = all.filter((s) => !s.row);
 ---
 <div class="life" data-life>
-  <div class="life-pin" data-life-pin>
+  <div class="life-pin">
     <header class="in life-head">
       <h2 id={`${b.id}-title`}>{b.title}</h2>
       <div class="life-go"><button type="button" data-life-go="-1" aria-label="Earlier photographs in the row" hidden><svg viewBox="0 0 48 16" width="48" height="16" aria-hidden="true"><path d="M47 8H2M9 1 2 8l7 7" /></svg></button><button type="button" data-life-go="1" aria-label="Further photographs in the row" hidden><svg viewBox="0 0 48 16" width="48" height="16" aria-hidden="true"><path d="M1 8h45M39 1l7 7-7 7" /></svg></button></div>

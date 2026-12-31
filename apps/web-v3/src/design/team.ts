@@ -23,7 +23,7 @@ export const team: Member[] = people.flatMap((p) => {
   if (!d) return [];
   const dean = p.role.includes("Dean") && !p.role.includes("Associate");
   return [{
-    ...d, role: p.role, dean, href: dean ? "/design/meet-the-dean" : `/design/professors/${d.slug}`,
+    ...d, role: p.role, dean, href: dean ? "/fashion/meet-the-dean" : `/fashion/professors/${d.slug}`,
     photo: (p.photo as Photo).src as ImageMetadata, cut: cuts[`../media/schools/design/teachers/cut/${fileOf(p.name)}.webp`]?.default,
   }];
 });

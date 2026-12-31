@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config";
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
+import { redirects } from "./src/data/redirects.ts";
 import schoolSitemaps from "./integrations/school-sitemaps.mjs";
 
 // SGT University website, version 3. Built fresh on the shared design-system
@@ -24,6 +25,7 @@ const cms = STRAPI_URL ? new URL(STRAPI_URL) : null;
 export default defineConfig({
   site: "https://sgtuniversity.ac.in",
   trailingSlash: "never",
+  redirects,
   integrations: [schoolSitemaps()],
   build: {
     format: "file",

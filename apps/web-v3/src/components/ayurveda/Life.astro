@@ -1,8 +1,7 @@
 ---
 /**
- * News, events and student life: one row of photographs, three at a time, all the same size. On a wide screen the page's
- * own scroll carries the row along for its first dozen; it can be moved by hand, wheel or keyboard at any time, to the last of
- * the 33. A photograph opens with its poster or further pictures and the whole report. Without the script it leads to the report's own page.
+ * News, events and student life: one row of photographs, three at a time, all the same size. It goes by
+ * itself, without end; it can be moved by hand, wheel or keyboard at any time. A photograph opens with its poster or further pictures and the whole report. Without the script it leads to the report's own page.
  */
 import { here } from "@/ayurveda/pages";
 import { getImage } from "astro:assets";
@@ -21,7 +20,7 @@ const row = await Promise.all(stories.map(async (s) => ({ ...s, day: day.format(
 const sets = await Promise.all(albums.map(async (a) => ({ ...a, pictures: await whole("photos", a.photos) })));
 ---
 <div class="life" data-life>
-  <div class="life-pin" data-life-pin>
+  <div class="life-pin">
     <div class="ground" aria-hidden="true"><span class="ground-shade"></span></div>
     <header class="in life-head">
       <h2 id={`${b.id}-title`}>{b.title}</h2>

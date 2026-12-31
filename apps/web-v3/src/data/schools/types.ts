@@ -77,7 +77,7 @@ export type ChapterItem = {
 };
 export type ChaptersBlock = BlockBase & { kind: "chapters"; items: ChapterItem[] };
 
-/** A grid of cards: centres, labs, clubs, research themes. `more` is further photos of the same thing, shown on /business only. */
+/** A grid of cards: centres, labs, clubs, research themes. `more` is further photos of the same thing, shown on /cm only. */
 export type CardItem = { icon?: string; title: string; text: string; meta?: string; href?: string; hue?: Hue; photo?: Photo; more?: Photo[] };
 export type CardsBlock = BlockBase & { kind: "cards"; items: CardItem[]; links?: Link[]; layout?: "grid" | "compact" };
 

@@ -1,4 +1,4 @@
-/** What /naturopathy and its inner pages both need: finding things, and what is laid out once. */
+/** What /fnys and its inner pages both need: finding things, and what is laid out once. */
 export const root = document.querySelector<HTMLElement>(".nat")!;
 export const all = <T extends Element = HTMLElement>(q: string, from: ParentNode = root) => [...from.querySelectorAll<T>(q)];
 export const one = <T extends Element = HTMLElement>(q: string, from: ParentNode = root) => from.querySelector<T>(q);

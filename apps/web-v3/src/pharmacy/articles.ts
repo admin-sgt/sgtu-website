@@ -27,7 +27,7 @@ export const articles: Article[] = items.map((n) => {
   if (!t) throw new Error(`No text for ${page}`);
   const body = t.body.map(set), photo = local(n.photo!);
   return {
-    slug: t.slug, page, href: `${NEWS}/${t.slug}`, title: typeset(n.title), date: n.date, tag: n.tag ?? "Event", photo: photo.src as ImageMetadata, alt: photo.alt,
+    slug: t.slug, page, href: `${NEWS}/${page.replace(/\.html$/, "")}`, title: typeset(n.title), date: n.date, tag: n.tag ?? "Event", photo: photo.src as ImageMetadata, alt: photo.alt,
     more: (morePhotos[page] ?? []).flatMap((f) => media("stories", f) ?? []), body, first: body.find((b) => b.p)?.p ?? "",
   };
 });

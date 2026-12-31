@@ -12,6 +12,8 @@ import { LETTERS } from "./letters";
 type Props = { own?: boolean };
 const { own = false } = Astro.props, Title = own ? "h1" : "h2";
 const letters = await Promise.all(LETTERS.map(async (l) => ({ ...l, src: (await getImage({ src: media(`nature/${l.of}.webp`), width: 1100, height: 550, format: "webp", quality: 78 })).src })));
+/** What fills a letter until its picture is there: the picture's own average colour. */
+const TONES = { water: "#509692", leaf: "#6e9843", light: "#88766a", earth: "#85634c" } as Record<string, string>;
 const group = media("photos/students-cut.webp"), people = await getImage({ src: group, width: group.width, height: group.height, format: "webp", quality: 88 });
 ---
 <div class="bnys">
@@ -19,7 +21,7 @@ const group = media("photos/students-cut.webp"), people = await getImage({ src: 
     {letters.map((l, i) => (
       <>
         <clipPath id={`bnys-${i}`}><path transform={`translate(${l.x} 675) scale(1 -1)`} d={l.d} /></clipPath>
-        <g clip-path={`url(#bnys-${i})`}><image href={l.src} x={l.x} y="0" width={l.width} height="690" preserveAspectRatio={l.at} /></g>
+        <g clip-path={`url(#bnys-${i})`}><rect x={l.x} y="0" width={l.width} height="690" fill={TONES[l.of]} /><image {...(own ? { href: l.src } : { "data-href": l.src })} x={l.x} y="0" width={l.width} height="690" preserveAspectRatio={l.at} /></g>
       </>
     ))}
   </svg>

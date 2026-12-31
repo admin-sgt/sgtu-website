@@ -1,6 +1,8 @@
 /** Behaviour for the Faculty of Pharmacy page. Everything here improves a page that already works without it. */
 import * as forms from "./formations";
 import type { Molecule } from "./molecule";
+import { weak } from "@/scripts/connection";
+import { marquee } from "@/scripts/marquee";
 export const $ = <T extends Element = HTMLElement>(q: string, from: ParentNode = document) => from.querySelector<T>(q);
 export const all = <T extends Element = HTMLElement>(q: string, from: ParentNode = document) => [...from.querySelectorAll<T>(q)];
 /** Runs once, when an element is within `margin` of the screen. */
@@ -20,7 +22,7 @@ $(".phm")?.setAttribute("data-scripted", "");
 /** Asked before the 3D engine is fetched, so nobody downloads what they will not see. */
 let drawable: boolean | undefined;
 const canDraw = () => (drawable ??= (() => {
-  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return false;
+  if (weak()) return false;
   // Without a graphics chip the glass would crawl; the stills look the same.
   const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   gl?.getExtension("WEBGL_lose_context")?.loseContext();
@@ -90,6 +92,8 @@ if (hero && scene && !calm.matches) spare(async () => {
 /** Pictures off to the side are not fetched by the browser on its own; these are, once they are two screens away. */
 const fetchAll = (row: Element) => near(row, "200% 0px", () => all<HTMLImageElement>("img", row).forEach((i) => { i.loading = "eager"; }));
 all("[data-belt], [data-facts]").forEach(fetchAll);
+/* The companies set off when they are first seen, so that the largest, which come first, have not gone by already. */
+all(".chain[data-belt] > .chain-run").forEach((run) => { run.style.animationPlayState = "paused"; near(run.parentElement!, "0px", () => { run.style.animationPlayState = ""; }); });
 /* A row that moves stands still while a link in it has the focus, and first brings that link into view. */
 all("[data-belt]").forEach((row) => row.addEventListener("focusin", (e) => {
   const link = e.target as HTMLElement, run = row.firstElementChild!, going = run.getAnimations()[0], time = going?.effect?.getComputedTiming().duration;
@@ -143,61 +147,39 @@ all("[data-slides]").forEach((frame, n) => {
   }, TURN), (n % 3) * 700);
 });
 
-/* 5. Student life: the row is the browser's own scrolling. With a mouse or a trackpad it stands on the screen while the page is scrolled, and
-   goes by as far as that has got; the same condition is in the styles. The rod under it shows how far along it is, and its ball can be pulled. */
+/* 5. Student life: the wall goes by itself, without end (scripts/marquee.ts). The rod under it shows how far along it is, and its ball can be pulled. */
 const life = $("[data-life]");
 if (life) {
-  const row = $("[data-life-row]", life)!, items = all("li", row), track = $("[data-life-track]", life)!, marks = all<HTMLAnchorElement>("a", track), buttons = all<HTMLButtonElement>("[data-life-go]", life);
+  const row = $("[data-life-row]", life)!, wall = $("ul", row)!, items = all("li", wall), track = $("[data-life-track]", life)!, marks = all<HTMLAnchorElement>("a", track), buttons = all<HTMLButtonElement>("[data-life-go]", life);
+  const starts = marks.map((a) => document.getElementById(a.hash.slice(1))!);
   fetchAll(row);
-  let frame = 0;
-  const travel = () => Math.max(1, row.scrollWidth - row.clientWidth);
   /** Within its frame each photograph moves a little against the row, as things do that are further away. */
-  const views = all("img", row).map((img) => ({ img, li: img.closest("li")!, at: 0 }));
-  /** Where a year begins, from 0 to 1; the first one at the very start. */
-  const from = (a: HTMLAnchorElement, i: number) => (i ? clamp((document.getElementById(a.hash.slice(1))!.offsetLeft - items[0].offsetLeft) / travel()) : 0);
-  const pin = $("[data-life-pin]", life)!, stay = $("[data-life-stay]", life)!, pinned = matchMedia("(min-width: 64rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-  /** The first and the last photograph stand still for a moment: this much of the way, at each end. */
-  const REST = 0.04;
-  /** Where on the page the row begins to go, and over how many pixels of scrolling it does. */
-  const way = () => ({ from: pin.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(stay).top), over: Math.max(1, pin.offsetHeight - stay.offsetHeight) });
-  const go = (x: number, smooth = true) => {
-    const behavior = smooth && !calm.matches ? "smooth" : "instant";
-    if (!pinned.matches) return row.scrollTo({ left: x, behavior });
-    const w = way(); scrollTo({ top: w.from + (REST + clamp(x / travel()) * (1 - 2 * REST)) * w.over, behavior });
-  };
-  let easing = 0, then = 0, at = 0;
-  const wanted = () => { const w = way(); return clamp(((scrollY - w.from) / w.over - REST) / (1 - 2 * REST)) * travel(); };
-  /** Follows the page softly, so that the steps of a mouse wheel do not show. */
-  const follow = (now: number) => {
-    easing = 0; if (!pinned.matches) return;
-    const to = wanted(); at += (to - at) * (1 - Math.exp(-Math.min(64, now - then) / 90)); then = now;
-    if (Math.abs(to - at) < 0.6) at = to; else easing = requestAnimationFrame(follow);
-    row.scrollLeft = at;
-  };
-  const along = () => { if (pinned.matches && !easing) { then = performance.now() - 16; easing = requestAnimationFrame(follow); } };
-  addEventListener("scroll", along, { passive: true });
-  pinned.addEventListener("change", along);
-  // A sideways push on a trackpad moves the page by as much, so the two never part.
-  row.addEventListener("wheel", (e) => { if (!pinned.matches || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); scrollBy({ top: (e.deltaX * way().over) / travel(), behavior: "instant" }); }, { passive: false });
-  row.addEventListener("focusin", (e) => { const one = (e.target as Element).closest("li"); if (one && pinned.matches && (e.target as Element).matches(":focus-visible")) go(one.offsetLeft - items[0].offsetLeft); });
-  const paint = () => {
-    frame = 0;
-    const x = row.scrollLeft, t = clamp(x / travel()), now = marks.findLastIndex((a, i) => from(a, i) <= t + 0.01);
-    track.style.setProperty("--t", t.toFixed(4));
-    marks.forEach((a, i) => (i === now ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-    spent(buttons[0], x < 4); spent(buttons[1], x > travel() - 4);
-    if (pinned.matches) for (const v of views) v.img.style.setProperty("--p", clamp((v.at - x) / row.clientWidth, -1, 1).toFixed(3));
-  };
-  const lay = () => { for (const v of views) v.at = v.li.offsetLeft + v.li.offsetWidth / 2 - row.clientWidth / 2;  marks.forEach((a, i) => a.parentElement!.style.setProperty("--at", from(a, i).toFixed(4))); paint(); };
+  let views: { img: HTMLImageElement; at: number; p: number }[] = [], from: number[] = [], across = 1, along = 1;
+  const goes = marquee(row, wall, {
+    laid: () => {
+      across = row.clientWidth; along = Math.max(1, goes.live ? goes.round : row.scrollWidth - across);
+      const edge = wall.getBoundingClientRect().left;
+      views = all<HTMLImageElement>("img", wall).map((img) => { const r = img.closest("li")!.getBoundingClientRect(); return { img, at: r.left - edge + r.width / 2 - across / 2, p: 9 }; });
+      /** Where a year begins, from 0 to 1; the first one at the very start. */
+      from = starts.map((li, i) => (i ? clamp((li.offsetLeft - items[0].offsetLeft) / along) : 0));
+      marks.forEach((a, i) => a.parentElement!.style.setProperty("--at", from[i].toFixed(4)));
+    },
+    moved: (x) => {
+      const t = clamp((goes.live ? x % along : x) / along), now = from.findLastIndex((f) => f <= t + 0.01);
+      track.style.setProperty("--t", t.toFixed(4));
+      marks.forEach((a, i) => { if (a.hasAttribute("aria-current") !== (i === now)) i === now ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); });
+      if (!goes.live) { spent(buttons[0], x < 4); spent(buttons[1], x > along - 4); return; }
+      for (const v of views) { const p = clamp((v.at - x) / across, -1, 1); if (p !== v.p) { v.p = p; v.img.style.setProperty("--p", p.toFixed(3)); } }
+    },
+  });
   track.hidden = false; buttons.forEach((b) => { b.hidden = false; });
-  new ResizeObserver(() => { lay(); along(); }).observe(row); lay(); along();
-  row.addEventListener("scroll", () => { frame ||= requestAnimationFrame(paint); }, { passive: true });
-  buttons.forEach((b) => b.addEventListener("click", () => { if (!isSpent(b)) go(clamp(row.scrollLeft + +b.dataset.lifeGo! * row.clientWidth * 0.7, 0, travel())); }));
-  marks.forEach((a, i) => a.addEventListener("click", (e) => { e.preventDefault(); go(from(a, i) * travel()); }));
-  const pulled = (e: PointerEvent) => { const r = track.getBoundingClientRect(); return clamp((e.clientX - r.left - 14) / (r.width - 28)) * travel(); };
-  track.addEventListener("pointerdown", (e) => { if (e.button || (e.target as Element).closest("a")) return; track.setPointerCapture(e.pointerId); row.dataset.pulled = ""; go(pulled(e)); });
-  track.addEventListener("pointermove", (e) => { if (track.hasPointerCapture(e.pointerId)) go(pulled(e), false); });
-  for (const end of ["pointerup", "pointercancel"] as const) track.addEventListener(end, () => { delete row.dataset.pulled; });
+  goes.start();
+  buttons.forEach((b) => b.addEventListener("click", () => { if (goes.live || !isSpent(b)) goes.by(+b.dataset.lifeGo! * row.clientWidth * 0.7); }));
+  marks.forEach((a, i) => a.addEventListener("click", (e) => { e.preventDefault(); goes.to(from[i] * along); }));
+  const pulled = (e: PointerEvent) => { const r = track.getBoundingClientRect(); return clamp((e.clientX - r.left - 14) / (r.width - 28)) * (along - 1); };
+  track.addEventListener("pointerdown", (e) => { if (e.button || (e.target as Element).closest("a")) return; track.setPointerCapture(e.pointerId); row.dataset.pulled = ""; goes.hand(true); goes.to(pulled(e)); });
+  track.addEventListener("pointermove", (e) => { if (track.hasPointerCapture(e.pointerId)) goes.to(pulled(e), false); });
+  for (const end of ["pointerup", "pointercancel"] as const) track.addEventListener(end, () => { delete row.dataset.pulled; goes.hand(false); });
 
   /* A story opens here, with all of its photographs; the link to its own page stays in it. */
   const viewer = $<HTMLDialogElement>("[data-viewer]")!, img = $<HTMLImageElement>("[data-viewer-img]", viewer)!, count = $("[data-viewer-count]", viewer)!, ways = $("[data-viewer-ways]", viewer)!, repeat = $<HTMLAnchorElement>("[data-viewer-again]", viewer)!;

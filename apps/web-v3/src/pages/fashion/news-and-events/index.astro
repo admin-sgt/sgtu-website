@@ -1,0 +1,29 @@
+---
+/** Every event, one year at a time (inner.ts). */
+import { Picture } from "astro:assets";
+import Shell from "@/design/Shell.astro";
+import Top from "@/design/Top.astro";
+import { articles, day } from "@/design/articles";
+const years = [...new Set(articles.map((a) => a.date.slice(0, 4)))].map((y) => ({ y, items: articles.filter((a) => a.date.startsWith(y)) }));
+---
+<Shell title="News and events" name="News and events" description="Fashion shows, workshops, expert sessions and field visits at the School of Design, SGT University, Gurugram." path="/fashion/news-and-events" photo={articles[0].photo!} act="show">
+  <Top title="Lately at the school" text="Fashion shows, workshops, expert sessions and visits to mills, fairs and museums." />
+  <div class="wrap-wide years" data-years>
+    <ul class="study-levels" aria-label="Year">{years.map(({ y }) => <li><a href={`#y${y}`}>{y}</a></li>)}</ul>
+    {years.map(({ y, items }, k) => (
+      <section id={`y${y}`} aria-label={y}>
+        <ul class="stories">
+          {items.map((a, i) => (
+            <li>
+              <a href={a.href}>
+                {a.photo && <Picture src={a.photo} class={a.poster ? "poster" : undefined} alt="" formats={["avif", "webp"]} widths={[360, 560, 900].filter((w) => w <= Math.max(360, a.photo!.width))} sizes={i < 2 ? "(min-width: 64rem) 46vw, 92vw" : "(min-width: 64rem) 23vw, (min-width: 40rem) 46vw, 92vw"} loading={k || i > 1 ? "lazy" : "eager"} />}
+                <time datetime={a.date}>{day(a.date)}</time>
+                <strong>{a.title}</strong>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Shell>

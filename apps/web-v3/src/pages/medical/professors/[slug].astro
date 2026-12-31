@@ -1,0 +1,8 @@
+---
+/** The teachers, each with a page of their own; the Dean's is /medical/meet-the-dean. */
+import Profile from "@/medicine/Profile.astro";
+import { team } from "@/medicine/team";
+export const getStaticPaths = () => team.filter((m) => !m.dean).map((person) => ({ params: { slug: person.href.split("/").pop()! }, props: { person } }));
+const { person } = Astro.props;
+---
+<Profile person={person} />

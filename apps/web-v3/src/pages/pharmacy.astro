@@ -11,11 +11,12 @@
  *
  * Styles are all under .phm in styles/school-pharmacy.css; where the pictures and the logos come from is in
  * data/schools/README.md. One bar shows at a time: the masthead scrolls away and the faculty's bar stays, as on
- * /design and /business.
+ * /fashion and /cm.
  */
 import Base from "@/layouts/Base.astro";
 import "@/styles/school-pharmacy.css";
 import Hero from "@/components/pharmacy/Hero.astro";
+import Standing from "@/components/standing/Standing.astro";
 import Companies from "@/components/pharmacy/Companies.astro";
 import Bar from "@/components/pharmacy/Bar.astro";
 import About from "@/components/pharmacy/About.astro";
@@ -57,6 +58,7 @@ const about = {
   {[head, sans].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
   <div class="phm" id="top">
     <Hero school={school} studyId={study?.id ?? "programmes"} />
+    <Standing school="pharmacy" />
     {careers && <Companies block={careers} />}
     <Bar school={school} blocks={blocks.map((b) => b.block)} />
     {blocks.map(({ C, block, more, photo }) => <section id={block.id} class={`part p-${block.id}`} aria-labelledby={`${block.id}-title`}><C block={block} more={more} photo={photo} /></section>)}

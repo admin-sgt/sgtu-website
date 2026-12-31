@@ -4,7 +4,7 @@
  * every page that shows one.
  */
 import type { Bodily } from "@/data/schools/medicine-details";
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import { model } from "./content";
 type Props = { of: Bodily; eager?: boolean };
 const { of: d, eager } = Astro.props;
@@ -22,7 +22,7 @@ function named(d: Bodily) {
 const names = named(d);
 ---
 <figure class="organ">
-  <Image src={model("organs", d.id)} alt={d.organ} widths={[440, 660, 900]} sizes="(min-width: 64rem) 30rem, 92vw" quality={88} loading={eager ? "eager" : "lazy"} />
+  <Picture src={model("organs", d.id)} alt={d.organ} widths={[440, 660, 900]} sizes="(min-width: 64rem) 30rem, 92vw" quality={68} formats={["avif"]} fallbackFormat="webp" loading={eager ? "eager" : "lazy"} />
   <svg viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true">{names.map((m) => { const from = m.right ? STAGE.w : 0, turn = m.right ? STAGE.w - 132 : 132, path = `M${from} ${m.at.toFixed(1)}H${m.right ? Math.max(turn, m.x + 14).toFixed(1) : Math.min(turn, m.x - 14).toFixed(1)}L${m.x.toFixed(1)} ${m.y.toFixed(1)}`; return <><path class="under" d={path} /><path d={path} /><circle cx={m.x.toFixed(1)} cy={m.y.toFixed(1)} r="4.5" /></>; })}</svg>
   <figcaption>{names.map((m) => <span class={m.right ? "right" : "left"} style={`--y:${(m.at / STAGE.h).toFixed(4)}`}>{m.text}</span>)}</figcaption>
 </figure>

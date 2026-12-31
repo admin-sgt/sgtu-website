@@ -16,7 +16,7 @@ export type Article = { slug: string; href: string; title: string; date: string;
 const files = import.meta.glob<{ default: ImageMetadata }>("../media/schools/design/events/more/*.webp", { eager: true });
 const text = texts as Record<string, { body: Part[]; photos: string[] }>;
 
-/** The live site's own name for the page. One ends in Hindi letters; those are left off. */
+/** The live site's own name for the page. One ends in Hindi letters; those are left off here, not in its address. */
 export const slugOf = (href: string) => decodeURIComponent(href).split("/").pop()!.replace(/\.html$/, "").replace(/-[^\x00-\x7F]+$/, "");
 export const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -24,7 +24,7 @@ export const articles: Article[] = [...events].sort((a, b) => b.date.localeCompa
   const slug = slugOf(e.href), t = text[slug];
   if (!t) return [];
   return [{
-    slug, href: `/design/news-and-events/${slug}`, title: e.title, date: e.date, tag: e.tag, photo: e.photo?.src as ImageMetadata | undefined,
+    slug, href: `/fashion/news-and-events/${encodeURI(decodeURI(e.href)).split("/").pop()!.replace(/\.html$/, "")}`, title: e.title, date: e.date, tag: e.tag, photo: e.photo?.src as ImageMetadata | undefined,
     more: t.photos.map((p) => files[`../media/schools/design/events/more/${p}.webp`]?.default).filter(Boolean),
     body: t.body, poster: slug === "fashion-styling-personal-grooming-webinar", first: t.body.find((b) => b.p)?.p ?? "",
   }];

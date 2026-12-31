@@ -1,0 +1,25 @@
+---
+/** The ten rooms students work in. */
+import { getImage } from "astro:assets";
+import Photo from "@/components/school/Photo.astro";
+import Viewer from "@/components/design/Viewer.astro";
+import Shell from "@/design/Shell.astro";
+import Top from "@/design/Top.astro";
+import { rooms } from "@/design/rooms";
+const items = await Promise.all(rooms.map(async (r) => ({ ...r, full: (await getImage({ src: r.photo, width: Math.min(1800, r.photo.width), format: "webp" })).src })));
+---
+<Shell title="Studios and labs" name="Studios and labs" description="Garment construction, dyeing, CAD, animation and gaming, visual merchandising and more: the rooms of the School of Design at SGT University, Gurugram." path="/fashion/labs" photo={rooms[0].photo}>
+  <Top title="Rooms made for work" text="From the sewing floor to the gaming lab. Open a photograph to see the whole room." />
+  <ul class="labs">
+    {items.map((r, i) => (
+      <li>
+        <a href={r.full} data-view data-title={r.title} data-text={r.text} data-alt={r.title} aria-label={`See the ${r.title} photo at full size`}>
+          <Photo photo={{ src: r.photo, alt: "" }} eager={i < 2} sizes="(min-width: 64rem) 50vw, 100vw" widths={[640, 1000, 1500]} />
+        </a>
+        <h2>{r.title}</h2>
+        <p>{r.text}</p>
+      </li>
+    ))}
+  </ul>
+  <Viewer label="Studio photographs" />
+</Shell>

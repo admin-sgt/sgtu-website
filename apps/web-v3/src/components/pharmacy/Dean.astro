@@ -22,7 +22,7 @@ const [first, ...rest] = b.paragraphs ?? [];
       {b.link && <a class="way" href={here(b.link.href)}>{typeset(b.link.label)}<Icon name="arrow-right" size={18} /></a>}
     </div>
     <div class="dean-stage">
-      <Picture src={structure} alt="" formats={["avif", "webp"]} widths={[945, 1400, 1890]} sizes="(min-width: 64rem) 70vw, 120vw" quality={80} loading="lazy" class="dean-structure" />
+      <Picture src={structure} alt="" formats={["avif", "webp"]} widths={[945, 1400, 1890]} sizes="(min-width: 64rem) 70vw, 120vw" quality={60} loading="lazy" class="dean-structure" />
       <Picture src={cutout} alt={b.name} formats={["avif", "webp"]} widths={[480, 768, 1152]} sizes="(min-width: 64rem) 40vw, 80vw" loading="lazy" class="dean-photo" />
     </div>
   </div>

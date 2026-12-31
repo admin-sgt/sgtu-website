@@ -1,5 +1,5 @@
 /*
- * The inner pages of the Faculty of Medicine & Health Sciences (/medicine/…). Loaded after school-medicine.css, whose colours, type, buttons,
+ * The inner pages of the Faculty of Medicine & Health Sciences (/medical/…). Loaded after school-medicine.css, whose colours, type, buttons,
  * films, door plate and letter they share. Every rule is for what stands inside .med.inn, so nothing here reaches the faculty's home page.
  *
  * A page opens on the navy ground; what is read lies on white and pale blue; people are staff cards, reports are films on the lit box.
@@ -53,7 +53,7 @@
 .inn .i-top-words .lead { max-inline-size: 40rem; color: #dbe6f0; }
 .inn .i-top-photo, .inn .i-prog figure, .inn .i-dept-photo { position: relative; aspect-ratio: 3 / 2; margin-inline: calc((var(--in) - 100cqi) / 2); }
 @media (max-width: 63.99rem) { .inn .i-top.with-photo .in { display: grid; gap: 2rem; padding-block-end: 0; } }
-/* On a wide screen the photograph reaches the edge of the window, cut along the curve that the photographs of /medicine have */
+/* On a wide screen the photograph reaches the edge of the window, cut along the curve that the photographs of /medical have */
 @media (min-width: 64rem) {
   .inn .i-top.with-photo .in, .inn .i-prog > .in, .inn .i-dept:not(.with-organ) .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; align-items: stretch; padding-block: 0; }
   .inn .i-top.with-photo .i-top-words { min-block-size: 25rem; padding-block: 1rem 3.5rem; align-content: start; }

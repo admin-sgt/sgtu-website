@@ -7,17 +7,17 @@ import { articles } from "./articles";
 import { programmePages } from "./programmes";
 import { DEAN, withPage } from "./team";
 
-const NEWS = "/business/news-and-events";
+const NEWS = "/cm/news-and-events";
 const own: Record<string, string> = {
-  "/cm": "/business",
-  "/cm/index": "/business",
-  "/cm/about": "/business/our-team",
+  "/cm": "/cm",
+  "/cm/index": "/cm",
+  "/cm/about": "/cm/about",
   "/cm/meet-the-dean": DEAN,
-  "/cm/programmes": "/business/programmes",
-  "/cm/programmes/index": "/business/programmes",
+  "/cm/programmes": "/cm/programmes",
+  "/cm/programmes/index": "/cm/programmes",
   "/cm/news-and-events": NEWS,
   "/cm/news-and-events/index": NEWS,
-  "/cm/journal_of_management_insights": "/business/journal",
+  "/cm/journal_of_management_insights": "/cm/journal_of_management_insights",
   // The same session told on two pages there, on one here.
   "/cm/news-and-events/basics-of-investing-and-riding-the-market-roller-coaster": `${NEWS}/interactive-session-on-basics-of-investing-and-riding-the-market-rollercoaster`,
   ...Object.fromEntries(withPage.map((m) => [`/cm/professors/${m.slug}`, m.href])),

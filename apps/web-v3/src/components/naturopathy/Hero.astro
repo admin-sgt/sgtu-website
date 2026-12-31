@@ -36,6 +36,7 @@ const marks = hero.recognised.map((r) => { const src = media(r.file); return { n
     </div>
     <div class="hero-stage" data-hero-stage>
       <picture>
+        <source media="(max-width: 47.99rem)" type="image/avif" srcset={file("sculpture-800.avif").src} />
         <source type="image/avif" srcset={set("avif")} sizes={sizes} />
         <source type="image/webp" srcset={set("webp")} sizes={sizes} />
         <img src={large.src} width={large.width} height={large.height} fetchpriority="high" alt={`A sculpture of translucent ribbons in the shape of a person in a crescent lunge, above water, with leafy shoots growing beside it. They run round three photographs of the School. ${Object.values(PHOTOS).map((p) => p.alt).join(". ")}.`} />

@@ -1,17 +1,14 @@
 ---
-/** A student in the faculty's equipment room, and in front of the picture a gait trainer at work, standing free of its frame. */
-import Image from "@/components/Photo.astro";
+/** The isokinetic dynamometer at work on the right, and behind the text the landscape of lines its lever writes. The photograph of the equipment room is hidden for now. */
 import { session } from "@/data/admission-open";
 import { site } from "@/data/site";
-import { pic } from "../pic";
-import { steps } from "@/lib/steps";
 import Machine from "../parts/Machine.astro";
 ---
 <section class="hero on-drape" aria-labelledby="hero-title">
   <h1 id="hero-title"><span class="of">Faculty of</span> <span class="word">Physiotherapy</span></h1>
   <div class="scene">
-    <div class="room"><Image src={pic("photo/exercise-room")} alt="A student in a white coat holds a textbook in the faculty’s equipment room, with a shoulder wheel and an exercise ball behind" quality={84} widths={steps(520, 1800)} sizes="(min-width: 64rem) 66vw, 92vw" loading="eager" fetchpriority="high" /></div>
-    <Machine id="gait-trainer" name="Gait trainer: a treadmill under a lifting frame" alt="A gait trainer: a treadmill with handrails under a tall frame, from which a harness hangs to carry part of the walker’s weight" sizes="(min-width: 64rem) 52rem, 84vw" first />
+    <canvas class="field" aria-hidden="true"></canvas>
+    <Machine id="dynamometer" name="Isokinetic dynamometer" alt="An isokinetic dynamometer: a reclined chair with belts, a round motor beside the knee and a lever with a pad for the shin" sizes="(min-width: 64rem) 52rem, 84vw" first />
   </div>
   <div class="base">
     <p class="lead">Learn how the body moves, and how to give movement back.</p>
@@ -27,30 +24,36 @@ import Machine from "../parts/Machine.astro";
   h1 { position: relative; z-index: 1; font: 480 12.9vw / 0.9 var(--display); letter-spacing: -0.052em; padding: 1.25rem 0 0 calc(var(--g) - 0.03em); }
   .of { display: block; margin-bottom: 0.4em; font-size: clamp(1.15rem, 0.17em, 2.1rem); line-height: 1; letter-spacing: -0.01em; }
   .word { display: block; white-space: nowrap; }
-  .room { position: absolute; overflow: hidden; background: #8b9190; }
-  /* The left of the photograph is kept: the wheel and the ball stand behind the machine, the student clear of it. */
-  .room :global(img) { position: absolute; top: 0; left: 0; width: 120%; height: 120%; max-width: none; object-fit: cover; object-position: 0 20%; }
+  .field { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lead { text-shadow: 0 0 0.35rem #1c534d, 0 0 0.7rem #1c534d, 0 0 1.1rem #1c534d; }
   .scene :global(.machine) { position: absolute; z-index: 2; bottom: 0; }
   .doors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; }
 
   @media (min-width: 64rem) {
-    .hero { height: clamp(34rem, var(--room), 62rem); --word: min(12.7vw, 27vh); }
-    h1 { position: absolute; inset: 0 0 auto; font-size: var(--word); padding-top: clamp(1rem, 3vh, 2rem); }
+    .hero { height: clamp(34rem, var(--room), 62rem); --word: min(8.8vw, 21vh); --top: clamp(1.5rem, 9vh, 7rem); }
+    h1 { position: absolute; inset: 0 0 auto; font-size: var(--word); padding-top: var(--top); }
     .scene { position: absolute; inset: 0; }
-    .room { inset: calc(var(--word) * 1.42 + 1rem) 0 clamp(3.5rem, 12%, 7rem) 47%; }
-    .scene :global(.machine) { height: min(97%, 52vw); left: 51.5%; transform: translateX(-62%); }
-    .base { position: absolute; z-index: 3; left: var(--g); bottom: 19%; width: 18.5vw; display: grid; gap: 1.5rem; }
+    /* The machine fills the right side, beside the word and above the floating buttons in the corner. */
+    .scene :global(.machine) { height: min(calc(100% - 5.5rem), 46vw); bottom: 5rem; left: auto; right: -5vw; }
+    /* The text follows the word and runs its full width, up to the machine. */
+    .base { position: absolute; z-index: 3; left: var(--g); top: calc(var(--top) + var(--word) * 1.42 + clamp(1.25rem, 5vh, 3.5rem)); width: 53vw; display: grid; gap: clamp(1.5rem, 4.5vh, 3rem); }
     .base .act { white-space: nowrap; }
-    .base .lead { font-size: clamp(1.125rem, 1.6vw, 1.75rem); line-height: 1.35; font-weight: 450; }
+    .base .lead { max-width: none; font-size: min(2.9vw, 6vh); line-height: 1.2; font-weight: 400; text-wrap: balance; }
   }
-  @media (min-width: 64rem) and (max-width: 79.99rem) { .scene :global(.machine) { left: 55%; } .base { bottom: 26%; } .base .act { padding-inline: 1.1rem; } }
-  @media (min-width: 64rem) and (max-height: 46rem) { .base { bottom: 9%; gap: 1rem; } }
   @media (max-width: 63.99rem) {
     .scene { position: relative; height: min(88vw, 40rem); margin-top: 0.75rem; }
-    .room { inset: 0 0 13% 24%; }
-    .room :global(img) { width: 100%; height: 100%; object-position: 37% 20%; }
-    .scene :global(.machine) { height: 93%; left: -8%; }
+    .field { mask-image: linear-gradient(#000 82%, transparent); }
+    .scene :global(.machine) { height: 93%; left: auto; right: -4%; }
     .base { display: grid; gap: 1.1rem; padding: 0.75rem var(--g) 2rem; }
     .base .lead { font-weight: 450; }
   }
 </style>
+
+<script>
+  import { ridges } from "../scripts/ridges";
+  const hero = document.querySelector<HTMLElement>(".hero"), field = hero?.querySelector<HTMLCanvasElement>(".field");
+  if (hero && field) {
+    const beat = ridges(field, hero);
+    hero.querySelector(".machine")?.addEventListener("work", (e) => beat((e as CustomEvent<{ time: number }>).detail.time));
+  }
+</script>

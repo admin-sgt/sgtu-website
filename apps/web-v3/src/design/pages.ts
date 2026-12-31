@@ -7,11 +7,15 @@ import { articles, slugOf } from "./articles";
 import { programmePages } from "./programmes";
 
 const own: Record<string, string> = {
-  "/fashion/about": "/design/our-team",
-  "/fashion/meet-the-dean": "/design/meet-the-dean",
-  "/fashion/placements": "/design/placements",
-  "/fashion/news-and-events": "/design/news-and-events",
-  "/fashion/news-and-events/index": "/design/news-and-events",
+  "/fashion": "/fashion",
+  "/fashion/index": "/fashion",
+  "/fashion/about": "/fashion/about",
+  "/fashion/programmes": "/fashion/programmes",
+  "/fashion/programmes/index": "/fashion/programmes",
+  "/fashion/meet-the-dean": "/fashion/meet-the-dean",
+  "/fashion/placements": "/fashion/placements",
+  "/fashion/news-and-events": "/fashion/news-and-events",
+  "/fashion/news-and-events/index": "/fashion/news-and-events",
 };
 const degrees = new Set(programmePages.map((p) => p.href));
 
@@ -21,6 +25,5 @@ export function here(href: string): string {
   const path = decodeURIComponent(url.pathname).replace(/(\.html|\/)$/, "");
   if (own[path]) return own[path];
   if (path.startsWith("/fashion/news-and-events/")) return articles.find((a) => a.slug === slugOf(path))?.href ?? href;
-  const degree = path.replace("/fashion/", "/design/");
-  return degrees.has(degree) ? degree : href;
+  return degrees.has(path) ? path : href;
 }

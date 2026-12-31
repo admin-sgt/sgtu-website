@@ -22,6 +22,10 @@ type Props = { school: School; studyId: string };
 const { school, studyId } = Astro.props, h = school.hero;
 /** "Indian Medical System (Ayurveda)" in three lines; another title is set as it is. */
 const words = /^(\S+) (\S+ \S+) \((.+)\)$/.exec(h.title);
+/** Two lines at most: where there is no room, the end of the sentence is left out. */
+const [, text, more] = /^(.+?)(, on .+)\.$/.exec(h.text) ?? ["", h.text];
+/** A number with its word, such as "100-bed", stays on one line. */
+const parts = text.split(/(\d+-bed)/);
 const sheets: Sheet[] = await Promise.all(spreads.flatMap((s) => s.pages).map(async (p) => {
   const { formats: [format], ...art } = plate(p);
   return { ...p, photo: { box: p.photo.box, at: p.photo.at, src: (await getImage(photo(p))).src }, art: { ...p.art, src: (await getImage({ ...art, format })).src } };
@@ -37,7 +41,7 @@ const sheets: Sheet[] = await Promise.all(spreads.flatMap((s) => s.pages).map(as
   <div class="in hero-in">
     <div class="hero-copy">
       <h1 id="hero-title"><small>Faculty of</small> {words ? <><span>{words[1]}</span> <span>{words[2]}</span> <span class="hero-last">{words[3]}</span></> : h.title}</h1>
-      <p>{h.text}</p>
+      <p>{parts.map((t, i) => (i % 2 ? <span class="hero-whole">{t}</span> : t))}{more && <span class="hero-rest">{more}</span>}{more && "."}</p>
       <div class="acts">
         <a class="apply" href={site.applyUrl}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>
         <a class="way" href={`#${studyId}`}>See the BAMS programme<Icon name="arrow-down" size={18} /></a>

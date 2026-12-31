@@ -4,14 +4,19 @@ Each school's microsite home is one content file here:
 
 | File | Page now | Subdomain later |
 |---|---|---|
-| `business.ts` | `/business` | business.sgtuniversity.ac.in |
+| `business.ts` | `/cm` | business.sgtuniversity.ac.in |
 | `engineering.ts` | `/engineering` | engineering.sgtuniversity.ac.in |
 | `law.ts` | `/law` | law.sgtuniversity.ac.in |
-| `design.ts` | `/design` | design.sgtuniversity.ac.in |
+| `design.ts` | `/fashion` | design.sgtuniversity.ac.in |
 | `pharmacy.ts` | `/pharmacy` | pharmacy.sgtuniversity.ac.in |
-| `ayurveda.ts` | `/ayurveda` | not decided |
+| `ayurveda.ts` | `/ims` | not decided |
 
-`/design` has its own layout: `src/pages/design.astro`, `src/components/design/` and
+**Addresses** are those of sgtuniversity.ac.in, letter for letter, so that links and search results keep working when this site
+takes over: `/fashion` is Design, `/cm` Commerce and Management, `/ims` Ayurveda, `/medical` Medicine, `/fnys` Naturopathy. The
+content files, components and styles keep the schools' names. Give a new page the address its official one has. Official addresses
+without a page of their own here lead on: `src/data/redirects.ts`.
+
+`/fashion` has its own layout: `src/pages/fashion.astro`, `src/components/design/` and
 `src/styles/school-design.css`. Its content is still `design.ts`, edited like any other school's; the asterisks in
 titles are ignored there, because that page sets its headings by weight instead of italics.
 - **News**: every event takes its turn, newest first, not only the latest 4. They are in `design-events.ts`; a new one needs
@@ -20,15 +25,15 @@ titles are ignored there, because that page sets its headings by weight instead 
 - **People**: everyone in the list walks past in one line, in its order. Someone photographed against a grey wall, or from further away than
   the rest, has a cut-out in `src/media/schools/design/teachers/cut/`, 480 × 672 and named after them
   (`mr-robin-singh.webp`). Without one the photo is shown as it is.
-- **Inner pages** (`/design/programmes/…`, `/design/professors/…`, `/design/news-and-events/…`, labs, placements and the rest)
-  are in `src/pages/design/`, with their styles in `src/styles/school-design-pages.css`. Their content is in `src/design/`:
+- **Inner pages** (`/fashion/programmes/…`, `/fashion/professors/…`, `/fashion/news-and-events/…`, labs, placements and the rest)
+  are in `src/pages/fashion/`, with their styles in `src/styles/school-design-pages.css`. Their content is in `src/design/`:
   `programmes.ts`, `team.json`, `articles.json`, `rooms.ts` and `experts.ts`. A new event needs an entry in `articles.json`
   as well as its line in `design-events.ts`.
 
-`/business` has its own layout too: `src/pages/business.astro`, `src/components/business/` and
+`/cm` has its own layout too: `src/pages/cm.astro`, `src/components/business/` and
 `src/styles/school-business.css`. Its content is still `business.ts` and `data/programmes.ts`, edited as before.
-- **Inner pages** (`/business/programmes/…`, `/business/professors/…`, `/business/news-and-events/…`, dean, teachers, placements,
-  journal) are in `src/pages/business/`, with their styles in `src/styles/school-business-pages.css`. Their content is in
+- **Inner pages** (`/cm/programmes/…`, `/cm/professors/…`, `/cm/news-and-events/…`, dean, teachers, placements,
+  journal) are in `src/pages/cm/`, with their styles in `src/styles/school-business-pages.css`. Their content is in
   `src/business/`: `programmes.ts`, `team.json`, `articles.json`. A new event is an entry in `articles.json` and photos in
   `src/media/schools/business/events/`. `pages.ts` (`here`) turns an official address into the page here, where there is one.
 - **Companies**: the cards under the hero are the careers block's `recruiters` and the `org` of each of its `alumni`.
@@ -55,14 +60,15 @@ titles are ignored there, because that page sets its headings by weight instead 
   first. Local copies are in `src/media/schools/business/`. How large a photo is and where to look in it is a line with its file
   name under "Where to look in each photograph" in the stylesheet; without one it is as large as they get, 3 to 2. An item
   without a photo is written on a ruled page.
-- **Programmes**: the plan is drawn from each programme's `duration`. The table in the hero has a chair for each programme
-  and seats up to 16 students; further chairs stay empty. The live tables follow the list, but their still pictures in
-  `src/media/schools/business/room/` (`board-*`, `head-*`) show 16 places.
-- **The students at the table** are drawn 3D figures in the school's uniform, portraits of nobody. Do not give them names.
-  They were made in Blender with MPFB from MakeHuman's asset packs, which list every part used as CC0 (free to use, no
-  credit needed); three hair files still carry the exporter's standard AGPL line. The blazer, tie and crest follow the
-  photographs of the school. `room/students.bin` holds their shapes and poses, `room/students*.webp` what they are painted
-  with, and `src/components/business/students.ts` reads them.
+- **Programmes**: the plan is drawn from each programme's `duration`. The table at the foot of the page has an empty chair
+  for each of them. The live table follows the list, but its still pictures in `src/media/schools/business/room/`
+  (`head-*`) show 16 chairs.
+- **Hero**: the students stand in front of an exchange's flap board, which lists the school's programmes from `data/programmes.ts`
+  (`components/business/board.ts`; its stills are `room/listing-*.webp`). They can, because the photograph has a second file with its background taken
+  out, `mba-students.cutout.webp` beside `mba-students.jpg`. The photograph ends at the right-hand student's sleeve; in
+  the cut-out the outside of that sleeve and jacket is retouched with the same fabric from the student on the left, and
+  the whole is enlarged to twice the size for sharp screens. A new hero photograph without such a file is shown whole.
+  The chart the board turns into now and then stands for no figures.
 
 `/pharmacy` has its own layout as well: `src/pages/pharmacy.astro`, `src/components/pharmacy/` and
 `src/styles/school-pharmacy.css`. Its content is `pharmacy.ts` and `data/programmes.ts`, with `pharmacy-details.ts` beside
@@ -112,7 +118,7 @@ mission, the laboratories' photographs, the photographs of student life, and the
   `alumni`, `atom-*`) and the capsules of the mission (`aim-*`: a part of an
   official photograph in each, named in the order of `mission` in `About.astro`) are pictures only. A sixth aim needs a new one. The scripts that drew them are not in the repository.
 
-`/ayurveda` (Faculty of Indian Medical System) has its own layout: `src/pages/ayurveda.astro`, `src/components/ayurveda/` and
+`/ims` (Faculty of Indian Medical System) has its own layout: `src/pages/ims.astro`, `src/components/ayurveda/` and
 `src/styles/school-ayurveda.css`. Its content is `ayurveda.ts` and `data/programmes.ts`, with `ayurveda-details.ts` (departments,
 BAMS facts and documents, hospital documents, albums) and `ayurveda-stories.ts` (the news) beside them. What the faculty still has
 to settle is listed at the top of `ayurveda.ts`.
@@ -136,8 +142,8 @@ to settle is listed at the top of `ayurveda.ts`.
 - **Teachers**: `faces.ts` says where the face is in each portrait, so that all heads stand at the same height. A new portrait needs
   a line there; without one the middle of the upper part is taken.
 - **Logos** are shown at their own size at most. Those of companies are in `companies/`, those of universities in `src/media/partners/`.
-- **Inner pages** (`/ayurveda/programmes/…`, `departments/…`, `professors/…`, `news-and-events/…`, `our-team`, `meet-the-dean`,
-  `hospital`, `placements`, `ncism-credentials`) are in `src/pages/ayurveda/`, with their styles in
+- **Inner pages** (`/ims/programmes/…`, `departments/…`, `professors/…`, `news-and-events/…`, `our-team`, `meet-the-dean`,
+  `hospital`, `placements`, `ncism-credentials`) are in `src/pages/ims/`, with their styles in
   `src/styles/school-ayurveda-pages.css`. Their content and parts are in `src/ayurveda/`:
   - `pages.ts`: `here()` turns an official address into our own page where there is one. Put every official link through it.
   - `team.json`: what each teacher's official page says. Names, order and designations still come from the list in `ayurveda.ts`.
@@ -145,14 +151,14 @@ to settle is listed at the top of `ayurveda.ts`.
   - `articles.ts` and `more-events.ts`: the reports. A story in `ayurveda-stories.ts` gets its page by itself.
   - `hospital.ts`: the hospital's services and the documents for NCISM.
 
-`/medicine` (Faculty of Medicine & Health Sciences) has its own layout: `src/pages/medicine.astro`, `src/components/medicine/` and
+`/medical` (Faculty of Medicine & Health Sciences) has its own layout: `src/pages/medical.astro`, `src/components/medicine/` and
 `src/styles/school-medicine.css`. Its content is `medicine.ts`, with `medicine-programmes.ts`, `medicine-details.ts` (departments,
 hospital, NMC documents), `medicine-people.ts` (the directory) and `medicine-stories.ts` (the news) beside it.
 - **Photographs** are in `src/media/schools/medicine/`: `photos/`, `stories/`, `faculty/` (named like the official profile). One that
   is missing stops the build.
 - **Organs** are rendered from BodyParts3D; the credit in `Closing.astro` has to stay on every page that shows one.
-- **Inner pages** (`/medicine/programmes/…`, `departments/…`, `professors/…`, `news-and-events/…`, `our-team`, `meet-the-dean`,
-  `hospital`, `placements`, `nmc`) are in `src/pages/medicine/`, with their styles in `src/styles/school-medicine-pages.css`. Their
+- **Inner pages** (`/medical/programmes/…`, `departments/…`, `professors/…`, `news-and-events/…`, `our-team`, `meet-the-dean`,
+  `hospital`, `placements`, `nmc`) are in `src/pages/medical/`, with their styles in `src/styles/school-medicine-pages.css`. Their
   content and parts are in `src/medicine/`:
   - `pages.ts`: `here()` turns an official address into our own page where there is one. Put every official link through it.
   - `team.json`: what each teacher's official page says. Names, order and designations come from `medicine-people.ts`.

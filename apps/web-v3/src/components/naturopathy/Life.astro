@@ -1,7 +1,7 @@
 ---
 /**
- * News, events and student life: one plain row of photographs, all of one size, three at a time on a wide screen. On a wide screen
- * the section stays while the page scrolls and the row goes past; on a narrow one it is swiped, and moves on by itself. Each opens its story with all photographs and posters.
+ * News, events and student life: one plain row of photographs, all of one size, three at a time on a wide screen. The row
+ * goes by itself, without end, and can be swiped. Each opens its story with all photographs and posters.
  */
 import Icon from "@/components/Icon.astro";
 import { albums, news, pages, row } from "@/data/schools/naturopathy";
@@ -9,8 +9,6 @@ import { media, written } from "./content";
 import Shot from "./Shot.astro";
 const all = [...news, ...albums], story = (id: string) => { const s = all.find((x) => x.id === id); if (!s) throw new Error(`No story ${id}`); return s; };
 ---
-<div class="life-way" data-life-way>
-<div class="life-pin" data-life-pin>
 <div class="in life-head">
   <h2 id="life-title">News, events and student life</h2>
   <div class="life-go">
@@ -33,8 +31,6 @@ const all = [...news, ...albums], story = (id: string) => { const s = all.find((
       })}
     </ul>
   </div>
-</div>
-</div>
 </div>
 <div class="in opens">
   <details>

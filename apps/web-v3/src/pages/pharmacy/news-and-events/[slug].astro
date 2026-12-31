@@ -5,7 +5,7 @@ import Shell from "@/pharmacy/Shell.astro";
 import Crumbs from "@/pharmacy/Crumbs.astro";
 import Beside from "@/pharmacy/Beside.astro";
 import { articles, day, isCard, NEWS } from "@/pharmacy/articles";
-export const getStaticPaths = () => articles.map((a, i) => ({ params: { slug: a.slug }, props: { a, newer: articles[i - 1], older: articles[i + 1] } }));
+export const getStaticPaths = () => articles.map((a, i) => ({ params: { slug: decodeURIComponent(a.href.split("/").pop()!) }, props: { a, newer: articles[i - 1], older: articles[i + 1] } }));
 const { a, newer, older } = Astro.props;
 const trail = [{ label: "News and events", href: NEWS }];
 const about = [{

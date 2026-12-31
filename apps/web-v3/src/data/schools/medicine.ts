@@ -1,10 +1,10 @@
 /**
- * Faculty of Medicine & Health Sciences, /medicine.
+ * Faculty of Medicine & Health Sciences, /medical.
  *
  * Read 29 Dec 2026 on the faculty's own pages, sgtuniversity.ac.in/medical (home, about, 34 programmes, 21 departments, 32 news reports,
  * NMC information, Dean), and on sgthospital.org. The 34 programmes are in medicine-programmes.ts, the 306 teachers in medicine-people.ts,
  * the news in medicine-stories.ts, departments, hospital and NMC documents in medicine-details.ts. Links are the official addresses: `here()`
- * in src/medicine/pages.ts turns them into our own pages under /medicine/ where there is one.
+ * in src/medicine/pages.ts turns them into our own pages under /medical/ where there is one.
  *
  * For the faculty to settle. Nothing here has been guessed:
  * - The brochure (assets/brochures-2026/fmhs.pdf) gives a 404, so the page leads to the enquiry form instead.
@@ -58,7 +58,8 @@ export const medicineSchool: School = {
       kind: "careers",
       id: "recruiters",
       title: "Healthcare employers who recruit at SGT University",
-      recruiters: ["Max Healthcare", "Medanta The Medicity", "Aakash Healthcare", "Glenmark", "BLK-Max Super Speciality Hospital", "CK Birla Hospital", "Cipla", "Ozone Pharmaceuticals"],
+      /** Largest company first (its own yearly revenue, looked up in December 2026; small private firms by estimate). The row under the hero shows them in this order. */
+      recruiters: ["Cipla", "Glenmark", "Max Healthcare", "Medanta The Medicity", "BLK-Max Super Speciality Hospital", "CK Birla Hospital", "Aakash Healthcare", "Ozone Pharmaceuticals"],
     },
     {
       kind: "intro",

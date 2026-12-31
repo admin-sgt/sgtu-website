@@ -120,7 +120,7 @@ async function shade() {
     leaves += `<path d="${path}" fill="none" stroke="#2c3a22" stroke-opacity="0.18" stroke-width="6"/>`;
   }
   const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="g" x1="0" x2="1"><stop offset=".1" stop-color="#000"/><stop offset=".6" stop-color="#fff"/></linearGradient><linearGradient id="v" x1="0" x2="0" y1="0" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="m"><rect width="100%" height="100%" fill="url(#g)"/></mask><mask id="n"><rect width="100%" height="100%" fill="url(#v)"/></mask></defs><g mask="url(#m)"><g mask="url(#n)" fill="#2c3a22">${leaves}</g></g></svg>`);
-  await sharp(await sharp(svg).blur(11).png().toBuffer()).resize(1000).webp({ quality: 60, alphaQuality: 100 }).toFile(new URL("nature/shade.webp", media).pathname);
+  await sharp(await sharp(svg).blur(11).png().toBuffer()).resize(400).webp({ quality: 60, alphaQuality: 100 }).toFile(new URL("nature/shade.webp", media).pathname);
 }
 
 const args = process.argv.slice(2), small = args.includes("--small"), names = args.filter((a) => !a.startsWith("--")), w = small ? 900 : 2000, fine = small ? 1 : 2;

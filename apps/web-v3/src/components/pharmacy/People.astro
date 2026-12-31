@@ -28,7 +28,7 @@ const several = (role: string, n: number) => (n === 1 ? role : role.startsWith("
       const face = portrait(p.photo);
       return (
         <li id={n ? undefined : `folk-${i}`} data-folk-of={i}>
-          <div class="folk-face">{typeof face === "object" ? <Picture src={face} alt="" formats={["avif", "webp"]} widths={[320, 480, 640]} sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 30vw, 62vw" quality={82} loading="lazy" /> : face && <img src={face} alt="" loading="lazy" decoding="async" />}</div>
+          <div class="folk-face">{typeof face === "object" ? <Picture src={face} alt="" formats={["avif", "webp"]} widths={[320, 480, 640]} sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 30vw, 62vw" quality={64} loading="lazy" /> : face && <img src={face} alt="" loading="lazy" decoding="async" />}</div>
           <h3>{p.href ? <a href={here(p.href)}>{p.name}</a> : p.name}</h3>
           <p>{posts[p.name] ?? p.role}</p>
           {p.area && <p class="folk-area">{p.area}</p>}

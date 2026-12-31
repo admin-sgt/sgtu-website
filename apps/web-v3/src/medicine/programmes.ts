@@ -8,7 +8,7 @@ import { live } from "@/data/site";
 import { texts, type ProgrammeText } from "./programme-texts";
 import { departments } from "./team";
 
-export const PROGRAMMES = "/medicine/programmes";
+export const PROGRAMMES = "/medical/programmes";
 export type ProgrammePage = Omit<Programme, "docs" | "subjects"> & Omit<ProgrammeText, "department" | "subjects" | "intake"> & {
   slug: string; href: string; live: string; degree: string; title: string; image: { src: ImageMetadata; alt: string; at?: string };
   study: ProgrammeText["subjects"]; department?: Department; papers: { label: string; href: string }[]; counselling?: { label: string; href: string };
@@ -27,7 +27,7 @@ export const programmePages: ProgrammePage[] = programmes.map(({ docs, ...p }) =
 });
 if (new Set(programmePages.map((p) => p.slug)).size !== programmePages.length) throw new Error("Two programmes share an address");
 export const programmesOf = (d: Department) => programmePages.filter((p) => p.department?.id === d.id);
-/** The four starting points of the finder on /medicine. */
+/** The four starting points of the finder on /medical. */
 export const routes: { id: string; from: string; to: Group[] }[] = [
   { id: "after-class-12", from: "After Class 12", to: ["MBBS"] },
   { id: "after-mbbs", from: "After MBBS", to: ["MD", "MS"] },

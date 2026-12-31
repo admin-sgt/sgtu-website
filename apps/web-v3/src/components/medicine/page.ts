@@ -1,11 +1,13 @@
 /**
- * What moves on /medicine: the heart in the hero with its trace and arteries, the figure whose organs light up, and the sound that
+ * What moves on /medical: the heart in the hero with its trace and arteries, the figure whose organs light up, and the sound that
  * travels along the stethoscope past the stages of training. Around them: logos, the films on their viewing box, the way to a programme, the staff cards.
  * What can go on by itself does, and stops while a reader is busy with it. A pointer that merely lies on a moving
  * part does not stop it; the keyboard does, and so does the wish for less movement. All of it is an addition: without this file everything is open.
  */
 import { BEAT, TRACE, traceY } from "./beat";
 import type { Heart } from "./heart";
+import { afterLoad, weak } from "@/scripts/connection";
+import { marquee } from "@/scripts/marquee";
 
 const root = document.querySelector<HTMLElement>(".med")!;
 const all = <T extends Element = HTMLElement>(q: string, from: ParentNode = root) => [...from.querySelectorAll<T>(q)];
@@ -63,8 +65,7 @@ if (hero) {
 
   const end = () => { live?.dispose(); live = undefined; one("canvas", box)?.remove(); box.removeAttribute("data-live"); };
   async function start() {
-    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (live || starting || given || saving || !wide.matches || calm()) return;
+    if (live || starting || given || weak() || !wide.matches || calm()) return;
     starting = true;
     const canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true"); box.append(canvas);
     try {
@@ -85,7 +86,7 @@ if (hero) {
   hero.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const r = hero.getBoundingClientRect(); live?.point(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); });
   hero.addEventListener("pointerleave", () => live?.point(0, 0));
   for (const e of ["focusin", "focusout"]) hero.addEventListener(e, () => setTimeout(wait));
-  start(); move(); wait(1500);
+  afterLoad(start); move(); wait(1500);
 }
 
 /* ── Drawings in the grounds ───────────────────────────────────────── */
@@ -124,48 +125,31 @@ all("[data-drift]").forEach((box) => {
   box.addEventListener("focusin", () => { if (keyed(box)) hold(); }); box.addEventListener("focusout", () => letGo(60));
   box.addEventListener("touchstart", hold, { passive: true });
   for (const e of ["touchend", "touchcancel"]) box.addEventListener(e, () => letGo(2500), { passive: true });
-  new ResizeObserver(start).observe(box); still.addEventListener("change", start);
-  seen(box, (v) => { on = v; update(); }, "80px");
+  // The copies fetch their pictures at once, so they are not made before the row is a screen away.
+  let made = false;
+  seen(box, (v) => { if (v && !made) { made = true; new ResizeObserver(start).observe(box); } }, "100% 0px"); still.addEventListener("change", () => { if (made) start(); });
+  seen(box, (v) => { on = v; update(); }, "0px"); // not before it is seen: the first names should be the first ones read
 });
 
 /* ── News and student life ─────────────────────────────────────────── */
-/** On a wide screen the section stays put for a while and the page's scroll moves the row; its own sideways scroll goes on working. */
+/** The films go by themselves, without end (scripts/marquee.ts). */
 all("[data-life]").forEach((section) => {
-  const pin = one("[data-life-pin]", section)!, row = one("[data-life-row]", section)!, FACTOR = 2.2;
-  let travel = 0, before = 0, x = 0, goal = 0, frame = 0;
-  const cards = all("li", row), pitch = () => cards[1].offsetLeft - cards[0].offsetLeft;
-  const progress = () => clamp((parseFloat(getComputedStyle(pin).top) || 0) - section.getBoundingClientRect().top, 0, travel);
-  const fit = () => {
-    section.toggleAttribute("data-pinned", wide.matches && !still.matches);
-    const top = parseFloat(getComputedStyle(pin).top) || 0;
-    if (section.hasAttribute("data-pinned") && pin.offsetHeight + top > innerHeight) section.removeAttribute("data-pinned");
-    travel = section.hasAttribute("data-pinned") ? Math.round((row.scrollWidth - row.clientWidth) / FACTOR) : 0;
-    section.style.blockSize = travel ? `${pin.offsetHeight + travel}px` : "";
-    before = travel ? progress() : 0;
-  };
-  /** The row runs after the page and comes softly to rest. */
-  const glide = () => { x += (goal - x) * 0.16; if (Math.abs(goal - x) < 0.6) x = goal; row.scrollLeft = x; frame = x === goal ? 0 : requestAnimationFrame(glide); };
-  const move = () => {
-    if (!travel) return;
-    const now = progress(), by = now - before; before = now; if (!by) return;
-    if (!frame) goal = x = row.scrollLeft; // it may have been moved by hand since
-    goal = clamp(goal + by * FACTOR, 0, row.scrollWidth - row.clientWidth); frame ||= requestAnimationFrame(glide);
-  };
-  const stop = () => { cancelAnimationFrame(frame); frame = 0; };
-  for (const e of ["touchstart", "pointerdown", "keydown"]) row.addEventListener(e, stop, { passive: true });
-  row.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
-  const buttons = all<HTMLButtonElement>("[data-life-go]", section);
-  const ends = () => { const max = row.scrollWidth - row.clientWidth; for (const b of buttons) b.toggleAttribute("data-end", b.dataset.lifeGo === "-1" ? row.scrollLeft < 4 : row.scrollLeft > max - 4); };
-  for (const b of buttons) { b.hidden = false; b.addEventListener("click", () => { stop(); row.scrollBy({ left: Number(b.dataset.lifeGo) * pitch() * (wide.matches ? 3 : 1), behavior: still.matches ? "auto" : "smooth" }); }); }
-  /** The films in view are in full colour, three on a wide screen; one that is only coming in or going out is still in the blue of an X-ray. */
-  const develop = () => {
-    const from = row.scrollLeft, to = from + row.clientWidth;
-    for (const c of cards) { const left = c.offsetLeft, width = c.offsetWidth; c.toggleAttribute("data-lit", Math.min(to, left + width) - Math.max(from, left) >= width / 2); }
-  };
+  const row = one("[data-life-row]", section)!, list = one("ul", row)!, buttons = all<HTMLButtonElement>("[data-life-go]", section);
+  let films: { li: HTMLElement; left: number; width: number }[] = [], across = 1;
+  const goes = marquee(row, list, {
+    laid: () => { across = row.clientWidth; const edge = list.getBoundingClientRect().left; films = goes.cards.map((li) => { const r = li.getBoundingClientRect(); return { li, left: r.left - edge, width: r.width }; }); },
+    moved: (x) => {
+      // The films in view are in full colour, three on a wide screen; one that is only coming in or going out is still in the blue of an X-ray. A film and its copy are always alike.
+      const lit = new Set<number>();
+      films.forEach((f, i) => { if (Math.min(x + across, f.left + f.width) - Math.max(x, f.left) >= f.width / 2) lit.add(i % goes.own); });
+      films.forEach((f, i) => { const is = lit.has(i % goes.own); if (f.li.hasAttribute("data-lit") !== is) f.li.toggleAttribute("data-lit", is); });
+      if (!goes.live) { const max = row.scrollWidth - row.clientWidth; for (const b of buttons) b.toggleAttribute("data-end", b.dataset.lifeGo === "-1" ? x < 4 : x > max - 4); }
+    },
+  });
+  const pitch = () => { const [a, b] = goes.cards; return b.offsetLeft - a.offsetLeft; };
+  for (const b of buttons) { b.hidden = false; b.addEventListener("click", () => goes.by(Number(b.dataset.lifeGo) * pitch() * (wide.matches ? 3 : 1))); }
   section.toggleAttribute("data-xray", true);
-  row.addEventListener("scroll", () => { ends(); develop(); }, { passive: true }); addEventListener("scroll", move, { passive: true });
-  new ResizeObserver(() => { fit(); ends(); develop(); }).observe(row); wide.addEventListener("change", fit); still.addEventListener("change", fit); addEventListener("resize", fit);
-  fit(); ends(); develop();
+  goes.start();
 });
 
 /** A report in a window of its own. */
@@ -174,11 +158,13 @@ let open: ((name: string, ...parts: Node[]) => void) | undefined;
   const sheet = one<HTMLDialogElement>("[data-sheet]"), body = sheet && one("[data-sheet-body]", sheet);
   if (sheet && body && "showModal" in sheet) {
     open = (name, ...parts) => { sheet.setAttribute("aria-label", name); body.replaceChildren(...parts); sheet.showModal(); sheet.scrollTop = 0; document.documentElement.style.overflow = "hidden"; };
-    all<HTMLAnchorElement>("[data-open]").forEach((a) => a.addEventListener("click", (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // Asked of the page and not of each link, because the row of films has copies.
+    root.addEventListener("click", (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>("a[data-open]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const story = one<HTMLTemplateElement>(`[data-story="${CSS.escape(a.dataset.open!)}"]`); if (!story) return;
       e.preventDefault(); open!("Photographs and report", story.content.cloneNode(true));
-    }));
+    });
     one("[data-sheet-close]", sheet)!.addEventListener("click", () => sheet.close());
     sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
     sheet.addEventListener("close", () => { document.documentElement.style.overflow = ""; body.replaceChildren(); });

@@ -10,6 +10,7 @@ import { schoolBar } from "./bar";
 import { swipeRows } from "./swipe";
 import { photoViewer } from "./viewer";
 import type { FormId } from "./forms";
+import { weak } from "@/scripts/connection";
 
 /* Where a reload has already put the reader, or 0; see the end. */
 const place = scrollY;
@@ -141,8 +142,7 @@ if (sheet) {
     const mid = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && pick(e.target as HTMLElement)), { rootMargin: `${-100 * (BAND - 0.04)}% 0px ${-100 * (0.96 - BAND)}% 0px` });
     rows.forEach((r) => mid.observe(r));
   }
-  const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-  if (!saving && document.createElement("canvas").getContext("webgl2")) {
+  if (!weak() && document.createElement("canvas").getContext("webgl2")) {
     const near = new IntersectionObserver(async (es) => { const e = es.at(-1)!;
       if (!e.isIntersecting) return;
       near.disconnect();

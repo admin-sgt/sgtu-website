@@ -41,7 +41,7 @@ const event = (slug: string, title: string, text: string): Work => {
   const a = article(slug);
   return { title, text, photo: a.photo!, href: a.href, label: "Read the story" };
 };
-const lab = (name: string, text: string): Work => ({ title: name, text, photo: room(name).photo, href: "/design/labs", label: "See the labs" });
+const lab = (name: string, text: string): Work => ({ title: name, text, photo: room(name).photo, href: "/fashion/labs", label: "See the labs" });
 
 const bachelor = { length: "4 years, 8 semesters", fee: "₹90,000", feePer: "a semester", year: "₹1,80,000", total: "₹7,20,000", scale: "bachelor" as const, lateral: true, entry: "10+2, any stream, 50%", apply: ["10+2 completed, in any stream", "50% in aggregate", "English as one of the main subjects"] };
 
@@ -322,6 +322,6 @@ export const scales: Record<Page["scale"], Scale> = {
 
 export const programmePages = programmes.filter((p) => pages[p.id]).map((p) => {
   const page = pages[p.id], slug = p.href.split("/").pop()!.replace(/\.html$/, "");
-  return { ...page, id: p.id, slug, href: `/design/programmes/${slug}`, degree: p.degree, subject: p.subject, level: p.level, form: formFor(p.subject) as FormId, steps: page.steps ?? steps, scholarship: scales[page.scale] };
+  return { ...page, id: p.id, slug, href: `/fashion/programmes/${slug}`, degree: p.degree, subject: p.subject, level: p.level, form: formFor(p.subject) as FormId, steps: page.steps ?? steps, scholarship: scales[page.scale] };
 });
 export type Programme = (typeof programmePages)[number];

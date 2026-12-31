@@ -1,0 +1,110 @@
+---
+/**
+ * The band attached to the hero, as on the School of Law's page: awards in emblems, a hairline, and the school in figures. It has the
+ * colours and the letters of the page it stands on; what it says is in data/schools/standing.ts.
+ */
+import { standing, type Standing } from "@/data/schools/standing";
+import { emblems, gem } from "./emblems";
+type Props = { school: keyof typeof standing };
+const { school } = Astro.props;
+const { title, awards, figures }: Standing = standing[school];
+---
+<section class="standing" data-school={school} aria-labelledby="standing-title">
+  <div class="awards">
+    {["start", "end"].map((side) => <svg class={`corner ${side}`} viewBox="0 0 120 120" aria-hidden="true" set:html={emblems[school]} />)}
+    <h2 id="standing-title">{title}</h2>
+    <ul role="list" style={`--n:${awards.length}`}>
+      {awards.map((a) => (
+        <li>
+          <span class="award">
+            <svg class="emblem" viewBox="0 0 120 120" aria-hidden="true" set:html={emblems[school]} />
+            {a.mark === "gem" ? <svg class="gem" viewBox="0 0 120 120" aria-hidden="true" set:html={gem} /> : <b style={`--long:${a.mark.length}`}>{a.mark}</b>}
+          </span>
+          <span class="says"><strong>{a.text}</strong><small>{a.by}</small></span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <dl style={`--n:${figures.length}`}>
+    {figures.map((f) => <div><dt>{f.text}</dt><dd>{f.figure}</dd></div>)}
+  </dl>
+</section>
+
+<style>
+  .standing {
+    --metal: #f0cf92; --ground: #123; --light: #234; --say: #fff; --soft: #dde;
+    --face: var(--font-serif); --bold: 600;
+    container-type: inline-size;
+    position: relative;
+    overflow: clip;
+    background: radial-gradient(ellipse at 50% 0%, var(--light), var(--ground) 68%);
+    color: var(--say);
+    text-align: center;
+  }
+  .standing[data-school="design"] { --metal: #fdda24; --ground: #004f88; --light: #0063a8; --soft: #e3eef6; --bold: 750; }
+  .standing[data-school="business"] { --metal: #e6c07c; --ground: #081a2c; --light: #163652; --soft: #dbe2e9; --bold: 420; --fit: 0.86; }
+  .standing[data-school="pharmacy"] { --metal: #80e1c2; --ground: #073b43; --light: #0f5b62; --soft: #d5e8e6; --face: var(--head); --bold: 700; --fit: 0.84; }
+  .standing[data-school="ayurveda"] { --metal: #dcbb74; --ground: #0a3529; --light: #1d5a42; --soft: #e2e8d9; --face: var(--serif); --bold: 600; }
+  .standing[data-school="medicine"] { --metal: #6fdcea; --ground: #081f38; --light: #123a62; --soft: #d9e5f0; --face: var(--serif); --bold: 600; }
+  .standing[data-school="naturopathy"] { --metal: #f2b45e; --ground: #0c3032; --light: #1c5552; --soft: #dfe9e2; --face: var(--display); --bold: 650; }
+
+  .awards { position: relative; padding: clamp(1rem, 1.6cqi, 1.75rem) var(--space-gutter) clamp(0.875rem, 1.3cqi, 1.5rem); }
+  .corner { position: absolute; inset-block-start: 50%; inline-size: clamp(14rem, 23cqi, 27rem); aspect-ratio: 1; translate: 0 -50%; color: var(--metal); opacity: 0.11; }
+  .corner.start { inset-inline-start: clamp(-13rem, -10cqi, -6rem); }
+  .corner.end { inset-inline-end: clamp(-13rem, -10cqi, -6rem); scale: -1 1; }
+
+  .standing h2 {
+    display: flex; align-items: center; justify-content: center; gap: 1.25em;
+    margin: 0; color: var(--metal);
+    font: 600 clamp(0.875rem, 1.1cqi, 1.25rem) / 1.3 var(--face);
+    letter-spacing: 0.06em;
+  }
+  .standing h2::before, .standing h2::after { content: ""; inline-size: min(12cqi, 10em); block-size: 1px; background: linear-gradient(90deg, transparent, var(--metal)); }
+  .standing h2::after { transform: scaleX(-1); }
+
+  .standing ul { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); max-inline-size: calc(var(--n) * 26rem); margin: 0.75rem auto 0; padding: 0; list-style: none; }
+  .standing li { display: flex; flex-direction: column; align-items: center; gap: 0.625rem; margin: 0; padding-inline: 0.5rem; }
+  .award { position: relative; display: grid; place-items: center; inline-size: clamp(6.25rem, 8.4cqi, 9.5rem); aspect-ratio: 1; color: var(--metal); font-size: clamp(6.25rem, 8.4cqi, 9.5rem); }
+  .award > * { grid-area: 1 / 1; }
+  .emblem { inline-size: 100%; block-size: 100%; }
+  .gem { inline-size: 46%; }
+  .award b { font: var(--bold) calc((0.43em - 0.049em * (var(--long) - 1)) * var(--fit, 1)) / 1 var(--face); letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
+  .says { display: grid; gap: 0.25rem; }
+  .says strong { font: 600 clamp(1rem, 1.35cqi, 1.5rem) / 1.2 var(--face); text-wrap: balance; }
+  .says small { color: var(--soft); font-size: clamp(0.875rem, 0.95cqi, 1rem); line-height: 1.35; text-wrap: balance; }
+
+  .standing dl {
+    position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); row-gap: 1rem;
+    inline-size: calc(100% - 2 * var(--space-gutter)); max-inline-size: 100rem; margin: 0 auto; padding-block: clamp(0.875rem, 1.2cqi, 1.375rem);
+    border-block-start: 1px solid color-mix(in srgb, var(--metal) 36%, transparent);
+  }
+  .standing dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: center; gap: 0.375rem; padding-inline: 0.5rem; }
+  .standing dl > div:not(:first-child) { border-inline-start: 1px solid color-mix(in srgb, var(--metal) 36%, transparent); }
+  .standing dt { max-inline-size: 13em; margin: 0; color: var(--soft); font-size: clamp(0.875rem, 1.02cqi, 1.125rem); font-weight: 400; line-height: 1.25; text-wrap: balance; }
+  .standing dd { margin: 0; font: var(--bold) clamp(1.625rem, 2.3cqi, 2.75rem) / 1 var(--face); letter-spacing: -0.02em; font-variant-numeric: lining-nums; white-space: nowrap; }
+
+  @container (max-width: 60rem) {
+    .standing dl { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .standing dl > div { grid-column: span 2; }
+    /* Three to a row; the last two of five share theirs. */
+    .standing dl > div:nth-child(3n + 1) { border-inline-start: 0; }
+    .standing dl > div:nth-last-child(2):nth-child(3n + 1) { grid-column: 2 / span 2; }
+  }
+  @container (max-width: 40rem) {
+    .corner { display: none; }
+    .standing ul { gap: 0.25rem; }
+    .standing li { padding-inline: 0.125rem; }
+    .award { inline-size: 5.25rem; font-size: 5.25rem; }
+    .says strong { font-size: 0.9375rem; }
+    .says small { font-size: 0.8125rem; }
+    .standing dl > div { padding-inline: 0.25rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .emblem { animation: standing-turn linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    }
+  }
+  @keyframes standing-turn { from { opacity: 0.35; scale: 0.88; } }
+  @media (forced-colors: active) { .corner { display: none; } }
+  @media print { .standing { background: none; color: #000; } .standing * { color: #000 !important; } .corner { display: none; } }
+</style>

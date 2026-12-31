@@ -1,12 +1,9 @@
 /** Behaviour for the School of Commerce and Management page. Everything here improves a page that already works without it. */
 import { $, all, calm, fetchAll, near } from "./dom";
+import { weak } from "@/scripts/connection";
+import { marquee } from "@/scripts/marquee";
 import "./bar";
 import "./cards";
-/** After the page has loaded and has a moment to spare. */
-const spare = (run: () => void) => {
-  const then = () => ("requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 1200 }) : setTimeout(run, 200));
-  if (document.readyState === "complete") then(); else addEventListener("load", then, { once: true });
-};
 /** Lets a figure count up from nought: `show` sets what is seen, `done` puts the real one back. The real figure stays in the page for a screen reader. */
 const counting = (real: HTMLElement) => {
   const seen = real.cloneNode(true) as HTMLElement, digits = seen.firstChild as Text;
@@ -15,7 +12,7 @@ const counting = (real: HTMLElement) => {
 };
 /** Asked before the 3D engine is fetched, so nobody downloads what they will not see. */
 const canDraw = () => {
-  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return false;
+  if (weak()) return false;
   // Without a graphics chip the room would crawl; the stills look the same.
   const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   const ok = !!gl?.getExtension("EXT_color_buffer_float") || !!gl?.getExtension("EXT_color_buffer_half_float");
@@ -82,7 +79,7 @@ rows.forEach((r) => {
   r.addEventListener("focusin", () => pick(r));
   r.addEventListener("focusout", () => pick());
 });
-/** A student chosen in the hero leads to the bar of what they study, and it stays lit until another is pointed at. */
+/** A link to one programme leads to its bar, and it stays lit until another is pointed at. */
 const follow = () => {
   const row = location.hash.startsWith("#p-") ? document.getElementById(location.hash.slice(1)) : undefined;
   if (!row || !rows.includes(row)) return;
@@ -93,56 +90,13 @@ const follow = () => {
 addEventListener("hashchange", follow);
 if (location.hash) follow();
 
-/* 5. Hero: a student on every chair. One of them has the floor, on a blue chair, with a name plate that says what they study. The floor passes on by itself every few seconds, and to whoever you point at. */
-const hero = $("[data-hero]"), heroStage = $("[data-hero-room]"), card = $<HTMLAnchorElement>("[data-seat-card]"), quiet = $<HTMLButtonElement>("[data-floor-hold]");
-if (hero && heroStage && card && quiet && rows.length) spare(() => near(heroStage, "300px 0px", async () => {
-  const first = +heroStage.dataset.first!, canvas = $("canvas", heroStage)!;
-  const label = (i: number) => { const row = rows[i]; $("strong", card)!.textContent = row.dataset.title!; $("span", card)!.textContent = row.dataset.meta!; card.hash = row.id; };
-  let named = -1, late = 0;
-  const room = await furnish(heroStage, (s) => s.heroRoom(heroStage, rows.length, first, (i, { x, y, across }) => {
-    clearTimeout(late);
-    // Over the head of someone who faces us; on the back of the chair of someone who turns round to us.
-    const put = () => {
-      if (named !== i) label(i);
-      named = i;
-      const w = card.offsetWidth;
-      card.style.setProperty("--x", `${Math.round(Math.max(16, Math.min(canvas.clientWidth - w - 16, x - w / 2)))}px`);
-      card.style.setProperty("--y", `${Math.round(across ? y - card.offsetHeight - 9 : y)}px`);
-      card.toggleAttribute("data-across", across); card.dataset.out = "";
-    };
-    if (named < 0 || named === i || calm.matches) return put();
-    // The plate is taken down, and put up again once the next one has turned to us.
-    delete card.dataset.out; late = window.setTimeout(put, 700);
-  }));
-  if (!room) return;
-  let lost = false, seen = false, held = false, over = -1, timer = 0, turn = 0;
-  // Near side and far side by turns, and everyone once before anyone twice.
-  const n = rows.length, half = n >> 1, order = rows.map((_, k) => (k % 2 ? ((k >> 1) * 3 + 1) % half : half + (((k >> 1) * 3 + first - half) % (n - half))));
-  const next = (ms = 5200) => {
-    clearTimeout(timer);
-    if (lost || held || !seen || over >= 0 || document.hidden || calm.matches || card.matches(":hover, :focus-visible")) return;
-    timer = window.setTimeout(() => { turn = (turn + 1) % n; room.choose(order[turn]); next(); }, ms);
-  };
-  const give = (i: number) => { room.choose(i); turn = Math.max(0, order.indexOf(i)); };
-  canvas.addEventListener("room-lost", () => { lost = true; clearTimeout(timer); hero.removeAttribute("data-over"); label(first); card.removeAttribute("data-across"); quiet.hidden = true; }); // as in the still
-  new IntersectionObserver((es) => { seen = es.at(-1)!.intersectionRatio > 0.35; next(); }, { threshold: [0, 0.36, 0.7] }).observe(canvas);
-  document.addEventListener("visibilitychange", () => next());
-  for (const e of ["pointerenter", "pointerleave", "focus", "blur"]) card.addEventListener(e, () => next());
-  if (!calm.matches) {
-    quiet.hidden = false;
-    quiet.addEventListener("click", () => { held = !held; quiet.toggleAttribute("data-held", held); $("span", quiet)!.textContent = held ? "Play" : "Pause"; next(1200); });
-  }
-  const at = (e: MouseEvent) => {
-    const r = canvas.getBoundingClientRect(), t = e.target as Element;
-    return lost || t.closest("a, button") || e.clientY < r.top ? -1 : room.at(e.clientX - r.left, e.clientY - r.top);
-  };
-  let mouse = true;
-  const point = (i: number) => { if (i === over) return; over = i; hero.toggleAttribute("data-over", i >= 0); if (i >= 0) give(i); next(3200); };
-  hero.addEventListener("pointerdown", (e) => { mouse = e.pointerType === "mouse"; });
-  hero.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") point(at(e)); });
-  hero.addEventListener("pointerleave", () => point(-1));
-  hero.addEventListener("click", (e) => { const i = at(e); if (i < 0) return; give(i); if (mouse) location.hash = rows[i].id; else next(); });
-}));
+/* 5. Hero: the board behind the students (board.ts), once the page has loaded and has a moment to spare. */
+const market = $("[data-market]");
+if (market) {
+  const begin = async () => { const board = await furnish(market, (s) => s.listingBoard(market, JSON.parse(market.dataset.market!))); board?.start(); };
+  const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(() => void begin(), { timeout: 900 }) : setTimeout(begin, 150));
+  if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });
+}
 
 /*
  * 6. How you learn: a file with a folder for each way, of which one is open. They open one after another and then from the
@@ -197,26 +151,26 @@ if (file) {
   }
 }
 
-/* 7. Student life: a chart that goes by sideways. On a wide screen the section holds still while the page's own scroll moves it along. Each picture comes in as bars, which rise off the axis and fill with the photograph. */
+/* 7. Student life: a chart that goes by sideways, by itself and without end (scripts/marquee.ts). Each picture comes in as bars, which rise off the axis and fill with the photograph. */
 const chart = $("[data-chart]");
 if (chart) {
   fetchAll(chart);
-  const pin = $("[data-chart-pin]", chart)!, view = $("[data-chart-view]", pin)!, run = $("ul", view)!;
-  /** How far the row goes for each pixel scrolled, and for how many pixels it rests at either end. */
-  const PACE = 2, REST = 90, wide = matchMedia("(min-width: 64rem) and (min-height: 38rem) and (min-aspect-ratio: 1)");
-  let pinned = false, travel = 0, frame = 0, last = 0;
+  const view = $("[data-chart-view]", chart)!, run = $("ul", view)!;
+  let frame = 0, last = 0, gone = 0, up = 0;
   const part = (n: number) => Math.min(1, Math.max(0, n)), ease = (n: number) => n * n * (3 - 2 * n);
-  const top = () => parseFloat(getComputedStyle(pin).insetBlockStart) || 0, length = () => Math.max(1, chart.offsetHeight - pin.offsetHeight - 2 * REST);
 
-  /** Each picture with its bars: `n` of them, and `done` for how far they have got, from nothing (0) to the whole photograph (1). Until the photograph is there, they stay bars. */
-  const pics = calm.matches ? [] : all("[data-bars]", run).map((el, k) => {
+  /** A picture with its bars: `n` of them, and `done` for how far they have got, from nothing (0) to the whole photograph (1). Until the photograph is there, they stay bars. */
+  const barred = (el: HTMLElement, k: number) => {
     const photo = el.lastElementChild as HTMLElement, img = $<HTMLImageElement>("img", photo), ink = document.createElement("i");
     el.prepend(ink);
     const p = { el, photo, ink, k, x: 0, w: 1, n: 8, done: -1, there: !img || (img.complete && img.naturalWidth > 0) };
     const come = () => { p.there = true; ask(); };
     if (!p.there) { img!.addEventListener("load", () => img!.decode().then(come, come), { once: true }); img!.addEventListener("error", come, { once: true }); }
     return p;
-  });
+  };
+  /** Those of the row, and after them those of its copies in the same order. */
+  let pics: ReturnType<typeof barred>[] = [];
+  const own = calm.matches ? 0 : all("[data-bars]", run).length;
   /** The bars go up and down a little, and on the whole they go up. */
   const UNEVEN = [0.02, 0.1, -0.05, 0.06, -0.09, 0.03, 0.09, -0.03, 0.05, -0.07, 0.08, 0, -0.04];
   const bars = (p: (typeof pics)[number], done: number) => {
@@ -235,17 +189,14 @@ if (chart) {
   };
 
   const move = (now = 0) => {
-    frame = 0;
-    const along = pinned ? part((top() - chart.getBoundingClientRect().top - REST) / length()) : travel > 0 ? part(view.scrollLeft / travel) : 1, gone = along * travel, across = view.clientWidth;
-    if (pinned) run.style.transform = `translate3d(${-gone.toFixed(1)}px,0,0)`;
+    cancelAnimationFrame(frame); frame = 0;
     if (!pics.length) return;
     // Bars start at the right edge of the screen and are whole photographs once they are past this line. Before that, all of them have to come up with the section.
-    const line = across * (pinned ? 0.64 + 0.36 * along : 0.88 + 0.12 * along), row = pics[0].el.parentElement!.getBoundingClientRect(), up = part((innerHeight * 0.95 - row.top) / (innerHeight * 0.15 + row.height));
-    const time = part((now - last) / 50) * 50; last = now;
+    const across = view.clientWidth, line = across * (across < 768 ? 0.88 : 0.72), time = part((now - last) / 50) * 50; last = now;
     let more = false;
     for (const p of pics) {
       const far = part((across + gone - p.x) / (across - line + p.w)) * up;
-      // They keep up with the scrolling in a moment, and one that is nearly there finishes by itself.
+      // They keep up with the row in a moment, and one that is nearly there finishes by itself.
       const to = !p.there ? Math.min(0.2, far) : far > 0.82 ? 1 : far, left = to - p.done, step = Math.max(time * 0.0014, Math.abs(left) * (1 - Math.exp(-time / 80)));
       bars(p, Math.abs(left) <= step ? to : p.done + Math.sign(left) * step);
       more ||= p.done !== to;
@@ -253,34 +204,27 @@ if (chart) {
     if (more) ask();
   };
   const ask = () => { frame ||= requestAnimationFrame(move); };
-  const measure = () => {
-    pinned = wide.matches && !calm.matches; // otherwise the row scrolls sideways by itself
-    chart.toggleAttribute("data-pinned", pinned);
-    if (!pinned) run.style.transform = "";
-    travel = Math.max(0, run.offsetWidth - view.clientWidth);
-    chart.style.blockSize = pinned ? `${pin.offsetHeight + Math.round(travel / PACE) + 2 * REST}px` : "";
-    const from = run.getBoundingClientRect().left, pitch = Math.min(44, Math.max(28, view.clientWidth * 0.026));
-    for (const p of pics) {
-      const b = p.el.getBoundingClientRect(), done = Math.max(0, p.done);
-      p.x = b.left - from; p.w = b.width; p.n = Math.max(5, Math.round(b.width / pitch)); p.done = -1;
-      bars(p, done);
-    }
-    move();
-  };
-  measure();
-  new ResizeObserver(measure).observe(run);
-  addEventListener("resize", measure, { passive: true });
-  addEventListener("scroll", ask, { passive: true });
-  view.addEventListener("scroll", ask, { passive: true });
-  /* Tabbing to something that is off to the side brings it in. */
-  run.addEventListener("focusin", (e) => {
-    if (!pinned) return;
-    view.scrollLeft = 0;
-    const b = (e.target as Element).getBoundingClientRect(), left = view.getBoundingClientRect().left;
-    if (b.left >= left && b.right <= left + view.clientWidth * 0.8) return;
-    const middle = b.left + b.width / 2 - run.getBoundingClientRect().left;
-    scrollTo({ top: scrollY + chart.getBoundingClientRect().top - top() + REST + part((middle - view.clientWidth * 0.42) / Math.max(1, travel)) * length(), behavior: "instant" });
-  });
+  const rise = () => { const r = view.getBoundingClientRect(); up = part((innerHeight * 0.95 - r.top) / (innerHeight * 0.15 + (pics[0]?.el.parentElement!.offsetHeight ?? 0))); ask(); };
+  marquee(view, run, {
+    laid: () => {
+      if (!own) return;
+      pics.push(...all("[data-bars]", run).slice(pics.length).map((el, k) => barred(el, k % own)));
+      const from = run.getBoundingClientRect().left, pitch = Math.min(44, Math.max(28, view.clientWidth * 0.026));
+      for (const p of pics) {
+        const b = p.el.getBoundingClientRect(), done = Math.max(0, p.done);
+        p.x = b.left - from; p.w = b.width; p.n = Math.max(5, Math.round(b.width / pitch)); p.done = -1;
+        bars(p, done);
+      }
+      rise();
+    },
+    moved: (x) => { gone = x; move(performance.now()); },
+    // Each picture takes over how far its copy had got, so nothing is seen to change.
+    wrapped: (way) => {
+      const had = pics.map((p) => p.done);
+      pics.forEach((p, i) => bars(p, had[i - way * own] ?? (way < 0 ? 0 : 1)));
+    },
+  }).start();
+  addEventListener("scroll", rise, { passive: true });
 }
 
 /* 8. What goes by without end, from one edge of the window to the other: the partners' logos in two rows, the upper to the left and the lower to the right, and the faculty in one. It does not wait for the mouse. `data-belt` is its pace, in pixels a second; with `data-pull` it can be pulled along by hand as well, and thrown. */
@@ -315,7 +259,10 @@ all("[data-belt]").forEach((strip) => {
   const run = () => { if (frame) return; last = performance.now(); frame = requestAnimationFrame(step); };
   const rest = () => { cancelAnimationFrame(frame); frame = 0; set(0); };
   strip.dataset.run = ""; stop.hidden = false;
-  lay(); addEventListener("resize", lay, { passive: true });
+  // The copies fetch their pictures at once, so they are not made before the strip is a screen away.
+  let laid = false;
+  const ready = () => { if (laid) return; laid = true; lay(); addEventListener("resize", lay, { passive: true }); };
+  near(strip, "100% 0px", ready);
   new IntersectionObserver((es) => { seen = es.at(-1)!.isIntersecting; run(); }).observe(strip);
   stop.addEventListener("click", () => { held = !held; stop.toggleAttribute("data-held", held); $("span", stop)!.textContent = held ? "Play" : "Pause"; run(); });
   if (!("pull" in strip.dataset)) return;
@@ -348,7 +295,7 @@ all("[data-belt]").forEach((strip) => {
   strip.addEventListener("focusin", (e) => {
     const on = e.target as Element, card = on.closest("li");
     if (!card || !on.matches(":focus-visible")) return;
-    typing = true; rest();
+    ready(); typing = true; rest();
     const b = card.getBoundingClientRect(), from = edge();
     if (b.left < from || b.right > strip.clientWidth - from) row.going!.currentTime = ((ROUNDS + Math.max(0, card.offsetLeft - from) / row.long) * row.long / SPEED) * 1000; // the card itself, not its copy
   });
@@ -393,7 +340,7 @@ if (world) {
   });
 }
 
-/* 9. Closing: as you arrive, everyone at the table looks up, and the free chair is drawn back. */
+/* 9. Closing: as you arrive, the last chair is drawn back. */
 const end = $("[data-closing-room]");
 if (end) near(end, "700px 0px", async () => {
   const room = await furnish(end, (s) => s.closingRoom(end, rows.length || 16));

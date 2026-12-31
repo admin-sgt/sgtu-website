@@ -7,7 +7,7 @@ import { articles, NEWS } from "./articles";
 import { programmePages, PROGRAMMES } from "./programmes";
 import { withPage } from "./team";
 
-export const TEAM = "/pharmacy/our-team", DEAN = "/pharmacy/meet-the-dean", LABS = "/pharmacy/labs", PLACEMENTS = "/pharmacy/placements";
+export const TEAM = "/pharmacy/about", DEAN = "/pharmacy/meet-the-dean", LABS = "/pharmacy/labs", PLACEMENTS = "/pharmacy/placements";
 const own: Record<string, string> = {
   "/pharmacy": "/pharmacy",
   "/pharmacy/index": "/pharmacy",

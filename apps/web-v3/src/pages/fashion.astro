@@ -1,0 +1,75 @@
+---
+/**
+ * School of Design, /fashion. The content is the school's file in data/schools
+ * (or the CMS), as for every school; only the layout is its own, because a
+ * design school's page should show what it teaches.
+ *
+ * The idea: from sketch to reality. The page moves through the headline's three
+ * acts, and its headings gain weight on the way: Draw (hairline), Make
+ * (regular), Show (heavy). Styles are all under .sod in styles/school-design.css.
+ * One bar shows at a time: the masthead scrolls away and the school's bar stays.
+ * The companies in the careers block hang straight after the hero (Placed.astro).
+ * The accreditations end the page, as the approvals box ends a drawing sheet.
+ */
+import Base from "@/layouts/Base.astro";
+import "@/styles/school-design.css";
+import Hero from "@/components/design/Hero.astro";
+import Standing from "@/components/standing/Standing.astro";
+import Placed from "@/components/design/Placed.astro";
+import Nav from "@/components/design/Nav.astro";
+import About from "@/components/design/About.astro";
+import Accreditations from "@/components/design/Accreditations.astro";
+import Study from "@/components/design/Study.astro";
+import Learning from "@/components/design/Learning.astro";
+import Studios from "@/components/design/Studios.astro";
+import Dean from "@/components/design/Dean.astro";
+import People from "@/components/design/People.astro";
+import News from "@/components/design/News.astro";
+import Careers from "@/components/design/Careers.astro";
+import Alumni from "@/components/design/Alumni.astro";
+import Board from "@/components/design/Board.astro";
+import Partners from "@/components/design/Partners.astro";
+import Faq from "@/components/design/Faq.astro";
+import Closing from "@/components/design/Closing.astro";
+import { articles } from "@/design/articles";
+import PageSeo from "@/design/PageSeo.astro";
+import { schools } from "@/data/schools";
+import type { Block } from "@/data/schools/types";
+
+const school = schools.find((s) => s.slug === "design")!;
+/** The running order, and the act each block belongs to. An `id` picks out one block where two share a kind. */
+const order: { kind: Block["kind"]; id?: string; act: "draw" | "make" | "show"; C: any }[] = [
+  { kind: "intro", act: "draw", C: About },
+  { kind: "news", act: "draw", C: News },
+  { kind: "programmes", act: "draw", C: Study },
+  { kind: "chapters", act: "make", C: Learning },
+  { kind: "cards", act: "make", C: Studios },
+  { kind: "leader", act: "make", C: Dean },
+  { kind: "people", act: "make", C: People },
+  { kind: "careers", act: "show", C: Careers },
+  { kind: "cards", id: "alumni", act: "show", C: Alumni },
+  { kind: "people", id: "industry", act: "show", C: Board },
+  { kind: "partners", act: "show", C: Partners },
+  { kind: "faq", act: "show", C: Faq },
+  { kind: "partners", id: "accreditations", act: "show", C: Accreditations },
+];
+const placeOf = (s: Block) => order.find((o) => o.id === s.id) ?? order.find((o) => o.kind === s.kind && !o.id);
+const blocks = order.flatMap((o) => school.sections.filter((s) => !s.hidden && placeOf(s) === o).map((block) => ({ ...o, block })));
+const careers = blocks.map((b) => b.block).find((b) => b.kind === "careers");
+const news = articles.find((a) => a.photo && !a.poster)!;
+const studyId = blocks.find((b) => b.kind === "programmes")?.block.id ?? "study";
+---
+<Base title={school.seo.title} description={school.seo.description} path="/fashion" index>
+  <PageSeo slot="head" path="/fashion" crumbs={[]} name="School of Design" photo={news.photo!} about={[]} />
+  <div class="sod" id="top">
+    <Hero school={school} studyId={studyId} />
+    <Standing school="design" />
+    {careers?.recruiters?.length && <Placed block={careers} />}
+    <Nav school={school} blocks={blocks.map((b) => b.block)} />
+    {blocks.map(({ C, act, kind, id, block }) => (
+      <section id={block.id} class:list={["sod-s", `s-${id ?? kind}`]} data-act={act} aria-labelledby={`${block.id}-title`}><C block={block} {...(kind === "intro" && { school, studyId })} /></section>
+    ))}
+    <Closing school={school} />
+  </div>
+</Base>
+<script>import "@/components/design/page";</script>

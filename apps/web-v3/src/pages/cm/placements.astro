@@ -1,0 +1,59 @@
+---
+/** Where students go: the companies' cards on the table, the graduates the school names, what they say of it, and how the school prepares them. */
+import { Picture } from "astro:assets";
+import Go from "@/components/business/Go.astro";
+import Placed from "@/components/business/Placed.astro";
+import Shell from "@/business/Shell.astro";
+import Top from "@/business/Top.astro";
+import { article } from "@/business/articles";
+import { logoFor } from "@/components/business/logos";
+import { businessSchool } from "@/data/schools/business";
+import type { CareersBlock } from "@/data/schools/types";
+import training from "@/media/placement-training.jpg";
+const careers = businessSchool.sections.find((s): s is CareersBlock => s.kind === "careers")!;
+/** "Hear from our Alumni" on sgtuniversity.ac.in/cm, read 29 Dec 2026, word for word. It calls all four students. */
+const said = [
+  { name: "Sachin Yadav", of: "B.Com. Honours", text: "I now have a platform to advance my career broadly and spread my wings as far as I can, thanks to SGT University. Building a structure is simple, but without pillars, it is nothing. Our teachers, who have supported us throughout, serve as our pillars." },
+  { name: "Sree Chaitra", of: "MBA", text: "It is a blessing for me to study the best MBA course at the School of Commerce and Management at SGT University, where I have learned skills like time management, teamwork, and leadership. The faculty and mentors helped me cultivate academic and interpersonal skills." },
+  { name: "Tanu Saini", of: "B.Com. Honours", text: "I have my wholehearted gratitude towards the university for nurturing my growth. They guide us at every step so that we ultimately excel in every academic area. The entire faculty and department leave no stone unturned to shape one’s future." },
+  { name: "Shivani", of: "MBA", text: "The faculty is knowledgeable and supportive, the infrastructure is top-notch, and the exposure we get to industry events and guest lectures is unparalleled. I can confidently say that SGT University is one of the best universities in Gurgaon, Haryana." },
+];
+const ready = [
+  { a: article("placement-bootcamp"), text: "Résumés, communication and team exercises before the interviews begin." },
+  { a: article("what-happens-when-ai-meets-hr"), text: "HR leaders from KPMG India, Grant Thornton Bharat, Lumax and Cvent on campus." },
+  { a: article("future-ready-hr"), text: "Two days on a working HR system, from recruitment to leave." },
+];
+const graduates = await Promise.all(careers.alumni!.map(async (g) => ({ ...g, logo: await logoFor(g.org) })));
+---
+<Shell title="Placements" name="Placements" description="Where students of the School of Commerce and Management at SGT University, Gurugram, have been placed or trained, the graduates it names, and how it prepares them." path="/cm/placements" photo={training}>
+  <Top title="From this table to theirs" text={careers.text} />
+  <Placed block={careers} first />
+  <section class="part i-grads" aria-labelledby="grads-title">
+    <div class="in">
+      <h2 id="grads-title">Graduates, and where they sit now</h2>
+      <ul>
+        {graduates.map(({ logo, ...g }) => (
+          <li class="tent">
+            <strong>{g.name}</strong>
+            <span>{g.role}</span>
+            <span class="org">{logo ? <img src={logo.src} width={logo.width} height={logo.height} alt={g.org} loading="lazy" /> : g.org}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section class="part i-ready" aria-labelledby="ready-title">
+    <div class="in">
+      <h2 id="ready-title">Before the interview</h2>
+      <figure><Picture src={training} alt="Students in a placement training session" formats={["avif", "webp"]} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 48vw, 92vw" loading="lazy" /></figure>
+      <ul>{ready.map((r) => <li><h3><a href={r.a.href}>{r.a.title}</a></h3><p>{r.text}</p></li>)}</ul>
+    </div>
+  </section>
+  <section class="part i-said" aria-labelledby="said-title">
+    <div class="in">
+      <h2 id="said-title">What students say</h2>
+      <ul>{said.map((q) => <li><blockquote>{q.text}</blockquote><p><strong>{q.name}</strong> {q.of}</p></li>)}</ul>
+      <div class="goes">{careers.links!.map((l) => <Go {...l} />)}</div>
+    </div>
+  </section>
+</Shell>
