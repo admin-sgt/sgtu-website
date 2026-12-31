@@ -3,19 +3,19 @@
  * the bar and the highlighted key words are those of its home page, whose own styles stay with it (pages/masscomm.astro).
  */
 .mi {
-  --ink: #0c0a1d;
+  --ink: #0c0a1d; --plum: #2e1a63; /* the dark ground: purple, never black; --ink is for text */
   --paper: #f2efe7;
   --marigold: #ffb62e;
   --amber: #8a4b05;
   --muted: #5b5670;
-  --line-paper: rgb(12 10 29 / 0.14);
+  --line-paper: rgb(46 26 99 / 0.14);
   --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
   --head: 5.75rem; /* the real header height, set by the script */
   --bar-h: 3.9rem;
   --gap: clamp(3.5rem, 2.5rem + 3vw, 6rem);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --stripes: repeating-linear-gradient(115deg, var(--paper) 0 2.25rem, var(--ink) 2.25rem 4.5rem);
+  --stripes: repeating-linear-gradient(115deg, var(--paper) 0 2.25rem, var(--plum) 2.25rem 4.5rem);
   overflow-x: clip;
   background: var(--paper);
   color: var(--ink);
@@ -36,7 +36,7 @@
 .mi-sec { padding-block: var(--gap); }
 .mi-paper { background: var(--paper); }
 .mi-white { background: #fff; }
-.mi-ink { background: var(--ink); color: var(--paper); }
+.mi-ink { background: var(--plum); color: var(--paper); }
 .mi-lead { max-inline-size: 42rem; font-size: var(--text-lead); line-height: 1.55; text-wrap: pretty; }
 .mi-prose { max-inline-size: 46rem; }
 .mi-prose > * + * { margin-block-start: 1.1em; }
@@ -49,7 +49,7 @@
 /* ── Buttons and links ── */
 .mi-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); }
 .mi * + .mi-cta { margin-block-start: var(--space-8); }
-.mi-cue { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 3.25rem; padding-inline: var(--space-6); border: 2px solid var(--ink); background: var(--marigold); color: var(--ink); font: var(--weight-semibold) var(--text-body) / 1.1 var(--font-sans); text-decoration: none; transition: transform 0.2s var(--ease); }
+.mi-cue { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 3.25rem; padding-inline: var(--space-6); border: 2px solid var(--plum); background: var(--marigold); color: var(--ink); font: var(--weight-semibold) var(--text-body) / 1.1 var(--font-sans); text-decoration: none; transition: transform 0.2s var(--ease); }
 .mi-cue:hover { transform: translateY(-2px); }
 .mi-cue-light { background: #fff; }
 .mi-link { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.75rem; color: inherit; font-weight: var(--weight-semibold); text-decoration: none; overflow-wrap: anywhere; }
@@ -58,17 +58,17 @@
 .mi-link:hover span { transform: translateX(4px); }
 
 /* ── The bar ── */
-.mi-bar { position: sticky; inset-block-start: var(--head); z-index: 20; background: #fff; box-shadow: 0 0.5rem 1.25rem rgb(12 10 29 / 0.08); }
+.mi-bar { position: sticky; inset-block-start: var(--head); z-index: 20; background: #fff; box-shadow: 0 0.5rem 1.25rem rgb(46 26 99 / 0.08); }
 .mi-bar-in { display: flex; align-items: center; gap: var(--space-4); min-block-size: var(--bar-h); padding-inline-end: var(--menu-clear, 0px); }
-.mi-brand { flex: none; padding: 0.35rem 0.6rem; background: var(--ink); color: var(--marigold); font: 800 1.25rem / 1 var(--display); letter-spacing: 0.04em; text-decoration: none; }
+.mi-brand { flex: none; padding: 0.35rem 0.6rem; background: var(--plum); color: var(--marigold); font: 800 1.25rem / 1 var(--display); letter-spacing: 0.04em; text-decoration: none; }
 .mi-bar ul { display: flex; flex: 1; gap: var(--space-1); min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
 .mi-bar ul::-webkit-scrollbar { display: none; }
-.mi-bar li a { display: inline-flex; align-items: center; min-block-size: 2.5rem; padding-inline: 0.9rem; color: rgb(12 10 29 / 0.72); font: 800 1.15rem / 1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: color 0.2s, background-color 0.2s; }
-.mi-bar li a:hover { background: rgb(12 10 29 / 0.05); color: var(--ink); }
+.mi-bar li a { display: inline-flex; align-items: center; min-block-size: 2.5rem; padding-inline: 0.9rem; color: rgb(46 26 99 / 0.72); font: 800 1.15rem / 1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: color 0.2s, background-color 0.2s; }
+.mi-bar li a:hover { background: rgb(46 26 99 / 0.05); color: var(--ink); }
 .mi-bar li a[aria-current] { background: var(--marigold); color: var(--ink); }
 .mi .mi-bar a:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 .mi .mi-bar .mi-brand:focus-visible { outline-color: var(--marigold); }
-.mi-apply { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.5rem; padding-inline: 1rem; background: var(--ink); color: var(--marigold); font: 800 1.1rem / 1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; }
+.mi-apply { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.5rem; padding-inline: 1rem; background: var(--plum); color: var(--marigold); font: 800 1.1rem / 1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; }
 /* how much of the page has played */
 .mi-run { position: absolute; inset: auto 0 0; block-size: 3px; background: var(--marigold); transform: scaleX(0); transform-origin: 0 50%; }
 @media (max-width: 47.99rem) {
@@ -87,15 +87,15 @@
 .mi-crumbs a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
 
 /* ── A page's opening: the clapperboard ── */
-.mi-top { position: relative; padding-block: clamp(4rem, 3rem + 3vw, 6.5rem) clamp(2.5rem, 2rem + 3vw, 5rem); overflow: clip; background: var(--ink); color: var(--paper); }
-.mi-clap { position: absolute; inset: 0 0 auto; block-size: clamp(1.25rem, 1rem + 1vw, 2rem); background: repeating-linear-gradient(65deg, var(--paper) 0 2.25rem, var(--ink) 2.25rem 4.5rem); }
+.mi-top { position: relative; padding-block: clamp(4rem, 3rem + 3vw, 6.5rem) clamp(2.5rem, 2rem + 3vw, 5rem); overflow: clip; background: var(--plum); color: var(--paper); }
+.mi-clap { position: absolute; inset: 0 0 auto; block-size: clamp(1.25rem, 1rem + 1vw, 2rem); background: repeating-linear-gradient(65deg, var(--paper) 0 2.25rem, var(--plum) 2.25rem 4.5rem); }
 .mi-clap i { position: absolute; inset: 0 0 -1px; background: var(--stripes); transform-origin: 0 100%; }
 .mi-top h1 { font-size: clamp(3rem, 1.8rem + 4.6vw, 6rem); line-height: 0.9; }
 .mi-top h1[data-long] { font-size: clamp(2.35rem, 1.6rem + 2.8vw, 4.25rem); line-height: 0.95; }
 .mi-top h1[data-longer] { font-size: clamp(1.9rem, 1.45rem + 1.7vw, 3rem); line-height: 1; }
 .mi-top .mi-lead { margin-block-start: var(--space-5); color: rgb(242 239 231 / 0.85); }
 .mi-top-in { display: grid; gap: var(--space-10); }
-.mi-frame { overflow: hidden; border-radius: 6px; background: #14112c; }
+.mi-frame { overflow: hidden; border-radius: 6px; background: #3a2378; }
 .mi-frame img { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 @media (min-width: 64rem) { .mi-top[data-photo] .mi-top-in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: var(--space-16); } }
 
@@ -108,7 +108,7 @@
 .mi-strip-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3) var(--space-8); margin-block-end: var(--space-8); }
 .mi-film { display: grid; gap: var(--space-6) var(--space-4); padding: 2.25rem var(--space-4); background:
   repeating-linear-gradient(90deg, transparent 0 0.7rem, var(--paper) 0.7rem 1.5rem, transparent 1.5rem 2.2rem) 0 0.7rem / 100% 0.75rem no-repeat,
-  repeating-linear-gradient(90deg, transparent 0 0.7rem, var(--paper) 0.7rem 1.5rem, transparent 1.5rem 2.2rem) 0 calc(100% - 0.7rem) / 100% 0.75rem no-repeat, var(--ink); color: var(--paper); }
+  repeating-linear-gradient(90deg, transparent 0 0.7rem, var(--paper) 0.7rem 1.5rem, transparent 1.5rem 2.2rem) 0 calc(100% - 0.7rem) / 100% 0.75rem no-repeat, var(--plum); color: var(--paper); }
 .mi-film a { display: grid; align-content: start; gap: var(--space-2); block-size: 100%; padding: var(--space-3); border-radius: 6px; color: inherit; text-decoration: none; transition: background-color 0.25s, transform 0.35s var(--spring); }
 .mi-film a:hover { background: rgb(255 182 46 / 0.12); transform: translateY(-3px); }
 .mi .mi-film a:focus-visible { outline-color: var(--marigold); outline-offset: 0; }
@@ -203,7 +203,7 @@
   /* the length of the programme, in half semesters of a four-year ruler */
   .mi-clip[data-to="8"] { inline-size: 50%; }
   /* the part of the longer form beyond the shorter one: the fourth year */
-  .mi-clip[data-from="12"]::after { content: "4-year honours"; position: absolute; inset: 0 0 0 75%; display: grid; place-items: center; padding: var(--space-3); background: rgb(12 10 29 / 0.78); color: var(--marigold); font: 800 1.35rem / 1.05 var(--display); text-align: center; text-transform: uppercase; }
+  .mi-clip[data-from="12"]::after { content: "4-year honours"; position: absolute; inset: 0 0 0 75%; display: grid; place-items: center; padding: var(--space-3); background: rgb(46 26 99 / 0.78); color: var(--marigold); font: 800 1.35rem / 1.05 var(--display); text-align: center; text-transform: uppercase; }
   /* no fixed length: the clip runs on out of the picture */
   .mi-clip[data-to="open"] { mask: linear-gradient(90deg, #000 60%, transparent); }
 }
@@ -243,7 +243,7 @@
 @media (min-width: 64rem) { .mi-board li { flex-basis: calc((100% - 2 * var(--g)) / 3); } .mi-board[data-count="8"] li { flex-basis: calc((100% - 3 * var(--g)) / 4); } }
 /* fee and eligibility: the clapperboard */
 .mi-entry { display: grid; gap: var(--space-12); }
-.mi-slate { align-self: start; padding: 0 var(--space-6) var(--space-6); border-radius: 8px; overflow: clip; background: var(--ink); color: var(--paper); }
+.mi-slate { align-self: start; padding: 0 var(--space-6) var(--space-6); border-radius: 8px; overflow: clip; background: var(--plum); color: var(--paper); }
 .mi-stick { display: block; block-size: 2.5rem; margin: 0 calc(var(--space-6) * -1) var(--space-6); background: var(--stripes); transform-origin: 0 100%; }
 .mi-slate dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .mi-slate dl > div { padding: var(--space-4); border-radius: 4px; background: rgb(242 239 231 / 0.08); }
@@ -272,7 +272,7 @@
 .mi-asked summary { display: grid; grid-template-columns: 1fr auto; gap: var(--space-4); align-items: center; padding: var(--space-5); font-size: 1.125rem; font-weight: var(--weight-semibold); line-height: 1.4; cursor: pointer; list-style: none; }
 .mi-asked summary::-webkit-details-marker { display: none; }
 /* a play button that turns down */
-.mi-asked summary i { inline-size: 0.85rem; block-size: 1rem; background: var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); transition: rotate 0.3s var(--ease); }
+.mi-asked summary i { inline-size: 0.85rem; block-size: 1rem; background: var(--plum); clip-path: polygon(0 0, 100% 50%, 0 100%); transition: rotate 0.3s var(--ease); }
 .mi-asked [open] summary i { rotate: 90deg; }
 .mi-asked details p { padding: 0 var(--space-5) var(--space-5); color: var(--muted); line-height: 1.6; }
 @media (min-width: 64rem) { .mi-asked { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
@@ -294,7 +294,7 @@
 @media (min-width: 64rem) { .mi-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* ── The dean's message, on the teleprompter ── */
-.mi-prompt { max-inline-size: 60rem; margin-inline: auto; padding: clamp(1.5rem, 1rem + 3vw, 4rem); border-radius: 10px; background: var(--ink); color: var(--paper); }
+.mi-prompt { max-inline-size: 60rem; margin-inline: auto; padding: clamp(1.5rem, 1rem + 3vw, 4rem); border-radius: 10px; background: var(--plum); color: var(--paper); }
 .mi-prompt p { font: italic 300 clamp(1.2rem, 1rem + 0.9vw, 1.75rem) / 1.5 var(--font-serif); }
 .mi-prompt p + p { margin-block-start: 1em; }
 .mi-prompt.is-live .lw { opacity: 0.55; transition: opacity 0.4s; }
@@ -316,7 +316,7 @@
 
 /* posters and newspaper pages are shown whole */
 .mi :is(.mi-print, .mi-film-photo) img[data-whole] { object-fit: contain; background: #fff; }
-.mi .mi-film-photo img[data-whole] { background: #14112c; }
+.mi .mi-film-photo img[data-whole] { background: #3a2378; }
 
 /* ── One story ── */
 .mi-story-top { padding-block-end: clamp(7rem, 5rem + 7vw, 12rem); }
@@ -342,7 +342,7 @@
 @media (min-width: 48rem) { .mi-stars { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 80rem) { .mi-stars { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .mi-said { --g: var(--space-5); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); }
-.mi-said li { flex: 0 1 100%; display: grid; border-radius: 8px; background: var(--ink); color: var(--paper); }
+.mi-said li { flex: 0 1 100%; display: grid; border-radius: 8px; background: var(--plum); color: var(--paper); }
 .mi-said figure { display: grid; align-content: space-between; gap: var(--space-6); padding: var(--space-6); }
 .mi-said blockquote p { font: italic 300 1.2rem / 1.5 var(--font-serif); text-wrap: pretty; }
 .mi-said blockquote p::before { content: "\201C"; } .mi-said blockquote p::after { content: "\201D"; }
@@ -352,7 +352,7 @@
 @media (min-width: 64rem) { .mi-said li { flex-basis: calc((100% - 2 * var(--g)) / 3); } }
 
 /* ── The end: the countdown leader ── */
-.mi-end { padding-block: var(--gap); background: var(--ink); color: var(--paper); }
+.mi-end { padding-block: var(--gap); background: var(--plum); color: var(--paper); }
 .mi-end-in { display: grid; gap: var(--space-12); }
 .mi-end .mi-lead { margin-block-start: var(--space-5); color: rgb(242 239 231 / 0.85); }
 .mi-count { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); }

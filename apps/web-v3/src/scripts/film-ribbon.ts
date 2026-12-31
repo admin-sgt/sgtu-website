@@ -169,7 +169,7 @@ async function paintStrip(frames: RibbonFrame[], maxSize: number) {
   const g = c.getContext("2d")!;
   g.scale(scale, scale); // paint in layout units; photos are drawn from their full-size pixels
   g.imageSmoothingQuality = "high";
-  g.fillStyle = "#14100c";
+  g.fillStyle = "#432c8c";
   g.fillRect(0, 0, width, height);
 
   // sprocket holes, top and bottom
@@ -204,8 +204,8 @@ async function paintStrip(frames: RibbonFrame[], maxSize: number) {
     }
     // a short, light shade just under the label, so the faces above stay clear
     const shade = g.createLinearGradient(0, y + h * 0.7, 0, y + h);
-    shade.addColorStop(0, "rgba(12,10,29,0)");
-    shade.addColorStop(1, "rgba(12,10,29,0.62)");
+    shade.addColorStop(0, "rgba(46,26,99,0)");
+    shade.addColorStop(1, "rgba(46,26,99,0.62)");
     g.fillStyle = shade;
     g.fillRect(x, y + h * 0.7, w, h * 0.3);
     g.restore();
