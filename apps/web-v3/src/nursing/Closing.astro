@@ -1,0 +1,20 @@
+---
+/** The end of every inner page: how to reach the school, beside its students. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { site } from "@/data/site";
+import { photo, sessionLabel } from "./content";
+import { HOME } from "./pages";
+---
+<section class="ni-end" aria-labelledby="end-title">
+  <div class="ni-wrap ni-end-in">
+    <div class="ni-end-t">
+      <h2 id="end-title">Talk to the school</h2>
+      <p>School of Nursing<br />{site.address.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
+      <p class="ni-call"><a href={site.tollFreeHref}>{site.tollFree}</a>Toll free</p>
+      <p class="ni-cta"><a class="ni-btn" href={site.applyUrl}>Apply for {sessionLabel} <Icon name="arrow-right" size={18} /></a><a class="ni-btn ni-btn-line" href={`${HOME}#contact`}>Write to the admissions desk</a></p>
+      <p class="ni-end-l"><a class="ni-link" href={site.directionsUrl}>Get directions <Icon name="arrow-up-right" size={16} /></a><a class="ni-link" href={site.whatsapp}>WhatsApp <Icon name="arrow-up-right" size={16} /></a></p>
+    </div>
+    <div class="ni-end-photo"><Picture src={photo("students-scrubs-cutout.png")} alt="Four students of the school in white coats and scrubs, with stethoscopes" formats={["avif", "webp"]} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 42vw, 92vw" loading="lazy" /></div>
+  </div>
+</section>

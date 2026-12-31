@@ -1,0 +1,15 @@
+---
+/** All news and events, newest first. Every photograph keeps its own shape; the rows share a height. */
+import { articles, day } from "@/nursing/articles";
+import { NEWS } from "@/nursing/pages";
+import Prints from "@/nursing/Prints.astro";
+import Shell from "@/nursing/Shell.astro";
+import Top from "@/nursing/Top.astro";
+const [first, ...rest] = articles;
+const years = [...new Set(rest.map((a) => a.date.slice(0, 4)))].map((y) => ({ y, items: rest.filter((a) => a.date.startsWith(y)).map((a) => ({ src: a.photos[0].src, title: a.title, note: day(a.date), href: a.href })) }));
+const about = [{ "@type": "ItemList", itemListElement: articles.map((a, i) => ({ "@type": "ListItem", position: i + 1, name: a.title, url: new URL(a.href, Astro.site).href })) }];
+---
+<Shell title="News and events" name="News and events" description="News and events of the School of Nursing, SGT University, Gurugram: awards, workshops, health camps, placement drives and visits." path={NEWS} photo={first.photos[0].src} about={about}>
+  <Top title="News and events" photo={first.photos[0]}><p class="ni-latest"><a href={first.href}><small>{day(first.date)}</small>{first.title}</a></p><p class="ni-years">{years.map(({ y }) => <a href={`#y${y}`}>{y}</a>)}</p></Top>
+  {years.map(({ y, items }, i) => <section class:list={["ni-sec", { "ni-mist": i % 2 }]} id={`y${y}`} aria-labelledby={`t${y}`}><div class="ni-wrap"><div class="ni-head"><h2 id={`t${y}`}>{y}</h2></div><Prints items={items} level="h3" /></div></section>)}
+</Shell>

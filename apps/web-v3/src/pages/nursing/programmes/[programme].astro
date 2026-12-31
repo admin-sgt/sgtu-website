@@ -1,0 +1,101 @@
+---
+/** One programme: its chart on a clipboard, what it teaches, its outcomes on a bedside monitor, and the posts it leads to as ID badges. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { scholarshipPolicyUrl } from "@/data/admissions";
+import { site } from "@/data/site";
+import Asked from "@/nursing/Asked.astro";
+import Bands from "@/nursing/Bands.astro";
+import { photo, sessionLabel } from "@/nursing/content";
+import Monitor from "@/nursing/Monitor.astro";
+import { HOME, PROGRAMMES } from "@/nursing/pages";
+import { applySteps, feesPdf, programmePages } from "@/nursing/programmes";
+import Shell from "@/nursing/Shell.astro";
+import Top from "@/nursing/Top.astro";
+
+export const getStaticPaths = () => programmePages.map((p) => ({ params: { programme: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const trail = [{ label: "Programmes", href: PROGRAMMES }];
+const diploma = p.level === "Diploma";
+const related = diploma ? programmePages.filter((x) => x !== p && (x.level === "Diploma" || x.id === "pbbsc" || x.id === "bsc")) : programmePages.filter((x) => x !== p && x.level !== "Diploma").slice(0, 4);
+const title = p.sub && p.level !== "Postgraduate" ? `${p.sub} (${p.name})` : p.name;
+const [first, ...rest] = p.overview;
+/* a second view of the course, not the one in the opening */
+const inside = { bsc: ["classroom.jpg", "A teacher explaining a diagram of the heart to a full class of nursing students"], pbbsc: ["outreach-elder-bp.jpg", "A student nurse taking an elderly villager's blood pressure"], npcc: ["prog-npcc.jpg", "A nursing student listening to a manikin's chest with a stethoscope while a classmate watches"], msc: ["lab-obg.jpg", "Students watching a demonstration in the obstetrics lab"], phd: ["lab-nrsc.jpg", "An instructor in theatre greens demonstrating on a neonatal manikin to six students"], gnm: ["lab-nursing-foundation.jpg", "Three students at a manikin bed"], anm: ["lab-community-health.jpg", "A teacher showing the contents of a community health bag"] }[p.id]!;
+const askedPhoto = { bsc: ["prog-bsc.jpg", "A student nurse taking a woman's blood pressure while classmates watch"], pbbsc: ["lab-child-health.jpg", "Students around a baby manikin on a weighing scale"], npcc: ["prog-msc.jpg", "Nursing students at a bed in the simulation centre"], msc: ["dept-medical-surgical.jpg", "Students preparing a bedside procedure on a manikin"], phd: ["sim-bed-students.jpg", "Nursing students on both sides of a hospital bed"] }[p.id];
+const about: Record<string, unknown>[] = [
+  { "@type": "Course", name: p.full, description: first, url: new URL(p.href, Astro.site).href, provider: { "@id": `${new URL(HOME, Astro.site).href}#school` }, educationalCredentialAwarded: p.award, coursePrerequisites: p.eligibility.join(". ") },
+  ...(p.asks.length ? [{ "@type": "FAQPage", mainEntity: p.asks.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
+];
+const steps = p.counselling ?? applySteps;
+---
+<Shell title={title} name={p.name} description={`${p.full} at SGT University, Gurugram. Duration: ${p.duration}.${p.perYear ? ` Fee: ${p.perYear} a year.` : ""} Eligibility, subjects and how to apply.`} path={p.href} trail={trail} photo={p.photo} about={about}>
+  <Top title={title} text={first} trail={trail} photo={{ src: p.photo, alt: p.alt }}>
+    <p class="ni-cta"><a class="ni-btn" href={site.applyUrl}>Apply for {sessionLabel} <Icon name="arrow-right" size={18} /></a><a class="ni-btn ni-btn-line" href="#chart">Fee and eligibility <Icon name="arrow-down" size={18} /></a></p>
+  </Top>
+
+  <section class="ni-sec" aria-labelledby="overview-title">
+    <div class="ni-wrap ni-over">
+      <div>
+        <h2 id="overview-title">About the course</h2>
+        <div class="ni-prose">{rest.map((t) => <p>{t}</p>)}</div>
+        {p.strengths && <ul class="ni-points">{p.strengths.map((s) => <li>{s}</li>)}</ul>}
+        {p.subjects && <><h3>Subjects</h3><ul class="ni-points ni-points-2">{p.subjects.map((s) => <li>{s}</li>)}</ul></>}
+        {p.papers && <p class="ni-cta">{p.papers.map((x) => <a class="ni-link" href={x.href}>{x.label} <Icon name={x.label.includes("PDF") ? "download" : "arrow-up-right"} size={16} /></a>)}</p>}
+      </div>
+      <span class="ni-photo ni-over-photo"><Picture src={photo(inside[0])} alt={inside[1]} formats={["avif", "webp"]} widths={[640, 1000, 1500]} sizes="(min-width: 64rem) 46vw, 92vw" loading="lazy" /></span>
+    </div>
+  </section>
+
+  <section class="ni-sec ni-mist" id="chart" aria-labelledby="chart-title">
+    <div class="ni-wrap ni-entry">
+      <div class="ni-chart">
+        <span class="ni-clip" aria-hidden="true"></span>
+        <div class="ni-paper">
+          <h2 id="chart-title">Fee and eligibility</h2>
+          <dl class="ni-facts">
+            <div class="ni-facts-wide"><dt>Programme</dt><dd>{p.full}</dd></div>
+            <div><dt>Duration</dt><dd>{p.duration}</dd></div>
+            <div><dt>Mode</dt><dd>{diploma ? "Regular" : "Full time, in person"}</dd></div>
+            {p.perYear && !p.fees && <div><dt>Fee a year</dt><dd class="ni-big">{p.perYear}</dd></div>}
+            {p.perSem && <div><dt>Fee a semester</dt><dd class="ni-big">{p.perSem}</dd></div>}
+          </dl>
+          {p.fees && <table class="ni-fees"><caption>Fee a year, by specialisation</caption><tbody>{p.fees.map(([n, f]) => <tr><th scope="row">{n}</th><td>{f}</td></tr>)}</tbody></table>}
+          <h3>Who can apply</h3>
+          <ul class="ni-points">{p.eligibility.map((e) => <li>{e}</li>)}</ul>
+          {p.scholarship && <><h3>Scholarships</h3><ul class="ni-points">{p.scholarship.map((e) => <li>{e}</li>)}</ul></>}
+        </div>
+      </div>
+      <div class="ni-apply">
+        <h2>How to apply</h2>
+        <ol class="ni-steps">{steps.map((s) => <li>{s}</li>)}</ol>
+        <p class="ni-cta"><a class="ni-btn" href={site.applyUrl}>Start your application <Icon name="arrow-right" size={18} /></a></p>
+        <p class="ni-end-l">{!diploma && <a class="ni-link" href={feesPdf}>Fees (PDF) <Icon name="download" size={16} /></a>}<a class="ni-link" href={scholarshipPolicyUrl}>Scholarship policy (PDF) <Icon name="download" size={16} /></a><a class="ni-link" href="/admissions">Admissions <Icon name="arrow-right" size={16} /></a></p>
+      </div>
+    </div>
+  </section>
+
+  {p.outcomes && (
+    <section class="ni-sec ni-night" aria-labelledby="outcomes-title">
+      <div class="ni-wrap"><h2 id="outcomes-title">What you will be able to do</h2><Monitor items={p.outcomes} /></div>
+    </section>
+  )}
+
+  {p.careers.length > 0 && (
+    <section class="ni-sec" aria-labelledby="careers-title">
+      <div class="ni-wrap ni-head"><h2 id="careers-title">Where it can take you</h2></div>
+      <div class="ni-move ni-badges" data-move>
+        <ul>{p.careers.map((c) => <li><span class="ni-badge"><i aria-hidden="true"></i><b>{c}</b></span></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {askedPhoto && <Asked items={p.asks} photo={{ src: photo(askedPhoto[0]), alt: askedPhoto[1] }} />}
+
+  <section class="ni-sec ni-mist" aria-labelledby="related-title">
+    <div class="ni-wrap">
+      <div class="ni-head"><h2 id="related-title">Related programmes</h2><a class="ni-link" href={PROGRAMMES}>All programmes <Icon name="arrow-right" size={16} /></a></div>
+      <Bands items={related} />
+    </div>
+  </section>
+</Shell>

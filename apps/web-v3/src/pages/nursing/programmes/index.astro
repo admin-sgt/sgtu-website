@@ -1,0 +1,29 @@
+---
+/** All programmes, by level, as patient wristbands. */
+import Icon from "@/components/Icon.astro";
+import { scholarshipPolicyUrl } from "@/data/admissions";
+import Bands from "@/nursing/Bands.astro";
+import { photo } from "@/nursing/content";
+import { PROGRAMMES } from "@/nursing/pages";
+import { feesPdf, levels, programmePages } from "@/nursing/programmes";
+import Shell from "@/nursing/Shell.astro";
+import Top from "@/nursing/Top.astro";
+const top = { src: photo("students-white-coats.jpg"), alt: "B.Sc. Nursing students in white coats, arms folded" };
+const about = [{ "@type": "ItemList", itemListElement: programmePages.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: new URL(p.href, Astro.site).href })) }];
+---
+<Shell title="Programmes" name="Programmes" description="Every programme of the School of Nursing at SGT University, Gurugram: B.Sc., Post Basic B.Sc., M.Sc., NPCC, Ph.D., GNM and ANM, with duration, fee and who can apply." path={PROGRAMMES} photo={top.src} about={about}>
+  <Top title="Programmes" text="From a diploma to a Ph.D. Each hole in a wristband is one semester." photo={top} />
+  <div class="ni-sec">
+    <div class="ni-wrap ni-levels">
+      {levels.map((l) => (
+        <section aria-labelledby={`level-${l.title}`}>
+          <h2 id={`level-${l.title}`}>{l.title}</h2>
+          <Bands items={l.items} />
+          {l.title === "Diploma" && <p class="ni-fine">Dashmesh College of Nursing. Admission is through centralised counselling by the State Government.</p>}
+        </section>
+      ))}
+      <section aria-labelledby="level-cert"><h2 id="level-cert">Certificate</h2><p class="ni-cert"><b>Certificate Course of Nurse Assistant in Health Care</b> For its duration, fee and eligibility, please ask the admissions office.</p></section>
+      <p class="ni-cta"><a class="ni-btn ni-btn-line" href={feesPdf}>Fees (PDF) <Icon name="download" size={18} /></a><a class="ni-link" href={scholarshipPolicyUrl}>Scholarship policy (PDF) <Icon name="download" size={16} /></a></p>
+    </div>
+  </div>
+</Shell>

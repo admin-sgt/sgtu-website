@@ -1,0 +1,27 @@
+---
+/** Placements: the graduates and where they work, their words, and the drives on campus. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { article, day } from "@/nursing/articles";
+import { hireLogo, photo, placed, voices } from "@/nursing/content";
+import { NEWS, PLACEMENTS } from "@/nursing/pages";
+import Prints from "@/nursing/Prints.astro";
+import Shell from "@/nursing/Shell.astro";
+import Top from "@/nursing/Top.astro";
+const top = { src: photo("news-fortis-drive.jpg"), alt: "Faculty and Fortis Healthcare guests at the placement drive" };
+const drives = ["campus-placement-drive-with-fortis-healthcare", "campus-placement-drive-with-medanta"].map(article).map((a) => ({ src: a.photos[a.photos.length - 1].src, title: a.title, note: day(a.date), href: a.href }));
+---
+<Shell title="Placements" name="Placements" description="Placements at the School of Nursing, SGT University, Gurugram: graduates at AIIMS, Safdarjung Hospital, ESIC, Lok Nayak Hospital, GMCH and abroad, and campus placement drives." path={PLACEMENTS} photo={top.src}>
+  <Top title="Placements" text="Your pathway to trusted healthcare careers." photo={top} />
+  <section class="ni-sec" aria-labelledby="placed-title">
+    <div class="ni-wrap"><div class="ni-head"><h2 id="placed-title">Our graduates at work</h2></div>
+      <ul class="ni-placed">{placed.map((p) => <li><span class="ni-photo"><Picture src={p.photo} alt="" formats={["avif", "webp"]} widths={[320, 520, 700].filter((w) => w <= p.photo.width)} sizes="(min-width: 64rem) 21rem, 46vw" loading="lazy" /></span><b>{p.name}</b><span>{[p.role, p.place].filter(Boolean).join(", ")}</span></li>)}</ul>
+    </div>
+  </section>
+  <section class="ni-sec ni-night" aria-labelledby="words-title">
+    <div class="ni-wrap"><h2 id="words-title">In their words</h2>
+      <ul class="ni-words">{voices.map((v) => <li><blockquote>{v.say}</blockquote><p><span><img src={hireLogo(v.logo).src} width={hireLogo(v.logo).width} height={hireLogo(v.logo).height} alt="" loading="lazy" /></span><b>{v.name}</b>{v.at}</p></li>)}</ul>
+    </div>
+  </section>
+  <section class="ni-sec" aria-labelledby="drives-title"><div class="ni-wrap"><div class="ni-head"><h2 id="drives-title">Placement drives on campus</h2><a class="ni-link" href={NEWS}>All news <Icon name="arrow-right" size={16} /></a></div><Prints items={drives} level="h3" /></div></section>
+</Shell>

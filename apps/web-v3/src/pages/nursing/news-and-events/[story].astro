@@ -1,0 +1,32 @@
+---
+/** One story, with all its photographs. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { articles, day } from "@/nursing/articles";
+import Crumbs from "@/nursing/Crumbs.astro";
+import { HOME, NEWS } from "@/nursing/pages";
+import Prints from "@/nursing/Prints.astro";
+import Shell from "@/nursing/Shell.astro";
+export const getStaticPaths = () => articles.map((a, i) => ({ params: { story: a.slug }, props: { a, newer: articles[i - 1], older: articles[i + 1] } }));
+const { a, newer, older } = Astro.props;
+const trail = [{ label: "News and events", href: NEWS }];
+const [photo, ...extra] = a.photos;
+/* a single further photograph goes under the first */
+const beside1 = extra.length === 1 ? extra[0] : undefined, more = beside1 ? [] : extra;
+const first = a.body.find((b) => b.p)!.p!;
+const text = first.length > 155 ? `${first.slice(0, first.lastIndexOf(" ", 152))}…` : first;
+const about = [{ "@type": "NewsArticle", headline: a.title, datePublished: a.date, url: new URL(a.href, Astro.site).href, image: a.photos.map((p) => new URL(p.src.src, Astro.site).href), publisher: { "@id": `${new URL(HOME, Astro.site).href}#school` } }];
+const beside = [{ note: "Newer story", rel: "next", o: newer }, { note: "Older story", rel: "prev", o: older }].flatMap(({ o, ...r }) => (o ? [{ ...r, title: o.title, href: o.href, src: o.photos[0].src }] : []));
+---
+<Shell title={a.title} name={a.title} description={text} path={a.href} trail={trail} photo={photo.src} about={about}>
+  <article>
+    <header class="ni-story-top"><div class="ni-wrap"><Crumbs trail={trail} /><h1 data-long>{a.title}</h1><p class="ni-lead"><time datetime={a.date}>{day(a.date)}</time></p></div></header>
+    <div class="ni-sec"><div class="ni-wrap ni-story" data-small={photo.src.width < 900 || undefined}>
+      <div class="ni-story-photos"><span class="ni-photo"><Picture src={photo.src} alt={photo.alt} formats={["avif", "webp"]} widths={[480, 800, 1200].filter((w) => w < photo.src.width).concat(Math.min(photo.src.width, 1800))} sizes="(min-width: 64rem) 56vw, 92vw" loading="eager" fetchpriority="high" /></span>{beside1 && <span class="ni-photo"><Picture src={beside1.src} alt={beside1.alt} formats={["avif", "webp"]} widths={[480, 800, 1200].filter((w) => w < beside1.src.width).concat(Math.min(beside1.src.width, 1500))} sizes="(min-width: 64rem) 56vw, 92vw" loading="lazy" /></span>}</div>
+      <div class="ni-prose">{a.body.map((b) => (b.h ? <h2>{b.h}</h2> : b.li ? <ul class="ni-points">{b.li.map((l) => <li>{l}</li>)}</ul> : <p>{b.p}</p>))}</div>
+    </div>
+    {more.length > 0 && <div class="ni-wrap ni-gap"><h2 class="ni-hidden">More photographs</h2><Prints items={more} /></div>}
+    </div>
+  </article>
+  <nav class="ni-sec ni-mist" aria-labelledby="stories-title"><div class="ni-wrap"><div class="ni-head"><h2 id="stories-title">More stories</h2><a class="ni-link" href={NEWS}>All news and events <Icon name="arrow-right" size={16} /></a></div><Prints items={beside} /></div></nav>
+</Shell>

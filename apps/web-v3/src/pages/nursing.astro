@@ -1,0 +1,1451 @@
+---
+/**
+ * School of Nursing (formerly Dashmesh College of Nursing).
+ * The idea is listening. A stethoscope hangs round the students in the opening
+ * (scripts/nursing-stethoscope.ts) and its diaphragm shows where they work. The
+ * same tube joins the five departments, and runs under the learning journey,
+ * where a community nurse's bag travels along it.
+ * Kept from the version already approved: the students' photograph, programmes
+ * as patient wristbands, the ward curtain, the hospitals' direction board, the
+ * drip beside the questions and the lanyard.
+ *
+ * Colours: scrub teal and uniform white, a night-ward dark, red for the one
+ * action, champagne for recognition. Type: Atkinson Hyperlegible Next (made for
+ * reading at low vision) for headings, the site's Inter for reading.
+ *
+ * Whatever moves by itself stops under the pointer, on touch and on focus, the
+ * first button on the page stops all of it, and prefers-reduced-motion stills it.
+ *
+ * Content and photos are the school's own, from sgtuniversity.ac.in/nursing
+ * and nrsc.sgtuniversity.ac.in, read 29 and 30 Dec 2026. That site does not
+ * say which department most teachers belong to, so the faculty is filtered by post.
+ *
+ * Strict CSP: no inline scripts or styles. One bundled script sets CSS custom
+ * properties through the CSSOM.
+ */
+import { getImage, Picture } from "astro:assets";
+import Base from "@/layouts/Base.astro";
+import Icon from "@/components/Icon.astro";
+import { impact, live, site } from "@/data/site";
+import { npf } from "@/data/admission-open";
+import { apart, applyPoints, centres, deanBooks, deanQuote, departments, discPhoto, faqs, gates, hireLogo, intro, mark, mission, news, nrsc, ns, people, photo, placed, progs, sessionLabel, shape, vision, voices } from "@/nursing/content";
+
+type Img = { default: ImageMetadata };
+const glob = (files: Record<string, Img>) => (name: string) => Object.entries(files).find(([path]) => path.endsWith(`/${name}`))![1].default;
+const advisorPhoto = glob(import.meta.glob<Img>("../media/nursing/advisory/*", { eager: true }));
+
+/* The subheader, in page order. The sections follow the order of the School of Emerging Media, Communication & Film Studies page. */
+const chapters = [
+  { id: "programmes", label: "Programmes" },
+  { id: "dean", label: "Dean" },
+  { id: "journey", label: "Learning" },
+  { id: "about", label: "About" },
+  { id: "faculty", label: "Faculty" },
+  { id: "news", label: "News" },
+  { id: "alumni", label: "Alumni" },
+  { id: "faq", label: "FAQs" },
+  { id: "contact", label: "Contact" },
+];
+
+/* The opening: the school's students, and what the stethoscope hears. `at` is the middle of the round crop, across the photograph. */
+const heard = [
+  { file: "prog-bsc.jpg", at: 0.46, alt: "A student nurse taking a woman's blood pressure while classmates watch" },
+  { file: "sgt-hospital.jpg", at: 0.5, alt: "A nursing student examining a patient's ear with an otoscope" },
+  { file: "cpr-infant.jpg", at: 0.45, alt: "Two people practising resuscitation on an infant manikin" },
+  { file: "prog-msc.jpg", at: 0.52, alt: "Nursing students at a bed in the simulation centre" },
+];
+const heroPhoto = photo("students-scrubs-cutout.png");
+
+/* The marks the school shows under Accreditations on its own site. */
+const markSrc = async (file: string) => (await getImage({ src: mark(file), width: Math.min(mark(file).width, 260), format: "webp" })).src;
+const marks = [
+  { name: "Indian Nursing Council", src: await markSrc("Indian_Nursing_Council.webp"), w: 181, h: 180 },
+  { name: "NABH, SGT Hospital", src: "/media/accreditation/nabh.svg", w: 142, h: 142 },
+  { name: "QS I-GAUGE Diamond", src: await markSrc("Qs_I_Gauge.webp"), w: 350, h: 150, wide: true },
+  { name: "Indian Institutional Ranking Framework", src: await markSrc("IIRF.webp"), w: 448, h: 335 },
+  { name: "Association of Indian Universities", src: await markSrc("AIU.webp"), w: 1200, h: 1200 },
+  { name: "Government of Haryana", src: await markSrc("Govt_of_Haryana.webp"), w: 1482, h: 2048 },
+];
+const ecgPath = "M0 60 L50 60 L58 52 L66 60 L78 60 L84 70 L92 8 L100 92 L107 60 L122 60 L134 46 L148 60 L210 60 L218 52 L226 60 L238 60 L244 70 L252 8 L260 92 L267 60 L282 60 L294 46 L308 60 L370 60 L378 52 L386 60 L398 60 L404 70 L412 8 L420 92 L427 60 L442 60 L454 46 L468 60 L530 60 L538 52 L546 60 L558 60 L564 70 L572 8 L580 92 L587 60 L602 60 L614 46 L628 60 L690 60 L698 52 L706 60 L718 60 L724 70 L732 8 L740 92 L747 60 L762 60 L774 46 L788 60 L850 60 L858 52 L866 60 L878 60 L884 70 L892 8 L900 92 L907 60 L922 60 L934 46 L948 60 L1010 60 L1018 52 L1026 60 L1038 60 L1044 70 L1052 8 L1060 92 L1067 60 L1082 60 L1094 46 L1108 60 L1170 60 L1178 52 L1186 60 L1198 60 L1204 70 L1212 8 L1220 92 L1227 60 L1242 60 L1254 46 L1268 60 L1200 60";
+
+/*
+ * Where graduates work. Logos: the strip on the school's home page (sgtuniversity.ac.in/nursing, assets/images/faculty/nursing/home/),
+ * and the employers on its alumni cards (AIIMS, ILBS, Six Sigma). Names: the employers of placed students on the
+ * placements page, and the hospitals that held campus placement drives (Fortis, Medanta) in the school's news.
+ */
+/*
+ * Where our nurses go to work, as the ID badges they wear there. Alumni employers carry the role the placements page
+ * and the alumni cards give; partner hospitals are marked as such. Logos: the school's own strip and alumni cards;
+ * Sir Ganga Ram and Max from the SGT site; Fortis, ESIC, GMCH, VMMC (Safdarjung) and UWA from their Wikipedia pages.
+ * Lok Nayak Hospital is left out: no logo of its own could be found.
+ */
+type Badge = { file: string; name: string; role: string; kind: "alum" | "partner"; place?: string; label?: string };
+const badges: Badge[] = [
+  /* the best known first */
+  { file: "aiims.png", name: "AIIMS", place: "New Delhi", role: "Nursing Officer", kind: "alum", label: "AIIMS" },
+  { file: "fortis.svg", name: "Fortis Healthcare", role: "Placement drive", kind: "partner" },
+  { file: "medanta.png", name: "Medanta", role: "Partner hospital", kind: "partner" },
+  { file: "max-healthcare.png", name: "Max Healthcare", role: "MoU partner", kind: "partner" },
+  { file: "manipal-hospital.png", name: "Manipal Hospitals", role: "Partner hospital", kind: "partner" },
+  { file: "vmmc-safdarjung.svg", name: "Safdarjung Hospital", place: "VMMC, New Delhi", role: "Nursing Officer", kind: "alum", label: "Safdarjung Hospital" },
+  { file: "sir-ganga-ram.png", name: "Sir Ganga Ram Hospital", place: "New Delhi", role: "Nutrition Officer", kind: "alum", label: "Sir Ganga Ram Hospital" },
+  { file: "blk-super-hospital.png", name: "BLK Super Speciality Hospital", role: "Partner hospital", kind: "partner" },
+  { file: "cloudnine.svg", name: "Cloudnine", role: "Partner hospital", kind: "partner" },
+  { file: "ck-birla-hospital.png", name: "CK Birla Hospital", role: "Partner hospital", kind: "partner" },
+  { file: "paras-healthcare.png", name: "Paras Healthcare", role: "Partner hospital", kind: "partner" },
+  { file: "ilbs.png", name: "ILBS", place: "New Delhi", role: "Nursing Officer", kind: "alum" },
+  { file: "uwa.svg", name: "University of Western Australia", role: "Master's in Nursing", kind: "alum" },
+  { file: "esic.png", name: "ESIC", place: "Okhla, Delhi", role: "Nursing Officer", kind: "alum", label: "ESIC" },
+  { file: "park-hospital.png", name: "Park Hospital", role: "Partner hospital", kind: "partner" },
+  { file: "gmch-chandigarh.png", name: "GMCH", place: "Chandigarh", role: "Graduate placed", kind: "alum", label: "GMCH Chandigarh" },
+  { file: "six-sigma.png", name: "Six Sigma Health Care", place: "Delhi", role: "Nursing Officer", kind: "alum", label: "Six Sigma Health Care" },
+];
+const badgeLogo = (b: Badge) => hireLogo(b.file);
+
+/* A day on duty: the sticky frame's stages. Figures from the school's pages and banner. */
+
+/*
+ * The learning journey. Labs and clinical teaching from the programme, about and department pages; the health centres
+ * from community-posting.html; research and internship from the programme pages' FAQs.
+ */
+type Stage = { title: string; photo: ImageMetadata; alt: string; points: string[]; page?: string; cls?: string };
+const journey: Stage[] = [
+  { title: "In the classroom", photo: photo("classroom.jpg"), alt: "A teacher explaining a diagram of the heart to a full class of nursing students", points: ["The curriculum prescribed by the Indian Nursing Council"] },
+  { title: "Nursing Foundation Lab", photo: photo("lab-nursing-foundation.jpg"), alt: "Three students at a manikin bed", points: ["First procedures, on a manikin", "One teacher for every ten students in the labs"] },
+  { title: "Medical-Surgical Nursing", photo: photo("dept-medical-surgical.jpg"), alt: "Students preparing a bedside procedure on a manikin", points: ["Nursing in the acute, sub-acute and chronic phases of illness"], page: "departments/medical-surgical-nursing.html" },
+  { title: "Child Health Nursing Lab", photo: photo("lab-child-health.jpg"), alt: "Students around a baby manikin on a weighing scale", points: ["Weighing, growth and care of the newborn"], page: "departments/pediatric-child-health-nursing.html" },
+  { title: "OBG Nursing Lab", photo: photo("lab-obg.jpg"), alt: "Students watching a demonstration in the obstetrics lab", points: ["Maternal and newborn care, practised without risk"], page: "departments/obstetric-and-gynecological-nursing.html", cls: "ns-r140 ns-left" }, // the right edge of the original cuts through a student
+  { title: "Community Health Nursing Lab", photo: photo("lab-community-health.jpg"), alt: "A teacher showing the contents of a community health bag", points: ["Packing and using the community health bag"], page: "departments/community-health-nursing.html" },
+  { title: "Into the villages", photo: photo("village-health-camp.jpg"), alt: "Nursing students checking villagers at a health camp under a tree", points: ["Door to door with their teachers", "Checks on mothers, children and the elderly"], page: "community-posting.html" },
+  { title: "Health centres", photo: photo("chc-farukhnagar.jpg"), alt: "Nursing students at the registration desk of PHC Daultabad", points: centres, page: "community-posting.html" },
+  { title: "Health education", photo: photo("news-health-education.jpg"), alt: "Students and teachers with health-awareness placards outside a government school", points: ["Drives on hygiene, nutrition and family planning"] },
+  { title: "Outreach at a health centre", photo: photo("community-plantation.jpg"), alt: "Students and villagers planting a sapling outside a health centre", points: ["Planting saplings with the village and the centre's staff"], cls: "ns-r140 ns-left" },
+  { title: "Research", photo: photo("prog-phd.jpg"), alt: "Nursing scholars at work in the simulation centre", points: ["M.Sc. leads on to a Ph.D.", "Part-time research schedules are possible"], page: "programmes/phd-in-nursing.html" },
+  { title: "Internship", photo: photo("sim-bed-students.jpg"), alt: "Nursing students on both sides of a hospital bed", points: ["Clinical internships and practical rotations", "At the university's own hospital and at partner hospitals"] },
+];
+
+/* Industrial Advisory Board, from the school's home page. */
+const advisors = [
+  ["punita-avnesh-sharma.jpg", "Dr. Brig. Punita Avnesh Sharma", "Director, Nursing & Midwifery, Jhpiego India"],
+  ["sandhya-shankar.jpg", "Capt. Sandhya Shankar", "Chief of Nursing, Max Healthcare"],
+  ["annu-kaushik.jpg", "Dr. Annu Kaushik", "Director Nursing, Cloudnine Hospitals"],
+  ["vinodh-krishnakutty.jpg", "Mr. Vinodh Krishnakutty", "Director Nursing, Medanta Hospitals"],
+  ["madan-m-sharma.jpg", "Mr. Madan M Sharma", "Assistant Director Nursing, Connolly Hospital, Ireland"],
+  ["latha-venkatesan.jpg", "Dr. Latha Venkatesan", "Principal, College of Nursing, AIIMS Delhi"],
+  ["suresh-k-sharma.jpg", "Dr. Suresh K Sharma", "Principal, College of Nursing, AIIMS Jodhpur"],
+  ["bipin-kumar-rathod.jpg", "Mr. Bipin Kumar Rathod", "Chief of Nursing Informatics, GE Hospital, UK"],
+  ["swati-santosh-rane.jpg", "Dr. Swati Santosh Rane", "CEO, Seva Shakti Healthcare"],
+].map(([file, name, role]) => ({ photo: advisorPhoto(file), name, role }));
+
+const campus = [
+  { photo: photo("event-freshers.jpg"), alt: "Students on stage at Novato Fiesta 2022, the freshers' event", cap: "Novato Fiesta, freshers' night" },
+  { photo: photo("nurses-day-2022.jpg"), alt: "Teachers and students under a banner for International Nurses Day", cap: "International Nurses Day" },
+  { photo: photo("students-campus.jpg"), alt: "A large group of nursing students on the SGT University campus", cap: "On campus" },
+  { photo: photo("event-farewell.jpg"), alt: "Students in sarees on stage at the farewell party", cap: "Farewell party" },
+  { photo: photo("event-group.jpg"), alt: "Faculty and students together at a school event", cap: "School event" },
+  { photo: photo("students-scrubs.jpg"), alt: "Nursing students in white coats and scrubs, with stethoscopes", cap: "Students of the school" },
+];
+
+/* Recognition. The ICC award is the school's own; the other three are the university's. */
+const goodHealth = impact.sdgs.find((g) => g.sdg === 3)!;
+const honours = [
+  { value: "Winner", what: "Best in Nursing Education and Training Excellence, Northern India", by: "Indian Chamber of Commerce, 2026", whose: "School of Nursing" },
+  { value: "A+", what: "Accreditation grade", by: "NAAC", whose: "SGT University" },
+  { value: goodHealth.rank, what: `In the world for ${goodHealth.name}`, by: "THE Impact Rankings 2026", whose: "SGT University" },
+  { value: "Diamond", what: "Indian University Rating", by: "QS I-GAUGE", whose: "SGT University" },
+];
+/* the hospital's bed total is not here: the school's pages give 810+, 870+ and 878 */
+const figures = [
+  { n: String(progs.length), t: "Programmes" }, { n: String(people.length), t: "Teachers" }, { n: "1:10", t: "Teacher to students, in the labs" },
+  { n: "13,500", t: "sq ft of simulation centre" }, { n: "61", t: "Critical care beds, SGT Hospital" }, { n: "6", t: "Health centres for postings" },
+];
+/* half a laurel: single leaves on alternate sides of a stem, with a berry between */
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const sprig = Array.from({ length: 13 }, (_, k) => {
+  const a = ((100 + k * 11.5) * Math.PI) / 180, out = k % 2 ? 1 : -1;
+  return { x: r1(100 + 76 * Math.cos(a)), y: r1(82 + 74 * Math.sin(a)), turn: r1(100 + k * 11.5 + 90 + out * 34), size: r1(1.05 - k * 0.03) };
+});
+
+/* The gallery: dated news, and campus life between. One height, each photograph in its own shape, so nobody is cut out. */
+type Shot = { photo: ImageMetadata; alt: string; title: string; date?: string; url?: string };
+const gallery: Shot[] = [];
+news.forEach((n, i) => {
+  gallery.push(n);
+  const c = i % 2 === 0 ? campus[i / 2] : undefined;
+  if (c) gallery.push({ photo: c.photo, alt: c.alt, title: c.cap });
+});
+
+/* The home page says MoUs are signed with these four, CHARUSAT and TERN Technologies; no logo was found for the last two. */
+const mous = [["medanta.png", "Medanta – The Medicity"], ["fortis.svg", "Fortis Healthcare"], ["max-healthcare.png", "Max Healthcare"], ["cloudnine.svg", "Cloudnine Hospitals"]];
+const approvals: { src: string; w: number; h: number; name: string; href?: string }[] = [
+  ...marks.slice(0, 2),
+  ...([["naac.webp", "NAAC A+", live("/about/docs/NAAC-certificate.pdf")], ["ugc.svg", "University Grants Commission"]] as [string, string, string?][]).map(([f, name, href]) => ({ src: mark(f).src, w: mark(f).width, h: mark(f).height, name, href })),
+  ...marks.slice(2),
+  { src: await markSrc("iso.webp"), w: mark("iso.webp").width, h: mark("iso.webp").height, name: "ISO certification" },
+];
+---
+
+<Base path="/nursing"
+  title="School of Nursing"
+  description="School of Nursing, SGT University, Gurugram (formerly Dashmesh College of Nursing): B.Sc. Nursing, Post Basic B.Sc., M.Sc. Nursing, NPCC and Ph.D., with the National Reference Simulation Centre and SGT Hospital."
+>
+  <div class="ns">
+    <button type="button" class="ns-quiet" aria-pressed="false">Pause movement</button>
+    <svg class="ns-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="ns-gold" x2=".3" y2="1"><stop stop-color="#f7e8c6" /><stop offset=".55" stop-color="#d8bd87" /><stop offset="1" stop-color="#a58246" /></linearGradient>
+        <g id="ns-sprig"><path class="ns-sprig-stem" d="M87 155C38 142 16 84 40 34" />{sprig.map((l, k) => <><path d="M0 0C3 -9 15 -14 28 -7C20 5 8 7 0 0Z" transform={`translate(${l.x} ${l.y}) rotate(${l.turn}) scale(${l.size})`} />{k % 4 === 2 && <circle cx={l.x} cy={l.y} r="3.1" />}</>)}</g>
+      </defs>
+      <symbol id="ns-laurel" viewBox="0 0 200 172"><g fill="url(#ns-gold)"><use href="#ns-sprig" /><use href="#ns-sprig" transform="translate(200) scale(-1 1)" /></g></symbol>
+    </svg>
+
+    <!-- 01 Hero -->
+    <section class="ns-hero" id="top-of-page" aria-labelledby="ns-title">
+      <div class="ns-wrap ns-hero-in">
+        <div class="ns-hero-copy">
+          <p class="ns-hero-kicker">SGT University, Gurugram <span>Formerly Dashmesh College of Nursing</span></p>
+          <h1 id="ns-title" class="ns-hero-title"><span class="ns-hero-of">School of</span> <span class="ns-hero-word">Nursing</span></h1>
+          <p class="ns-hero-line">From B.Sc. to Ph.D., on the Indian Nursing Council's curriculum: practised first in the National Reference Simulation Centre, then in our own hospital.</p>
+          <div class="ns-cta">
+            <a class="ns-btn" href={site.applyUrl}>Apply for {sessionLabel} <Icon name="arrow-right" size={18} /></a>
+            <a class="ns-btn ns-btn-line" href="#programmes">Explore programmes <Icon name="arrow-down" size={18} /></a>
+          </div>
+          <ul class="ns-marks" aria-label="Accreditations and recognitions">
+            {marks.map((m) => <li><img class:list={{ "ns-mark-wide": m.wide }} src={m.src} width={m.w} height={m.h} alt={m.name} title={m.name} /></li>)}
+          </ul>
+        </div>
+        <figure class="ns-stand">
+          <svg class="ns-stand-ecg" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={ecgPath} pathLength="1" /></svg>
+          <span class="ns-stand-photo"><Picture src={heroPhoto} alt="School of Nursing students in white coats and scrubs, with stethoscopes, smiling" widths={[700, 1100, 1500, 2000]} sizes="(min-width: 64rem) 56vw, 100vw" formats={["avif", "webp"]} loading="eager" fetchpriority="high" class="ns-stand-img" /></span>
+          <span class="ns-heard">{heard.map((h, i) => <Picture src={photo(h.file)} alt={h.alt} widths={[640, 1000]} sizes="(min-width: 64rem) 32vw, 60vw" formats={["avif", "webp"]} loading="eager" class:list={["ns-cover", `ns-heard-${i}`]} data-at={h.at} />)}</span>
+          <canvas class="ns-scope" aria-hidden="true"></canvas>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 02 Rankings, accreditation, figures -->
+    <section class="ns-rank" aria-labelledby="rank-title">
+      <svg class="ns-rank-bg" viewBox="0 0 200 172" aria-hidden="true" focusable="false"><use href="#ns-laurel" /></svg>
+      <svg class="ns-rank-bg ns-rank-bg-r" viewBox="0 0 200 172" aria-hidden="true" focusable="false"><use href="#ns-laurel" /></svg>
+      <div class="ns-wrap">
+        <h2 id="rank-title">Ranked and Accredited</h2>
+        <ol class="ns-honours">
+          {honours.map((h) => (
+            <li data-reveal>
+              <span class="ns-wreath"><svg viewBox="0 0 200 172" aria-hidden="true" focusable="false"><use href="#ns-laurel" /></svg><b class:list={[{ "is-word": h.value.length > 5 }]}>{h.value}</b></span>
+              <strong>{h.what}</strong><span>{h.by}</span><em>{h.whose}</em>
+            </li>
+          ))}
+        </ol>
+        <dl class="ns-figures" aria-label="School of Nursing in figures">{figures.map((x) => <div><dt>{x.t}</dt><dd>{x.n}</dd></div>)}</dl>
+      </div>
+    </section>
+
+    <!-- 03 Where graduates work: hospital logos one way, the employers of placed students the other -->
+    <section class="ns-hire" aria-labelledby="ns-hire-title">
+      <div class="ns-wrap">
+        <h2 id="ns-hire-title" class="ns-hire-title">Where our nurses work</h2>
+      </div>
+      {[badges.filter((_, i) => i % 2 === 0), badges.filter((_, i) => i % 2 === 1)].map((row, r) => (
+        <div class:list={["ns-bands", r ? "ns-bands-r" : "ns-bands-l"]}>
+          <div class="ns-bands-track">
+            {[0, 1].map((copy) => (
+              <ul class="ns-bands-set" aria-hidden={copy ? "true" : undefined}>
+                {row.map((b) => (
+                  <li class={`ns-band ns-band-${b.kind}`}>
+                                        <img src={badgeLogo(b).src} width={badgeLogo(b).width} height={badgeLogo(b).height} alt={copy || b.label ? "" : b.name} loading="eager" decoding="async" />
+                    {b.label && <span class="ns-band-name">{b.label}</span>}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <!-- The subheader -->
+    <nav class="ns-bar" aria-label="On this page">
+      <div class="ns-bar-in">
+        <span class="ns-bar-brand" aria-hidden="true">Nursing</span>
+        <ol class="ns-bar-list">
+          {chapters.map((c) => <li><a href={`#${c.id}`} data-bar={c.id}>{c.label}</a></li>)}
+        </ol>
+        <a class="ns-bar-apply" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </nav>
+
+    <!-- 04 Programmes: five patient wristbands. One punched hole for each semester, so a longer course is a longer band -->
+    <section class="ns-sec" id="programmes" aria-labelledby="programmes-title">
+      <div class="ns-wrap">
+        <header class="ns-head ns-head-row" data-reveal>
+          <h2 id="programmes-title">Programmes and departments</h2>
+          <p class="ns-lede">Each hole in a band is one semester. Point at a band to see who can apply and where it leads.</p>
+        </header>
+        <ol class="ns-wrists" data-wrists>
+          {progs.map((p, i) => (
+            <li class:list={["ns-wrist", `ns-wrist-${p.id}`, { "is-open": i === 0 }]}>
+              <h3 class="ns-wrist-h">
+                <button type="button" class="ns-strap" id={`strap-${p.id}`} aria-expanded={i === 0 ? "true" : "false"} aria-controls={`panel-${p.id}`}>
+                  <span class="ns-strap-clasp" aria-hidden="true"><i></i></span>
+                  <span class="ns-strap-label">
+                    <span class="ns-strap-name">{p.name}<small>{p.sub ?? p.level}</small></span>
+                    <span class="ns-strap-cell ns-strap-after"><small>After</small>{p.after}</span>
+                    <span class="ns-strap-cell"><small>Duration</small>{p.duration}</span>
+                    <span class="ns-strap-cell"><small>Fee a year</small>{p.perYear}</span>
+                  </span>
+                  <span class="ns-strap-tail" aria-hidden="true">{Array.from({ length: p.sems ?? 0 }, () => <i></i>)}</span>
+                </button>
+              </h3>
+              <div class="ns-wrist-fold" id={`panel-${p.id}`} role="region" aria-labelledby={`strap-${p.id}`}>
+                <div class="ns-wrist-clip">
+                  <div class="ns-wrist-in">
+                    <span class="ns-wrist-photo"><Picture src={p.photo} alt={p.alt} widths={[480, 800, 1100]} sizes="(min-width: 64rem) 34vw, 92vw" formats={["avif", "webp"]} loading="eager" class="ns-cover" /></span>
+                    <div>
+                      <h4>Who can apply</h4>
+                      <ul class="ns-points">{p.eligibility.map((e) => <li>{e}</li>)}</ul>
+                    </div>
+                    <div>
+                      <h4>Where it leads</h4>
+                      <ul class="ns-wrist-jobs">{p.careers.map((c) => <li>{c}</li>)}</ul>
+                    </div>
+                    <p class="ns-wrist-foot">
+                      {p.perSem && <span>{p.perSem} a semester</span>}
+                      {p.note && <span>{p.note}</span>}
+                      <a class="ns-btn ns-btn-s" href={site.applyUrl}>Apply</a>
+                      <a class="ns-link" href={ns(p.page)} aria-label={`${p.name}: programme page`}>Programme page <Icon name="arrow-up-right" size={15} /></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="ns-depts" data-pick="5200">
+          <h3 class="ns-depts-h">Five departments</h3>
+          <div class="ns-discs">
+            <svg class="ns-tubes" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M500 0C500 70 100 30 100 120M500 0C500 80 300 40 300 120M500 0V120M500 0C500 80 700 40 700 120M500 0C500 70 900 30 900 120" /></svg>
+            <ul>{departments.map((d, i) => <li><button type="button" data-item={i} aria-pressed={i === 0 ? "true" : "false"}><span class="ns-disc"><Picture src={discPhoto(d.disc)} alt="" widths={[320, 560]} sizes="15rem" formats={["avif", "webp"]} loading="lazy" class="ns-cover" /></span><b>{d.name}</b></button></li>)}</ul>
+          </div>
+          <div class="ns-stack">
+            {departments.map((d, i) => (
+              <article class:list={["ns-pane", { "is-on": i === 0 }]} data-pane={i}>
+                <span class="ns-pane-photo"><Picture src={d.photo} alt={d.alt} widths={[500, 900, 1300]} sizes="(min-width: 64rem) 42vw, 92vw" formats={["avif", "webp"]} loading="lazy" class="ns-cover" /></span>
+                <div class="ns-pane-t"><h4>{d.name}</h4><p>{d.text}</p><ul class="ns-points">{d.points.map((p) => <li>{p}</li>)}</ul>{d.head && <p><b>Head:</b> {d.head}</p>}<a class="ns-link" href={ns(d.page)}>Department page <Icon name="arrow-up-right" size={15} /></a></div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 Dean -->
+    <section class="ns-sec" id="dean" aria-labelledby="dean-title">
+      <span class="ns-dean-photo"><Picture src={photo("dean-desk.jpg")} alt="Prof. (Dr.) Sunil Kumar Dular at his desk" widths={[640, 1000]} sizes="(min-width: 64rem) 50vw, 100vw" formats={["avif", "webp"]} loading="lazy" class="ns-cover" /></span>
+      <div class="ns-dean-text" data-reveal>
+        <h2>Message from the Dean</h2>
+        <blockquote>“{deanQuote}”</blockquote>
+        <p class="ns-dean-role"><b id="dean-title">Prof. (Dr.) Sunil Kumar Dular</b>Dean and Professor, School of Nursing</p>
+        <details class="ns-more">
+          <summary>Read the full message</summary>
+          <p>I am delighted to welcome you to the School of Nursing at SGT University. Nursing is a profession with high scope of employability nationally and internationally. In SGT focus is on activity based learning and learners participate in variety of learning activities which gives an opportunity to learners to explore, think critically and use problem solving.</p>
+          <p>Nurses are now expected to perform an extended and expanded role and work in variety of settings including nurse practitioners, nurse entrepreneurs etc. Our faculty members are experts in their fields, with rich clinical, teaching, and research experience.</p>
+        </details>
+        <details class="ns-more">
+          <summary>About Dr. Dular</summary>
+          <p>He specialised in community health nursing and has worked in nursing for more than 18 years. He is Secretary of the Trained Nurses Association of India, Haryana State Branch, and has published over 40 research papers and four patents.</p>
+          <p>Books for nursing students:</p>
+          <ul class="ns-points">{deanBooks.map((b) => <li>{b}</li>)}</ul>
+        </details>
+        <a class="ns-link" href={ns("meet-the-dean.html")}>Read his full profile <Icon name="arrow-up-right" size={16} /></a>
+      </div>
+    </section>
+
+    <!-- 06 Learning journey and facilities: the simulation room, the labs and postings along the tube, the hospitals -->
+    <section class="ns-sec ns-sim" id="journey" aria-labelledby="journey-title">
+      <h2 id="journey-title" class="ns-hidden">Learning journey and facilities</h2>
+      <div class="ns-room">
+        <div class="ns-room-shot"><Picture src={photo("prog-npcc.jpg")} alt="A nursing student listening to a manikin's chest with a stethoscope while a classmate watches, in the simulation centre" widths={[900, 1400, 2000]} sizes="(min-width: 64rem) 70vw, 100vw" formats={["avif", "webp"]} loading="eager" class="ns-cover" /></div>
+        <div class="ns-wrap ns-room-t">
+          <h3 class="ns-room-h" id="simulation">National Reference Simulation Centre</h3>
+          <p>Asia's first. Students practise on a manikin here before they care for a patient.</p>
+        </div>
+        <span class="ns-curtain" aria-hidden="true"></span><span class="ns-curtain ns-curtain-r" aria-hidden="true"></span>
+      </div>
+      <div class="ns-wrap ns-nrsc" data-reveal>
+        <p class="ns-nrsc-t">{nrsc}</p>
+        <a class="ns-link" href="https://nrsc.sgtuniversity.ac.in/">Visit the NRSC website <Icon name="arrow-up-right" size={16} /></a>
+      </div>
+      <header class="ns-wrap ns-track-hd" data-reveal>
+        <h3 class="ns-big-h">From the classroom to the community</h3>
+        <div class="ns-arrows"><button type="button" data-go="-1" aria-label="Earlier stages"><Icon name="arrow-right" size={22} class="ns-flip" /></button><button type="button" data-go="1" aria-label="Later stages"><Icon name="arrow-right" size={22} /></button></div>
+      </header>
+      <div class="ns-track" tabindex="0" role="region" aria-label="Learning stages, scroll sideways">
+        <div class="ns-track-in">
+          <ol>
+            {journey.map((j) => (
+              <li class={j.cls ?? shape(j.photo)}>
+                <span class="ns-track-photo"><Picture src={j.photo} alt={j.alt} widths={[560, 1000, 1400]} sizes="(min-width: 64rem) 46vw, 92vw" formats={["avif", "webp"]} loading="lazy" class="ns-cover" /></span>
+                <i class="ns-knot" aria-hidden="true"></i>
+                <h4>{j.title}</h4>
+                <ul class="ns-points">{j.points.map((p) => <li>{p}</li>)}</ul>
+                {j.page && <a class="ns-link" href={ns(j.page)}>See the page <Icon name="arrow-up-right" size={15} /></a>}
+              </li>
+            ))}
+          </ol>
+          <span class="ns-hose" aria-hidden="true"><i></i></span>
+          <span class="ns-bag" aria-hidden="true"><svg viewBox="0 0 64 52" focusable="false"><path class="ns-bag-h" d="M22 14V8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v6" /><rect class="ns-bag-b" x="3" y="13" width="58" height="36" rx="8" /><path class="ns-bag-x" d="M32 21v20M22 31h20" /></svg></span>
+        </div>
+      </div>
+      <div class="ns-hosp" id="hospitals">
+      <div class="ns-wrap">
+        <header class="ns-head ns-head-row" data-reveal>
+          <h3 class="ns-big-h" id="hospitals-title">Hospitals where students train</h3>
+          <p class="ns-lede">Postings in medical-surgical, obstetric, paediatric, psychiatric and critical care.</p>
+        </header>
+        <ul class="ns-gates" data-gates>
+          {gates.map((h, i) => (
+            <li class:list={["ns-gate", { "is-open": i === 0 }]}>
+              <button type="button" class="ns-gate-btn" aria-expanded={i === 0 ? "true" : "false"} aria-controls={`gate-${i}`}>
+                {h.sign}
+              </button>
+              <span class="ns-gate-photo"><Picture src={h.photo} alt={h.alt} widths={[600, 1000, 1400]} sizes="(min-width: 64rem) 50vw, 92vw" formats={["avif", "webp"]} loading="eager" class="ns-cover" /></span>
+              <div class="ns-gate-t" id={`gate-${i}`}><div><h3>{h.name}</h3><p>{h.note}</p></div></div>
+            </li>
+          ))}
+        </ul>
+        <p class="ns-fine">Mental health postings also at Tulasi Healthcare, Sector 64, Gurugram.</p>
+      </div>
+      </div>
+    </section>
+
+    <!-- 07 About -->
+    <section class="ns-sec ns-about" id="about" aria-labelledby="about-title">
+      <div class="ns-wrap ns-about-in">
+        <span class="ns-about-1" data-reveal><Picture src={photo("students-white-coats.jpg")} alt="B.Sc. Nursing students in white coats, arms folded" widths={[640, 1000, 1500]} sizes="(min-width: 64rem) 52vw, 92vw" formats={["avif", "webp"]} loading="lazy" class="ns-cover" /></span>
+        <span class="ns-about-2" data-reveal><Picture src={photo("outreach-elder-bp.jpg")} alt="A student nurse taking an elderly villager's blood pressure" widths={[420, 800]} sizes="(min-width: 64rem) 26vw, 60vw" formats={["avif", "webp"]} loading="lazy" class="ns-cover" /></span>
+        <div class="ns-about-t" data-reveal>
+          <h2 id="about-title">Competent, compassionate, ethical nurses</h2>
+          <p>{intro}</p>
+          <details class="ns-more"><summary>Our vision</summary><p>{vision}</p></details>
+          <details class="ns-more"><summary>Our mission</summary><p>{mission}</p></details>
+          <details class="ns-more"><summary>What sets the school apart</summary><ul class="ns-points">{apart.map((x) => <li>{x}</li>)}</ul></details>
+          <a class="ns-link" href={ns("about.html")}>More about the school <Icon name="arrow-up-right" size={16} /></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 Partners -->
+    <section class="ns-sec ns-partners" aria-labelledby="partners-title">
+      <div class="ns-wrap ns-partners-in">
+        <h2 id="partners-title">Partners and collaborations</h2>
+        <div><h3>The simulation centre was set up with</h3><ul>
+          <li><img src={mark("Indian_Nursing_Council.webp").src} width="181" height="180" alt="Indian Nursing Council" loading="lazy" /></li>
+          {[["jhpiego.png", "Jhpiego"], ["leardal.png", "Laerdal"]].map(([f, name]) => <li><img src={hireLogo(f).src} width={hireLogo(f).width} height={hireLogo(f).height} alt={name} loading="lazy" /></li>)}
+        </ul></div>
+        <div><h3>Hospitals with an MoU</h3><ul>{mous.map(([f, name]) => <li><img src={hireLogo(f).src} width={hireLogo(f).width} height={hireLogo(f).height} alt={name} loading="lazy" /></li>)}</ul></div>
+      </div>
+    </section>
+
+    <!-- 09 Advisory board -->
+    <section class="ns-sec" id="advisory" aria-labelledby="advisory-title">
+      <div class="ns-wrap"><header class="ns-head" data-reveal><h2 id="advisory-title">Industrial Advisory Board</h2></header></div>
+      <div class="ns-move ns-board" data-move="left" data-reveal>
+        <ul>
+          {advisors.map((a) => (
+            <li>
+              <span class="ns-face-box"><Picture src={a.photo} alt="" widths={[200]} sizes="6rem" formats={["avif", "webp"]} loading="lazy" class="ns-cover ns-face" /></span>
+              <p><b>{a.name}</b><span class="ns-role">{a.role}</span></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 Faculty: heads and professors first, then everyone else by post -->
+    <section class="ns-sec" id="faculty" aria-labelledby="faculty-title">
+      <div class="ns-wrap">
+        <header class="ns-head ns-head-row" data-reveal>
+          <h2 id="faculty-title">Our Faculties</h2>
+          <form class="ns-find" role="search" data-find hidden>
+            <svg viewBox="0 0 64 56" aria-hidden="true" focusable="false"><path class="ns-find-tube" d="M6 4c-4 16 1 25 11 25S32 20 28 4M17 29c0 16 6 21 15 21 7 0 9-6 9-11" /><g class="ns-find-bell"><circle cx="43" cy="29" r="11" /><circle cx="43" cy="29" r="5.5" /></g></svg>
+            <span class="ns-find-box">
+              <input type="search" aria-label="Search faculty by name or post" placeholder="Search a name" autocomplete="off" spellcheck="false" />
+              <select aria-label="Show one post only">
+                <option value="">All posts</option>
+                <option value="lead">Heads and professors</option>
+                <option value="Associate Professors">Associate Professors</option>
+                <option value="Assistant Professors">Assistant Professors</option>
+                <option value="PG Tutors">PG Tutors</option>
+              </select>
+            </span>
+          </form>
+        </header>
+        <p class="ns-found" role="status" data-found></p>
+      </div>
+      <div class="ns-move ns-people" data-move="left" data-reveal>
+        <ul>
+          {people.map((f) => (
+            <li data-group={f.group} data-who={`${f.name} ${f.role}`}><a href={f.profile}>
+              <span class="ns-face-box"><Picture src={f.photo} alt="" widths={[320, 480]} sizes="16rem" formats={["avif", "webp"]} loading="lazy" class="ns-cover ns-face" /></span>
+              <b>{f.name}</b><span class="ns-role">{f.role}</span>
+            </a></li>
+          ))}
+        </ul>
+      </div>
+      <p class="ns-wrap ns-all"><a class="ns-link" href={ns("about.html")}>All faculty profiles <Icon name="arrow-up-right" size={16} /></a></p>
+    </section>
+
+    <!-- 11 News, events, student life -->
+    <section class="ns-sec" id="news" aria-labelledby="news-title">
+      <div class="ns-wrap">
+        <header class="ns-head ns-head-row" data-reveal>
+          <h2 id="news-title">News, events and student life</h2>
+          <a class="ns-link" href={ns("news-and-events/index.html")}>All news and events <Icon name="arrow-up-right" size={16} /></a>
+        </header>
+      </div>
+      <div class="ns-move ns-gallery" data-move="left" data-scrolls>
+        <ul>
+          {gallery.map((g) => (
+            <li class={shape(g.photo)}><button type="button" data-open data-title={g.title} data-date={g.date} data-href={g.url}>
+              <span class="ns-frame"><Picture src={g.photo} alt={g.alt} widths={[420, 760, 1160]} sizes="(min-width: 64rem) 580px, 80vw" formats={["avif", "webp"]} loading="lazy" class="ns-cover" /></span>
+              <b>{g.title}</b>{g.date && <i>{g.date}</i>}
+            </button></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 12 Alumni: their words, then where they work -->
+    <section class="ns-sec" id="alumni" aria-labelledby="alumni-title">
+      <div class="ns-voices" data-pick="5500">
+        <h2 id="alumni-title">Our alumni at work</h2>
+        <div class="ns-stack">
+          {voices.map((v, i) => <blockquote class:list={["ns-pane", { "is-on": i === 0 }]} data-pane={i}><p class="ns-pane-t">{v.say}</p><footer><span><img src={hireLogo(v.logo).src} alt="" width={hireLogo(v.logo).width} height={hireLogo(v.logo).height} loading="lazy" /></span><p><b>{v.name}</b>{v.at}</p></footer></blockquote>)}
+        </div>
+        <ul class="ns-voices-l">{voices.map((v, i) => <li><button type="button" data-item={i} aria-pressed={i === 0 ? "true" : "false"}>{v.name}</button></li>)}</ul>
+      </div>
+      <div class="ns-move ns-alum" data-move="right" data-reveal>
+        <ul>
+          {placed.map((p) => (
+            <li><span class="ns-print"><Picture src={p.photo} alt="" widths={[320, 520, 700]} sizes="20rem" formats={["avif", "webp"]} loading="lazy" class="ns-cover" /><b class="ns-print-t"><small>{p.name}</small>{p.place}</b></span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 13 Accreditations in detail -->
+    <section class="ns-sec ns-approve" id="accreditation" aria-labelledby="approve-title">
+      <div class="ns-wrap">
+        <h2 id="approve-title">Approvals and accreditations</h2>
+        <ul>{approvals.map((a) => <li><span><img src={a.src} alt="" width={a.w} height={a.h} loading="lazy" /></span>{a.href ? <a href={a.href}>{a.name}: view certificate</a> : <b>{a.name}</b>}</li>)}</ul>
+        <a class="ns-link" href={live("/about/accreditations-ranking.html")}>All university approvals <Icon name="arrow-up-right" size={16} /></a>
+      </div>
+    </section>
+
+    <!-- 14 Questions: a drip that runs to the open one -->
+    <section class="ns-sec" id="faq" aria-labelledby="faq-title">
+      <div class="ns-wrap ns-end">
+        <div class="ns-qa" data-drip>
+          <span class="ns-drip" aria-hidden="true">
+            <svg viewBox="0 0 56 84" focusable="false"><path class="ns-drip-hook" d="M28 10V5a4 4 0 0 1 8 0" /><path class="ns-drip-bag" d="M9 12h38a4 4 0 0 1 4 4v42c0 9-9 11-16 13l-2 6H23l-2-6C14 69 5 67 5 58V16a4 4 0 0 1 4-4Z" /><path class="ns-drip-fluid" d="M8 30h40v28c0 7-8 8.500-15 10l-2 6h-6l-2-6C16 66.500 8 65 8 58Z" /><path class="ns-drip-mark" d="M36 36h8M36 44h8M36 52h8" /></svg>
+            <i class="ns-drip-tube"></i><i class="ns-drip-run"></i><i class="ns-drop"></i>
+          </span>
+          <h2 id="faq-title">Frequently asked questions</h2>
+          {faqs.map((f) => (
+            <details name="ns-faq">
+              <summary>
+                <i class="ns-port" aria-hidden="true"></i>
+                <span>{f.q}</span>
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <div class="ns-qa-side" data-reveal>
+        <span class="ns-print ns-qa-photo"><Picture src={photo("lab-nrsc.jpg")} alt="An instructor in theatre greens demonstrating on a neonatal manikin to six students" widths={[640, 1000]} sizes="(min-width: 64rem) 42vw, 92vw" formats={["avif", "webp"]} loading="lazy" class="ns-cover" /></span>
+          <p><b>Have another question?</b> Call <a href={site.tollFreeHref}>{site.tollFree}</a>, toll free, or <a href={site.whatsapp}>message us on WhatsApp</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15 Talk to the school: the enquiry form hangs on a student's lanyard -->
+    <section class="ns-sec ns-talk" id="contact" aria-labelledby="talk-title">
+      <div class="ns-wrap ns-end ns-talk-in">
+        <div class="ns-talk-t">
+          <h2 id="talk-title">Talk to the school</h2>
+          <p>School of Nursing<br />{site.address.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
+          <p class="ns-call"><a href={site.tollFreeHref}>{site.tollFree}</a>Toll free</p>
+          <ul class="ns-points">{applyPoints.map((p) => <li>{p}</li>)}</ul>
+          <div class="ns-cta"><a class="ns-btn" href={site.applyUrl}>Apply for {sessionLabel} <Icon name="arrow-right" size={18} /></a><a class="ns-btn ns-btn-line" href={live("/admissions/nursing-notice.html")}>Counselling notices</a></div>
+          <p class="ns-talk-l"><a class="ns-link" href={site.directionsUrl}>Get directions <Icon name="arrow-up-right" size={16} /></a><a class="ns-link" href={site.whatsapp}>WhatsApp <Icon name="arrow-up-right" size={16} /></a><a class="ns-link" href={site.mapUrl}>Campus map (PDF) <Icon name="arrow-up-right" size={16} /></a></p>
+        </div>
+        <div class="ns-pass" data-reveal>
+          <span class="ns-lanyard" aria-hidden="true"><i>SGT UNIVERSITY</i></span>
+          <div class="ns-pass-card">
+            <div class="ns-pass-top"><div><b>School of Nursing</b><span>Admissions {sessionLabel}</span></div><Picture src={heroPhoto} alt="" widths={[320, 640]} sizes="15rem" formats={["avif", "webp"]} loading="lazy" /></div>
+            <form class="ns-ask" action={site.whatsapp} target="_blank">
+              <h3>Write to the admissions desk</h3>
+              <p class="ns-ask-line">
+                <label for="ask-name">Hello, my name is</label> <input id="ask-name" name="name" type="text" autocomplete="name" placeholder="your name" required maxlength="60" />
+                <label for="ask-after">I have completed</label> <select id="ask-after" name="after" required><option value="">choose one</option>{["10+2 with Biology", "GNM diploma", "B.Sc. Nursing", "M.Sc. Nursing"].map((x) => <option>{x}</option>)}</select>
+                <label for="ask-prog">and I want to join</label> <select id="ask-prog" name="programme" required><option value="">choose a programme</option>{progs.map((p) => <option>{p.name}</option>)}</select>
+              </p>
+              <label class="ns-ask-more" for="ask-more">Your question, if you have one</label>
+              <textarea id="ask-more" name="question" rows="2" maxlength="400"></textarea>
+              <button type="submit" class="ns-btn">Send on WhatsApp <Icon name="whatsapp" size={19} /></button>
+              <p class="ns-ask-note">It opens in your WhatsApp, addressed to SGT University. You press send.</p>
+            </form>
+            <details class="ns-more ns-ask-alt"><summary>Not on WhatsApp? Use the online form</summary><div class="npf_wgts" data-npf data-npf-loader={npf.loader} data-height={npf.height} data-w={npf.widgetId}></div></details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <dialog class="ns-view" aria-labelledby="ns-view-t"><button type="button" class="ns-view-x" aria-label="Close"><Icon name="close" size={22} /></button><div class="ns-view-p"></div><h2 id="ns-view-t"></h2><p class="ns-view-d"></p><a class="ns-link" href="#news">Read the full story <Icon name="arrow-up-right" size={16} /></a></dialog>
+  </div>
+</Base>
+
+<style>
+  @font-face { font-family: "Atkinson Next Nursing"; src: url("../media/nursing/fonts/atkinson-hyperlegible-next.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+  .ns {
+    --font-h: "Atkinson Next Nursing", var(--font-sans, sans-serif);
+    --night: #052625; --night-2: #0a3735; --mist: #e6f1ef; --gold: #d8bd87;
+    --paper: #fbfaf7;
+    --card: #ffffff;
+    --ink: #17212b;
+    --ink-2: #4c5661;
+    --rule: rgb(23 33 43 / 0.1);
+    --teal: #0d6b67;
+    --teal-2: #0a524f;
+    --teal-soft: #e3efec;
+    --red: #cf3439; --act: #c92d33; --act-2: #a82329;
+    --head: 5.75rem; /* the real header height, set by the script */
+    --bar-h: 3.5rem;
+    --gap: clamp(2.5rem, 2rem + 1.8vw, 4rem); --pad: clamp(2.5rem, 2rem + 1.5vw, 3.5rem);
+    --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+    --radius: 10px;
+    position: relative;
+    overflow-x: clip;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .ns [id] { scroll-margin-block-start: calc(var(--head) + var(--bar-h) + 0.5rem); }
+  .ns h1, .ns h2, .ns h3, .ns h4 { margin: 0; color: inherit; font-family: var(--font-h); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+  .ns .ns-lede, .ns .ns-points, .ns .ns-gate-t p, .ns .ns-qa details p { font-size: 1.05rem; line-height: 1.5; }
+  .ns h2 { font-size: clamp(1.85rem, 1.3rem + 1.8vw, 2.9rem); line-height: 1.08; }
+  .ns p { text-wrap: pretty; }
+  .ns-wrap { position: relative; inline-size: min(100% - 2 * var(--space-gutter, 1rem), var(--container-wide, 86rem)); margin-inline: auto; }
+  /* sections alternate white and one pale scrub teal, so each one is plainly its own block; deep teal and red are the only accents */
+  .ns-sec { --bg: #ffffff; padding-block: var(--pad); background: var(--bg); }
+  .ns #about, .ns #programmes, .ns #news, .ns #advisory, .ns .ns-approve { --bg: var(--mist); }
+  .ns #dean { padding-block: 0; }
+  .ns-head { display: grid; gap: 0.6rem; margin-block-end: clamp(1.25rem, 1rem + 0.8vw, 1.75rem); }
+  .ns-lede { margin: 0; max-inline-size: 36rem; color: var(--ink-2); font-size: 1.05rem; line-height: 1.5; }
+  @media (min-width: 64rem) {
+    .ns-head-row { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: end; column-gap: 3rem; }
+    .ns-head-row > :last-child { justify-self: end; text-align: end; }
+  }
+  .ns .ns-sub-h { margin-block: clamp(2.5rem, 2rem + 2vw, 3.5rem) 1.1rem; font-size: 1.4rem; }
+  .ns .ns-sub-h-first { margin-block-start: 0; }
+  .ns-label { margin: 0; color: var(--teal-2); font: 680 1.3rem / 1.2 var(--font-h); }
+  .ns-fine { margin: 1rem 0 0; color: var(--ink-2); font-size: 0.85rem; }
+
+  /* points: a small teal square ahead of each line */
+  .ns-points { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 0.95rem; line-height: 1.45; }
+  .ns-points li { position: relative; padding-inline-start: 1.1rem; }
+  /* bullets are a small red cross, the mark of a nurse's world */
+  .ns-points li::before { content: ""; position: absolute; inset: 0.36em auto auto 0; inline-size: 0.62rem; block-size: 0.62rem; background: linear-gradient(var(--red), var(--red)) 50% 50% / 100% 32% no-repeat, linear-gradient(var(--red), var(--red)) 50% 50% / 32% 100% no-repeat; }
+  .ns-points-lg { gap: 0.6rem; font-size: 1.02rem; color: var(--ink); }
+  .ns-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+  .ns-chips li { padding: 0.4rem 0.75rem; border-radius: 999px; background: var(--teal-soft); color: var(--teal-2); font-size: 0.86rem; font-weight: var(--weight-semibold); }
+
+  /* buttons and links */
+  .ns-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+  .ns-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-block-size: 3rem; padding-inline: 1.3rem; border: 1.5px solid var(--act); border-radius: 8px; background: var(--act); color: #fff; font: var(--weight-semibold) 0.98rem / 1 var(--font-sans); white-space: nowrap; text-decoration: none; transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease; }
+  .ns-btn:hover { background: var(--act-2); border-color: var(--act-2); color: #fff; }
+  .ns-btn-line { border-color: var(--teal); background: transparent; color: var(--teal-2); }
+  .ns-btn-line:hover { border-color: var(--teal); background: var(--teal); color: #fff; }
+  .ns-btn-s { min-block-size: 2.5rem; padding-inline: 1.1rem; }
+  .ns-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--teal-2); font-size: 0.95rem; font-weight: var(--weight-semibold); text-decoration: none; }
+  .ns-link :global(svg) { transition: translate 0.25s var(--ease); }
+  .ns-link:hover { color: var(--ink); }
+  .ns-link:hover :global(svg) { translate: 0.15rem -0.15rem; }
+  .ns a:focus-visible, .ns button:focus-visible, .ns summary:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+
+  /* every photo fills its frame; faces keep their heads */
+  .ns :global(picture) { display: block; block-size: 100%; }
+  .ns :global(img.ns-cover) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .ns :global(img.ns-face) { object-position: 50% 18%; }
+
+  /* ── Hero ── */
+  /* the opening: chart paper, a printed form at the top, the school's name written large, and the shift plotted on the right */
+  /* the opening: the light of a hospital ward, in the teal of the students' scrubs and the white of their coats */
+  .ns-hero { position: relative; overflow: hidden; background: radial-gradient(42rem 34rem at 74% 62%, #bfe6e0 0%, rgb(191 230 224 / 0.35) 45%, transparent 70%), radial-gradient(30rem 22rem at 96% 8%, #e1f3f0 0%, transparent 70%), linear-gradient(180deg, #f6fbfa 0%, #eef7f5 100%); }
+  .ns-hero::before { content: ""; position: absolute; inset: auto 0 0; block-size: 40%; background: linear-gradient(180deg, transparent, rgb(13 107 103 / 0.07)); pointer-events: none; }
+  .ns-hero-in { display: grid; gap: 1.25rem; padding-block: 1rem 1.5rem; }
+  .ns-hero-copy { position: relative; display: grid; justify-items: start; align-content: center; gap: clamp(0.8rem, 2svh, 1.25rem); }
+  @media (min-width: 64rem) {
+    .ns-hero-copy { gap: 1.3rem; padding-block: 1.5rem; }
+  }
+  .ns-hero-kicker { display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; margin: 0; color: var(--ink); font-size: 1.05rem; font-weight: var(--weight-semibold); line-height: 1.35; }
+  .ns-hero-kicker span { color: var(--ink-2); font-size: 0.92rem; font-weight: 400; }
+  .ns .ns-hero-title { display: block; color: var(--ink); font-size: clamp(2.6rem, 11.2vw, 4.4rem); font-weight: 740; line-height: 1; letter-spacing: -0.035em; white-space: nowrap; }
+  @media (min-width: 64rem) { .ns .ns-hero-title { font-size: clamp(3.6rem, 5.1vw, 5rem); white-space: normal; } }
+  .ns-hero-of { color: var(--ink); }
+  .ns-hero-word { color: var(--teal-2); }
+  .ns-hero-line { margin: 0; max-inline-size: 36rem; color: var(--ink-2); font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem); line-height: 1.5; }
+  /* the students, cut out of their photograph, standing on the chart paper; a heartbeat runs behind them */
+  .ns-stand { position: relative; display: grid; align-content: end; margin: 0; }
+  .ns-stand-ecg { position: absolute; inset: 30% -2% auto; inline-size: 104%; block-size: 22%; overflow: visible; }
+  .ns-stand-ecg path { fill: none; stroke: var(--red); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.55; stroke-dasharray: 0.9 0.1; }
+  .ns-stand-photo { position: relative; z-index: 1; display: block; }
+  .ns :global(img.ns-stand-img) { display: block; inline-size: 100%; block-size: auto; max-block-size: min(39rem, calc(100svh - var(--head) - 5rem)); object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 18px 20px rgb(23 33 43 / 0.18)); }
+  .ns-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem clamp(0.9rem, 1.8vw, 1.6rem); margin: 0; padding: 0; list-style: none; }
+  .ns-marks img { display: block; inline-size: auto; block-size: 3.25rem; } .ns-marks img.ns-mark-wide { block-size: 2.3rem; }
+  @media (max-width: 40rem) { .ns-marks { justify-content: space-between; gap: 0.5rem; inline-size: 100%; } .ns-marks img { block-size: 2.6rem; } .ns-marks img.ns-mark-wide { block-size: 1.7rem; } }
+  .ns-stand { align-self: end; margin-block-end: -1.5rem; }
+  @media (min-width: 64rem) { .ns-stand { margin-block-end: calc(-1 * clamp(1.5rem, 3.5svh, 2.5rem)); } }
+  /* what the stethoscope hears: a round photograph, which the scene turns into the chest piece */
+  .ns-stand { align-content: end; }
+  .ns-heard { position: absolute; inset: auto auto 7% 0; z-index: 2; inline-size: 33%; aspect-ratio: 1; overflow: hidden; box-sizing: border-box; border: 0.7rem solid #cfd8da; border-radius: 50%; background: #cfd8da; box-shadow: 0 1.4rem 2rem -0.8rem rgb(5 38 37 / 0.55); }
+  .ns-heard :global(img) { position: absolute; inset: 0; } .ns-heard :global(.ns-heard-0) { object-position: 38% 50%; } .ns-heard :global(.ns-heard-1), .ns-heard :global(.ns-heard-2), .ns-heard :global(.ns-heard-3) { opacity: 0; animation: nurs-hear 20s ease-in-out infinite; } .ns-heard :global(.ns-heard-2) { animation-delay: 5s; } .ns-heard :global(.ns-heard-3) { animation-delay: 10s; }
+  @keyframes nurs-hear { 0%, 22% { opacity: 0; } 25%, 47% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .ns-scope { max-inline-size: none; position: absolute; inset: -9% -8% 0; z-index: 3; display: block; inline-size: 116%; block-size: 109%; opacity: 0; pointer-events: none; }
+  .is-3d .ns-scope { opacity: 1; } .is-3d .ns-heard { opacity: 0; } .is-3d .ns-stand-photo { visibility: hidden; }
+  @media (min-width: 64rem) {
+    .ns-hero-in { grid-template-columns: minmax(0, 0.68fr) minmax(0, 1fr); align-items: stretch; column-gap: clamp(1.5rem, 3vw, 3rem); block-size: auto; padding-block: clamp(1.25rem, 3svh, 2.25rem) clamp(1.5rem, 3.5svh, 2.5rem); }
+  }
+  @media (max-width: 30rem) {
+    .ns-cta .ns-btn { flex: 1 1 auto; padding-inline: 0.9rem; }
+  }
+  /* entrance, once: the form and name come in, the line is plotted across the chart, and each photograph is pinned as the line reaches its hour */
+  @keyframes nurs-rise { from { opacity: 0; translate: 0 1rem; } }
+  @keyframes nurs-wipe { from { clip-path: inset(0 0 100% 0); } }
+  @keyframes nurs-plot { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes nurs-stamp { 0% { opacity: 0; scale: 2.2; } 70% { opacity: 0.9; scale: 0.94; } 100% { opacity: 0.85; scale: 1; } }
+  @keyframes nurs-hour { to { transform: scaleX(1); } }
+  @keyframes nurs-sweep { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes nurs-blink { 50% { opacity: 0.25; } }
+  @keyframes nurs-drift { from { scale: 1; translate: 0 0; } to { scale: 1.08; translate: -1.5% -1%; } }
+  @keyframes nurs-sway { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .ns-hero-copy > * { animation: nurs-rise 0.9s var(--ease) both; }
+    .ns-hero-copy > :nth-child(2) { animation-delay: 0.08s; }
+    .ns-hero-copy > :nth-child(3) { animation-delay: 0.16s; }
+    .ns-hero-copy > :nth-child(4) { animation-delay: 0.24s; }
+    /* the monitor: the photograph comes up, the trace sweeps on and on with its moving gap, like a real bedside monitor */
+    .ns-stand-photo { animation: nurs-rise 1s var(--ease) 0.15s both; }
+    .ns-stand-ecg path { animation: nurs-sweep 3.6s linear infinite; }
+  }
+
+  /* ── Where our nurses work: the hospitals' own logos, nothing else ── */
+  .ns-hire { padding-block: clamp(1.4rem, 1.1rem + 1vw, 2rem); background: #fff; overflow: hidden; }
+  .ns .ns-hire-title { margin-block-end: 1rem; font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem); line-height: 1.1; }
+  .ns-bands { padding-block: 0.45rem; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .ns-bands-track { display: flex; inline-size: max-content; }
+  .ns-bands-set { display: flex; gap: clamp(1.5rem, 3vw, 2.75rem); margin: 0; padding: 0 1rem 0 0; list-style: none; }
+  .ns-band { position: relative; flex: none; display: flex; align-items: center; gap: 0.6rem; block-size: 3.6rem; padding-inline: 1.4rem; }
+  .ns-band img { display: block; inline-size: auto; block-size: auto; max-inline-size: 9rem; max-block-size: 3rem; object-fit: contain; }
+  .ns-band-name { color: var(--ink); font: 680 1rem / 1.15 var(--font-h); white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ns-bands-l .ns-bands-track { animation: nurs-row 70s linear infinite; }
+    .ns-bands-r .ns-bands-track { animation: nurs-row 80s linear infinite reverse; }
+    .ns-bands:hover .ns-bands-track { animation-play-state: paused; }
+    .ns-band img { transition: scale 0.3s var(--ease); }
+    .ns-band:hover img { scale: 1.08; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ns-bands { overflow-x: auto; -webkit-mask-image: none; mask-image: none; } .ns-bands-set[aria-hidden] { display: none; } }
+
+  /* ── Subheader ── */
+  .ns-bar { position: sticky; inset-block-start: var(--head); z-index: 20; background: rgb(251 250 247 / 0.97); }
+  .ns-bar-in { display: flex; align-items: center; gap: 0.9rem; inline-size: min(100% - 2 * var(--space-gutter, 1rem), var(--container-wide, 86rem)); min-block-size: 3.5rem; margin-inline: auto; padding-inline-end: var(--menu-clear, 0px); }
+  .ns-bar-brand { flex: none; color: var(--teal-2); font: 680 1.1rem / 1 var(--font-h); }
+  .ns-bar-list { display: flex; flex: 1; gap: 0.1rem; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  .ns-bar-list::-webkit-scrollbar { display: none; }
+  .ns-bar-list a { display: inline-flex; padding: 0.5rem 0.65rem; border-radius: 6px; color: var(--ink-2); font-size: 0.9rem; font-weight: var(--weight-semibold); white-space: nowrap; text-decoration: none; transition: color 0.2s ease, background-color 0.25s ease; }
+  .ns-bar-list a:hover { color: var(--ink); background: rgb(23 33 43 / 0.05); }
+  .ns-bar-list a.is-current { color: var(--teal-2); background: var(--teal-soft); }
+  .ns-bar-apply { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.95rem; border-radius: 8px; background: var(--act); color: #fff; font-size: 0.9rem; font-weight: var(--weight-semibold); text-decoration: none; }
+  .ns-bar-apply:hover { background: var(--act-2); color: #fff; }
+  @media (max-width: 40rem) { .ns-bar-in { gap: 0.5rem; } .ns-bar-brand { display: none; } .ns-bar-apply { padding-inline: 0.75rem; } }
+
+  /* ── Programmes ── */
+  /* patient wristbands: a printed label on soft plastic, with a tail punched once for every semester */
+  .ns-wrists { display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+  .ns-wrist { --band: #a9d6d0; --band-2: #6db3ab; min-inline-size: 0; }
+  .ns-wrist-npcc, .ns-wrist-msc { --band: #5aa9a1; --band-2: #35857d; }
+  .ns-wrist-phd { --band: #17645f; --band-2: #3f918a; }
+  .ns .ns-wrist-h { font: inherit; letter-spacing: 0; }
+  .ns-strap { position: relative; z-index: 2; display: flex; align-items: stretch; inline-size: 100%; min-block-size: 5.4rem; padding: 0; border: 0; background: none; color: var(--ink); font: 400 1rem / 1.3 var(--font-sans); text-align: start; cursor: pointer; filter: drop-shadow(0 1px 0 rgb(23 33 43 / 0.16)) drop-shadow(0 9px 9px rgb(23 33 43 / 0.13)); transition: translate 0.45s var(--ease), rotate 0.45s var(--ease); }
+  /* laid down by hand, not by a grid */
+  .ns-wrist-bsc .ns-strap { rotate: -0.18deg; }
+  .ns-wrist-pbbsc .ns-strap { rotate: 0.2deg; }
+  .ns-wrist-npcc .ns-strap { rotate: -0.12deg; }
+  .ns-wrist-msc .ns-strap { rotate: 0.16deg; }
+  .ns-strap:hover { translate: 0.6rem 0; }
+  .ns-wrist.is-open .ns-strap { rotate: 0deg; translate: 0 0; }
+  .ns-strap-clasp, .ns-strap-label, .ns-strap-tail { background: linear-gradient(180deg, rgb(255 255 255 / 0.65) 0, rgb(255 255 255 / 0) 16%, rgb(255 255 255 / 0) 78%, rgb(23 33 43 / 0.09) 100%), var(--band); }
+  .ns-strap-clasp { flex: none; display: grid; place-items: center; inline-size: 4.4rem; border-radius: 2.7rem 0 0 2.7rem; }
+  .ns-strap-clasp i { inline-size: 2rem; block-size: 2rem; border-radius: 50%; background: linear-gradient(160deg, rgb(255 255 255 / 0.35), transparent 55%), var(--band-2); box-shadow: 0 2px 3px rgb(23 33 43 / 0.3), inset 0 0 0 4px rgb(255 255 255 / 0.28); }
+  .ns-strap-label { flex: 1; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1.25fr) minmax(0, 1.1fr) minmax(0, 1.1fr); align-items: center; column-gap: 1.25rem; padding-block: 0.5rem; }
+  .ns-strap-label { background: linear-gradient(#fff, #fff) 0 50% / 100% calc(100% - 1rem) no-repeat, var(--band); padding-inline: 1.2rem; }
+  .ns-strap small { display: block; color: var(--ink-2); font: 400 0.84rem / 1.35 var(--font-sans); }
+  .ns-strap-name { font: 680 1.5rem / 1.15 var(--font-h); }
+  .ns-strap-cell { font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+  .ns-strap-tail { flex: none; box-sizing: border-box; inline-size: 19.5rem; display: flex; align-items: center; justify-content: space-between; padding-inline: 1.3rem 1.9rem; border-radius: 0 2.7rem 2.7rem 0; }
+  .ns-strap-tail i { position: relative; flex: none; inline-size: 1.05rem; block-size: 1.05rem; border-radius: 50%; background: var(--bg); box-shadow: inset 0 2px 2px rgb(23 33 43 / 0.28); }
+  /* open: the studs snap in, one semester after another */
+  .ns-strap-tail i::after { content: ""; position: absolute; inset: -0.16rem; border-radius: 50%; background: linear-gradient(160deg, rgb(255 255 255 / 0.35), transparent 55%), var(--band-2); box-shadow: 0 1px 2px rgb(23 33 43 / 0.35); scale: 0; transition: scale 0.28s cubic-bezier(0.3, 1.7, 0.5, 1); }
+  .ns-wrist.is-open .ns-strap-tail i::after { scale: 1; }
+  .ns-wrist.is-open .ns-strap-tail i:nth-child(1)::after { transition-delay: 0.15s; } .ns-wrist.is-open .ns-strap-tail i:nth-child(2)::after { transition-delay: 0.22s; } .ns-wrist.is-open .ns-strap-tail i:nth-child(3)::after { transition-delay: 0.29s; } .ns-wrist.is-open .ns-strap-tail i:nth-child(4)::after { transition-delay: 0.36s; } .ns-wrist.is-open .ns-strap-tail i:nth-child(5)::after { transition-delay: 0.43s; } .ns-wrist.is-open .ns-strap-tail i:nth-child(6)::after { transition-delay: 0.5s; } .ns-wrist.is-open .ns-strap-tail i:nth-child(7)::after { transition-delay: 0.57s; } .ns-wrist.is-open .ns-strap-tail i:nth-child(8)::after { transition-delay: 0.64s; }
+  .ns-wrist-fold { display: grid; grid-template-rows: 1fr; }
+  .ns-wrist-clip { min-block-size: 0; overflow: hidden; }
+  .sh-js .ns-wrist-fold { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.55s var(--ease), visibility 0s 0.55s; }
+  .sh-js .ns-wrist.is-open .ns-wrist-fold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.55s var(--ease), visibility 0s; }
+  .ns-wrist-in { display: grid; gap: 1.25rem; padding-block: 0 1.25rem; }
+  .ns-wrist-in h4 { margin: 0 0 0.6rem; color: var(--teal-2); font: 680 1.2rem / 1.2 var(--font-h); }
+  .ns-wrist-photo { display: block; aspect-ratio: 3 / 2; margin-block-start: 1.1rem; overflow: hidden; }
+  .ns-wrist-jobs { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; color: var(--ink); font: 400 1.2rem / 1.35 var(--font-sans); }
+  .ns-wrist-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.5rem; margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+  @media (min-width: 64rem) {
+    .ns-wrist-in { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.1fr) minmax(0, 0.95fr); grid-template-rows: 1fr auto; column-gap: 2.5rem; padding-inline: 4.4rem 1.9rem; }
+    .ns-wrist-in > div { padding-block-start: 1.6rem; }
+    .ns-wrist-photo { grid-row: 1 / 3; align-self: start; }
+    .ns-wrist-foot { grid-column: 2 / 4; padding-block-end: 0.3rem; }
+  }
+  @media (min-width: 64rem) and (max-width: 84rem) { .ns-strap-label { column-gap: 0.75rem; } .ns-strap-name { font-size: 1.3rem; } .ns-strap-cell { font-size: 0.94rem; } .ns-strap-tail { inline-size: 15rem; padding-inline: 1rem 1.5rem; } }
+  @media (max-width: 63.99rem) {
+    .ns .ns-strap { inline-size: 100%; translate: 0 0; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); }
+    .ns-strap-clasp { grid-row: 1 / 3; inline-size: auto; border-radius: 1.6rem 0 0 1.6rem; }
+    .ns-strap-clasp i { inline-size: 1.4rem; block-size: 1.4rem; }
+    .ns-strap-label { grid-template-columns: 1fr 1.15fr; gap: 0.6rem 0.75rem; padding: 1rem 0.9rem 0.6rem; background: linear-gradient(#fff, #fff) 0 100% / 100% calc(100% - 0.5rem) no-repeat, var(--band); border-start-end-radius: 1.6rem; }
+    .ns-strap-name, .ns-strap-after { grid-column: 1 / -1; }
+    .ns-strap-name { font-size: 1.35rem; }
+    .ns-strap-cell { font-size: 0.95rem; }
+    .ns-strap-tail { inline-size: auto; min-block-size: 2.1rem; justify-content: flex-start; gap: 0.75rem; padding-inline: 0.9rem; border-radius: 0 0 1.6rem; }
+    .ns-strap-tail i { inline-size: 0.85rem; block-size: 0.85rem; }
+    .ns-wrist-photo { margin-inline: 0.8rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sh-js .ns-wrists .ns-wrist-h { transition: translate 0.9s var(--ease); }
+    .sh-js .ns-wrists:not(.is-in) .ns-wrist-h { translate: -100vw 0; }
+    .sh-js .ns-wrist:nth-child(2) .ns-wrist-h { transition-delay: 0.08s; } .sh-js .ns-wrist:nth-child(3) .ns-wrist-h { transition-delay: 0.16s; } .sh-js .ns-wrist:nth-child(4) .ns-wrist-h { transition-delay: 0.24s; } .sh-js .ns-wrist:nth-child(5) .ns-wrist-h { transition-delay: 0.32s; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ns-strap, .ns-strap-tail i::after, .sh-js .ns-wrist-fold, .sh-js .ns-wrist.is-open .ns-wrist-fold { transition: none; } }
+
+  /* ── Simulation: the room is the exercise ── */
+  /* the wall behind the students runs on across the page, so the photograph has no edge and the heading is written on that wall */
+  .ns .ns-sim { padding-block-start: 0; }
+  .ns-room { position: relative; overflow: hidden; display: flex; align-items: center; block-size: clamp(27rem, calc(100svh - var(--head) - var(--bar-h)), 46vw); background: linear-gradient(90deg, #6d8ca8, #7593ae 30%, #8aa7c0); }
+  .ns-room-shot { position: absolute; inset: 0 0 0 auto; inline-size: 66vw; -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%); mask-image: linear-gradient(90deg, transparent, #000 15%); }
+  .ns-room-shot :global(img) { object-position: 50% 42%; }
+  .ns-room-t { z-index: 1; color: #fff; }
+  .ns .ns-room-t .ns-room-h { max-inline-size: 11em; font-size: clamp(2.2rem, 1rem + 3.3vw, 4.2rem); line-height: 1.04; }
+  .ns-room-t p { margin: 1.1rem 0 0; max-inline-size: 24rem; font: 400 clamp(1.15rem, 1rem + 0.5vw, 1.45rem) / 1.4 var(--font-sans); }
+  @media (max-width: 63.99rem) {
+    .ns-room { flex-direction: column; align-items: stretch; block-size: auto; background: linear-gradient(180deg, #6d8ca8, #7d9bb4); }
+    .ns-room-t { order: -1; padding-block: 2.25rem 0; }
+    .ns-room-shot { position: relative; inline-size: 100%; aspect-ratio: 3 / 2; margin-block-start: -1rem; -webkit-mask-image: linear-gradient(180deg, transparent, #000 26%); mask-image: linear-gradient(180deg, transparent, #000 26%); }
+    .ns .ns-room-t .ns-room-h { max-inline-size: none; }
+  }
+  /* the ward curtain: drawn across the room, it parts when you arrive */
+  .ns-curtain { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sh-js .ns-curtain { position: absolute; inset: 0 auto 0 0; z-index: 2; display: block; inline-size: 50.2%; transform-origin: 0 0; transition: transform 2.4s cubic-bezier(0.62, 0.02, 0.2, 1) 0.25s; background: linear-gradient(180deg, rgb(255 255 255 / 0.72) 0 17%, transparent 17.3%), repeating-linear-gradient(90deg, #4fa9a4 0, #86cbc6 1.1vw, #a5dbd6 1.7vw, #63b5b0 2.6vw, #3f9994 3.4vw, #4fa9a4 3.8vw); }
+    .sh-js .ns-curtain-r { inset: 0 0 0 auto; transform-origin: 100% 0; }
+    .sh-js .ns-room.is-in .ns-curtain { transform: scaleX(0); }
+  }
+  /* everything on one centre line: the text, the two partners' logos in equal halves, the link */
+  .ns-nrsc { display: grid; justify-items: center; gap: 1.1rem; text-align: center; padding-block: clamp(1.5rem, 2.4vw, 2.25rem); }
+  .ns-nrsc-t { margin: 0; max-inline-size: 58rem; font: 400 clamp(1.15rem, 1rem + 0.65vw, 1.55rem) / 1.42 var(--font-sans); text-wrap: balance; }
+
+  /* rows of prints: every photo in its own shape, all in a row at one height */
+  .ns-r105 { --r: 1.05; } .ns-r110 { --r: 1.1; } .ns-r115 { --r: 1.15; } .ns-r120 { --r: 1.2; } .ns-r125 { --r: 1.25; } .ns-r130 { --r: 1.3; } .ns-r135 { --r: 1.35; } .ns-r140 { --r: 1.4; } .ns-r145 { --r: 1.45; } .ns-r150 { --r: 1.5; } .ns-r155 { --r: 1.55; } .ns-r160 { --r: 1.6; } .ns-r165 { --r: 1.65; } .ns-r170 { --r: 1.7; } .ns-r175 { --r: 1.75; } .ns-r180 { --r: 1.8; } .ns-r185 { --r: 1.85; } .ns-r190 { --r: 1.9; }
+  /* a photograph is a window, not a sticker: soft corners, depth under it, its name written inside it, and the picture settling as it arrives */
+  .ns-print { position: relative; display: block; overflow: hidden; aspect-ratio: var(--r); border-radius: 1.15rem; box-shadow: 0 26px 38px -28px rgb(9 62 60 / 0.75); }
+  .ns-print::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, transparent, rgb(6 45 45 / 0.82)); pointer-events: none; }
+  .ns-print :global(img) { transition: scale 1.6s var(--ease); }
+  .sh-js [data-reveal]:not(.is-in) .ns-print :global(img) { scale: 1.14; }
+  .ns-left .ns-print :global(img) { object-position: 0 50%; }
+  .ns-print-t { position: absolute; inset: auto 1.1rem 0.9rem; z-index: 1; color: #fff; font: 680 1.2rem / 1.25 var(--font-h); text-wrap: balance; }
+  .ns-print-t small { display: block; margin-block-end: 0.15rem; font: 400 0.98rem / 1.3 var(--font-sans); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .ns-print:hover :global(img), a:hover > .ns-print :global(img) { scale: 1.04; } }
+
+
+  /* ── Hospitals ── */
+  /* a hospital direction board: seven names, white on teal; the one in focus turns white and shows its photograph, whole */
+  .ns-gates { margin: 0; padding: 0; list-style: none; }
+  .ns-gate-btn { display: block; inline-size: 100%; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; }
+  .ns .ns-gate-btn:focus-visible { outline-color: currentcolor; outline-offset: -5px; }
+  .ns-gate-photo { display: block; overflow: hidden; aspect-ratio: 16 / 9; }
+  .ns-gate:nth-child(1) .ns-gate-photo :global(img) { object-position: 50% 0; }
+  .ns-gate:nth-child(2) .ns-gate-photo :global(img), .ns-gate:nth-child(4) .ns-gate-photo :global(img) { object-position: 50% 100%; }
+  .ns-gate:nth-child(7) .ns-gate-photo :global(img) { object-position: 0 50%; }
+  .ns-gate:nth-child(3) .ns-gate-photo :global(img) { object-position: 50% 82%; }
+  .ns-gate-t h3 { display: none; }
+  .ns .ns-gate-t p { margin: 0; color: var(--ink-2); }
+  @media (min-width: 64rem) {
+    /* the board and the photograph are one height: 16:9 of what the board leaves */
+    .ns-gates { --board: 23rem; position: relative; display: flex; flex-direction: column; aspect-ratio: 2.41; max-inline-size: 100%; overflow: hidden; border-radius: 1.4rem; background: var(--teal-2); color: #fff; box-shadow: 0 34px 50px -36px rgb(9 62 60 / 0.8); }
+    .ns-gate-photo :global(img) { scale: 1.07; transition: scale 4.5s linear; transform-origin: 50% 0; } .ns-gate.is-open .ns-gate-photo :global(img) { scale: 1; }
+    .ns-gate { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; inline-size: var(--board); transition: flex-grow 0.45s var(--ease), background-color 0.3s ease; }
+    .ns-gate.is-open { flex-grow: 2.6; background: #fff; color: var(--teal-2); }
+    .ns-gate:first-child.is-open { flex-grow: 3.6; }
+    .ns-gate-btn { padding: 0.4rem 1.4rem; font: 680 1.35rem / 1.2 var(--font-h); }
+    .ns-gate-t { display: none; padding: 0 1.4rem 0.4rem; }
+    .ns-gate.is-open .ns-gate-t { display: block; }
+    .ns .ns-gate-t p { font-size: 1.05rem; line-height: 1.38; }
+    .ns-gate-photo { position: absolute; inset: 0 0 0 var(--board); aspect-ratio: auto; opacity: 0; transition: opacity 0.45s ease; pointer-events: none; }
+    .ns-gate.is-open .ns-gate-photo { opacity: 1; }
+  }
+  @media (max-width: 63.99rem) {
+    /* phones and tablets: swipe from one hospital to the next */
+    .ns-gates { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .ns-gate { flex: 0 0 min(100%, 32rem); scroll-snap-align: start; overflow: hidden; border-radius: 1.15rem; background: #fff; }
+    .ns-gate-btn { padding: 0.85rem 0.9rem; background: var(--teal-2); color: #fff; font: 680 1.2rem / 1.2 var(--font-h); cursor: default; }
+    .ns-gate-t { padding: 0.85rem 0.9rem 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ns-gate, .ns-gate-photo { transition: none !important; } }
+
+  /* ── People ── */
+  @keyframes nurs-row { to { transform: translateX(-50%); } }
+  .ns-face-box { display: block; overflow: hidden; aspect-ratio: 4 / 5; background: var(--teal-soft); }
+  .ns .ns-face-box :global(img.ns-face) { object-position: 50% 0; }
+  .ns-role { display: block; color: var(--ink-2); font: 400 1rem / 1.35 var(--font-sans); }
+  /* one row that keeps walking past; it can also be swiped or scrolled by hand */
+  .ns-move { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-block: 0.5rem 2.25rem; margin-block-end: -1.5rem; }
+  .ns-move::-webkit-scrollbar { display: none; }
+  .ns-move ul { display: flex; inline-size: max-content; margin: 0; padding: 0 max(var(--space-gutter, 1rem), calc((100vw - var(--container-wide, 86rem)) / 2)); list-style: none; }
+  .ns-move.is-moving ul { padding-inline: 0; }
+  .ns .ns-move li[hidden] { display: none; }
+  .ns-move li { flex: none; }
+  .ns-people li { inline-size: clamp(11rem, 16.6vw, 15.75rem); margin-inline-end: 1.4rem; }
+  .ns-people a { display: block; color: inherit; text-decoration: none; }
+  .ns-people .ns-face-box { border-radius: 0.6rem; box-shadow: 0 22px 32px -26px rgb(9 62 60 / 0.8); }
+  .ns-people :global(img) { transition: scale 0.9s var(--ease); transform-origin: 50% 20%; }
+  .ns-people b { display: block; margin-block: 0.85rem 0.15rem; font: 680 1.2rem / 1.22 var(--font-h); } .ns-people a:hover b { color: var(--teal); }
+  .ns .ns-all { margin-block: 1rem 0; text-align: center; }
+  .ns-alum li { inline-size: clamp(14rem, 20vw, 18rem); margin-inline-end: 1.4rem; }
+  .ns-alum .ns-print { aspect-ratio: 5 / 6; } .ns-alum .ns-print :global(img) { object-position: 50% 0; }
+  .ns-alum .ns-print-t { font-size: 1.35rem; }
+  .ns-board li { display: grid; grid-template-columns: 6rem auto; align-items: center; gap: 1.1rem; margin-inline-end: 3rem; }
+  .ns-board .ns-face-box { aspect-ratio: 1; border-radius: 0.5rem; } .ns-board p { margin: 0; max-inline-size: 17rem; } .ns-board b { display: block; font: 680 1.16rem / 1.25 var(--font-h); }
+
+  /* the search is a stethoscope: its bell taps with every letter */
+  .ns-find { display: flex; align-items: center; gap: 0.9rem; inline-size: min(calc(100vw - 2 * var(--space-gutter, 1rem)), 30rem); }
+  .ns-find[hidden] { display: none; }
+  .ns-find svg { flex: none; inline-size: 3.6rem; block-size: auto; overflow: visible; }
+  .ns-find-tube { fill: none; stroke: var(--teal-2); stroke-width: 3.6; stroke-linecap: round; }
+  .ns-find-bell { fill: #dfe6e7; stroke: #7e8c91; stroke-width: 2.4; transform-box: fill-box; transform-origin: 50% 50%; }
+  .ns-find-box { flex: 1; display: flex; align-items: center; min-inline-size: 0; min-block-size: 3.1rem; border-radius: 1rem; background: var(--teal-soft); }
+  .ns-find-box:focus-within { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .ns-find input, .ns-find select { min-block-size: 3.1rem; border: 0; background: none; color: var(--ink); font: 400 1.12rem / 1.2 var(--font-sans); outline: none; }
+  .ns-find input { flex: 1; min-inline-size: 0; padding-inline: 1.1rem 0.3rem; } .ns-find select { flex: none; inline-size: 8.2rem; padding-inline: 0.4rem 0.8rem; color: var(--teal-2); cursor: pointer; text-overflow: ellipsis; }
+  .ns-find input::placeholder { color: var(--ink-2); opacity: 1; }
+  @keyframes nurs-listen { 40% { transform: translate(-3px, 2px) scale(1.16); } }
+  @media (prefers-reduced-motion: no-preference) { .ns-find-bell.is-tap { animation: nurs-listen 0.34s ease-out; } }
+  .ns-found { margin: 0 0 1.25rem; font: 400 1.15rem / 1.4 var(--font-sans); }
+  .ns-found:empty { display: none; }
+  /* ── Dean: the photograph fills the left half of the page to its edge ── */
+  .ns #dean { display: grid; }
+  .ns-dean-photo { display: block; overflow: hidden; aspect-ratio: 4 / 3; }
+  .ns-dean-photo :global(img) { object-position: 72% 30%; }
+  .ns-dean-text { display: grid; align-content: center; justify-items: start; gap: 1.25rem; padding: 2.25rem var(--space-gutter, 1rem) 2.75rem; font: 400 1.18rem / 1.5 var(--font-sans); }
+  .ns-dean-text p, .ns-dean-text blockquote { margin: 0; }
+  .ns-dean-role { color: var(--ink-2); } .ns-dean-role b { display: block; color: var(--ink); font: 700 1.35rem / 1.3 var(--font-h); }
+  .ns .ns-dean-text h2 { color: var(--teal-2); font-size: 1.5rem; }
+  .ns-dean-text blockquote { color: var(--ink); font: 680 clamp(1.5rem, 1.2rem + 1.2vw, 2.3rem) / 1.22 var(--font-h); letter-spacing: -0.02em; text-wrap: balance; }
+  .ns-dean-text .ns-link { font-family: var(--font-sans); }
+  @media (min-width: 64rem) {
+    .ns #dean { grid-template-columns: 1fr 1fr; }
+    .ns-dean-photo { aspect-ratio: auto; min-block-size: 38rem; block-size: 100%; }
+    .ns-dean-text { padding: clamp(2.5rem, 4vw, 4rem) max(var(--space-gutter, 1rem), calc((100vw - var(--container-wide, 86rem)) / 2)) clamp(2.5rem, 4vw, 4rem) clamp(2rem, 4.5vw, 4.5rem); }
+  }
+
+  /* ── Questions: a drip stand; the line runs down past them and feeds the one that is open ── */
+  .ns-end { display: grid; gap: 1.5rem clamp(2rem, 5vw, 5rem); }
+  .ns-qa { --to: 8rem; --end: 100%; position: relative; align-self: start; padding-inline-start: 4.75rem; }
+  .ns .ns-qa h2 { margin-block: 1.1rem 2.6rem; }
+  .ns-qa summary { position: relative; padding-block: 0.55rem; color: var(--ink); font: 680 1.28rem / 1.3 var(--font-h); list-style: none; cursor: pointer; }
+  .ns-qa summary::-webkit-details-marker { display: none; }
+  .ns-qa summary:hover, .ns-qa details[open] summary { color: var(--teal-2); }
+  .ns-qa details[open] summary { font-weight: 600; }
+  .ns .ns-qa details p { margin: 0; padding: 0 0 0.9rem; max-inline-size: 40rem; color: var(--ink-2); }
+  .ns-drip { position: absolute; inset: 0 auto 0 0; inline-size: 3.5rem; }
+  .ns-drip svg { position: relative; z-index: 1; display: block; inline-size: 100%; }
+  .ns-drip-hook { fill: none; stroke: #7e8c91; stroke-width: 3; stroke-linecap: round; } .ns-drip-bag { fill: #fff; stroke: #a9c9c6; stroke-width: 2; }
+  .ns-drip-fluid { fill: #7ccac3; } .ns-drip-mark { stroke: #fff; stroke-width: 2; }
+  .ns-drip-tube, .ns-drip-run { position: absolute; inset: 4.9rem auto auto calc(50% - 3px); inline-size: 6px; block-size: calc(var(--end) - 4.9rem); border-radius: 3px; background: #fff; }
+  .ns-drip-run { block-size: calc(var(--to) - 4.9rem); background: #7ccac3; transition: block-size 0.7s var(--ease); }
+  /* the port beside each question */
+  .ns-port { position: absolute; inset: 0.72rem auto auto -3.725rem; z-index: 1; box-sizing: border-box; inline-size: 1.45rem; block-size: 1.45rem; border: 4px solid #a9d3cf; border-radius: 50%; background: #fff; transition: background-color 0.4s ease 0.3s, border-color 0.4s ease 0.3s, scale 0.4s var(--ease) 0.3s; }
+  .ns-qa summary:hover .ns-port { border-color: var(--teal); } .ns-qa details[open] .ns-port { border-color: var(--teal-2); background: #7ccac3; scale: 1.25; }
+  .ns-drop { display: none; }
+  @keyframes nurs-drop { 0% { transform: translateY(0) scale(0.3); opacity: 0; } 12% { transform: translateY(0) scale(1); opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(calc(var(--to) - 5.4rem)) scale(1); opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) { .ns-drop { position: absolute; inset: 4.8rem auto auto calc(50% - 7px); z-index: 2; display: block; inline-size: 14px; block-size: 18px; border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%; background: var(--teal); animation: nurs-drop 2.1s cubic-bezier(0.5, 0, 0.85, 0.6) infinite; } }
+  @media (max-width: 39.99rem) { .ns-qa { padding-inline-start: 3.9rem; } .ns-drip { inline-size: 3rem; } .ns-port { inset-inline-start: -3.125rem; } }
+  .ns-pass { position: relative; display: grid; justify-items: center; align-self: start; }
+  .ns-lanyard { position: relative; display: block; inline-size: 2.5rem; block-size: 4.5rem; background: #1d2a44; }
+  .ns-lanyard i { position: absolute; inset: 0; display: none; place-content: center; writing-mode: vertical-rl; color: #fff; font: 600 0.8rem / 1 var(--font-sans); letter-spacing: 0.04em; white-space: nowrap; }
+  .ns-lanyard::after { content: ""; position: absolute; inset: auto 0.55rem -1.5rem; block-size: 1.9rem; border-radius: 0.3rem; background: linear-gradient(90deg, #8f9a9f, #e6ebec 45%, #98a3a8); z-index: 1; }
+  .ns-pass-card { position: relative; display: grid; gap: 1rem; box-sizing: border-box; inline-size: 100%; padding: 0 1.5rem 1.25rem; overflow: hidden; border-radius: 1rem; background: #fff; box-shadow: 0 18px 40px -18px rgb(23 33 43 / 0.4); }
+  .ns-pass-card::before { content: ""; position: absolute; z-index: 1; inset: 0.9rem auto auto 50%; inline-size: 4rem; block-size: 0.75rem; border-radius: 1rem; background: var(--bg); translate: -50% 0; }
+  .npf_wgts { min-block-size: 30rem; } .npf_wgts:empty { display: grid; place-items: center; } .npf_wgts:empty::before { content: "Loading the enquiry form…"; color: var(--ink-2); }
+  .ns .ns-pass-card h3 { font-size: 1.6rem; }
+  @keyframes nurs-swing { 0% { transform: rotate(5deg); } 25% { transform: rotate(-3.4deg); } 48% { transform: rotate(2deg); } 68% { transform: rotate(-1.1deg); } 85% { transform: rotate(0.5deg); } 100% { transform: none; } }
+  @media (prefers-reduced-motion: no-preference) { .ns-pass { transform-origin: 50% 0; } .ns-pass.is-in { animation: nurs-swing 4.2s ease-in-out both; } }
+  @media (min-width: 64rem) {
+    .ns-end { grid-template-columns: minmax(0, 1fr) minmax(0, 33rem); }
+    /* the strap hangs from the top edge of the section */
+    .ns-pass { margin-block-start: calc(-1 * var(--pad)); }
+    .ns-lanyard { block-size: 9.5rem; } .ns-lanyard i { display: grid; }
+  }
+
+  /* the enquiry: a student's card, filled in like a sentence */
+  .ns-pass-top { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0.5rem; margin-inline: -1.5rem; padding: 2rem 1rem 0 1.5rem; background: linear-gradient(160deg, #cdeae5, #8fcbc4); color: var(--ink); } .ns-pass-top > div { align-self: center; padding-block: 0.6rem 1rem; } .ns-pass-top b { display: block; font: 740 1.6rem / 1.1 var(--font-h); letter-spacing: -0.02em; } .ns-pass-top span { color: #17423f; font-weight: 500; } .ns .ns-pass-top :global(img) { display: block; inline-size: clamp(10rem, 16vw, 14rem); block-size: auto; }
+  .ns-ask { display: grid; gap: 0.7rem; } .ns .ns-ask h3 { font-size: 1.35rem; } .ns-ask-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.55rem 0.6rem; margin: 0; font: 600 1.14rem / 1.4 var(--font-h); } .ns-ask :is(input, select, textarea) { box-sizing: border-box; min-block-size: 2.75rem; padding: 0.4rem 0.8rem; border: 0; border-radius: 0.5rem; background: var(--mist); color: var(--teal-2); font: 600 1.02rem / 1.3 var(--font-sans); } .ns-ask-line :is(input, select) { flex: 1 1 11rem; min-inline-size: 0; } .ns-ask ::placeholder { color: #5b7673; opacity: 1; font-weight: 400; } .ns-ask :is(input, select, textarea):focus-visible { outline: 3px solid var(--teal); outline-offset: 1px; }
+  .ns-ask-more { color: var(--ink-2); font-size: 0.98rem; } .ns-ask textarea { inline-size: 100%; resize: vertical; color: var(--ink); font-weight: 400; } .ns-ask .ns-btn { inline-size: 100%; min-block-size: 3.2rem; cursor: pointer; font-size: 1.05rem; } .ns .ns-ask .ns-ask-note { margin: 0; color: var(--ink-2); font-size: 0.92rem; text-align: center; } .ns-ask-alt summary { font-size: 1rem; }
+
+  /* reveals */
+  .sh-js [data-reveal] { transition: opacity 0.8s var(--ease), translate 0.8s var(--ease); }
+  .sh-js [data-reveal]:not(.is-in) { opacity: 0; translate: 0 1.25rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ns-hero-copy > *, .ns-hero-stage { animation: none; }
+    .sh-js [data-reveal]:not(.is-in) { opacity: 1; translate: none; }
+    .ns-heard :global(img), .ns-pane, .ns-disc { animation: none !important; transition: none !important; }
+  }
+
+  .ns-defs { position: absolute; inline-size: 0; block-size: 0; } .ns-sprig-stem { fill: none; stroke: #a58246; stroke-width: 2.6; stroke-linecap: round; }
+  .ns-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ns-quiet { position: fixed; inset: auto auto 1rem 1rem; z-index: 60; padding: 0.7rem 1rem; border: 0; background: var(--ink); color: #fff; font: 600 1rem var(--font-sans); } .ns-quiet:not(:focus-visible) { clip-path: inset(50%); inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden; }
+  .ns.is-quiet *, .ns.is-quiet *::before, .ns.is-quiet *::after { animation-play-state: paused !important; }
+  .ns .ns-big-h { font-size: clamp(1.7rem, 1.25rem + 1.6vw, 2.6rem); line-height: 1.1; }
+  .ns [tabindex="0"]:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
+
+  /* ── Recognition ── */
+  .ns-rank { position: relative; overflow: clip; padding-block: clamp(2.25rem, 1.8rem + 1.6vw, 3.5rem); background: linear-gradient(var(--night), var(--night-2)); color: #fff; text-align: center; }
+  .ns-rank-bg { position: absolute; inset: 4% auto auto -10rem; inline-size: 32rem; opacity: 0.09; pointer-events: none; } .ns-rank-bg-r { inset-inline: auto -10rem; }
+  .ns .ns-rank h2 { display: flex; align-items: center; justify-content: center; gap: 1.2rem; color: var(--gold); font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem); } .ns-rank h2::before, .ns-rank h2::after { content: ""; flex: 0 1 11rem; block-size: 1.1rem; background: linear-gradient(90deg, transparent, var(--gold)); clip-path: polygon(0 46%, 58% 46%, 64% 0, 72% 100%, 78% 46%, 100% 46%, 100% 56%, 82% 56%, 72% 100%, 65% 22%, 61% 56%, 0 56%); } .ns-rank h2::after { transform: scaleX(-1); }
+  .ns-honours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; margin: 1.6rem 0 2rem; padding: 0; list-style: none; } .ns-honours li { display: grid; justify-items: center; align-content: start; gap: 0.2rem; }
+  .ns-wreath { position: relative; display: grid; place-items: center; inline-size: min(100%, 11.5rem); margin-block-end: 0.4rem; } .ns-wreath svg { display: block; inline-size: 100%; overflow: visible; } .ns-wreath b { position: absolute; inset: 0; display: grid; place-items: center; color: #f7e8c6; font: 760 clamp(1.9rem, 1.4rem + 1.4vw, 2.75rem) / 1 var(--font-h); letter-spacing: -0.03em; } .ns-wreath b.is-word { font-size: clamp(1.2rem, 1rem + 0.7vw, 1.6rem); letter-spacing: -0.01em; }
+  .ns-honours strong { max-inline-size: 16rem; font: 660 1.08rem / 1.28 var(--font-h); text-wrap: balance; } .ns-honours li > span:not(.ns-wreath) { color: #bfd6d3; font-size: 0.97rem; } .ns-honours em { color: var(--gold); font-size: 0.92rem; font-style: normal; font-weight: 500; }
+  .sh-js .ns-honours li:nth-child(2) { transition-delay: 0.14s; } .sh-js .ns-honours li:nth-child(3) { transition-delay: 0.28s; } .sh-js .ns-honours li:nth-child(4) { transition-delay: 0.42s; }
+  .ns-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0; margin: 0; padding-block-start: 1.75rem; border-block-start: 1px solid rgb(216 189 135 / 0.35); } .ns-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.25rem; padding-inline: 0.75rem; } .ns-figures > div:nth-child(even) { border-inline-start: 1px solid rgb(216 189 135 / 0.35); } .ns-figures dd { margin: 0; font: 740 clamp(1.8rem, 1.4rem + 1.2vw, 2.6rem) / 1 var(--font-h); letter-spacing: -0.03em; } .ns-figures dt { color: #bfd6d3; font-size: 0.95rem; line-height: 1.35; text-wrap: balance; }
+  @media (min-width: 60rem) { .ns-honours { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ns-figures { grid-template-columns: repeat(6, minmax(0, 1fr)); } .ns-figures > div:not(:first-child) { border-inline-start: 1px solid rgb(216 189 135 / 0.35); } }
+  @media (max-width: 47.99rem) { .ns-rank-bg { inline-size: 17rem; inset-inline-start: -8rem; } .ns-rank-bg-r { inset-inline: auto -8rem; } }
+
+  /* ── About ── */
+  .ns-more summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.45rem; color: var(--teal-2); font: 680 1.14rem / 1.3 var(--font-h); cursor: pointer; list-style: none; } .ns-more summary::-webkit-details-marker { display: none; } .ns-more summary::after { content: ""; flex: none; inline-size: 0.95rem; block-size: 0.95rem; background: linear-gradient(var(--red), var(--red)) 50% / 100% 28% no-repeat, linear-gradient(var(--red), var(--red)) 50% / 28% 100% no-repeat; transition: rotate 0.3s ease; } .ns-more[open] summary::after { rotate: 45deg; } .ns .ns-more p { margin: 0.3rem 0 0.7rem; color: var(--ink-2); line-height: 1.55; } .ns-more { inline-size: 100%; } .ns-more .ns-points { padding-block: 0.3rem 0.7rem; }
+  .ns-about-in { display: grid; gap: 1.5rem; } .ns-about-1, .ns-about-2 { display: block; overflow: hidden; border-radius: 0.8rem; } .ns-about-1 { aspect-ratio: 1.6; } .ns-about-2 { inline-size: 58%; justify-self: end; aspect-ratio: 4 / 3; margin-block-start: -4.5rem; border: 0.5rem solid var(--mist); z-index: 1; box-sizing: border-box; }
+  .ns-about-t { display: grid; justify-items: start; align-content: start; gap: 0.8rem; } .ns-about-t > p { margin: 0 0 0.4rem; color: var(--ink-2); font-size: 1.12rem; line-height: 1.55; }
+  @media (min-width: 64rem) { .ns-about-in { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 0 1.5rem; } .ns-about-1 { grid-area: 1 / 1 / 2 / 8; margin-inline-start: calc(-1 * max(var(--space-gutter, 1rem), (100vw - var(--container-wide, 86rem)) / 2)); border-start-start-radius: 0; border-end-start-radius: 0; } .ns-about-2 { grid-area: 2 / 5 / 3 / 8; inline-size: auto; margin-block-start: -10.5rem; margin-inline-end: -2.5rem; } .ns-about-t { grid-area: 1 / 8 / 3 / 13; padding-inline-start: 3.5rem; align-content: center; } }
+
+  /* ── Gallery ── */
+  .ns-gallery { --hh: min(48vw, 21.5rem); } .ns-gallery li { inline-size: calc(var(--r) * var(--hh)); margin-inline-end: 1.25rem; } @media (min-width: 64rem) { .ns-gallery { --hh: clamp(15rem, 23.5vw, 22.5rem); } }
+  .ns-gallery button { display: block; inline-size: 100%; padding: 0; border: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; } .ns-frame { display: block; overflow: hidden; block-size: var(--hh); border-radius: 0.8rem; background: var(--night-2); } .ns-frame :global(img) { object-position: 50% 30%; transition: scale 0.9s var(--ease); } .ns-gallery button:hover :global(img) { scale: 1.03; }
+  .ns-gallery b { display: block; margin-block-start: 0.8rem; font: 680 1.12rem / 1.3 var(--font-h); } .ns-gallery i { color: var(--ink-2); font: 400 0.95rem / 1.5 var(--font-sans); }
+  .ns-view { inline-size: min(60rem, 92vw); max-block-size: 90svh; padding: 0 1.5rem 1.5rem; border: 0; border-radius: 0.8rem; background: #fff; color: var(--ink); } .ns-view::backdrop { background: rgb(5 38 37 / 0.84); } .ns-view-p { margin: 0 -1.5rem 1.1rem; background: var(--night); } .ns-view-p :global(img) { display: block; inline-size: 100%; block-size: auto; max-block-size: 68svh; object-fit: contain; } .ns .ns-view h2 { font-size: 1.5rem; } .ns-view p { margin-block: 0.35rem; color: var(--ink-2); } .ns-view p:empty, .ns-view a[hidden] { display: none; } .ns-view-x { position: absolute; inset: 0.75rem 0.75rem auto auto; z-index: 1; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: 0; border-radius: 0.4rem; background: #fff; color: var(--ink); cursor: pointer; }
+
+  /* ── Departments: one tube, five chest pieces ── */
+  .ns-stack { display: grid; } .ns-pane { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0.18s; } .ns-pane.is-on { opacity: 1; visibility: visible; transition: opacity 0.5s ease 0.15s, visibility 0s 0.15s; } .ns:not(.sh-js) .ns-pane { grid-area: auto; opacity: 1; visibility: visible; }
+  .ns-depts { margin-block-start: clamp(2rem, 1.6rem + 1.4vw, 3rem); } .ns .ns-depts-h { font-size: clamp(1.6rem, 1.25rem + 1.2vw, 2.2rem); text-align: center; }
+  .ns-tubes { display: block; inline-size: 100%; block-size: 4.5rem; margin-block-start: 0.6rem; overflow: visible; } .ns-tubes path { fill: none; stroke: var(--teal); stroke-width: 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .ns-discs ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0 0 1.6rem; padding: 0; list-style: none; } .ns-discs button { display: grid; justify-items: center; gap: 0.8rem; inline-size: 100%; padding: 0 0.4rem; border: 0; background: none; color: var(--ink-2); text-align: center; cursor: pointer; } .ns-discs b { max-inline-size: 11rem; font: 680 1.05rem / 1.25 var(--font-h); text-wrap: balance; } .ns-discs [aria-pressed="true"] b, .ns-discs button:hover b { color: var(--teal-2); }
+  .ns-disc { display: block; overflow: hidden; box-sizing: border-box; inline-size: min(15rem, 94%); aspect-ratio: 1; margin-block-start: -3px; border: 0.55rem solid transparent; border-radius: 50%; background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from 40deg, #f7fafa, #97a6aa 16%, #e9eff0 30%, #7f8f94 48%, #f3f7f7 62%, #9aa9ad 80%, #f7fafa) border-box; box-shadow: 0 1.1rem 1.5rem -0.9rem rgb(5 38 37 / 0.6); transition: scale 0.45s var(--ease), box-shadow 0.45s ease; transform-origin: 50% 0; } .ns-disc :global(picture) { position: relative; border-radius: 50%; overflow: hidden; } .ns .ns-disc :global(img) { position: absolute; inset: 0; max-inline-size: none; } .ns-discs [aria-pressed="true"] .ns-disc { scale: 1.05; box-shadow: 0 0 0 5px var(--teal), 0 1.3rem 1.6rem -0.8rem rgb(5 38 37 / 0.6); } .ns-discs [aria-pressed="true"] b { translate: 0 0.7rem; }
+  .ns-depts .ns-pane { display: grid; gap: 1.25rem clamp(1.5rem, 4vw, 4rem); padding-block-start: 0.8rem; } .ns-pane-photo { display: block; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 0.8rem; } .ns-pane-photo.ns-left :global(img) { object-position: 0 50%; } .ns-depts .ns-pane-t { display: grid; justify-items: start; align-content: center; gap: 0.9rem; } .ns-depts .ns-pane-t p { margin: 0; color: var(--ink-2); font-size: 1.08rem; line-height: 1.55; } .ns .ns-depts h4 { font-size: clamp(1.35rem, 1.2rem + 0.7vw, 1.85rem); }
+  @media (min-width: 64rem) { .ns-depts .ns-pane { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); } }
+  @media (max-width: 47.99rem) { .ns-discs { overflow-x: auto; margin-inline: calc(-1 * var(--space-gutter, 1rem)); padding-inline: var(--space-gutter, 1rem); scrollbar-width: none; } .ns-tubes, .ns-discs ul { inline-size: 58rem; } }
+
+  /* ── The journey, along the tube ── */
+  .ns-track-hd { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-block-end: 1.5rem; } .ns-arrows { display: flex; gap: 0.5rem; } .ns-arrows button { display: grid; place-items: center; inline-size: 3.2rem; block-size: 3.2rem; border: 0; border-radius: 50%; background: var(--teal); color: #fff; cursor: pointer; } .ns-arrows button:hover { background: var(--teal-2); } .ns-arrows button:disabled { opacity: 0.35; cursor: default; } .ns-arrows :global(.ns-flip) { rotate: 180deg; } .ns:not(.sh-js) .ns-arrows { display: none; }
+  .ns-track { --edge: max(var(--space-gutter, 1rem), calc((100vw - var(--container-wide, 86rem)) / 2)); --hh: min(48vw, 19rem); overflow-x: auto; scrollbar-width: none; } .ns-track::-webkit-scrollbar { display: none; } @media (min-width: 64rem) { .ns-track { --hh: clamp(20rem, 28vw, 27rem); } }
+  .ns-track-in { position: relative; inline-size: max-content; } .ns-track ol { display: flex; gap: clamp(1rem, 2vw, 2rem); margin: 0; padding: 0 var(--edge); list-style: none; } .ns-track ol > li { inline-size: min(calc(var(--r) * var(--hh)), 88vw); }
+  .ns-track-photo { display: block; overflow: hidden; block-size: var(--hh); border-radius: 0.8rem; } .ns-track .ns-left :global(img) { object-position: 0 50%; }
+  .ns-hose { position: absolute; inset: calc(var(--hh) + 4rem) 0 auto; block-size: 6px; background: #c3dcd9; } .ns-hose i { position: absolute; inset: 0; background: var(--teal); transform-origin: 0 0; transform: scaleX(var(--run, 0)); }
+  .ns-knot { position: relative; z-index: 1; display: block; box-sizing: border-box; inline-size: 1.6rem; block-size: 1.6rem; margin-block: calc(4rem - 0.8rem + 3px) 1rem; border: 5px solid #9fb0b4; border-radius: 50%; background: #fff; transition: border-color 0.4s ease, background-color 0.4s ease; } .is-passed > .ns-knot { border-color: var(--teal); background: #bfe6e0; }
+  .ns .ns-track h4 { margin-block-end: 0.5rem; font-size: 1.35rem; } .ns-track .ns-link { margin-block-start: 0.6rem; }
+  .ns-bag { position: absolute; inset: calc(var(--hh) + 4rem - 2.75rem) auto auto 0; z-index: 2; inline-size: 3.4rem; translate: -50% 0; } .ns-bag svg { display: block; inline-size: 100%; } .ns-bag-b { fill: #24507e; } .ns-bag-h { fill: none; stroke: #24507e; stroke-width: 4; } .ns-bag-x { stroke: #fff; stroke-width: 6; }
+  .ns-hosp { padding-block-start: var(--pad); }
+
+  /* ── Partners ── */
+  .ns-partners { padding-block: 2.5rem; } .ns-partners-in { display: grid; gap: 1.5rem 3rem; align-items: center; } .ns .ns-partners h2 { font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem); } .ns .ns-partners h3 { margin-block-end: 0.7rem; color: var(--ink-2); font-size: 1rem; letter-spacing: 0; } .ns-partners ul { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin: 0; padding: 0; list-style: none; } .ns-partners li { display: grid; place-items: center; block-size: 4.6rem; } .ns-partners img { display: block; inline-size: auto; block-size: auto; max-inline-size: 7.5rem; max-block-size: 4.2rem; mix-blend-mode: multiply; }
+  @media (min-width: 72rem) { .ns-partners-in { grid-template-columns: 1fr auto auto; } }
+
+  /* ── Alumni: their words on the left, the graduates walking past on the right, one band ── */
+  .ns #alumni { display: grid; padding-block: 0; background: var(--teal-2); }
+  .ns-voices { display: grid; align-content: center; gap: 1.2rem; padding: 2.25rem var(--space-gutter, 1rem) 1.5rem; color: #fff; } .ns-voices .ns-pane { display: grid; align-content: start; gap: 1.2rem; } .ns-voices blockquote > p { margin: 0; font: 640 clamp(1.15rem, 1rem + 0.5vw, 1.4rem) / 1.42 var(--font-h); }
+  .ns-voices footer { display: flex; align-items: center; gap: 0.9rem; } .ns-voices footer span { display: grid; flex: none; place-items: center; box-sizing: border-box; inline-size: 3.8rem; block-size: 3.8rem; padding: 0.35rem; border-radius: 0.5rem; background: #fff; } .ns-voices footer img { inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: 3.1rem; } .ns-voices footer p { margin: 0; color: #c5e0dc; line-height: 1.4; } .ns-voices footer b { display: block; color: #fff; font: 700 1.14rem / 1.3 var(--font-h); }
+  .ns-voices-l { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; margin: 0; padding: 0; list-style: none; } .ns-voices-l button { padding: 0.4rem 0; border: 0; background: none; color: #a4ccc7; font: 500 1rem var(--font-sans); cursor: pointer; } .ns-voices-l button:is(:hover, [aria-pressed="true"]) { color: #fff; } .ns-voices-l [aria-pressed="true"] { font-weight: 700; }
+  .ns .ns-alum { align-self: center; min-inline-size: 0; margin: 0; padding-block: 1.5rem 2.25rem; } .ns .ns-alum ul { padding-inline: var(--space-gutter, 1rem); } .ns .ns-alum .ns-print { aspect-ratio: 3 / 4; box-shadow: none; } .ns .ns-alum li { inline-size: clamp(14rem, 20vw, 18.5rem); margin-inline-end: 1.1rem; }
+  @media (min-width: 64rem) { .ns #alumni { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); } .ns-voices { padding: 2rem 2.5rem 2rem max(var(--space-gutter, 1rem), calc((100vw - var(--container-wide, 86rem)) / 2)); } .ns .ns-alum { padding-block: 2rem; } }
+
+  /* ── Questions, approvals, contact ── */
+  .ns .ns-qa-photo { aspect-ratio: 1.68; } .ns-qa-side { align-self: start; } .ns-qa-side p { margin: 1.1rem 0 0; color: var(--ink-2); font-size: 1.08rem; line-height: 1.5; } .ns-qa-side b { display: block; color: var(--ink); font: 700 1.3rem / 1.3 var(--font-h); } .ns-qa-side a { color: var(--teal-2); font-weight: 600; } .ns-qa-photo::after { display: none; } @media (min-width: 64rem) { .ns-qa-side { position: sticky; inset-block-start: calc(var(--head) + var(--bar-h) + 1.5rem); } #faq .ns-end { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .ns-approve ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; margin: 2rem 0; padding: 0; list-style: none; } .ns-approve li { display: grid; justify-items: center; gap: 0.7rem; text-align: center; } .ns-approve li > span { display: grid; place-items: center; block-size: 5.5rem; } .ns-approve img { display: block; inline-size: auto; block-size: auto; max-inline-size: 9rem; max-block-size: 5.5rem; } .ns-approve li :is(b, a) { max-inline-size: 13rem; font: 660 0.98rem / 1.3 var(--font-h); } .ns-approve li a { color: var(--teal-2); }
+  @media (min-width: 40rem) { .ns-approve ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (min-width: 72rem) { .ns-approve ul { grid-template-columns: repeat(9, minmax(0, 1fr)); } .ns-approve img { max-inline-size: 7rem; } }
+  .ns .ns-talk { --bg: var(--night); overflow: clip; color: #fff; } .ns-talk-t { display: grid; justify-items: start; align-content: center; gap: 1.4rem; } .ns-talk-t p { margin: 0; color: #cbdfdc; font-size: 1.08rem; line-height: 1.55; } .ns-talk .ns-points { color: #cbdfdc; } .ns-talk .ns-points li::before { filter: brightness(1.6); } .ns-call a { display: block; color: #fff; font: 740 clamp(1.9rem, 1.5rem + 1.6vw, 2.9rem) / 1.1 var(--font-h); letter-spacing: -0.02em; text-decoration: none; } .ns-talk .ns-btn-line { border-color: #fff; color: #fff; } .ns-talk .ns-btn-line:hover { background: #fff; color: var(--ink); } .ns-talk .ns-talk-t .ns-link { color: #a5dbd6; } .ns-talk-l { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; } .ns-talk .ns-pass-card { color: var(--ink); } .ns-talk .ns-lanyard { background: var(--teal); }
+</style>
+
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const all = <T extends Element = HTMLElement>(at: ParentNode, q: string) => [...at.querySelectorAll<T>(q)];
+  /** The one switch for everything that moves by itself. */
+  const quiet = { on: false };
+
+  /** The subheader: header and bar heights for sticky parts, the current chapter, and room for the Menu & Search panel. */
+  function bar(root: HTMLElement) {
+    const header = document.querySelector<HTMLElement>("header.masthead, header");
+    const nav = root.querySelector<HTMLElement>(".ns-bar");
+    const menuBtn = header?.querySelector<HTMLElement>(".menu-btn");
+    const inner = nav?.querySelector<HTMLElement>(".ns-bar-in");
+    const size = () => {
+      root.style.setProperty("--head", `${header?.offsetHeight ?? 0}px`);
+      if (nav) root.style.setProperty("--bar-h", `${nav.offsetHeight}px`);
+      if (!header || !menuBtn || !inner) return;
+      const m = menuBtn.getBoundingClientRect();
+      const hangs = m.bottom > header.getBoundingClientRect().bottom + 1;
+      root.style.setProperty("--menu-clear", `${Math.round(hangs ? Math.max(0, inner.getBoundingClientRect().right - m.left + 12) : 0)}px`);
+    };
+    size();
+    addEventListener("resize", size, { passive: true });
+    if (!nav) return;
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>("[data-bar]")];
+    const targets = links.map((a) => document.getElementById(a.dataset.bar!));
+    const list = nav.querySelector<HTMLElement>(".ns-bar-list");
+    let last: HTMLElement | null = null;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      let current = -1;
+      targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < innerHeight / 3) current = i; });
+      links.forEach((a, i) => {
+        a.classList.toggle("is-current", i === current);
+        if (i === current) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+      const cur = links[current];
+      if (cur && cur !== last && list && list.scrollWidth > list.clientWidth) {
+        last = cur;
+        list.scrollTo({ left: cur.offsetLeft - list.offsetLeft - 16, behavior: still ? "auto" : "smooth" });
+      }
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue, { passive: true });
+    update();
+  }
+
+  /** Opens on a real mouse movement held for a moment, never because the page scrolled under a resting pointer. */
+  function onPoint(el: HTMLElement, open: () => void) {
+    let t = 0;
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || t || (!e.movementX && !e.movementY)) return;
+      t = window.setTimeout(open, 110);
+    });
+    el.addEventListener("pointerleave", () => { clearTimeout(t); t = 0; });
+  }
+
+  /** Programmes: one wristband open at a time, by pointing, tapping or the keyboard. */
+  function wrists(root: HTMLElement) {
+    const list = root.querySelector<HTMLElement>("[data-wrists]");
+    if (!list) return;
+    const items = [...list.querySelectorAll<HTMLElement>(".ns-wrist")];
+    const show = (item: HTMLElement | null) => items.forEach((x) => {
+      x.classList.toggle("is-open", x === item);
+      x.querySelector(".ns-strap")?.setAttribute("aria-expanded", String(x === item));
+    });
+    items.forEach((item) => {
+      const btn = item.querySelector<HTMLButtonElement>(".ns-strap")!;
+      onPoint(btn, () => show(item));
+      btn.addEventListener("click", (e) => {
+        const isOpen = item.classList.contains("is-open");
+        // a mouse has already opened it by pointing, so its click must not shut it again
+        if (isOpen && (e as PointerEvent).pointerType === "mouse") return;
+        show(isOpen ? null : item);
+        if (isOpen) return;
+        setTimeout(() => {
+          const css = getComputedStyle(root);
+          const top = parseFloat(css.getPropertyValue("--head")) + parseFloat(css.getPropertyValue("--bar-h")) + 16;
+          const y = item.getBoundingClientRect().top;
+          if (y < top) scrollBy({ top: y - top, behavior: still ? "auto" : "smooth" });
+        }, still ? 0 : 580);
+      });
+    });
+    if (still) { list.classList.add("is-in"); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { list.classList.add("is-in"); io.disconnect(); } }, { rootMargin: "0px 0px -12% 0px" });
+    io.observe(list);
+  }
+
+  /** Hospitals: the board turns to the next name every few seconds while it is on screen; pointing, touching or tabbing to it takes over. */
+  function gates(root: HTMLElement) {
+    const items = [...root.querySelectorAll<HTMLElement>("[data-gates] .ns-gate")];
+    const show = (item: HTMLElement) => items.forEach((x) => {
+      x.classList.toggle("is-open", x === item);
+      x.querySelector(".ns-gate-btn")?.setAttribute("aria-expanded", String(x === item));
+    });
+    items.forEach((item) => {
+      onPoint(item, () => show(item));
+      item.addEventListener("click", () => show(item));
+    });
+    const board = root.querySelector<HTMLElement>("[data-gates]");
+    if (!board || still) return;
+    let held = false, seen = false;
+    const hold = () => { held = true; }, free = () => { held = board.matches(":hover, :focus-within"); };
+    board.addEventListener("pointerenter", hold); board.addEventListener("pointerleave", () => setTimeout(free, 50));
+    board.addEventListener("focusin", hold); board.addEventListener("focusout", () => setTimeout(free, 50));
+    board.addEventListener("touchstart", () => { held = true; seen = false; }, { passive: true }); // a swipe hands the board to the reader until it is next on screen
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) free(); }, { threshold: 0.45 }).observe(board);
+    setInterval(() => {
+      if (held || !seen || quiet.on || document.hidden) return;
+      const next = items[(items.findIndex((x) => x.classList.contains("is-open")) + 1) % items.length];
+      show(next);
+      if (board.scrollWidth > board.clientWidth + 4) board.scrollTo({ left: next.offsetLeft - items[0].offsetLeft, behavior: "smooth" }); // phones: the same turn, sideways
+    }, 3200);
+  }
+
+  /** Rows that walk past by themselves. Copies of the cards follow the last one, so there is no end; a pointer, a touch or the keyboard stops the row, and it can be scrolled by hand. */
+  function movers(root: HTMLElement) {
+    const again = new Map<Element, () => void>();
+    root.querySelectorAll<HTMLElement>("[data-move]").forEach((box) => {
+      const list = box.querySelector("ul")!;
+      const own = [...list.children] as HTMLElement[];
+      const way = box.dataset.move === "right" ? -1 : 1;
+      let copies: HTMLElement[] = [], loop = 0, at = 0, last = 0, held = false, seen = false, raf = 0, width = 0, timer = 0;
+      const lay = () => {
+        copies.forEach((c) => c.remove()); copies = []; loop = 0;
+        box.classList.remove("is-moving"); box.scrollLeft = 0;
+        const shown = own.filter((x) => !x.hidden);
+        if (still || !shown.length || shown.reduce((w, x) => w + x.offsetWidth, 0) < box.clientWidth) return;
+        copies = shown.map((x) => {
+          const c = x.cloneNode(true) as HTMLElement;
+          c.setAttribute("aria-hidden", "true");
+          c.querySelectorAll<HTMLElement>("a, button").forEach((a) => { a.tabIndex = -1; });
+          return c;
+        });
+        list.append(...copies);
+        box.classList.add("is-moving");
+        loop = copies[0].offsetLeft - shown[0].offsetLeft;
+        at = way > 0 ? 0 : loop - 1;
+        box.scrollLeft = at;
+      };
+      const step = (now: number) => {
+        raf = 0;
+        const dt = Math.min(60, now - last); last = now;
+        if (loop && !held && !quiet.on) { at = (at + way * dt * 0.042 + loop) % loop; box.scrollLeft = at; }
+        if (seen) raf = requestAnimationFrame(step);
+      };
+      const hold = () => { clearTimeout(timer); held = true; };
+      const free = (ms: number) => { clearTimeout(timer); timer = window.setTimeout(() => { if (box.matches(":focus-within")) return; at = loop ? box.scrollLeft % loop : 0; held = false; }, ms); };
+      box.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold(); });
+      box.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") free(150); });
+      box.addEventListener("touchstart", hold, { passive: true }); box.addEventListener("touchend", () => free(1800), { passive: true }); box.addEventListener("touchcancel", () => free(1800), { passive: true });
+      box.addEventListener("focusin", hold); box.addEventListener("focusout", () => free(300));
+      // the page's own scrolling carries it along a little further
+      if ("scrolls" in box.dataset) { let was = scrollY; addEventListener("scroll", () => { const d = scrollY - was; was = scrollY; if (seen && loop && !held && !quiet.on) { at = (at + d * 0.35 + loop * 2) % loop; box.scrollLeft = at; } }, { passive: true }); }
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(step); } }).observe(box);
+      new ResizeObserver(() => { if (box.clientWidth !== width) { width = box.clientWidth; lay(); } }).observe(box);
+      again.set(box, lay);
+    });
+    return again;
+  }
+
+  /** Apply: the drip runs to the open question. */
+  function drip(root: HTMLElement) {
+    const qa = root.querySelector<HTMLElement>("[data-drip]");
+    if (!qa) return;
+    const set = () => {
+      const top = qa.getBoundingClientRect().top;
+      const mid = (el: Element) => { const b = el.getBoundingClientRect(); return `${Math.round(b.top + b.height / 2 - top)}px`; };
+      const ports = qa.querySelectorAll(".ns-port"), open = qa.querySelector("details[open] .ns-port");
+      qa.style.setProperty("--end", mid(ports[ports.length - 1]));
+      qa.style.setProperty("--to", open ? mid(open) : "8rem");
+    };
+    qa.querySelectorAll("details").forEach((d) => d.addEventListener("toggle", set));
+    new ResizeObserver(set).observe(qa);
+  }
+
+  /** A set of choices, one shown at a time: pointing, clicking or tabbing picks; while on screen they take turns by themselves. */
+  function pick(box: HTMLElement, show?: (i: number) => void) {
+    const panes = all(box, "[data-pane]"), items = all<HTMLElement>(box, "[data-item]");
+    const n = new Set(items.map((x) => x.dataset.item)).size;
+    let now = 0, held = false, seen = false;
+    const go = (i: number) => {
+      now = i;
+      panes.forEach((p) => p.classList.toggle("is-on", Number(p.dataset.pane) === i));
+      items.forEach((x) => { const on = Number(x.dataset.item) === i; x.classList.toggle("is-at", on); if (x instanceof HTMLButtonElement) x.setAttribute("aria-pressed", String(on)); });
+      show?.(i);
+    };
+    items.forEach((x) => {
+      const i = Number(x.dataset.item); let t = 0;
+      x.addEventListener("click", () => { held = true; go(i); });
+      x.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") t = window.setTimeout(() => go(i), 90); });
+      x.addEventListener("pointerleave", () => clearTimeout(t));
+      x.addEventListener("focus", () => { if (x.matches(":focus-visible")) go(i); });
+    });
+    go(0);
+    if (still) return go;
+    // the sections run edge to edge, so only a pointer on something being read holds it, not one resting anywhere
+    const reading = "[data-item], .ns-pane-t";
+    const free = () => setTimeout(() => { held = box.matches(":focus-within") || all(box, reading).some((x) => x.matches(":hover")); }, 60);
+    box.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") held = !!(e.target as Element).closest(reading); }); box.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") held = false; });
+    box.addEventListener("focusin", () => { held = true; }); box.addEventListener("focusout", free);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) held = false; }, { rootMargin: "-35% 0px -35% 0px" }).observe(box);
+    setInterval(() => { if (seen && !held && !quiet.on && !document.hidden) go((now + 1) % n); }, Number(box.dataset.pick));
+    return go;
+  }
+
+  /** The journey: it moves along by itself while on screen, to the last stage and back, and the bag travels the tube with it. Moving the pointer over it, scrolling, touching or tabbing gives it to the reader for a moment. */
+  function track(root: HTMLElement) {
+    const box = root.querySelector<HTMLElement>(".ns-track")!, list = box.querySelector("ol")!, stages = [...list.children] as HTMLElement[], [back, on] = all<HTMLButtonElement>(root, "[data-go]");
+    const line = box.querySelector<HTMLElement>(".ns-track-in")!, bag = box.querySelector<HTMLElement>(".ns-bag")!;
+    const show = () => {
+      const most = box.scrollWidth - box.clientWidth, p = most > 0 ? box.scrollLeft / most : 1, run = 0.06 + p * 0.94;
+      line.style.setProperty("--run", run.toFixed(4)); bag.style.left = `${(run * 97).toFixed(2)}%`;
+      stages.forEach((s) => s.classList.toggle("is-passed", s.offsetLeft < run * list.offsetWidth));
+      back.disabled = box.scrollLeft < 4; on.disabled = box.scrollLeft > most - 4;
+    };
+    box.addEventListener("scroll", show, { passive: true }); addEventListener("resize", show, { passive: true }); show();
+    let way = 1, wait = 0, at = 0, last = 0, raf = 0, seen = false;
+    const rest = (ms: number) => { wait = Math.max(wait, performance.now() + ms); };
+    for (const b of [back, on]) b.addEventListener("click", () => { way = Number(b.dataset.go); rest(3500); box.scrollBy({ left: way * (stages[1].offsetLeft - stages[0].offsetLeft), behavior: still ? "auto" : "smooth" }); });
+    if (still) return;
+    const step = (now: number) => {
+      raf = 0;
+      const dt = Math.min(60, now - last), most = box.scrollWidth - box.clientWidth; last = now;
+      if (now > wait && !quiet.on && !box.querySelector(":focus-visible") && !box.matches(":focus-visible")) {
+        if (Math.abs(at - box.scrollLeft) > 2) at = box.scrollLeft;
+        at = clamp(at + way * dt * 0.065, 0, most); box.scrollLeft = at;
+        if ((way > 0 && at >= most) || (way < 0 && at <= 0)) { way = -way; rest(1800); }
+      }
+      if (seen) raf = requestAnimationFrame(step);
+    };
+    box.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) rest(1500); });
+    box.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) rest(2500); }, { passive: true });
+    box.addEventListener("touchstart", () => rest(6e4), { passive: true });
+    for (const over of ["touchend", "touchcancel"]) box.addEventListener(over, () => { wait = performance.now() + 2500; }, { passive: true });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(step); } }, { threshold: 0.3 }).observe(box);
+  }
+
+  /** A photograph from the gallery, whole, with what is known about it. */
+  function viewer(root: HTMLElement) {
+    const view = root.querySelector<HTMLDialogElement>(".ns-view")!, more = view.querySelector<HTMLAnchorElement>("a")!;
+    root.querySelector(".ns-gallery")!.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLElement>("[data-open]");
+      if (!b) return;
+      const picture = b.querySelector("picture")!.cloneNode(true) as HTMLElement;
+      picture.querySelectorAll("source, img").forEach((x) => x.setAttribute("sizes", "min(60rem, 92vw)"));
+      picture.querySelector("img")!.removeAttribute("class");
+      view.querySelector(".ns-view-p")!.replaceChildren(picture);
+      view.querySelector("h2")!.textContent = b.dataset.title ?? ""; view.querySelector(".ns-view-d")!.textContent = b.dataset.date ?? "";
+      more.hidden = !b.dataset.href; if (b.dataset.href) more.href = b.dataset.href;
+      view.showModal();
+    });
+    view.addEventListener("click", (e) => { if (e.target === view || (e.target as Element).closest(".ns-view-x")) view.close(); });
+  }
+
+  /** The enquiry: the sentence becomes a WhatsApp message to the university. The university's own form is fetched only if someone opens it. */
+  function enquiry(root: HTMLElement) {
+    const form = root.querySelector<HTMLFormElement>(".ns-ask")!;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const of = (k: string) => String(new FormData(form).get(k) ?? "").trim();
+      const text = [`Hello, my name is ${of("name")}. I have completed ${of("after")} and I want to join ${of("programme")} at the School of Nursing.`, of("question")].filter(Boolean).join("\n\n");
+      window.open(`${form.action}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    });
+    const widget = root.querySelector<HTMLElement>("[data-npf]")!;
+    widget.closest("details")!.addEventListener("toggle", () => {
+      const s = document.createElement("script");
+      s.src = widget.dataset.npfLoader!; s.async = true;
+      document.body.append(s);
+    }, { once: true });
+  }
+
+  /** The stethoscope is a separate file, fetched after the page. Without WebGL, or with reduced motion, the two photographs stay as they are. */
+  async function scope(root: HTMLElement) {
+    if (still) return;
+    const hero = root.querySelector<HTMLElement>(".ns-hero")!;
+    const { stethoscope } = await import("@/scripts/nursing-stethoscope");
+    const hand = await stethoscope({ canvas: hero.querySelector("canvas")!, students: hero.querySelector<HTMLImageElement>(".ns-stand-img")!, frame: hero.querySelector<HTMLElement>(".ns-heard")!, shots: all<HTMLImageElement>(hero, ".ns-heard img") });
+    hero.classList.add("is-3d");
+    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && !quiet.on) { hand.x = e.clientX / innerWidth - 0.5; hand.y = e.clientY / innerHeight - 0.5; } }, { passive: true });
+    addEventListener("scroll", () => { hand.scroll = clamp(scrollY / Math.max(1, hero.offsetHeight)); }, { passive: true });
+    const hush = () => { hand.still = quiet.on; };
+    root.addEventListener("ns-quiet", hush); hush();
+  }
+
+  /** Faculty search: every word typed must begin a word of the name or post; the list beside it keeps to one post. */
+  function find(root: HTMLElement, relay?: () => void) {
+    const form = root.querySelector<HTMLFormElement>("[data-find]");
+    const input = form?.querySelector("input");
+    const post = form?.querySelector("select");
+    const found = root.querySelector<HTMLElement>("[data-found]");
+    const bell = form?.querySelector<SVGGElement>(".ns-find-bell");
+    if (!form || !input || !post || !found) return;
+    const words = (t: string) => t.toLowerCase().replace(/ph\.?d/g, "phd").split(/[^a-z0-9]+/).filter(Boolean);
+    const people = [...root.querySelectorAll<HTMLElement>("#faculty [data-who]")].filter((li) => !li.hasAttribute("aria-hidden")).map((li) => ({ li, has: words(li.dataset.who ?? "") }));
+    form.hidden = false;
+    form.addEventListener("submit", (e) => e.preventDefault());
+    bell?.addEventListener("animationend", () => bell.classList.remove("is-tap"));
+    const show = () => {
+      const asked = words(input.value);
+      let n = 0;
+      people.forEach(({ li, has }) => {
+        const hit = (!post.value || li.dataset.group === post.value) && asked.every((a) => has.some((w) => w.startsWith(a)));
+        li.hidden = !hit;
+        if (hit) n++;
+      });
+      found.textContent = !asked.length && !post.value ? "" : n ? `${n} ${n === 1 ? "person" : "people"} found` : "No one found. Check the spelling, or try only the first name.";
+      relay?.();
+      bell?.classList.add("is-tap");
+    };
+    input.addEventListener("input", show);
+    post.addEventListener("change", show);
+  }
+
+  /** One-time arrivals: the ward curtain parts. */
+  function arrive(root: HTMLElement) {
+    root.querySelectorAll<HTMLElement>(".ns-room").forEach((el) => {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        el.classList.add("is-in");
+      }, { threshold: 0.3 });
+      io.observe(el);
+    });
+  }
+
+  /** Reveals and un-masks: once, as each block arrives. */
+  function reveal(root: HTMLElement) {
+    const targets = root.querySelectorAll("[data-reveal]");
+    if (still) { targets.forEach((el) => el.classList.add("is-in")); return; }
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("is-in");
+      io.unobserve(e.target);
+    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+    targets.forEach((el) => io.observe(el));
+  }
+
+  const root = document.querySelector<HTMLElement>(".ns");
+  if (root) {
+    root.classList.add("sh-js");
+    bar(root);
+    wrists(root);
+    gates(root);
+    const rows = movers(root);
+    find(root, rows.get(root.querySelector(".ns-people")!));
+    drip(root);
+    all(root, "[data-pick]").forEach((box) => pick(box));
+    track(root);
+    viewer(root);
+    enquiry(root);
+    arrive(root);
+    reveal(root);
+    const hush = root.querySelector<HTMLButtonElement>(".ns-quiet")!;
+    hush.addEventListener("click", () => { quiet.on = !quiet.on; hush.setAttribute("aria-pressed", String(quiet.on)); root.classList.toggle("is-quiet", quiet.on); root.dispatchEvent(new Event("ns-quiet")); });
+    scope(root).catch(() => {});
+  }
+</script>

@@ -1,0 +1,17 @@
+---
+/** Teachers, each a portrait with name and post. */
+import { Picture } from "astro:assets";
+import type { Person } from "./team";
+type Props = { people: (Pick<Person, "name" | "role" | "photo"> & { href: string; group?: string })[]; row?: boolean };
+const { people, row } = Astro.props;
+---
+<div class={row ? "ni-move ni-faces-row" : "ni-faces"} data-move={row || undefined}>
+  <ul>
+    {people.map((p) => (
+      <li data-group={p.group} data-who={`${p.name} ${p.role}`}><a href={p.href}>
+        <span class="ni-face"><Picture src={p.photo} alt="" formats={["avif", "webp"]} widths={[240, 480]} sizes="(min-width: 64rem) 14rem, 44vw" loading="lazy" /></span>
+        <b>{p.name}</b><span>{p.role}</span>
+      </a></li>
+    ))}
+  </ul>
+</div>
