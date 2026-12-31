@@ -1,0 +1,31 @@
+---
+/** Community posting: a nurse's bag goes down the village road, past the six health centres. */
+import { Picture } from "astro:assets";
+import { photo } from "@/nursing/content";
+import Next from "@/nursing/Next.astro";
+import { COMMUNITY } from "@/nursing/pages";
+import Shell from "@/nursing/Shell.astro";
+import Top from "@/nursing/Top.astro";
+import { community } from "@/nursing/training";
+const top = { src: photo("outreach-elder-bp.jpg"), alt: "A student nurse taking an elderly villager's blood pressure" };
+---
+<Shell title="Community posting" name="Community posting" description="Community posting at the School of Nursing, SGT University: home visits, village health camps and postings at six government health centres around Gurugram." path={COMMUNITY} photo={top.src}>
+  <Top title="Community posting" text={community.intro} photo={top} />
+  <section class="ni-sec ni-road-sec" aria-labelledby="centres-title">
+    <div class="ni-wrap"><div class="ni-head"><h2 id="centres-title">Six government health centres</h2></div></div>
+    <div class="ni-road">
+      <ol>{community.centres.map((c) => <li><svg viewBox="0 0 64 60" aria-hidden="true" focusable="false"><path class="ni-hut-w" d="M8 26h48v32H8z" /><path class="ni-hut-r" d="M2 28 32 6l30 22z" /><path class="ni-hut-x" d="M32 32v14M25 39h14" /></svg><b>{c}</b></li>)}</ol>
+      <span class="ni-bag" aria-hidden="true"><svg viewBox="0 0 64 52" focusable="false"><path class="ni-bag-h" d="M22 14V8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v6" /><rect class="ni-bag-b" x="3" y="13" width="58" height="36" rx="8" /><path class="ni-bag-x" d="M32 21v20M22 31h20" /></svg></span>
+    </div>
+  </section>
+  <div class="ni-sec"><div class="ni-wrap ni-rows">
+    {community.stops.map((s, i) => (
+      <section class="ni-row" aria-labelledby={`s-${i}`}>
+        <span class="ni-photo"><Picture src={s.src} alt={s.alt} formats={["avif", "webp"]} widths={[480, 768, 1200].filter((w) => w < s.src.width).concat(Math.min(1500, s.src.width))} sizes="(min-width: 64rem) 46vw, 92vw" loading="lazy" /></span>
+        <div><h2 id={`s-${i}`}>{s.title}</h2><p>{s.text}</p>{i === 1 && <><h3>Free at the camps</h3><ul class="ni-points">{community.checks.map((c) => <li>{c}</li>)}</ul></>}</div>
+      </section>
+    ))}
+  </div></div>
+  <section class="ni-sec ni-night" aria-labelledby="gain-title"><div class="ni-wrap ni-gain"><div><h2 id="gain-title">What students practise</h2><p>{community.after}</p></div><ul class="ni-points ni-points-2">{community.gains.map((g) => <li>{g}</li>)}</ul></div></section>
+  <Next current={COMMUNITY} />
+</Shell>

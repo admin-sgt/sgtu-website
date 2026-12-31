@@ -1,0 +1,23 @@
+---
+/** Partner hospitals, under a hospital's direction board. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Next from "@/nursing/Next.astro";
+import { AFFILIATED } from "@/nursing/pages";
+import Shell from "@/nursing/Shell.astro";
+import Top from "@/nursing/Top.astro";
+import { affiliated, civilPhoto } from "@/nursing/training";
+---
+<Shell title="Affiliated hospitals" name="Affiliated hospitals" description="Hospitals where students of the School of Nursing, SGT University, train: Medanta, Fortis, Max, Civil Hospital, Cloudnine, Tulasi Healthcare and Dr. Vidyasagar Institute of Mental Health." path={AFFILIATED} photo={civilPhoto.src}>
+  <Top title="Affiliated hospitals" text="Beyond the university’s own NABH and NABL accredited hospital, students train in medical-surgical, obstetric, pediatric, psychiatric, and critical care nursing here." photo={civilPhoto} />
+  <nav class="ni-sec ni-mist" aria-label="Hospitals on this page"><div class="ni-wrap"><ul class="ni-board">{affiliated.map((h) => <li><a href={`#${h.id}`}><Icon name="arrow-down" size={22} />{h.name}</a></li>)}</ul></div></nav>
+  <div class="ni-sec"><div class="ni-wrap ni-rows">
+    {affiliated.map((h) => (
+      <section class="ni-row" id={h.id} aria-labelledby={`h-${h.id}`} data-plain={h.photo ? undefined : true}>
+        {h.photo && <span class="ni-photo"><Picture src={h.photo.src} alt={h.photo.alt} formats={["avif", "webp"]} widths={[480, 800, 1200, 1600]} sizes="(min-width: 64rem) 46vw, 92vw" loading="lazy" /></span>}
+        <div><h2 id={`h-${h.id}`}>{h.name}</h2>{h.text.map((t) => <p>{t}</p>)}</div>
+      </section>
+    ))}
+  </div></div>
+  <Next current={AFFILIATED} />
+</Shell>

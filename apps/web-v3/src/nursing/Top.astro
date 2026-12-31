@@ -1,0 +1,21 @@
+---
+/** A page's opening: its heading on the hero's ward light, a stethoscope hung beside it, and a photograph in its own shape running to the edge of the page. */
+import { Picture } from "astro:assets";
+import Crumbs from "./Crumbs.astro";
+import Scope from "./Scope.astro";
+type Props = { title: string; text?: string; trail?: { label: string; href: string }[]; photo?: { src: ImageMetadata; alt: string } };
+const { title, text, trail, photo } = Astro.props;
+const small = photo && photo.src.width < 900;
+---
+<header class="ni-top" data-photo={photo ? true : undefined}>
+  <div class="ni-top-in">
+    <div class="ni-top-words">
+      <Crumbs trail={trail} />
+      <h1 data-long={title.length > 30 || undefined}>{title}</h1>
+      {text && <p class="ni-lead">{text}</p>}
+      <slot />
+    </div>
+    {photo && <Scope />}
+    {photo && <div class="ni-top-photo" data-small={small || undefined}><Picture src={photo.src} alt={photo.alt} formats={["avif", "webp"]} widths={[480, 800, 1100, 1500].filter((w) => w < photo.src.width).concat(Math.min(photo.src.width, 2000))} sizes="(min-width: 64rem) 50vw, 100vw" loading="eager" fetchpriority="high" /></div>}
+  </div>
+</header>

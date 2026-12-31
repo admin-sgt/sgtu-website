@@ -1,0 +1,20 @@
+---
+/** Programmes as patient wristbands, one punched hole for each semester. Each is a link to the programme's page. */
+import type { Programme } from "./programmes";
+type Props = { items: Programme[]; level?: "h2" | "h3" };
+const { items, level: H = "h3" } = Astro.props;
+---
+<ul class="ni-bands">
+  {items.map((p) => (
+    <li class={`ni-band ni-band-${p.id}`}><a href={p.href}>
+      <span class="ni-band-clasp" aria-hidden="true"><i></i></span>
+      <span class="ni-band-label">
+        <H class="ni-band-name">{p.name}<small>{p.sub ?? p.level}</small></H>
+        <span class="ni-band-after"><small>After</small>{p.after}</span>
+        <span><small>Duration</small>{p.duration}</span>
+        <span>{p.perYear && <><small>Fee a year</small>{p.perYear}</>}</span>
+      </span>
+      <span class="ni-band-tail" aria-hidden="true">{Array.from({ length: p.sems ?? 0 }, () => <i></i>)}</span>
+    </a></li>
+  ))}
+</ul>

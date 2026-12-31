@@ -1,0 +1,28 @@
+---
+/** Pages to go on to, or photographs, side by side. Each photograph keeps its own shape and all of a row share one height. */
+import { Picture } from "astro:assets";
+type Item = { src: ImageMetadata; alt?: string; title?: string; note?: string; href?: string; rel?: string };
+type Props = { items: Item[]; level?: "h2" | "h3" | "b" };
+const { items, level: H = "b" } = Astro.props;
+/** Rows of three; a rest of one or four becomes rows of two. Four stay together. */
+const rows: Item[][] = [];
+for (let i = 0; i < items.length; ) {
+  const left = items.length - i, n = left === 4 && items.length > 4 ? 2 : left <= 4 ? left : 3;
+  rows.push(items.slice(i, i + n));
+  i += n;
+}
+const shape = (p: ImageMetadata) => Math.min(20, Math.max(8, Math.round((p.width / p.height) * 10)));
+---
+<div class="ni-prints">
+  {rows.map((row) => <ul data-count={row.length}>{row.map((i) => {
+    const Box = i.href ? "a" : "div";
+    return (
+      <li class={`ni-w${shape(i.src)}`} data-small={i.src.width < 640 || undefined}>
+        <Box href={i.href} rel={i.rel}>
+          <span class="ni-photo"><Picture src={i.src} alt={i.alt ?? ""} formats={["avif", "webp"]} widths={[420, 760, 1160].filter((w) => w < i.src.width).concat(Math.min(i.src.width, 1500))} sizes="(min-width: 64rem) 46vw, 92vw" loading="lazy" /></span>
+          {i.title && <H class="ni-print-t">{i.title}</H>}{i.note && <small>{i.note}</small>}
+        </Box>
+      </li>
+    );
+  })}</ul>)}
+</div>

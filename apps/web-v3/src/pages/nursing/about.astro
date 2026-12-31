@@ -1,0 +1,50 @@
+---
+/** About the school, its labs, where students train, and all its teachers. */
+import Icon from "@/components/Icon.astro";
+import { apart, intro, mission, nrsc, people, photo, vision } from "@/nursing/content";
+import Faces from "@/nursing/Faces.astro";
+import { ABOUT, AFFILIATED, COMMUNITY, HOSPITAL } from "@/nursing/pages";
+import Prints from "@/nursing/Prints.astro";
+import Shell from "@/nursing/Shell.astro";
+import Top from "@/nursing/Top.astro";
+import { civilPhoto, hospital } from "@/nursing/training";
+const top = { src: photo("lab-nursing-foundation.jpg"), alt: "Three students at a manikin bed in the Nursing Foundation Lab" };
+const labs = [
+  { src: photo("lab-child-health.jpg"), alt: "Students around a baby manikin on a weighing scale", title: "Pediatrics" },
+  { src: photo("lab-obg.jpg"), alt: "Students watching a demonstration in the obstetrics lab", title: "Obstetrics and Gynecology" },
+  { src: photo("lab-community-health.jpg"), alt: "A teacher showing the contents of a community health bag", title: "Community Health Nursing" },
+  { src: photo("lab-nrsc.jpg"), alt: "An instructor in theatre greens demonstrating on a neonatal manikin to six students", title: "National Reference Simulation Centre" },
+];
+const train = [
+  { src: hospital.tasks[1].src, alt: hospital.tasks[1].alt, title: "Parent hospital", href: HOSPITAL },
+  { ...civilPhoto, title: "Affiliated hospitals", href: AFFILIATED },
+  { src: photo("village-health-camp.jpg"), alt: "Nursing students checking villagers at a health camp under a tree", title: "Community posting", href: COMMUNITY },
+];
+---
+<Shell title="About and faculty" name="About and faculty" description="About the School of Nursing at SGT University, Gurugram: its vision and mission, its labs, where students train, and all its teachers." path={ABOUT} photo={top.src}>
+  <Top title="About the school" text={intro} photo={top}><p class="ni-cta"><a class="ni-btn" href="#teachers">Meet our faculty <Icon name="arrow-down" size={18} /></a></p></Top>
+  <section class="ni-sec ni-mist" aria-label="Vision and mission">
+    <div class="ni-wrap ni-aim"><div><h2>Vision</h2><p>{vision}</p></div><div><h2>Mission</h2><p>{mission}</p></div><div><h2>What sets us apart</h2><ul class="ni-points">{apart.map((x) => <li>{x}</li>)}</ul></div></div>
+  </section>
+  <section class="ni-sec" id="labs" aria-labelledby="labs-title">
+    <div class="ni-wrap">
+      <div class="ni-head"><h2 id="labs-title">Practice before patients</h2></div>
+      <div class="ni-prose ni-two"><p>Dedicated laboratories for Nursing Foundation, Obstetrics and Gynecology, Pediatrics, Community Health Nursing, Nutrition, and Computer Science bridge theoretical knowledge with practical application.</p><p>{nrsc} <a href="https://nrsc.sgtuniversity.ac.in/">Visit the NRSC website</a>.</p></div>
+      <Prints items={labs} level="h3" />
+    </div>
+  </section>
+  <section class="ni-sec ni-mist" aria-labelledby="train-title"><div class="ni-wrap"><div class="ni-head"><h2 id="train-title">Where students train</h2></div><Prints items={train} level="h3" /></div></section>
+  <section class="ni-sec" id="teachers" aria-labelledby="teachers-title">
+    <div class="ni-wrap">
+      <div class="ni-head"><h2 id="teachers-title">Our faculty</h2>
+        <form class="ni-find" role="search" data-find hidden>
+          <svg viewBox="0 0 64 56" aria-hidden="true" focusable="false"><path class="ni-find-tube" d="M6 4c-4 16 1 25 11 25S32 20 28 4M17 29c0 16 6 21 15 21 7 0 9-6 9-11" /><g class="ni-find-bell"><circle cx="43" cy="29" r="11" /><circle cx="43" cy="29" r="5.500" /></g></svg>
+          <span class="ni-find-box"><input type="search" aria-label="Search faculty by name or post" placeholder="Search a name" autocomplete="off" spellcheck="false" />
+            <select aria-label="Show one post only"><option value="">All posts</option><option value="lead">Heads and professors</option><option>Associate Professors</option><option>Assistant Professors</option><option>PG Tutors</option></select></span>
+        </form>
+      </div>
+      <p class="ni-found" role="status" data-found></p>
+      <Faces people={people.map((p) => ({ ...p, href: p.profile }))} />
+    </div>
+  </section>
+</Shell>

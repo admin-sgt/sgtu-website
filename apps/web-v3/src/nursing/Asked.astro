@@ -1,0 +1,19 @@
+---
+/** Questions on a drip: the line runs down to the open one, as on the home page. */
+type Props = { items: { q: string; a: string }[]; photo: { src: ImageMetadata; alt: string } };
+import { Picture } from "astro:assets";
+const { items, photo } = Astro.props;
+---
+<section class="ni-sec" aria-labelledby="asked-title">
+  <div class="ni-wrap ni-asked">
+    <div class="ni-qa" data-drip>
+      <span class="ni-drip" aria-hidden="true">
+        <svg viewBox="0 0 56 84" focusable="false"><path class="ni-drip-hook" d="M28 10V5a4 4 0 0 1 8 0" /><path class="ni-drip-bag" d="M9 12h38a4 4 0 0 1 4 4v42c0 9-9 11-16 13l-2 6H23l-2-6C14 69 5 67 5 58V16a4 4 0 0 1 4-4Z" /><path class="ni-drip-fluid" d="M8 30h40v28c0 7-8 8.500-15 10l-2 6h-6l-2-6C16 66.500 8 65 8 58Z" /><path class="ni-drip-mark" d="M36 36h8M36 44h8M36 52h8" /></svg>
+        <i class="ni-drip-tube"></i><i class="ni-drip-run"></i><i class="ni-drop"></i>
+      </span>
+      <h2 id="asked-title">Frequently asked questions</h2>
+      {items.map((f, i) => <details name="ni-asked" open={i === 0}><summary><i class="ni-port" aria-hidden="true"></i>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+    <span class="ni-photo ni-asked-photo"><Picture src={photo.src} alt={photo.alt} formats={["avif", "webp"]} widths={[640, 1000, 1400].filter((w) => w < photo.src.width).concat(Math.min(photo.src.width, 1500))} sizes="(min-width: 64rem) 44vw, 92vw" loading="lazy" /></span>
+  </div>
+</section>

@@ -1,0 +1,30 @@
+---
+/** The dean: message, profile, books and awards. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { deanBooks, deanQuote, photo } from "@/nursing/content";
+import { dean } from "@/nursing/dean";
+import { DEAN, HOME } from "@/nursing/pages";
+import Shell from "@/nursing/Shell.astro";
+import Top from "@/nursing/Top.astro";
+const abs = (p: string) => new URL(p, Astro.site).href;
+const about = [{ "@type": "ProfilePage", url: abs(DEAN), mainEntity: { "@type": "Person", name: dean.name, jobTitle: "Dean and Professor", image: abs(dean.photo.src), worksFor: { "@id": `${abs(HOME)}#school` }, email: dean.email, knowsAbout: dean.teaching } }];
+---
+<Shell title="Meet the Dean" name="Meet the Dean" description="Prof. (Dr.) Sunil Kumar Dular, Dean of the School of Nursing, SGT University, Gurugram: his message, profile, books and awards." path={DEAN} photo={dean.photo} about={about}>
+  <Top title={dean.name} text="Dean and Professor, School of Nursing" photo={{ src: photo("dean-desk.jpg"), alt: `${dean.name} at his desk` }}>
+    <dl class="ni-facts"><div class="ni-facts-wide"><dt>Qualification</dt><dd>{dean.qualification}</dd></div>{dean.facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    <p class="ni-cta"><a class="ni-link" href={`mailto:${dean.email}`}><Icon name="mail" size={18} />{dean.email}</a></p>
+  </Top>
+  <section class="ni-sec" aria-labelledby="message-title">
+    <div class="ni-wrap ni-message"><div><h2 id="message-title">Message from the Dean</h2><blockquote>“{deanQuote}”</blockquote></div><div class="ni-prose">{dean.message.map((m) => <p>{m}</p>)}</div></div>
+  </section>
+  <section class="ni-sec ni-mist" aria-labelledby="profile-title">
+    <div class="ni-wrap ni-profile">
+      <span class="ni-photo ni-portrait"><Picture src={dean.photo} alt={dean.name} formats={["avif", "webp"]} widths={[400, 640]} sizes="(min-width: 64rem) 26rem, 80vw" loading="lazy" /></span>
+      <div><h2 id="profile-title">Profile</h2><div class="ni-prose">{dean.bio.map((b) => <p>{b}</p>)}</div>
+        <div class="ni-lists"><section><h3>Books</h3><ul class="ni-points">{deanBooks.map((b) => <li>{b}</li>)}</ul></section><section><h3>Teaching interests</h3><ul class="ni-points">{dean.teaching.map((b) => <li>{b}</li>)}</ul><h3>Research interests</h3><ul class="ni-points">{dean.research.map((b) => <li>{b}</li>)}</ul></section></div>
+      </div>
+    </div>
+  </section>
+  <section class="ni-sec ni-night" aria-labelledby="awards-title"><div class="ni-wrap"><h2 id="awards-title">Awards and honours</h2><ol class="ni-awards">{dean.awards.map(([y, a]) => <li><b>{y}</b><span>{a}</span></li>)}</ol></div></section>
+</Shell>

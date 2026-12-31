@@ -1,0 +1,38 @@
+---
+/** One department: what it is, its objectives, its photographs, its teachers and its place in the M.Sc. */
+import Icon from "@/components/Icon.astro";
+import { departmentPages } from "@/nursing/departments";
+import Discs from "@/nursing/Discs.astro";
+import Faces from "@/nursing/Faces.astro";
+import Monitor from "@/nursing/Monitor.astro";
+import { DEPARTMENTS } from "@/nursing/pages";
+import Prints from "@/nursing/Prints.astro";
+import { programmePages } from "@/nursing/programmes";
+import Shell from "@/nursing/Shell.astro";
+import Top from "@/nursing/Top.astro";
+export const getStaticPaths = () => departmentPages.map((d) => ({ params: { department: d.slug }, props: { d } }));
+const { d } = Astro.props;
+const trail = [{ label: "Departments", href: DEPARTMENTS }];
+const bsc = programmePages.find((p) => p.id === "bsc")!;
+---
+<Shell title={d.name} name={d.name} description={`Department of ${d.name}, School of Nursing, SGT University, Gurugram: ${d.text}`} path={d.href} trail={trail} photo={d.photo}>
+  <Top title={d.name} text={d.text} trail={trail} photo={{ src: d.photo, alt: d.alt }}>
+    {d.head && <p class="ni-headof"><small>Head of department</small>{d.head}</p>}
+  </Top>
+  <section class="ni-sec" aria-labelledby="about-title">
+    <div class="ni-wrap ni-about">
+      <div><h2 id="about-title">About the department</h2><div class="ni-prose"><p>{d.about}</p></div></div>
+      <div class="ni-study"><h2>Study it here</h2>
+        <p><a href={d.programme.href}><b>M.Sc. Nursing</b><span>{d.programme.speciality}</span><span>{d.programme.duration}, {d.programme.fee} a year</span></a></p>
+        <p><a href={bsc.href}><b>{bsc.name}</b><span>Taught as one of the subjects of the degree</span></a></p>
+      </div>
+    </div>
+    <div class="ni-wrap ni-gap"><Prints items={d.photos} /></div>
+  </section>
+  <section class="ni-sec ni-night" aria-labelledby="aims-title"><div class="ni-wrap"><h2 id="aims-title">Objectives</h2><Monitor items={d.aims} /></div></section>
+  <section class="ni-sec" aria-labelledby="teachers-title">
+    <div class="ni-wrap ni-head"><h2 id="teachers-title">Teachers of the speciality</h2><p class="ni-fine">By the post, degree or teaching interests on each teacher’s own profile.</p></div>
+    <Faces people={d.teachers} row />
+  </section>
+  <section class="ni-sec ni-mist" aria-labelledby="others-title"><div class="ni-wrap"><div class="ni-head"><h2 id="others-title">All departments</h2><a class="ni-link" href={DEPARTMENTS}>Overview <Icon name="arrow-right" size={16} /></a></div><Discs current={d.slug} /></div></section>
+</Shell>

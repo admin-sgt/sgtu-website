@@ -1,0 +1,21 @@
+---
+/** A bedside monitor: one running trace for each line of text. The traces are decoration; the text is a plain list. */
+type Props = { items: string[] };
+const { items } = Astro.props;
+const waves = [
+  "M0 40H34L40 34L46 40H54L58 46L64 6L70 62L75 40H86L95 30L105 40H160",
+  "M0 52C12 52 18 10 30 10C40 10 40 34 48 30C56 27 62 52 80 52C92 52 98 10 110 10C120 10 120 34 128 30C136 27 142 52 160 52",
+  "M0 40C20 40 24 14 40 14S60 40 80 40S104 14 120 14S140 40 160 40",
+  "M0 54L10 12C16 20 20 34 26 30L32 36C40 46 48 52 80 54L90 12C96 20 100 34 106 30L112 36C120 46 128 52 160 54",
+];
+---
+<div class="ni-monitor">
+  <ol>
+    {items.map((t, i) => (
+      <li class={`ni-ch-${i % 4}`}>
+        <span class="ni-trace" aria-hidden="true"><svg viewBox="0 0 1280 70" preserveAspectRatio="none" focusable="false">{Array.from({ length: 8 }, (_, k) => <path d={waves[i % 4]} transform={`translate(${k * 160})`} />)}</svg></span>
+        <p>{t}</p>
+      </li>
+    ))}
+  </ol>
+</div>

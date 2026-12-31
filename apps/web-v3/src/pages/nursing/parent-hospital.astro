@@ -1,0 +1,20 @@
+---
+/** The university's own hospital, where students train first. */
+import Icon from "@/components/Icon.astro";
+import { photo } from "@/nursing/content";
+import Next from "@/nursing/Next.astro";
+import { HOSPITAL } from "@/nursing/pages";
+import Prints from "@/nursing/Prints.astro";
+import Shell from "@/nursing/Shell.astro";
+import Top from "@/nursing/Top.astro";
+import { hospital } from "@/nursing/training";
+const top = { src: photo("sgt-hospital.jpg"), alt: "A nursing student examining an ear with an otoscope, hospital beds behind" };
+---
+<Shell title="Parent hospital" name="Parent hospital" description="SGT Medical College, Hospital and Research Institute, Gurugram: the primary clinical training centre for students of the School of Nursing, SGT University." path={HOSPITAL} photo={top.src}>
+  <Top title="Parent hospital" text="SGT Medical College, Hospital and Research Institute, on the university’s own campus." photo={top}><p class="ni-cta"><a class="ni-btn ni-btn-line" href="https://www.sgthospital.org/">Hospital website <Icon name="arrow-up-right" size={18} /></a></p></Top>
+  <section class="ni-sec" aria-labelledby="ward-title">
+    <div class="ni-wrap ni-ward"><div><h2 id="ward-title">Learning on the ward</h2><div class="ni-prose">{hospital.text.map((t) => <p>{t}</p>)}<p>{hospital.after}</p></div></div><p class="ni-count"><b>61</b>beds for critical care alone</p></div>
+    <div class="ni-wrap ni-gap"><Prints items={hospital.tasks} level="h3" /></div>
+  </section>
+  <Next current={HOSPITAL} />
+</Shell>

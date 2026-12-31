@@ -1,0 +1,15 @@
+---
+/** The other two places where students train. */
+import { photo } from "./content";
+import { AFFILIATED, COMMUNITY, HOSPITAL } from "./pages";
+import Prints from "./Prints.astro";
+import { civilPhoto } from "./training";
+type Props = { current: string };
+const { current } = Astro.props;
+const items = [
+  { src: photo("sgt-hospital.jpg"), title: "Parent hospital", note: "SGT Medical College, Hospital and Research Institute", href: HOSPITAL },
+  { src: civilPhoto.src, title: "Affiliated hospitals", note: "Medanta, Fortis, Max, Civil Hospital and more", href: AFFILIATED },
+  { src: photo("village-health-camp.jpg"), title: "Community posting", note: "Villages, health centres and health camps", href: COMMUNITY },
+].filter((i) => i.href !== current);
+---
+<nav class="ni-sec ni-mist" aria-labelledby="next-title"><div class="ni-wrap"><div class="ni-head"><h2 id="next-title">Also where students train</h2></div><Prints items={items} /></div></nav>

@@ -1,0 +1,26 @@
+---
+/** The five departments. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { photo } from "@/nursing/content";
+import { departmentPages } from "@/nursing/departments";
+import Discs from "@/nursing/Discs.astro";
+import { DEPARTMENTS } from "@/nursing/pages";
+import Shell from "@/nursing/Shell.astro";
+import Top from "@/nursing/Top.astro";
+const top = { src: photo("dept-medical-surgical.jpg"), alt: departmentPages[0].alt };
+---
+<Shell title="Departments" name="Departments" description="The five departments of the School of Nursing, SGT University, Gurugram: Medical Surgical, Community Health, Child Health, Obstetric and Gynaecological, and Mental Health Nursing." path={DEPARTMENTS} photo={top.src}>
+  <Top title="Departments" text="Five specialities, one school. Each has its own labs, postings and teachers." photo={top} />
+  <div class="ni-sec ni-mist"><div class="ni-wrap"><Discs /></div></div>
+  <div class="ni-sec">
+    <div class="ni-wrap ni-rows">
+      {departmentPages.map((d) => (
+        <section class="ni-row" aria-labelledby={`d-${d.slug}`}>
+          <span class="ni-photo"><Picture src={d.photos[0].src} alt={d.photos[0].alt} formats={["avif", "webp"]} widths={[480, 800, 1200].filter((w) => w < d.photos[0].src.width).concat(Math.min(1500, d.photos[0].src.width))} sizes="(min-width: 64rem) 46vw, 92vw" loading="lazy" /></span>
+          <div><h2 id={`d-${d.slug}`}><a href={d.href}>{d.name}</a></h2><p>{d.text}</p><ul class="ni-points">{d.points.map((x) => <li>{x}</li>)}</ul>{d.head && <p><b>Head:</b> {d.head}</p>}<a class="ni-link" href={d.href} aria-label={`${d.name}: department page`}>Department page <Icon name="arrow-right" size={16} /></a></div>
+        </section>
+      ))}
+    </div>
+  </div>
+</Shell>
