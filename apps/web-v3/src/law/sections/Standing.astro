@@ -24,7 +24,7 @@ import { figures, ranks } from "../proof";
   .standing {
     --gold: #f0cf92;
     --hairline: #edc57c52;
-    background: radial-gradient(ellipse at 50% 0%, var(--leather-2), var(--leather) 60%, #300912);
+    background: radial-gradient(ellipse at 50% 0%, var(--leather-2), var(--leather) 60%, #430d18);
     text-align: center;
   }
   .rankings {
@@ -156,6 +156,8 @@ import { figures, ranks } from "../proof";
     dt { font-size: .8125rem; }
     dd { font-size: clamp(1.125rem, 5.5vw, 1.5rem); }
   }
+  /* With motion off no photograph comes between the burgundy opening and this band, so a gold line does. */
+  @media (prefers-reduced-motion: reduce) { .standing { border-top: 5px solid var(--gold); } }
   @media (prefers-reduced-motion: no-preference) {
     li.rise { clip-path: none; transform: none; }
     .award { transition: transform .95s var(--ease); }

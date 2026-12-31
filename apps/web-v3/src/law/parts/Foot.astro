@@ -25,7 +25,8 @@ const phone = contact?.phone?.replace(/^(\+91)(\d{5})/, "$1 $2 ");
 </nav>
 
 <style>
-  .ask { --face: var(--cloth); --on-face: var(--leather); --face-hover: var(--ledger); --on-face-hover: var(--leather); display: grid; gap: calc(1.25 * var(--u)); padding: calc(2 * var(--u)) var(--gutter); }
+  :where(.ask) { --face: var(--cloth); --on-face: var(--leather); --face-hover: var(--ledger); --on-face-hover: var(--leather); }
+  .ask { display: grid; gap: calc(1.25 * var(--u)); padding: calc(2 * var(--u)) var(--gutter); }
   .who { display: grid; gap: calc(0.9 * var(--u)); }
   .who ul { display: flex; flex-wrap: wrap; gap: calc(0.75 * var(--u)) calc(2.5 * var(--u)); }
   .who li { display: grid; }
