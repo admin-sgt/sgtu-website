@@ -42,7 +42,7 @@ const { id, portraits, expandLabel } = Astro.props;
   .heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
   button { border: 1px solid var(--forest); border-radius: 2rem; padding: .55rem .85rem; font: 600 .9rem/1.2 var(--text); color: var(--forest); background: transparent; cursor: pointer; }
   button:not([hidden]) { display: flex; align-items: center; gap: .35rem; }
-  button:hover { background: var(--forest); color: white; }
+  button:hover { background: var(--field); color: white; }
   [aria-expanded=false] span + span, [aria-expanded=true] span:first-child { display: none; }
   [aria-expanded=true] svg { transform: rotate(180deg); }
   .expanded .window { display: block; }

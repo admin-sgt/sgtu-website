@@ -14,13 +14,14 @@
 
 .agri {
   --forest: #183821;
+  --field: #215430; /* the green of dark sections; --forest and --ink are for text */
   --cream: #faf6e9;
   --gold: #edc471;
   --display: "STIX Two Text Variable", Georgia, serif;
-  --soil: #2c1d13;
-  --soil-2: #452f1f;
+  --soil: #5c3b24;
+  --soil-2: #70492d;
   --leaf: #3b6b22;
-  --leaf-deep: #23401a;
+  --leaf-deep: #2a5420;
   --leaf-pale: #edf2e4;
   --straw: #c9a24a;
   --page: #ffffff;
@@ -79,7 +80,7 @@ html:has(.agri) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthea
 :where(.agri) .button { border-radius: 2rem; display: inline-flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding: 0.625rem 1.375rem; border: 1.5px solid var(--leaf); background: var(--leaf); color: #fff; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
 :where(.agri) .button:hover { background: var(--leaf-deep); border-color: var(--leaf-deep); color: #fff; }
 :where(.agri) .button.line { background: transparent; border-color: currentColor; color: inherit; }
-:where(.agri) .button.line:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+:where(.agri) .button.line:hover { background: var(--field); border-color: var(--field); color: #fff; }
 :where(.agri) .on-soil .button.line:hover { background: #fff; border-color: #fff; color: var(--soil); }
 :where(.agri) .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 
@@ -106,7 +107,7 @@ html:has(.agri) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthea
   padding: .6rem 1rem;
   line-height: 1.25;
 }
-.agri .band .tabs button[aria-pressed="true"] { background: var(--forest); color: white; }
+.agri .band .tabs button[aria-pressed="true"] { background: var(--field); color: white; }
 @media (max-width: 40rem) {
   .agri .band .button { font-size: .925rem; min-height: 2.75rem; padding-inline: 1rem; }
   .agri .band .tabs button { font-size: .95rem; }
