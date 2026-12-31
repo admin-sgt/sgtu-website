@@ -66,7 +66,7 @@
 
 /* 4. Section nav: sticks under the header from here on, as on the school pages. */
 /* Out of the page's flow: it slides in from the left under the header once the hero has been scrolled past (client.ts sets data-show). */
-.nav { position: fixed; inset: 5.75rem 0 auto; /* the header as rendered: 92px */ z-index: calc(var(--z-header) - 1); background: var(--color-ink); color: var(--color-white); transform: translateX(-100%); visibility: hidden; transition: transform 700ms var(--ease-standard), visibility 0s 700ms; }
+.nav { position: fixed; inset: 5.75rem 0 auto; /* the header as rendered: 92px */ z-index: calc(var(--z-header) - 1); background: var(--color-deep-blue); box-shadow: inset 0 -1px rgb(255 255 255 / 0.25); color: var(--color-white); transform: translateX(-100%); visibility: hidden; transition: transform 700ms var(--ease-standard), visibility 0s 700ms; }
 .nav[data-show] { transform: none; visibility: visible; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .nav { transition: none; } }
 .navInner { display: flex; align-items: stretch; gap: var(--space-6); min-height: 3.5rem; }
@@ -78,7 +78,7 @@
 .nav ul a:hover { border-bottom-color: var(--color-cyan); }
 .nav a:focus-visible { outline-color: var(--color-white); outline-offset: -3px; }
 .navApply { display: flex; align-items: center; padding-inline: var(--space-6); background: var(--color-blue); color: var(--color-white); font-weight: var(--weight-semibold); text-decoration: none; }
-.navApply:hover { background: var(--color-cyan); color: var(--color-ink); }
+.navApply:hover { background: var(--color-white); color: var(--color-deep-blue); }
 @media (min-width: 64rem) { .navInner { padding-right: 13rem; /* clear of the header's Menu & Search tab, which hangs below it */ } .navHome { display: flex; } .nav ul { gap: var(--space-8); } .nav ul a { font-size: var(--text-body); } }
 
 /* Bands 5 onwards: shared pieces. */
