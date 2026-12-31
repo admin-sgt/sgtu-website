@@ -11,7 +11,7 @@ type Props = {
   description?: string;
   /** Version 3 is still a draft, so pages stay out of search until they pass `index` (or `noindex={false}`). */
   noindex?: boolean;
-  /** Allow search engines to index this page. Defaults to the opposite of `noindex`. */
+  /** Allow search engines to index this page. Defaults to the opposite of `noindex`. Has no effect while `site.searchable` is false. */
   index?: boolean;
   /** The page's public path, when the built file name ("/law.html") differs from it. */
   path?: string;
@@ -37,7 +37,7 @@ const canonical = new URL(path, Astro.site);
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
-    <meta name="robots" content={index ? "index, follow" : "noindex"} />
+    <meta name="robots" content={site.searchable && index ? "index, follow" : "noindex"} />
     <slot name="head" />
   </head>
   <body>
