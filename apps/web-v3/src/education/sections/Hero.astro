@@ -136,7 +136,7 @@ const sharp = (await getImage({ src: pic("board"), format: best, quality: 62 }))
   .intro { max-width: min(36rem, 41vw); margin-block: auto; }
   .doors { margin-top: 1.6rem; }
   .doors > * { min-height: 3.375rem; }
-  .doors .button { background: #0c0f0e; color: #fff; }
+  .doors .button { background: var(--chalk); color: var(--ink); }
   .doors .link { background: var(--red); box-shadow: none; color: #fff; }
   .doors :is(.button, .link):hover { background: var(--chalk); color: var(--ink); }
   .recognised { margin-top: 1.6rem; font-size: 1.0625rem; line-height: 1.2; }

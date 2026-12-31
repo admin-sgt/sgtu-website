@@ -61,19 +61,19 @@ const about = [{ "@type": "ItemList", itemListElement: programmePages.map((p, i)
   h1.title { margin-top: 0.75rem; font-size: clamp(2.75rem, 1.2rem + 5vw, 6.5rem); line-height: 0.96; }
   .jump { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
   .jump a { display: flex; align-items: baseline; gap: 0.6rem; min-height: 2.9rem; padding: 0.7rem 1rem 0.5rem; background: linear-gradient(#efd6a5, #e6c891); font-weight: 600; line-height: 1.2; text-decoration: none; clip-path: polygon(0.5rem 0, calc(100% - 0.5rem) 0, 100% 100%, 0 100%); transition: background-color 0.2s; }
-  .jump a:hover { background: var(--ink); color: #fff; }
+  .jump a:hover { background: var(--dark); color: #fff; }
   .jump b { font: 700 1.125rem / 1 var(--typed); color: var(--leather-2); }
   .jump a:hover b { color: var(--lamp); }
 
   /* Steel drawers, pulled out: the front is on the left, the folders stand behind it. */
   .cabinet { background: #36464a; }
-  .drawer { display: grid; grid-template-columns: minmax(15rem, 22vw) minmax(0, 1fr); border-top: 3px solid #20292b; }
+  .drawer { display: grid; grid-template-columns: minmax(15rem, 22vw) minmax(0, 1fr); border-top: 3px solid #2b4d55; }
   .front { position: relative; display: grid; align-content: center; justify-items: center; gap: 1.6rem; padding: 2.25rem 1.75rem; background: linear-gradient(100deg, #7d8f92, #a9b7b8 22%, #8b9b9d 60%, #6b7b7e); color: var(--ink); text-align: center; box-shadow: inset 0 2px 0 #ffffff80, inset -4px 0 0 #4d5b5e, 1rem 0 1.6rem -0.6rem #0009; z-index: 1; }
   .plate { min-width: min(100%, 13rem); padding: 1rem 1.2rem 0.8rem; border: 0.4rem solid; border-color: #ececec #8a8f90 #6f7576 #cfd3d4; background: var(--card); box-shadow: 0 0.2rem 0.4rem #0006; }
   .front h2 { font: 400 clamp(1.5rem, 2.1vw, 2.25rem) / 1.05 var(--display); }
   .cabinet .pull { width: 9rem; height: 2.4rem; border-radius: 0 0 1.4rem 1.4rem; background: linear-gradient(#f3f6f6, #a5b0b1 30%, #6f7b7d 80%, #4a5456); box-shadow: 0 0.6rem 0.6rem -0.1rem #0008, inset 0 -0.5rem 0.5rem #0004; }
   .front p { max-width: 17rem; font-weight: 550; line-height: 1.35; }
-  .drawer ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem clamp(0.9rem, 1.6vw, 1.75rem); padding: 2.75rem var(--g) 2.5rem clamp(1.5rem, 2.6vw, 2.75rem); background: linear-gradient(90deg, #131b1d, #0000 5rem), linear-gradient(#1f2a2d, #2c3a3d 40%, #223033); box-shadow: inset 0 1rem 1.6rem -0.6rem #000; }
+  .drawer ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem clamp(0.9rem, 1.6vw, 1.75rem); padding: 2.75rem var(--g) 2.5rem clamp(1.5rem, 2.6vw, 2.75rem); background: linear-gradient(90deg, #2b4d55, #0000 5rem), linear-gradient(#35575f, #40656e 40%, #35575f); box-shadow: inset 0 1rem 1.6rem -0.6rem #0d2f37; }
   .drawer.is-pg ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .drawer:is(.is-phd, .is-short) ul { grid-template-columns: repeat(2, minmax(0, 24rem)); }
   .cabinet ul { --focus: #fff; }
@@ -102,7 +102,7 @@ const about = [{ "@type": "ItemList", itemListElement: programmePages.map((p, i)
     .head-row, .drawer { grid-template-columns: minmax(0, 1fr); }
     .front { grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 1.25rem; padding: 1.25rem var(--g); text-align: left; box-shadow: inset 0 2px 0 #ffffff80, 0 0.8rem 1rem -0.4rem #0009; }
     .cabinet .pull { display: none; }
-    .drawer ul { padding-inline: var(--g); background: linear-gradient(#131b1d, #2c3a3d 6rem, #223033); }
+    .drawer ul { padding-inline: var(--g); background: linear-gradient(#2b4d55, #40656e 6rem, #35575f); }
   }
   @media (max-width: 47.99rem) { .drawer ul, .drawer.is-ug ul, .drawer.is-pg ul, .drawer:is(.is-phd, .is-short) ul { grid-template-columns: minmax(0, 1fr); } .front { grid-template-columns: 1fr; } }
 </style>

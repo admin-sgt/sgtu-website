@@ -43,7 +43,7 @@ import { courtroom, courtroomSizes } from "../courtroom";
 <style>
   /* The room fills the page and stays put; each sheet gets a page of its own over it. */
   .floor { position: relative; }
-  .room { position: sticky; z-index: 0; top: var(--collar); height: var(--page); overflow: hidden; background: var(--gown); }
+  .room { position: sticky; z-index: 0; top: var(--collar); height: var(--page); overflow: hidden; background: var(--robe); }
   .room :global(img) { position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transform-origin: 0 0; will-change: transform; }
   .room.is-ready :global(img) { object-fit: fill; }
   @media (prefers-reduced-motion: no-preference) { .room.is-moving :global(img) { transition: transform 1.5s cubic-bezier(0.6, 0, 0.15, 1); } }

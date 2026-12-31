@@ -21,6 +21,7 @@
 
 .law {
   --gown: #131114;
+  --robe: #5f1526; /* the dark ground of the hero and the courtroom: burgundy, never black; --gown is for text */
   --gown-2: #262229;
   --cloth: #f5f6f3;
   --leather: #4c0f1b;
@@ -91,7 +92,9 @@ html:has(.law) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthead
 :where(.law) .on-cloth { --ink: var(--leather); --ground: var(--cloth); background: var(--cloth); color: var(--gown); --rule: #13111433; --soft: #4b464d; }
 :where(.law) .on-ledger { --ink: var(--leather); --ground: var(--ledger); background: var(--ledger); color: var(--leather); --rule: #4c0f1b4d; --soft: #64343c; --focus: var(--leather); }
 :where(.law) .on-leather { --ink: var(--cloth); --ground: var(--leather); background: var(--leather); color: var(--cloth); --rule: #f5f6f347; --soft: #e4cfd1; --focus: #fff; }
-:where(.law) .on-gown { --ink: var(--cloth); --ground: var(--gown); background: var(--gown); color: var(--cloth); --rule: #f5f6f33d; --soft: #c4c1c6; --focus: #fff; }
+:where(.law) .on-gown { --ink: var(--cloth); --ground: var(--robe); background: var(--robe); color: var(--cloth); --rule: #f5f6f33d; --soft: #c4c1c6; --focus: #fff; }
+/* Two burgundy sections never touch: the call to apply turns sage below one. */
+:where(.law) :is(.on-gown, .desk) + .ask { --ink: var(--leather); --ground: var(--ledger); --face: var(--leather); --on-face: var(--cloth); --face-hover: var(--leather-2); --on-face-hover: var(--cloth); background: var(--ledger); color: var(--leather); --rule: #4c0f1b4d; --soft: #64343c; --focus: var(--leather); }
 
 /* Display type */
 :where(.law) .display { font-weight: 600; font-size: calc(4.5 * var(--u)); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
@@ -154,7 +157,7 @@ html:has(.law) { --masthead: 5.75rem; --bar: 3rem; --collar: calc(var(--masthead
  */
 :where(.law) :is(.button, .link) { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; line-height: 1.2; text-decoration: none; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
 :where(.law) .button { min-height: calc(3.5 * var(--u)); padding: calc(0.75 * var(--u)) calc(1.75 * var(--u)); background: var(--face, var(--leather)); color: var(--on-face, var(--cloth)); }
-:where(.law) .button:hover { background: var(--face-hover, var(--gown)); color: var(--on-face-hover, var(--cloth)); }
+:where(.law) .button:hover { background: var(--face-hover, var(--leather-2)); color: var(--on-face-hover, var(--cloth)); }
 :where(.law) .link { gap: 0.6em; min-height: calc(2.6 * var(--u)); padding: calc(0.4 * var(--u)) calc(1 * var(--u)); border: 2px solid var(--ink); color: var(--ink); }
 :where(.law) .link:hover { background: var(--ink); color: var(--ground); }
 :where(.law) :is(.link, .goes)::after { content: ""; flex: none; display: inline-block; width: 1em; height: 0.7em; background: currentColor; clip-path: polygon(0 41%, 74% 41%, 48% 10%, 60% 0, 100% 50%, 60% 100%, 48% 90%, 74% 59%, 0 59%); transition: transform 0.25s var(--ease); }

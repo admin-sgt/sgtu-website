@@ -101,7 +101,7 @@ const about = [
     </div>
   </section>
 
-  {help.length > 0 && <section class:list={["aided", covered ? "on-drape" : "on-deep"]} id="scholarships" aria-labelledby="aid-title">
+  {help.length > 0 && <section class:list={["aided", covered ? "on-drape" : "on-tray"]} id="scholarships" aria-labelledby="aid-title">
     <h2 class:list={covered ? "title" : "sr"} id="aid-title">{covered ? "Set your marks. See your fee." : "Scholarships"}</h2>
     <Aid aid={help} />
     <p class="note">{standing} <a href={scholarshipsHref}>All scholarships</a></p>
@@ -162,6 +162,7 @@ const about = [
   .how { padding-top: 1rem; } .how ol { display: grid; gap: 1rem var(--gap); margin-block: 1rem 1.25rem; counter-reset: s; }
   .how li { counter-increment: s; padding-top: 0.75rem; border-top: 1px solid var(--rule); } .how h4 { font: 560 1.25rem / 1.25 var(--display); } .how h4::before { content: counter(s) ". "; color: var(--muscle); } .how li p { margin-top: 0.25rem; font-size: 1rem; line-height: 1.45; }
 
+  .aided.on-tray { --bone: var(--drape); }
   .aided.on-drape { background: linear-gradient(#1b514b, var(--drape) 60%); } .aided > .title { margin-bottom: 1.5rem; } .waive { background: var(--sheet); } .waive > div { padding: 1.5rem var(--g) 2.5rem; } .waive summary { padding-inline: var(--g); } .aided .note { max-width: 60em; margin-top: 1.5rem; }
 
   .work { padding-inline: 0; } .work header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; padding-inline: var(--g); } .work .title { margin-right: auto; }

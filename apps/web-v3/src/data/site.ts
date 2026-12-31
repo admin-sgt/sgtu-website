@@ -12,6 +12,8 @@ const programmePages = ["masscomm"];
 export const programmeUrl = (path: string) => (programmePages.includes(path.split("/")[1]) ? path.replace(/\.html$/, "") : live(path));
 
 export const site = {
+  /** Master switch for search engines. While false, every page is marked noindex, whatever the page itself asks for. Set it to true at launch. */
+  searchable: false,
   name: "SGT University",
   fullName: "Shree Guru Gobind Singh Tricentenary University",
   description:

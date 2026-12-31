@@ -116,7 +116,7 @@ const F = ["avif", "webp"] as ("avif" | "webp")[];
 </Page>
 
 <style>
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); background: #14171d; color: #fff; padding-inline: calc(var(--g) - 20px); } .facts div { padding: 20px; } .facts dt { color: #c3c9d1; font-size: 16px; } .facts dd { font-size: 22px; font-weight: 700; font-stretch: 86%; line-height: 1.2; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); background: var(--coal); color: #fff; padding-inline: calc(var(--g) - 20px); } .facts div { padding: 20px; } .facts dt { color: #c3c9d1; font-size: 16px; } .facts dd { font-size: 22px; font-weight: 700; font-stretch: 86%; line-height: 1.2; }
   .over { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 72px); align-items: center; } .over h2 { margin-bottom: 20px; }
   .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .pics[data-n="1"] { grid-template-columns: 1fr; } .pics :global(img) { width: 100%; height: clamp(240px, 23vw, 400px); object-fit: cover; }
   .study { display: grid; grid-template-columns: 1fr minmax(0, 30vw); gap: clamp(28px, 4vw, 72px); align-items: center; } .study h2 { margin-bottom: 22px; } .study ul { columns: 2 280px; column-gap: 40px; } .study li { break-inside: avoid; padding: 11px 0; border-top: 1px solid rgb(255 255 255 / .3); font-size: 18px; font-weight: 600; line-height: 1.35; }

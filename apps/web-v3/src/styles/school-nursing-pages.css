@@ -5,7 +5,7 @@
 @font-face { font-family: "Atkinson Next Nursing"; src: url("../media/nursing/fonts/atkinson-hyperlegible-next.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 .ni {
   --font-h: "Atkinson Next Nursing", var(--font-sans, sans-serif);
-  --night: #052625; --night-2: #0a3735; --mist: #e6f1ef; --paper: #fbfaf7; --ink: #17212b; --ink-2: #4c5661;
+  --night: #0a4c49; --night-2: #0e605c; --mist: #e6f1ef; --paper: #fbfaf7; --ink: #17212b; --ink-2: #4c5661;
   --teal: #0d6b67; --teal-2: #0a524f; --teal-soft: #e3efec; --red: #cf3439; --act: #c92d33; --act-2: #a82329;
   --head: 5.75rem; --bar-h: 3.5rem; --pad: clamp(2.5rem, 2rem + 1.5vw, 3.5rem); --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
   --edge: max(var(--space-gutter, 1rem), calc((100vw - var(--container-wide, 86rem)) / 2));
@@ -107,7 +107,7 @@
 /* a programme */
 .ni-over { display: grid; gap: 2rem clamp(2rem, 5vw, 4.5rem); } .ni-over > div { display: grid; align-content: center; gap: 1.2rem; } .ni-over h3 { margin-block-start: 0.4rem; } .ni-over-photo { align-self: center; }
 .ni-entry { display: grid; gap: 2.5rem clamp(2rem, 5vw, 4.5rem); align-items: start; }
-.ni-chart { position: relative; padding: 3.2rem 1rem 1rem; border-radius: 1.1rem; background: linear-gradient(150deg, #12807a, #0a524f 60%, #083f3d); box-shadow: 0 30px 44px -26px rgb(9 62 60 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.3); }
+.ni-chart { position: relative; padding: 3.2rem 1rem 1rem; border-radius: 1.1rem; background: linear-gradient(150deg, #12807a, #0a524f 60%, #0a4c49); box-shadow: 0 30px 44px -26px rgb(9 62 60 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.3); }
 .ni-clip { position: absolute; inset: -0.9rem 50% auto auto; translate: 50% 0; inline-size: 9.5rem; block-size: 4.6rem; z-index: 1; border-radius: 1.8rem 1.8rem 0.5rem 0.5rem; background: radial-gradient(circle at 50% 1.15rem, #0a524f 0 0.5rem, transparent 0.53rem), linear-gradient(180deg, #f3f7f7, #a9b6ba 40%, #e9eff0 58%, #8c9b9f); box-shadow: 0 5px 8px -2px rgb(5 38 37 / 0.55); }
 .ni-paper { display: grid; gap: 1.15rem; padding: 2.25rem clamp(1.1rem, 3vw, 2.25rem) 2rem; border-radius: 0.35rem; background: var(--paper); box-shadow: 0 2px 5px rgb(5 38 37 / 0.35); } .ni-paper h2 { font-size: 1.9rem; } .ni-paper h3 { margin-block-start: 0.5rem; color: var(--teal-2); }
 .ni-fees { inline-size: 100%; border-collapse: collapse; font-size: 1.05rem; } .ni-fees caption { padding-block-end: 0.5rem; color: var(--teal-2); font: 700 1.3rem / 1.25 var(--font-h); text-align: start; } .ni-fees :is(th, td) { padding: 0.55rem 0.7rem; text-align: start; font-weight: 400; } .ni-fees td { font-weight: 700; text-align: end; white-space: nowrap; } .ni-fees tr:nth-child(odd) { background: var(--teal-soft); }
@@ -117,7 +117,7 @@
 
 /* the bedside monitor */
 .ni-monitor { margin-block-start: 1.75rem; padding: clamp(0.8rem, 1.6vw, 1.4rem); border-radius: 1.4rem; background: linear-gradient(160deg, #dfe7e8, #aab7ba); box-shadow: 0 30px 40px -24px #000; }
-.ni-monitor ol { padding: 0.75rem clamp(0.9rem, 2.2vw, 2rem); border-radius: 0.7rem; background: #04100f; box-shadow: inset 0 0 0 2px #000, inset 0 0 40px rgb(20 90 85 / 0.35); }
+.ni-monitor ol { padding: 0.75rem clamp(0.9rem, 2.2vw, 2rem); border-radius: 0.7rem; background: #0a4c49; box-shadow: inset 0 0 0 2px #07403d, inset 0 0 40px rgb(20 90 85 / 0.35); }
 .ni-monitor li { display: grid; gap: 0.2rem 2rem; align-items: center; padding-block: 0.8rem; } .ni-monitor p { margin: 0; color: #fff; font: 600 clamp(1.1rem, 1rem + 0.4vw, 1.35rem) / 1.4 var(--font-h); }
 .ni-trace { display: block; overflow: hidden; block-size: 3rem; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); } .ni-trace svg { display: block; inline-size: 200%; block-size: 100%; } .ni-trace path { fill: none; stroke: currentcolor; stroke-width: 2.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .ni-ch-0 .ni-trace { color: #5fe3a1; } .ni-ch-1 .ni-trace { color: #62d4ee; } .ni-ch-2 .ni-trace { color: #ffd76a; } .ni-ch-3 .ni-trace { color: #ff8d8d; }
@@ -128,7 +128,7 @@
 /* rows that move by themselves */
 .ni-move { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-block: 0.25rem 0.5rem; } .ni-move::-webkit-scrollbar { display: none; } .ni-move ul { display: flex; inline-size: max-content; padding-inline: var(--edge); } .ni-move li { flex: none; } .ni-move.is-moving ul { padding-inline: 0; }
 .ni-badges li { margin-inline-end: 1.4rem; } .ni-badge { position: relative; display: grid; align-content: end; justify-items: start; gap: 0.9rem; box-sizing: border-box; inline-size: 15rem; min-block-size: 11.5rem; margin-block-start: 1.6rem; padding: 2.6rem 1.25rem 1.25rem; border-radius: 1rem; background: linear-gradient(160deg, #cdeae5, #8fcbc4); box-shadow: 0 18px 24px -20px rgb(9 62 60 / 0.9); }
-.ni-badge::before { content: ""; position: absolute; inset: -1.6rem auto auto calc(50% - 1.25rem); inline-size: 2.5rem; block-size: 2.1rem; background: #1d2a44; } .ni-badge::after { content: ""; position: absolute; inset: 0.15rem auto auto calc(50% - 0.7rem); inline-size: 1.4rem; block-size: 1.5rem; border-radius: 0.3rem; background: linear-gradient(90deg, #8f9a9f, #e6ebec 45%, #98a3a8); }
+.ni-badge::before { content: ""; position: absolute; inset: -1.6rem auto auto calc(50% - 1.25rem); inline-size: 2.5rem; block-size: 2.1rem; background: #2a4a85; } .ni-badge::after { content: ""; position: absolute; inset: 0.15rem auto auto calc(50% - 0.7rem); inline-size: 1.4rem; block-size: 1.5rem; border-radius: 0.3rem; background: linear-gradient(90deg, #8f9a9f, #e6ebec 45%, #98a3a8); }
 .ni-badge i { inline-size: 1.7rem; block-size: 1.7rem; background: linear-gradient(var(--red), var(--red)) 50% / 100% 32% no-repeat, linear-gradient(var(--red), var(--red)) 50% / 32% 100% no-repeat; } .ni-badge b { font: 700 1.28rem / 1.2 var(--font-h); text-wrap: balance; }
 
 /* questions on a drip */
@@ -157,7 +157,7 @@
 /* one teacher: the ID card on its lanyard */
 .ni-person-in { display: grid; gap: 1.5rem clamp(2rem, 6vw, 5.5rem); padding-block-end: 2.75rem; } .ni-person-t { display: grid; justify-items: start; align-content: start; gap: 1.2rem; min-inline-size: 0; } .ni-person-t .ni-prose { max-inline-size: 46rem; }
 .ni-lists { display: grid; gap: 1.5rem 2.5rem; inline-size: 100%; } .ni-lists :is(h2, h3) { margin-block-end: 0.7rem; font-size: 1.3rem; } .ni-lists .ni-points + h3 { margin-block-start: 1.3rem; } @media (min-width: 40rem) { .ni-lists { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.ni-id { justify-self: center; display: grid; justify-items: center; inline-size: min(100%, 22rem); transform-origin: 50% 0; } .ni-id-strap { position: relative; inline-size: 2.5rem; block-size: 3.5rem; background: #1d2a44; } .ni-id-strap i { position: absolute; inset: 0; display: none; place-content: center; writing-mode: vertical-rl; color: #fff; font: 600 0.8rem / 1 var(--font-sans); letter-spacing: 0.04em; white-space: nowrap; } .ni-id-strap::after { content: ""; position: absolute; inset: auto 0.55rem -1.5rem; z-index: 1; block-size: 1.9rem; border-radius: 0.3rem; background: linear-gradient(90deg, #8f9a9f, #e6ebec 45%, #98a3a8); }
+.ni-id { justify-self: center; display: grid; justify-items: center; inline-size: min(100%, 22rem); transform-origin: 50% 0; } .ni-id-strap { position: relative; inline-size: 2.5rem; block-size: 3.5rem; background: #2a4a85; } .ni-id-strap i { position: absolute; inset: 0; display: none; place-content: center; writing-mode: vertical-rl; color: #fff; font: 600 0.8rem / 1 var(--font-sans); letter-spacing: 0.04em; white-space: nowrap; } .ni-id-strap::after { content: ""; position: absolute; inset: auto 0.55rem -1.5rem; z-index: 1; block-size: 1.9rem; border-radius: 0.3rem; background: linear-gradient(90deg, #8f9a9f, #e6ebec 45%, #98a3a8); }
 .ni-id-card { inline-size: 100%; overflow: hidden; border-radius: 1.1rem; background: #fff; box-shadow: 0 24px 44px -20px rgb(23 33 43 / 0.5); } .ni-id-top { margin: 0; padding: 2.1rem 1rem 0.8rem; background: linear-gradient(160deg, #cdeae5, #8fcbc4); font: 740 1.25rem / 1.1 var(--font-h); text-align: center; } .ni-id-name { display: grid; gap: 0.15rem; margin: 0; padding: 1rem 1.25rem 1.3rem; text-align: center; color: var(--ink-2); } .ni-id-name b { color: var(--ink); font: 740 1.4rem / 1.15 var(--font-h); }
 @keyframes ni-swing { 0% { transform: rotate(6deg); } 25% { transform: rotate(-4deg); } 48% { transform: rotate(2.4deg); } 68% { transform: rotate(-1.3deg); } 85% { transform: rotate(0.5deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: no-preference) { .ni-id { animation: ni-swing 4.2s ease-in-out both; } .ni-id.is-tapped { animation: ni-swing 3.2s ease-in-out both; } }
@@ -211,3 +211,6 @@
 .ni-end { overflow: hidden; background: linear-gradient(var(--night), var(--night-2)); color: #fff; } .ni-end-in { display: grid; gap: 1rem 3rem; } .ni-end-t { display: grid; justify-items: start; align-content: center; gap: 1.3rem; padding-block: var(--pad) 0; } .ni-end p { color: #cbdfdc; } .ni-end-t > p { margin: 0; font-size: 1.08rem; line-height: 1.55; } .ni-call a { display: block; color: #fff; font: 740 clamp(1.9rem, 1.5rem + 1.6vw, 2.9rem) / 1.1 var(--font-h); letter-spacing: -0.02em; text-decoration: none; } .ni-end .ni-btn-line { border-color: #fff; color: #fff; } .ni-end .ni-btn-line:hover { background: #fff; color: var(--ink); } .ni-end .ni-link { color: #a5dbd6; } .ni-end-photo { align-self: end; } @media (min-width: 64rem) { .ni-end-in { grid-template-columns: 1fr 1fr; } .ni-end-t { padding-block-end: var(--pad); } .ni-end-photo { padding-block-start: 1.5rem; } }
 @media (max-width: 30rem) { .ni-cta .ni-btn { flex: 1 1 auto; } }
 @media (prefers-reduced-motion: reduce) { .ni *, .ni *::before, .ni *::after { animation: none !important; transition: none !important; } }
+
+/* A teal section straight above the teal close would run into it, so that one is light. */
+.ni-night:has(+ .ni-end) { background: var(--mist); color: var(--ink); } .ni-night:has(+ .ni-end) .ni-awards b { color: var(--teal-2); }

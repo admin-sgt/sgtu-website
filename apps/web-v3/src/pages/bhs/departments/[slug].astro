@@ -116,11 +116,11 @@ const about = [{ "@type": "Organization", name: `Department of ${d.name}`, url: 
   .set svg { width: min(62%, 30rem); rotate: -3deg; background: #fff; box-shadow: 0 1.6rem 2rem -0.6rem #2a0f05b3; }
   .ready canvas { opacity: 1; } .ready .set svg { visibility: hidden; }
   .red { fill: #b3301a; } .white { fill: #f7f1e6; }
-  .hint { position: absolute; left: 1.5rem; bottom: 1.5rem; padding: 0.4rem 0.9rem; background: var(--ink); color: #fff; font-weight: 600; --focus: #fff; }
+  .hint { position: absolute; left: 1.5rem; bottom: 1.5rem; padding: 0.4rem 0.9rem; background: var(--dark); color: #fff; font-weight: 600; --focus: #fff; }
   .hint button { min-height: 2rem; text-decoration: underline; text-underline-offset: 0.2em; }
 
   /* A strip of printed labels under the table's edge. */
-  .fields { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 0.9rem; padding: 1.4rem var(--g); background: var(--ink); }
+  .fields { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 0.9rem; padding: 1.4rem var(--g); background: var(--dark); }
   .fields li { padding: 0.5rem 1rem 0.4rem; background: var(--card); font: 700 1.0625rem / 1.2 var(--typed); box-shadow: inset 0.3rem 0 0 var(--leather); }
   .fields li:nth-child(even) { rotate: 0.7deg; } .fields li:nth-child(3n) { rotate: -0.8deg; }
 
@@ -136,7 +136,7 @@ const about = [{ "@type": "Organization", name: `Department of ${d.name}`, url: 
   .courses { background: linear-gradient(#cfc8bc, #dcd6cb 60%, #c6beb0); }
   .courses ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem clamp(1.1rem, 2.4vw, 2.5rem); }
   .courses .n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .courses .n2 { grid-template-columns: repeat(2, minmax(0, 27rem)); }
-  .people { background: radial-gradient(60rem 34rem at 20% 8%, #34636d, #1f434c 62%, #193840); }
+  .people { background: radial-gradient(60rem 34rem at 20% 8%, #37707c, #235360 62%, #1f4a54); }
   .people header { color: #fff; --focus: #fff; } .people .link:hover { color: var(--lamp); }
 
   .next { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); padding-block: clamp(2.5rem, 4vw, 4rem); background: var(--card); }

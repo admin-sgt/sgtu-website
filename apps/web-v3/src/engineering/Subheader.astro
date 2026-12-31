@@ -20,9 +20,9 @@ const home = Astro.url.pathname.replace(/\.html$/, "") === "/engineering" ? "" :
 
 <style>
   /* Sized in rem, like the masthead it belongs to, so it does not scale with the page. */
-  .sub { position: sticky; z-index: calc(var(--z-header) - 1); top: var(--masthead); height: var(--bar); border-bottom: 1px solid rgb(255 255 255 / .16); background: #20252e; color: #fff; font-weight: 600; font-size: 1.0625rem; line-height: 1; }
+  .sub { position: sticky; z-index: calc(var(--z-header) - 1); top: var(--masthead); height: var(--bar); border-bottom: 1px solid rgb(255 255 255 / .16); background: #1c4c72; color: #fff; font-weight: 600; font-size: 1.0625rem; line-height: 1; }
   .bar { display: flex; align-items: center; gap: 1rem; height: 100%; }
-  .name { display: none; position: relative; flex: none; align-items: center; height: 100%; padding-right: 1.5rem; background: var(--ink); font-weight: 700; font-stretch: 84%; font-size: 1.4375rem; letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; }
+  .name { display: none; position: relative; flex: none; align-items: center; height: 100%; padding-right: 1.5rem; background: var(--deep); font-weight: 700; font-stretch: 84%; font-size: 1.4375rem; letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; }
   .name::before { content: ""; position: absolute; inset-block: 0; right: 100%; width: 100vw; background: inherit; }
   .name:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
   ul { display: flex; flex: 1; min-width: 0; height: 100%; margin-left: -0.625rem; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 1rem), transparent); }

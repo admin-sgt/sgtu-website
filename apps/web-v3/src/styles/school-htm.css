@@ -3,7 +3,7 @@
 .ht {
   --green: #0f4a3c; --green-2: #0a382d;  /* identity */
   --claret: #6e1a33; --claret-2: #571227; /* complement */
-  --night: #071a15; --night-2: #0c2a22;
+  --night: #0c4a3a; --night-2: #115e4a;
   --paper: #ffffff; --linen: #f6f1e7;
   --act: #ff7148; --act-2: #ff8e6b;       /* the one action */
   --gold: #d8bd86;
@@ -37,7 +37,7 @@
 .ht-more > :not(summary) { margin-block-start: 0.8rem; color: var(--ink-2); } .ht-more ul { display: grid; gap: 0.35rem; padding-inline-start: 1.1rem; list-style: disc; }
 
 /* Subheader */
-.ht-bar { position: sticky; inset-block-start: var(--head); z-index: 20; background: var(--paper); box-shadow: 0 10px 18px -18px rgb(7 26 21 / 0.8); }
+.ht-bar { position: sticky; inset-block-start: var(--head); z-index: 20; background: var(--paper); box-shadow: 0 10px 18px -18px rgb(10 64 50 / 0.8); }
 .ht-bar-in { display: flex; align-items: center; gap: 1rem; min-block-size: 3.4rem; padding-inline-end: calc(var(--space-gutter, 1rem) + var(--menu-clear, 0px)); }
 .ht-bar-brand { flex: none; color: var(--ink); font: 660 1.15rem var(--h); text-decoration: none; } .ht .ht-bar-list { display: flex; flex: 1; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; } .ht-bar-list::-webkit-scrollbar { display: none; }
 .ht-bar-list a { display: block; padding: 0.85rem 0.7rem; color: var(--ink-2); font-size: 0.95rem; font-weight: 500; white-space: nowrap; text-decoration: none; } .ht-bar-list a:hover { color: var(--ink); } .ht-bar-list a.is-current { color: var(--claret); font-weight: 700; }
@@ -52,7 +52,7 @@
 /* 15 Talk to the school */
 .ht .ht-talk { padding-block: 0; } .ht-talk-p { position: relative; aspect-ratio: 16 / 9; -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); } .ht-talk-p img { position: absolute; inset: 0; } .ht .ht-talk-p img { object-position: 50% 50%; }
 .ht-talk-t { position: relative; display: grid; gap: 1.4rem; justify-items: start; padding-block: 1rem 3rem; } .ht-talk-t > p:not(.ht-row) { color: #dbe5de; font-size: 1.08rem; } .ht-call a { display: block; color: #fff; font: 660 clamp(2rem, 1.6rem + 1.6vw, 3rem) / 1.1 var(--h); text-decoration: none; } .ht-call a:hover { color: var(--act-2); }
-@media (min-width: 64rem) { .ht-talk { display: grid; align-items: center; min-block-size: 38rem; } .ht-talk-p { position: absolute; inset: 0; aspect-ratio: auto; -webkit-mask: none; mask: none; } .ht-talk-p::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(7 26 21 / 0.95) 22%, rgb(7 26 21 / 0.72) 42%, rgb(7 26 21 / 0.08) 72%); } .ht-talk-t { inline-size: min(44%, 36rem); padding-block: 4rem; } }
+@media (min-width: 64rem) { .ht-talk { display: grid; align-items: center; min-block-size: 38rem; } .ht-talk-p { position: absolute; inset: 0; aspect-ratio: auto; -webkit-mask: none; mask: none; } .ht-talk-p::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(10 64 50 / 0.95) 22%, rgb(10 64 50 / 0.72) 42%, rgb(10 64 50 / 0.08) 72%); } .ht-talk-t { inline-size: min(44%, 36rem); padding-block: 4rem; } }
 
 .sh-js [data-reveal] { transition: opacity 0.8s var(--ease), translate 0.8s var(--ease); } .sh-js [data-reveal]:not(.is-in) { opacity: 0; translate: 0 1.75rem; }
 @media (prefers-reduced-motion: reduce) { .ht *, .ht *::before, .ht *::after { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; } .sh-js [data-reveal]:not(.is-in) { opacity: 1; translate: none; } }

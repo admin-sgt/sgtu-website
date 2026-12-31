@@ -41,12 +41,13 @@ const { title, awards, figures }: Standing = standing[school];
     color: var(--say);
     text-align: center;
   }
+  /* Where the hero above is dark, the band is light: in nearly the same colour the two look like one section. */
   .standing[data-school="design"] { --metal: #fdda24; --ground: #004f88; --light: #0063a8; --soft: #e3eef6; --bold: 750; }
-  .standing[data-school="business"] { --metal: #e6c07c; --ground: #081a2c; --light: #163652; --soft: #dbe2e9; --bold: 420; --fit: 0.86; }
-  .standing[data-school="pharmacy"] { --metal: #80e1c2; --ground: #073b43; --light: #0f5b62; --soft: #d5e8e6; --face: var(--head); --bold: 700; --fit: 0.84; }
-  .standing[data-school="ayurveda"] { --metal: #dcbb74; --ground: #0a3529; --light: #1d5a42; --soft: #e2e8d9; --face: var(--serif); --bold: 600; }
-  .standing[data-school="medicine"] { --metal: #6fdcea; --ground: #081f38; --light: #123a62; --soft: #d9e5f0; --face: var(--serif); --bold: 600; }
-  .standing[data-school="naturopathy"] { --metal: #f2b45e; --ground: #0c3032; --light: #1c5552; --soft: #dfe9e2; --face: var(--display); --bold: 650; }
+  .standing[data-school="business"] { --metal: #e6c07c; --ground: #0a3a63; --light: #12538a; --soft: #dbe2e9; --bold: 420; --fit: 0.86; }
+  .standing[data-school="pharmacy"] { --metal: #0a6a5f; --ground: #c5eadd; --light: #e2f6ef; --say: #04323a; --soft: #34565b; --face: var(--head); --bold: 700; --fit: 0.84; }
+  .standing[data-school="ayurveda"] { --metal: #7d5510; --ground: #cbdfc8; --light: #e2eedd; --say: #0a3529; --soft: #3a5546; --face: var(--serif); --bold: 600; }
+  .standing[data-school="medicine"] { --metal: #b01f3c; --ground: #d3e4f3; --light: #e9f2fa; --say: #0e3d69; --soft: #3b5873; --face: var(--serif); --bold: 600; }
+  .standing[data-school="naturopathy"] { --metal: #a14710; --ground: #d2e8d6; --light: #e8f4e8; --say: #113b3d; --soft: #3b5855; --face: var(--display); --bold: 650; }
 
   .awards { position: relative; padding: clamp(1rem, 1.6cqi, 1.75rem) var(--space-gutter) clamp(0.875rem, 1.3cqi, 1.5rem); }
   .corner { position: absolute; inset-block-start: 50%; inline-size: clamp(14rem, 23cqi, 27rem); aspect-ratio: 1; translate: 0 -50%; color: var(--metal); opacity: 0.11; }

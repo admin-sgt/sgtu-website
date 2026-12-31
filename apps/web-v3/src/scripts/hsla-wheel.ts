@@ -224,7 +224,7 @@ export async function bookWheel(canvas: HTMLCanvasElement, books: Book[], start:
   const scene = new Scene();
   scene.environment = environment;
   scene.environmentIntensity = 0.62;
-  scene.fog = new Fog("#0b1130", start.far - 0.2, start.far + 4.6);
+  scene.fog = new Fog("#1d2f7c", start.far - 0.2, start.far + 4.6);
   const sun = new DirectionalLight("#fff0d6", 2.3);
   sun.position.set(-3.4, 5.2, 7.5);
   sun.castShadow = !small;

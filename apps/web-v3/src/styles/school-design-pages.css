@@ -62,7 +62,7 @@
 .sod .tools { margin-block-start: 2.5rem; }
 .sod .tools ul { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-block-start: 1rem; }
 /* The shape of the tags on the companies' rail. */
-.sod .tools li { padding: 0.55rem 1.1rem 0.6rem 2rem; background: radial-gradient(circle 4px at 1.05rem 50%, var(--sheet) 97%, transparent) var(--ink); color: #fff; font-weight: 600; clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 calc(100% - 0.7rem), 0 0.7rem); }
+.sod .tools li { padding: 0.55rem 1.1rem 0.6rem 2rem; background: radial-gradient(circle 4px at 1.05rem 50%, var(--sheet) 97%, transparent) var(--deep); color: #fff; font-weight: 600; clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 calc(100% - 0.7rem), 0 0.7rem); }
 @media (min-width: 64rem) {
   .sod .in-study > div { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 8.33%; }
   .sod .in-study header { position: sticky; inset-block-start: calc(var(--bar) + 3rem); align-self: start; }
@@ -88,7 +88,7 @@
   .sod .in-practice li:not(:first-child) .work-img { aspect-ratio: 16 / 9; }
 }
 
-.sod .in-stages { background: var(--ink); color: #fff; }
+.sod .in-stages { background: var(--deep); color: #fff; }
 .sod .in-stages ol, .sod .in-apply ol { counter-reset: n; }
 .sod .in-stages li, .sod .in-apply ol li { counter-increment: n; }
 .sod .in-stages ol { display: grid; gap: 2rem var(--space-grid); margin-block-start: clamp(2rem, 4cqi, 4rem); }
@@ -293,7 +293,7 @@
 .sod .in-grads h2 { margin-block-end: clamp(2rem, 4cqi, 4rem); }
 
 /* ── The fashion show ──────────────────────────────────────────────── */
-.sod .runway { background: var(--ink); color: #fff; padding-block-end: var(--pad); }
+.sod .runway { background: var(--deep); color: #fff; padding-block-end: var(--pad); }
 .sod.in .runway h1 { color: #fff; font-size: min(17.4cqi, 20rem); line-height: 0.8; }
 @media (max-width: 47.99rem) { .sod.in .runway h1 { font-size: 15.6cqi; } }
 .sod .runway .in-top { grid-template-columns: minmax(0, 1fr); }

@@ -29,6 +29,7 @@
   --paper: #f4f5f2;
   --sheet: #fcfcfa;
   --ink: #06141d;
+  --deep: #003d6b; /* large dark surfaces, bars and buttons: a deep SGT blue, never black. --ink is for words and lines */
   --soft: #46545d;
   --rule: #c7cdcc;
   --blue: #0063a8;
@@ -70,11 +71,11 @@
 .sod .go-row { display: flex; flex-wrap: wrap; gap: 0.5rem 2.5rem; margin-block-start: clamp(2rem, 3vw, 3rem); }
 .sod .act { display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem; min-block-size: 3.75rem; font-weight: 700; text-decoration: none; transition: background-color 0.15s, color 0.15s; }
 .sod .act-apply { padding-inline: 1.9rem 1.6rem; background: var(--tape); box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); font-size: 1.1875rem; }
-.sod .act-apply:hover { background: var(--ink); color: var(--tape); }
+.sod .act-apply:hover { background: var(--deep); color: var(--tape); }
 .sod .act-apply svg { transition: transform 0.2s; }
 .sod .act-apply:hover svg { transform: translateX(5px); }
 .sod .act-line { padding-inline: 1.6rem; box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
-.sod .act-line:hover { background: var(--ink); color: #fff; }
+.sod .act-line:hover { background: var(--deep); color: #fff; }
 .sod .tape { display: block; }
 .sod .stats { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-block-end: 2rem; }
 
@@ -127,7 +128,7 @@
 /* Its name, on a tab of paper; the whole picture is the way in to the programme. */
 .sod .subject { position: absolute; inset: 0; color: var(--ink); text-decoration: none; }
 .sod .subject span { position: absolute; inset: 0 auto auto 0; max-inline-size: 100%; padding: 0.45rem 0.8rem 0.5rem; background: var(--paper); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; }
-.sod .subject:hover span { background: var(--ink); color: #fff; }
+.sod .subject:hover span { background: var(--deep); color: #fff; }
 .sod .subject:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--paper); }
 /* Five bays of equal width, one for each subject, standing on the tape. */
 .sod .bays { position: absolute; inset: 0 0 3.5rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
@@ -167,7 +168,7 @@
 
 /* ── Placed ────────────────────────────────────────────────────────── */
 /* A rail of swing tags. Everything on a tag is measured in cqi of its own place on the rail, so the whole rail scales as one. */
-.sod .placed { position: relative; padding-block: clamp(3.25rem, 5.2vw, 5.5rem) clamp(2.5rem, 4.6vw, 5rem); background: radial-gradient(75% 90% at 50% 62%, #1d3a48, transparent), var(--ink); color: #fff; overflow: clip; }
+.sod .placed { position: relative; padding-block: clamp(3.25rem, 5.2vw, 5.5rem) clamp(2.5rem, 4.6vw, 5rem); --string-colour: #4f7391; background: radial-gradient(75% 90% at 50% 62%, #dcebf6, transparent), #c3dbec; color: var(--ink); overflow: clip; } /* light, so that it does not run into the blue band above it */
 .sod .placed h2 { font-size: clamp(2.375rem, 1.3rem + 4.2vw, 3.5rem); font-weight: 200; }
 @media (min-width: 64rem) { .sod .placed h2 { font-size: min((100cqi - 2 * var(--edge)) / 20.4, 5rem); } } /* one line, margin to margin */
 .sod .placed h2 strong { font-weight: 850; }
@@ -180,13 +181,13 @@
 .sod .rail li:nth-child(even) .hang { --string: calc(4.5rem + 150cqi); }
 .sod .rail li:nth-child(4n) .hang { --string: calc(5.75rem + 150cqi); }
 /* The string, up to the knot. */
-.sod .hang::before { content: ""; position: absolute; inset: 0 auto auto calc(50% - 0.75px); inline-size: 1.5px; block-size: calc(var(--string) - 1.6rem); background: #e9e4d6; }
-.sod .tag { position: relative; transform-origin: 50% 1.15rem; filter: drop-shadow(0 16px 14px rgb(0 0 0 / 0.34)); }
+.sod .hang::before { content: ""; position: absolute; inset: 0 auto auto calc(50% - 0.75px); inline-size: 1.5px; block-size: calc(var(--string) - 1.6rem); background: var(--string-colour); }
+.sod .tag { position: relative; transform-origin: 50% 1.15rem; filter: drop-shadow(0 14px 12px rgb(0 45 80 / 0.24)); }
 .sod .rail[data-swinging] :is(.hang, .tag) { will-change: transform; }
 .sod .tag-card { display: flex; flex-direction: column; min-block-size: 150cqi; padding: 2.4rem 0.9rem 0.9rem; background: linear-gradient(#fff, #f3f3ee); color: var(--ink); clip-path: polygon(1.5rem 0, calc(100% - 1.5rem) 0, 100% 1.5rem, 100% 100%, 0 100%, 0 1.5rem); mask: radial-gradient(circle 5.5px at 50% 1.15rem, transparent 97%, #000); }
-.sod .tag-eye { position: absolute; inset: calc(1.15rem - 46px) auto auto calc(50% - 20px); inline-size: 40px; block-size: 60px; overflow: visible; fill: none; stroke: #e9e4d6; stroke-width: 1.5; }
+.sod .tag-eye { position: absolute; inset: calc(1.15rem - 46px) auto auto calc(50% - 20px); inline-size: 40px; block-size: 60px; overflow: visible; fill: none; stroke: var(--string-colour); stroke-width: 1.5; }
 .sod .tag-eye circle:first-child { stroke: #9aa7ac; stroke-width: 3; }
-.sod .tag-eye .knot { fill: #e9e4d6; }
+.sod .tag-eye .knot { fill: var(--string-colour); }
 .sod .tag-logo { flex: 1; min-block-size: 68cqi; display: grid; place-items: center; font: 600 1.25rem / 1.1 var(--font-serif); text-align: center; }
 /* Each mark is sized by eye, so a tall one and a long one look equally big. */
 .sod .tag-logo img { display: block; inline-size: auto; block-size: auto; max-inline-size: min(100%, var(--long, 118cqi)); max-block-size: var(--high, 46cqi); mix-blend-mode: multiply; }
@@ -207,13 +208,13 @@
 @media (max-width: 63.99rem) {
   .sod .rail { overflow-x: auto; scrollbar-width: none; }
   .sod .rail::-webkit-scrollbar { display: none; }
-  .sod .rail:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  .sod .rail:focus-visible { outline: 3px solid var(--deep); outline-offset: -3px; }
   .sod .rail ul { --in: 1.65rem; inline-size: max-content; grid-auto-columns: 5.9rem; padding-block-end: 2.5rem; }
   .sod .placed { padding-block-end: 1rem; }
 }
 
 /* ── School bar ────────────────────────────────────────────────────── */
-.sod .bar { position: sticky; inset-block-start: 0; z-index: 5; background: var(--ink); color: #fff; }
+.sod .bar { position: sticky; inset-block-start: 0; z-index: 5; background: var(--deep); color: #fff; }
 .sod .bar > div { display: flex; align-items: stretch; block-size: var(--bar); }
 .sod .bar a { display: flex; align-items: center; color: inherit; text-decoration: none; white-space: nowrap; }
 .sod .bar-name { padding-inline-end: 1.75rem; font: 700 1.25rem / 1 var(--font-serif); }
@@ -460,7 +461,7 @@
 .sod .points { display: grid; align-content: start; gap: 1.1rem; margin-block: 0.5rem; font-weight: 600; }
 .sod .points li { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); align-items: center; gap: 1.1rem; line-height: 1.4; text-wrap: balance; }
 .sod .whole { white-space: nowrap; }
-.sod .mark { --under: var(--ink); display: block; inline-size: 100%; block-size: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sod .mark { --under: var(--deep); display: block; inline-size: 100%; block-size: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .sod .mark .tone { fill: var(--tone); }
 .sod .mark .under { fill: var(--under); }
 .sod .mark .dot { fill: currentColor; stroke: none; }
@@ -480,7 +481,7 @@
 @keyframes sod-fill { from { fill-opacity: 0; } }
 
 /* 1. The runway: curtains across the whole width of the page, then one row of words. */
-.sod .ch-runway { background: var(--ink); color: #fff; }
+.sod .ch-runway { background: var(--deep); color: #fff; }
 .sod .ch-runway figure { block-size: clamp(18rem, min(50cqi, 72svh), 52rem); overflow: hidden; }
 .sod .ch-runway .ch-img { object-position: 50% 24%; }
 .sod .ch-runway .ch-body { padding: clamp(2.5rem, 4.5vw, 4.5rem) var(--edge) clamp(3.5rem, 5.5vw, 5.5rem); }
@@ -578,8 +579,8 @@
 }
 .sod .rooms[data-pinned] .rooms-pin { position: sticky; inset-block-start: var(--bar); align-content: center; block-size: calc(100svh - var(--bar)); padding-block: 1rem 5rem; }
 .sod .rooms[data-pinned] .rooms-view { overflow: clip; }
-.sod .viewer { inline-size: min(100vw - 2rem, 90rem); max-inline-size: none; max-block-size: none; margin: auto; padding: 0; border: 0; background: var(--ink); color: #fff; }
-.sod .viewer::backdrop { background: rgb(6 20 29 / 0.88); }
+.sod .viewer { inline-size: min(100vw - 2rem, 90rem); max-inline-size: none; max-block-size: none; margin: auto; padding: 0; border: 0; background: var(--deep); color: #fff; }
+.sod .viewer::backdrop { background: rgb(0 32 58 / 0.88); }
 .sod .viewer img { display: block; inline-size: 100%; block-size: min(76svh, 58rem); object-fit: contain; }
 .sod .viewer-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 0.75rem 0.75rem 1.25rem; }
 .sod .viewer-bar p { flex: 1; min-inline-size: 0; }
@@ -621,7 +622,7 @@
 
 /* ── News ──────────────────────────────────────────────────────────── */
 /* One event on show and the next three in line beside it. The places are worked out from the width, so each picture can travel from its place in the line to the front (reel.ts). */
-.sod .s-news { background: var(--ink); color: #fff; }
+.sod .s-news { background: var(--deep); color: #fff; }
 .sod .news header { margin-block-end: clamp(2rem, 3.5vw, 3.5rem); }
 .sod .news header .go { justify-self: start; }
 .sod .news-links { display: flex; flex-wrap: wrap; gap: .75rem 2rem; }
@@ -698,7 +699,7 @@
 
 /* ── Careers ───────────────────────────────────────────────────────── */
 /* The graduates walk past from edge to edge of the page too, each signed off with the label they work for. */
-.sod .s-careers { background: var(--ink); color: #fff; }
+.sod .s-careers { background: var(--deep); color: #fff; }
 .sod .careers header { margin-block-end: clamp(2rem, 3.5vw, 3.5rem); }
 .sod .walk { overflow-x: auto; scrollbar-width: none; }
 .sod .walk::-webkit-scrollbar { display: none; }
@@ -873,13 +874,13 @@
 .sod .closing-grid { display: grid; gap: 2.5rem; }
 .sod .closing h2 { font-size: clamp(3rem, 1.2rem + 6.2vw, 7.5rem); line-height: 0.92; letter-spacing: -0.045em; }
 .sod .closing-act { display: grid; gap: 2rem; justify-items: start; align-content: start; }
-.sod .closing .act-apply { min-block-size: 4.5rem; padding-inline: 2.5rem 2.1rem; background: var(--ink); box-shadow: none; color: #fff; font-size: 1.375rem; }
+.sod .closing .act-apply { min-block-size: 4.5rem; padding-inline: 2.5rem 2.1rem; background: var(--deep); box-shadow: none; color: #fff; font-size: 1.375rem; }
 .sod .closing .act-apply:hover { background: #fff; color: var(--ink); }
 @media (max-width: 22.49rem) { .sod .closing .act-apply { padding-inline: 1.5rem 1.25rem; } }
 .sod .closing-ways li { border-block-start: 1px solid var(--ink); }
 .sod .closing-ways li:last-child { border-block-end: 1px solid var(--ink); }
 .sod .closing-ways a { display: flex; align-items: center; gap: 1rem; min-block-size: 4.25rem; padding-block: 0.6rem; color: var(--ink); text-decoration: none; }
-.sod .closing-ways a:hover { background: var(--ink); color: #fff; padding-inline: 1rem; }
+.sod .closing-ways a:hover { background: var(--deep); color: #fff; padding-inline: 1rem; }
 .sod .closing-ways strong { display: block; font-size: var(--text-lead); line-height: 1.25; }
 @media (min-width: 64rem) { .sod .closing-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4rem 8.33%; } .sod .closing h2 { grid-column: 1 / -1; } }
 .sod .closing-tape { margin-block-start: var(--pad); overflow: hidden; border-block-start: 1px solid var(--ink); }
