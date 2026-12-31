@@ -1,0 +1,22 @@
+---
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Crumbs from "@/htm/Crumbs.astro";
+import { dean } from "@/htm/dean";
+import { DEAN, TEAM } from "@/htm/pages";
+import { address } from "@/htm/photos";
+import People from "@/htm/People.astro";
+import Shell from "@/htm/Shell.astro";
+import { team } from "@/htm/team";
+const about = [{ "@type": "ProfilePage", url: new URL(DEAN, Astro.site).href, mainEntity: { "@type": "Person", name: dean.name, jobTitle: "Dean", image: await address(dean.photo, Astro.site), worksFor: { "@id": `${new URL("/htm", Astro.site).href}#school` } } }];
+---
+<Shell title="Meet the dean" name="Meet the dean" path={DEAN} photo={dean.photo} about={about} description="Prof. (Dr.) M. P. Verma, Dean of the School of Hotel & Tourism Management, SGT University, Gurugram: over three decades in the hospitality industry, higher education and research.">
+  <header class="hti-top is-person"><div class="wrap-wide hti-top-in">
+    <div class="hti-top-t"><Crumbs /><h1>{dean.name}</h1><p class="hti-post">{dean.post}</p>
+      <dl class="hti-who"><div><dt>Work experience</dt><dd>{dean.experience}</dd></div><div><dt>Recent publications</dt><dd>{dean.publications}</dd></div><div><dt>Qualifications</dt><dd>{dean.qualification}</dd></div></dl>
+      <a class="ht-link" href={`mailto:${dean.email}`}><Icon name="mail" size={18} /> {dean.email}</a></div>
+    <figure class="hti-window is-portrait"><Picture src={dean.photo} alt={dean.name} widths={[320, 480, 800]} sizes="(min-width: 64rem) 24rem, 70vw" formats={["avif", "webp"]} loading="eager" fetchpriority="high" class="ht-cover hti-p-crown" /></figure>
+  </div></header>
+  <section class="ht-sec" aria-labelledby="from"><div class="wrap-wide hti-letter"><h2 id="from">{dean.lead}</h2><div>{dean.profile.map((t) => <p>{t}</p>)}</div></div></section>
+  <section class="ht-sec ht-linen" aria-labelledby="team"><div class="wrap-wide"><header class="ht-hd"><h2 id="team">The dean's team</h2><a class="ht-link" href={TEAM}>All teachers <Icon name="arrow-right" size={16} /></a></header><People items={team.slice(0, 5)} /></div></section>
+</Shell>

@@ -1,0 +1,20 @@
+---
+/** The school in the newspapers: the cuttings on its official "News" page. The papers are in Hindi, so each has a line in English. */
+import { Picture, getImage } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { NEWS, PRESS, story } from "@/htm/articles";
+import { photo, widths } from "@/htm/photos";
+import Shell from "@/htm/Shell.astro";
+import Top from "@/htm/Top.astro";
+const taste = story("tastepreneur");
+const groups = [
+  { title: "The Tastepreneur Grand Event", text: "Culinary experts and young entrepreneurs from across the country on one platform, at SGT University.", link: { label: "Read the story", href: taste.href }, cuts: [[5, "‘Tastepreneur Grand Event’: a special discussion on the fast-growing food and beverage sector"], [4, "The country's culinary experts and young entrepreneurs on one platform"], [6, "At SGT University, the country's culinary experts and young entrepreneurs on one platform"], [7, "The country's culinary experts and young entrepreneurs on one platform"]] },
+  { title: "Dr. Deeksha at the skill development camp for schoolgirls", text: "Talks to pupils of government girls' senior secondary schools near Sampla.", cuts: [[3, "‘More opportunities in hotel management courses too’, says Dr. Deeksha, in Kharawar"], [1, "‘Success comes with discipline’, in Ismaila"], [2, "‘Build your talent, there are many opportunities for employment’, in Kharawar"]] },
+] as { title: string; text: string; link?: { label: string; href: string }; cuts: [number, string][] }[];
+const cuts = await Promise.all(groups.map(async (g) => ({ ...g, cuts: await Promise.all(g.cuts.map(async ([n, say]) => { const src = photo(`press/clipping-${n}.jpg`); return { src, say, full: (await getImage({ src, format: "webp", quality: 86 })).src }; })) })));
+---
+<Shell title="In the press" name="In the press" path={PRESS} trail={[{ label: "News and events", href: NEWS }]} photo={photo("news/tastepreneur.webp")} description="Newspaper cuttings about the School of Hotel & Tourism Management, SGT University, Gurugram: the Tastepreneur Grand Event and Dr. Deeksha's talks to schoolgirls.">
+  <Top title="In the press" text="What the newspapers wrote about the school. The cuttings are in Hindi; open one to read it." trail={[{ label: "News and events", href: NEWS }]} />
+  {cuts.map((g, i) => <section class:list={["ht-sec", { "ht-linen": i % 2 }]}><div class="wrap-wide"><header class="ht-hd"><div><h2>{g.title}</h2><p class="hti-lead">{g.text}</p></div>{g.link && <a class="ht-link" href={g.link.href}>{g.link.label} <Icon name="arrow-right" size={16} /></a>}</header>
+    <ul class="hti-press" data-n={g.cuts.length}>{g.cuts.map((c) => <li><a href={c.full}><span><Picture src={c.src} alt={`Newspaper cutting in Hindi: ${c.say}`} widths={widths(c.src, [480, 900])} sizes="(min-width: 64rem) 38rem, 92vw" formats={["avif", "webp"]} loading="lazy" /></span><b lang="en">{c.say}</b></a></li>)}</ul></div></section>)}
+</Shell>

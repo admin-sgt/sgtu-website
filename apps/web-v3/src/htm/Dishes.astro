@@ -1,0 +1,8 @@
+---
+/** Programmes side by side, each under its cloche. */
+import Dish from "./Dish.astro";
+import type { programmePages } from "./programmes";
+type Props = { items: typeof programmePages };
+const at: Record<string, string> = { bhm: "ht-p-top", mhm: "hti-p-start", phd: "hti-p-first", barista: "hti-p-last" };
+---
+<ul class="hti-dishes">{Astro.props.items.map((p) => <li><a href={p.href}><Dish src={p.cover} at={at[p.id]} sizes="(min-width: 64rem) 26rem, 88vw" /><b>{p.name}</b><span>{p.duration}</span></a></li>)}</ul>

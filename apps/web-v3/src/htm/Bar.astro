@@ -1,0 +1,22 @@
+---
+/** The same bar as on the school's page. There it lists the parts of the page, here the school's pages. */
+import Icon from "@/components/Icon.astro";
+import { site } from "@/data/site";
+import { DEAN, FAQ, LABS, NEWS, PLACEMENTS, PRESS, PROGRAMMES, RESEARCH, TEAM } from "./pages";
+import { labs } from "./labs";
+type Props = { path: string };
+const { path } = Astro.props;
+const items: { label: string; href: string; of?: string[] }[] = [
+  { label: "Programmes", href: PROGRAMMES }, { label: "About", href: TEAM, of: ["/htm/professors"] }, { label: "Dean", href: DEAN }, { label: "Labs", href: LABS, of: labs.map((l) => l.href) },
+  { label: "Placements", href: PLACEMENTS }, { label: "Research", href: RESEARCH }, { label: "News", href: NEWS, of: [PRESS] }, { label: "FAQs", href: FAQ },
+];
+/* "page" for this page's own entry, "true" for the one it belongs to */
+const current = (i: (typeof items)[number]) => (path === i.href ? "page" : [i.href, ...(i.of ?? [])].some((p) => path === p || path.startsWith(`${p}/`)) ? "true" : undefined);
+---
+<nav class="ht-bar" aria-label="School of Hotel & Tourism Management">
+  <div class="wrap-wide ht-bar-in">
+    <a class="ht-bar-brand" href="/htm">Hotel &amp; Tourism</a>
+    <ol class="ht-bar-list"><li class="hti-bar-home"><a href="/htm">Home</a></li>{items.map((i) => <li><a href={i.href} class:list={{ "is-current": current(i) }} aria-current={current(i)}>{i.label}</a></li>)}</ol>
+    <a class="ht-bar-apply" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={16} /></a>
+  </div>
+</nav>

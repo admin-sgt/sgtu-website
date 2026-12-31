@@ -1,0 +1,275 @@
+{
+ "star": [
+  {
+   "name": "Mr. Jatin",
+   "photo": "placements/jatin.webp",
+   "at": "L'Auberge du Choucas",
+   "country": "France"
+  },
+  {
+   "name": "Mr. John Karula",
+   "photo": "placements/john-karula.webp",
+   "at": "JW Marriott Marquis",
+   "country": "Dubai (UAE)"
+  },
+  {
+   "name": "Mr. Sparsh Bhatti",
+   "photo": "placements/sparsh-bhatti.webp",
+   "at": "Auberge du Bon Laboureur",
+   "country": "France"
+  },
+  {
+   "name": "Mr. Jaspreet Singh Devgun",
+   "photo": "placements/jaspreet-singh.jpg",
+   "at": "Founder of 13 Studio & 13 Kitchen, his YouTube channel and production studio",
+   "country": "India"
+  },
+  {
+   "name": "Mr. Nimish Manchanda",
+   "photo": "placements/nimish-manchanda.jpg",
+   "at": "JW Marriott, Aerocity",
+   "country": "New Delhi, India"
+  },
+  {
+   "name": "Akash Singh",
+   "photo": "placements/akash.jpg",
+   "at": "IndiGo Airlines",
+   "country": "India"
+  },
+  {
+   "name": "Shekhar Soni",
+   "photo": "placements/shekhar.webp",
+   "at": "MSC Cruise Line",
+   "country": "Switzerland"
+  },
+  {
+   "name": "Rishabh",
+   "photo": "placements/risabh.jpg",
+   "at": "Novotel, Jodhpur ITI Circle",
+   "country": "India"
+  }
+ ],
+ "india": [
+  {
+   "name": "Shreya Tanwar",
+   "photo": "placements/shreya.webp",
+   "at": "Praxis Service Pvt. Ltd."
+  },
+  {
+   "name": "Ankit Goswami",
+   "photo": "placements/ankit.webp",
+   "at": "Holiday Inn, Sector 90, Gurugram"
+  },
+  {
+   "name": "Vaibhav Verma",
+   "photo": "placements/vaibhav.webp",
+   "at": "Grand Hyatt Gurugram"
+  },
+  {
+   "name": "Monalisa Ghosh",
+   "photo": "placements/monalisa.webp",
+   "at": "The Oberoi Udayvillas"
+  },
+  {
+   "name": "Ms. Monika",
+   "photo": "placements/monika.jpg",
+   "at": "Praxis Service Pvt. Ltd."
+  },
+  {
+   "name": "Luching Lukeram",
+   "photo": "placements/luching.jpg",
+   "at": "Buza Foods"
+  }
+ ],
+ "kuwait": [
+  {
+   "name": "Mr. Harsh Kumar",
+   "photo": "placements/harsh-kumar.png",
+   "at": "Al Hajery"
+  },
+  {
+   "name": "Ms. Fairly Biswas",
+   "photo": "placements/biswas.png",
+   "at": "Millennium Central Downtown Hotel"
+  },
+  {
+   "name": "Ms. Taniya Gahlot",
+   "at": "Al Hajery"
+  },
+  {
+   "name": "Ms. Chhaya Singh",
+   "photo": "placements/chhaya-singh.png",
+   "at": "Holiday Inn"
+  },
+  {
+   "name": "Ms. Prerna Yadav",
+   "photo": "placements/prerna-yadav.png",
+   "at": "Millennium Central Downtown Hotel"
+  },
+  {
+   "name": "Mr. Sushant Tickoo",
+   "at": "Gourmania International"
+  },
+  {
+   "name": "Mr. Ashish Kumar Singh",
+   "photo": "placements/aashish-kumar-singh.png",
+   "at": "Al Hajery"
+  },
+  {
+   "name": "Mr. Akash Sehrawat",
+   "photo": "placements/akash-sehrawat.png",
+   "at": "IHG"
+  }
+ ],
+ "france": [
+  {
+   "name": "Mr. Kartik Aggarwal",
+   "photo": "placements/kartik-aggarwal.webp",
+   "at": "L'Aubergade"
+  },
+  {
+   "name": "Mr. Ravi Kharb",
+   "photo": "placements/ravi-kharb.webp",
+   "at": "Hôtel Les Bories, Gordes"
+  },
+  {
+   "name": "Mr. Jai Kumar",
+   "photo": "placements/jai-kumar.webp",
+   "at": "L'Auberge du Choucas"
+  },
+  {
+   "name": "Mr. Jatin",
+   "photo": "placements/jatin.webp",
+   "at": "L'Auberge du Choucas"
+  },
+  {
+   "name": "Mr. Lucky Lakra",
+   "photo": "placements/lucky-lakra.webp",
+   "at": "L'Auberge du Choucas"
+  },
+  {
+   "name": "Mr. Rahul Sharma",
+   "photo": "placements/rahul-sharma.webp",
+   "at": "Château de Chailly (SAS Chailly Resort)"
+  },
+  {
+   "name": "Mr. Ashish Raj",
+   "photo": "placements/ashish-raj.webp",
+   "at": "Du Côté des Olivades"
+  },
+  {
+   "name": "Mr. Pravesh Yadav",
+   "photo": "placements/pravesh-yadav.webp",
+   "at": "Les Frères Ibarboure"
+  },
+  {
+   "name": "Mr. Mohit Choudhary",
+   "photo": "placements/mohit-choudhary.webp",
+   "at": "Château de Chailly (SAS Chailly Resort)"
+  },
+  {
+   "name": "Mr. Sparsh Bhatti",
+   "photo": "placements/sparsh-bhatti.webp",
+   "at": "Auberge du Bon Laboureur"
+  },
+  {
+   "name": "Mr. Rohit Rana",
+   "photo": "placements/rohit-rana.webp",
+   "at": "Auberge du Bon Laboureur"
+  },
+  {
+   "name": "Mr. Abhishek Barua",
+   "photo": "placements/abhishek-barua.webp",
+   "at": "L'Aubergade Michel Trama"
+  },
+  {
+   "name": "Mr. Deepak Pandey",
+   "photo": "placements/deepak-pandey.webp",
+   "at": "L'Aubergade Michel Trama"
+  },
+  {
+   "name": "Mr. Karan Sharma",
+   "photo": "placements/karan-sharma.webp",
+   "at": "SAS Chailly Resort"
+  },
+  {
+   "name": "Mr. Rahul Tokas",
+   "photo": "placements/rahul-tokas.webp",
+   "at": "SAS Chailly Resort"
+  },
+  {
+   "name": "Mr. Sunny",
+   "photo": "placements/sunny.webp",
+   "at": "Hôtel Les Glycines"
+  },
+  {
+   "name": "Mr. Sachin",
+   "photo": "placements/sachin.webp",
+   "at": "Hôtel Les Glycines"
+  },
+  {
+   "name": "Mr. Vinayak Rao",
+   "photo": "placements/vinayak-rao.webp",
+   "at": "Domaine de la Klauss"
+  },
+  {
+   "name": "Ms. Nishita",
+   "photo": "placements/nishita.webp",
+   "at": "Coussau et Fils"
+  },
+  {
+   "name": "Mr. Aadil Shah",
+   "photo": "placements/aadil-shah.webp",
+   "at": "Coussau et Fils"
+  },
+  {
+   "name": "Mr. Akshit Bhadana",
+   "photo": "placements/akshit-bhadana.webp",
+   "at": "Domaine de la Klauss"
+  }
+ ],
+ "dubai": [
+  {
+   "name": "Mr. Deven Singh",
+   "photo": "placements/deven-singh.webp",
+   "at": "JW Marriott Marquis"
+  },
+  {
+   "name": "Mr. Puneet Sharma",
+   "photo": "placements/puneet-sharma.webp",
+   "at": "JW Marriott Marquis"
+  },
+  {
+   "name": "Mr. Rachit Sharma",
+   "photo": "placements/rachit-sharma.webp",
+   "at": "JW Marriott Marquis"
+  },
+  {
+   "name": "Mr. John Karula",
+   "photo": "placements/john-karula.webp",
+   "at": "JW Marriott Marquis"
+  },
+  {
+   "name": "Ms. Laxita Yadav",
+   "photo": "placements/laxita-yadav.webp",
+   "at": "The Bristol Hotel"
+  },
+  {
+   "name": "Mr. Akash Ashu Lamsal",
+   "photo": "placements/akash-ashu-lamsal.webp",
+   "at": "The Bristol Hotel"
+  }
+ ],
+ "usa": [
+  {
+   "name": "Mr. Divyansh Hooda",
+   "photo": "placements/divyansh-hooda.webp",
+   "at": "The Ritz-Carlton, California"
+  },
+  {
+   "name": "Mr. Rishabh",
+   "photo": "placements/rishabh-usa.webp",
+   "at": "The Ritz-Carlton, California"
+  }
+ ]
+}
