@@ -1,0 +1,13 @@
+/* School of Humanities, Social Sciences & Liberal Arts: the colours of an illuminated manuscript and the typeface,
+   for the school's home page (.hl) and its inner pages (.hi). */
+@font-face { font-family: "Alegreya HSLA"; src: url("../media/hsla/fonts/alegreya.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+:is(.hl, .hi) {
+  --lapis: #233f97; --lapis-2: #1a3079;  /* identity */
+  --madder: #a32746;                     /* complement */
+  --night: #0a1030; --night-2: #141d4d;
+  --paper: #ffffff; --mist: #eff2f9; --leaf: #fbf7ec;
+  --act: #ff6a3f; --act-2: #ff8a66;      /* the one action */
+  --gold: #d9b767;
+  --ink: #161a33; --ink-2: #4b5170;
+  --h: "Alegreya HSLA", Georgia, serif;
+}

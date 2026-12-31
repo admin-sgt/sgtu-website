@@ -1,0 +1,24 @@
+---
+import Icon from "@/components/Icon.astro";
+import Faces from "@/hsla/Faces.astro";
+import Shell from "@/hsla/Shell.astro";
+import Top from "@/hsla/Top.astro";
+import { departments as groups, lifePhoto } from "@/hsla/content";
+import { centre, departments } from "@/hsla/departments";
+import { ABOUT, DEAN } from "@/hsla/pages";
+const photo = { src: lifePhoto("classroom-pair.jpg"), alt: "Two students listening and taking notes in a full classroom" };
+const page = (id: string) => (id === "cfl" ? centre.href : departments.find((d) => d.id === id)!.href);
+---
+<Shell title="About and teachers" name="About and teachers" path={ABOUT} photo={photo.src} description="About the School of Humanities, Social Sciences & Liberal Arts at SGT University, Gurugram: its vision and mission, and all its teachers by department, with their posts.">
+  <Top title="About the school" photo={photo} text="The programmes develop critical thinking, analytical reasoning, and effective communication, preparing students for careers in media, education, research, public policy, and creative industries.">
+    <p>Experiential learning, research initiatives, industry collaborations, and cultural immersion bridge academia with real-world impact.</p>
+    <p class="hi-row"><a class="hi-btn" href="#teachers">Meet the teachers</a><a class="hi-link" href={DEAN}>Message from the Dean <Icon name="arrow-right" size={16} /></a></p>
+  </Top>
+  <div class="hi-sec"><div class="wrap-wide hi-pair hi-creed">
+    <section><h2>Vision</h2><p>To be a leading center of excellence in humanities, social sciences, and liberal arts, shaping future leaders, scholars, and innovators who drive meaningful change in society.</p></section>
+    <section><h2>Mission</h2><p>To cultivate critical thinkers, ethical leaders, and socially responsible professionals through interdisciplinary education and research.</p></section>
+  </div></div>
+  <div id="teachers">
+    {groups.map((g, i) => <section class:list={["hi-sec", { "hi-mist": i % 2 === 0 }]} aria-labelledby={`${g.id}-t`}><div class="wrap-wide"><div class="hi-hd"><h2 id={`${g.id}-t`}>{g.name}</h2><a class="hi-link" href={page(g.id)}>{g.id === "cfl" ? "About the centre" : "About the department"} <Icon name="arrow-right" size={16} /></a></div><Faces people={g.people} /></div></section>)}
+  </div>
+</Shell>

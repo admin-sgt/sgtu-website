@@ -1,0 +1,17 @@
+---
+import Faces from "@/hsla/Faces.astro";
+import Shell from "@/hsla/Shell.astro";
+import Top from "@/hsla/Top.astro";
+import { centre as c } from "@/hsla/departments";
+import { DEPARTMENTS } from "@/hsla/pages";
+const trail = [{ label: "Departments", href: DEPARTMENTS }];
+---
+<Shell title="Centre for Foreign Languages" name="Centre for Foreign Languages" path={c.href} trail={trail} photo={c.photo} description="The Centre for Foreign Languages at SGT University, Gurugram: German and French as multidisciplinary courses for undergraduates, and certificate and diploma courses to come.">
+  <Top title="Centre for Foreign Languages" trail={trail} photo={{ src: c.photo2.src, alt: c.photo2.alt }} cloth={4}><p>{c.about}</p></Top>
+  <div class="hi-sec"><div class="wrap-wide hi-pair hi-creed"><section><h2>Mission</h2><p>{c.mission}</p></section><section><h2>Vision</h2><p>{c.vision}</p></section></div></div>
+  <div class="hi-sec hi-night"><div class="wrap-wide hi-pair">
+    <section><h2>Languages offered now</h2><dl class="hi-terms"><div><dt>German and French</dt><dd>As Multidisciplinary Courses (MDC), for undergraduates only</dd></div><div><dt>Credits</dt><dd>3 per semester</dd></div></dl></section>
+    <section><h2>Coming soon, 2026 onwards</h2><ul class="hi-list">{c.soon.map((x) => <li>{x}</li>)}</ul></section>
+  </div></div>
+  <section class="hi-sec" id="teachers" aria-labelledby="te-t"><div class="wrap-wide"><h2 id="te-t">Teachers</h2><Faces people={c.people} /></div></section>
+</Shell>

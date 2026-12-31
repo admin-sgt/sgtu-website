@@ -1,0 +1,23 @@
+---
+import Icon from "@/components/Icon.astro";
+import Shell from "@/hsla/Shell.astro";
+import Top from "@/hsla/Top.astro";
+import Volumes from "@/hsla/Volumes.astro";
+import { progPhoto } from "@/hsla/content";
+import { PROGRAMMES } from "@/hsla/pages";
+import { levels, programmes } from "@/hsla/programmes";
+import { live } from "@/data/site";
+const photo = { src: progPhoto("economics.jpg"), alt: "Students writing at a long table as a teacher speaks" };
+const shelves = levels.map((l) => ({ level: l, items: programmes.filter((p) => p.level === l) }));
+const [ug, pg, ...rest] = shelves;
+---
+<Shell title="Programmes" name="Programmes" path={PROGRAMMES} photo={photo.src} description="All eleven programmes of the School of Humanities, Social Sciences & Liberal Arts, SGT University, Gurugram: B.A. (Hons.), M.A., Public Policy, Ph.D. English and a certificate in psephology, with fees and duration.">
+  <Top title="Programmes" photo={photo} cloth={0} text="B.A. (Hons.) in six disciplines, three master’s programmes, a Ph.D. in English and an online certificate in the study of elections.">
+    <nav class="hi-row" aria-label="Levels">{shelves.map((s) => <a class="hi-btn hi-btn-line" href={`#${s.level.toLowerCase()}`}>{s.level === "Research" ? "Ph.D." : s.level}</a>)}</nav>
+  </Top>
+  <section class="hi-sec" id="undergraduate" aria-labelledby="ug-t"><div class="wrap-wide"><h2 id="ug-t">Undergraduate</h2><p class="hi-under">Three years for a Bachelor’s degree, or four for Honours with Research, under the National Education Policy 2020.</p><Volumes items={ug.items} /></div></section>
+  <section class="hi-sec hi-mist" id="postgraduate" aria-labelledby="pg-t"><div class="wrap-wide"><h2 id="pg-t">Postgraduate</h2><Volumes items={pg.items} /></div></section>
+  <div class="hi-sec"><div class="wrap-wide hi-pair">{rest.map((s) => <section id={s.level.toLowerCase()} aria-labelledby={`${s.level}-t`}><h2 id={`${s.level}-t`}>{s.level === "Research" ? "Ph.D." : s.level}</h2><Volumes items={s.items} /></section>)}
+    <section aria-labelledby="aid-t" class="hi-aid"><h2 id="aid-t">Scholarships</h2><dl class="hi-terms"><div><dt>Undergraduates</dt><dd>Up to 100% merit-based, on 10+2 marks, CUET percentile or sports achievements</dd></div><div><dt>M.A. English and Public Policy</dt><dd>100% of the tuition fee for marks of 90% and above, 50% for 80% and above, 25% for 70% and above</dd></div><div><dt>Alumni of SGT University</dt><dd>20% of the tuition fee for marks above 60% and below 70%, in the same two programmes</dd></div><div><dt>South Asian Studies</dt><dd>40% of the tuition fee for eligible students, on an individual basis</dd></div></dl><a class="hi-link" href={live("/about/docs/scholarship-policy-2026-27-I.pdf")}>Scholarship policy 2026-27 (PDF) <Icon name="arrow-up-right" size={16} /></a></section>
+  </div></div>
+</Shell>

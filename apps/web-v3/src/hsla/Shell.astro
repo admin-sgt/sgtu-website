@@ -1,0 +1,35 @@
+---
+/** Every page of the school below its home page: the university's layout, the school's bar and the closing contact section. */
+import type { ImageMetadata } from "astro";
+import Base from "@/layouts/Base.astro";
+import "@/styles/school-hsla-tokens.css";
+import "@/styles/school-hsla-pages.css";
+import Bar from "./Bar.astro";
+import Contact from "./Contact.astro";
+import PageSeo from "./PageSeo.astro";
+import { HOME, SCHOOL } from "./pages";
+
+type Link = { label: string; href: string };
+type Props = {
+  title: string; description: string; path: string;
+  /** Pages between the school's home page and this one. */
+  trail?: Link[];
+  /** This page's name in the breadcrumbs of search results, and the picture of its link preview. */
+  name: string; photo: ImageMetadata; about?: Record<string, unknown>[];
+  /** The programme the letter at the foot of the page asks about. */
+  asks?: string;
+};
+const { title, description, path, trail = [], name, photo, about = [], asks } = Astro.props;
+/** A long title, such as a story's, stands alone. */
+const full = title.length > 45 ? title : `${title}, Humanities`;
+---
+{/* Not passed to search engines yet: add `index` here when the school's pages go live. */}
+<Base title={full} description={description} path={path}>
+  <PageSeo slot="head" path={path} crumbs={[{ label: SCHOOL, href: HOME }, ...trail]} name={name} photo={photo} about={about} />
+  <div class="hi">
+    <Bar path={path} />
+    <slot />
+    <Contact asks={asks} />
+  </div>
+</Base>
+<script>import "@/hsla/inner";</script>

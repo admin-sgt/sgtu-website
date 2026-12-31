@@ -1,0 +1,16 @@
+---
+/** The home page's sticky bar. There it lists the parts of the page; here, the school's pages. */
+import Icon from "@/components/Icon.astro";
+import { site } from "@/data/site";
+import { HOME, pages } from "./pages";
+type Props = { path: string };
+const { path } = Astro.props;
+const items = pages.map((p) => ({ ...p, current: path === p.href ? ("page" as const) : path.startsWith(`${p.href}/`) || (p.of && (path === p.of || path.startsWith(`${p.of}/`))) ? ("true" as const) : undefined }));
+---
+<nav class="hi-bar" aria-label="School pages">
+  <div class="wrap-wide hi-bar-in">
+    <a class="hi-bar-brand" href={HOME} aria-label="Humanities, the school’s home page">Humanities</a>
+    <ul>{items.map((i) => <li><a href={i.href} aria-current={i.current}>{i.label}</a></li>)}</ul>
+    <a class="hi-bar-apply" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={16} /></a>
+  </div>
+</nav>

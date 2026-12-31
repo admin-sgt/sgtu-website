@@ -1,0 +1,13 @@
+---
+/** A programme's eligibility, and its fee and scholarships. */
+import Icon from "@/components/Icon.astro";
+import { live } from "@/data/site";
+import type { Programme } from "./programmes";
+type Props = { p: Programme; part?: "all" | "eligibility" | "fee" };
+const { p, part } = Astro.props;
+---
+{part !== "fee" && <section aria-labelledby="elig-t"><h2 id="elig-t">Eligibility</h2><dl class="hi-terms">{p.eligibility.map(([t, d]) => <div>{t && <dt>{t}</dt>}<dd>{d}</dd></div>)}</dl></section>}
+{part !== "eligibility" && <section aria-labelledby="fee-t"><h2 id="fee-t">Fee and scholarships</h2>
+  <dl class="hi-terms"><div><dt>Fee</dt><dd>{p.fee}</dd></div>{p.scholarships.map(([t, d]) => <div>{t && <dt>{t}</dt>}<dd>{d}</dd></div>)}</dl>
+  {p.scholarships.length > 0 && <a class="hi-link" href={live("/about/docs/scholarship-policy-2026-27-I.pdf")}>Scholarship policy 2026-27 (PDF) <Icon name="arrow-up-right" size={16} /></a>}
+</section>}

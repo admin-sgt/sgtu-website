@@ -1,0 +1,23 @@
+---
+/** Programmes as bound books: cloth boards with a photograph let into them. The cover lifts off the pages when pointed at. */
+import { Picture } from "astro:assets";
+import type { Programme } from "./programmes";
+type Props = { items: Programme[]; level?: 2 | 3 };
+const { items, level = 3 } = Astro.props;
+const H = `h${level}` as "h2" | "h3";
+---
+<ul class="hi-vols">
+  {items.map((p) => (
+    <li>
+      <a class="hi-vol" href={p.href} data-cloth={p.cloth}>
+        <span class="hi-pages">
+          <span class="hi-board">
+            <Picture src={p.photo} alt="" widths={[320, 520, 760]} sizes="(min-width: 64rem) 20rem, 44vw" formats={["avif", "webp"]} loading="lazy" />
+            <H>{p.name}</H>
+          </span>
+        </span>
+        <span class="hi-vol-f"><b>{p.duration}</b>{p.fee}</span>
+      </a>
+    </li>
+  ))}
+</ul>

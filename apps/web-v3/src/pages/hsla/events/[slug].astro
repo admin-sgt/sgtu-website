@@ -1,0 +1,28 @@
+---
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Shell from "@/hsla/Shell.astro";
+import Stories from "@/hsla/Stories.astro";
+import Top from "@/hsla/Top.astro";
+import { stories, type Story } from "@/hsla/articles";
+import { HOME, NEWS } from "@/hsla/pages";
+export const getStaticPaths = () => stories.map((s, i) => ({ params: { slug: s.slug }, props: { s, newer: stories[i - 1], older: stories[i + 1] } }));
+const { s, newer, older } = Astro.props as { s: Story; newer?: Story; older?: Story };
+const trail = [{ label: "News and events", href: NEWS }], [lead, ...more] = s.photos;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const about = [{ "@type": "NewsArticle", headline: s.title, datePublished: s.published, url: abs(s.href), image: abs(lead.src.src), publisher: { "@id": `${abs(HOME)}#school` } }];
+const cut = s.text[0].length > 155 ? `${s.text[0].slice(0, 155).replace(/\s+\S*$/, "")}…` : s.text[0];
+const near = [newer && { s: newer, l: "Newer story" }, older && { s: older, l: "Older story" }].filter((x) => !!x);
+/* the newest and the oldest have a neighbour on one side only */
+if (near.length === 1) near.push({ s: stories.find((x) => x !== s && x !== near[0].s)!, l: "Another story" });
+---
+<Shell title={s.title} name={s.title} description={cut} path={s.href} trail={trail} photo={lead.src} about={about}>
+  <article>
+    <Top title={s.title} trail={trail} photo={lead} cloth={stories.indexOf(s)}><p class="hi-lead"><time datetime={s.held}>{s.date}</time></p></Top>
+    <div class="hi-sec"><div class="wrap-wide">
+      <div class:list={["hi-story", { "is-short": s.text.length < 2 }]}>{s.text.map((t, i) => <p class:list={[{ "hi-initial": i === 0 }]}>{t}</p>)}</div>
+      {more.length > 0 && <div class="hi-strip">{more.map((m) => <Picture src={m.src} alt={m.alt} widths={[500, 900, 1300].filter((w) => w <= m.src.width)} sizes="(min-width: 64rem) 40vw, 92vw" formats={["avif", "webp"]} loading="lazy" class={m.src.width / m.src.height > 1.7 ? "is-wide" : undefined} />)}</div>}
+    </div></div>
+  </article>
+  <nav class="hi-sec hi-mist" aria-labelledby="near-t"><div class="wrap-wide"><div class="hi-hd"><h2 id="near-t">More stories</h2><a class="hi-link" href={NEWS}>All news and events <Icon name="arrow-right" size={16} /></a></div><Stories items={near.map((x) => x.s)} labels={near.map((x) => x.l)} /></div></nav>
+</Shell>

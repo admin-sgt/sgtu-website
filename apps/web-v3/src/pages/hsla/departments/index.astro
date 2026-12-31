@@ -1,0 +1,24 @@
+---
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Shell from "@/hsla/Shell.astro";
+import Top from "@/hsla/Top.astro";
+import { progPhoto } from "@/hsla/content";
+import { centre, departments } from "@/hsla/departments";
+import { DEPARTMENTS } from "@/hsla/pages";
+const photo = { src: progPhoto("international-relations.jpg"), alt: "Four students at a table with their laptops" };
+const all = [...departments, centre];
+---
+<Shell title="Departments" name="Departments" path={DEPARTMENTS} photo={photo.src} description="The departments of the School of Humanities, Social Sciences & Liberal Arts, SGT University: English and Humanities, Liberal Studies and Social Sciences, and the Centre for Foreign Languages.">
+  <Top title="Departments" photo={photo} cloth={1} text="Two departments and a language centre teach the school’s programmes.">
+    <ul class="hi-list">{all.map((d) => <li><a class="hi-link" href={d.href}>{d.name}</a></li>)}</ul>
+  </Top>
+  <div class="hi-sec"><div class="wrap-wide hi-depts">
+    {all.map((d) => (
+      <section aria-labelledby={`${d.id}-t`}>
+        <a href={d.href} tabindex="-1" aria-hidden="true"><Picture src={d.photo} alt="" widths={[500, 900, 1300].filter((w) => w <= d.photo.width)} sizes="(min-width: 64rem) 48vw, 92vw" formats={["avif", "webp"]} loading="lazy" /></a>
+        <div><h2 id={`${d.id}-t`}>{d.name}</h2><p>{d.does}</p><ul class="hi-list">{d.points.map((x) => <li>{x}</li>)}</ul><p><b>{d.people[0].name}</b> heads {d.id === "cfl" ? "the centre" : `the department of ${d.people.length} teachers`}.</p><a class="hi-btn" href={d.href}>{d.id === "cfl" ? "About the centre" : "About the department"} <Icon name="arrow-right" size={18} /></a></div>
+      </section>
+    ))}
+  </div></div>
+</Shell>
