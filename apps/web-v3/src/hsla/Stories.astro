@@ -1,0 +1,8 @@
+---
+/** Stories as a row of photographs with their titles and dates. */
+import { Picture } from "astro:assets";
+import type { Story } from "./articles";
+type Props = { items: Story[]; labels?: string[] };
+const { items, labels = [] } = Astro.props;
+---
+<ul class="hi-stories">{items.map((s, i) => <li class:list={[{ "is-wide": s.photos[0].src.width / s.photos[0].src.height > 1.7 }]}><a href={s.href}><span><Picture src={s.photos[0].src} alt="" widths={[420, 760, 1100].filter((w) => w < s.photos[0].src.width)} sizes="(min-width: 64rem) 42vw, 92vw" formats={["avif", "webp"]} loading="lazy" /></span>{labels[i] && <em>{labels[i]}</em>}<b>{s.title}</b><time datetime={s.held}>{s.date}</time></a></li>)}</ul>

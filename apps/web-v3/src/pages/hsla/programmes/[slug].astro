@@ -1,0 +1,57 @@
+---
+import Icon from "@/components/Icon.astro";
+import Shell from "@/hsla/Shell.astro";
+import Terms from "@/hsla/Terms.astro";
+import Top from "@/hsla/Top.astro";
+import Volumes from "@/hsla/Volumes.astro";
+import { HOME, PROGRAMMES } from "@/hsla/pages";
+import { departments } from "@/hsla/departments";
+import { programmes, related } from "@/hsla/programmes";
+import { live, site } from "@/data/site";
+import { session, steps } from "@/data/admission-open";
+export const getStaticPaths = () => programmes.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const trail = [{ label: "Programmes", href: PROGRAMMES }], dept = departments.find((d) => d.id === p.dept);
+const abs = (path: string) => new URL(path, Astro.site).href;
+const about = [{ "@type": "Course", name: p.name, description: p.about[0], url: abs(p.href), provider: { "@id": `${abs(HOME)}#school` } }];
+/* eligibility and fee go under the overview, under the subjects, or one under each: whichever leaves the two columns nearest in height */
+const lines = (t = "", w = 80) => Math.ceil(t.length / w), terms = (l: string[][]) => 4 + l.reduce((n, [t, d]) => n + (t ? 1.4 : 0.4) + lines(d), 0);
+const over = 3 + p.about.reduce((n, t) => n + lines(t) + 0.6, 0), elig = terms(p.eligibility), fee = terms(p.scholarships) + 2;
+const study = 4 + p.study.reduce((n, b) => n + (b.h ? 1.6 : 0) + lines(b.p, 62) + 0.6 + (b.ul ? (b.ul.join("").length / b.ul.length > 34 ? b.ul.length * 1.2 : Math.ceil(b.ul.length / 2) * 1.4) : 0), 0);
+const [left, right] = ([[over + elig + fee, study, "all", null], [over, study + elig + fee, null, "all"], [over + elig, study + fee, "eligibility", "fee"], [over + fee, study + elig, "fee", "eligibility"]] as const)
+  .toSorted((a, b) => Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1]))[0].slice(2) as ("all" | "eligibility" | "fee" | null)[];
+const facts = [["Duration", p.duration], ["Fee", p.fee], ["Mode", `${p.mode}, ${p.study_mode.toLowerCase()}`]];
+const careers = [...p.careers].sort((a, b) => a.localeCompare(b));
+/* the words before a colon name the thing */
+const named = (t: string) => { const m = t.match(/^([^.:]{3,46}):\s+(.+)$/); return m ? [m[1], m[2]] : ["", t]; };
+const seen = (t: string) => t.replace(/^\w/, (x) => x.toUpperCase());
+---
+<Shell title={p.short === "Psephology" ? "Certificate in Psephology" : p.name} name={p.name} path={p.href} trail={trail} photo={p.photo} about={about} asks={p.short}
+  description={`${p.name} at SGT University, Gurugram. Duration: ${p.duration}. Fee: ${p.fee}. Eligibility, subjects, outcomes, careers, scholarships and questions answered.`}>
+  <article>
+    <Top title={p.name} trail={trail} photo={{ src: p.photo, alt: p.alt }} cloth={p.cloth}>
+      <dl class="hi-facts hi-facts-text">{facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <p class="hi-row"><a class="hi-btn" href={site.applyUrl}>Apply for {session} <Icon name="arrow-right" size={18} /></a>{p.structure && <a class="hi-link" href={p.structure}>Programme structure (PDF) <Icon name="arrow-up-right" size={16} /></a>}</p>
+    </Top>
+
+    <div class="hi-sec"><div class="wrap-wide hi-read">
+      <div class="hi-column"><section class="hi-text" aria-labelledby="over-t"><h2 id="over-t">Overview</h2>{p.about.map((b, i) => <p class:list={[{ "hi-initial": i === 0 }]}>{b}</p>)}{dept && <a class="hi-link" href={dept.href}>{dept.name} <Icon name="arrow-right" size={16} /></a>}</section>{left && <Terms p={p} part={left} />}</div>
+      <div class="hi-column"><section class="hi-contents" aria-labelledby="study-t"><h2 id="study-t">What you study</h2>
+        {p.study.map((b) => b.h ? <h3>{b.h.replace(/sociology$/, "Sociology")}</h3> : b.ul ? <ul class:list={[{ "is-long": b.ul.some((x) => x.length > 60) }]}>{b.ul.map((x) => { const [n, t] = named(x); return <li>{n && <b>{n}. </b>}{n ? seen(t) : t}</li>; })}</ul> : (() => { const [n, t] = named(b.p!); return <p>{n && <b>{n}. </b>}{n ? seen(t) : t}</p>; })())}
+      </section>{right && <Terms p={p} part={right} />}</div>
+    </div></div>
+
+    <section class="hi-sec" aria-labelledby="out-t"><div class="wrap-wide"><h2 id="out-t">What graduates can do</h2><ul class="hi-outcomes">{p.outcomes.map((o) => <li>{seen(o)}</li>)}</ul></div></section>
+
+    <section class="hi-sec hi-night" aria-labelledby="car-t"><div class="wrap-wide hi-careers"><h2 id="car-t">Careers, from A to Z</h2><ul>{careers.map((c) => <li>{c}</li>)}</ul></div></section>
+
+    <section class="hi-sec" aria-labelledby="how-t"><div class="wrap-wide"><div class="hi-hd"><h2 id="how-t">How to apply</h2><a class="hi-link" href={live("/admissions/admission-procedure.html")}>Admission procedure <Icon name="arrow-up-right" size={16} /></a></div>
+      <ol class="hi-steps">{steps.map((s, i) => <li><span aria-hidden="true">{i + 1}</span><div><h3>{s.title}</h3><p>{i === 3 ? "Meet the faculty in a personal interview." : s.text}</p></div></li>)}</ol>
+    </div></section>
+
+    <section class="hi-sec hi-mist" aria-labelledby="faq-t"><div class="wrap-wide"><h2 id="faq-t">Questions and answers</h2>
+      <div class="hi-asked">{[0, 1].map((side) => <div>{p.faqs.filter((_, i) => i % 2 === side).map((q) => <details><summary>{q.q}</summary><p>{q.a}</p></details>)}</div>)}</div>
+    </div></section>
+  </article>
+  <section class="hi-sec" aria-labelledby="rel-t"><div class="wrap-wide"><div class="hi-hd"><h2 id="rel-t">Related programmes</h2><a class="hi-link" href={PROGRAMMES}>All programmes <Icon name="arrow-right" size={16} /></a></div><Volumes items={related(p)} /></div></section>
+</Shell>

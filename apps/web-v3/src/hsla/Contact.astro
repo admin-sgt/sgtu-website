@@ -1,0 +1,95 @@
+---
+/**
+ * Talk to the school: the end of the home page and of every inner page. A letter in an airmail envelope's stripes, beside
+ * the campus and its address. The letter goes to the admissions desk on WhatsApp; the university's own enquiry form
+ * (the NoPaperForms widget of /admission-open) opens over the page. Styles are its own, so it reads the same on both.
+ */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { live, site } from "@/data/site";
+import { npf, session } from "@/data/admission-open";
+import { lifePhoto, progPhoto, programmes } from "./content";
+type Props = { asks?: string };
+const { asks } = Astro.props;
+const topics = ["Eligibility", "Fees", "Scholarships", "Hostel", "Careers", "Campus visit"];
+---
+<section class="hc" id="contact" aria-labelledby="talk-title">
+  <div class="wrap-wide hc-in">
+    <div class="hc-side">
+      <h2 id="talk-title">Talk to the school</h2>
+      <span class="hc-photo"><Picture src={lifePhoto("steps-reading.jpg")} alt="Four students reading on the steps outside a university building" widths={[500, 900, 1300]} sizes="(min-width: 64rem) 40vw, 92vw" formats={["avif", "webp"]} loading="lazy" /></span>
+      <div class="hc-where">
+        <p class="hc-call"><span>Admissions helpline, toll free</span><a href={site.tollFreeHref}>{site.tollFree}</a></p>
+        <address>SGT University<br />{site.address.map((l, i) => <>{i > 0 && <br />}{l}</>)}</address>
+        <p class="hc-links"><a href={site.directionsUrl}>Get directions <Icon name="arrow-up-right" size={16} /></a><a href={site.mapUrl}>Campus map (PDF) <Icon name="arrow-up-right" size={16} /></a><a href={live("/admissions/admission-procedure.html")}>How to apply <Icon name="arrow-up-right" size={16} /></a></p>
+      </div>
+    </div>
+    <form class="hc-letter" action={site.whatsapp} method="get" target="_blank">
+      <span class="hc-stamp" aria-hidden="true"><Picture src={progPhoto("students-lawn.jpg")} alt="" widths={[240, 480]} sizes="9rem" formats={["avif", "webp"]} loading="lazy" /></span>
+      <p class="hc-dear">Write to us</p>
+      <p class="hc-sub">Your letter opens in WhatsApp, addressed to the admissions team.</p>
+      <label class="hc-name">Your name<input type="text" data-say="name" autocomplete="name" required maxlength="60" /></label>
+      <label class="hc-prog">Programme<select data-say="what"><option value="your programmes">All programmes</option>{programmes.map((p) => <option value={p.short} selected={p.short === asks}>{p.short}</option>)}</select></label>
+      <fieldset><legend>What would you like to know about?</legend>{topics.map((t) => <label><input type="checkbox" value={t === "Campus visit" ? "a campus visit" : t.toLowerCase()} data-topic /><span>{t}</span></label>)}</fieldset>
+      <label class="hc-msg">Your message<textarea name="text" rows="3" maxlength="800"></textarea></label>
+      <p class="hc-send"><button type="submit" class="hc-btn"><Icon name="whatsapp" size={20} /> Send on WhatsApp</button><button type="button" class="hc-btn hc-btn-line" data-form>Admissions enquiry form</button><a class="hc-apply" href={site.applyUrl}>Apply for {session} <Icon name="arrow-right" size={16} /></a></p>
+    </form>
+  </div>
+  <dialog class="hc-npf" aria-labelledby="hc-npf-t"><button type="button" class="hc-x" aria-label="Close"><Icon name="close" size={22} /></button><h2 id="hc-npf-t">Admissions enquiry, {session}</h2><div class="npf_wgts" data-npf data-npf-loader={npf.loader} data-height={npf.height} data-w={npf.widgetId}></div></dialog>
+</section>
+
+<style>
+  .hc { position: relative; padding-block: clamp(2.25rem, 1.9rem + 1.5vw, 3.5rem); background: radial-gradient(ellipse 70% 90% at 12% 20%, #2a3f94, var(--night-2) 45%, var(--night) 92%); color: #fff; font-family: var(--font-sans, sans-serif); line-height: 1.5; }
+  .hc-in { display: grid; gap: 1.75rem clamp(1.75rem, 3.5vw, 3.5rem); }
+  .hc :is(p, h2, fieldset) { margin: 0; } .hc :global(picture) { display: contents; } .hc :global(source) { display: none; }
+  .hc h2, .hc-dear { font: 720 clamp(2rem, 1.45rem + 2.1vw, 3.3rem) / 1.06 var(--h); letter-spacing: -0.012em; }
+  .hc :is(a, button, input, select, textarea):focus-visible { outline: 3px solid var(--act); outline-offset: 2px; }
+  .hc-side { display: flex; flex-direction: column; gap: 1.25rem; }
+  .hc .hc-side h2 { color: #fff; }
+  .hc-photo { display: block; overflow: hidden; border-radius: 0.3rem; aspect-ratio: 1800 / 978; background: #0d1540; } .hc-photo :global(img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 30%; }
+  .hc-where { display: grid; gap: 1rem 2rem; } .hc-call span { display: block; color: #c9d2f0; } .hc-call a { color: var(--gold); font: 750 clamp(2.2rem, 1.7rem + 1.6vw, 3.1rem) / 1.1 var(--h); font-variant-numeric: lining-nums; text-decoration: none; white-space: nowrap; } .hc-call a:hover { color: #fbe9bd; }
+  .hc address { color: #dfe5fa; font-style: normal; } .hc-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; } .hc-links a { display: inline-flex; align-items: center; gap: 0.35rem; color: #c3d0ff; font-weight: 600; text-decoration: none; } .hc-links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 0.25em; }
+
+  /* the letter, inside the striped edge of an airmail envelope */
+  .hc-letter { position: relative; box-sizing: border-box; display: grid; gap: 1.05rem 1.25rem; align-content: space-between; padding: clamp(1.1rem, 2.2vw, 2.1rem); border: 0.75rem solid transparent; border-radius: 0.4rem; background: linear-gradient(var(--leaf), var(--leaf)) padding-box, repeating-linear-gradient(-45deg, var(--madder) 0 1.1rem, var(--leaf) 1.1rem 2.2rem, var(--lapis) 2.2rem 3.3rem, var(--leaf) 3.3rem 4.4rem) border-box; color: var(--ink); box-shadow: 0 1.6rem 2.6rem -1rem rgb(0 0 0 / 0.65); }
+  .hc .hc-dear { padding-inline-end: 9rem; color: var(--lapis); font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.6rem); } .hc .hc-sub { margin-block-start: -0.6rem; padding-inline-end: 9.5rem; color: var(--ink-2); }
+  .hc-stamp { --hole: 0.7rem; position: absolute; inset: clamp(1rem, 1.6vw, 1.6rem) clamp(1rem, 1.6vw, 1.6rem) auto auto; box-sizing: border-box; inline-size: 8.4rem; block-size: 6.3rem; padding: 0.6rem; background: #fff; rotate: 3deg; -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0.2rem, #000 0.22rem) calc(var(--hole) / -2) calc(var(--hole) / -2) / var(--hole) var(--hole), linear-gradient(#000 0 0) 50% 50% / calc(100% - 0.7rem) calc(100% - 0.7rem) no-repeat; mask: radial-gradient(circle at 50% 50%, transparent 0.2rem, #000 0.22rem) calc(var(--hole) / -2) calc(var(--hole) / -2) / var(--hole) var(--hole), linear-gradient(#000 0 0) 50% 50% / calc(100% - 0.7rem) calc(100% - 0.7rem) no-repeat; } .hc-stamp :global(img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .hc-letter > label, .hc legend { display: grid; gap: 0.35rem; padding: 0; font-weight: 600; } .hc legend { margin-block-end: 0.5rem; }
+  .hc-letter :is(input[type="text"], select, textarea) { box-sizing: border-box; inline-size: 100%; min-block-size: 3rem; padding: 0.6rem 0.85rem; border: 1.5px solid #8d8468; border-radius: 0.3rem; background: #fff; color: var(--ink); font: 500 1.05rem / 1.4 var(--font-sans, sans-serif); } .hc-letter textarea { display: block; resize: vertical; } .hc-letter select { cursor: pointer; } .hc-letter :is(input[type="text"], select, textarea):hover { border-color: var(--lapis); }
+  .hc fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; min-inline-size: 0; padding: 0; border: 0; } .hc fieldset label { position: relative; display: block; cursor: pointer; } .hc fieldset input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; } .hc fieldset span { display: block; padding: 0.55rem 0.8rem; text-align: center; border: 1.5px solid #8d8468; border-radius: 0.3rem; background: #fff; font-weight: 500; transition: background-color 0.2s ease, color 0.2s ease; } .hc fieldset label:hover span { border-color: var(--lapis); } .hc fieldset input:checked + span { border-color: var(--lapis); background: var(--lapis); color: #fff; } .hc fieldset input:focus-visible + span { outline: 3px solid var(--act); outline-offset: 2px; }
+  .hc-send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 0.9rem; } .hc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-block-size: 3.1rem; box-sizing: border-box; padding: 0.6rem 1.35rem; border: 2px solid var(--act); border-radius: 0.3rem; background: var(--act); color: #2b0b02; font: 600 1rem / 1.3 var(--font-sans, sans-serif); cursor: pointer; transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease; } .hc-btn:hover { border-color: var(--act-2); background: var(--act-2); }
+  .hc-btn-line { border-color: var(--lapis); background: transparent; color: var(--lapis); } .hc-btn-line:hover { border-color: var(--lapis); background: var(--lapis); color: #fff; } .hc-apply { display: inline-flex; align-items: center; gap: 0.35rem; padding-block: 0.6rem; color: var(--lapis); font-weight: 600; text-decoration: none; } .hc-apply:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  .hc-npf { box-sizing: border-box; inline-size: min(34rem, 94vw); max-block-size: 92svh; padding: 0 1.25rem 1.25rem; border: 0; border-radius: 0.4rem; background: #fff; color: var(--ink); } .hc-npf::backdrop { background: rgb(10 16 48 / 0.84); } .hc .hc-npf h2 { padding: 1.4rem 3.5rem 1rem 0; font-size: 1.75rem; } .hc-x { position: absolute; inset: 0.75rem 0.75rem auto auto; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: 0; border-radius: 0.3rem; background: var(--mist); color: var(--ink); cursor: pointer; }
+  .npf_wgts { min-block-size: 30rem; } .npf_wgts:empty { display: grid; place-items: center; } .npf_wgts:empty::before { content: "Loading the enquiry form…"; color: var(--ink-2); }
+  @media (min-width: 30rem) { .hc-where { grid-template-columns: auto 1fr; align-items: end; } .hc-links { grid-column: 1 / -1; } }
+  @media (min-width: 40rem) { .hc fieldset { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hc-letter { grid-template-columns: 1fr 1fr; } .hc-letter > :not(.hc-name, .hc-prog, .hc-stamp) { grid-column: 1 / -1; } }
+  @media (min-width: 64rem) { .hc-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); } .hc-photo { flex: 1; aspect-ratio: auto; min-block-size: 15rem; } }
+  @media (max-width: 29.99rem) { .hc-stamp { inline-size: 6.4rem; block-size: 4.9rem; } .hc .hc-dear { padding-inline-end: 6.5rem; } .hc .hc-sub { margin-block-start: -0.4rem; padding-inline-end: 7rem; } .hc-btn { inline-size: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .hc *, .hc *::before { transition-duration: 0.01ms !important; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>(".hc");
+  if (root) {
+    const letter = root.querySelector<HTMLFormElement>(".hc-letter")!, say = (k: string) => letter.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-say="${k}"]`)!.value.trim();
+    letter.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const topics = [...letter.querySelectorAll<HTMLInputElement>("[data-topic]:checked")].map((x) => x.value), last = topics.pop();
+      const about = last ? ` Please tell me about ${topics.length ? `${topics.join(", ")} and ` : ""}${last}.` : "";
+      const text = `Dear School of Humanities, my name is ${say("name")} and I would like to know more about ${say("what")}.${about} ${letter.querySelector("textarea")!.value.trim()}`.trim();
+      window.open(`${letter.action}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    });
+    /* The university's own form is fetched only when it is asked for. */
+    const view = root.querySelector<HTMLDialogElement>(".hc-npf")!, widget = view.querySelector<HTMLElement>("[data-npf]")!;
+    let asked = false;
+    root.querySelector("[data-form]")!.addEventListener("click", () => {
+      view.showModal();
+      if (asked) return;
+      asked = true;
+      const s = document.createElement("script");
+      s.src = widget.dataset.npfLoader!; s.async = true;
+      document.body.append(s);
+    });
+    view.addEventListener("click", (e) => { if (e.target === view || (e.target as Element).closest(".hc-x")) view.close(); });
+  }
+</script>
