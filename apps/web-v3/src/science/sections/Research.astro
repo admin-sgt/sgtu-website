@@ -35,7 +35,7 @@ const dept = (who: string) => departments.find((d) => who.endsWith(d.name))!.id;
 </section>
 
 <style>
-  .research { position: relative; isolation: isolate; background: #17191a; }
+  .research { position: relative; isolation: isolate; background: var(--deep); }
   .cols { display: grid; grid-template-columns: 1fr 1.35fr; gap: 2.5rem calc(var(--g) * 1.4); }
   .lead { display: flex; flex-direction: column; gap: 1.1rem; }
   .lead .lede { color: #dcdfde; }

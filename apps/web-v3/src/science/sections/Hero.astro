@@ -42,7 +42,7 @@ const portrait = await getImage({ src: photo, format: "webp", quality: 82, width
   </nav>
 </section>
 <style>
-  .hero { position: relative; isolation: isolate; background: radial-gradient(ellipse at 79% 44%,#2f3436 0%,#17191a 39%,#121415 80%); }
+  .hero { position: relative; isolation: isolate; background: radial-gradient(ellipse at 79% 44%,#454ea3 0%,#2b3172 39%,#23285f 80%); }
   .stage { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 53% 47%; align-items: center; min-height: clamp(32rem,calc(var(--room) - 5.25rem),52rem); margin: auto; padding: 1rem 4.5vw; }
   .say { padding-block: 2rem; }
   h1 { font: 600 clamp(3rem,5.55vw,6.2rem)/1.04 var(--display); letter-spacing: -.055em; }
@@ -87,21 +87,21 @@ const portrait = await getImage({ src: photo, format: "webp", quality: 82, width
   }
   .portrait::after {
     content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg,#121415 0%,#131516fa 17%,#1c1f20dd 32%,#171a1b44 57%,transparent 71%),
-      linear-gradient(0deg,#0e1011c9,transparent 42%);
+    background: linear-gradient(90deg,#23285f 0%,#23285ffa 17%,#2b3172dd 32%,#2b317244 57%,transparent 71%),
+      linear-gradient(0deg,#23285fc9,transparent 42%);
   }
   @keyframes focus-in { to { transform: scale(1.065); } }
-  .stage { background: #121415; }
+  .stage { background: #23285f; }
   .hero :global(.contours) { mask-image: linear-gradient(90deg,transparent 29%,black 55%,transparent 76%); top: 30%; height: 73%; }
   h1 em { color: var(--sodium); font-style: normal; }
   .model { isolation: isolate; }
   .model::after { content: ""; position: absolute; z-index: -1; inset: 8%; border: 1px solid #ffffff55; outline: 1px dashed #ffffff66; outline-offset: .7rem; border-radius: 50%; }
-  figcaption { text-shadow: 0 1px 4px #121415; }
+  figcaption { text-shadow: 0 1px 4px #23285f; }
   @media(max-width:59.99rem) {
     .stage { grid-template-rows: auto min(78vw,26rem); }
     .portrait { inset: auto 0 0; height: min(90vw,31rem); }
     .portrait img { width: 122%; object-position: 58% 34%; }
-    .portrait::after { background: linear-gradient(#121415,transparent 27%),linear-gradient(90deg,#121415ed,transparent 69%),linear-gradient(0deg,#1214159e,transparent 32%); }
+    .portrait::after { background: linear-gradient(#23285f,transparent 27%),linear-gradient(90deg,#23285fed,transparent 69%),linear-gradient(0deg,#23285f9e,transparent 32%); }
     .hero :global(.contours) { top: auto; bottom: 0; height: 39%; mask-image: linear-gradient(90deg,black,transparent 72%); }
     figcaption { gap: .55rem; font-size: .83rem; justify-content: flex-start; white-space: nowrap; }
     .formula { margin-left: .2rem; padding-left: .4rem; }
