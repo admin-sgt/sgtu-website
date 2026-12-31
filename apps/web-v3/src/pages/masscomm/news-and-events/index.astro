@@ -1,0 +1,49 @@
+---
+/** All stories, newest first, year by year. The two latest of a year are the large frames of a strip of film. */
+import { Picture } from "astro:assets";
+import { articles, day } from "@/masscomm/articles";
+import { NEWS } from "@/masscomm/pages";
+import Shell from "@/masscomm/Shell.astro";
+import Top from "@/masscomm/Top.astro";
+const years = [...new Set(articles.map((a) => a.date.slice(0, 4)))].map((year) => {
+  const items = articles.filter((a) => a.date.startsWith(year));
+  return { year, lead: items.slice(0, 2), rest: items.slice(2) };
+});
+const lead = articles[0].photos[0];
+---
+<Shell title="News and events" name="News and events" description="News and events of the School of Emerging Media, Communication & Film Studies at SGT University, Gurugram: film awards, workshops, studio visits, lectures and placement drives." path={NEWS} photo={lead.src}>
+  <Top title="News and events" accent="events" text="Film awards, workshops, studio visits, lectures and placement drives, newest first.">
+    <p class="mi-cta"><a class="mi-link" href="https://sgttimes.com/">Read SGT Times <span aria-hidden="true">→</span></a></p>
+  </Top>
+  <div class="mi-sec mi-paper mi-news">
+    <div class="wrap-wide">
+      {years.map((y, n) => (
+        <section aria-labelledby={`year-${y.year}`}>
+          <h2 id={`year-${y.year}`}>{y.year}</h2>
+          <ul class="mi-film" data-count={y.lead.length}>
+            {y.lead.map((a) => (
+              <li>
+                <a href={a.href}>
+                  <span class="mi-film-photo"><Picture src={a.photos[0].src} alt="" data-whole={a.photos[0].whole} formats={["avif", "webp"]} widths={[480, 800, 1200].filter((w) => w < a.photos[0].src.width)} sizes="(min-width: 48rem) 45vw, 88vw" loading={n ? "lazy" : "eager"} /></span>
+                  <small><time datetime={a.date}>{day(a.date)}</time></small><strong>{a.title}</strong>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {y.rest.length > 0 && (
+            <ul class="mi-prints">
+              {y.rest.map((a) => (
+                <li>
+                  <a href={a.href}>
+                    <span class="mi-print"><Picture src={a.photos[0].src} alt="" data-whole={a.photos[0].whole} formats={["avif", "webp"]} widths={[400, 700, 900].filter((w) => w <= a.photos[0].src.width)} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 90vw" loading="lazy" /></span>
+                    <small><time datetime={a.date}>{day(a.date)}</time></small><strong>{a.title}</strong>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+    </div>
+  </div>
+</Shell>

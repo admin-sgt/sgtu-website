@@ -1,0 +1,57 @@
+---
+/** One teacher, with everything their own page on the official website says. */
+import { Picture } from "astro:assets";
+import Crumbs from "./Crumbs.astro";
+import Faces from "./Faces.astro";
+import Shell from "./Shell.astro";
+import { ABOUT, HOME, TEACHERS } from "./pages";
+import { team, type Person } from "./team";
+type Props = { person: Person };
+const { person: p } = Astro.props;
+const trail = [{ label: "About and teachers", href: ABOUT }];
+const at = team.indexOf(p), more = [1, 2, 3, 4].map((n) => team[(at + n) % team.length]);
+const abs = (path: string) => new URL(path, Astro.site).href;
+const about = [{ "@type": "ProfilePage", url: abs(p.href), mainEntity: { "@type": "Person", name: p.name, jobTitle: p.role, image: abs(p.photo.src), worksFor: { "@id": `${abs(HOME)}#school` }, ...(p.email ? { email: p.email } : {}), knowsAbout: p.lists[0]?.items } }];
+const small = p.photo.width < 300;
+/** The two lists every teacher has, or an industry expert's areas, stand beside the biography; the rest follow it. */
+const [beside, below] = [p.lists.slice(0, 2), p.lists.slice(2)];
+const plain = (t: string) => t.charAt(0) + t.slice(1).toLowerCase();
+---
+<Shell title={p.name} name={p.name} description={`${p.name}, ${p.role} at the School of Emerging Media, Communication & Film Studies, SGT University, Gurugram: qualifications, experience and areas of work.`} path={p.href} trail={trail} photo={p.photo} about={about}>
+  <article>
+    <header class="mi-top mi-person">
+      <span class="mi-clap" aria-hidden="true"><i></i></span>
+      <div class="wrap-wide mi-person-in">
+        <span class="mi-focus" data-small={small || undefined}><Picture src={p.photo} alt={p.name} formats={["avif", "webp"]} widths={[200, 400, 512, 800].filter((w) => w < p.photo.width).concat(Math.min(p.photo.width, 853))} sizes={small ? "13rem" : "(min-width: 48rem) 24rem, 80vw"} quality={86} loading="eager" fetchpriority="high" /></span>
+        <div>
+          <Crumbs trail={trail} />
+          <h1>{p.name}</h1>
+          <p class="mi-lead">{p.role}</p>
+          {p.facts.length > 0 && <dl class="mi-facts">{p.facts.map(([t, d]) => <div><dt>{t}</dt><dd data-text={d.length > 18 || undefined}>{d}</dd></div>)}</dl>}
+          {p.email && <p class="mi-cta"><a class="mi-link" href={`mailto:${p.email}`}>{p.email}</a></p>}
+        </div>
+      </div>
+    </header>
+    <div class="mi-sec mi-paper">
+      <div class="wrap-wide mi-bio">
+        <div>
+          <section aria-labelledby="bio-title"><h2 id="bio-title">Biography</h2>{p.bio.map((b) => <p>{b}</p>)}</section>
+          {p.qualifications.length + p.books.length > 0 && <div class="mi-notes">
+          {p.qualifications.length > 0 && <section><h2>Qualifications</h2><ul>{p.qualifications.map((q) => <li>{q}</li>)}</ul></section>}
+          {p.books.length > 0 && <section><h2>Books</h2><ul>{p.books.map((q) => <li>{q}</li>)}</ul></section>}
+          </div>}
+        </div>
+        <div class="mi-notes">
+          {beside.map((l) => <section><h2>{plain(l.title)}</h2><ul>{l.items.map((i) => <li>{i}</li>)}</ul></section>)}
+        </div>
+      </div>
+      {below.length > 0 && <div class="wrap-wide mi-notes mi-notes-wide">{below.map((l) => <section><h2>{plain(l.title)}</h2><ul>{l.items.map((i) => <li>{i}</li>)}</ul></section>)}</div>}
+    </div>
+  </article>
+  <nav class="mi-sec mi-white" aria-labelledby="more-title">
+    <div class="wrap-wide">
+      <div class="mi-strip-head"><h2 id="more-title">More <em>teachers.</em></h2><a class="mi-link" href={TEACHERS}>All teachers <span aria-hidden="true">→</span></a></div>
+      <Faces people={more} />
+    </div>
+  </nav>
+</Shell>

@@ -1,0 +1,20 @@
+---
+/** An inner page of the school: the university's masthead, footer and assistant from Base.astro, the school's subheader, and .set for its design. */
+import Base from "@/layouts/Base.astro";
+import { describe, headline } from "@/lib/school-schema";
+import Subheader from "./Subheader.astro";
+import "./base.css";
+import "./inner.css";
+
+type Props = { title: string; description: string; path: string; /** The home page section this page belongs to. */ within?: string; /** A news story. */ article?: boolean };
+const { title, description, path, within, article = false } = Astro.props;
+const school = "School of Engineering & Technology";
+---
+<Base title={headline(title, school)} description={describe(description, school)} path={path} type={article ? "article" : "website"} noindex={false}>
+  <link slot="head" rel="preload" as="font" type="font/woff2" href="/engineering/fonts/archivo.woff2" crossorigin />
+  <slot name="head" slot="head" />
+  <div class="set inn">
+    <Subheader name="Engineering & Technology" within={within} />
+    <slot />
+  </div>
+</Base>

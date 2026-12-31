@@ -1,0 +1,15 @@
+---
+import Asked from "@/htm/Asked.astro";
+import { asked, baristaAsked } from "@/htm/faqs";
+import { FAQ } from "@/htm/pages";
+import { photo } from "@/htm/photos";
+import Shell from "@/htm/Shell.astro";
+import Top from "@/htm/Top.astro";
+const cover = photo("labs/ambrosia-training-restaurant.webp");
+const about = [{ "@type": "FAQPage", mainEntity: [...asked, ...baristaAsked].map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
+---
+<Shell title="Frequently asked questions" name="FAQs" path={FAQ} photo={cover} about={about} description="Answers on admission, eligibility, internships, placements, hostel and practical training at the School of Hotel & Tourism Management, SGT University, Gurugram.">
+  <Top title="Frequently asked questions" text="Admission, internships, placements, hostel and the barista course." photo={{ src: cover, alt: "Students serving a table of guests at Ambrosia" }} />
+  <section class="ht-sec" aria-labelledby="school"><div class="wrap-wide"><h2 id="school">The school and its programmes</h2><Asked items={asked} name="htm-faq" /></div></section>
+  <section class="ht-sec ht-linen" aria-labelledby="barista"><div class="wrap-wide"><h2 id="barista">The barista course</h2><Asked items={baristaAsked} name="htm-faq" /></div></section>
+</Shell>

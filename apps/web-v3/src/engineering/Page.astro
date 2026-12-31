@@ -1,0 +1,26 @@
+---
+/** Every inner page but news stories and profiles: the head, its sections, then the way to the school's other pages. */
+import type { ImageMetadata } from "astro";
+import { breadcrumb, full, jsonLd, type Node } from "@/lib/school-schema";
+import type { DeptKey } from "./content";
+import { home } from "./links";
+import Shell from "./Shell.astro";
+import Top from "./parts/Top.astro";
+import More from "./parts/More.astro";
+
+type Props = {
+  path: string; within?: string; name: string; /** The heading, when it says more than the name. */ title?: string; lede: string; description: string;
+  photo?: ImageMetadata; alt?: string; /** CSS object-position for the photo. */ focus?: string; /** Colours and the 3D part. */ dept?: DeptKey; trail?: { label: string; href: string }[]; about?: Node[];
+};
+const { path, within, name, title = name, lede, description, photo, alt = "", focus, dept, trail = [], about = [] } = Astro.props;
+const crumbs = [{ label: "Engineering & Technology", href: home }, ...trail];
+const graph = [{ "@type": "WebPage", "@id": full(path), url: full(path), name, description, inLanguage: "en-IN" }, breadcrumb([...crumbs, { label: name, href: path }]), ...about];
+---
+<Shell title={name} description={description} path={path} within={within}>
+  <script slot="head" is:inline type="application/ld+json" set:html={jsonLd(graph)} />
+  <div class={`g-${dept ?? "school"}`}>
+    <Top trail={crumbs} title={title} lede={lede} photo={photo} alt={alt} focus={focus}><slot name="top" /></Top>
+    <slot />
+  </div>
+  <More path={path} />
+</Shell>

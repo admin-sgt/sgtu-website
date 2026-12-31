@@ -1,0 +1,58 @@
+/* What the page of the School of Hotel & Tourism Management and its inner pages share: colours, type, buttons, links, the bar, questions and the closing section. */
+@font-face { font-family: "Jost Hotel"; src: url("../media/htm/fonts/jost.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+.ht {
+  --green: #0f4a3c; --green-2: #0a382d;  /* identity */
+  --claret: #6e1a33; --claret-2: #571227; /* complement */
+  --night: #071a15; --night-2: #0c2a22;
+  --paper: #ffffff; --linen: #f6f1e7;
+  --act: #ff7148; --act-2: #ff8e6b;       /* the one action */
+  --gold: #d8bd86;
+  --ink: #14261f; --ink-2: #4b5a53;
+  --h: "Jost Hotel", var(--font-sans, sans-serif);
+  --head: 5.75rem; --bar-h: 3.5rem;
+  --edge: max(var(--space-gutter, 1rem), calc((100vw - var(--container-wide, 86rem)) / 2));
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  overflow-x: clip; background: var(--paper); color: var(--ink); font-family: var(--font-sans, sans-serif); font-weight: 400; line-height: 1.55;
+}
+.ht [id] { scroll-margin-block-start: calc(var(--bar-h) - 1px); }
+.ht :is(h1, h2, h3, h4) { margin: 0; color: inherit; font-family: var(--h); font-weight: 640; letter-spacing: -0.015em; line-height: 1.1; text-wrap: balance; }
+.ht h2 { font-size: clamp(1.95rem, 1.4rem + 2vw, 3.1rem); } .ht h3 { font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem); } .ht h4 { font-size: 1.15rem; }
+.ht p { margin: 0; text-wrap: pretty; } .ht :is(ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; } .ht :is(ul, ol) { list-style: none; }
+.ht button { font: inherit; color: inherit; cursor: pointer; }
+.ht picture { display: contents; }
+.ht .ht-cover { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 28%; } .ht .ht-face { object-position: 50% 8%; }
+.ht .ht-p-top { object-position: 50% 6%; } .ht .ht-p-mid { object-position: 50% 45%; } .ht .ht-p-foot { object-position: 50% 100%; } .ht .ht-p-left { object-position: 0 28%; }
+.ht-defs { position: absolute; inline-size: 0; block-size: 0; }
+.ht-quiet { position: fixed; inset: auto auto 1rem 1rem; z-index: 60; padding: 0.7rem 1rem; border: 0; background: var(--ink); color: #fff !important; } .ht-quiet:not(:focus-visible) { clip-path: inset(50%); inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden; }
+.ht :is(a, button, summary, [tabindex="0"]):focus-visible { outline: 3px solid var(--act); outline-offset: 3px; }
+.ht-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; }
+.ht-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-block-size: 3.1rem; box-sizing: border-box; padding: 0.6rem 1.5rem; border: 2px solid var(--act); border-radius: 0.25rem; background: var(--act); color: #2a0b03; font-family: var(--h); font-size: 1.06rem; font-weight: 640; text-decoration: none; transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease; } .ht-btn:hover { background: var(--act-2); border-color: var(--act-2); color: #2a0b03; }
+.ht-btn-line { border-color: currentColor; background: transparent; color: #fff; } .ht-btn-line:hover { background: #fff; border-color: #fff; color: var(--ink); }
+.ht-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--green); font-weight: 600; text-decoration: none; } .ht-link:hover { color: var(--claret); text-decoration: underline; text-underline-offset: 0.25em; } :is(.ht-dark, .ht-hero) .ht-link { color: #e6d3a8; } :is(.ht-dark, .ht-hero) .ht-link:hover { color: #fff; }
+.ht-sec { position: relative; padding-block: clamp(2.5rem, 2rem + 1.8vw, 3.75rem); } .ht-linen { background: var(--linen); } .ht-dark { background: var(--night); color: #fff; }
+.ht-hd { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-block-end: clamp(1.1rem, 1rem + 0.7vw, 1.6rem) !important; }
+.ht-shot { display: block; overflow: hidden; border-radius: 0.3rem; background: #dcd8cc; aspect-ratio: 3 / 2; }
+.ht-more summary { display: inline-flex; align-items: center; gap: 0.7rem; padding-block: 0.4rem; color: var(--green); font-weight: 600; cursor: pointer; list-style: none; } .ht :is(.ht-more, .ht-faq) summary::-webkit-details-marker { display: none; }
+.ht :is(.ht-more, .ht-faq) summary::after { content: ""; flex: none; inline-size: 0.55rem; block-size: 0.55rem; border: solid currentColor; border-width: 0 2.5px 2.5px 0; translate: 0 -0.15rem; rotate: 45deg; transition: rotate 0.3s ease, translate 0.3s ease; } .ht :is(.ht-more, .ht-faq) [open] > summary::after, .ht-more[open] > summary::after { rotate: 225deg; translate: 0 0.1rem; }
+.ht-more > :not(summary) { margin-block-start: 0.8rem; color: var(--ink-2); } .ht-more ul { display: grid; gap: 0.35rem; padding-inline-start: 1.1rem; list-style: disc; }
+
+/* Subheader */
+.ht-bar { position: sticky; inset-block-start: var(--head); z-index: 20; background: var(--paper); box-shadow: 0 10px 18px -18px rgb(7 26 21 / 0.8); }
+.ht-bar-in { display: flex; align-items: center; gap: 1rem; min-block-size: 3.4rem; padding-inline-end: calc(var(--space-gutter, 1rem) + var(--menu-clear, 0px)); }
+.ht-bar-brand { flex: none; color: var(--ink); font: 660 1.15rem var(--h); text-decoration: none; } .ht .ht-bar-list { display: flex; flex: 1; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; } .ht-bar-list::-webkit-scrollbar { display: none; }
+.ht-bar-list a { display: block; padding: 0.85rem 0.7rem; color: var(--ink-2); font-size: 0.95rem; font-weight: 500; white-space: nowrap; text-decoration: none; } .ht-bar-list a:hover { color: var(--ink); } .ht-bar-list a.is-current { color: var(--claret); font-weight: 700; }
+.ht-bar-apply { display: inline-flex; flex: none; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 0.25rem; background: var(--act); color: #2a0b03; font: 640 0.98rem var(--h); text-decoration: none; } .ht-bar-apply:hover { background: var(--act-2); color: #2a0b03; }
+@media (max-width: 47.99rem) { .ht .ht-bar-brand { display: none; } }
+
+/* 13 FAQ */
+.ht-faq { display: grid; gap: 0.75rem clamp(1rem, 1.5vw, 1.5rem); align-items: start; margin-block-start: 1.75rem; } .ht-faq > div { display: grid; gap: 0.75rem; } .ht-faq details { border-radius: 0.3rem; background: var(--linen); } .ht-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; box-sizing: border-box; min-block-size: 4.9rem; padding: 0.8rem 1.4rem; font: 600 1.1rem / 1.35 var(--h); list-style: none; cursor: pointer; } .ht-faq summary::after { color: var(--claret); } .ht-faq summary:hover { color: var(--claret); } .ht-faq details p { padding: 0 1.4rem 1.2rem; color: var(--ink-2); }
+.ht-faq details[open] > summary::after { rotate: 225deg; translate: 0 0.1rem; }
+@media (min-width: 64rem) { .ht-faq { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 15 Talk to the school */
+.ht .ht-talk { padding-block: 0; } .ht-talk-p { position: relative; aspect-ratio: 16 / 9; -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); } .ht-talk-p img { position: absolute; inset: 0; } .ht .ht-talk-p img { object-position: 50% 50%; }
+.ht-talk-t { position: relative; display: grid; gap: 1.4rem; justify-items: start; padding-block: 1rem 3rem; } .ht-talk-t > p:not(.ht-row) { color: #dbe5de; font-size: 1.08rem; } .ht-call a { display: block; color: #fff; font: 660 clamp(2rem, 1.6rem + 1.6vw, 3rem) / 1.1 var(--h); text-decoration: none; } .ht-call a:hover { color: var(--act-2); }
+@media (min-width: 64rem) { .ht-talk { display: grid; align-items: center; min-block-size: 38rem; } .ht-talk-p { position: absolute; inset: 0; aspect-ratio: auto; -webkit-mask: none; mask: none; } .ht-talk-p::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(7 26 21 / 0.95) 22%, rgb(7 26 21 / 0.72) 42%, rgb(7 26 21 / 0.08) 72%); } .ht-talk-t { inline-size: min(44%, 36rem); padding-block: 4rem; } }
+
+.sh-js [data-reveal] { transition: opacity 0.8s var(--ease), translate 0.8s var(--ease); } .sh-js [data-reveal]:not(.is-in) { opacity: 0; translate: 0 1.75rem; }
+@media (prefers-reduced-motion: reduce) { .ht *, .ht *::before, .ht *::after { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; } .sh-js [data-reveal]:not(.is-in) { opacity: 1; translate: none; } }

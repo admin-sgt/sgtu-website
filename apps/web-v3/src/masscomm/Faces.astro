@@ -1,0 +1,17 @@
+---
+/** Teachers. Each portrait stands in a camera's focus brackets, which close on the face under the pointer. Portraits never grow beyond their own size. */
+import { Picture } from "astro:assets";
+import type { Person } from "./team";
+type Props = { people: Pick<Person, "name" | "role" | "photo" | "href">[]; level?: "h3" };
+const { people } = Astro.props;
+---
+<ul class="mi-faces" data-count={people.length}>
+  {people.map((p) => (
+    <li>
+      <a href={p.href}>
+        <span class="mi-focus"><Picture src={p.photo} alt="" formats={["avif", "webp"]} widths={[200, 400].filter((w) => w <= p.photo.width)} sizes="12.5rem" quality={84} loading="lazy" /></span>
+        <span class="mi-face-text"><strong>{p.name}</strong><span>{p.role}</span></span>
+      </a>
+    </li>
+  ))}
+</ul>

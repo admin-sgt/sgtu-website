@@ -1,0 +1,97 @@
+---
+/** Research: awards, patent applications, designs, the IPR Cell, the centres and research areas.
+ *  Facts in engineering/research.ts, ipr.ts and departments.ts. "Published" is never called a grant. The one application
+ *  the university's sheet says was not filed through the university (viaUniversity: false) is not listed. */
+import { Picture } from "astro:assets";
+import Page from "@/engineering/Page.astro";
+import { apply } from "@/engineering/content";
+import { departmentPages } from "@/engineering/departments";
+import { iprCell, iprForms, iprHref, iprPolicyHref, iprSheetHref, patentApplications, registeredDesigns } from "@/engineering/ipr";
+import { deptUrl, pages, storyUrl } from "@/engineering/links";
+import { lead, stories } from "@/engineering/research";
+import leads from "@/media/engineering/leads-centre.jpg";
+import hydrogen from "@/media/engineering/green-hydrogen-lab.jpg";
+import ultratech from "@/media/engineering/ultratech-centre.jpg";
+import vlsi from "@/media/engineering/vlsi-lab.jpg";
+import chamber from "@/media/engineering/departments/mech/environmental-chamber.jpg";
+import atal from "@/media/engineering/departments/cse/idea-to-patent.jpg";
+
+const awards = [lead, ...stories];
+const deptOf = (name: string) => deptUrl(departmentPages.find((d) => d.name === name)!.key);
+/** Keeps "Dr." with the name after it. */
+const people = (names: string[]) => names.map((n) => n.replace(/^(Dr|Mr)\. /, "$1.\u00a0")).join(", ");
+const applications = patentApplications.filter((p) => p.viaUniversity);
+const centres = [
+  { name: "LEADS Centre", by: "With FORVIA HELLA, on a CSR grant of ₹2 crore", text: "Automotive electronics, simulation and testing, and electric mobility. Weiss Technik chambers test parts in extreme conditions.", slug: "leads-centre-powered-by-forvia-hella", photo: leads, alt: "Two men shake hands over the signed agreement between SGT University and FORVIA HELLA", at: "50% 40%" },
+  { name: "Green Hydrogen Lab", by: "With Mankind Pharma, on a CSR grant of ₹35 lakh", text: "A prototype that turns green hydrogen into process steam and power, with oxygen as a by-product.", slug: "green-hydrogen-lab-powered-by-mankind-pharma", photo: hydrogen, alt: "Visitors look at the control panel and gas columns of the green hydrogen system", at: "88% 50%" },
+  { name: "Construction Materials Centre", by: "With UltraTech Cement, MoU signed July 2026", text: "Advanced building materials and sustainable development, with the Department of Civil Engineering.", slug: "sgt-university-ultratech-cement-mou-centre-of-excellence", photo: ultratech, alt: "Guests in the centre beside a wall of tile and material samples", at: "45% 60%" },
+  { name: "VLSI Design Lab", by: "Under the Government of India’s Chips to Startup programme", text: "Teaching and research in chip design. Inaugurated in November 2025.", slug: "inauguration-of-state-of-the-art-vlsi-design-lab", photo: vlsi, alt: "Students working on a chip layout in the VLSI Design Lab", at: "60% 50%" },
+];
+const F = ["avif", "webp"] as ("avif" | "webp")[];
+---
+<Page path={pages.research} within="research" name="Research and patents" lede="Projects that have won awards and funding, inventions on their way through the Patent Office, and the centres where the work is done."
+  description="Awarded projects, published patent applications, registered designs, centres of excellence and research areas of the School of Engineering & Technology, SGT University." photo={chamber} alt="Two students use the control panel of a Weiss Technik environmental chamber" focus="40% 40%">
+  <Fragment slot="top"><a class="ebtn" href={apply}>Apply now</a><a class="ebtn is-line" href="#patents">Patents and designs</a></Fragment>
+
+  <section class="band" aria-labelledby="aw-h">
+    <h2 id="aw-h">Awards and funding</h2>
+    <ul class="awards">{awards.map((s, i) => (
+      <li><Picture src={s.photo} alt={s.alt} formats={F} widths={[480, 760, 1500].filter((w) => w <= s.photo.width)} sizes={i === 0 ? "(min-width: 861px) 46vw, 100vw" : "(min-width: 861px) 27vw, 100vw"} loading="lazy" /><h3>{s.title}</h3><p>{s.text}</p><a href={deptOf(s.dept)}>{s.dept}</a></li>
+    ))}</ul>
+  </section>
+
+  <section class="band g-ca on-tint patents" id="patents" aria-labelledby="pat-h">
+    <header><h2 id="pat-h">Published patent applications, 2024</h2><p>The Patent Office has published these applications. Publication comes before any decision to grant a patent.</p></header>
+    <ul>{applications.map((p) => (
+      <li><h3>{p.title}</h3><p class="no">Application no. <b>{p.number}</b></p><p>{people(p.inventors)}</p>
+        {(p.departments || p.sharedWith) && <p class="from">{p.departments?.join(", ")}{p.sharedWith && <b>Shared with the Faculty of {p.sharedWith.join(", ")}</b>}</p>}</li>
+    ))}</ul>
+    <p class="src">From the university’s <a href={iprSheetHref}>list of 2024 patents and designs</a>.</p>
+  </section>
+
+  <div class="rights">
+    <section class="g-ca designs" aria-labelledby="des-h">
+      <h2 id="des-h">Registered designs, 2024</h2>
+      <p>A registered design protects how a thing looks. It is not a patent.</p>
+      <ul>{registeredDesigns.map((d) => <li><h3>{d.title}</h3><p>Design no. <b>{d.number}</b></p><p>{people(d.inventors)}</p><p>{d.departments?.join(", ")}</p></li>)}</ul>
+    </section>
+    <section class="cell" aria-labelledby="ipr-h">
+      <div>
+        <h2 id="ipr-h">What the IPR Cell does for inventors</h2>
+        <p>{iprCell.intro}</p>
+        <Picture src={atal} alt="Students with laptops around a table in the Atal Community Innovation Centre" formats={F} widths={[600, 1000]} sizes="(min-width: 861px) 30vw, 100vw" loading="lazy" />
+      </div>
+      <div>
+        <ul class="funcs">{iprCell.functions.map((f) => <li>{f}</li>)}</ul>
+        <p>The school’s member on its advisory committee is {iprCell.member.name}, {iprCell.member.role.split(",")[0]}.</p>
+        <h3>Forms and policy</h3>
+        <ul class="forms">{iprForms.map((f) => <li><a href={f.href}>{f.label}</a></li>)}<li><a href={iprPolicyHref}>IPR policy 2025 (PDF)</a></li><li><a href={iprHref}>IPR Cell</a></li></ul>
+      </div>
+    </section>
+  </div>
+
+  <section class="band g-ece on-ground" id="centres" aria-labelledby="cen-h">
+    <h2 id="cen-h">Four centres built with partners</h2>
+    <ul class="centres">{centres.map((c) => (
+      <li><a href={storyUrl(c.slug)}><Picture src={c.photo} alt={c.alt} formats={F} widths={[480, 900]} sizes="(min-width: 861px) 25vw, 100vw" loading="lazy" style={`object-position:${c.at}`} /><div><h3>{c.name}</h3><p class="by">{c.by}</p><p>{c.text}</p></div></a></li>
+    ))}</ul>
+  </section>
+
+  <section class="band" aria-labelledby="area-h">
+    <h2 id="area-h">Research areas by department</h2>
+    <div class="areas">{departmentPages.map((d) => <div class={`g-${d.key}`}><h3><a href={deptUrl(d.key)}>{d.name}</a></h3><ul>{d.research.map((r) => <li>{r}</li>)}</ul></div>)}</div>
+  </section>
+</Page>
+
+<style>
+  .awards { display: grid; grid-template-columns: 1.75fr 1fr 1fr; gap: 24px 18px; } .awards :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 60%; margin-bottom: 10px; }
+  .awards li:first-child { grid-row: span 2; display: flex; flex-direction: column; align-items: start; } .awards li:first-child :global(img) { flex: 1; min-height: 0; height: 0; aspect-ratio: auto; object-position: 40% 50%; } .awards li:first-child h3 { font-size: 30px; } .awards p { max-width: 62ch; margin-top: 3px; color: var(--soft); line-height: 1.4; } .awards a { display: inline-block; margin-top: 4px; font-weight: 600; text-underline-offset: 5px; }
+  .patents ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(28px, 4vw, 72px); } .patents li { padding: 16px 0 18px; border-top: 1.5px solid var(--ink); line-height: 1.45; } .patents h3 { font-size: 23px; line-height: 1.15; } .no { margin: 4px 0 6px !important; color: var(--head); font-size: 18px; } .no b { font-variant-numeric: tabular-nums; } .from { color: var(--soft); } .from b { color: var(--ink); font-weight: 650; } .from b { display: block; } .src { margin-top: 14px !important; } .src a { text-underline-offset: 4px; }
+  .rights { display: grid; grid-template-columns: 4fr 8fr; } .designs { padding: clamp(40px, 4.2vw, 76px) clamp(24px, 3vw, 56px) clamp(40px, 4.2vw, 76px) var(--g); background: var(--ground); color: #fff; } .designs > p { margin: 14px 0 26px; font-size: 18px; } .designs li { padding: 18px 0 20px; border-top: 1px solid rgb(255 255 255 / .4); line-height: 1.45; } .designs h3 { font-size: 30px; line-height: 1.1; margin-bottom: 6px; }
+  .cell { display: grid; grid-template-columns: 1fr 1fr; gap: 28px clamp(28px, 3.4vw, 64px); padding: clamp(40px, 4.2vw, 76px) var(--g) clamp(40px, 4.2vw, 76px) clamp(24px, 3.4vw, 64px); background: #fff; color: var(--ink); } .cell h2 { margin-bottom: 14px; } .cell :global(img) { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin-top: 24px; } .cell h3 { margin: 20px 0 8px; } .funcs { margin-bottom: 14px !important; } .funcs li { padding: 9px 0; border-top: 1px solid var(--rule); line-height: 1.4; font-weight: 550; } .forms { display: flex; flex-wrap: wrap; gap: 8px 24px; } .forms a { font-weight: 600; text-underline-offset: 5px; }
+  .centres { display: grid; grid-template-columns: 1fr 1fr; gap: 14px clamp(20px, 2.4vw, 44px); } .centres a { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 1.6vw, 28px); align-items: center; height: 100%; text-decoration: none; } .centres :global(img) { width: 100%; height: clamp(210px, 16vw, 300px); object-fit: cover; } .centres h3 { font-size: clamp(26px, 2vw, 36px); font-stretch: 74%; line-height: 1.02; } .centres a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } .by { margin: 8px 0 6px !important; font-weight: 700; line-height: 1.3; } .centres p { line-height: 1.42; }
+  .areas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px 10px; } .areas h3 a { display: flex; align-items: end; min-height: 84px; padding: 14px 16px; background: var(--ground); color: #fff; font-size: 21px; line-height: 1.12; text-decoration: none; } .areas h3 a:hover { text-decoration: underline; text-underline-offset: 5px; } .areas li { padding: 9px 16px; border-bottom: 1px solid var(--rule); font-weight: 550; line-height: 1.35; }
+  @media (max-width: 1250px) { .rights { grid-template-columns: 1fr; } .designs ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; } .centres { row-gap: 30px; } .centres a { grid-template-columns: 1fr; align-content: start; } .areas { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 860px) { .awards { grid-template-columns: 1fr; } .awards li:first-child { display: block; } .awards li:first-child :global(img) { height: auto; aspect-ratio: 16 / 10; } .patents ul, .cell, .centres, .designs ul { grid-template-columns: 1fr; } .designs, .cell { padding-inline: var(--g); } .centres { row-gap: 30px; } }
+  @media (max-width: 760px) { .areas { grid-template-columns: 1fr; gap: 22px; } .areas h3 a { min-height: 0; } .areas ul { columns: 2; column-gap: 16px; } .areas li { break-inside: avoid; padding: 9px 0; } }
+</style>

@@ -1,0 +1,7 @@
+---
+/** A section's heading, as on the home page: the key word struck through with a highlighter, the introduction beside it. */
+type Props = { id: string; title: string; accent: string; text?: string };
+const { id, title, accent, text } = Astro.props;
+const [before, after] = title.split(accent);
+---
+<header class="mi-sh"><h2 id={id}>{before}<em>{accent}</em>{after}</h2>{text && <p>{text}</p>}</header>

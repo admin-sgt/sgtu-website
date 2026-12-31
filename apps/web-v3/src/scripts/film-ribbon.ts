@@ -10,14 +10,18 @@ import * as THREE from "three";
 
 export type RibbonFrame = { src: string; label: string };
 
-// Texture layout, in canvas pixels: each frame is FRAME_W wide; PERF is each sprocket band.
+// Texture layout, in layout units: each frame is FRAME_W wide; PERF is each sprocket band.
+// The canvas is painted at up to MAX_SCALE times this, as far as the GPU's texture limit allows,
+// so the photos stay sharp when a frame fills a third of a retina screen.
 const FRAME_W = 540;
 const FRAME_H = 360;
 const PERF = 46;
+const MAX_SCALE = 2;
 const STRIP_WIDTH = 2.75; // world units across the film
-const SPEED = 0.018; // texture widths per second
+const SPEED = 0.012; // texture widths per second
 
-export async function createRibbon(canvas: HTMLCanvasElement, frames: RibbonFrame[]) {
+/** `clearOf`: on portrait screens the strip is lifted into the free space above this element (the copy's first line). */
+export async function createRibbon(canvas: HTMLCanvasElement, frames: RibbonFrame[], clearOf?: HTMLElement | null) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -26,10 +30,13 @@ export async function createRibbon(canvas: HTMLCanvasElement, frames: RibbonFram
   camera.position.set(0, 0, 12);
   const look = new THREE.Vector3(0.4, 0, 0);
 
-  const strip = await paintStrip(frames);
+  const strip = await paintStrip(frames, renderer.capabilities.maxTextureSize);
   const texture = new THREE.CanvasTexture(strip);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
   texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
   // Rises from below the copy on the left, through the right half, out at the top.
@@ -57,12 +64,20 @@ export async function createRibbon(canvas: HTMLCanvasElement, frames: RibbonFram
   };
   addEventListener("pointermove", onPointer, { passive: true });
 
+  let lift = 0;
+  let shift = 0;
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas.parentElement!;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // narrow screens: step back so the strip still crosses the frame
-    camera.position.z = w / h < 1 ? 15 : 11;
+    // portrait screens: the copy sits low, so the strip crosses the free space above it
+    const portrait = matchMedia("(orientation: portrait)").matches; // matches the page's CSS
+    // landscape: close in so the photos read large, nudged right to keep them clear of the copy
+    camera.position.z = portrait ? 12 : 10;
+    // centre the strip in the upper half of the space above the copy; ~7.5 world units span the screen's height
+    const free = clearOf ? (clearOf.getBoundingClientRect().top - canvas.getBoundingClientRect().top) / h : 0.25;
+    lift = portrait ? 4.5 + (0.13 - Math.min(Math.max(free, 0), 0.4) * 0.55) * 7.5 : 0;
+    shift = portrait ? 0 : 1.1;
     camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize);
@@ -85,6 +100,7 @@ export async function createRibbon(canvas: HTMLCanvasElement, frames: RibbonFram
     const away = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height)));
     camera.position.y = -away * 1.5;
     camera.lookAt(look.x, look.y - away * 1.5, look.z);
+    group.position.set(shift, lift, 0);
     group.position.z = -away * 4;
     driftDust(dust, dt);
     renderer.render(scene, camera);
@@ -143,19 +159,24 @@ function ribbon(curve: THREE.Curve<THREE.Vector3>, width: number, segments: numb
 }
 
 /** Paint the film: base, sprocket holes, edge numbers and each photo as a frame. */
-async function paintStrip(frames: RibbonFrame[]) {
+async function paintStrip(frames: RibbonFrame[], maxSize: number) {
+  const width = frames.length * FRAME_W;
+  const height = FRAME_H + PERF * 2;
+  const scale = Math.min(MAX_SCALE, Math.floor(maxSize / width * 100) / 100);
   const c = document.createElement("canvas");
-  c.width = frames.length * FRAME_W;
-  c.height = FRAME_H + PERF * 2;
+  c.width = Math.round(width * scale);
+  c.height = Math.round(height * scale);
   const g = c.getContext("2d")!;
+  g.scale(scale, scale); // paint in layout units; photos are drawn from their full-size pixels
+  g.imageSmoothingQuality = "high";
   g.fillStyle = "#14100c";
-  g.fillRect(0, 0, c.width, c.height);
+  g.fillRect(0, 0, width, height);
 
   // sprocket holes, top and bottom
   g.fillStyle = "#efe8da";
-  for (let x = 10; x < c.width; x += 36) {
+  for (let x = 10; x < width; x += 36) {
     roundRect(g, x, PERF / 2 - 11, 18, 22, 4);
-    roundRect(g, x, c.height - PERF / 2 - 11, 18, 22, 4);
+    roundRect(g, x, height - PERF / 2 - 11, 18, 22, 4);
   }
 
   try {
@@ -181,12 +202,12 @@ async function paintStrip(frames: RibbonFrame[]) {
       g.fillStyle = "#2a2340";
       g.fillRect(x, y, w, h);
     }
-    // a soft shade under the label
-    const shade = g.createLinearGradient(0, y + h * 0.55, 0, y + h);
+    // a short, light shade just under the label, so the faces above stay clear
+    const shade = g.createLinearGradient(0, y + h * 0.7, 0, y + h);
     shade.addColorStop(0, "rgba(12,10,29,0)");
-    shade.addColorStop(1, "rgba(12,10,29,0.85)");
+    shade.addColorStop(1, "rgba(12,10,29,0.62)");
     g.fillStyle = shade;
-    g.fillRect(x, y, w, h);
+    g.fillRect(x, y + h * 0.7, w, h * 0.3);
     g.restore();
 
     // scene number chip and label
@@ -202,7 +223,7 @@ async function paintStrip(frames: RibbonFrame[]) {
     // edge numbers in the sprocket band, as printed on film stock
     g.fillStyle = "#ff9d2e";
     g.font = "700 15px ui-monospace, Menlo, monospace";
-    g.fillText(`SMCF ▸ ${String(i + 1).padStart(2, "0")}A`, i * FRAME_W + 24, c.height - 5);
+    g.fillText(`SMCF ▸ ${String(i + 1).padStart(2, "0")}A`, i * FRAME_W + 24, height - 5);
     g.fillText(`SGTU  ${String(i + 1).padStart(2, "0")}`, i * FRAME_W + FRAME_W / 2, 15);
   });
   return c;

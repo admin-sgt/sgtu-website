@@ -1,0 +1,9 @@
+---
+/** A story as a photograph with its title and date on it. One without a page of its own is not a link. */
+import { Picture } from "astro:assets";
+import type { Article } from "./articles";
+import { widths } from "./photos";
+type Props = { item: Article; big?: boolean };
+const { item: a, big } = Astro.props, Tag = a.href ? "a" : "div";
+---
+<Tag class:list={["hti-card", { "is-big": big }]} href={a.href}><Picture src={a.photo} alt={a.alt} widths={widths(a.photo, [420, 760, 1200])} sizes={big ? "(min-width: 64rem) 58rem, 94vw" : "(min-width: 64rem) 28rem, 94vw"} formats={["avif", "webp"]} loading={big ? "eager" : "lazy"} class={`ht-cover ${a.portrait ? "hti-p-poster" : ""}`} /><span><b>{a.title}</b><time datetime={a.date}>{a.when}</time></span></Tag>

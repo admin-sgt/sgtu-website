@@ -1,0 +1,32 @@
+---
+/** One story: its photographs whole, its words, and the ones before and after it. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { NEWS, withPage, type Part } from "@/htm/articles";
+import { address, widths } from "@/htm/photos";
+import Shell from "@/htm/Shell.astro";
+import StoryCard from "@/htm/StoryCard.astro";
+import Top from "@/htm/Top.astro";
+export const getStaticPaths = () => withPage.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+const { a } = Astro.props;
+const at = withPage.indexOf(a), beside = [{ label: "Newer story", s: withPage[at - 1] }, { label: "Older story", s: withPage[at + 1] }].filter((b) => b.s);
+const trail = [{ label: "News and events", href: NEWS }];
+/* "Seasonality: ..." opens with what it is about */
+const lead = (t: string) => { const m = t.match(/^([^:.“”]{3,48}): (.+)$/s); return m ? [m[1], m[2][0].toUpperCase() + m[2].slice(1)] : [null, t]; };
+const plain = a.first.replace(/\s+/g, " "), description = plain.length > 158 ? `${plain.slice(0, 155).replace(/\s+\S*$/, "")}…` : `${a.title}. ${plain}`.slice(0, 158);
+const about = [{ "@type": "NewsArticle", headline: a.title, datePublished: a.date, image: await address(a.photo, Astro.site), url: new URL(a.href, Astro.site).href, publisher: { "@id": `${new URL("/htm", Astro.site).href}#school` } }];
+const P = (x: Part) => x;
+---
+<Shell title={a.title} name={a.title} path={a.href} trail={trail} photo={a.photo} about={about} published={a.date} description={description}>
+  <article>
+    <Top title={a.title} trail={trail}><p class="hti-date"><time datetime={a.date}>{a.when}</time></p></Top>
+    <div class="wrap-wide hti-story">
+      <figure class="hti-shot" data-tall={a.photo.height > a.photo.width || undefined}><Picture src={a.photo} alt={a.alt} widths={widths(a.photo, [480, 900, 1400])} sizes="(min-width: 64rem) 46rem, 94vw" formats={["avif", "webp"]} loading="eager" fetchpriority="high" />{a.stand && <figcaption>The school's own kitchen. There is no photograph of this event.</figcaption>}</figure>
+      <div class="hti-text">
+        {a.body.map(P).map((b) => b.h ? <h2>{b.h}</h2> : b.li ? <ul class="hti-ticks">{b.li.map((t) => { const [k, v] = lead(t); return <li>{k && <b>{k}: </b>}{v}</li>; })}</ul> : (() => { const [k, v] = lead(b.p!); return <p>{k && <b>{k}: </b>}{v}</p>; })())}
+      </div>
+      {a.more.length > 0 && <div class="hti-more-p" data-n={a.more.length}>{a.more.map((m) => <figure><Picture src={m.photo} alt={m.alt} widths={widths(m.photo, [480, 900])} sizes="(min-width: 64rem) 40rem, 94vw" formats={["avif", "webp"]} loading="lazy" /></figure>)}</div>}
+    </div>
+  </article>
+  <nav class="ht-sec ht-linen" aria-label="More stories"><div class="wrap-wide"><div class="hti-beside" data-n={beside.length}>{beside.map((b) => <div><p>{b.label}</p><StoryCard item={b.s} /></div>)}</div><a class="ht-link" href={NEWS}>All news and events <Icon name="arrow-right" size={16} /></a></div></nav>
+</Shell>

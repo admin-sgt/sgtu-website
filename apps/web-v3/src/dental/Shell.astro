@@ -1,0 +1,38 @@
+---
+/** Every page of the faculty below its home page: the university's layout, the faculty's bar and the closing contact section. */
+import Base from "@/layouts/Base.astro";
+import "@/styles/school-dental-pages.css";
+import Bar from "./Bar.astro";
+import Closing from "./Closing.astro";
+import PageSeo from "./PageSeo.astro";
+import { HOME, SCHOOL } from "./pages";
+
+type Link = { label: string; href: string };
+type Props = {
+  title: string; description: string; path: string;
+  /** Pages between the faculty's home page and this one. */
+  trail?: Link[];
+  /** This page's name in the breadcrumbs of search results, and the picture of its link preview. */
+  name: string; photo: ImageMetadata; about?: Record<string, unknown>[];
+};
+const { title, description, path, trail = [], name, photo, about = [] } = Astro.props;
+/** A long title, such as a story's, stands alone. */
+const full = title.length > 45 ? title : `${title}, ${SCHOOL}`;
+---
+{/* Not passed to search engines yet: add `index` here when the faculty's pages go live. */}
+<Base title={full} description={description} path={path}>
+  <PageSeo slot="head" path={path} crumbs={[{ label: SCHOOL, href: HOME }, ...trail]} name={name} photo={photo} about={about} />
+  <div class="di">
+    <svg class="di-defs" aria-hidden="true" focusable="false"><defs>
+      {/* the four teeth of the home page: incisor, canine, premolar, molar */}
+      <clipPath id="di-i" clipPathUnits="objectBoundingBox"><path d="M.12 .09C.26 0 .74 0 .88 .09C.97 .34 1 .7 .985 .9C.97 .98 .91 1 .82 1L.18 1C.09 1 .03 .98 .015 .9C0 .7 .03 .34 .12 .09Z" /></clipPath>
+      <clipPath id="di-c" clipPathUnits="objectBoundingBox"><path d="M.14 .11C.28 0 .72 0 .86 .11C.97 .34 1 .58 .96 .75C.89 .88 .68 .95 .55 .99C.52 1 .48 1 .45 .99C.32 .95 .11 .88 .04 .75C0 .58 .03 .34 .14 .11Z" /></clipPath>
+      <clipPath id="di-p" clipPathUnits="objectBoundingBox"><path d="M.12 .11C.26 0 .74 0 .88 .11C.98 .34 1 .62 .97 .81C.93 .93 .72 .97 .59 .99C.53 1 .47 1 .41 .99C.28 .97 .07 .93 .03 .81C0 .62 .02 .34 .12 .11Z" /></clipPath>
+      <clipPath id="di-m" clipPathUnits="objectBoundingBox"><path d="M.08 .13C.2 0 .36 .03 .5 .05C.64 .03 .8 0 .92 .13C1 .36 1 .66 .975 .85C.945 .98 .8 1 .7 .985C.62 .965 .56 .935 .5 .935C.44 .935 .38 .965 .3 .985C.2 1 .055 .98 .025 .85C0 .66 0 .36 .08 .13Z" /></clipPath>
+    </defs></svg>
+    <Bar path={path} />
+    <slot />
+    <Closing />
+  </div>
+</Base>
+<script>import "@/dental/inner";</script>

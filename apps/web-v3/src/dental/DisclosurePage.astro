@@ -1,0 +1,27 @@
+---
+/** One disclosure: the college's information (Annexure I), its patient figures (Annexure II), or monthly reports. */
+import { clinicPhoto } from "./content";
+import { disclosures } from "./disclosures";
+import Halves from "./Halves.astro";
+import Items from "./Items.astro";
+import { DISCLOSURE } from "./pages";
+import Shell from "./Shell.astro";
+import Top from "./Top.astro";
+type Props = { d: (typeof disclosures)[number] };
+const { d } = Astro.props;
+const trail = [{ label: "Mandatory disclosures", href: DISCLOSURE }];
+const same = disclosures.filter((x) => x.kind === d.kind && x !== d);
+const text = { annexure1: "Recognition, fees, results, research and policies of the college.", annexure2: "Patients and procedures of the month, by department.", months: d.slug === "opd-ipd" ? "Month-wise statistics of outpatients and inpatients." : "Major clinical procedures, month by month." }[d.kind];
+const title = d.kind === "months" && d.slug !== "opd-ipd" ? `Clinical procedures: ${d.title}` : d.title;
+const num = (s: string) => (/^\d+$/.test(s) ? Number(s).toLocaleString("en-IN") : s);
+---
+<Shell title={title} name={title} description={`${title}. ${text} Faculty of Dental Sciences, SGT University, Gurugram.`} path={d.path} trail={trail} photo={clinicPhoto("mobile-dental-van.jpg")}>
+  <Top title={title} text={text} trail={trail} />
+  {d.kind === "months" && <section class="di-sec"><div class="di-wrap di-full"><h2>Reports</h2><Items items={[{ t: "docs", items: d.docs! }]} /></div></section>}
+  {d.kind === "annexure1" && <section class="di-sec di-tint"><div class="di-wrap"><h2 class="di-hidden">Records</h2><Halves level="h3" list={d.rows!.map((r) => ({ h: r.x, items: [...(r.pts.length ? [{ t: "ul" as const, items: r.pts }] : []), { t: "docs" as const, items: r.docs }, ...(r.d ? [{ t: "p" as const, x: `Updated on ${r.d}` }] : [])] }))} /></div></section>}
+  {d.kind === "annexure2" && <>
+    <section class="di-sec"><div class="di-wrap di-full"><h2>The hospital</h2><dl class="di-count">{d.figures!.flatMap((f) => (f.v ? [[f.x, f.v]] : f.pts.map((p) => { const m = p.match(/^(.*?)\s([\d,]+)$/); return m ? [m[1], m[2]] : [f.x, p]; }))).map(([t, x]) => <div><dt>{t}</dt><dd>{num(x)}</dd></div>)}</dl></div></section>
+    <section class="di-sec di-tint"><div class="di-wrap di-full"><h2>By department</h2><Halves level="h3" list={d.departments!.map((r) => ({ h: r.x, items: [{ t: "tally" as const, items: r.pts.map(([t, x]) => [t, num(x)]) }] }))} /></div></section>
+  </>}
+  {same.length > 0 && <nav class="di-sec di-dark" aria-labelledby="more-title"><div class="di-wrap"><div class="di-head"><h2 id="more-title">{d.kind === "months" ? "Other reports" : "Other months"}</h2></div><ul class="di-slips">{same.map((x) => <li><a href={x.href}><b>{x.title}</b></a></li>)}</ul></div></nav>}
+</Shell>

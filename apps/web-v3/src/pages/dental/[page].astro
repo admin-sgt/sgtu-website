@@ -1,0 +1,10 @@
+---
+/** The three Centres of Excellence and the disclosure pages, which stand at the top level of the official site. */
+import { centres } from "@/dental/centres";
+import CentrePage from "@/dental/CentrePage.astro";
+import DisclosurePage from "@/dental/DisclosurePage.astro";
+import { disclosures } from "@/dental/disclosures";
+export const getStaticPaths = () => [...centres.map((c) => ({ params: { page: c.slug }, props: { c, d: undefined } })), ...disclosures.map((d) => ({ params: { page: d.slug }, props: { c: undefined, d } }))];
+const { c, d } = Astro.props;
+---
+{c ? <CentrePage c={c} /> : <DisclosurePage d={d!} />}

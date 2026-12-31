@@ -1,0 +1,25 @@
+---
+/** The foot of an inner page: the school's other pages, and how to apply. */
+import { apply } from "../content";
+import { more } from "../links";
+import { site } from "@/data/site";
+const { path } = Astro.props as { path?: string };
+const links = more.filter((m) => m.href !== path);
+---
+<nav class="more" aria-labelledby="more-h">
+  <div class="ask">
+    <h2 id="more-h">More from Engineering &amp; Technology</h2>
+    <p>Questions first? Call <a href={site.tollFreeHref}>{site.tollFree}</a>, toll free.</p>
+    <div class="acts"><a class="ebtn" href={apply}>Apply now</a><a class="ebtn is-line" href="/admissions">How to apply</a></div>
+  </div>
+  <ul>{links.map((m) => <li><a href={m.href}><b>{m.label}</b><span>{m.note}</span></a></li>)}</ul>
+</nav>
+
+<style>
+  .more { display: grid; grid-template-columns: 5fr 7fr; gap: 32px clamp(32px, 5vw, 96px); padding: clamp(40px, 4vw, 72px) var(--g); background: #14171d; color: #fff; }
+  .more h2 { font-size: clamp(32px, 2.9vw, 52px); max-width: 14ch; } .ask p { margin: 14px 0 22px; color: #d4d8de; } .ask p a { color: #fff; font-weight: 700; }
+  ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(20px, 2.4vw, 44px); align-content: start; }
+  li a { display: grid; gap: 2px; padding: 14px 0 15px; border-top: 1px solid rgb(255 255 255 / .28); text-decoration: none; } li b { font-size: 21px; font-weight: 700; font-stretch: 86%; line-height: 1.2; } li span { color: #c3c9d1; font-size: 16px; }
+  li a:hover b { color: var(--accent); }
+  @media (max-width: 860px) { .more { grid-template-columns: 1fr; } } @media (max-width: 560px) { ul { grid-template-columns: 1fr; } }
+</style>

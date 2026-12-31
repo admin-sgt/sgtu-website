@@ -1,0 +1,9 @@
+---
+/** Links to other pages, each a film with its name under it. The whole photograph is always shown. */
+import { Picture } from "astro:assets";
+type Props = { items: { src: ImageMetadata; alt?: string; title: string; note?: string; href: string }[]; row?: boolean; eager?: boolean };
+const { items, row, eager } = Astro.props;
+---
+<div class={row ? "di-move di-prints di-prints-row" : "di-prints"} data-move={row || undefined}>
+  <ul>{items.map((p, n) => <li><a href={p.href}><span class="di-film di-print"><Picture src={p.src} alt={p.alt ?? ""} formats={["avif", "webp"]} widths={[Math.min(480, p.src.width), Math.min(900, p.src.width)].filter((w, k, l) => l.indexOf(w) === k)} sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 45vw, 92vw" loading={eager && n < 3 ? "eager" : "lazy"} /></span>{p.note && <span>{p.note}</span>}<b>{p.title}</b></a></li>)}</ul>
+</div>

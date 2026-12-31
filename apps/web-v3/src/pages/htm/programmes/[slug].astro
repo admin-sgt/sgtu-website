@@ -1,0 +1,64 @@
+---
+/** One programme. What is studied is set like the menu of a restaurant, course by course. */
+import Icon from "@/components/Icon.astro";
+import { onlineSteps, scholarshipPolicyUrl } from "@/data/admissions";
+import { session } from "@/data/admission-open";
+import { site } from "@/data/site";
+import Asked from "@/htm/Asked.astro";
+import Dishes from "@/htm/Dishes.astro";
+import { PLACEMENTS } from "@/htm/pages";
+import { PROGRAMMES, programmePages } from "@/htm/programmes";
+import { SCHOOL } from "@/htm/school";
+import Shell from "@/htm/Shell.astro";
+import Top from "@/htm/Top.astro";
+
+export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const trail = [{ label: "Programmes", href: PROGRAMMES }], apply = p.apply ?? site.applyUrl;
+const about = [
+  { "@type": "Course", name: p.name, description: p.intro, url: new URL(p.href, Astro.site).href, provider: { "@id": `${new URL("/htm", Astro.site).href}#school` } },
+  { "@type": "FAQPage", mainEntity: p.asks.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+];
+const facts = [{ t: "Duration", d: p.duration }, { t: "Fee", d: p.fee, n: p.feeNote }, { t: "Eligibility", d: p.elig }, { t: "Study mode", d: p.mode }];
+---
+<Shell title={p.name} name={p.name} path={p.href} trail={trail} photo={p.photo} about={about} description={`${p.name} at the ${SCHOOL}, SGT University, Gurugram. Duration: ${p.duration}. Fee: ${p.fee}. Eligibility: ${p.elig}.`}>
+  <Top title={p.name} text={p.intro} trail={trail} photo={{ src: p.photo, alt: p.alt, at: "ht-p-top" }}>
+    <div class="ht-row"><a class="ht-btn" href={apply}>{p.apply ? "Apply for the course" : `Apply for ${session}`} <Icon name="arrow-right" size={18} /></a>{p.docs.map(([label, href]) => <a class="ht-link" href={href}>{label} <Icon name="arrow-up-right" size={16} /></a>)}</div>
+  </Top>
+  <section class="hti-bill" aria-label="Key facts"><div class="wrap-wide"><dl>{facts.map((f) => <div><dt>{f.t}</dt><dd>{f.d}{f.n && <small>{f.n}</small>}</dd></div>)}</dl></div></section>
+
+  <section class="ht-sec" aria-labelledby="overview"><div class="wrap-wide hti-over"><h2 id="overview">About the programme</h2><div>{p.about.map((t) => <p>{t}</p>)}</div></div></section>
+
+  <section class="ht-sec hti-room" aria-labelledby="menu">
+    <div class="wrap-wide">
+      <div class="hti-menu">
+        <h2 id="menu">{p.menu.title}</h2>
+        {p.menu.note && <p class="hti-menu-n">{p.menu.note}</p>}
+        <ol data-n={p.menu.terms.length}>{p.menu.terms.map((t) => (
+          <li>
+            <h3>{t.title}</h3>{t.note && <p class="hti-menu-c">{t.note}</p>}
+            <ul>{t.items.map((x) => <li>{x}</li>)}{t.or?.map((two) => <li>{two[0]} <i>or</i> {two[1]}</li>)}</ul>
+          </li>
+        ))}</ol>
+      </div>
+    </div>
+  </section>
+
+  {p.outcomes && <section class="ht-sec" aria-labelledby="years"><div class="wrap-wide"><h2 id="years">{p.outcomes.title}</h2><ol class="hti-years">{p.outcomes.of.map(([y, t, award]) => <li><h3>{y}</h3><p>{t}</p>{award && <p class="hti-award">{award}</p>}</li>)}</ol></div></section>}
+
+  <section class="ht-sec hti-work" aria-labelledby="work"><div class="wrap-wide hti-work-in"><div><h2 id="work">Where it can take you</h2><a class="ht-link" href={PLACEMENTS}>Where our students work <Icon name="arrow-right" size={16} /></a></div><ul>{p.roles.map((r) => <li>{r}</li>)}</ul></div></section>
+
+  <section class="ht-sec ht-linen" aria-labelledby="apply">
+    <div class="wrap-wide">
+      <h2 id="apply">How to apply</h2>
+      {p.apply
+        ? <p class="hti-lead">Fill in the school's registration form. The course is open to everyone who has completed 10+2, and no coffee experience is needed. You choose a morning or evening batch when you register.</p>
+        : <ol class="hti-steps">{onlineSteps.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>}
+      <div class="ht-row"><a class="ht-btn" href={apply}>{p.apply ? "Open the registration form" : "Open the admissions portal"} <Icon name="arrow-right" size={18} /></a>{!p.apply && <a class="ht-link" href="/admissions">Admissions at SGT University <Icon name="arrow-right" size={16} /></a>}</div>
+      {p.scholarship && <div class="hti-aid"><h3>Scholarships</h3><p>{p.scholarship}</p><a class="ht-link" href={scholarshipPolicyUrl}>Scholarship policy (PDF) <Icon name="arrow-up-right" size={16} /></a></div>}
+    </div>
+  </section>
+
+  <section class="ht-sec" aria-labelledby="asked"><div class="wrap-wide"><h2 id="asked">Questions about the programme</h2><Asked items={p.asks} name="htm-programme" /></div></section>
+  <section class="ht-sec hti-room" aria-labelledby="more"><div class="wrap-wide"><header class="ht-hd"><h2 id="more">Other programmes</h2><a class="ht-link" href={PROGRAMMES}>All programmes <Icon name="arrow-right" size={16} /></a></header><Dishes items={programmePages.filter((x) => x !== p)} /></div></section>
+</Shell>

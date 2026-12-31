@@ -1,0 +1,17 @@
+---
+/** Research papers, patents and books of the school's teachers. */
+import { RESEARCH } from "@/htm/pages";
+import { photo } from "@/htm/photos";
+import Shell from "@/htm/Shell.astro";
+import { works } from "@/htm/team";
+import Top from "@/htm/Top.astro";
+import Works from "@/htm/Works.astro";
+const cover = photo("news/indian-contemporary-sweets-stove.jpg");
+const groups = [["research", "Research papers"], ["patents", "Patents and copyrights"], ["books", "Books and chapters"]].map(([id, title]) => ({ id, title, items: works.filter((w) => w.kind === id) }));
+---
+<Shell title="Publications and research" name="Publications" path={RESEARCH} photo={cover} description="Research papers, patents, copyrights, books and chapters by the teachers of the School of Hotel & Tourism Management, SGT University, Gurugram, in hospitality, tourism, food and AI.">
+  <Top title="Publications and research" text="Papers, patents, books and chapters by the school's teachers, from farm tourism and hotel technology to a flatbread baking device." photo={{ src: cover, alt: "A chef and students at work in the studio kitchen", at: "ht-p-top" }}>
+    <nav class="hti-jump" aria-label="Kinds">{groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}</nav>
+  </Top>
+  {groups.map((g, i) => <section class:list={["ht-sec", { "ht-linen": i % 2 }]} id={g.id} aria-labelledby={`t-${g.id}`}><div class="wrap-wide"><h2 id={`t-${g.id}`}>{g.title}</h2><Works items={g.items} /></div></section>)}
+</Shell>

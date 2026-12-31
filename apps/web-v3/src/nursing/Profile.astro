@@ -1,0 +1,47 @@
+---
+/** One teacher, with everything their own page on the official website says. The portrait hangs on a hospital ID card. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Crumbs from "./Crumbs.astro";
+import { departmentPages } from "./departments";
+import Faces from "./Faces.astro";
+import { ABOUT, HOME, SCHOOL, TEACHERS } from "./pages";
+import Shell from "./Shell.astro";
+import { team, type Person } from "./team";
+type Props = { person: Person };
+const { person: p } = Astro.props;
+const trail = [{ label: "About and faculty", href: ABOUT }];
+const dept = departmentPages.find((d) => d.slug === p.department);
+const near = dept ? dept.teachers : team, at = near.indexOf(p);
+const more = Array.from({ length: Math.min(8, near.length - 1) }, (_, n) => near[(at + 1 + n) % near.length]);
+const abs = (path: string) => new URL(path, Astro.site).href;
+const about = [{ "@type": "ProfilePage", url: abs(p.href), mainEntity: { "@type": "Person", name: p.name, jobTitle: p.role, image: abs(p.photo.src), worksFor: { "@id": `${abs(HOME)}#school` }, ...(p.email ? { email: p.email } : {}), knowsAbout: p.teaching } }];
+const lists = ([["Teaching interests", p.teaching], ["Research interests", p.research], ["Awards and recognition", p.awards]] as [string, string[]][]).filter(([, l]) => l.length);
+---
+<Shell title={p.name} name={p.name} description={`${p.name}, ${p.role} at the ${SCHOOL}, SGT University, Gurugram: ${p.qualification}. Experience, teaching and research interests.`} path={p.href} trail={trail} photo={p.photo} about={about}>
+  <article class="ni-person">
+    <div class="ni-wrap ni-person-in">
+      <div class="ni-id" data-swing>
+        <span class="ni-id-strap" aria-hidden="true"><i>SGT UNIVERSITY</i></span>
+        <div class="ni-id-card">
+          <p class="ni-id-top" aria-hidden="true">School of Nursing</p>
+          <Picture src={p.photo} alt={p.name} formats={["avif", "webp"]} widths={[320, 480]} sizes="(min-width: 48rem) 22rem, 74vw" loading="eager" fetchpriority="high" />
+          <p class="ni-id-name" aria-hidden="true"><b>{p.name}</b><span>{p.role}</span></p>
+        </div>
+      </div>
+      <div class="ni-person-t">
+        <Crumbs trail={trail} />
+        <h1>{p.name}</h1>
+        <p class="ni-lead">{p.role}</p>
+        <dl class="ni-facts"><div class="ni-facts-wide"><dt>Qualification</dt><dd>{p.qualification}</dd></div>{p.facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+        {p.bio.length > 0 && <div class="ni-prose">{p.bio.map((b) => <p>{b}</p>)}</div>}
+        <div class="ni-lists">{lists.map(([t, l]) => <section><h2>{t}</h2><ul class="ni-points">{l.map((x) => <li>{x}</li>)}</ul></section>)}</div>
+        <p class="ni-cta">{p.email && <a class="ni-link" href={`mailto:${p.email}`}><Icon name="mail" size={18} />{p.email}</a>}{dept && <a class="ni-link" href={dept.href}>Department of {dept.name} <Icon name="arrow-right" size={16} /></a>}</p>
+      </div>
+    </div>
+  </article>
+  <section class="ni-sec ni-mist" aria-labelledby="more-title">
+    <div class="ni-wrap ni-head"><h2 id="more-title">{dept ? `More teachers of ${dept.name}` : "More teachers"}</h2><a class="ni-link" href={TEACHERS}>All faculty <Icon name="arrow-right" size={16} /></a></div>
+    <Faces people={more} row />
+  </section>
+</Shell>

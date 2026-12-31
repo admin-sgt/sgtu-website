@@ -1,0 +1,28 @@
+---
+/**
+ * A page's opening: its heading under the striped arm of a clapperboard, which claps shut as the page opens.
+ * `accent` is the part of the title set in marigold. A photograph, if any, stands beside it as one frame of film.
+ */
+import type { ImageMetadata } from "astro";
+import { Picture } from "astro:assets";
+import Crumbs from "./Crumbs.astro";
+type Props = { title: string; accent?: string; text?: string; trail?: { label: string; href: string }[]; photo?: { src: ImageMetadata; alt: string } };
+const { title, accent, text, trail, photo } = Astro.props;
+const [before, after] = accent ? title.split(accent) : [title, ""];
+---
+<header class="mi-top" data-photo={photo ? true : undefined}>
+  <span class="mi-clap" aria-hidden="true"><i></i></span>
+  <div class="wrap-wide mi-top-in">
+    <div class="mi-top-words">
+      <Crumbs trail={trail} />
+      <h1 data-long={title.length > 34 || undefined} data-longer={title.length > 80 || undefined}>{before}{accent && <em>{accent}</em>}{after}</h1>
+      {text && <p class="mi-lead">{text}</p>}
+      <slot />
+    </div>
+    {photo && (
+      <div class="mi-frame">
+        <Picture src={photo.src} alt={photo.alt} formats={["avif", "webp"]} widths={[480, 800, 1000, 1500].filter((w) => w < photo.src.width).concat(Math.min(photo.src.width, 1800))} sizes="(min-width: 64rem) 42vw, 92vw" loading="eager" fetchpriority="high" />
+      </div>
+    )}
+  </div>
+</header>

@@ -1,0 +1,26 @@
+---
+/** The school, all its teachers and its labs, as on its official "About" page. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { labs } from "@/htm/labs";
+import { DEAN, TEAM } from "@/htm/pages";
+import People from "@/htm/People.astro";
+import { photo, widths } from "@/htm/photos";
+import { mission, SCHOOL, vision } from "@/htm/school";
+import Shell from "@/htm/Shell.astro";
+import { team } from "@/htm/team";
+import Top from "@/htm/Top.astro";
+const cover = photo("campus/students-in-uniform.webp");
+---
+<Shell title="About the school" name="About and teachers" path={TEAM} photo={cover} description="About the School of Hotel & Tourism Management, SGT University, Gurugram: its vision and mission, all its teachers with their designations, and its ten training labs.">
+  <Top title="About the school" text="Programs designed after an in-depth analysis of the demands of the sector, with a focus on people and service." photo={{ src: cover, alt: "Four students of the school in blazers, a sari and chef's whites", at: "ht-p-top" }} />
+  <section class="ht-sec" aria-labelledby="who"><div class="wrap-wide hti-over"><h2 id="who">Trained to work anywhere in the world</h2><div>
+    <p>The hospitality sector is a component of the travel and tourism industry, which is expanding at a phenomenal rate as more and more people travel for business, pleasure and other reasons. The curriculum, instruction and training offered at the {SCHOOL} are of an international calibre and equip students with the skills to work confidently and artistically anywhere in India or abroad.</p>
+    <p>The courses give you the tools you need for this thrilling, perpetually changing industry, whether you want to manage the operations of an internationally renowned tour operator, an online travel agency, a resort, a hotel, a club, a restaurant or an airline.</p>
+  </div></div></section>
+  <section class="ht-sec hti-work" aria-label="Vision and mission"><div class="wrap-wide hti-aims"><div><h2>Our vision</h2><p>{vision.replace("Our vision is to be", "To be")}</p></div><div><h2>Our mission</h2><p>{mission}</p></div></div></section>
+  <section class="ht-sec" id="teachers" aria-labelledby="teachers-t"><div class="wrap-wide"><header class="ht-hd"><h2 id="teachers-t">Our teachers</h2><a class="ht-link" href={DEAN}>Meet the dean <Icon name="arrow-right" size={16} /></a></header><People items={team} /></div></section>
+  <section class="ht-sec ht-linen" id="labs" aria-labelledby="labs-t"><div class="wrap-wide"><header class="ht-hd"><h2 id="labs-t">Our labs</h2></header>
+    <ul class="hti-labs">{labs.map((l) => <li><a class="hti-card" href={l.href}><Picture src={l.photo} alt={l.alt} widths={widths(l.photo, [420, 800])} sizes="(min-width: 64rem) 38rem, 92vw" formats={["avif", "webp"]} loading="lazy" class={`ht-cover ${l.at ?? ""}`} /><span><b>{l.title}</b></span></a></li>)}</ul>
+  </div></section>
+</Shell>

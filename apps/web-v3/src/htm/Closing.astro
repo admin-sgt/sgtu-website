@@ -1,0 +1,21 @@
+---
+/** How every page of the school ends: the campus at dusk, and the ways to reach the school. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { session } from "@/data/admission-open";
+import { live, site } from "@/data/site";
+import campusPhotoWide from "@/media/campus-aerial-gate.jpg";
+---
+<section class="ht-sec ht-dark ht-talk" id="contact" aria-labelledby="talk-title">
+  <figure class="ht-talk-p"><Picture src={campusPhotoWide} alt="The SGT University campus in Gurugram at dusk, seen from above the main gate" widths={[900, 1600, 2400]} sizes="100vw" formats={["avif", "webp"]} loading="lazy" class="ht-cover" /></figure>
+  <div class="wrap-wide">
+    <div class="ht-talk-t">
+      <h2 id="talk-title">Talk to the school</h2>
+      <p>School of Hotel &amp; Tourism Management<br />{site.address.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
+      <p class="ht-call"><a href={site.tollFreeHref}>{site.tollFree}</a>Toll free</p>
+      <p class="ht-row"><a class="ht-btn" href={site.applyUrl}>Apply for {session} <Icon name="arrow-right" size={18} /></a><a class="ht-btn ht-btn-line" href={live("/admissions/admission-procedure.html")}>How to apply</a></p>
+      <p class="ht-row"><a class="ht-link" href={site.directionsUrl}>Get directions <Icon name="arrow-up-right" size={16} /></a><a class="ht-link" href={site.whatsapp}>WhatsApp <Icon name="arrow-up-right" size={16} /></a><a class="ht-link" href={site.mapUrl}>Campus map (PDF) <Icon name="arrow-up-right" size={16} /></a></p>
+    </div>
+  </div>
+</section>
+

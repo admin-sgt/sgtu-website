@@ -1,0 +1,8 @@
+---
+/** Teachers, each with a portrait, name and designation. */
+import { Picture } from "astro:assets";
+import { widths } from "./photos";
+import type { Member } from "./team";
+type Props = { items: Member[] };
+---
+<ul class="hti-people">{Astro.props.items.map((m) => <li><a href={m.href}><span><Picture src={m.photo} alt={`Portrait of ${m.name}`} widths={widths(m.photo, [260, 520])} sizes="(min-width: 64rem) 16rem, 44vw" formats={["avif", "webp"]} loading="lazy" class="ht-cover ht-face" /></span><b>{m.name}</b>{m.post}</a></li>)}</ul>

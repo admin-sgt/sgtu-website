@@ -1,0 +1,6 @@
+---
+/** Publications as a list: the title, who it is by, and the year. */
+import type { Work } from "./team";
+type Props = { items: Work[] };
+---
+<ul class="hti-works">{Astro.props.items.map((w) => <li><b>{w.title}</b><span>{w.by}</span><time datetime={String(w.year)}>{w.year}</time></li>)}</ul>

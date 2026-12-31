@@ -1,0 +1,11 @@
+---
+/** The five departments on one stethoscope tube, as on the home page; here each chest piece is a link. */
+import { Picture } from "astro:assets";
+import { departmentPages } from "./departments";
+type Props = { current?: string };
+const { current } = Astro.props;
+---
+<div class="ni-discs" tabindex="0" role="region" aria-label="Departments">
+  <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M500 0C500 70 100 30 100 120M500 0C500 80 300 40 300 120M500 0V120M500 0C500 80 700 40 700 120M500 0C500 70 900 30 900 120" /></svg>
+  <ul>{departmentPages.map((d) => <li><a href={d.href} aria-current={d.slug === current ? "page" : undefined}><span class="ni-disc"><Picture src={d.disc} alt="" widths={[320, 560]} sizes="15rem" formats={["avif", "webp"]} loading="lazy" /></span><b>{d.name}</b></a></li>)}</ul>
+</div>

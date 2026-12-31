@@ -1,0 +1,22 @@
+---
+/** The end of every inner page: how to apply and whom to ask, beside the countdown leader that opens the home page. */
+import Icon from "@/components/Icon.astro";
+import { site } from "@/data/site";
+import { schedule, sessionLabel } from "./content";
+---
+<section class="mi-end" aria-labelledby="end-title">
+  <div class="wrap-wide mi-end-in">
+    <div>
+      <h2 id="end-title">Start your story at <em>SMCF.</em></h2>
+      <p class="mi-lead">We’re here to help you shape the future. Admissions {sessionLabel} are open.</p>
+      <p class="mi-cta">
+        <a class="mi-cue" href={site.applyUrl}><Icon name="form" size={18} /> Start your application</a>
+        <a class="mi-link" href={site.tollFreeHref}><Icon name="phone" size={18} /> {site.tollFree}</a>
+        <a class="mi-link" href={site.directionsUrl}>Get directions <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
+    <ol class="mi-count" aria-label="How to apply">
+      {schedule.map((s, i) => <li><span class="mi-dial" aria-hidden="true"><i></i><b>{i + 1}</b></span><span>{s.scene}</span></li>)}
+    </ol>
+  </div>
+</section>
