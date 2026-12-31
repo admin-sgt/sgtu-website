@@ -1,0 +1,121 @@
+---
+/**
+ * Search and study in one band: pick a level, type anything, go.
+ * Suggestions and where Search goes: scripts/site-search.ts. Without JavaScript
+ * the form still opens /study. Below: the four levels of study.
+ */
+import { popularSearches } from "@/data/menu";
+import { levelRows } from "./content";
+---
+
+<section id="study" class="find" aria-labelledby="study-title" data-home-find>
+  <span id="faculties" class="anchor"></span>
+  <div class="wrap-wide">
+    <h2 id="study-title">What will you <strong>study</strong>?</h2>
+
+    <form class="bar" action="/study" method="get" role="search" aria-label="Search programmes, schools and pages">
+      <div class="pick">
+        <label class="visually-hidden" for="hf-level">Level</label>
+        <select id="hf-level" name="level">
+          <option value="">All programmes</option>
+          {levelRows.map((l) => <option value={l.id}>{l.label}</option>)}
+        </select>
+        <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+      </div>
+      <div class="field">
+        <label class="visually-hidden" for="hf-q">Search programmes, schools and pages</label>
+        <input id="hf-q" type="search" name="q" placeholder="Search your degree, programme, course" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="80"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hf-list" />
+      </div>
+      <button type="submit">Search</button>
+      <div class="drop" hidden data-drop>
+        <ul id="hf-list" role="listbox" aria-label="Suggestions"></ul>
+        <p class="none" hidden data-none>No matches found.</p>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-say></p>
+    </form>
+
+    <div class="popular">
+      <p>Most popular searches:</p>
+      <ul>{popularSearches.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+    </div>
+
+    <ul class="levels">
+      {levelRows.map((l) => (
+        <li>
+          <a href={l.href}>
+            <span class="level">{l.label}</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="entry">{l.entry}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .find { position: relative; padding-block: clamp(3.5rem, 2.4rem + 4vw, 6rem); background: var(--color-blue); color: var(--color-white); scroll-margin-top: 9rem; }
+  .anchor { position: absolute; top: 0; scroll-margin-top: 9rem; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  h2 { margin: 0 0 clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem); font: var(--weight-light) clamp(2.5rem, 1.6rem + 3.8vw, 5rem) / 1.02 var(--font-serif); letter-spacing: -0.025em; color: inherit; }
+  h2 strong { font-weight: var(--weight-semibold); }
+
+  /* One bar: level, words, go. */
+  .bar { position: relative; display: grid; background: var(--color-white); }
+  .bar:focus-within { box-shadow: 0 0 0 4px var(--color-cyan); }
+  .pick { position: relative; background: var(--color-deep-blue); color: var(--color-white); }
+  .pick select { width: 100%; height: 100%; min-height: 3.5rem; padding: 0 3.25rem 0 var(--space-5); border: 0; border-radius: 0; background: none; color: inherit; font: var(--weight-semibold) 1.0625rem / 1.2 var(--font-sans); appearance: none; cursor: pointer; }
+  .pick select:focus-visible { outline: 3px solid var(--color-white); outline-offset: -6px; }
+  .pick option { background: var(--color-white); color: var(--color-ink); }
+  .pick svg { position: absolute; right: var(--space-5); top: 50%; translate: 0 -50%; pointer-events: none; }
+  .field { display: flex; min-width: 0; }
+  .field input { width: 100%; min-width: 0; min-height: 4rem; padding: 0 var(--space-5); border: 0; border-radius: 0; background: none; color: var(--color-ink); font: var(--weight-regular) clamp(1rem, 0.85rem + 0.6vw, 1.5rem) / 1.2 var(--font-sans); appearance: none; }
+  .field input:focus, .field input:focus-visible { outline: none; box-shadow: none; }
+  .field input::placeholder { color: var(--color-neutral-600); opacity: 1; }
+  .field input::-webkit-search-cancel-button { appearance: none; }
+  .bar button { min-height: 3.5rem; padding: 0 clamp(1.25rem, 0.5rem + 3vw, 3.5rem); border: 0; border-radius: 0; background: var(--color-ink); color: var(--color-white); font: var(--weight-semibold) 1.0625rem / 1 var(--font-sans); cursor: pointer; transition: background-color 200ms; }
+  .bar button:hover { background: var(--color-deep-blue); }
+  .bar button:focus-visible { outline: 3px solid var(--color-white); outline-offset: -6px; }
+
+  .drop { position: absolute; z-index: 5; inset: 7.5rem 0 auto; overflow: hidden; background: var(--color-white); color: var(--color-ink); border-top: 1px solid var(--color-neutral-300); box-shadow: 0 1.5rem 3rem rgb(0 14 22 / 0.28); }
+  .drop[hidden], .none[hidden] { display: none; }
+  .drop :global(li) { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding: 0.8125rem var(--space-5); line-height: 1.35; cursor: pointer; }
+  .drop :global(li + li) { border-top: 1px solid var(--color-neutral-200); }
+  .drop :global(li b) { font-weight: var(--weight-semibold); }
+  .drop :global(li small) { flex: none; max-width: 45%; color: var(--color-neutral-700); font-size: var(--text-sm); text-align: right; }
+  .drop :global(li:hover), .drop :global(li[aria-selected="true"]) { background: var(--color-blue-10); color: var(--color-blue); }
+  .none { margin: 0; padding: var(--space-4) var(--space-5); }
+
+  .popular { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-5); }
+  .popular p { margin: 0; }
+  .popular ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
+  .popular a { color: var(--color-white); font-weight: var(--weight-semibold); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  .popular a:hover { text-decoration-thickness: 2px; }
+
+  /* The four levels. */
+  .levels { display: grid; margin-top: clamp(2.5rem, 1.8rem + 3vw, 4.5rem); }
+  .levels a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.375rem var(--space-3); align-items: baseline; align-content: start; height: 100%; padding-block: var(--space-5); border-top: 1px solid rgb(255 255 255 / 0.45); color: var(--color-white); text-decoration: none; }
+  .levels a::before { content: ""; position: absolute; inset: -1px 0 auto; height: 4px; background: var(--color-cyan); transform: scaleX(0); transform-origin: left; transition: transform 420ms var(--ease-standard); }
+  .levels a:is(:hover, :focus-visible)::before { transform: none; }
+  .levels a:focus-visible { outline: 3px solid var(--color-white); outline-offset: 4px; }
+  .level { font: var(--weight-regular) clamp(1.5rem, 1.1rem + 1vw, 2rem) / 1.1 var(--font-serif); letter-spacing: -0.01em; }
+  .arrow { font-size: 1.375rem; transition: transform 300ms var(--ease-standard); }
+  .levels a:hover .arrow { transform: translateX(0.375rem); }
+  .entry { grid-column: 1 / -1; }
+
+  @media (min-width: 48rem) {
+    .bar { grid-template-columns: 17rem minmax(0, 1fr) auto; }
+    .field input { min-height: 5rem; }
+    .drop { top: 100%; left: 17rem; }
+    .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
+  }
+  @media (min-width: 64rem) { .levels { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) { .levels a::before, .arrow, .bar button { transition: none; } }
+</style>
+
+<script>
+  import { attachSearch } from "@/scripts/site-search";
+  const form = document.querySelector<HTMLFormElement>("[data-home-find] form");
+  if (form) attachSearch(form);
+</script>

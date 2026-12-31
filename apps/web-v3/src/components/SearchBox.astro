@@ -1,25 +1,37 @@
 ---
 /**
- * Site search box. Until v3 has its own search, the query goes to Google,
- * limited to the university's domain (searchAction in data/menu.ts).
+ * Site search box: suggests programmes, schools and pages as the visitor
+ * types, and searches this site (scripts/site-search.ts).
  */
 import Icon from "./Icon.astro";
-import { searchAction } from "@/data/menu";
 
 type Props = { id: string; label: string; placeholder?: string; size?: "md" | "lg" };
 const { id, label, placeholder = "Search", size = "md" } = Astro.props;
 ---
 
-<form class="search-box" data-size={size} role="search" action={searchAction.url} method="get">
+<form class="search-form" data-size={size} role="search" action="/study" method="get" data-site-search>
   <label class="visually-hidden" for={id}>{label}</label>
-  <input id={id} type="search" name="q" placeholder={placeholder} autocomplete="off" enterkeyhint="search" />
-  <input type="hidden" name="as_sitesearch" value={searchAction.site} />
-  <button type="submit" aria-label="Search">
-    <Icon name="search" size={size === "lg" ? 26 : 22} />
-  </button>
+  <div class="search-box">
+    <input id={id} type="search" name="q" placeholder={placeholder} autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="80"
+      role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={`${id}-list`} />
+    <button type="submit" aria-label="Search">
+      <Icon name="search" size={size === "lg" ? 26 : 22} />
+    </button>
+  </div>
+  <div class="drop" hidden data-drop>
+    <ul id={`${id}-list`} role="listbox" aria-label="Suggestions"></ul>
+    <p class="none" hidden data-none>No matches found.</p>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-say></p>
 </form>
 
+<script>
+  import { attachSearch } from "@/scripts/site-search";
+  document.querySelectorAll<HTMLFormElement>("form[data-site-search]").forEach(attachSearch);
+</script>
+
 <style>
+  .search-form { position: relative; }
   .search-box {
     display: flex;
     align-items: stretch;
@@ -53,4 +65,14 @@ const { id, label, placeholder = "Search", size = "md" } = Astro.props;
   button:hover { background: var(--color-deep-blue); }
   [data-size="lg"] input[type="search"] { padding-block: var(--space-4); font-size: var(--text-lead); }
   [data-size="lg"] button { inline-size: 4.25rem; }
+
+  .drop { position: absolute; z-index: 5; inset: calc(100% + var(--space-2)) 0 auto; max-block-size: min(26rem, 60vh); overflow-y: auto; background: var(--color-white); color: var(--color-ink); border: 1px solid var(--color-neutral-300); box-shadow: 0 1rem 2.5rem rgb(0 14 22 / 0.22); }
+  .drop[hidden], .none[hidden] { display: none; }
+  .drop ul { margin: 0; padding: 0; list-style: none; }
+  .drop :global(li) { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin: 0; padding: var(--space-3) var(--space-5); line-height: 1.35; cursor: pointer; }
+  .drop :global(li + li) { border-top: 1px solid var(--color-neutral-200); }
+  .drop :global(li b) { font-weight: var(--weight-semibold); }
+  .drop :global(li small) { flex: none; color: var(--color-neutral-700); font-size: var(--text-sm); }
+  .drop :global(li:hover), .drop :global(li[aria-selected="true"]) { background: var(--color-blue-10); color: var(--color-blue); }
+  .none { margin: 0; padding: var(--space-4) var(--space-5); }
 </style>

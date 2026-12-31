@@ -1,11 +1,13 @@
 /**
- * /search-index.json: the pages and facts the AI search service answers from.
+ * /search-index.json: the pages and facts the AI search service answers from,
+ * and what the site's own search boxes look through (scripts/site-search.ts).
  * Built as a static file with the site, so the index always matches the menus.
  */
 import type { APIRoute } from "astro";
 import { azIndex, storySections } from "@/data/menu";
 import { clusters, faculties, facultyUrl, figures, footer, impact, programmeUrl, site } from "@/data/site";
 import { levels, programmes } from "@/data/programmes";
+import { families } from "@/components/home-final/content";
 
 const clusterLabel = Object.fromEntries(clusters.map((c) => [c.id, c.label]));
 const levelLabel = Object.fromEntries(levels.map((l) => [l.id, l.label]));
@@ -37,6 +39,8 @@ export const GET: APIRoute = () => {
     figures: figures.map((f) => `${f.label}: ${f.value} (${f.note})`),
     rankings: impact,
     faculties: faculties.map((f) => ({ name: f.name, family: clusterLabel[f.cluster], url: facultyUrl(f.slug) })),
+    /** Each faculty's page in this site. */
+    schools: families.flatMap((f) => f.list).map((f) => ({ name: f.name, url: f.href })),
     programmes: programmes.map((p) => ({
       name: p.name,
       degree: p.degree,

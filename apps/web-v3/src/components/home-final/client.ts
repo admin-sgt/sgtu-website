@@ -10,16 +10,12 @@
  * JavaScript, for visitors who asked for reduced motion, or if it is already
  * on screen when the page loads.
  *
- * Faculties: the large photo, its caption and its accent edge follow the
- * faculty under the pointer or keyboard focus.
- *
  * Virtual tour (dummy): the stops change the photograph; the mouse drags it.
  */
 import s from "./home.module.css";
 
 const kinds: Record<string, string[]> = {
-  up: [s.head, s.levels, s.actions, s.fac, s.lede, s.day, s.connect, s.newsLead, s.reads, s.included, s.centresLinks, s.intlText, s.tourBlock, s.applyGrid],
-  wipe: [s.studyPhoto],
+  up: [s.head, s.actions, s.lede, s.day, s.connect, s.newsLead, s.reads, s.included, s.centresLinks, s.intlText, s.tourBlock, s.applyGrid],
   stagger: [s.proofList, s.approvals, s.figures, s.lead, s.stories, s.centres, s.topics, s.newsList, s.intlLogos],
 };
 
@@ -59,7 +55,7 @@ function motion(page: HTMLElement) {
     for (const el of page.querySelectorAll<HTMLElement>(classes.map((c) => `.${c}`).join(","))) {
       if (el.dataset.reveal || el.getBoundingClientRect().top < window.innerHeight) continue; // already on screen: leave it be
       el.dataset.reveal = kind;
-      const target = kind === "wipe" ? el.parentElement! : el;
+      const target = el;
       watched.set(target, [...(watched.get(target) ?? []), el]);
       seen.observe(target);
     }
@@ -97,22 +93,15 @@ function motion(page: HTMLElement) {
   window.addEventListener("resize", onScroll);
 }
 
-function faculties(root: HTMLElement) {
-  const figure = root.querySelector<HTMLElement>("figure")!;
-  const family = root.querySelector<HTMLElement>("[data-fac-family]")!;
-  const name = root.querySelector<HTMLElement>("[data-fac-name]")!;
-  const links = [...root.querySelectorAll<HTMLAnchorElement>("a[data-slug]")];
-  const show = (a: HTMLAnchorElement) => {
-    for (const img of figure.querySelectorAll<HTMLElement>("img[data-slug]")) img.toggleAttribute("data-on", img.dataset.slug === a.dataset.slug);
-    for (const l of links) l.toggleAttribute("data-on", l === a);
-    figure.style.setProperty("--accent", a.dataset.accent ?? "");
-    family.textContent = a.dataset.fam ?? "";
-    name.textContent = a.dataset.name ?? "";
-  };
-  for (const a of links) {
-    a.addEventListener("mouseenter", () => show(a));
-    a.addEventListener("focus", () => show(a));
-  }
+/** The section bar comes in from the left when the hero has gone under the header, and leaves when it returns. */
+function sectionBar(page: HTMLElement) {
+  const bar = page.querySelector<HTMLElement>(`.${s.nav}`);
+  const hero = document.getElementById("hero-title")?.closest("section");
+  if (!bar || !hero) return;
+  const update = () => { bar.toggleAttribute("data-show", hero.getBoundingClientRect().bottom <= 92); };
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
 }
 
 function tour(root: HTMLElement) {
@@ -142,6 +131,6 @@ function tour(root: HTMLElement) {
 const page = document.querySelector<HTMLElement>(`.${s.page}`);
 if (page) {
   motion(page);
-  for (const el of page.querySelectorAll<HTMLElement>("[data-fac]")) faculties(el);
+  sectionBar(page);
   for (const el of page.querySelectorAll<HTMLElement>("[data-tour]")) tour(el);
 }

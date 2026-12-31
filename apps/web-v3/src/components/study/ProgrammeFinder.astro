@@ -233,7 +233,7 @@ const plural = (n: number) => `${n} programme${n === 1 ? "" : "s"}`;
 </style>
 
 <script>
-  import { normalise } from "@/scripts/programme-search";
+  import { createSearch, type Query } from "@/scripts/smart-search";
 
   type Key = "level" | "area" | "school";
   const root = document.querySelector<HTMLElement>("[data-pf]");
@@ -273,24 +273,13 @@ const plural = (n: number) => `${n} programme${n === 1 ? "" : "s"}`;
     state.school = fromUrl("school", validSchools as Set<string | undefined>);
     if (state.school) state.area = areaOfSchool[state.school] ?? "";
 
-    // Degrees typed with dots split into lone letters: "b tech", "m sc", "ph d",
-    // "ll b". Join a lone letter to a short word before it, or else to the next.
-    function tokens() {
-      const out: string[] = [];
-      let carry = "";
-      for (const w of normalise(state.q).split(" ").filter(Boolean)) {
-        if (w.length === 1 && !carry && out.length && out[out.length - 1].length <= 2) out[out.length - 1] += w;
-        else if (w.length === 1) carry += w;
-        else { out.push(carry + w); carry = ""; }
-      }
-      if (carry) out.push(carry);
-      return out;
-    }
-    const matches = (r: (typeof rows)[number], t: string[], ...skip: Key[]) =>
+    // Similar words, word endings and spelling mistakes: scripts/smart-search.ts.
+    const ask = createSearch(rows.map((r) => r.text));
+    const matches = (r: (typeof rows)[number], t: Query, ...skip: Key[]) =>
       (skip.includes("level") || !state.level || r.level === state.level) &&
       (skip.includes("area") || !state.area || r.area === state.area) &&
       (skip.includes("school") || !state.school || r.school === state.school) &&
-      t.every((w) => r.text.includes(` ${w}`));
+      (t.generic || t.score(r.text).hits === t.words);
 
     const plural = (n: number) => `${n} programme${n === 1 ? "" : "s"}`;
 
@@ -302,7 +291,7 @@ const plural = (n: number) => `${n} programme${n === 1 ? "" : "s"}`;
     }
 
     function render() {
-      const t = tokens();
+      const t = ask(state.q);
       let shown = 0;
       for (const r of rows) {
         const ok = matches(r, t);
