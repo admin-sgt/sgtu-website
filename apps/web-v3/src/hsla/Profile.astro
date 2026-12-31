@@ -1,0 +1,40 @@
+---
+/** One teacher, with everything their own page on the official website says. */
+import Icon from "@/components/Icon.astro";
+import Faces from "./Faces.astro";
+import Shell from "./Shell.astro";
+import Top from "./Top.astro";
+import { ABOUT, HOME, TEACHERS } from "./pages";
+import { team, type Person } from "./team";
+type Props = { person: Person };
+const { person: p } = Astro.props;
+const trail = [{ label: "About and teachers", href: ABOUT }];
+const own = team.filter((x) => x.dept === p.dept), pool = own.length > 4 ? own : team, at = pool.indexOf(p), more = [1, 2, 3, 4, 5].map((n) => pool[(at + n) % pool.length]).filter((x) => x !== p);
+const abs = (path: string) => new URL(path, Astro.site).href;
+const about = [{ "@type": "ProfilePage", url: abs(p.href), mainEntity: { "@type": "Person", name: p.name, jobTitle: p.role, image: abs(p.photo.src), email: p.email, worksFor: { "@id": `${abs(HOME)}#school` }, knowsAbout: p.research } }];
+const facts = [["Teaching experience", p.experience], ["Recent publications", p.publications], ["Conferences, seminars and workshops", p.conferences], ["Awards", p.awards]].filter(([, v]) => v);
+/** Two profiles describe their interests in sentences, not in a list. */
+const lists = [["Teaching interests", p.teaching], ["Research interests", p.research]] as [string, string[]][];
+---
+<Shell title={p.name} name={p.name} description={`${p.name}, ${p.role}, ${p.dept}, SGT University, Gurugram: qualifications, experience, teaching and research interests.`} path={p.href} trail={trail} photo={p.photo} about={about}>
+  <article>
+    <Top title={p.name} trail={trail} photo={{ src: p.photo, alt: p.name }} portrait cloth={team.indexOf(p) % 5}>
+      <p class="hi-lead">{p.role}<br />{p.dept}</p>
+      <dl class="hi-facts">{facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <p class="hi-row"><a class="hi-link" href={`mailto:${p.email}`}><Icon name="mail" size={18} /> {p.email}</a></p>
+    </Top>
+    <div class="hi-sec"><div class="wrap-wide hi-read">
+      <section class="hi-text" aria-labelledby="bio-title"><h2 id="bio-title">Biography</h2>{p.bio.map((b, i) => <p class:list={[{ "hi-initial": i === 0 }]}>{b}</p>)}
+      </section>
+      <div class="hi-side">
+        <section><h2>Qualifications</h2><ul>{p.qualifications.map((q) => <li>{q}</li>)}</ul></section>
+        {lists.map(([t, items]) => <section><h2>{t}</h2>{items.length === 1 && items[0].length > 120 ? <p>{items[0]}.</p> : <ul>{items.map((x) => <li>{x}</li>)}</ul>}</section>)}
+        {p.books.length > 0 && <section><h2>Selected publications</h2><ul class="hi-list">{p.books.map((b) => <li>{b}</li>)}</ul></section>}
+      </div>
+    </div></div>
+  </article>
+  <section class="hi-sec hi-mist" aria-labelledby="more-title"><div class="wrap-wide">
+    <div class="hi-hd"><h2 id="more-title">More teachers</h2><a class="hi-link" href={TEACHERS}>All teachers of the school <Icon name="arrow-right" size={16} /></a></div>
+    <Faces people={more} />
+  </div></section>
+</Shell>

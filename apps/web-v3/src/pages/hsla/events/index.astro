@@ -1,0 +1,15 @@
+---
+import Icon from "@/components/Icon.astro";
+import Shell from "@/hsla/Shell.astro";
+import Stories from "@/hsla/Stories.astro";
+import Top from "@/hsla/Top.astro";
+import { stories } from "@/hsla/articles";
+import { NEWS } from "@/hsla/pages";
+const [first, ...rest] = stories;
+---
+<Shell title="News and events" name="News and events" path={NEWS} photo={first.photos[0].src} description="News and events of the School of Humanities, Social Sciences & Liberal Arts, SGT University, Gurugram: seminars, public lectures, debates and the Distinguished Speaker Series.">
+  <Top title="News and events" photo={first.photos[0]} caption={first.title} cloth={3} text="Seminars, public lectures, debates and the Distinguished Speaker Series.">
+    <div class="hi-latest"><h2>{first.title}</h2><p>{first.date}</p><a class="hi-btn" href={first.href}>Read the latest story <Icon name="arrow-right" size={18} /></a></div>
+  </Top>
+  <section class="hi-sec" aria-label="Earlier stories"><div class="wrap-wide"><Stories items={rest} /></div></section>
+</Shell>

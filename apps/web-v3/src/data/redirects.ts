@@ -30,4 +30,11 @@ export const redirects: Record<string, string> = {
 
   // The names these pages had here until 30 December 2026.
   "/design": "/fashion", "/business": "/cm", "/ayurveda": "/ims", "/medicine": "/medical", "/naturopathy": "/fnys",
+
+  // Humanities: listed or linked by the official pages, but they do not open there.
+  "/hsla/professors": "/hsla/about",
+  "/hsla/professors/mr-tushar": "/hsla/about",
+  "/hsla/professors/ms-bhawna-tomar": "/hsla/centre-for-foreign-languages",
+  "/hsla/our-team": "/hsla/about",
+  "/hsla/news-and-events": "/hsla/events",
 };

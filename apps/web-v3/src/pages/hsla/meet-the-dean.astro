@@ -1,0 +1,26 @@
+---
+import Icon from "@/components/Icon.astro";
+import Shell from "@/hsla/Shell.astro";
+import Top from "@/hsla/Top.astro";
+import { deanMessage, deanPhoto, deanQuote } from "@/hsla/content";
+import { DEAN, HOME, TEACHERS } from "@/hsla/pages";
+const name = "Prof. (Dr.) Shammi Nagpal", email = "dean.shsl@sgtuniversity.org";
+const abs = (path: string) => new URL(path, Astro.site).href;
+const about = [{ "@type": "ProfilePage", url: abs(DEAN), mainEntity: { "@type": "Person", name, jobTitle: "Dean", email, image: abs(deanPhoto.src), worksFor: { "@id": `${abs(HOME)}#school` } } }];
+---
+<Shell title="Meet the Dean" name="Meet the Dean" path={DEAN} photo={deanPhoto} about={about} description="Prof. (Dr.) Shammi Nagpal, Dean of the School of Humanities, Social Sciences & Liberal Arts, SGT University, Gurugram: message and profile.">
+  <Top title={name} photo={{ src: deanPhoto, alt: `${name} at her desk` }} cloth={0} text="Dean, School of Humanities, Social Sciences & Liberal Arts">
+    <blockquote class="hi-quote">“{deanQuote}”</blockquote>
+    <p class="hi-row"><a class="hi-link" href={`mailto:${email}`}>{email}</a></p>
+  </Top>
+  <div class="hi-sec"><div class="wrap-wide hi-pair hi-dean">
+    <section class="hi-text" aria-labelledby="msg-t"><h2 id="msg-t">Message from the Dean</h2>{deanMessage.map((x, i) => <p class:list={[{ "hi-initial": i === 0 }]}>{x}</p>)}</section>
+    <section class="hi-text" aria-labelledby="pro-t"><h2 id="pro-t">Profile</h2>
+      <p>Dr. Shammi Nagpal is an accomplished academician, administrator, and communication professional with over three decades of distinguished experience in higher education. She holds a Ph.D. in English Literature and has served as Professor of English, making significant contributions to teaching, research, curriculum development, academic leadership, and institutional quality enhancement.</p>
+      <p>She is committed to fostering academic excellence, interdisciplinary learning, research innovation, and holistic student development in alignment with the vision of the National Education Policy (NEP) 2020, and actively promotes critical thinking, ethical leadership, creativity, and global perspectives among students.</p>
+      <p>Dr. Nagpal has held several important academic and administrative positions and has played a key role in faculty development, accreditation processes, student engagement, and institutional governance. She has presented and published research in her areas of specialization and has been actively associated with academic, literary, and cultural initiatives.</p>
+      <p>She also served as a News Reader with Doordarshan for over sixteen years, an experience that strengthened her expertise in public communication, leadership, and professional engagement.</p>
+      <a class="hi-link" href={TEACHERS}>All teachers of the school <Icon name="arrow-right" size={16} /></a>
+    </section>
+  </div></div>
+</Shell>

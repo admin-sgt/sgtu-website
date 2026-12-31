@@ -1,0 +1,26 @@
+---
+import { Picture } from "astro:assets";
+import Shell from "@/hsla/Shell.astro";
+import Top from "@/hsla/Top.astro";
+import { alumPhoto, alumni, lifePhoto, mark, mous } from "@/hsla/content";
+import { PLACEMENTS } from "@/hsla/pages";
+const photo = { src: lifePhoto("lawn-two-students.jpg"), alt: "Two students with books and a laptop on the grass" }, visit = lifePhoto("rajbala-visit.jpg");
+const interns = [
+  { photo: alumPhoto("riya-garg-intern.jpg"), name: "Ms. Riya Garg", role: "Business Development Executive Intern", org: "GraduVation, Gurugram", batch: "B.A. final year student" },
+  { photo: alumPhoto("shruti-thakur-intern.jpg"), name: "Ms. Shruti Thakur", role: "Intern", org: "SGT University, Gurugram", batch: "M.A. first year student" },
+];
+const People = [{ id: "alumni", title: "Where our graduates work", items: alumni.map((a) => ({ ...a, batch: `Batch of ${a.batch}` })) }, { id: "internships", title: "Internships", items: interns }];
+---
+<Shell title="Placements and training" name="Placements and training" path={PLACEMENTS} photo={photo.src} description="Where graduates of the School of Humanities, Social Sciences & Liberal Arts, SGT University, work: teaching, content, counselling, admissions and marketing, with internships and industry partners.">
+  <Top title="Placements and training" photo={photo} cloth={1} text="Where vision becomes reality and dreams take shape."><p>Graduates of the school teach, write, counsel, manage admissions and train AI models. Career counselling, internships and placement assistance come through the university’s placement support services.</p><p class="hi-row"><a class="hi-btn" href="#alumni">See where they work</a><a class="hi-btn hi-btn-line" href="#industry">Industry partners</a></p></Top>
+  {People.map((g, i) => <section class:list={["hi-sec", { "hi-mist": i % 2 === 1 }]} id={g.id} aria-labelledby={`${g.id}-t`}><div class="wrap-wide"><h2 id={`${g.id}-t`}>{g.title}</h2>
+    <ul class:list={["hi-faces", { "is-few": g.items.length < 3 }]}>{g.items.map((a) => <li><div class="hi-face"><span><Picture src={a.photo} alt="" widths={[240, 480]} sizes="(min-width: 64rem) 15rem, 44vw" formats={["avif", "webp"]} loading="lazy" /></span><div><b>{a.name}</b><small>{a.role}, {a.org}</small><small>{a.batch}</small></div></div></li>)}</ul>
+  </div></section>)}
+  <section class="hi-sec" id="industry" aria-labelledby="ind-t"><div class="wrap-wide hi-beside">
+    <div class="hi-text"><h2 id="ind-t">Industry integration</h2><p class="hi-initial">Ms. Simarjeet, a first-year student of B.A. (Hons.) Liberal Arts in the Department of Liberal Studies and Social Sciences, meets Mr. Satish Kaushik, Founder and President of the Rajbala Foundation.</p><p>SGT University, in coordination with the school, has signed a Memorandum of Understanding with the Rajbala Foundation, Gurugram, which makes it one of the school’s industry partners.</p></div>
+    <div class="hi-shots"><Picture src={visit} alt="Ms. Simarjeet with Mr. Satish Kaushik of the Rajbala Foundation" widths={[500, 900, 1300]} sizes="(min-width: 64rem) 40vw, 92vw" formats={["avif", "webp"]} loading="lazy" /></div>
+  </div></section>
+  <section class="hi-sec hi-mist" aria-labelledby="mou-t"><div class="wrap-wide"><h2 id="mou-t">What the partnerships cover</h2>
+    <ul class="hi-mous">{mous.map((m) => <li><span><img src={mark(m.file).src} alt="" width={mark(m.file).width} height={mark(m.file).height} loading="lazy" /></span><h3>{m.name}</h3><ul class="hi-list">{m.points.map((x) => <li>{x}</li>)}</ul></li>)}</ul>
+  </div></section>
+</Shell>

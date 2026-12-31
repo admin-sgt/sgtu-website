@@ -1,0 +1,22 @@
+---
+import { Picture } from "astro:assets";
+import Faces from "@/hsla/Faces.astro";
+import Shell from "@/hsla/Shell.astro";
+import Top from "@/hsla/Top.astro";
+import Volumes from "@/hsla/Volumes.astro";
+import { departments } from "@/hsla/departments";
+import { DEPARTMENTS } from "@/hsla/pages";
+export const getStaticPaths = () => departments.map((d) => ({ params: { slug: d.slug }, props: { d } }));
+const { d } = Astro.props;
+const trail = [{ label: "Departments", href: DEPARTMENTS }];
+---
+<Shell title={d.name} name={d.name} path={d.href} trail={trail} photo={d.photo} description={`${d.name}, SGT University, Gurugram: what it teaches, its ${d.programmes.length} programmes and its ${d.people.length} teachers.`}>
+  <Top title={d.name} trail={trail} photo={{ src: d.photo, alt: d.alt }} cloth={d.id === "english" ? 2 : 1} text={d.does}><p class="hi-row"><a class="hi-btn" href="#programmes">Programmes</a><a class="hi-btn hi-btn-line" href="#teachers">Teachers</a></p></Top>
+  <div class="hi-sec"><div class="wrap-wide hi-beside">
+    <section class="hi-text" aria-labelledby="ab-t"><h2 id="ab-t">About the department</h2>{d.about.map((x, i) => <p class:list={[{ "hi-initial": i === 0 }]}>{x}</p>)}</section>
+    <div class="hi-shots"><Picture src={d.photo2.src} alt={d.photo2.alt} widths={[500, 900, 1300].filter((w) => w <= d.photo2.src.width)} sizes="(min-width: 64rem) 40vw, 92vw" formats={["avif", "webp"]} loading="lazy" /></div>
+  </div></div>
+  {d.parts.length > 0 && <div class="hi-sec hi-night"><div class="wrap-wide hi-pair">{d.parts.map((s) => <section><h2>{s.title}</h2>{s.intro && <p>{s.intro}</p>}<dl class="hi-terms">{s.items.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl></section>)}</div></div>}
+  <section class="hi-sec hi-mist" id="programmes" aria-labelledby="pr-t"><div class="wrap-wide"><h2 id="pr-t">Programmes</h2><Volumes items={d.programmes} /></div></section>
+  <section class="hi-sec" id="teachers" aria-labelledby="te-t"><div class="wrap-wide"><h2 id="te-t">Teachers</h2><Faces people={d.people} /></div></section>
+</Shell>
