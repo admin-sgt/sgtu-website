@@ -1,0 +1,72 @@
+---
+/** The Dean: the published message first, then who the Dean is. Facts in engineering/team.ts. */
+import { Picture } from "astro:assets";
+import Shell from "@/engineering/Shell.astro";
+import More from "@/engineering/parts/More.astro";
+import { departments, type DeptKey } from "@/engineering/content";
+import { deptUrl, home, pages } from "@/engineering/links";
+import { dean, team } from "@/engineering/team";
+import { breadcrumb, full, jsonLd, schoolId } from "@/lib/school-schema";
+
+const path = pages.dean;
+const order: DeptKey[] = ["cse", "ca", "ece", "mech", "civil"];
+const depts = order.map((k) => ({ key: k, name: departments.find((d) => d.key === k)!.name, n: team.filter((m) => m.dept === k).length }));
+const description = `${dean.name}, Dean of the School of Engineering & Technology at SGT University, Gurugram: the Dean’s message, biography and research interests.`;
+const profile = full(`/engineering/professors/${dean.slug}`);
+const graph = [
+  { "@type": "ProfilePage", "@id": full(path), url: full(path), name: "Meet the Dean", description, inLanguage: "en-IN", mainEntity: { "@id": `${profile}#person` } },
+  { "@type": "Person", "@id": `${profile}#person`, name: dean.name, jobTitle: dean.role, url: full(path), image: full(dean.photo.src), email: dean.email, knowsAbout: dean.research, description: dean.bio[0],
+    worksFor: { "@type": "CollegeOrUniversity", "@id": schoolId({ name: "School of Engineering & Technology", path: home }), name: "School of Engineering & Technology, SGT University", url: full(home) } },
+  breadcrumb([{ label: "Engineering & Technology", href: home }, { label: "Faculty", href: pages.team }, { label: "Meet the Dean", href: path }]),
+];
+---
+<Shell title="Meet the Dean" description={description} path={path} within="departments">
+  <script slot="head" is:inline type="application/ld+json" set:html={jsonLd(graph)} />
+  <div class="g-school">
+    <header class="head" data-aia-avoid>
+      <div class="man">
+        <Picture src={dean.photo} alt="Dr. Vivek Srivastava at a desk in the Dean’s office" formats={["avif", "webp"]} widths={[360, 512]} sizes="(min-width: 861px) 500px, 90vw" loading="eager" fetchpriority="high" />
+      </div>
+      <div class="words">
+        <nav aria-label="Breadcrumb"><ol><li><a href={home}>Engineering &amp; Technology</a></li><li><a href={pages.team}>Faculty</a></li></ol></nav>
+        <h1>{dean.name}</h1>
+        <p class="post">{dean.role}</p>
+        <section aria-labelledby="msg-h"><h2 id="msg-h">Message from the Dean</h2><blockquote>{dean.message.map((t) => <p>{t}</p>)}</blockquote></section>
+      </div>
+    </header>
+
+    <section class="band life" aria-labelledby="bio-h">
+      <div><h2 id="bio-h">Biography</h2><div class="prose">{dean.bio.map((t) => <p>{t}</p>)}</div></div>
+      <dl>
+        <div><dt>Qualification</dt>{dean.qualifications.map((q) => <dd>{q}</dd>)}</div>
+        <div><dt>Appointments and honours</dt>{dean.honours.map((h) => <dd>{h}</dd>)}</div>
+        <div><dt>Experience</dt><dd>{dean.experience} years of work; {dean.conferences} conferences, seminars and workshops</dd></div>
+        <div><dt>Teaching</dt><dd>{dean.teaching.join(", ")}</dd></div>
+        <div><dt>Research interests</dt><dd>{dean.research.join(", ")}</dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${dean.email}`}>{dean.email}</a></dd></div>
+      </dl>
+    </section>
+
+    <section class="band on-paper" aria-labelledby="dep-h">
+      <header><h2 id="dep-h">The school’s five departments</h2><a href={pages.team}>All {team.length} faculty members</a></header>
+      <ul class="depts">{depts.map((d) => <li class={`g-${d.key}`}><a href={deptUrl(d.key)}><b>{d.name}</b><span>{d.n} faculty members</span></a></li>)}</ul>
+    </section>
+  </div>
+  <More path={path} />
+</Shell>
+
+<style>
+  .head { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 1fr); gap: clamp(28px, 4.4vw, 80px); align-items: center; padding: clamp(28px, 2.8vw, 48px) var(--g); background: var(--ground); color: #fff; }
+  .man :global(img) { width: 100%; height: auto; }
+  ol { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 16px; font-weight: 600; } ol li { display: flex; align-items: center; gap: 12px; } ol li + li::before { content: ""; width: 7px; height: 7px; border: solid; border-width: 2px 2px 0 0; transform: rotate(45deg); opacity: .7; } ol a { padding: 6px 0; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  h1 { margin: 6px 0 0 !important; font-size: clamp(40px, 4.4vw, 76px); font-weight: 750; font-stretch: 66%; line-height: .95; letter-spacing: -.012em; }
+  .post { margin-top: 10px !important; font-size: 20px; font-weight: 650; font-stretch: 92%; line-height: 1.3; }
+  .words section { margin-top: 22px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .34); } .words h2 { font-size: 26px; font-stretch: 84%; line-height: 1.1; letter-spacing: 0; }
+  blockquote { display: grid; gap: 14px; max-width: 66ch; margin-top: 10px !important; font-size: clamp(19px, 1.45vw, 23px); line-height: 1.5; }
+  .life { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 36px clamp(32px, 5vw, 96px); } .life h2 { margin-bottom: 18px; }
+  dl > div { padding: 12px 0; border-top: 1px solid var(--rule); } dt { font-weight: 750; font-size: 18px; font-stretch: 90%; } dd { font-size: 17.5px; line-height: 1.45; } dd a { text-underline-offset: 4px; overflow-wrap: anywhere; }
+  .depts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } .depts a { display: grid; align-content: space-between; gap: 18px; height: 100%; min-height: 138px; padding: 18px; background: var(--ground); color: #fff; text-decoration: none; } .depts b { font-size: clamp(22px, 1.8vw, 30px); font-weight: 750; font-stretch: 72%; line-height: 1.02; } .depts span { font-size: 17px; } .depts a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  @media (max-width: 1100px) { .head { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); align-items: start; } .depts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .head, .life { grid-template-columns: minmax(0, 1fr); } .head { padding-top: 20px; gap: 20px; } .man { max-width: 480px; } h1 { font-size: clamp(40px, 11.4vw, 64px); } }
+  @media (max-width: 560px) { .depts { grid-template-columns: minmax(0, 1fr); } .depts a { min-height: 0; gap: 4px; } }
+</style>

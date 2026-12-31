@@ -1,0 +1,159 @@
+---
+/** News and events: the newest story with its photograph, then every other one by year, with a filter by topic and a search. */
+import { Picture } from "astro:assets";
+import SchoolSeo from "@/components/SchoolSeo.astro";
+import { byYear, type Dated } from "@/data/stories";
+import { home, newsUrl } from "@/engineering/links";
+import More from "@/engineering/parts/More.astro";
+import Shell from "@/engineering/Shell.astro";
+import { news, topics } from "@/engineering/stories";
+import { full } from "@/lib/school-schema";
+
+const lead = news.find((n) => n.slug === "green-hydrogen-lab-powered-by-mankind-pharma") ?? news[0]!;
+/** Stories shown larger than a row, by year: 2026 one large and the rest medium, 2025 three across, 2024 one tall. */
+const large = ["engineers-day-2026", "code-sangam-24"];
+const wide = ["inauguration-of-state-of-the-art-vlsi-design-lab", "sport-competition-in-the-village-sakatpur", "convergence-india-expo-2025-visit"];
+/** Where the subject is off centre. */
+const focus: Record<string, string> = { "expert-lecture-corrosion-in-concrete-silent-killer-rcc": "100% 50%" };
+const rank = (s: Dated) => (large.includes(s.slug) ? 0 : wide.includes(s.slug) ? 1 : 2);
+const years = byYear(news).map(({ year, items }) => ({ year, count: items.length, items: [...items].sort((a, b) => rank(a) - rank(b)) }));
+
+const id = (topic: string) => topic.toLowerCase().replaceAll(" ", "-");
+const find = (s: Dated) => [s.title, s.summary, s.topic, s.when].join(" ").toLowerCase().replaceAll("’", "'");
+const crumbs = [{ label: "Engineering & Technology", href: home }];
+const description = "News from the School of Engineering & Technology: labs, industry partnerships, site visits, talks, fests and community work, by year and topic.";
+const about = [{ "@type": "CollectionPage", "@id": full(newsUrl), url: full(newsUrl), name: "News and events", description, inLanguage: "en-IN" }];
+const F = ["avif", "webp"] as ("avif" | "webp")[];
+---
+<Shell title="News and events, School of Engineering & Technology" description={description} path={newsUrl} within="news">
+  <SchoolSeo slot="head" school={{ name: "School of Engineering & Technology", path: home }} path={newsUrl} name="News and events" crumbs={crumbs} photo={lead.photo!.src} alt={lead.photo!.alt} nodes={about} />
+
+  <header class="ne-head g-ece" data-aia-avoid>
+    <div class="ne-words">
+      <nav aria-label="Breadcrumb"><ol>{crumbs.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ol></nav>
+      <h1>News and events</h1>
+      <a class="ne-lead" href={lead.href}><time datetime={lead.date}>{lead.when}</time><b>{lead.title}</b><span>{lead.summary}</span></a>
+    </div>
+    <figure><Picture src={lead.photo!.src} alt={lead.photo!.alt} formats={F} widths={[640, 900, 1200]} sizes="(min-width: 861px) 58vw, 100vw" quality={82} loading="eager" fetchpriority="high" /></figure>
+  </header>
+
+  <div class="ne" data-news>
+    <div class="ne-bar" role="search" aria-label="Find a story">
+      <div class="ne-topics" role="group" aria-label="Topic">
+        <button type="button" data-topic="" aria-pressed="true">All</button>
+        {topics.map((t) => <button type="button" data-topic={id(t)} aria-pressed="false">{t}</button>)}
+      </div>
+      <input type="search" aria-label="Search the news" placeholder="Search the news" autocomplete="off" />
+      <p role="status" data-count>{news.length} stories</p>
+    </div>
+
+    <div class="ne-list" data-list>
+      {years.map(({ year, count, items }) => (
+        <section class={`ne-year y${year}`} aria-labelledby={`y${year}`} data-year>
+          <h2 id={`y${year}`}>{year}</h2>
+          <ul>
+            {items.map((s) => {
+              const big = large.includes(s.slug), mid = year === "2026" || wide.includes(s.slug);
+              return (
+                <li class:list={{ big, dup: s === lead }} data-topic={id(s.topic)} data-find={find(s)}>
+                  <a href={s.href} class:list={{ bare: !s.photo }}>
+                    {s.photo && <Picture src={s.photo.src} alt="" formats={F} widths={big ? [480, 900, 1200] : mid ? [320, 640, 900] : [240, 400]} sizes={big ? "(min-width: 861px) 48vw, 100vw" : mid ? "(min-width: 861px) 36vw, 100vw" : "150px"} loading="lazy" style={focus[s.slug] && `object-position:${focus[s.slug]}`} class:list={{ poster: s.photo.poster }} />}
+                    <span class="ne-in"><time datetime={s.date}>{s.when}</time><b>{s.title}</b><span class="ne-sum">{s.summary}</span></span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          {items.length > 8 && <button type="button" class="ne-rest" data-rest>Show all {count} from {year}</button>}
+        </section>
+      ))}
+      <div class="ne-none" data-none hidden><p>No story matches that.</p><button type="button" class="ebtn is-ink" data-clear>Show all news</button></div>
+    </div>
+  </div>
+  <More path={newsUrl} />
+</Shell>
+
+<style>
+  .ne-head { display: grid; grid-template-columns: 5fr 7fr; background: var(--ground); color: #fff; }
+  .ne-head figure { position: relative; min-height: clamp(380px, 31vw, 560px); } .ne-head :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ne-words { display: flex; flex-direction: column; padding: clamp(24px, 2.4vw, 42px) clamp(24px, 3vw, 56px) clamp(28px, 2.8vw, 48px) var(--g); }
+  ol a { display: inline-block; padding: 6px 0; font-size: 16px; font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  h1 { margin: 8px 0 32px; font-size: clamp(42px, 5.2vw, 96px); font-weight: 750; font-stretch: 66%; line-height: .92; letter-spacing: -.012em; }
+  .ne-lead { display: grid; gap: 8px; margin-top: auto; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .4); text-decoration: none; } .ne-lead b { font-size: clamp(28px, 2.8vw, 48px); font-weight: 700; font-stretch: 80%; line-height: 1.06; } .ne-lead span { max-width: 44ch; font-size: 19px; line-height: 1.42; } .ne-lead time { font-size: 17px; font-weight: 600; }
+  .ne a:hover b, .ne-lead:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+  .ne { scroll-margin-top: var(--collar); background: #fff; }
+  .ne-bar { position: sticky; z-index: 5; top: var(--collar); display: flex; align-items: center; gap: 12px 20px; padding: 12px var(--g); background: #fff; border-bottom: 1px solid var(--rule); }
+  .ne-topics { display: flex; gap: 6px; } .ne-topics button { flex: none; padding: 0 16px; height: 46px; background: var(--paper); font-size: 16.5px; font-weight: 650; font-stretch: 92%; white-space: nowrap; } .ne-topics button:hover { background: #d5d9de; } .ne-topics button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  input { flex: 1; max-width: 340px; height: 46px; margin-left: auto; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 0; background: #fff; font-size: 17px; } input::placeholder { color: var(--soft); opacity: 1; }
+  .ne-bar p { flex: none; width: 84px; font-size: 16px; font-weight: 600; text-align: right; }
+
+  .ne-list { min-height: min(var(--room) - 72px, 1300px); }
+  .ne-year { padding: clamp(26px, 2.6vw, 46px) var(--g) clamp(30px, 3vw, 54px); } .ne-year:nth-of-type(even) { background: var(--paper); } .ne-year h2 { margin-bottom: 18px; }
+  .ne-year ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 clamp(20px, 2.2vw, 40px); }
+  .ne-year a { display: grid; grid-template-columns: 124px 1fr; gap: 16px; align-items: center; height: 100%; padding: 13px 0; border-top: 1px solid var(--rule); text-decoration: none; } .ne-year a.bare { grid-template-columns: 1fr; }
+  .ne-year :global(img) { width: 124px; height: 84px; object-fit: cover; } .ne-year :global(img.poster) { object-fit: contain; background: #dde1e5; }
+  .ne-in, .ne-in b, .ne-in time { display: block; } .ne-in time { font-size: 16px; color: var(--soft); } .ne-in b { margin-top: 1px; font-size: 19px; font-weight: 700; font-stretch: 88%; line-height: 1.17; } .ne-sum { display: none; margin-top: 7px; font-size: 17px; line-height: 1.42; }
+  .bare .ne-sum { display: block; margin-top: 3px; font-size: 16px; line-height: 1.35; }
+  .ne-rest { display: none; } [hidden] { display: none !important; }
+
+  /* Unfiltered, the newest years are laid out by photograph. */
+  .ne-list:not(.found) .dup { display: none; }
+  @media (min-width: 861px) {
+    .ne-list:not(.found) .y2026 ul { grid-template-columns: repeat(12, 1fr); gap: 26px 20px; }
+    .ne-list:not(.found) .y2026 li { grid-column: span 3; } .ne-list:not(.found) .y2026 a { display: block; padding: 0; border: 0; } .ne-list:not(.found) .y2026 :global(img) { width: 100%; height: clamp(150px, 13.4vw, 230px); margin-bottom: 10px; } .ne-list:not(.found) .y2026 b { font-size: 22px; font-stretch: 82%; }
+    .ne-list:not(.found) .y2026 .big { grid-column: span 7; grid-row: span 2; } .ne-list:not(.found) .y2026 .big a { display: flex; flex-direction: column; align-items: stretch; } .ne-list:not(.found) .y2026 .big :global(img) { flex: 1; height: 0; min-height: 320px; } .ne-list:not(.found) .y2026 .big b { font-size: clamp(28px, 2.4vw, 40px); font-stretch: 78%; line-height: 1.05; }
+    .ne-list:not(.found) .y2026 li:nth-child(-n+4):not(.big) { grid-column: span 5; } .ne-list:not(.found) .y2026 li:nth-child(-n+4):not(.big) a { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; } .ne-list:not(.found) .y2026 li:nth-child(-n+4):not(.big) :global(img) { height: 100%; min-height: clamp(190px, 16.5vw, 280px); margin: 0; }
+    .ne-list:not(.found) .y2026 li:nth-child(-n+4) .ne-sum { display: block; }
+    .ne-list:not(.found) .y2025 ul { grid-template-columns: repeat(3, 1fr); }
+    .ne-list:not(.found) .y2025 li:nth-child(-n+3) a { display: block; padding: 0 0 26px; border: 0; } .ne-list:not(.found) .y2025 li:nth-child(-n+3) :global(img) { width: 100%; height: clamp(200px, 19vw, 320px); margin-bottom: 12px; } .ne-list:not(.found) .y2025 li:nth-child(-n+3) b { font-size: 25px; font-stretch: 80%; line-height: 1.1; } .ne-list:not(.found) .y2025 li:nth-child(-n+3) .ne-sum { display: block; }
+  }
+  @media (min-width: 1101px) { .ne-list:not(.found) .y2024 .big { grid-row: span 5; } .ne-list:not(.found) .y2024 .big a { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding-bottom: 22px; } .ne-list:not(.found) .y2024 .big :global(img) { flex: 1; width: 100%; height: 0; } .ne-list:not(.found) .y2024 .big b { font-size: 30px; font-stretch: 78%; line-height: 1.06; } .ne-list:not(.found) .y2024 .big .ne-sum { display: block; } }
+  @media (max-width: 1360px) { .ne-bar { flex-wrap: wrap; } .ne-topics { flex: 1 0 100%; } input { margin-left: 0; } .ne-bar p { margin-left: auto; } .ne-list { min-height: min(var(--room) - 128px, 1300px); } }
+  @media (max-width: 1100px) { .ne-year ul { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) {
+    .ne-head { grid-template-columns: 1fr; } .ne-head figure { order: -1; min-height: 0; aspect-ratio: 16 / 10; } .ne-words { padding: 16px var(--g) 28px; } h1 { margin-bottom: 22px; font-size: 12.4vw; }
+    .ne-bar { position: static; } .ne-topics { margin-inline: calc(var(--g) * -1); padding-inline: var(--g); overflow-x: auto; scrollbar-width: none; } input { max-width: none; }
+    .ne-list:not(.found) .y2026 .big a { display: block; padding: 0 0 18px; border: 0; } .ne-list:not(.found) .y2026 .big :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 10; margin-bottom: 10px; } .ne-list:not(.found) .y2026 .big b { font-size: 27px; font-stretch: 80%; }
+  }
+  @media (max-width: 620px) {
+    .ne-year ul { grid-template-columns: 1fr; } .ne-year a { grid-template-columns: 112px 1fr; gap: 14px; } .ne-year :global(img) { width: 112px; height: 80px; }
+    .ne-list.ready:not(.found) .ne-year:has(.ne-rest):not(.open) li:nth-child(n+8) { display: none; } .ne-list.ready:not(.found) .ne-year:not(.open) .ne-rest { display: block; width: 100%; min-height: 54px; margin-top: 10px; border: 1.5px solid var(--ink); font-weight: 650; text-align: center; }
+  }
+  .ne-none { padding: 48px var(--g); } .ne-none p { margin-bottom: 16px; font-size: 21px; font-weight: 650; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-news]")!;
+  const list = root.querySelector<HTMLElement>("[data-list]")!, input = root.querySelector("input")!, none = root.querySelector<HTMLElement>("[data-none]")!, count = root.querySelector<HTMLElement>("[data-count]")!;
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>("button[data-topic]")], items = [...list.querySelectorAll<HTMLElement>("li")], years = [...list.querySelectorAll<HTMLElement>("[data-year]")];
+  let topic = "";
+
+  const show = (moved = true) => {
+    const words = input.value.toLowerCase().replaceAll("’", "'").split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const li of items) { const ok = (!topic || li.dataset.topic === topic) && words.every((w) => li.dataset.find!.includes(w)); li.hidden = !ok; if (ok) n++; }
+    for (const y of years) y.hidden = !y.querySelector("li:not([hidden])");
+    for (const t of tabs) t.setAttribute("aria-pressed", String(t.dataset.topic === topic));
+    list.classList.toggle("found", !!topic || words.length > 0);
+    none.hidden = n > 0;
+    count.textContent = `${n} ${n === 1 ? "story" : "stories"}`;
+    const url = new URL(location.href);
+    topic ? url.searchParams.set("topic", topic) : url.searchParams.delete("topic");
+    words.length ? url.searchParams.set("q", input.value.trim()) : url.searchParams.delete("q");
+    history.replaceState(history.state, "", url);
+    // Results start under the bar, which stays where it is.
+    if (moved && root.getBoundingClientRect().top < parseFloat(getComputedStyle(root).scrollMarginTop)) root.scrollIntoView({ behavior: "instant", block: "start" });
+  };
+
+  for (const t of tabs) t.addEventListener("click", () => { topic = t.dataset.topic!; show(); });
+  input.addEventListener("input", () => show());
+  none.querySelector("[data-clear]")!.addEventListener("click", () => { topic = ""; input.value = ""; show(); tabs[0]!.focus({ preventScroll: true }); });
+  for (const b of list.querySelectorAll("[data-rest]")) b.addEventListener("click", () => { const y = b.closest<HTMLElement>("[data-year]")!; y.classList.add("open"); y.querySelectorAll<HTMLElement>("li > a")[7]?.focus({ preventScroll: true }); });
+
+  list.classList.add("ready");
+  const asked = new URLSearchParams(location.search), wanted = asked.get("topic") ?? "";
+  if (tabs.some((t) => t.dataset.topic === wanted)) topic = wanted;
+  input.value = asked.get("q") ?? "";
+  if (topic || input.value) { show(false); root.scrollIntoView({ behavior: "instant", block: "start" }); }
+</script>

@@ -1,6 +1,5 @@
 import type { ImageMetadata } from "astro";
-import { eng } from "./content";
-import { live } from "@/data/site";
+import { deptUrl, pages } from "./links";
 import hydrogen from "@/media/engineering/research/hydrogen-generation.jpg";
 import wireless from "@/media/engineering/research/wireless-charging.jpg";
 import electrolyser from "@/media/engineering/research/electrolyser-poster.jpg";
@@ -12,7 +11,7 @@ import excellence from "@/media/engineering/research/research-excellence.jpg";
  * university shows beside that item. Nothing here is inferred.
  */
 export type Story = { title: string; text: string; dept: string; href: string; photo: ImageMetadata; alt: string };
-const mech = eng("departments/mechanical-engineering.html"), ca = eng("departments/computer-applications.html");
+const mech = deptUrl("mech"), ca = deptUrl("ca");
 
 /** Mechanical department page, Events & Achievements: "1st position in Natual Resources and sutanibility for Project
  *  Hydrogen Generation to Dr. Pushpinder Kumar, Mr. Asad Habeeb, and Students: Lavish Lakra, Reetesh, Tanish Choudhary". */
@@ -35,7 +34,7 @@ export const stories: Story[] = [
 
 /** University IPR Cell, "IPR Patents 2024" (research/docs/Patents-2024.xlsx): rows whose faculty includes FEAT
  *  (engineering), type Patent, status Published. */
-export const patentsHref = live("/research/ipr");
+export const patentsHref = `${pages.research}#patents`;
 export const patents: [string, string][] = [
   ["Smart crop field barricade system", "202411057500"],
   ["Modular water tank cleaning system", "202411046912"],

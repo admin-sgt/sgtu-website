@@ -5,7 +5,9 @@ import { Image } from "astro:assets";
 import robotics from "@/media/engineering/robotics-lab.jpg";
 import ev from "@/media/engineering-ev-lab.jpg";
 import ai from "@/media/engineering-ai-lab.jpg";
-import { eng, offers, recruiters } from "./content";
+import { pages } from "./links";
+import { offers } from "./content";
+import Recruiters from "./Recruiters.astro";
 ---
 
 <section id="careers" aria-labelledby="car-h">
@@ -18,12 +20,7 @@ import { eng, offers, recruiters } from "./content";
     <Image src={ai} alt="Students at rows of computers in the AI lab" width={520} height={340} />
   </span>
 </a>
-<div class="recruit">
-  <h2 class="recruit-h">Our recruiters</h2>
-  {[recruiters.slice(0, 12), recruiters.slice(12)].map((row, r) => (
-    <div class:list={["belt", { rev: r }]}>{[0, 1].map((k) => <ul aria-hidden={k ? "true" : undefined}>{row.map(([f, n, h]) => <li><img src={`/engineering/logos/${f}`} alt={k ? "" : n} style={`--h:${h}px`} loading="lazy" /></li>)}</ul>)}</div>
-  ))}
-</div>
+<Recruiters />
 <div class="careers">
   <header><h2 id="car-h">Where our graduates go</h2><p>Each figure is that graduate’s own yearly package, as published by the Training &amp; Placement Office, not an average.</p></header>
   {/* One line that loops: the second copy only fills the gap, so it is hidden from screen readers. */}
@@ -44,6 +41,6 @@ import { eng, offers, recruiters } from "./content";
       ))}
     </div>
   </div>
-  <div class="fair"><a class="ebtn is-inkline" href={eng("training-and-placement.html")}>Training and placement</a></div>
+  <div class="fair"><a class="ebtn is-inkline" href={pages.placements}>Training and placement</a></div>
 </div>
 </section>

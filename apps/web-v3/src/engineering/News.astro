@@ -1,13 +1,13 @@
 ---
 /** News and events: one lead story, one wide one, four small ones, then the centre openings by name. */
 import { Picture } from "astro:assets";
-import { eng } from "./content";
+import { pages } from "./links";
 import { alsoNews, lead, more, second } from "./news";
 const F: ("avif" | "webp")[] = ["avif", "webp"];
 ---
 
 <section class="nw" id="news" aria-labelledby="news-h">
-  <header><h2 id="news-h">News and events</h2><a class="nw-all" href={eng("news-and-events/index.html")}>All news</a></header>
+  <header><h2 id="news-h">News and events</h2><a class="nw-all" href={pages.news}>All news</a></header>
   <div class="nw-grid">
     <a class="nw-lead" href={lead.href}>
       <span class="nw-pic"><Picture src={lead.photo} alt={lead.alt} formats={F} widths={[480, 800, 1240]} sizes="(min-width: 861px) 40vw, 100vw" /></span>

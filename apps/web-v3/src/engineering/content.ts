@@ -13,7 +13,8 @@
  * - The 2026 engineering brochure link is a 404 on the live site. Left out.
  */
 import type { ImageMetadata } from "astro";
-import { live, site } from "@/data/site";
+import { site } from "@/data/site";
+import { deptUrl, storyUrl } from "./links";
 import { programmeDetails } from "@/data/engineering-programmes";
 import robotics from "@/media/engineering/robotics-lab.jpg";
 import vlsi from "@/media/engineering/vlsi-lab.jpg";
@@ -34,8 +35,7 @@ import sonali from "@/media/engineering/alumni/sonali-jain.jpg";
 import daiyanur from "@/media/engineering/alumni/daiyanur-rehman.jpg";
 import divya from "@/media/engineering/alumni/divya-chhikara.jpg";
 
-export const eng = (p = "") => live(`/engineering/${p}`);
-export const news = (p: string) => eng(`news-and-events/${p}.html`);
+export const news = storyUrl;
 export const apply = site.applyUrl;
 
 /** The school's menu, in page order. */
@@ -57,23 +57,23 @@ export const departments: Dept[] = [
   { key: "mech", name: "Mechanical Engineering", short: "Mechanical", part: "Drive motor",
     text: "Robotics, electric vehicles and digital manufacturing. Home of the LEADS Centre with FORVIA HELLA and the green hydrogen lab.",
     labs: ["Robotics", "Electric vehicles", "Automation in manufacturing", "SMC", "Workshop technology", "Internal combustion engines", "Advanced graphics design"], labsLabel: "Labs",
-    href: eng("departments/mechanical-engineering.html"), photo: robotics, alt: "Students programming an industrial robot arm in the Robotics Lab" },
+    href: deptUrl("mech"), photo: robotics, alt: "Students programming an industrial robot arm in the Robotics Lab" },
   { key: "ece", name: "Electronics & Communication", short: "Electronics", part: "Control unit",
     text: "Chip design, embedded systems and communications, with a B.Tech. route dedicated to VLSI and a design lab that opened in November 2025.",
     labs: ["VLSI design", "IoT and embedded systems", "Communication systems", "Measurement and instrumentation", "Digital electronics"], labsLabel: "Labs",
-    href: eng("departments/electronics-and-communications.html"), photo: vlsi, alt: "Students working on a chip layout in the VLSI Design Lab" },
+    href: deptUrl("ece"), photo: vlsi, alt: "Students working on a chip layout in the VLSI Design Lab" },
   { key: "cse", name: "Computer Science & Engineering", short: "Computer Science", part: "AI computer",
     text: "Artificial intelligence, cyber security, cloud and full stack development: how a machine makes sense of what is around it.",
     labs: ["Machine learning", "Data science", "Cloud computing", "Cyber security", "iOS", "Java"], labsLabel: "Labs",
-    href: eng("departments/computer-science.html"), photo: cloudLab, alt: "Students at workstations in the Cloud Computing Lab" },
+    href: deptUrl("cse"), photo: cloudLab, alt: "Students at workstations in the Cloud Computing Lab" },
   { key: "ca", name: "Computer Applications", short: "Applications", part: "Driver display",
     text: "The software people actually touch, and the logic and data beneath it. BCA, MCA and Ph.D.",
     labs: ["AI and machine learning", "Cloud computing", "Cyber security", "Full stack web development", "Data science"], labsLabel: "Specialisations",
-    href: eng("departments/computer-applications.html"), photo: fullStack, alt: "Students in the Full Stack Web Development Lab" },
+    href: deptUrl("ca"), photo: fullStack, alt: "Students in the Full Stack Web Development Lab" },
   { key: "civil", name: "Civil Engineering", short: "Civil", part: "The road it needs",
     text: "Smart infrastructure, sustainable construction and transport systems, with a materials centre set up alongside UltraTech Cement.",
     labs: ["Surveying", "Transportation engineering", "Construction engineering", "Environmental engineering"], labsLabel: "Labs",
-    href: eng("departments/civil-engineering.html"), photo: surveying, alt: "Civil engineering students learning to use a total station" },
+    href: deptUrl("civil"), photo: surveying, alt: "Civil engineering students learning to use a total station" },
 ];
 
 /* ── Programmes ───────────────────────────────────────────────────── */

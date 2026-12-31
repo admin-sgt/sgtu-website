@@ -5,7 +5,7 @@
  */
 import { Picture } from "astro:assets";
 import map from "./world-map.json";
-import { live } from "@/data/site";
+import { pages } from "./links";
 import ajman from "@/media/engineering/partners/ajman.png";
 import aimst from "@/media/engineering/partners/aimst.png";
 import vilnius from "@/media/engineering/partners/vilnius.png";
@@ -15,6 +15,8 @@ import plymouth from "@/media/engineering/partners/plymouth.png";
 import queensland from "@/media/engineering/partners/queensland.png";
 import utah from "@/media/engineering/partners/utah.png";
 
+/** `here`: already on the international page, so no link to it. */
+const { here = false } = Astro.props as { here?: boolean };
 const partners = [
   { c: "gb", name: "University of York", place: "United Kingdom", logo: york, h: 58 },
   { c: "gb", name: "University of Plymouth", place: "United Kingdom", logo: plymouth, h: 32 },
@@ -36,7 +38,7 @@ const shapes = ["us", "gb", "de", "lt", "ae", "my", "au"] as const;
 <section class="pw" aria-labelledby="world-h" data-pw>
   <header>
     <h2 id="world-h">Partner universities worldwide</h2>
-    <a href={live("/office-of-external-affairs.html")}>Office of International Relations</a>
+    {!here && <a href={pages.international}>Office of International Relations</a>}
   </header>
   <div class="pw-body">
     <svg viewBox="150 0 1525 742" role="img" aria-label="World map marking SGT University in Gurugram and the seven countries of its partner universities">

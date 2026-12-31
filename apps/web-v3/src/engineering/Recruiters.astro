@@ -1,0 +1,11 @@
+---
+/** The companies that hire from the school, in two rows that loop. On the home page and every programme page; styles in base.css. */
+import { recruiters } from "./content";
+const rows = [recruiters.slice(0, 12), recruiters.slice(12)];
+---
+<section class="recruit" aria-labelledby="recruit-h">
+  <h2 class="recruit-h" id="recruit-h">Our recruiters</h2>
+  {rows.map((row, r) => (
+    <div class:list={["belt", { rev: r }]}>{[0, 1].map((k) => <ul aria-hidden={k ? "true" : undefined}>{row.map(([f, n, h]) => <li><img src={`/engineering/logos/${f}`} alt={k ? "" : n} style={`--h:${h}px`} loading="lazy" /></li>)}</ul>)}</div>
+  ))}
+</section>

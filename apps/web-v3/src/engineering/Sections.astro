@@ -8,8 +8,9 @@ import News from "./News.astro";
 import Research from "./Research.astro";
 import Recognition from "./Recognition.astro";
 import World from "./World.astro";
-import { apply, departments, eng, faqs, labs, levels, programmes } from "./content";
+import { apply, departments, faqs, labs, levels, programmes } from "./content";
 import { live, site } from "@/data/site";
+import { pages } from "./links";
 import evLab from "@/media/engineering-ev-lab.jpg";
 import dean from "@/media/engineering/dean.jpg";
 
@@ -60,7 +61,7 @@ const byDemand = (["cse", "ca", "ece", "mech", "civil"] as const).map((k) => dep
       <p>Education is transformation—it ignites potential, shapes dreams, and prepares individuals to create a better world. With a legacy of nurturing minds and values, we have an environment where knowledge blends with life-changing skills and unshakable ethics.</p>
       <p>Our commitment to excellence drives us to craft experiences that spark curiosity, ignite creativity, and build resilience.</p>
     </blockquote>
-    <a class="ebtn is-ink" href={eng("about.html")}>Meet the Dean and faculty</a>
+    <div class="acts"><a class="ebtn is-ink" href={pages.dean}>Meet the Dean</a><a class="ebtn is-inkline" href={pages.team}>Our faculty</a></div>
   </div>
 </section>
 
@@ -101,7 +102,7 @@ const byDemand = (["cse", "ca", "ece", "mech", "civil"] as const).map((k) => dep
   <div class="go-text">
     <h2 id="go-h">Your turn to build.</h2>
     <p>Applications go through the SGT admission portal. Questions first? Call <a href={site.tollFreeHref}>{site.tollFree}</a>.</p>
-    <div class="acts"><a class="ebtn" href={apply}>Apply now</a><a class="ebtn is-line" href={live("/admissions/admission-procedure.html")}>How to apply</a><a class="ebtn is-line" href={live("/about/docs/scholarship-policy-2026-27-I.pdf")}>Scholarships</a></div>
+    <div class="acts"><a class="ebtn" href={apply}>Apply now</a><a class="ebtn is-line" href="/admissions">How to apply</a><a class="ebtn is-line" href={live("/about/docs/scholarship-policy-2026-27-I.pdf")}>Scholarships</a></div>
   </div>
   <Picture src={evLab} alt="Two SGT students assembling an electric kart in the EV Lab" formats={F} widths={[500, 1000]} sizes="(min-width: 861px) 34vw, 100vw" />
 </section>

@@ -1,0 +1,91 @@
+---
+/** Training and placement. Facts in engineering/placements.ts; offers and recruiters are the home page's, in content.ts.
+ *  The office's "47+ LPA" is left out on purpose: the source gives it no year, name or company. */
+import { Picture } from "astro:assets";
+import Page from "@/engineering/Page.astro";
+import Voices from "@/engineering/parts/Voices.astro";
+import AlumniList from "@/engineering/parts/AlumniList.astro";
+import { apply, offers, recruiters } from "@/engineering/content";
+import { pages, storyUrl } from "@/engineering/links";
+import { alumni, contacts, events, figures, moreRecruiters, office, officeEmail, placementFaqs, training } from "@/engineering/placements";
+import mock from "@/media/engineering/departments/cse/mock-placement.jpg";
+import type { Node } from "@/lib/school-schema";
+
+const fair = events.find((e) => e.slug === "placement-and-internship-fair-avasar-2024")!;
+const fairFigures = figures.filter((f) => f.when === "28 June 2024");
+const [wall, visitors, volunteers, plant] = fair.photos;
+const faqs = placementFaqs.filter(([, a]) => !a.includes("47"));
+const about: Node[] = [{ "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
+const F = ["avif", "webp"] as ("avif" | "webp")[];
+---
+<Page path={pages.placements} within="careers" name="Training and placement" lede="How students prepare for work, who recruits them, and where graduates of the school have gone."
+  description="The Training & Placement Office of the School of Engineering & Technology: training, recruiters, graduates and their packages, alumni and contacts." photo={office.photo.src} alt={office.photo.alt} focus="50% 70%" about={about}>
+  <Fragment slot="top"><a class="ebtn" href={apply}>Apply now</a><a class="ebtn is-line" href={`mailto:${officeEmail}`}>Email the office</a></Fragment>
+
+  <section class="band does" aria-labelledby="does-h">
+    <h2 id="does-h">What the office does</h2>
+    <div><p class="first">{office.intro[0]}</p><p>{office.intro[1]}</p></div>
+  </section>
+
+  <section class="band g-ca on-ground" aria-labelledby="grads-h">
+    <header><h2 id="grads-h">Where our graduates went</h2><p>Each figure is that person’s own yearly package in rupees, as published by the office. It is not an average.</p></header>
+    <ul class="grads-row">{offers.map((o) => (
+      <li><Picture src={o.photo} alt="" formats={F} widths={[o.photo.width]} sizes="(min-width: 1101px) 12vw, (min-width: 761px) 23vw, 45vw" loading="lazy" /><p class="lakh">₹{o.lakh} lakh</p><h3>{o.name}</h3><p>{o.course}<br />{o.company}</p></li>
+    ))}</ul>
+  </section>
+
+  <section class="band recruiters" aria-labelledby="rec-h">
+    <h2 id="rec-h">Companies that recruit here</h2>
+    <ul>{recruiters.map(([f, n, h]) => <li><img src={`/engineering/logos/${f}`} alt={n} style={`--h:${h}px`} loading="lazy" /></li>)}</ul>
+    <p><b>The office also names</b> {moreRecruiters.slice(0, -1).join(", ")} and {moreRecruiters.at(-1)}.</p>
+  </section>
+
+  <section class="train g-ca" aria-labelledby="train-h">
+    <figure><Picture src={mock} alt="Students sit in a circle for a mock placement session" formats={F} widths={[700, 1000]} sizes="(min-width: 861px) 42vw, 100vw" loading="lazy" /></figure>
+    <div><h2 id="train-h">The training</h2><dl>{training.map((t) => <div><dt>{t.title}</dt><dd>{t.text}</dd></div>)}</dl></div>
+  </section>
+
+  <section class="band on-coal fair-day" aria-labelledby="fair-h">
+    <div class="tell">
+      <h2 id="fair-h">Avasar 2024</h2>
+      <p class="when">The placement and internship fair, 28 June 2024</p>
+      <dl>{fairFigures.map((f) => <div><dt>{f.value}</dt><dd>{f.label.replace(/ at the( Avasar placement and internship)? fair/, "")}</dd></div>)}</dl>
+      <p>{fair.text[1]}</p>
+      <a href={storyUrl(fair.slug)}>Read about the fair</a>
+    </div>
+    <div class="shots">{[wall, visitors, volunteers, plant].map((p) => <Picture src={p!.src} alt={p!.alt} formats={F} widths={[480, 1000]} sizes="(min-width: 861px) 32vw, 50vw" loading="lazy" />)}</div>
+  </section>
+
+  <section class="band g-ca" aria-labelledby="say-h"><h2 id="say-h">In their own words</h2><Voices /></section>
+
+  <section class="band on-paper" aria-labelledby="al-h"><header><h2 id="al-h">Alumni and where they work</h2><p>{alumni.length} people named by the office, with the employer it gives for each.</p></header><AlumniList /></section>
+
+  <section class="band last">
+    <div aria-labelledby="staff-h" role="group">
+      <h2 id="staff-h">Who to write to</h2>
+      <p class="main">The office: <a href={`mailto:${officeEmail}`}>{officeEmail}</a></p>
+      <ul>{contacts.map((c) => <li><b>{c.name}</b><span>{c.dept}</span><a href={`mailto:${c.email}`}>{c.email}</a></li>)}</ul>
+    </div>
+    <div aria-labelledby="ask-h" role="group">
+      <h2 id="ask-h">Questions</h2>
+      {faqs.map(([q, a]) => <details><summary>{q}<i></i></summary><p>{a}</p></details>)}
+    </div>
+  </section>
+</Page>
+
+<style>
+  .does { display: grid; grid-template-columns: 4fr 8fr; gap: 20px clamp(32px, 5vw, 96px); } .band.does > h2 { margin: 0; } .does div { display: grid; gap: 16px; max-width: 76ch; font-size: 18px; } .first { font-size: clamp(20px, 1.6vw, 26px); line-height: 1.4; }
+  .grads-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 24px 12px; } .grads-row :global(img) { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #fff; }
+  .lakh { margin-top: 12px !important; font-size: clamp(27px, 2.05vw, 38px); font-weight: 800; font-stretch: 70%; line-height: 1; white-space: nowrap; } .grads-row h3 { margin-top: 8px; font-size: 19px; line-height: 1.15; } .grads-row li > p:last-child { margin-top: 3px; font-size: 16px; line-height: 1.35; }
+  .recruiters ul { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px clamp(20px, 3.4vw, 60px); } .recruiters li { display: grid; place-items: center; height: 88px; } .recruiters img { height: var(--h); width: auto; max-width: 100%; object-fit: contain; } .recruiters > p { max-width: 110ch; margin-top: 24px; }
+  .train { display: grid; grid-template-columns: 5fr 7fr; background: var(--tint); color: var(--ink); } .train figure { position: relative; min-height: 420px; } .train :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
+  .train > div { padding: clamp(36px, 3.6vw, 64px) var(--g) clamp(36px, 3.6vw, 64px) clamp(28px, 3.6vw, 64px); } .train h2 { margin-bottom: 22px; } .train dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(24px, 2.6vw, 48px); } .train dl > div { padding: 13px 0 15px; border-top: 1px solid var(--rule); } .train dl > div:last-child { grid-column: 1 / -1; } .train dt { font-size: 20px; font-weight: 700; font-stretch: 90%; color: var(--head); } .train dd { line-height: 1.45; }
+  .fair-day { display: grid; grid-template-columns: 4fr 8fr; gap: 28px clamp(28px, 3.6vw, 68px); align-items: center; } .when { margin: 10px 0 24px !important; font-size: 19px; font-weight: 600; } .tell dl { display: grid; gap: 16px; margin-bottom: 24px; } .tell dl div { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; } .tell dt { font-size: clamp(54px, 4.6vw, 84px); font-weight: 800; font-stretch: 66%; line-height: .85; } .tell dd { max-width: 20ch; font-size: 18px; font-weight: 600; line-height: 1.25; } .tell a { display: inline-block; margin-top: 16px; font-weight: 650; text-underline-offset: 5px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .shots :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 60%; }
+  .last { display: grid; grid-template-columns: 1fr 1fr; gap: 44px clamp(32px, 5vw, 96px); } .last h2 { margin-bottom: 22px; }
+  details { border-top: 1.5px solid var(--ink); } summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 16px 0; cursor: pointer; list-style: none; font-size: 20px; font-weight: 700; font-stretch: 90%; line-height: 1.25; } summary::-webkit-details-marker { display: none; } summary i { flex: none; width: 11px; height: 11px; margin-right: 4px; border: solid; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform .3s; } [open] summary i { transform: rotate(225deg); } details p { max-width: 62ch; padding-bottom: 18px; font-size: 17.5px; }
+  .main { margin-bottom: 18px !important; font-size: 19px; } .last a { font-weight: 600; text-underline-offset: 4px; overflow-wrap: anywhere; } .last li { display: grid; grid-template-columns: 1fr auto; gap: 0 20px; align-items: center; padding: 9px 0 10px; border-top: 1px solid var(--rule); line-height: 1.3; } .last li b { font-size: 18px; } .last li span { grid-row: 2; color: var(--soft); font-size: 16px; } .last li a { grid-area: 1 / 2 / span 2; font-size: 16px; }
+  @media (max-width: 1100px) { .grads-row { grid-template-columns: repeat(4, 1fr); } .recruiters ul { grid-template-columns: repeat(4, 1fr); } .train dl { grid-template-columns: 1fr; } .last { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .does, .train, .fair-day { grid-template-columns: 1fr; } .train figure { min-height: 0; aspect-ratio: 3 / 2; } .train > div { padding-inline: var(--g); } }
+  @media (max-width: 760px) { .grads-row { grid-template-columns: 1fr 1fr; } .recruiters ul { grid-template-columns: repeat(3, 1fr); gap: 4px 22px; } .recruiters li { height: 66px; } .recruiters img { height: calc(var(--h) * .72); } .last li { grid-template-columns: 1fr; } .last li a { grid-area: auto; } }
+</style>
