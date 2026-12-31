@@ -6,7 +6,7 @@ import { pic } from "../pic";
 import { steps } from "@/lib/steps";
 const whole = ["sports", "community"];
 ---
-<section class="departments on-deep" id="departments" aria-labelledby="departments-title" data-departments>
+<section class="departments on-tray" id="departments" aria-labelledby="departments-title" data-departments>
   <h2 class="title" id="departments-title">Six departments, one body</h2>
   <div class="tabs" role="tablist" aria-label="Departments" aria-orientation="vertical" hidden>
     {departments.map((d, i) => <button type="button" role="tab" id={`tab-${d.id}`} aria-controls={`dept-${d.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{d.name}</button>)}
@@ -50,7 +50,7 @@ const whole = ["sports", "community"];
   .layers { display: inline-flex; margin-top: 0.9rem; border: 1px solid var(--soft); }
   .layers[hidden] { display: none; }
   .layers button { min-height: 2.75rem; padding-inline: 1.1rem; font-size: 1rem; font-weight: 600; }
-  .layers [aria-pressed="true"] { background: var(--bone); color: var(--ink); }
+  .layers [aria-pressed="true"] { background: var(--drape); color: var(--bone); }
   figcaption { max-width: 30em; }
   .hint { display: none; } .js .hint { display: inline; visibility: hidden; } .js .open .ready + figcaption .hint { visibility: visible; }
   .say { display: grid; gap: 1.1rem; align-content: start; }
@@ -61,7 +61,7 @@ const whole = ["sports", "community"];
   .credit { margin-top: 1.5rem; }
   .js .tabs:not([hidden]) { display: flex; }
   .js [role="tab"] { text-align: left; white-space: nowrap; color: var(--soft); transition: color 0.2s; }
-  .js [role="tab"]:hover, .js [aria-selected="true"] { color: var(--bone); }
+  .js [role="tab"]:hover, .js [aria-selected="true"] { color: var(--ink); }
   /* The panels lie on one another, so the section keeps its height as they change by themselves. */
   .js article { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
   .js article.open { opacity: 1; visibility: visible; transition: opacity 0.5s 0.15s; }
@@ -79,7 +79,7 @@ const whole = ["sports", "community"];
     .js .tabs { grid-area: 2 / 1; flex-direction: column; align-self: end; gap: 0; margin-top: 2rem; padding-bottom: 0; }
     .js [role="tab"] { position: relative; padding-block: 0.65rem; white-space: normal; font: 500 clamp(1.2rem, min(1.6vw, 2.9vh), 1.8rem) / 1.12 var(--display); letter-spacing: -0.02em; border-top: 1px solid var(--rule); transition: color 0.2s, padding 0.35s var(--ease); }
     .js [aria-selected="true"] { padding-left: 1.1rem; }
-    .js [aria-selected="true"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(var(--bone) var(--turn, 100%), var(--rule) 0); }
+    .js [aria-selected="true"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(var(--muscle) var(--turn, 100%), var(--rule) 0); }
     .js .panels { grid-area: 1 / 2 / 3 / 3; margin-top: -1.5rem; }
     article { grid-template-columns: 54fr 46fr; align-items: center; }
     .model { width: min(100%, 56vh, 34rem); margin-inline: auto; }
