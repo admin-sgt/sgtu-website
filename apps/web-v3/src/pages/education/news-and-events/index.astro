@@ -53,7 +53,7 @@ const about = [{ "@type": "CollectionPage", "@id": url, url, name: "News and eve
   .latest { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem clamp(1.25rem, 2.2vw, 2.25rem); align-items: start; padding-top: 1.25rem; }
   .latest > :global(:nth-child(2)) { margin-top: 3.5rem; }
   /* Written in a box of chalk; the one chosen is filled in. */
-  .topics { position: sticky; z-index: 4; top: calc(var(--collar) + 0.75rem); display: flex; flex-wrap: wrap; gap: 0.4rem; width: fit-content; max-width: 100%; margin-bottom: 1rem; padding: 0.4rem; border-radius: 0.3rem; background: #0a2e25; box-shadow: 0 0.6rem 1.4rem -0.3rem #0009; }
+  .topics { position: sticky; z-index: 4; top: calc(var(--collar) + 0.75rem); display: flex; flex-wrap: wrap; gap: 0.4rem; width: fit-content; max-width: 100%; margin-bottom: 1rem; padding: 0.4rem; border-radius: 0.3rem; background: var(--board); box-shadow: 0 0.6rem 1.4rem -0.3rem #0009; }
   button { min-height: 2.75rem; padding: 0.5rem 1.1rem 0.35rem; border: 0; border-radius: 0.2rem; background: none; color: var(--chalk); font: 650 1.0625rem / 1.15 var(--text); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
   button:hover { background: #ffffff1f; }
   button[aria-pressed="true"] { background: #ffd84d; color: var(--ink); }
