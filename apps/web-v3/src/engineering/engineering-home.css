@@ -9,13 +9,13 @@
  * Each department owns a ground colour (--k), used wherever it appears.
  */
 /* ── The machine ───────────────────────────────────────────────────── */
-.machine { position: relative; background: var(--ink); }
+.machine { position: relative; background: var(--deep); }
 .machine .stage { position: sticky; top: var(--collar); height: var(--room); margin-bottom: calc(-1 * var(--room)); z-index: 2; pointer-events: none; overflow: clip; }
 .machine canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
 .machine.is-live canvas { opacity: 1; }
 @media (min-width: 861px) { .machine canvas { mask-image: linear-gradient(90deg, rgb(0 0 0 / calc(1 - var(--cut, 0))) 47%, #000 53%); } }
 .chapter > * { position: relative; }
-.hero { height: var(--room); min-height: 580px; background: var(--ink); color: #fff; overflow: clip; }
+.hero { height: var(--room); min-height: 580px; background: var(--deep); color: #fff; overflow: clip; }
 .set h1 { position: absolute; z-index: 1; inset: clamp(14px, 3vh, 34px) var(--g) auto; font-size: clamp(30px, 5.1vw, 98px); font-weight: 700; font-stretch: 66%; line-height: .95; letter-spacing: -.01em; }
 .set h1 span { display: block; }
 .set h1 .huge { white-space: nowrap; font-size: min((100vw - 2 * var(--g)) / 4.86, 50vh); font-weight: 800; font-stretch: 62%; line-height: .765; letter-spacing: -.012em; margin: .055em 0 .06em -.03em; text-transform: uppercase; }
@@ -35,7 +35,7 @@
 .no-3d .dept { min-height: 0; } .no-3d .apart { min-height: 100svh; }
 
 .chap { position: sticky !important; top: calc(var(--collar) + 2vh); z-index: 3; width: min(43vw, 660px); padding: 4vh 0 6vh; margin-left: var(--g); }
-.apart { min-height: 190vh; background: var(--ink); color: #fff; }
+.apart { min-height: 190vh; background: var(--deep); color: #fff; }
 .apart .chap { width: min(40vw, 620px); top: calc(var(--collar) + 12vh); }
 .apart .chap > p { font-size: 21px; line-height: 1.45; max-width: 34ch; margin-top: 28px; }
 .jump { display: grid; margin-top: 34px !important; width: fit-content; } .jump a { display: flex; align-items: center; gap: 12px; padding: 5px 0; font-weight: 600; font-size: 18px; text-decoration: none; } .jump a::before { content: ""; width: 14px; height: 14px; background: var(--k); transition: width .35s var(--out); } .jump a:hover::before { width: 40px; }
@@ -66,14 +66,14 @@
 /* The department's photograph, as wide as the text. Its height follows the room, so text, photograph and 3D part share one screen. */
 .shot { display: block; position: relative; overflow: clip; text-decoration: none; }
 .shot img { width: 100%; height: clamp(190px, calc(var(--room) * .37), 360px); object-fit: cover; transition: scale .8s var(--out); } .shot:hover img { scale: 1.04; }
-.shot span { position: absolute; left: 0; bottom: 0; padding: 10px 16px; background: var(--ink); color: #fff; font-weight: 650; font-size: 15.5px; line-height: 1.2; transition: background-color .25s, color .25s; } .shot:hover span { background: #fff; color: var(--ink); }
+.shot span { position: absolute; left: 0; bottom: 0; padding: 10px 16px; background: var(--deep); color: #fff; font-weight: 650; font-size: 15.5px; line-height: 1.2; transition: background-color .25s, color .25s; } .shot:hover span { background: #fff; color: var(--ink); }
 .d-mech { background: var(--mech); color: #fff; } .d-ece { background: var(--ece); color: #d9ffee; } .d-cse { background: var(--cse); color: #fff; } .d-ca { background: var(--ca); } .d-civil { background: var(--civil); min-height: 190vh; }
 @media (min-width: 861px) { .dept.d-civil .chap { width: min(41vw, 780px); } }
 
 
 /* ── Dean ──────────────────────────────────────────────────────────── */
 .dean { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: clamp(32px, 5vw, 96px); align-items: center; padding: var(--pad) var(--g); background: #fff; z-index: 3; }
-.dean figure { box-shadow: 0 24px 48px -20px rgb(11 13 17 / .45); background: var(--ink); } .dean img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 20%; }
+.dean figure { box-shadow: 0 24px 48px -20px rgb(11 13 17 / .45); background: var(--deep); } .dean img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 20%; }
 .dean figcaption { padding: 14px 18px 16px; color: #d4d8de; font-size: 16px; line-height: 1.4; } .dean figcaption b { display: block; color: #fff; font-size: 21px; font-weight: 700; }
 .dean h2 { font-size: clamp(24px, 1.9vw, 34px); font-stretch: 84%; color: var(--soft); line-height: 1.1; } .dean blockquote { display: grid; gap: 16px; margin: 16px 0 28px; max-width: 74ch; } .dean blockquote p { font-size: 18px; }
 .dean .lead { font-size: clamp(28px, 2.9vw, 50px); font-weight: 650; font-stretch: 78%; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; margin-bottom: 6px; }
@@ -115,7 +115,7 @@
 .none { padding: 28px 0; font-size: 20px; } .none button { text-decoration: underline; font-weight: 600; }
 
 /* ── Labs ──────────────────────────────────────────────────────────── */
-.labs { display: grid; grid-template-columns: minmax(320px, 4fr) 8fr; background: #14171d; color: #fff; z-index: 3; }
+.labs { display: grid; grid-template-columns: minmax(320px, 4fr) 8fr; background: var(--coal); color: #fff; z-index: 3; }
 .lab-side { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: clamp(28px, 2.8vw, 48px) clamp(20px, 2vw, 36px) clamp(20px, 2vw, 34px) var(--g); } .labs h2 { font-size: clamp(36px, 3.9vw, 68px); }
 .lab-names { display: grid; } .lab-names button { padding: 13px 0 14px; border-top: 1px solid rgb(255 255 255 / .2); color: #b9c0ca; transition: color .2s; } .lab-names button:is(:hover, [aria-selected="true"]) { color: #fff; }
 .lab-names b { display: block; font-size: clamp(20px, 1.55vw, 27px); font-weight: 650; font-stretch: 84%; line-height: 1.15; } .lab-names [aria-selected="true"] b::before { content: ""; display: inline-block; width: 22px; height: 3px; margin-right: 12px; vertical-align: .28em; background: currentColor; }
@@ -132,7 +132,7 @@
 /* ── Questions, apply ────────────────────────────────────────── */
 .ask { background: var(--paper); padding: var(--pad) var(--g); z-index: 3; display: grid; grid-template-columns: 5fr 7fr; gap: 40px clamp(28px, 6vw, 100px); }
 .ask details { border-top: 1.5px solid var(--ink); interpolate-size: allow-keywords; } .ask details::details-content { height: 0; overflow: clip; transition: height .45s var(--out), content-visibility .45s allow-discrete; } .ask details[open]::details-content { height: auto; } .ask summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 24px; align-items: center; padding: 22px 0; font-size: clamp(20px, 1.8vw, 27px); font-weight: 650; font-stretch: 92%; line-height: 1.2; } .ask summary::-webkit-details-marker { display: none; } .ask summary i { flex: none; width: 20px; height: 20px; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; transition: rotate .45s var(--out); } .ask [open] summary i { rotate: 135deg; } .ask details p { padding: 0 44px 26px 0; font-size: 18px; max-width: 62ch; }
-.go { display: grid; grid-template-columns: 1fr 34vw; background: #14171d; color: #fff; z-index: 3; } .go-text { padding: clamp(36px, 3.6vw, 60px) clamp(24px, 3vw, 48px) clamp(36px, 3.6vw, 60px) var(--g); align-self: center; }
+.go { display: grid; grid-template-columns: 1fr 34vw; background: var(--coal); color: #fff; z-index: 3; } .go-text { padding: clamp(36px, 3.6vw, 60px) clamp(24px, 3vw, 48px) clamp(36px, 3.6vw, 60px) var(--g); align-self: center; }
 .go h2 { font-size: clamp(40px, 4.6vw, 84px); } .go p { margin: 14px 0 26px; font-size: 19px; line-height: 1.45; max-width: 52ch; color: #d9dce1; } .go p a { color: #fff; font-weight: 650; white-space: nowrap; } .go img { width: 100%; height: 100%; max-height: 420px; object-fit: cover; object-position: 50% 40%; }
 
 /* ── Small screens ─────────────────────────────────────────────────── */
