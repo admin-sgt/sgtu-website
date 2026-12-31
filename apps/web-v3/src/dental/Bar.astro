@@ -1,0 +1,16 @@
+---
+/** The home page's sticky bar. There it lists the parts of the page; here, the faculty's pages. */
+import Icon from "@/components/Icon.astro";
+import { site } from "@/data/site";
+import { HOME, pages } from "./pages";
+type Props = { path: string };
+const { path } = Astro.props;
+const items = pages.map((p) => ({ ...p, current: path === p.href ? ("page" as const) : [p.href, ...(p.of ?? [])].some((h) => path === h || path.startsWith(`${h}/`)) ? ("true" as const) : undefined }));
+---
+<nav class="di-bar" aria-label="Faculty of Dental Sciences pages">
+  <div class="di-bar-in">
+    <a class="di-bar-brand" href={HOME} aria-label="Faculty of Dental Sciences home page">Dental Sciences</a>
+    <ul>{items.map((i) => <li><a href={i.href} aria-current={i.current}>{i.label}</a></li>)}</ul>
+    <a class="di-bar-apply" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={16} /></a>
+  </div>
+</nav>

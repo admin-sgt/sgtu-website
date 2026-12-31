@@ -1,0 +1,52 @@
+---
+/**
+ * The sections of an official page. Short ones stand together as record cards in two columns, so that none leaves a hole beside it;
+ * one with a table, files, questions or many photographs has the full width.
+ */
+import { Picture } from "astro:assets";
+import Halves from "./Halves.astro";
+import Items from "./Items.astro";
+import { shot, type Item, type Section } from "./media";
+type Props = { sections: Section[]; /** heading of a section that has none on the official page */ first?: string };
+const { sections, first } = Astro.props;
+
+const figs = (s: Section) => s.items.reduce((n, i) => n + (i.t === "figs" ? i.items.length : 0), 0);
+const isFull = (s: Section) => s.items.some((i) => ["table", "docs", "qa"].includes(i.t) || (i.t === "ul" && i.items.length > 14)) || figs(s) > 2;
+/* text and photographs by turns: each photograph keeps the words before it */
+const turns = (s: Section) => s.items.filter((i, n) => i.t === "figs" && s.items[n + 1] && s.items[n + 1].t !== "figs").length > 1;
+const split = (s: Section): Section[] => {
+  const out: Section[] = [{ h: "", items: [] }];
+  s.items.forEach((i, n) => { out[out.length - 1].items.push(i); if (i.t === "figs" && s.items[n + 1] && s.items[n + 1].t !== "figs") out.push({ h: "", items: [] }); });
+  /* a closing line without a photograph belongs to the photograph above it */
+  const end = out.at(-1)!;
+  if (out.length > 1 && !figs(end) && end.items.length === 1 && end.items[0].t === "p" && end.items[0].x.length < 160) out.at(-2)!.items.push(...out.pop()!.items);
+  return out;
+};
+type Block = { kind: "cards"; h?: string; list: Section[] } | { kind: "wall" | "full" | "pair"; s: Section };
+const blocks: Block[] = [];
+sections.forEach((s) => {
+  const last = blocks[blocks.length - 1];
+  if (turns(s)) blocks.push({ kind: "cards", h: s.h || first, list: split(s) });
+  else if (figs(s) > 8 && s.items.every((i) => i.t === "figs") && !s.items.some((i) => i.t === "figs" && i.items.some((f) => f.cap))) blocks.push({ kind: "wall", s });
+  else if (!s.h || isFull(s)) blocks.push({ kind: s.items.some((i) => i.t === "figs") && figs(s) < 3 && !isFull(s) ? "pair" : "full", s });
+  else if (last?.kind === "cards" && !last.h) last.list.push(s);
+  else blocks.push({ kind: "cards", list: [s] });
+});
+/* a card alone has nothing beside it: it takes the full width */
+const laid = blocks.map((b): Block => (b.kind === "cards" && !b.h && b.list.length === 1 ? { kind: figs(b.list[0]) ? "pair" : "full", s: b.list[0] } : b));
+const shots = (s: Section) => s.items.flatMap((i) => (i.t === "figs" ? i.items.map(shot) : []));
+/* a long text beside its photographs takes the wider column */
+const long = (s: Section) => s.items.reduce((n, i) => n + (i.t === "p" ? i.x.length : 0), 0) > 1100;
+const words = (s: Section): Item[] => s.items.filter((i) => i.t !== "figs");
+---
+{laid.map((b, n) => (
+  <section class:list={["di-sec", { "di-tint": n % 2 === 1 }]}>
+    <div class="di-wrap">
+      {b.kind === "cards" && b.h && <h2>{b.h}</h2>}
+      {b.kind === "cards" && <Halves list={b.list} level={b.h ? "h3" : "h2"} />}
+      {b.kind === "full" && <div class="di-full">{(b.s.h || (n === 0 && first)) && <h2>{b.s.h || first}</h2>}<Items items={b.s.items} label={b.s.h || first} /></div>}
+      {b.kind === "pair" && <div class="di-pair" data-long={long(b.s) || undefined}><div class="di-full">{(b.s.h || (n === 0 && first)) && <h2>{b.s.h || first}</h2>}<Items items={words(b.s)} card /></div><div class="di-pair-p"><Items items={[{ t: "figs", items: b.s.items.flatMap((i) => (i.t === "figs" ? i.items : [])) }]} card /></div></div>}
+      {b.kind === "wall" && <div class="di-full">{(b.s.h || (n === 0 && first)) && <h2>{b.s.h || first}</h2>}<ul class="di-wall">{shots(b.s).map((s) => <li><span class="di-film"><Picture src={s.src} alt={s.alt} formats={["avif", "webp"]} widths={[Math.min(420, s.src.width), Math.min(840, s.src.width)].filter((w, k, l) => l.indexOf(w) === k)} sizes={`(min-width: 60rem) min(29vw, ${s.src.width}px), (min-width: 40rem) 45vw, 92vw`} loading="lazy" /></span></li>)}</ul></div>}
+    </div>
+  </section>
+))}

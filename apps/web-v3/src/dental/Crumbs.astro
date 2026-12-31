@@ -1,0 +1,7 @@
+---
+/** The way back up from an inner page. */
+import { HOME, SCHOOL } from "./pages";
+type Props = { trail?: { label: string; href: string }[] };
+const { trail = [] } = Astro.props;
+---
+<nav class="di-crumbs" aria-label="Breadcrumb"><ol>{[{ label: SCHOOL, href: HOME }, ...trail].map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ol></nav>

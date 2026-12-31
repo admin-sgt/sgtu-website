@@ -1,0 +1,70 @@
+---
+/** One programme: its facts in brackets on an archwire, what it teaches, how to join, and where it leads. */
+import Icon from "@/components/Icon.astro";
+import { scholarshipPolicyUrl } from "@/data/admissions";
+import { site } from "@/data/site";
+import { bdsStops, clinicPhoto, sessionLabel, toothPhoto } from "@/dental/content";
+import { asked } from "@/dental/departments";
+import Faces from "@/dental/Faces.astro";
+import Items from "@/dental/Items.astro";
+import { HOME, PROGRAMMES } from "@/dental/pages";
+import { programmes } from "@/dental/programmes";
+import Shell from "@/dental/Shell.astro";
+import Teeth from "@/dental/Teeth.astro";
+import Top from "@/dental/Top.astro";
+import { Picture } from "astro:assets";
+export const getStaticPaths = () => programmes.map((p) => ({ params: { programme: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const trail = [{ label: "Programmes", href: PROGRAMMES }];
+const related = [...programmes.filter((x) => x !== p && x.id && x.id === p.id), ...programmes.filter((x) => x.level === p.level && x !== p), ...(p.level === "BDS" ? programmes.filter((x) => x.level === "MDS") : [])].slice(0, 6);
+/* only the questions about joining; the rest are on the department's page */
+const questions = p.id && p.level !== "BDS" ? asked(p.id).filter((q) => /\b(MDS|PhD|admission)\b/i.test(q.q + q.a.join(" "))) : [];
+const second = p.dept?.photo ?? { src: clinicPhoto("omr-ug-clinic.jpg"), alt: "Students treating patients in the undergraduate clinic" };
+const plain = p.about.flatMap((i) => (i.t === "p" ? [i.x] : [])).join(" ");
+const url = new URL(p.href, Astro.site).href;
+const about: Record<string, unknown>[] = [
+  { "@type": "Course", name: p.title, description: p.lead, url, provider: { "@id": `${new URL(HOME, Astro.site).href}#school` } },
+  ...(questions.length ? [{ "@type": "FAQPage", mainEntity: questions.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.join(" ") } })) }] : []),
+];
+---
+<Shell title={p.title} name={p.title} description={`${p.title} at SGT University, Gurugram: ${p.facts.map(([t, x]) => `${t.toLowerCase()} ${x}`).join("; ")}. Eligibility, subjects and how to apply.`} path={p.path} trail={trail} photo={p.photo.src} about={about}>
+  <Top title={p.title} text={p.lead} trail={trail} photo={p.photo}>
+    <p class="di-cta"><a class="di-btn" href={site.applyUrl}>Apply for {sessionLabel} <Icon name="arrow-right" size={18} /></a><a class="di-btn di-btn-line" href="#join">How to join <Icon name="arrow-down" size={18} /></a></p>
+  </Top>
+  <section class="di-facts" aria-label="Key facts"><div class="di-wrap"><dl class="di-wire" data-n={p.facts.length}>{p.facts.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl></div></section>
+
+  <section class="di-sec" aria-labelledby="over-title"><div class="di-wrap di-pair">
+    <div class="di-full"><h2 id="over-title">About the programme</h2><p class="di-p">{plain}</p>
+      <h3>What you study</h3><Items items={p.study} card />
+      {p.docs.length > 0 && <ul class="di-docs">{p.docs.map((d) => <li><a href={d.href}><Icon name="download" size={18} /><span><b>{d.x}</b><small>PDF, 2024</small></span></a></li>)}</ul>}
+    </div>
+    <div class="di-pair-p"><span class="di-film"><Picture src={second.src} alt={second.alt} formats={["avif", "webp"]} widths={[Math.min(480, second.src.width), Math.min(1000, second.src.width)].filter((w, k, l) => l.indexOf(w) === k)} sizes={`(min-width: 64rem) min(44vw, ${second.src.width}px), 92vw`} loading="lazy" /></span></div>
+  </div></section>
+
+  {p.level === "BDS" && (
+    <section class="di-sec di-dark" aria-labelledby="road-title"><div class="di-wrap"><div class="di-head"><h2 id="road-title">From admission to practice</h2></div>
+      <ol class="di-road">{bdsStops.map((s) => <li><span class="di-film"><Picture src={toothPhoto(s.tooth)} alt={s.alt} formats={["avif", "webp"]} widths={[260, 538]} sizes="(min-width: 64rem) 28vw, 92vw" loading="lazy" /></span><div><h3>{s.title}</h3><ul class="di-points">{s.points.map((x) => <li>{x}</li>)}</ul></div></li>)}</ol>
+    </div></section>
+  )}
+
+  <section class="di-sec di-tint" id="join" aria-labelledby="join-title"><div class="di-wrap di-join">
+    <div class="di-full"><h2 id="join-title">Who can join</h2><Items items={p.admission} card /></div>
+    <div class="di-card di-steps-card"><h2 class="di-card-h">How to apply</h2>
+      <ol class="di-steps">{p.steps.map((s) => <li>{s}</li>)}</ol>
+      <p class="di-cta"><a class="di-btn" href={site.applyUrl}>Start your application <Icon name="arrow-right" size={18} /></a></p>
+      <p class="di-cta"><a class="di-link" href={scholarshipPolicyUrl}>Scholarship policy (PDF) <Icon name="download" size={16} /></a><a class="di-link" href="/admissions">Admissions <Icon name="arrow-right" size={16} /></a></p>
+    </div>
+  </div></section>
+
+  {p.jobs.length > 0 && (
+    <section class="di-sec" aria-labelledby="work-title"><div class="di-wrap di-work" data-one={!p.recruiters.length || undefined}>
+      <div class="di-full"><h2 id="work-title">What you can become</h2><ul class="di-points" data-wide="2">{p.jobs.map((j) => <li>{j}</li>)}</ul></div>
+      {p.recruiters.length > 0 && <div class="di-full"><h2>Where graduates work</h2><ul class="di-points" data-wide={p.recruiters.length > 5 ? 2 : undefined}>{p.recruiters.map((j) => <li>{j}</li>)}</ul></div>}
+    </div></section>
+  )}
+  {p.theses && <section class="di-sec" aria-labelledby="theses-title"><div class="di-wrap di-full"><h2 id="theses-title">PhD theses in periodontology</h2><Items items={[{ t: "table", head: ["Scholar", "Topic", "Guide", "Year", "Status"], rows: p.theses.slice(1).map((r) => [r[1], r[4], r[3], r[5], r[6]]) }]} /></div></section>}
+
+  {p.dept && <section class="di-sec di-tint" aria-labelledby="teach-title"><div class="di-wrap di-head"><h2 id="teach-title">Who teaches it</h2><a class="di-link" href={p.dept.href}>The department <Icon name="arrow-right" size={16} /></a></div><Faces people={p.dept.teachers} row /></section>}
+  {questions.length > 0 && <section class="di-sec" aria-labelledby="asked-title"><div class="di-wrap di-full"><h2 id="asked-title">Questions about admission</h2><Items items={[{ t: "qa", items: questions }]} /></div></section>}
+  <section class="di-sec di-dark" aria-labelledby="rel-title"><div class="di-wrap"><div class="di-head"><h2 id="rel-title">Related programmes</h2><a class="di-link" href={PROGRAMMES}>All programmes <Icon name="arrow-right" size={16} /></a></div><Teeth label="Related programmes" items={related.map((r) => ({ src: r.photo.src, title: r.title, note: `${r.fee} a year`, href: r.href }))} /></div></section>
+</Shell>

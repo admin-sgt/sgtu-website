@@ -1,0 +1,20 @@
+---
+/** The way to all disclosures of the dental college. */
+import { clinicPhoto } from "@/dental/content";
+import { disclosures } from "@/dental/disclosures";
+import { DISCLOSURE } from "@/dental/pages";
+import Shell from "@/dental/Shell.astro";
+import Top from "@/dental/Top.astro";
+const photo = { src: clinicPhoto("mobile-dental-van.jpg"), alt: "The Faculty of Dental Sciences building, with the mobile dental van in front" };
+const months = disclosures.filter((d) => d.kind === "months");
+const groups = [
+  { h: "Annexure I", text: "Intake, recognition, fees, results, research and policies.", list: disclosures.filter((d) => d.kind === "annexure1") },
+  { h: "Annexure II", text: "Patients and procedures of the month.", list: disclosures.filter((d) => d.kind === "annexure2") },
+  { h: "Outpatients and inpatients", text: "Month-wise statistics and reports.", list: months.filter((d) => d.slug === "opd-ipd") },
+  { h: "Major clinical procedures", text: "Monthly statistics of each department.", list: months.filter((d) => d.slug !== "opd-ipd") },
+];
+---
+<Shell title="Mandatory disclosures" name="Mandatory disclosures" description="Mandatory disclosures of the dental college of SGT University, Gurugram: college information, patient figures and clinical procedures by month." path={DISCLOSURE} photo={photo.src}>
+  <Top title="Mandatory disclosures" text="Records and reports of the dental college." photo={photo} />
+  {groups.map((g, i) => <section class:list={["di-sec", { "di-tint": i % 2 === 1 }]} aria-labelledby={`g${i}`}><div class="di-wrap"><div class="di-head di-head-s"><h2 id={`g${i}`}>{g.h}</h2><p class="di-p">{g.text}</p></div><ul class="di-slips">{g.list.map((d) => <li><a href={d.href}><b>{d.title}</b></a></li>)}</ul></div></section>)}
+</Shell>

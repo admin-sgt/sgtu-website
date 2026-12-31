@@ -1,0 +1,17 @@
+---
+/** One Centre of Excellence: its departments, purpose, objectives and activities. */
+import { centres, type Centre } from "./centres";
+import { ABOUT } from "./pages";
+import Prints from "./Prints.astro";
+import Sections from "./Sections.astro";
+import Shell from "./Shell.astro";
+import Top from "./Top.astro";
+type Props = { c: Centre };
+const { c } = Astro.props;
+const trail = [{ label: "About and faculty", href: ABOUT }];
+---
+<Shell title={c.title} name={c.title} description={`${c.title}, Faculty of Dental Sciences, SGT University, Gurugram: ${c.points.join("; ")}.`} path={c.path} trail={trail} photo={(c.own ?? c.photo).src}>
+  <Top title={c.title} trail={trail} photo={c.own ?? c.photo}><dl class="di-topfacts">{c.facts.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl></Top>
+  <Sections sections={c.sections} />
+  <nav class="di-sec di-dark" aria-labelledby="more-title"><div class="di-wrap di-beside"><div class="di-head"><h2 id="more-title">The other centres</h2></div><Prints items={centres.filter((x) => x !== c).map((x) => ({ src: x.photo.src, alt: x.photo.alt, title: x.title, href: x.path }))} /></div></nav>
+</Shell>

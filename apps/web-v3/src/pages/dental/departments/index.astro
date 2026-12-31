@@ -1,0 +1,14 @@
+---
+/** The nine departments. */
+import { clinicPhoto } from "@/dental/content";
+import { departments } from "@/dental/departments";
+import { DEPARTMENTS } from "@/dental/pages";
+import Prints from "@/dental/Prints.astro";
+import Shell from "@/dental/Shell.astro";
+import Top from "@/dental/Top.astro";
+const photo = { src: clinicPhoto("omr-pg-clinic.jpg"), alt: "Postgraduates reading a radiograph on a wall viewer in the PG clinic" };
+---
+<Shell title="Departments" name="Departments" description="The nine departments of the Faculty of Dental Sciences, SGT University, Gurugram, with their clinics, equipment, teachers, special cases and questions." path={DEPARTMENTS} photo={photo.src}>
+  <Top title="Departments" text="Nine departments, each with its own clinics, equipment and teachers." photo={photo} />
+  <section class="di-sec di-tint" aria-label="All departments"><div class="di-wrap"><Prints items={departments.map((d) => ({ src: d.photo.src, alt: d.photo.alt, title: d.name, note: d.does, href: d.href }))} /></div></section>
+</Shell>

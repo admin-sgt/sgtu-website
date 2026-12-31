@@ -1,0 +1,7 @@
+---
+import Profile from "@/dental/Profile.astro";
+import { profiles } from "@/dental/team";
+export const getStaticPaths = () => profiles.map((person) => ({ params: { teacher: person.details.slug }, props: { person } }));
+const { person } = Astro.props;
+---
+<Profile person={person} />

@@ -1,0 +1,21 @@
+---
+/** A page below a department: its cases, events, awards, workshops, gallery or questions. */
+import { pagesOf, type DepartmentPage } from "./departments";
+import Items from "./Items.astro";
+import { DEPARTMENTS } from "./pages";
+import Sections from "./Sections.astro";
+import Shell from "./Shell.astro";
+import Top from "./Top.astro";
+type Props = { s: DepartmentPage };
+const { s } = Astro.props;
+const trail = [{ label: "Departments", href: DEPARTMENTS }, { label: s.dept.name, href: s.dept.href }];
+const others = pagesOf(s.dept.id).filter((p) => p !== s);
+const qa = s.sections.flatMap((x) => x.items).flatMap((i) => (i.t === "qa" ? i.items : []));
+const about = qa.length ? [{ "@type": "FAQPage", mainEntity: qa.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.join(" ") } })) }] : [];
+---
+<Shell title={s.title} name={s.short} description={`${s.title}: ${s.dept.name}, Faculty of Dental Sciences, SGT University, Gurugram.`} path={s.path} trail={trail} photo={s.photo.src} about={about}>
+  <Top title={s.title} trail={trail} photo={s.photo} />
+  <Sections sections={s.sections} />
+  {s.docs.length > 0 && <section class="di-sec di-tint" aria-labelledby="files-title"><div class="di-wrap di-full"><h2 id="files-title">Files</h2><Items items={[{ t: "docs", items: s.docs }]} /></div></section>}
+  <nav class="di-sec di-dark" aria-labelledby="more-title"><div class="di-wrap"><div class="di-head"><h2 id="more-title">More from the department</h2></div><ul class="di-slips"><li><a href={s.dept.href}><b>The department</b></a></li>{others.map((p) => <li><a href={p.href}><b>{p.short}</b></a></li>)}</ul></div></nav>
+</Shell>
