@@ -1,0 +1,32 @@
+---
+/** All programmes, by level, each under a cloche. */
+import Icon from "@/components/Icon.astro";
+import { site } from "@/data/site";
+import Dish from "@/htm/Dish.astro";
+import { PROGRAMMES, programmePages } from "@/htm/programmes";
+import { photo } from "@/htm/photos";
+import Shell from "@/htm/Shell.astro";
+import Top from "@/htm/Top.astro";
+const at: Record<string, string> = { bhm: "ht-p-top", mhm: "hti-p-start", phd: "hti-p-first", barista: "hti-p-last" };
+const cover = photo("labs/studio-kitchen.webp");
+const about = [{ "@type": "ItemList", itemListElement: programmePages.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: new URL(p.href, Astro.site).href })) }];
+---
+<Shell title="Programmes" name="Programmes" path={PROGRAMMES} photo={cover} about={about} description="Hotel management programmes at SGT University, Gurugram: Bachelor and Master of Hotel Management, Ph.D. in Hospitality & Tourism Management, and barista certification, with fees and eligibility.">
+  <Top title="Programmes" text="A bachelor's and a master's degree in hotel management, a doctorate in hospitality and tourism, and a barista certificate. Lift a lid to see what is served." photo={{ src: cover, alt: "Students in chef's whites cooking in the studio kitchen", at: "ht-p-top" }} />
+  <section class="ht-sec hti-room" aria-label="Programmes by level">
+    <div class="wrap-wide"><ol class="hti-course">
+      {programmePages.map((p) => (
+        <li>
+          <Dish src={p.cover} at={at[p.id]} />
+          <div>
+            <p class="hti-level">{p.grade}</p>
+            <h2><a href={p.href}>{p.name}</a></h2>
+            <p>{p.intro}</p>
+            <dl class="hti-facts"><div><dt>Duration</dt><dd>{p.duration}</dd></div><div><dt>Fee</dt><dd>{p.fee}</dd></div><div><dt>Eligibility</dt><dd>{p.elig}</dd></div></dl>
+            <p class="ht-row"><a class="ht-btn" href={p.apply ?? site.applyUrl}>Apply for {p.short}</a><a class="ht-link" href={p.href} aria-label={`See the programme: ${p.name}`}>See the programme <Icon name="arrow-right" size={16} /></a></p>
+          </div>
+        </li>
+      ))}
+    </ol></div>
+  </section>
+</Shell>

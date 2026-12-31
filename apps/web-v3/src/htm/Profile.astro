@@ -1,0 +1,50 @@
+---
+/** One teacher: the portrait in the arched window, then what the school's page says of them, and their work on its list of publications. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Crumbs from "./Crumbs.astro";
+import { address, widths } from "./photos";
+import { RESEARCH, TEAM } from "./pages";
+import People from "./People.astro";
+import Shell from "./Shell.astro";
+import { team, type Member } from "./team";
+import Works from "./Works.astro";
+
+type Props = { person: Member };
+const { person: p } = Astro.props;
+const trail = [{ label: "About and teachers", href: TEAM }];
+const at = team.indexOf(p), others = [1, 2, 3, 4, 5].map((n) => team[(at + n) % team.length]);
+const lists = [{ title: "Qualifications", items: p.qualification }, { title: "Teaching interests", items: p.teaching }, { title: "Research interests", items: p.research }].filter((l) => l.items.length);
+/* long lists go under the biography, side by side */
+const long = lists.filter((l) => l.items.length > 8);
+const about = [{
+  "@type": "ProfilePage", url: new URL(p.href, Astro.site).href,
+  mainEntity: { "@type": "Person", name: p.name, jobTitle: p.post, image: await address(p.photo, Astro.site), worksFor: { "@id": `${new URL("/htm", Astro.site).href}#school` }, knowsAbout: [...new Set([...p.teaching, ...p.research])] },
+}];
+---
+<Shell title={p.name} name={p.name} path={p.href} trail={trail} photo={p.photo} about={about}
+  description={`${p.name}, ${p.post} at the School of Hotel & Tourism Management, SGT University, Gurugram${p.teaching.length ? `: teaches ${p.teaching.slice(0, 2).join(" and ")}` : ""}. Qualifications, experience and research.`}>
+  <article>
+    <header class="hti-top is-person">
+      <div class="wrap-wide hti-top-in">
+        <div class="hti-top-t">
+          <Crumbs trail={trail} />
+          <h1>{p.name}</h1>
+          <p class="hti-post">{p.post}</p>
+          <dl class="hti-who"><div><dt>Work experience</dt><dd>{p.experience}</dd></div>{p.publications && <div><dt>Recent publications</dt><dd>{p.publications}</dd></div>}</dl>
+          {p.email && <a class="ht-link" href={`mailto:${p.email}`}><Icon name="mail" size={18} /> {p.email}</a>}
+        </div>
+        <figure class="hti-window is-portrait" data-small={p.photo.width < 480 || undefined}><Picture src={p.photo} alt={`Portrait of ${p.name}`} widths={widths(p.photo, [320, 480, 800])} sizes="(min-width: 64rem) 24rem, 70vw" formats={["avif", "webp"]} loading="eager" fetchpriority="high" class="ht-cover ht-face" /></figure>
+      </div>
+    </header>
+    <section class="ht-sec" aria-labelledby="bio">
+      <div class="wrap-wide hti-bio">
+        <div><h2 id="bio">Biography</h2>{p.bio.map((t) => <p>{t}</p>)}</div>
+        <div class="hti-lists">{lists.filter((l) => !long.includes(l)).map((l) => <section><h3>{l.title}</h3><ul class="hti-ticks">{l.items.map((t) => <li>{t}</li>)}</ul></section>)}</div>
+        {long.length > 0 && <div class="hti-lists is-long">{long.map((l) => <section><h3>{l.title}</h3><ul class="hti-ticks">{l.items.map((t) => <li>{t}</li>)}</ul></section>)}</div>}
+      </div>
+    </section>
+    {p.works.length > 0 && <section class="ht-sec ht-linen" aria-labelledby="works"><div class="wrap-wide"><header class="ht-hd"><h2 id="works">Publications and patents</h2><a class="ht-link" href={RESEARCH}>All of the school's <Icon name="arrow-right" size={16} /></a></header><Works items={p.works} /></div></section>}
+  </article>
+  <section class:list={["ht-sec", { "ht-linen": !p.works.length }]} aria-labelledby="others"><div class="wrap-wide"><header class="ht-hd"><h2 id="others">More teachers</h2><a class="ht-link" href={TEAM}>All teachers <Icon name="arrow-right" size={16} /></a></header><People items={others} /></div></section>
+</Shell>

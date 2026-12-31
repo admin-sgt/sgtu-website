@@ -1,0 +1,24 @@
+---
+/** Where the school's students and alumni work, by country, as on its official placements page. */
+import { Image, Picture } from "astro:assets";
+import data from "@/htm/placements.json";
+import { PLACEMENTS } from "@/htm/pages";
+import { photo, widths } from "@/htm/photos";
+import { asked } from "@/htm/faqs";
+import { figures, recruiters } from "@/htm/school";
+import Shell from "@/htm/Shell.astro";
+import Top from "@/htm/Top.astro";
+type Row = { name: string; photo?: string; at: string; country?: string };
+const cover = photo("labs/front-office-lab.webp"), lists = data as Record<string, Row[]>;
+const groups = [["star", "Star alumni"], ["france", "France"], ["kuwait", "Kuwait"], ["dubai", "Dubai"], ["usa", "United States"], ["india", "India"]].map(([id, title]) => ({ id, title, people: lists[id].map((p) => ({ ...p, src: p.photo ? photo(p.photo) : undefined })) }));
+const pay = figures.filter((f) => /package|stipend/.test(f.t)), [help, train] = [asked[3][1], asked[4][1]].map((t) => t.replace(/^Yes, (\w)/, (_, c) => c.toUpperCase()));
+---
+<Shell title="Training and placements" name="Placements" path={PLACEMENTS} photo={cover} description="Where students of the School of Hotel & Tourism Management, SGT University, work: hotels in France, Kuwait, Dubai, the United States and India, with names and employers.">
+  <Top title="Where talent checks in and careers check out" text={help} photo={{ src: cover, alt: "Students welcoming a guest at the front office lab" }}>
+    <nav class="hti-jump" aria-label="Countries">{groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}</nav>
+  </Top>
+  <section class="hti-bill" aria-label="In figures"><div class="wrap-wide"><dl class="is-three">{pay.map((f) => <div><dt>{f.t}</dt><dd>{f.n}</dd></div>)}<div><dt>Training</dt><dd class="is-text">{train}</dd></div></dl></div></section>
+  {groups.map((g, i) => <section class:list={["ht-sec", { "ht-linen": i % 2 }]} id={g.id} aria-labelledby={`t-${g.id}`}><div class="wrap-wide"><h2 id={`t-${g.id}`}>{g.title}</h2>
+    <ul class="hti-placed" data-n={g.people.length}>{g.people.map((p) => <li><span>{p.src ? <Picture src={p.src} alt={p.name} widths={widths(p.src, [240, 400])} sizes="(min-width: 64rem) 13rem, 44vw" formats={["avif", "webp"]} loading="lazy" class="ht-cover hti-p-head" /> : <svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M18 68C18 34 40 24 60 24S102 34 102 68Z" /><circle cx="60" cy="18" r="6" /><path d="M10 72H110V77H10Z" /></svg>}</span><b>{p.name}</b><p>{p.at}{p.country && !p.at.includes(p.country) && <><br />{p.country}</>}</p></li>)}</ul></div></section>)}
+  <section class="ht-sec" aria-labelledby="hire"><div class="wrap-wide"><h2 id="hire">Our top recruiters</h2><ul class="hti-logos">{recruiters.map((c) => <li><Image src={c.src} alt={c.name} loading="lazy" /></li>)}</ul></div></section>
+</Shell>

@@ -1,0 +1,278 @@
+[
+ {
+  "slug": "mr-harish-kumar",
+  "name": "Mr. Harish Kumar",
+  "post": "Associate Dean",
+  "photo": "faculty/harish-kumar.webp",
+  "by": "Harish Kumar",
+  "experience": "11 years",
+  "qualification": [
+   "M.Sc. (HM)",
+   "B.Sc. (H&HA)",
+   "Diploma in Training & Development",
+   "Certificate course in Digital Marketing"
+  ],
+  "teaching": [
+   "Food & Beverage Service",
+   "Food & Beverage control",
+   "Event Management"
+  ],
+  "research": [
+   "Hospitality & Tourism"
+  ],
+  "bio": [
+   "A dedicated leader with a rich background perfectly suited to guide our students towards successful careers in the dynamic world of hospitality and tourism. With 11 years of combined experience, he brings a unique and valuable perspective to our institution. This includes two foundational years spent directly within the hotel and tourism industry, providing practical, real-world insights into the operational, managerial, and guest-centric demands of the sector. This hands-on experience ensures our programs remain current, relevant, and aligned with the evolving needs of employers."
+  ],
+  "publications": "11",
+  "email": "harish_shtm@sgtuniversity.org"
+ },
+ {
+  "slug": "mr-amit-gusain",
+  "name": "Dr. Amit Gusain",
+  "post": "Assistant Professor",
+  "photo": "faculty/amit-gusain.webp",
+  "by": "Amit Gusain",
+  "experience": "8 years 7 months",
+  "qualification": [
+   "Ph.D. in Hospitality and Tourism Management",
+   "Master in Tourism and Travel Management",
+   "B.Sc. (H&HA)"
+  ],
+  "teaching": [
+   "Food Production",
+   "Food Safety and HACCP",
+   "Travel and Tourism Management"
+  ],
+  "research": [
+   "Sustainable Tourism",
+   "Farm Tourism and Agritourism",
+   "Hospitality Management",
+   "Artificial Intelligence in Hospitality and Tourism",
+   "Smart Tourism",
+   "Visitor Behaviour and Experience",
+   "Service Quality and Customer Satisfaction",
+   "Tourism Marketing",
+   "Hospitality Innovation",
+   "Food Innovation and Sustainable Hospitality"
+  ],
+  "bio": [
+   "Dr. Amit Gusain is an Assistant Professor in the School of Hotel & Tourism Management at SGT University, India. He is a HACCP-certified hospitality professional with more than eight years of combined academic and industry experience, including service in five-star hotels and aboard international cruise liners. His professional expertise spans fine dining, haute cuisine, food production, and large-scale banquet operations. He holds a Ph.D. in Hospitality and Tourism Management, with research focusing on farm tourism, visitor behaviour, and sustainable tourism, along with a Master’s degree in Tourism and Travel Management from IGNOU. He has published extensively in Scopus- and Web of Science-indexed journals, IEEE conference proceedings, and scholarly book chapters, and serves as a reviewer for reputed international journals. He is dedicated to excellence in teaching, research, curriculum development, and mentoring future hospitality professionals through innovative, industry-oriented education."
+  ],
+  "publications": "3",
+  "email": "amit_shtm@sgtuniversity.org"
+ },
+ {
+  "slug": "mr-milan-sharma",
+  "name": "Dr. Milan Sharma",
+  "post": "HOD & Assistant Professor",
+  "photo": "faculty/milan-sharma.webp",
+  "by": "Milan Sharma",
+  "experience": "8 years",
+  "qualification": [
+   "Ph.D. in Hotel Management",
+   "Master in Tourism and Travel Management",
+   "B.Sc. (H&HA)"
+  ],
+  "teaching": [
+   "Food and Beverage Service"
+  ],
+  "research": [
+   "Hospitality & Tourism",
+   "Consumer Behaviour",
+   "Technology advancement in Hotels"
+  ],
+  "bio": [
+   "With over eight years of combined experience in the hospitality and tourism industry, Milan Sharma brings a dynamic blend of professional expertise and academic insight to our institution. Currently associated with the School of Hotel and Tourism Management, SGT University, he has spent two formative years working with Andaz, a concept by Hyatt Hotels, gaining hands-on experience in hotel operations, guest services, and management. His academic journey is equally distinguished—he is actively involved in research and has published extensively in Scopus-indexed journals and IEEE conferences. Milan has also participated in numerous national and international conferences, ensuring his knowledge remains aligned with global trends. As a dedicated educator and researcher, he is committed to guiding students toward successful careers in the ever-evolving world of hospitality and tourism."
+  ],
+  "publications": "6",
+  "email": "milan_shtm@sgtuniversity.org"
+ },
+ {
+  "slug": "mr-ritwik-patnaik",
+  "name": "Mr. Ritwik Patnaik",
+  "post": "Assistant Professor",
+  "photo": "faculty/ritwik-patnaik.webp",
+  "by": "Ritwik Patnaik",
+  "experience": "10 years 3 months",
+  "qualification": [
+   "M.Sc. (HA)",
+   "B.Sc. (H&HA)",
+   "MBA (pursuing)"
+  ],
+  "teaching": [
+   "Food and Beverage Production"
+  ],
+  "research": [
+   "Hospitality and Tourism",
+   "Culinary"
+  ],
+  "bio": [
+   "With 10-plus years of academic and industry experience in the hospitality sector, I bring a strong understanding of both the education system and a genuine passion for teaching. My expertise includes crafting and delivering dynamic lectures, designing impactful course materials, and mentoring students to reach their academic and career objectives. Known for my excellent communication and interpersonal skills, I am dedicated to fostering a positive, inclusive learning environment that encourages critical thinking, creativity, and intellectual curiosity."
+  ],
+  "publications": "6",
+  "email": "ritwik_shtm@sgtuniversity.org"
+ },
+ {
+  "slug": "mr-rohit-saroha",
+  "name": "Dr. Rohit Saroha",
+  "post": "Assistant Professor",
+  "photo": "faculty/rohit-saroha.webp",
+  "by": "Rohit Saroha",
+  "experience": "6 years",
+  "qualification": [
+   "Ph.D. in Hospitality Management, CT University, Ludhiana",
+   "Master in Hotel Management",
+   "B.Sc. (H&HA)"
+  ],
+  "teaching": [
+   "Housekeeping"
+  ],
+  "research": [
+   "Hospitality & Tourism",
+   "Chemical",
+   "Ergonomics",
+   "Housekeeping"
+  ],
+  "bio": [
+   "A distinguished author and expert in the field of hospitality. With an extensive career spanning over 6 years, Dr. Rohit has made significant contributions to the understanding and advancement of hospitality management, customer service, and sustainable tourism practices.",
+   "Dr. Rohit holds a PhD in Hospitality Management from CT University, Ludhiana, where he has developed a deep appreciation for the complexities and dynamics of the hospitality industry. His academic and professional journey has been marked by a commitment to excellence and innovation, which is evident in his many published works, including the highly acclaimed “Machine Learning Model for Prediction of the Chemicals Harmfulness on Staff and Guests in the Hospitality Industry”."
+  ],
+  "publications": "13",
+  "email": "rohit_shtm@sgtuniversity.org"
+ },
+ {
+  "slug": "mr-deepak-gola",
+  "name": "Mr. Deepak Gola",
+  "post": "Assistant Professor",
+  "photo": "faculty/deepak-gola.webp",
+  "by": "Deepak Gola",
+  "experience": "5 years",
+  "qualification": [
+   "MHM",
+   "B.Sc. in HMCT"
+  ],
+  "teaching": [
+   "Food Production",
+   "Rooms Division"
+  ],
+  "research": [
+   "Hospitality and Tourism Industry"
+  ],
+  "bio": [
+   "An accomplished and dedicated professional, Chef Deepak Gola brings a distinguished record of global culinary expertise and academic excellence to our hospitality and tourism program. Holding postgraduate and undergraduate degrees from esteemed institutions, his international culinary tenure encompasses diverse and prestigious establishments across Europe, the USA, Dubai, and Bahrain, where he cultivated exceptional proficiencies in food production and kitchen management. Significantly, his leadership potential was further developed through management training at Abu Dhabi National Hotels UAE, under the mentorship of MasterChef Richard Green. A celebrated university gold medalist possessing over five years of comprehensive hospitality industry experience and numerous commendations, Chef Gola is committed to cultivating the next generation of hospitality leaders by imparting practical acumen and a broad global understanding."
+  ],
+  "email": "deepak_shtm@sgtuniversity.org"
+ },
+ {
+  "slug": "dr-deeksha",
+  "name": "Dr. Deeksha",
+  "post": "Assistant Professor",
+  "photo": "faculty/deeksha.webp",
+  "by": "Deeksha",
+  "experience": "2.5 years",
+  "qualification": [
+   "Ph.D. in Hotel and Tourism Management",
+   "M.Sc. in Hospitality Administration",
+   "B.Sc. (H&HA)"
+  ],
+  "teaching": [
+   "Room Division",
+   "F&B Service"
+  ],
+  "research": [
+   "Customer service",
+   "Service quality",
+   "Guest experience"
+  ],
+  "bio": [
+   "I am a hospitality professional with a Ph.D. in Hotel and Tourism Management. I have worked as a faculty member in IHM Panipat and IHM Faridabad. Complementing my academic expertise, I have gained valuable industry experience with renowned hospitality brands like Taj and Oberoi. I have also contributed in the field of research through multiple research papers published in reputed journals and have actively participated in numerous National and International conferences."
+  ],
+  "publications": "6",
+  "email": "deeksha.shtm@sgtuniversity.org"
+ },
+ {
+  "slug": "ms-nisha-kumari",
+  "name": "Ms. Nisha Kumari",
+  "post": "Teaching Assistant",
+  "photo": "faculty/nisha-kumari.jpg",
+  "by": "Nisha Kumari",
+  "experience": "2 years",
+  "qualification": [
+   "M.Sc. in Hospitality Administration",
+   "B.Sc. (H&HA)"
+  ],
+  "teaching": [
+   "Technology Integration in Hospitality",
+   "Hospitality Marketing and Digital Strategies",
+   "Globalization and Cultural Diversity in Hospitality"
+  ],
+  "research": [],
+  "bio": [
+   "A dedicated and seasoned professional, well-prepared to guide students toward successful careers in the dynamic fields of hospitality and tourism. With a strong foundation of industry experience, this ensures that our academic programs remain current, practical, and closely aligned with the expectations of today’s hospitality employers. By integrating real-world insights into the learning environment, we equip students with the skills and knowledge needed to excel in a competitive, ever-evolving industry."
+  ],
+  "email": "nisha_shtm@sgtuniversity.org"
+ },
+ {
+  "slug": "mr-upendra-singh-rajput",
+  "name": "Mr. Upendra Singh Rajput",
+  "post": "Visiting Faculty",
+  "photo": "faculty/upendra-singh-rajput.png",
+  "by": "Upendra Singh Rajput",
+  "experience": "8 years",
+  "qualification": [
+   "B.Sc. (H&HA)"
+  ],
+  "teaching": [],
+  "research": [],
+  "bio": [
+   "Upendra Singh enriches our Hotel and Tourism Management program as a Visiting Faculty, drawing upon 8 years of direct experience within the dynamic operations of multiple 5-star hotel properties like JW Marriott, Radisson Hotels, Hotel Andaz, Hyatt Palace, and Hyatt Regency. Currently, he is associated with Hyatt Regency, Gurugram, as an Outlet Manager. He is dedicated to bridging academic theory with practical, high-calibre industry application, offering students a clear view of excellence in the luxury hospitality sector."
+  ]
+ },
+ {
+  "slug": "dev-raj",
+  "name": "Chef Dev Raj",
+  "post": "Professor of Practice",
+  "photo": "faculty/dev-raj.jpg",
+  "by": "Dev Raj",
+  "experience": "17 years",
+  "qualification": [
+   "M.Sc.",
+   "B.Sc.",
+   "Diploma"
+  ],
+  "teaching": [
+   "Indian Regional Cuisine and Traditional Indian Gastronomy",
+   "Ayurvedic and Sattvik Culinary Practices",
+   "Food Production and Kitchen Management",
+   "Culinary Innovation and Fusion Cuisine",
+   "Menu Planning and Development",
+   "Food Safety, Hygiene, and HACCP Practices",
+   "Nutrition-Oriented and Wellness Cuisine",
+   "Bakery, Confectionery, and Indian Sweets",
+   "Hospitality Operations and Culinary Entrepreneurship",
+   "Large-Scale Food Production and Event Catering",
+   "Culinary Skills Training and Professional Kitchen Techniques"
+  ],
+  "research": [
+   "Ayurvedic and Wellness-Oriented Gastronomy",
+   "Preservation and Modernization of Indian Culinary Heritage",
+   "Regional Indian Food Traditions and Indigenous Ingredients",
+   "Sattvik Cuisine and Holistic Nutrition",
+   "Sustainable Culinary Practices and Farm-to-Table Concepts",
+   "Functional Foods and Health-Focused Menu Innovation",
+   "Culinary Creativity and Fusion Food Development",
+   "Food Presentation, Culinary Storytelling, and Gastronomic Experience",
+   "Traditional Indian Condiments, Chutneys, and Fermented Foods",
+   "Food Safety Standards and Quality Systems in Professional Kitchens",
+   "Innovation in Indian Desserts and Traditional Sweet Preparations"
+  ],
+  "bio": [
+   "Chef Dev Raj is a renowned culinary professional, author, educator, and Limca Book of Records holder with over 16 years of experience in hospitality, culinary innovation, wellness gastronomy, and food education.",
+   "Recognized for his extraordinary creativity and dedication to Indian culinary heritage, he specializes in Indian regional cuisine, Ayurvedic and Sattvik gastronomy, wellness-focused menu development, food innovation, and large-scale culinary production.",
+   "Throughout his professional journey, Chef Dev Raj has worked with five-star hotels, hospitality brands, educational institutions, restaurants, and international culinary environments. His culinary philosophy combines ancient Indian food wisdom with modern techniques to create meaningful, nourishing, and innovative dining experiences.",
+   "Driven by passion, creativity, and conscious cooking, Chef Dev Raj continues to inspire through food that celebrates health, flavor, culture, and sustainability."
+  ],
+  "publications": "8",
+  "email": "dev_shtm@sgtuniversity.org"
+ }
+]

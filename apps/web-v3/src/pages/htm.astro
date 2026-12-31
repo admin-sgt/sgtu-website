@@ -1,275 +1,105 @@
 ---
 /**
- * School of Hotel & Tourism Management (SHTM): the school's page, made of its
- * own photographs and words. A full-height hero of its students at work in a
- * training kitchen, which opens out to the full screen as you scroll on; recruiters in
- * two slow rows of logos; the programmes as prospectus pages that stack
- * up as you scroll; the ten labs; the school's
- * four promises beside a pinned photo that changes as you read; the dean and
- * faculty, placements by country, news and events, the advisory board,
- * alumni in their own words, questions and, at the end, how to apply. The
- * labs, the news and the alumni share one pattern: a large lead beside a list,
- * moving on by itself. The hero and the promises are the page's two moments; elsewhere
- * motion is kept quiet: sections rise into place and photos ease in.
+ * School of Hotel & Tourism Management: "The world, served".
  *
- * Palette (bottle green, brass, ivory) is this page's own, not the SGTU brand
- * book: Brand Communication to approve before launch. Type is the brand's own
- * Fraunces and Inter. Content and photos are the school's own, word for word
- * where it is text: sgtuniversity.ac.in/htm (home page, programme pages,
- * faculty, placements, news and events) and the admission procedure page, read
- * 29 Dec 2026. Placements are as the school lists them, duplicates removed and
- * spelling tidied.
+ * A silver cloche is the oldest gesture in hospitality: something is lifted and
+ * a guest is served. In the opening it rises off a salver, in three dimensions
+ * (scripts/htm-cloche.ts), and what it serves is the world: a globe with routes
+ * from Gurugram to the countries SHTM students are placed in. The silver
+ * reflects the school's own training restaurant. The same cloche then covers
+ * each programme until it is chosen, and rides the rail of the learning journey.
  *
- * No inline scripts or styles (strict CSP): one bundled script sets CSS custom
- * properties through the CSSOM. Everything reads without the script, and
- * prefers-reduced-motion stills it all.
+ * Colours: bottle green, claret (the restaurant's napkins), a green-black lobby,
+ * linen, paprika for the one action, champagne for recognition and brass.
+ * They are this page's own, so Brand Communication to approve before launch.
+ * Type: Jost for headings, the site's Inter for reading.
+ *
+ * Content and photographs are the school's own, from sgtuniversity.ac.in/htm
+ * (home, about, dean, FAQs, labs, publications, programme pages, news), read 29
+ * and 30 Dec 2026. Not here because the site does not have it: a working
+ * brochure (the link on its programme pages is a 404) and the logos of the two
+ * companies it has MoUs with, E-VANIH and RUN Hotels (both are in the gallery).
+ *
+ * Strict CSP: no inline scripts or style attributes. There is no enquiry form
+ * here: Apply leads to the portal, which has it. The page reads without the
+ * script, and prefers-reduced-motion stills it.
  */
-import { Image, Picture } from "astro:assets";
+import { Image, Picture, getImage } from "astro:assets";
 import Base from "@/layouts/Base.astro";
 import Icon from "@/components/Icon.astro";
-import { live, site } from "@/data/site";
+import { impact, live, site } from "@/data/site";
 import { session } from "@/data/admission-open";
-import { programmes } from "@/data/programmes";
-import { worldMap, worldPoint } from "@/data/htm-world-map";
+import Closing from "@/htm/Closing.astro";
+import { NEWS, story } from "@/htm/articles";
+import { dean } from "@/htm/dean";
+import { dome } from "@/htm/dome";
+import { asked, baristaAsked, salary, type Ask } from "@/htm/faqs";
+import { labs } from "@/htm/labs";
+import { DEAN, PLACEMENTS, RESEARCH, TEAM } from "@/htm/pages";
+import { photo } from "@/htm/photos";
+import { progs } from "@/htm/programmes";
+import { figures, mission, recruiters, vision } from "@/htm/school";
+import { team } from "@/htm/team";
+import "@/styles/school-htm.css";
 import worldMapImg from "@/media/htm/world-map.svg";
 
-import dean from "@/media/htm/dean-mp-verma.jpeg";
-import heroPhoto from "@/media/htm/hero/students-plating.jpg";
-import chefAtWork from "@/media/htm/hero/chef-at-work.jpg";
+const partnerLogos = import.meta.glob<{ default: ImageMetadata }>("../media/partners/*.webp", { eager: true });
+const partnerLogo = (name: string) => partnerLogos[`../media/partners/${name}`].default;
 
-const glob = <T,>(files: Record<string, { default: T }>) => (name: string) => {
-  const hit = Object.entries(files).find(([path]) => path.endsWith(`/${name}`));
-  if (!hit) throw new Error(`htm: missing image ${name}`);
-  return hit[1].default;
-};
-type Img = { default: ImageMetadata };
-const labPhoto = glob(import.meta.glob<Img>("../media/htm/labs/*", { eager: true }));
-const logo = glob(import.meta.glob<Img>("../media/htm/recruiters/*", { eager: true }));
-const advisorPhoto = glob(import.meta.glob<Img>("../media/htm/advisory/*", { eager: true }));
-const alumPhoto = glob(import.meta.glob<Img>("../media/htm/alumni/*", { eager: true }));
-const newsPhoto = glob(import.meta.glob<Img>("../media/htm/news/*", { eager: true }));
-const lifePhoto = glob(import.meta.glob<Img>("../media/htm/life/*", { eager: true }));
-const campusPhoto = glob(import.meta.glob<Img>("../media/htm/campus/*", { eager: true }));
-const facultyPhoto = glob(import.meta.glob<Img>("../media/htm/faculty/*", { eager: true }));
+/* what the silver in the opening reflects */
+const room = (await getImage({ src: photo("labs/ambrosia-training-restaurant.webp"), width: 1000, format: "webp", quality: 80 })).src;
 
-const ht = (p: string) => live(`/htm/${p}`);
-/** The admission year, from the site's one source (data/admission-open.ts), with an en dash. */
-const sessionLabel = session.replace("-", "–");
-
-/* The page's sections, in order: the sticky bar's links. */
-const sections = [
-  { id: "programmes", label: "Programmes" },
-  { id: "labs", label: "Labs" },
-  { id: "why", label: "Why SHTM" },
-  { id: "faculty", label: "Faculty" },
-  { id: "placements", label: "Placements" },
-  { id: "news", label: "News" },
-  { id: "advisors", label: "Advisors" },
-  { id: "alumni", label: "Alumni" },
-  { id: "admissions", label: "Admissions" },
+/* The sections, for the subheader. The programmes are #study, where the site's own links lead. */
+const chapters = [
+  { id: "study", short: "Programmes" }, { id: "dean", short: "Dean" }, { id: "journey", short: "Learning" }, { id: "about", short: "About" }, { id: "faculty", short: "Faculty" }, { id: "advisors", short: "Advisors" }, { id: "news", short: "News" }, { id: "alumni", short: "Alumni" }, { id: "faq", short: "FAQs" }, { id: "contact", short: "Contact" },
 ];
 
-/* Recruiters: the school's own "Our Recruiters" logos. */
-const recruiters = [
-  ["taj.webp", "Taj"], ["itc-hotel-group.webp", "ITC Hotels"], ["the-leela-palaces.webp", "The Leela"], ["trident.webp", "Trident"],
-  ["hyatt.webp", "Hyatt"], ["westin-hotels.webp", "Westin"], ["courtyard-by-marriott.webp", "Courtyard by Marriott"], ["vivanta.webp", "Vivanta"],
-  ["emirates-logo.webp", "Emirates"], ["laubergade.webp", "L'Aubergade"], ["france-hotel.webp", "Château de Chailly"], ["four-points.webp", "Four Points by Sheraton"],
-  ["holiday-inn.webp", "Holiday Inn"], ["andaz-hotel.webp", "Andaz"], ["park-inn.webp", "Park Inn by Radisson"], ["fortune.webp", "Fortune Hotels"],
-  ["icf.webp", "Indian Culinary Forum"],
-].map(([file, name]) => ({ src: logo(file), name }));
-/* two rows, the second moving the other way */
-const recruiterRows = [recruiters.slice(0, 9), recruiters.slice(9)];
-
-/*
- * Placements, as listed on sgtuniversity.ac.in/htm/placements.html: three names
- * that appear twice are listed once, and hotel names are spelt as the hotels do.
- */
-const placements: [string, string, string][] = [
-  ["Jatin", "L'Auberge du Choucas", "France"],
-  ["Sparsh Bhatti", "Auberge du Bon Laboureur", "France"],
-  ["Kartik Aggarwal", "L'Aubergade", "France"],
-  ["Ravi Kharb", "Hotel Les Bories, Gordes", "France"],
-  ["Jai Kumar", "L'Auberge du Choucas", "France"],
-  ["Lucky Lakra", "L'Auberge du Choucas", "France"],
-  ["Rahul Sharma", "Château de Chailly Resort", "France"],
-  ["Ashish Raj", "Du Côté des Olivades", "France"],
-  ["Pravesh Yadav", "Les Frères Ibarboure", "France"],
-  ["Mohit Choudhary", "Château de Chailly Resort", "France"],
-  ["Rohit Rana", "Auberge du Bon Laboureur", "France"],
-  ["Abhishek Barua", "L'Aubergade Michel Trama", "France"],
-  ["Deepak Pandey", "L'Aubergade Michel Trama", "France"],
-  ["Karan Sharma", "Château de Chailly Resort", "France"],
-  ["Rahul Tokas", "Château de Chailly Resort", "France"],
-  ["Sunny", "Hôtel Les Glycines", "France"],
-  ["Sachin", "Hôtel Les Glycines", "France"],
-  ["Vinayak Rao", "Domaine de la Klauss", "France"],
-  ["Nishita", "Coussau et Fils", "France"],
-  ["Aadil Shah", "Coussau et Fils", "France"],
-  ["Akshit Bhadana", "Domaine de la Klauss", "France"],
-  ["John Karula", "JW Marriott Marquis", "UAE"],
-  ["Deven Singh", "JW Marriott Marquis", "UAE"],
-  ["Puneet Sharma", "JW Marriott Marquis", "UAE"],
-  ["Rachit Sharma", "JW Marriott Marquis", "UAE"],
-  ["Laxita Yadav", "The Bristol Hotel", "UAE"],
-  ["Akash Ashu Lamsal", "The Bristol Hotel", "UAE"],
-  ["Divyansh Hooda", "The Ritz-Carlton, California", "USA"],
-  ["Rishabh", "The Ritz-Carlton, California", "USA"],
-  ["Shekhar Soni", "MSC Cruise Line", "Switzerland"],
-  ["Harsh Kumar", "Al Hajery", "Kuwait"],
-  ["Fairly Biswas", "Millennium Central Downtown Hotel", "Kuwait"],
-  ["Taniya Gahlot", "Al Hajery", "Kuwait"],
-  ["Chhaya Singh", "Holiday Inn", "Kuwait"],
-  ["Prerna Yadav", "Millennium Central Downtown Hotel", "Kuwait"],
-  ["Sushant Tickoo", "Gourmania International", "Kuwait"],
-  ["Ashish Kumar Singh", "Al Hajery", "Kuwait"],
-  ["Akash Sehrawat", "IHG", "Kuwait"],
-  ["Nimish Manchanda", "JW Marriott, Aerocity", "India"],
-  ["Akash Singh", "IndiGo Airlines", "India"],
-  ["Rishabh", "Novotel, Jodhpur", "India"],
-  ["Shreya Tanwar", "Praxis Service Pvt. Ltd.", "India"],
-  ["Ankit Goswami", "Holiday Inn, Gurugram", "India"],
-  ["Vaibhav Verma", "Grand Hyatt Gurugram", "India"],
-  ["Monalisa Ghosh", "The Oberoi Udaivilas", "India"],
-  ["Monika", "Praxis Service Pvt. Ltd.", "India"],
-  ["Luching Lukeram", "Buza Foods", "India"],
+/* ── Recognition: all four are the university's; the school's site names none of its own ── */
+const zeroHunger = impact.sdgs.find((g) => g.sdg === 2)!;
+const honours = [
+  { value: "A+", what: "Accreditation grade", by: "NAAC" },
+  { value: zeroHunger.rank, what: `In the world for ${zeroHunger.name}`, by: "THE Impact Rankings 2026" },
+  { value: "Diamond", what: "Indian University Rating", by: "QS I-GAUGE" },
+  { value: "35th", what: "In India", by: "IIRF University Ranking" },
 ];
-/* By country, and within a country by property, in the order the school lists them. */
-const places = ["France", "UAE", "USA", "Switzerland", "Kuwait", "India"].map((place) => {
-  const rows = placements.filter((r) => r[2] === place);
-  const groups: { prop: string; names: string[] }[] = [];
-  rows.forEach(([name, prop]) => {
-    const g = groups.find((x) => x.prop === prop);
-    if (g) g.names.push(name);
-    else groups.push({ prop, names: [name] });
-  });
-  return { place, count: rows.length, groups };
-});
-/*
- * The map: each country's pin and an arc to it from the campus. A pin sits on the place itself:
- * France at its centre, Switzerland at Bern, the UAE at Dubai, the USA in California, Kuwait at Kuwait City
- * and India at the campus. Each label sits where it stays clear of the arcs and the pins near it
- * (dx, dy in em, so they keep their distance at any width).
- */
-const campus = worldPoint(77.03, 28.46);
-const pinAt: Record<string, { at: [number, number]; side: "start" | "end" | "middle"; dx: number; dy: number }> = {
-  France: { at: [2.4, 46.6], side: "end", dx: -0.85, dy: 0.35 },
-  Switzerland: { at: [7.45, 46.95], side: "start", dx: 0.6, dy: 1.45 },
-  UAE: { at: [55.3, 25.2], side: "middle", dx: 0, dy: 1.7 },
-  USA: { at: [-119.4, 36.8], side: "middle", dx: 0, dy: 1.8 },
-  Kuwait: { at: [47.98, 29.37], side: "end", dx: -0.85, dy: -0.35 },
-  India: { at: [77.03, 28.46], side: "start", dx: 0.9, dy: 0.35 },
-};
-const pins = places.map((p) => {
-  const { at, side, dx, dy } = pinAt[p.place];
-  const { x, y } = worldPoint(at[0], at[1]);
-  const span = Math.hypot(x - campus.x, y - campus.y);
-  const lift = Math.min(span * 0.3, 130);
-  const arc = span > 1 ? `M${campus.x.toFixed(1)} ${campus.y.toFixed(1)}Q${((x + campus.x) / 2).toFixed(1)} ${(Math.min(y, campus.y) - lift).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}` : "";
-  return { place: p.place, count: p.count, x, y, side, dx, dy, arc };
+const r1 = (n: number) => Math.round(n * 10) / 10;
+/* half a wreath of bay leaves, the cook's laurel: long leaves in pairs up a bough, each with its berry */
+const bay = Array.from({ length: 8 }, (_, k) => {
+  const a = ((100 + k * 18) * Math.PI) / 180, x = r1(100 + 76 * Math.cos(a)), y = r1(82 + 74 * Math.sin(a)), turn = 100 + k * 18, size = r1(1.1 - k * 0.05);
+  return { out: `translate(${x} ${y}) rotate(${turn + 52}) scale(${size})`, into: `translate(${x} ${y}) rotate(${turn + 128}) scale(${size})`, x, y };
 });
 
-/* Programmes: names and durations from data/programmes.ts; eligibility, fees and points from each programme's own page. */
-type Prog = { id: string; short: string; level: string; name: string; duration: string; href: string; photo: ImageMetadata; photoAlt: string; elig: string; price: string; per: string; learn: string[] };
-const fromData = (id: string) => programmes.find((p) => p.id === id)!;
-const bhm = fromData("htm-bhm-bachelor-of-hotel-management");
-const mhm = fromData("htm-mhm-master-of-hotel-management");
-const phd = fromData("htm-phd-in-hospitality-and-tourism-management");
-const progs: Prog[] = [
-  {
-    id: "bhm", short: "BHM", level: "Bachelor's degree", name: "Bachelor of Hotel Management", duration: bhm.duration, href: bhm.href,
-    photo: labPhoto("advance-training-kitchen.webp"), photoAlt: "Students at the Advance Training Kitchen",
-    elig: "10+2, any stream, 55%", price: "₹95,000", per: "per semester",
-    learn: ["Food production, front office and housekeeping", "Bar operations, bakery and confectionery", "Industrial training and live projects"],
-  },
-  {
-    id: "mhm", short: "MHM", level: "Master's degree", name: "Master of Hotel Management", duration: mhm.duration, href: mhm.href,
-    photo: labPhoto("front-office-lab.webp"), photoAlt: "Students at the Front Office Lab",
-    elig: "Graduation, 55%", price: "₹50,000", per: "per semester",
-    learn: ["Hospitality marketing and finance", "Revenue management and sustainable tourism", "Internship with reputed hotel chains"],
-  },
-  {
-    id: "phd", short: "Ph.D.", level: "Doctorate", name: phd.name, duration: phd.duration, href: phd.href,
-    photo: labPhoto("ambrosia-training-restaurant.webp"), photoAlt: "The Ambrosia Training Restaurant",
-    elig: "Postgraduate in the subject, 55%", price: "₹1,50,000", per: "per year",
-    learn: ["Research methods, SPSS and NVivo", "Publishing in UGC Care or Scopus journals", "A doctoral thesis and viva-voce"],
-  },
-  {
-    id: "barista", short: "Barista", level: "Certificate", name: "Barista Training & Certification", duration: "3 hours to 2 weeks", href: "/htm/programmes/barista-certification-courses.html",
-    photo: labPhoto("training-bar.webp"), photoAlt: "A student at the Training Bar",
-    elig: "10+2, open to everyone", price: "₹2,500+", per: "up to ₹15,000 by level",
-    learn: ["Espresso, brewing methods and classic recipes", "Latte art: heart, tulip, rosetta and swan", "Café management and menu engineering"],
-  },
+/* ── The learning journey, from the lab pages and the BHM page ── */
+type Stage = { at?: string; title: string; photo: ImageMetadata; alt: string; points: string[]; href: string; link?: string };
+const journey: Stage[] = [
+  ...labs.filter((l) => l.stage).map((l) => ({ at: l.at, title: l.title, photo: l.photo, alt: l.alt, points: l.stage!, href: l.href })),
+  { at: "ht-p-foot", title: "Out in the industry", photo: photo("life/hyatt-regency.webp"), alt: "Students and the university bus outside the Hyatt Regency", points: ["Visits to hotels and food companies", "Guest lectures and workshops", "Culinary competitions"], href: `${NEWS}/educational-visit-to-hyatt-regency`, link: "The Hyatt Regency visit" },
+  { at: "ht-p-top", title: "Research", photo: photo("news/indian-contemporary-sweets-stove.jpg"), alt: "Chefs and students cooking at the school's studio kitchen", points: ["Papers on farm tourism, hotel technology and staff retention", "Patents including a flatbread baking device and a pre-filled carafe method", "Books and chapters on hospitality and tourism"], href: RESEARCH, link: "Publications and patents" },
+  { at: "ht-p-mid", title: "Internship and placement", photo: photo("news/industrial-visit-to-welbilt-food-services.jpeg"), alt: "Chefs in a professional kitchen on an industrial visit", points: ["Industrial training is part of the course", "Internships in the USA, France, UAE, Thailand and Mauritius", "A dedicated Training & Placement Cell"], href: PLACEMENTS, link: "International placements" },
 ];
 
-/* The ten labs, as the school names them, and what kind of room each is. */
-const labs = [
-  ["advance-training-kitchen.webp", "Advance Training Kitchen", "Kitchen"],
-  ["ambrosia-training-restaurant.webp", "Ambrosia Training Restaurant", "Restaurant"],
-  ["bakery-kitchen.webp", "Bakery Kitchen", "Bakery"],
-  ["basic-training-kitchen.webp", "Basic Training Kitchen", "Kitchen"],
-  ["front-office-lab.webp", "Front Office Lab", "Front office"],
-  ["housekeeping-lab.webp", "Housekeeping Lab", "Housekeeping"],
-  ["studio-kitchen.webp", "Studio Kitchen", "Kitchen"],
-  ["model-guest-room.webp", "Model Guest Room", "Rooms"],
-  ["training-bar.webp", "Training Bar", "Bar"],
-  ["cultivation-farm.jpg", "Cultivation Farm", "Farm"],
-].map(([file, name, kind]) => ({ src: labPhoto(file), name, kind }));
+/* ── News, events and student life: the photographs shown here; titles, dates and texts are the stories' own ── */
+const gallery = [
+  { src: photo("news/cake-mixing-ceremony.webp"), alt: "Faculty and students in Santa hats mixing fruit for the Christmas cake", of: "cake-mixing-ceremony" },
+  { src: photo("news/workshop-on-indian-contemporary.jpeg"), alt: "Students watching a chef at the studio kitchen", of: "workshop-on-indian-contemporary" },
+  { at: "ht-p-left", src: photo("life/theme-lunch-thai.webp"), alt: "Students in chef's whites lined up in the restaurant after a Thai lunch", of: "theme-lunch" },
+  { src: photo("life/wines-of-australia-tables.jpg"), alt: "Students at tables laid with tasting glasses", of: "wines-of-australia-training-session" },
+  { src: photo("news/indian-contemporary-sweets-stove.jpg"), alt: "A chef and students cooking at a row of pans", of: "indian-contemporary-sweets" },
+  { src: photo("life/barbeque-grill.jpg"), alt: "A large group of students and chefs on a red carpet", of: "barbeque-grill-workshop-&-competition" },
+  { src: photo("news/science-behind-the-spirit.webp"), alt: "A speaker at a counter lined with bottles", of: "science-behind-the-spirit" },
+  { src: photo("news/industrial-visit-to-welbilt-food-services.jpeg"), alt: "Four chefs at a professional kitchen counter", of: "industrial-visit-to-welbilt-food-services" },
+  { src: photo("news/importance-of-indian-spices-in-culinary.webp"), alt: "A chef demonstrating spices to seated students", of: "importance-of-indian-spices-in-culinary" },
+  { src: photo("life/nhth.jpg"), alt: "Winners receiving a certificate on stage", of: "participation-19th-national-hospitality-talent-Hunt" },
+  { src: photo("news/destination-marketing.jpg"), alt: "A guest speaker receiving a memento at the front office lab", of: "guest-lecture-on-destination-marketing" },
+  { src: photo("news/mou-evanih.jpg"), alt: "Representatives of E-VANIH and the school with the signed agreement", of: "mou-with-evanih-hospitality" },
+  { src: photo("news/mou-run-hotels.jpg"), alt: "Representatives of RUN Hotels and the school holding the signed agreement", of: "mou-with-run-hotels" },
+].map((g) => ({ at: "", ...g, ...story(g.of) }));
 
-/* Why SHTM: the four promises on the school's home page, word for word, each with a photo of it. */
-/* Each promise also shows what backs it up, from elsewhere on this page, and where to read more. */
-const promises = [
-  { kind: "logos", title: "Top salary packages", text: "30+ LPA highest stipend & 23+ LPA highest salary package", photo: campusPhoto("students-in-uniform.webp"), alt: "SHTM students in their uniforms", proof: "Recruiters include", more: ["#recruiters", "See all our recruiters"] },
-  { kind: "places", title: "Global internships", text: "USA, France, UAE, Thailand & Mauritius opportunities await!", photo: lifePhoto("hyatt-regency.webp"), alt: "SHTM students on a visit to the Hyatt Regency", proof: "Where our students go", more: ["#placements", "See international placements"] },
-  { kind: "farm", title: "Farm-to-fork exposure", text: "Learn the journey of ingredients with real-world, hands-on learning.", photo: campusPhoto("farm-basket.webp"), alt: "SHTM chefs with fresh produce", proof: "From our farm to our kitchen", more: ["#labs", "Tour the labs"] },
-  { kind: "people", title: "Elite mentorship", text: "Be guided by global hoteliers & hospitality industry legends.", photo: newsPhoto("tastepreneur.webp"), alt: "A guest chef with SHTM at Tastepreneur", proof: "On our advisory board", more: ["#advisors", "Meet the advisory board"] },
+/* University partners abroad; BHMS is the one that is a hotel school */
+const partners: [string, string][] = [
+  ["the-university-of-queensland", "The University of Queensland"], ["university-of-kent", "University of Kent"], ["keele-university", "Keele University"], ["university-of-plymouth", "University of Plymouth"],
+  ["the-hebrew-university-of-jerusalem", "The Hebrew University of Jerusalem"], ["ajman-university", "Ajman University"], ["universiti-sains-malaysia", "Universiti Sains Malaysia"], ["vilnius-tech", "Vilnius Tech"],
 ];
-const internshipPlaces = ["USA", "France", "UAE", "Thailand", "Mauritius"];
-
-/* The dean's message, and the school's vision and mission, word for word from sgtuniversity.ac.in/htm. */
-const deanMessage = "Prof. (Dr.) M. P. Verma is a distinguished hospitality professional, academician, and researcher with over three decades of experience spanning the hospitality industry, higher education, and research. His extensive professional journey reflects a strong commitment to advancing hospitality education through industry expertise, academic leadership, and scholarly contributions.";
-const aims = [
-  { title: "Our vision", text: "To become a centre of excellence in hospitality and tourism education by cultivating innovative, ethical, and globally competitive professionals. We aim to lead through quality teaching, practical exposure, and sustainable practices that empower students to succeed in the ever-evolving global hospitality industry." },
-  { title: "Our mission", text: "To offer industry-driven education in hospitality, tourism, and culinary arts by integrating academic knowledge with hands-on experience. We strive to foster leadership, creativity, and cultural sensitivity while building strong industry linkages, encouraging research, and promoting sustainable and service-oriented values." },
-];
-
-/* Faculty, in the order of the school's own list, with their profile pages. */
-const faculty = [
-  ["harish-kumar.webp", "Mr. Harish Kumar", "Associate Dean", "mr-harish-kumar"],
-  ["amit-gusain.webp", "Amit Gusain", "Assistant Professor", "mr-amit-gusain"],
-  ["milan-sharma.webp", "Mr. Milan Sharma", "HOD & Assistant Professor", "mr-milan-sharma"],
-  ["ritwik-patnaik.webp", "Mr. Ritwik Patnaik", "Assistant Professor", "mr-ritwik-patnaik"],
-  ["rohit-saroha.webp", "Dr. Rohit Saroha", "Assistant Professor", "mr-rohit-saroha"],
-  ["deepak-gola.webp", "Mr. Deepak Gola", "Assistant Professor", "mr-deepak-gola"],
-  ["deeksha.webp", "Dr. Deeksha", "Assistant Professor", "dr-deeksha"],
-  ["nisha-kumari.jpg", "Ms. Nisha Kumari", "Teaching Assistant", "ms-nisha-kumari"],
-  ["upendra-singh-rajput.png", "Mr. Upendra Singh Rajput", "Visiting Faculty", "mr-upendra-singh-rajput"],
-  ["dev-raj.jpg", "Dev Raj", "Professor of Practice", "dev-raj"],
-].map(([file, name, role, slug]) => ({ photo: facultyPhoto(file), name, role, href: ht(`professors/${slug}.html`) }));
-
-/* News and events: stories from sgtuniversity.ac.in/htm/news-and-events, titles and dates as published. */
-const stories = [
-  [newsPhoto("workshop-on-indian-contemporary.jpeg"), "Workshop on Indian Contemporary Sweets", "29 Sep 2026", "workshop-on-indian-contemporary.html"],
-  [newsPhoto("industrial-visit-to-welbilt-food-services.jpeg"), "Industrial Visit to Welbilt Food Services", "16 Sep 2026", "industrial-visit-to-welbilt-food-services.html"],
-  [newsPhoto("importance-of-indian-spices-in-culinary.webp"), "Importance of Indian Spices in Culinary", "22 Jan 2026", "importance-of-indian-spices-in-culinary.html"],
-  [newsPhoto("cake-mixing-ceremony.webp"), "Cake Mixing Ceremony", "18 Nov 2025", "cake-mixing-ceremony.html"],
-  [lifePhoto("bharat-darshan.jpg"), "Bharat Darshan on World Tourism Day", "27 Sep 2025", "bharat-darshan.html"],
-  [lifePhoto("housekeepers-week.jpg"), "Housekeepers Week", "15 Sep 2025", "housekeepers-week-celebration.html"],
-  [lifePhoto("mango-fest.jpg"), "Mango Fest", "7 Aug 2025", "mango-fest.html"],
-  [lifePhoto("the-drunken-botanist.jpg"), "The Drunken Botanist: where hospitality meets botanical chic", "8 Jun 2025", "the-drunken-botanist-hospitality-meets-botanical-chic.html"],
-  [lifePhoto("hyatt-regency.webp"), "Educational Visit to Hyatt Regency", "30 Apr 2025", "educational-visit-to-hyatt-regency.html"],
-  [lifePhoto("theme-lunch-thai.webp"), "Theme Lunch (Thai Cuisine)", "10 Apr 2025", "theme-lunch.html"],
-  [lifePhoto("ice-cream.webp"), "Workshop by Alumni (Ice Cream Making)", "20 Mar 2025", "workshop-on-ice-cream-making.html"],
-  [lifePhoto("nhth.jpg"), "19th National Hospitality Talent Hunt", "20 Feb 2025", "participation-19th-national-hospitality-talent-Hunt.html"],
-  [lifePhoto("ebisu-fine-japanese-cuisine.jpg"), "EBISU Fine Japanese Cuisine", "2 Apr 2024", "EBISU-fine-japanese-cuisine.html"],
-  [lifePhoto("ina-sea-food-market.jpg"), "INA Sea Food Market", "1 Apr 2024", "ina-sea-food-market.html"],
-  [lifePhoto("barbeque-grill.jpg"), "Barbeque Grill Workshop & Competition", "5 Mar 2024", "barbeque-grill-workshop-%26-competition.html"],
-  [lifePhoto("wines-of-australia.jpg"), "Wines of Australia Training Session", "19 Feb 2024", "wines-of-australia-training-session.html"],
-].map(([photo, title, date, href]) => ({ photo: photo as ImageMetadata, title: title as string, date: date as string, href: ht(`news-and-events/${href}`) }));
-/* the seven newest, as a dated list beside one large story that changes; the rest are on the school's news page */
-const recent = stories.slice(0, 7).map((s) => {
-  const [day, ...rest] = s.date.split(" ");
-  return { ...s, day, month: rest.join(" ") };
-});
 
 /* The advisory board, as the school lists it; each role split into the post and the organisation. */
 const advisors = [
@@ -279,7 +109,7 @@ const advisors = [
   ["naveen-rathi.webp", "Mr. Naveen Rathee", "Food and Beverage Manager at Taj Hotels", "Food and Beverage Manager", "Taj Hotels"],
   ["inder-pal-singh.webp", "Mr. Inder Pal Singh", "CEO, Jaypee Hotels Limited", "CEO", "Jaypee Hotels Limited"],
   ["mr-raj-kishore-bhandari.webp", "Mr. Raj Kishore Bhandari", "Principal, Banarsidas Chandiwala Institute of Hotel Management & Catering Technology, New Delhi", "Principal", "Banarsidas Chandiwala Institute of Hotel Management & Catering Technology, New Delhi"],
-].map(([file, name, role, post, org]) => ({ photo: advisorPhoto(file), name, role, post, org }));
+].map(([file, name, role, post, org]) => ({ photo: photo(`advisory/${file}`), name, role, post, org }));
 
 /* Alumni testimonials, word for word from the school's home page. */
 const alumni = [
@@ -288,1273 +118,580 @@ const alumni = [
   ["jaspreet.webp", "Chef Jaspreet Singh Devgun", "Celebrity Chef", "Studying at SGT University was an unforgettable experience, filled with learning and personal growth. I'm grateful to the faculty and mentors for their guidance."],
   ["akash-singh.webp", "Akash Singh", "Indigo Airlines", "The lessons and knowledge I gained made everything easier in my career. I owe a lot of my success to the foundation built at SGT University."],
   ["laxita-yadav.webp", "Laxita Yadav", "JW Marriott Marquis, Dubai", "The education and experiences I gained have been instrumental in shaping my career trajectory. The skills I learned at SGT still serve me daily."],
-].map(([file, name, org, quote]) => ({ photo: alumPhoto(file), name, org, quote }));
+].map(([file, name, org, quote]) => ({ photo: photo(`alumni/${file}`), name, org, quote }));
 
-/* FAQs from the BHM, MHM and Barista programme pages, word for word (spelling corrected). */
-const faqs: { q: string; a: string; from: string }[] = [
-  { q: "What is the Hotel Management course all about?", a: "Hotel management is the thorough supervision and management of every facet of a hotel, from financial performance and guest services to housekeeping, food and beverage, and staffing, with the goal of providing a lucrative and satisfying stay for all.", from: "MHM" },
-  { q: "Who is eligible for Hotel Management?", a: "Any aspirant who has completed 10+2 education or equivalent, in any stream, with a minimum score of 55% marks can pursue Bachelors of Hotel Management.", from: "BHM" },
-  { q: "How much salary does one get after pursuing Hotel Management?", a: "Depending upon the year of experience and nature of the job, the salary ranges from 5 to 17 LPA after pursuing Hotel Management.", from: "BHM" },
-  { q: "What are the career prospects after pursuing a Bachelor of Hotel Management?", a: "After pursuing Hotel Management program one can join as Front Office Manager, Hotel Manager, Event Manager, Food and Beverage Manager, Housekeeping Manager, Sales and Marketing Manager, Restaurant Manager, Catering Manager, Chef, Concierge, etc.", from: "BHM" },
-  { q: "Do I need to be an SGT student to join the Barista course?", a: "No, the course is open to everyone, including external professionals and enthusiasts, provided they meet the 10+2 eligibility requirement.", from: "Barista" },
-  { q: "Will I receive a certificate?", a: "Yes, students earn a skill-based certificate that strengthens their CV and professional profile.", from: "Barista" },
-];
-/* the questions in two groups: the hotel management degrees, and the barista course */
-const faqGroups = [
-  { title: "Hotel management (BHM and MHM)", items: faqs.filter((f) => f.from !== "Barista") },
-  { title: "Barista training and certification", items: faqs.filter((f) => f.from === "Barista") },
-];
 
-/* How to apply, condensed from the online steps on sgtuniversity.ac.in/admissions/admission-procedure.html. */
-const steps = [
-  ["Pick your programme and fill in the application form", "Online"],
-  ["Pay the registration fee of ₹1,500", "Online"],
-  ["Personal interview", "On Zoom"],
-  ["If eligible, confirm your provisional admission", "Online"],
+/* ── Questions: the school's FAQ page, then the barista page, word for word (spacing tidied) ── */
+const faqs = [...asked.slice(0, 9), salary, ...baristaAsked.slice(0, 4).map(([q, a]): Ask => [`Barista course: ${q[0] === "I" ? q : q[0].toLowerCase() + q.slice(1)}`, a])];
+
+/* "Our Accreditations" on the school's home page, and the NAAC certificate the university has online */
+const approvals: [string, string, string?][] = [
+  ["naac.webp", "NAAC A+", live("/about/docs/NAAC-certificate.pdf")], ["ugc.webp", "University Grants Commission"], ["qs-i-gauge.webp", "QS I-GAUGE Diamond"],
+  ["government-of-haryana.png", "Government of Haryana"], ["ncte.webp", "National Council for Teacher Education"], ["iso.webp", "ISO certification"],
 ];
 ---
 
 <Base
   title="School of Hotel & Tourism Management"
-  description="BHM, MHM, Ph.D. and barista training at SGT University, Gurugram: ten training kitchens, bars and hotel labs, and students placed in France, the UAE, the USA and Kuwait."
+  path="/htm"
+  description="School of Hotel & Tourism Management, SGT University, Gurugram: BHM, MHM, Ph.D. and barista training in ten training kitchens, bars and hotel labs, with students placed in France, the UAE, the USA and Kuwait."
 >
-  <div class="sh">
-    <!-- ── Hero: the school's name, and its training kitchen, which opens out to the full screen as you scroll ── -->
-    <div class="hero-stage">
-    <section class="hero" aria-labelledby="hero-title">
-      <figure class="hero-photo">
-        <Picture src={heroPhoto} alt="SHTM students in chef's whites plating salads in the training kitchen" widths={[800, 1200, 1600, 2200, 2600]} sizes="100vw" formats={["avif", "webp"]} loading="eager" fetchpriority="high" class="hero-img" />
-        <figcaption class="hero-tag"><span>Inside SHTM</span>Training kitchen</figcaption>
-        <p class="hero-say" aria-hidden="true"><span>School of Hotel &amp; Tourism Management</span>Every programme is taught in working kitchens, bars and hotel labs.</p>
-      </figure>
-      <div class="wrap-wide hero-inner">
-        <div class="hero-copy">
-          <p class="hero-kicker"><span>SGT University</span><span>Gurugram</span><span>Since 2014</span></p>
-          <h1 id="hero-title" class="hero-title">
-            <span class="ln"><span>School of Hotel</span></span>
-            <span class="ln"><span>&amp; Tourism</span></span>
-            <span class="ln"><span>Management</span></span>
-          </h1>
-          <p class="hero-text">A hub of excellence in hospitality education, with Bachelor of Hotel Management, Master of Hotel Management and Ph.D. programmes.</p>
-          <div class="cta-row hero-cta" data-aia-avoid>
-            <a class="bell" href="#programmes">Explore programmes <Icon name="arrow-down" size={18} /></a>
-            <a class="bell bell-line" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={18} /></a>
+  <div class="ht" data-map={worldMapImg.src} data-room={room}>
+    <button type="button" class="ht-quiet" aria-pressed="false">Pause movement</button>
+    <svg class="ht-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="ht-dome" clipPathUnits="objectBoundingBox"><path d={`M${dome}Z`} /></clipPath>
+        <linearGradient id="ht-gold" x2=".3" y2="1"><stop stop-color="#f8ebcb" /><stop offset=".55" stop-color="#d8bd86" /><stop offset="1" stop-color="#a5834a" /></linearGradient>
+        <g id="ht-bough">{bay.map((b) => <><path d="M0 0C6 -5.5 20 -6.5 31 0C20 5.5 6 4.5 0 0Z" transform={b.out} /><path d="M0 0C6 -5.5 18 -6 27 0C18 5 6 4.5 0 0Z" transform={b.into} /><circle cx={b.x} cy={b.y} r="2.6" /></>)}</g>
+        <pattern id="ht-tooth" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 0H14L28 14V28H14V14ZM14 0H21L28 7V0ZM0 14V21L7 28H14Z" /></pattern>
+      </defs>
+      <symbol id="ht-laurel" viewBox="0 0 200 178"><g fill="url(#ht-gold)"><use href="#ht-bough" /><use href="#ht-bough" transform="translate(200) scale(-1 1)" /></g></symbol>
+    </svg>
+
+    <!-- 01 Hero -->
+    <section class="ht-hero" id="top-of-page" aria-labelledby="ht-title">
+      <div class="ht-scene">
+        <figure class="ht-arch ht-arch-1">
+          <Picture src={photo("hero/chef-at-work.jpg")} alt="A student chef slicing vegetables in the training kitchen" widths={[400, 700, 1100]} sizes="(min-width: 64rem) 30vw, 70vw" formats={["avif", "webp"]} loading="eager" fetchpriority="high" class="ht-cover ht-at-chef" />
+          <Picture src={photo("labs/cultivation-farm.jpg")} alt="A student in chef's whites picking a red cabbage on the campus farm" widths={[400, 700, 1100]} sizes="(min-width: 64rem) 30vw, 70vw" formats={["avif", "webp"]} loading="lazy" class="ht-cover ht-at-farm ht-turn" />
+        </figure>
+        <figure class="ht-arch ht-arch-2">
+          <Picture src={photo("labs/front-office-lab.webp")} alt="Students welcoming a guest at the front office lab" widths={[600, 1000]} sizes="(min-width: 64rem) 40vw, 90vw" formats={["avif", "webp"]} loading="eager" class="ht-cover ht-at-desk" />
+          <Picture src={photo("campus/students-in-uniform.webp")} alt="A student in a sari and a student in chef's whites, smiling" widths={[600, 1000]} sizes="(min-width: 64rem) 40vw, 90vw" formats={["avif", "webp"]} loading="lazy" class="ht-cover ht-at-pair ht-turn ht-turn-2" />
+        </figure>
+        <figure class="ht-flat"><Picture src={photo("campus/chefs-with-plates.webp")} alt="A line of student chefs holding out plates of vegetables" widths={[500, 1000]} sizes="(min-width: 64rem) 30vw, 60vw" formats={["avif", "webp"]} loading="eager" class="ht-cover" /></figure>
+        <canvas class="ht-cloche" aria-hidden="true"></canvas>
+      </div>
+      <div class="wrap-wide ht-hero-in">
+        <div class="ht-hero-t">
+          <h1 id="ht-title">School of Hotel &amp; Tourism Management</h1>
+          <p>Learn to look after the world. Hotel, tourism and culinary training in working kitchens, a restaurant, a bar and a model guest room, since 2014.</p>
+          <div class="ht-row">
+            <a class="ht-btn" href={site.applyUrl}>Apply for {session} <Icon name="arrow-right" size={18} /></a>
+            <a class="ht-btn ht-btn-line" href="#study">Explore programmes</a>
           </div>
-          <ul class="hero-progs" aria-label="Programmes">
-            {progs.map((p) => <li><a href={`#prog-${p.id}`}>{p.short === "Barista" ? "Barista certificate" : p.short}</a></li>)}
-          </ul>
+          <a class="ht-link" href={progs[0].docs[0][1]}>BHM syllabus (PDF) <Icon name="arrow-up-right" size={16} /></a>
         </div>
       </div>
-      <figure class="hero-inset">
-        <Picture src={chefAtWork} alt="An SHTM student at work in the training kitchen" widths={[400, 700]} sizes="17rem" formats={["avif", "webp"]} loading="eager" class="hero-inset-img" />
-      </figure>
-    </section>
-    </div>
-
-    <!-- ── Recruiters: two slow rows of the school's recruiters, moving opposite ways ── -->
-    <section class="recruit" id="recruiters" aria-labelledby="recruit-title">
-      <div class="wrap-wide recruit-head">
-        <h2 id="recruit-title" class="recruit-title">Our recruiters</h2>
-        <p>Hotels, airlines and kitchens that recruit SHTM students</p>
-      </div>
-      {recruiterRows.map((row, k) => (
-        <div class={k ? "marquee recruit-row is-back" : "marquee recruit-row"}>
-          <div class="marquee-run">
-            {[false, true].map((copy) => (
-              <ul class="marquee-set" aria-hidden={copy ? "true" : undefined}>
-                {[...row, ...row].map((c, i) => (
-                  <li class="logo" aria-hidden={!copy && i >= row.length ? "true" : undefined}><Image src={c.src} alt={copy || i >= row.length ? "" : c.name} height={120} class="logo-img" /></li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </div>
-      ))}
     </section>
 
-    <!-- ── The sticky bar: the page's sections ── -->
-    <nav class="hbar" aria-label="On this page">
-      <div class="wrap-wide hbar-inner">
-        <span class="hbar-brand" aria-hidden="true">SHTM</span>
-        <ol class="hbar-list">
-          {sections.map((s) => <li><a href={`#${s.id}`} data-bar={s.id}>{s.label}</a></li>)}
+    <!-- 02 Rankings, accreditation, figures -->
+    <section class="ht-rank" aria-labelledby="rank-title">
+      <svg class="ht-rank-bg" viewBox="0 0 200 178" aria-hidden="true" focusable="false"><use href="#ht-laurel" /></svg>
+      <svg class="ht-rank-bg ht-rank-bg-r" viewBox="0 0 200 178" aria-hidden="true" focusable="false"><use href="#ht-laurel" /></svg>
+      <div class="wrap-wide">
+        <h2 id="rank-title">Ranked and Accredited</h2>
+        <ol class="ht-honours">
+          {honours.map((h) => (
+            <li data-reveal>
+              <span class="ht-wreath"><svg viewBox="0 0 200 178" aria-hidden="true" focusable="false"><use href="#ht-laurel" /></svg><b class:list={[{ "is-word": h.value.length > 5 }]}>{h.value}</b></span>
+              <strong>{h.what}</strong><span>{h.by}</span><em>SGT University</em>
+            </li>
+          ))}
         </ol>
-        <a class="hbar-apply" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={16} /></a>
+        <dl class="ht-figures" aria-label="School of Hotel & Tourism Management in figures">{figures.map((x) => <div><dt>{x.t}</dt><dd>{x.n}</dd></div>)}</dl>
       </div>
-      <span class="hbar-track" aria-hidden="true"><span class="hbar-fill"></span></span>
+    </section>
+
+    <!-- 03 Placement companies -->
+    <section class="ht-hire" aria-labelledby="hire-title">
+      <h2 id="hire-title" class="wrap-wide">Where our students are recruited</h2>
+      <div class="ht-move ht-logos" data-move="left"><ul>{recruiters.map((c) => <li><Image src={c.src} alt={c.name} loading="lazy" /></li>)}</ul></div>
+    </section>
+
+    <!-- Subheader -->
+    <nav class="ht-bar" aria-label="On this page">
+      <div class="wrap-wide ht-bar-in">
+        <a class="ht-bar-brand" href="#top-of-page">Hotel &amp; Tourism</a>
+        <ol class="ht-bar-list">{chapters.map((c) => <li><a href={`#${c.id}`} data-bar={c.id}>{c.short}</a></li>)}</ol>
+        <a class="ht-bar-apply" href={site.applyUrl}>Apply now <Icon name="arrow-right" size={16} /></a>
+      </div>
     </nav>
 
-    <!-- ── Programmes: one prospectus page each; the next slides up over the last as you scroll ── -->
-    <section class="sec ivory" id="programmes" aria-labelledby="programmes-title">
-      <div class="wrap-wide">
-        <header class="sh-head" data-reveal>
-          <p class="sh-label">Programmes</p>
-          <h2 id="programmes-title">Programmes offered</h2>
-          <p class="sh-text">From a two-week barista course to a doctorate, every programme is taught in working kitchens, bars and hotel labs.</p>
-        </header>
-        <ul class="stack">
-          {progs.map((p) => (
-            <li class="sheet" id={`prog-${p.id}`}>
-              <article class="sheet-in" aria-labelledby={`prog-${p.id}-name`}>
-                <figure class="sheet-photo">
-                  <Picture src={p.photo} alt={p.photoAlt} widths={[600, 900, 1300]} sizes="(min-width: 64rem) 46vw, 92vw" formats={["avif", "webp"]} class="sheet-img" />
-                  <figcaption>{p.photoAlt}</figcaption>
-                </figure>
-                <div class="sheet-body">
-                  <p class="sheet-level">{p.level}</p>
-                  <p class="sheet-code" aria-hidden="true">{p.short}</p>
-                  <h3 id={`prog-${p.id}-name`}>{p.name}</h3>
-                  <dl class="sheet-spec">
-                    <div><dt>Duration</dt><dd>{p.duration}</dd></div>
-                    <div><dt>Fee</dt><dd>{p.price}<span>{p.per}</span></dd></div>
-                    <div><dt>Eligibility</dt><dd>{p.elig}</dd></div>
-                  </dl>
-                  <ul class="points">
-                    {p.learn.map((l) => <li>{l}</li>)}
-                  </ul>
-                  <p class="cta-row sheet-cta">
-                    <a class="bell" href={live(p.href)}>Programme details <Icon name="arrow-right" size={16} /></a>
-                    <a class="link-arrow" href={site.applyUrl}>Apply <span aria-hidden="true">→</span></a>
-                  </p>
-                </div>
-              </article>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <!-- ── Labs: one lab large, the ten in a list beside it; it moves on by itself, and pointing at a lab shows it ── -->
-    <section class="sec cream" id="labs" aria-labelledby="labs-title">
-      <div class="wrap-wide">
-        <header class="sh-head" data-reveal>
-          <p class="sh-label">Labs and facilities</p>
-          <h2 id="labs-title">Learn where the work is done</h2>
-          <p class="sh-text">Training kitchens, the Ambrosia Training Restaurant, a bar, a bakery, a model guest room and a farm, all on campus.</p>
-        </header>
-        <div class="journal is-labs">
-          <div class="lead" id="labs-lead" data-reveal>
-            {labs.map((l, i) => (
-              <figure class={i === 0 ? "lead-slide is-on" : "lead-slide"} aria-hidden={i ? "true" : undefined}>
-                <span class="lead-photo"><Picture src={l.src} alt={`The ${l.name} at SHTM`} widths={[700, 1000]} sizes="(min-width: 64rem) 56vw, 92vw" formats={["avif", "webp"]} loading="eager" class="lead-img" /></span>
-                <figcaption class="lead-cap"><span class="lead-meta">{l.kind}</span><strong class="lead-title">{l.name}</strong></figcaption>
-              </figure>
+    <!-- 04 Programmes: four covered dishes on one rail; the chosen one is uncovered -->
+    <section class="ht-sec ht-dark ht-study" id="study" aria-labelledby="study-title">
+      <div class="wrap-wide" data-pick="6500" data-first="2000">
+        <h2 id="study-title">Choose your programme</h2>
+        <div class="ht-pass">
+          <ol>
+            {progs.map((p, i) => (
+              <li><button type="button" data-item={i} aria-pressed={i === 0 ? "true" : "false"}>
+                <span class="ht-dish">
+                  <span class:list={["ht-under", `ht-under-${p.id}`]}><Picture src={p.cover} alt="" widths={[320, 640]} sizes="20rem" formats={["avif", "webp"]} loading="lazy" class="ht-cover" /></span>
+                  <canvas class="ht-lid" width="840" height="624" aria-hidden="true"></canvas>
+                </span>
+                <span class="ht-tray" aria-hidden="true"></span>
+                <b>{p.short}</b><span class="ht-level">{p.level}</span>
+              </button></li>
             ))}
-          </div>
-          <ul class="diary" aria-label="Labs" data-stagger>
-            {labs.map((l, i) => (
-              <li>
-                <button type="button" class={i === 0 ? "entry is-on" : "entry"} aria-controls="labs-lead" aria-current={i === 0 ? "true" : undefined}>
-                  <span class="entry-name"><span>{l.kind}</span><strong class="entry-title">{l.name}</strong></span>
-                  <span class="entry-photo"><Picture src={l.src} alt="" widths={[200, 360]} sizes="10rem" formats={["avif", "webp"]} loading="eager" class="entry-img" /></span>
-                  <span class="entry-time" aria-hidden="true"></span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          </ol>
         </div>
-      </div>
-    </section>
-
-    <!-- ── Why SHTM: the school's four promises, beside a pinned photo that changes as you read ── -->
-    <section class="sec ivory" id="why" aria-labelledby="why-title">
-      <div class="wrap-wide">
-        <header class="sh-head" data-reveal>
-          <p class="sh-label">Why SHTM</p>
-          <h2 id="why-title">Why study with us</h2>
-          <p class="sh-text">What the school promises every student, in its own words.</p>
-        </header>
-        <div class="tell">
-          <div class="tell-frame" aria-hidden="true">
-            {promises.map((p, i) => (
-              <span class={i === 0 ? "tell-shot is-on is-top" : "tell-shot"}>
-                <Picture src={p.photo} alt="" widths={[700, 1100, 1500]} sizes="(min-width: 64rem) 52vw, 1px" formats={["avif", "webp"]} loading={i === 0 ? "lazy" : "eager"} class="tell-img" />
-                <span class="tell-tag"><span>{p.title}</span>{p.alt}</span>
-              </span>
-            ))}
-          </div>
-          <ul class="tell-list">
-            {promises.map((p, i) => (
-              <li class={i === 0 ? "tell-item is-active" : "tell-item"}>
-                <span class="tell-photo"><Picture src={p.photo} alt={p.alt} widths={[480, 800]} sizes="92vw" formats={["avif", "webp"]} class="tell-img" /></span>
-                <h3>{p.title}</h3>
-                <p>{p.text}</p>
-                <div class="proof">
-                  <p class="proof-label">{p.proof}</p>
-                  {p.kind === "logos" && (
-                    <ul class="proof-logos">
-                      {recruiters.slice(0, 6).map((c) => <li><Image src={c.src} alt={c.name} height={80} class="proof-logo" /></li>)}
-                    </ul>
-                  )}
-                  {p.kind === "places" && (
-                    <ul class="proof-places">
-                      {internshipPlaces.map((c) => <li>{c}</li>)}
-                    </ul>
-                  )}
-                  {p.kind === "farm" && (
-                    <ul class="proof-route">
-                      {[labs[9], labs[0]].map((l) => (
-                        <li>
-                          <Picture src={l.src} alt="" widths={[240, 400]} sizes="12rem" formats={["avif", "webp"]} class="proof-img" />
-                          <span>{l.name}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {p.kind === "people" && (
-                    <ul class="proof-people">
-                      {advisors.slice(0, 3).map((a) => (
-                        <li>
-                          <Picture src={a.photo} alt="" widths={[120]} sizes="3rem" formats={["avif", "webp"]} class="proof-face" />
-                          <span><strong>{a.name}</strong>{a.role}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                <a class="link-arrow tell-more" href={p.more[0]}>{p.more[1]} <span aria-hidden="true">→</span></a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── Dean and faculty: the dean's message large, the school's vision and mission, then the faculty ── -->
-    <section class="sec cream" id="faculty" aria-labelledby="faculty-title">
-      <div class="wrap-wide">
-        <header class="sh-head" data-reveal>
-          <p class="sh-label">Dean and faculty</p>
-          <h2 id="faculty-title">The people who teach</h2>
-          <p class="sh-text">Chefs, hoteliers and researchers who have worked the floor they now teach.</p>
-        </header>
-        <article class="dean" aria-labelledby="dean-name">
-          <figure class="dean-photo" data-reveal>
-            <Picture src={dean} alt="Prof. (Dr.) M. P. Verma, Dean of the School of Hotel and Tourism Management" widths={[600, 900, 1300]} sizes="(min-width: 64rem) 38vw, 92vw" formats={["avif", "webp"]} class="dean-img" />
-          </figure>
-          <div class="dean-copy" data-reveal>
-            <p class="dean-label">Message from our Dean</p>
-            <h3 id="dean-name" class="dean-name">Prof. (Dr.) M.&nbsp;P.&nbsp;Verma</h3>
-            <p class="dean-role">Dean, School of Hotel and Tourism Management</p>
-            <p class="dean-msg">{deanMessage}</p>
-            <a class="bell bell-line" href={ht("about.html")}>About our Dean <Icon name="arrow-right" size={18} /></a>
-          </div>
-        </article>
-        <div class="aims" data-stagger>
-          {aims.map((a) => (
-            <section class="aim" aria-label={a.title}>
-              <h3>{a.title}</h3>
-              <p>{a.text}</p>
-            </section>
+        <div class="ht-stack">
+          {progs.map((p, i) => (
+            <article class:list={["ht-pane", { "is-on": i === 0 }]} data-pane={i} aria-labelledby={`prog-${p.id}`}>
+              <div class="ht-pane-a">
+                <h3 id={`prog-${p.id}`}>{p.name}</h3>
+                <p>{p.intro}</p>
+                <dl class="ht-facts"><div><dt>Duration</dt><dd>{p.duration}</dd></div><div><dt>Fee</dt><dd>{p.fee}</dd></div><div><dt>Eligibility</dt><dd>{p.elig}</dd></div></dl>
+                <p class="ht-row"><a class="ht-btn" href={p.apply ?? site.applyUrl}>Apply for {p.short}</a><a class="ht-link" href={p.href}>Programme page <Icon name="arrow-right" size={16} /></a></p>
+              </div>
+              <div class="ht-pane-b">
+                <span class="ht-shot"><Picture src={p.photo} alt={p.alt} widths={[500, 900]} sizes="(min-width: 64rem) 28rem, 92vw" formats={["avif", "webp"]} loading="lazy" class="ht-cover" /></span>
+                <h4>Where it leads</h4>
+                <p>{p.careers}</p>
+              </div>
+              <div class="ht-pane-c">
+                <h4>What you will learn</h4>
+                <dl>{p.years.map(([when, what]) => <div><dt>{when}</dt><dd>{what}</dd></div>)}</dl>
+                <p class="ht-row">{p.docs.map(([label, href]) => <a class="ht-link" href={href}>{label} <Icon name="arrow-up-right" size={16} /></a>)}</p>
+              </div>
+            </article>
           ))}
         </div>
-        <h3 class="facs-title" data-reveal>Meet your faculty members</h3>
-        <ul class="facs" data-stagger>
-          {faculty.map((f) => (
+      </div>
+    </section>
+
+    <!-- 05 Dean -->
+    <section class="ht-sec ht-dean" id="dean" aria-labelledby="dean-title">
+      <div class="wrap-wide ht-dean-in">
+        <div class="ht-dean-t" data-reveal>
+          <h2>Message from the Dean</h2>
+          <p class="ht-dean-lead">{dean.lead}</p>
+          <p class="ht-dean-name"><b id="dean-title">Prof. (Dr.) M.&nbsp;P.&nbsp;Verma</b>Dean, School of Hotel and Tourism Management<br />Ph.D., M.Phil, MBA, MTM &amp; HM</p>
+          <details class="ht-more">
+            <summary>Read the full message</summary>
+            {dean.profile.map((t) => <p>{t}</p>)}
+          </details>
+          <a class="ht-link" href={DEAN}>The dean's profile <Icon name="arrow-right" size={16} /></a>
+        </div>
+        <span class="ht-dean-photo" data-reveal><Picture src={dean.photo} alt="Prof. (Dr.) M. P. Verma" widths={[480, 800]} sizes="(min-width: 64rem) 30rem, 80vw" formats={["avif", "webp"]} loading="lazy" class="ht-cover" /></span>
+      </div>
+    </section>
+
+    <!-- 06 Learning journey and facilities: the cloche goes along the rail, room by room -->
+    <section class="ht-sec ht-journey" id="journey" aria-labelledby="journey-title">
+      <header class="wrap-wide ht-hd"><h2 id="journey-title">From the first knife cut to the first job</h2>
+        <div class="ht-arrows"><button type="button" data-go="-1" aria-label="Earlier stages"><Icon name="arrow-left" size={22} /></button><button type="button" data-go="1" aria-label="Later stages"><Icon name="arrow-right" size={22} /></button></div>
+      </header>
+      <div class="ht-track" tabindex="0" role="region" aria-label="Learning stages, scroll sideways">
+        <ol>
+          {journey.map((j, i) => (
             <li>
-              <a class="fac" href={f.href}>
-                <span class="fac-photo"><Picture src={f.photo} alt="" widths={[280, 480]} sizes="(min-width: 72rem) 15rem, 44vw" formats={["avif", "webp"]} class="fac-img" /></span>
-                <strong class="fac-name">{f.name}</strong>
-                <span class="fac-role">{f.role}</span>
-              </a>
+              <span class="ht-shot"><Picture src={j.photo} alt={j.alt} widths={[500, 900, 1300]} sizes="(min-width: 64rem) 44vw, 84vw" formats={["avif", "webp"]} loading="lazy" class={`ht-cover ${j.at ?? ""}`} /></span>
+              <svg class="ht-rail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={i % 2 ? "M0 100C50 100 50 0 100 0" : "M0 0C50 0 50 100 100 100"} /></svg>
+              <h3>{j.title}</h3>
+              <ul>{j.points.map((p) => <li>{p}</li>)}</ul>
+              <a class="ht-link" href={j.href}>{j.link ?? "See the lab"} <Icon name="arrow-right" size={16} /></a>
             </li>
+          ))}
+        </ol>
+        <canvas class="ht-rider" width="280" height="208" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <!-- 07 About -->
+    <section class="ht-about" id="about" aria-labelledby="about-title">
+      <figure class="ht-about-p"><Picture src={photo("campus/chefs-with-plates.webp")} alt="A line of student chefs, the first smiling, holding out plates of peppers" widths={[600, 1000]} sizes="(min-width: 64rem) 60vw, 100vw" formats={["avif", "webp"]} loading="lazy" class="ht-cover" /></figure>
+      <div class="wrap-wide">
+        <div class="ht-about-t" data-reveal>
+          <h2 id="about-title">A school run like a hotel</h2>
+          <p>Students cook in professional kitchens, serve guests at the Ambrosia Training Restaurant, check them in at the front office and make up the room. Industrial visits, workshops and a farm on campus complete the training.</p>
+          <p class="ht-about-v">{vision}</p>
+          <ul class="ht-about-l"><li>Global internships in the USA, France, UAE, Thailand and Mauritius</li><li>Farm-to-fork exposure: the journey of ingredients, hands on</li><li>Mentorship by global hoteliers and hospitality industry leaders</li></ul>
+          <details class="ht-more">
+            <summary>Read our mission</summary>
+            <p>{mission}</p>
+          </details>
+          <a class="ht-link" href={TEAM}>More about the school <Icon name="arrow-right" size={16} /></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 Faculty -->
+    <section class="ht-sec ht-faculty" id="faculty" aria-labelledby="faculty-title">
+      <header class="wrap-wide ht-hd"><h2 id="faculty-title">Meet your teachers</h2><a class="ht-link" href={TEAM}>All teachers <Icon name="arrow-right" size={16} /></a></header>
+      <div class="ht-move ht-people" data-move="left">
+        <ul>
+          {team.map((f) => (
+            <li><a href={f.href}>
+              <span><Picture src={f.photo} alt="" widths={[260, 480]} sizes="17rem" formats={["avif", "webp"]} loading="lazy" class="ht-cover ht-face" /></span>
+              <b>{f.name}</b><p>{f.post}<br />Hotel &amp; Tourism Management</p>
+            </a></li>
           ))}
         </ul>
       </div>
     </section>
 
-    <!-- ── Placements: the countries as an index, and for the chosen one, every property and who was placed there ── -->
-    <section class="sec ivory" id="placements" aria-labelledby="placements-title">
+    <!-- 09 Industry advisory board -->
+    <section class="ht-sec ht-advisors" id="advisors" aria-labelledby="advisors-title">
       <div class="wrap-wide">
-        <header class="sh-head" data-reveal>
-          <p class="sh-label">International placements</p>
-          <h2 id="placements-title">Where our students work</h2>
-          <p class="sh-text">{placements.length} SHTM students and where they were placed, as listed by the school.</p>
-        </header>
-        <figure class="plc-map" aria-hidden="true" data-reveal>
-          <img class="map-img" src={worldMapImg.src} width={worldMap.w} height={worldMap.h} alt="" loading="eager" decoding="async" />
-          <svg viewBox={`0 0 ${worldMap.w} ${worldMap.h}`} class="map-svg">
-            {pins.map((p, i) => p.arc && <path class={i === 0 ? "map-arc is-on" : "map-arc"} data-i={i} d={p.arc} pathLength="1" />)}
-            {pins.map((p, i) => (
-              <g class={i === 0 ? "map-pin is-on" : "map-pin"} data-i={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}>
-                <circle class="map-hit" r="18" />
-                <circle class="map-dot" r="5" />
-                <text dx={`${p.dx}em`} dy={`${p.dy}em`} text-anchor={p.side}>{p.place} · {p.count}</text>
-              </g>
-            ))}
-            <text class="map-home" x={campus.x.toFixed(1)} y={campus.y.toFixed(1)} dx="1.1em" dy="2.2em" text-anchor="start">SGT University</text>
-          </svg>
-        </figure>
-        <div class="plc" data-reveal>
-          <div class="plc-tabs" role="tablist" aria-label="Country" aria-orientation="vertical">
-            {places.map((p, i) => (
-              <button class="plc-tab" type="button" role="tab" id={`plc-tab-${i}`} aria-controls={`plc-panel-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
-                <span class="plc-country">{p.place}</span>
-                <span class="plc-count">{p.count}</span>
-              </button>
-            ))}
-          </div>
-          <div class="plc-panels">
-            {places.map((p, i) => (
-              <div class={i === 0 ? "plc-panel is-on" : "plc-panel"} role="tabpanel" id={`plc-panel-${i}`} aria-labelledby={`plc-tab-${i}`}>
-                <p class="plc-head"><strong>{p.place}</strong>{p.count} {p.count === 1 ? "student" : "students"} at {p.groups.length} {p.groups.length === 1 ? "property" : "properties"}</p>
-                <ul class="plc-reg">
-                  {p.groups.map((g) => (
-                    <li class="plc-row">
-                      <span class="plc-prop">{g.prop}</span>
-                      <span class="plc-names">{g.names.join(", ")}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-        <p class="plc-source">Source: <a href={ht("placements.html")}>sgtuniversity.ac.in/htm/placements</a></p>
+        <header class="ht-hd"><h2 id="advisors-title">Industry advisory board</h2></header>
+        <ul class="ht-board">
+          {advisors.map((a) => <li data-reveal><Picture src={a.photo} alt="" widths={[200]} sizes="10rem" formats={["avif", "webp"]} loading="lazy" class="ht-cover" /><div><b>{a.name}</b><p>{a.post}</p><p>{a.org}</p></div></li>)}
+        </ul>
       </div>
     </section>
 
-    <!-- ── News and events: the newest story as the lead, the next six as a dated list ── -->
-    <section class="sec cream" id="news" aria-labelledby="news-title">
-      <div class="wrap-wide">
-        <header class="sh-head" data-reveal>
-          <p class="sh-label">News and events</p>
-          <h2 id="news-title">Life at SHTM</h2>
-          <p class="sh-text">Workshops, theme lunches, competitions and visits to the hotels where our students go on to work.</p>
-        </header>
-        <div class="journal">
-          <div class="lead" data-reveal>
-            {recent.map((s, i) => (
-              <a class={i === 0 ? "lead-slide is-on" : "lead-slide"} href={s.href} aria-hidden={i ? "true" : undefined} tabindex={i ? -1 : undefined}>
-                <span class="lead-photo"><Picture src={s.photo} alt="" widths={[700, 1100, 1500]} sizes="(min-width: 64rem) 52vw, 92vw" formats={["avif", "webp"]} class="lead-img" /></span>
-                <span class="lead-meta">{i === 0 && <span class="lead-tag">Latest</span>}{s.date}</span>
-                <strong class="lead-title">{s.title}</strong>
-              </a>
-            ))}
-          </div>
-          <ol class="diary" data-stagger>
-            {recent.map((s, i) => (
-              <li>
-                <a class={i === 0 ? "entry is-on" : "entry"} href={s.href} data-i={i}>
-                  <span class="entry-date"><b>{s.day}</b>{s.month}</span>
-                  <strong class="entry-title">{s.title}</strong>
-                  <span class="entry-photo"><Picture src={s.photo} alt="" widths={[200, 360]} sizes="7.5rem" formats={["avif", "webp"]} class="entry-img" /></span>
-                  <span class="entry-time" aria-hidden="true"></span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <p class="cta-row news-more">
-          <a class="bell bell-line" href={ht("news-and-events/index.html")}>All news and events <Icon name="arrow-right" size={18} /></a>
-        </p>
+    <!-- 10 Partners -->
+    <section class="ht-sec ht-partners" aria-labelledby="partners-title">
+      <div class="wrap-wide ht-partners-in">
+        <h2 id="partners-title">Partners and collaborations</h2>
+        <div class="ht-partner-1"><h3>Hotel school partner</h3><img src={partnerLogo("bhms-business-hotel-management-school.webp").src} alt="BHMS Business & Hotel Management School" width={partnerLogo("bhms-business-hotel-management-school.webp").width} height={partnerLogo("bhms-business-hotel-management-school.webp").height} loading="lazy" /></div>
+        <div><h3>SGT University's partners abroad</h3><ul>{partners.map(([file, name]) => <li><img src={partnerLogo(`${file}.webp`).src} alt={name} width={partnerLogo(`${file}.webp`).width} height={partnerLogo(`${file}.webp`).height} loading="lazy" /></li>)}</ul></div>
       </div>
     </section>
 
-    <!-- ── Advisory board: each member's portrait, name, post and organisation ── -->
-    <section class="sec ivory" id="advisors" aria-labelledby="advisors-title">
-      <div class="wrap-wide">
-        <header class="sh-head" data-reveal>
-          <p class="sh-label">Advisory board</p>
-          <h2 id="advisors-title">Guided by the industry</h2>
-          <p class="sh-text">Hoteliers, chefs and educators who guide what the school teaches.</p>
-        </header>
-        <ul class="advs" data-stagger>
-          {advisors.map((a) => (
-            <li class="adv">
-              <Picture src={a.photo} alt={a.name} widths={[200]} sizes="5rem" formats={["avif", "webp"]} class="adv-img" />
-              <span class="adv-text">
-                <strong class="adv-name">{a.name}</strong>
-                <span class="adv-post">{a.post}</span>
-                <span class="adv-org">{a.org}</span>
-              </span>
-            </li>
+    <!-- 11 News, events, student life -->
+    <section class="ht-sec ht-news" id="news" aria-labelledby="news-title">
+      <header class="wrap-wide ht-hd"><h2 id="news-title">News, events and student life</h2><a class="ht-link" href={NEWS}>All news and events <Icon name="arrow-right" size={16} /></a></header>
+      <div class="ht-move ht-gallery" data-move="left" data-scrolls>
+        <ul>
+          {gallery.map((g) => (
+            <li><button type="button" data-open data-title={g.title} data-date={g.when} data-href={g.href}>
+              <span class="ht-shot"><Picture src={g.src} alt={g.alt} widths={[400, 700, 1000]} sizes="(min-width: 64rem) 580px, 80vw" formats={["avif", "webp"]} loading="lazy" class={`ht-cover ${g.at ?? ""}`} /></span>
+              <span class="ht-say"><b>{g.title}</b><span>{g.when}</span></span>
+            </button></li>
           ))}
         </ul>
       </div>
     </section>
 
-    <!-- ── Alumni: one testimonial large, the five alumni in a list beside it, as the news is ── -->
-    <section class="sec cream" id="alumni" aria-labelledby="alumni-title">
-      <div class="wrap-wide">
-        <header class="sh-head" data-reveal>
-          <p class="sh-label">Alumni testimonials</p>
-          <h2 id="alumni-title">What our alumni say</h2>
-          <p class="sh-text">Graduates now at The Oberoi Group, Ritz-Carlton, IndiGo and JW Marriott.</p>
-        </header>
-        <div class="journal is-voices">
-          <div class="lead" id="alumni-lead" data-reveal>
-            {alumni.map((a, i) => (
-              <figure class={i === 0 ? "lead-slide is-on" : "lead-slide"} aria-hidden={i ? "true" : undefined}>
-                <p class="lead-meta">Now at {a.org}</p>
-                <blockquote class="voice-quote"><p>{a.quote}</p></blockquote>
-                <figcaption class="voice-by">
-                  <Picture src={a.photo} alt="" widths={[160, 300]} sizes="7rem" formats={["avif", "webp"]} class="voice-face" />
-                  <span><strong>{a.name}</strong>{a.org}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-          <ul class="diary" aria-label="Alumni" data-stagger>
-            {alumni.map((a, i) => (
-              <li>
-                <button type="button" class={i === 0 ? "entry is-on" : "entry"} aria-controls="alumni-lead" aria-current={i === 0 ? "true" : undefined}>
-                  <span class="entry-photo"><Picture src={a.photo} alt="" widths={[160]} sizes="4rem" formats={["avif", "webp"]} class="entry-img" /></span>
-                  <span class="entry-name"><strong class="entry-title">{a.name}</strong><span>{a.org}</span></span>
-                  <span class="entry-time" aria-hidden="true"></span>
-                </button>
-              </li>
-            ))}
-          </ul>
+    <!-- 12 Alumni -->
+    <section class="ht-sec ht-dark ht-alumni" id="alumni" aria-labelledby="alumni-title">
+      <svg class="ht-cloth" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#ht-tooth)" /></svg>
+      <div class="wrap-wide ht-alumni-in" data-pick="5500" data-first="2000">
+        <h2 id="alumni-title">Hear from our alumni</h2>
+        <div class="ht-stack">
+          {alumni.map((a, i) => <blockquote class:list={["ht-pane", { "is-on": i === 0 }]} data-pane={i}><Picture src={a.photo} alt={a.name} widths={[300]} sizes="14rem" formats={["avif", "webp"]} loading="lazy" class="ht-cover" /><div><p>{a.quote}</p><footer><b>{a.name}</b>{a.org}</footer></div></blockquote>)}
         </div>
+        <ul class="ht-alumni-l">{alumni.map((a, i) => <li><button type="button" data-item={i} aria-pressed={i === 0 ? "true" : "false"}><b>{a.name}</b>{a.org}</button></li>)}</ul>
       </div>
     </section>
 
-    <!-- ── Questions: the answers from the programme pages, in two groups; and who to ask for the rest ── -->
-    <section class="sec ivory" id="questions" aria-labelledby="qa-title">
-      <div class="wrap-wide qa-grid">
-        <div class="qa-side">
-          <header class="sh-head qa-head" data-reveal>
-            <p class="sh-label">Questions</p>
-            <h2 id="qa-title">Frequently asked questions</h2>
-            <p class="sh-text">Answers from the BHM, MHM and barista programme pages.</p>
-          </header>
-          <div class="qa-ask" data-reveal>
-            <p class="qa-ask-title">Still have a question?</p>
-            <p>Call SGT University admissions, toll-free.</p>
-            <a class="qa-phone" href={site.tollFreeHref}><Icon name="phone" size={18} /> {site.tollFree}</a>
-            <a class="link-arrow" href={site.applyUrl}>Apply now <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
-        <div class="qa-groups">
-          {faqGroups.map((g, k) => (
-            <section class="qa-group" aria-labelledby={`qa-group-${k}`} data-reveal>
-              <h3 id={`qa-group-${k}`} class="qa-group-title">{g.title}</h3>
-              <div class="qa-list">
-                {g.items.map((f, i) => (
-                  <details class="qa" name="shtm-faq" open={k === 0 && i === 0}>
-                    <summary>{f.q}<span class="qa-x" aria-hidden="true"></span></summary>
-                    <div class="qa-a">
-                      <p>{f.a}</p>
-                      <p class="qa-from">From the {f.from} programme page</p>
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+    <!-- 13 FAQ -->
+    <section class="ht-sec" id="faq" aria-labelledby="faq-title">
+      <div class="wrap-wide">
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <div class="ht-faq">{[faqs.slice(0, Math.ceil(faqs.length / 2)), faqs.slice(Math.ceil(faqs.length / 2))].map((side) => <div>{side.map(([q, a]) => <details name="htm-faq"><summary>{q}</summary><p>{a}</p></details>)}</div>)}</div>
       </div>
     </section>
 
-    <!-- ── Admissions: the way in, beside the front office; then the four official steps along one line ── -->
-    <section class="sec cream admit" id="admissions" aria-labelledby="admit-title">
+    <!-- 14 Accreditations in detail -->
+    <section class="ht-sec ht-linen ht-approve" aria-labelledby="approve-title">
       <div class="wrap-wide">
-        <div class="admit-top">
-          <div class="admit-copy" data-reveal>
-            <p class="sh-label">Admissions {sessionLabel}</p>
-            <h2 id="admit-title">Begin your career in hospitality</h2>
-            <p class="admit-text">We're here to help you shape the future.</p>
-            <div class="cta-row">
-              <a class="bell" href={site.applyUrl}>Start your application <Icon name="arrow-right" size={18} /></a>
-              <a class="link-arrow" href={site.tollFreeHref}><Icon name="phone" size={16} /> {site.tollFree}</a>
-            </div>
-          </div>
-          <figure class="admit-photo" data-reveal>
-            <Picture src={labPhoto("front-office-lab.webp")} alt="A guest welcomed at the SHTM Front Office Lab" widths={[700, 1100, 1500]} sizes="(min-width: 64rem) 48vw, 92vw" formats={["avif", "webp"]} class="admit-img" />
-            <figcaption>Welcome to SHTM</figcaption>
-          </figure>
-        </div>
-        <div class="path" data-reveal>
-          <h3 class="path-title">How to apply</h3>
-          <ol class="path-steps">
-            {steps.map(([step, where]) => (
-              <li class="path-step">
-                <span class="path-mark" aria-hidden="true"></span>
-                <span class="path-where">{where}</span>
-                <span class="path-text">{step}</span>
-              </li>
-            ))}
-          </ol>
-          <p class="admit-note">Prefer to come in person? Enquire at the Admission Cell, <a href={site.directionsUrl}>SGT University, Budhera, Gurugram</a>.</p>
-        </div>
+        <h2 id="approve-title">Approvals and accreditations</h2>
+        <ul>{approvals.map(([file, name, href]) => <li><span><Image src={photo(`marks/${file}`)} alt="" loading="lazy" /></span>{href ? <a href={href}>{name}: view certificate</a> : <b>{name}</b>}</li>)}</ul>
+        <a class="ht-link" href={live("/about/accreditations-ranking.html")}>All university approvals <Icon name="arrow-up-right" size={16} /></a>
       </div>
     </section>
+
+    <!-- 15 Talk to the school -->
+    <Closing />
+
+    <dialog class="ht-view" aria-labelledby="ht-view-t"><button type="button" class="ht-view-x" aria-label="Close"><Icon name="close" size={22} /></button><div class="ht-view-p"></div><h2 id="ht-view-t"></h2><p class="ht-view-d"></p><p class="ht-view-s"></p><a class="ht-link" href="#news">Read the full story <Icon name="arrow-right" size={16} /></a></dialog>
   </div>
 </Base>
 
 <style>
-  .sh {
-    --green: #0f3b33;
-    --green-2: #1d5247;
-    --brass: #c9a24c;
-    --brass-ink: #7a5714; /* brass's text shade on light backgrounds */
-    --cream: #f4eee2;
-    --ivory: #fffcf6;
-    --ink: #1c1a16;
-    --muted: #5e5850;
-    --line: rgb(28 26 22 / 0.12);
-    --head: 5.75rem; /* the real header height, set by the script */
-    --bar-h: 3.75rem;
-    --gap: clamp(3.5rem, 2.5rem + 3vw, 6rem); /* the space at the top and bottom of every section */
-    --grid-gap: clamp(1rem, 0.6rem + 1.2vw, 1.75rem);
-    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    overflow-x: clip;
-    background: var(--ivory);
-    color: var(--ink);
-  }
-  .sh [id] { scroll-margin-block-start: calc(var(--head) + var(--bar-h) - 1px); }
-
-  /* ── Type: Fraunces at its display optical size, Inter for reading ── */
-  .sh h1, .sh h2, .sh h3 { margin: 0; color: inherit; font-family: var(--font-serif); font-variation-settings: "opsz" 144; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
-  .sh h2 { font-size: clamp(2.2rem, 1.5rem + 2.4vw, 3.75rem); line-height: 1.04; }
-  .sh p { text-wrap: pretty; }
-  .sec { padding-block: var(--gap); }
-  .cream { background: var(--cream); }
-  .ivory { background: var(--ivory); }
-  .sh-head { display: grid; gap: var(--space-2) var(--space-10); margin-block-end: var(--space-10); }
-  .sh-label { margin: 0; color: var(--brass-ink); font-size: 1rem; font-weight: var(--weight-semibold); }
-  .sh-text { max-inline-size: 38rem; margin: var(--space-3) 0 0; color: var(--muted); font-size: var(--text-lead); }
+  /* 01 Hero: a hotel lobby at night. Two arched windows on the school, and the silver service on the counter in front */
+  .ht-hero { --counter: 23%; position: relative; display: flex; flex-direction: column; overflow: clip; background: radial-gradient(ellipse 50% 60% at 66% 40%, #1c5a49, transparent 75%), linear-gradient(#0a2a22, var(--night)); color: #fff; }
+  .ht-scene { position: relative; block-size: min(31rem, 60svh); }
+  .ht-scene::before { content: ""; position: absolute; inset: auto -100vw 0; block-size: var(--counter); background: linear-gradient(#d8bd86 0 3px, #4b2a1a 3px, #26130b 45%, #120805); }
+  .ht-cloche { position: absolute; inset: 0; z-index: 3; display: block; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity 0.9s ease; } .is-3d .ht-cloche { opacity: 1; }
+  .ht-arch, .ht-flat { position: absolute; z-index: 1; overflow: hidden; box-sizing: border-box; border: 0.4rem solid #cdb076; border-radius: 50% 50% 0 0 / 30% 30% 0 0; background: #0a2a22; box-shadow: 0 0 0 0.35rem #0a241d, 0 0 0 0.5rem #8d7343, 0 1.5rem 3rem rgb(0 0 0 / 0.5); }
+  .ht-arch { inline-size: 37%; aspect-ratio: 3 / 4.6; translate: calc(var(--mx, 0) * var(--deep) * 1px) calc(var(--my, 0) * var(--deep) * 0.6px); transition: translate 0.6s ease-out; }
+  .ht-arch-1 { --deep: -14; inset: 7% auto auto 4%; } .ht-arch-2 { --deep: -20; inset: 11% 4% auto auto; }
+  .ht-flat { inset: auto 24% 10% 24%; z-index: 2; aspect-ratio: 1; transition: opacity 0.8s ease, visibility 0.8s; } .sh-js .ht-hero:not(.no-3d) .ht-flat { opacity: 0; visibility: hidden; }
+  .ht-arch :global(.ht-at-chef) { object-position: 37% 0; } .ht-arch :global(.ht-at-farm) { object-position: 37% 0; } .ht-arch :global(.ht-at-desk) { object-position: 8% 50%; } .ht-arch :global(.ht-at-pair) { object-position: 42% 0; }
+  .ht-arch :global(.ht-turn) { position: absolute; inset: 0; opacity: 0; animation: ht-turn 14s ease-in-out infinite; } .ht-arch :global(.ht-turn-2) { animation-delay: -5s; }
+  @keyframes ht-turn { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  .is-quiet .ht-arch :global(.ht-turn) { animation-play-state: paused; }
+  .ht-hero-in { position: relative; z-index: 4; padding-block: 2rem 2.5rem; } .ht-hero-t { display: grid; gap: 1.25rem; justify-items: start; }
+  .ht .ht-hero h1 { font-size: clamp(2.6rem, 1.7rem + 3.7vw, 4.7rem); font-weight: 680; letter-spacing: -0.03em; line-height: 1; } .ht-hero-t > p { max-inline-size: 31rem; color: #dbe5de; font-size: 1.1rem; }
   @media (min-width: 64rem) {
-    .sh-head { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-    .sh-label { grid-column: 1 / -1; }
-    .sh-head h2 { grid-column: 1; }
-    .sh-text { grid-column: 2; align-self: end; margin: 0; padding-block-end: 0.35rem; }
+    .ht-hero { display: grid; align-items: center; min-block-size: min(calc(100svh - var(--head)), 54rem); } .ht-hero > * { grid-area: 1 / 1; }
+    .ht-scene { align-self: stretch; margin-inline-start: 36%; block-size: auto; } .ht-hero-t { align-self: center; inline-size: min(37vw, 34rem); } .ht-hero-in { display: grid; grid-template-rows: 77fr 23fr; align-self: stretch; box-sizing: border-box; padding-block: 0; } .ht-hero-t { padding-block: 2rem; }
+    .ht-arch { inline-size: min(25%, 17rem); } .ht-arch-1 { inset: 8% auto auto 5%; } .ht-arch-2 { inset: 12% 3% auto auto; } .ht-flat { inset: auto 30% 12% 30%; }
+    /* the last 23% is the counter: the words stay above it */
+    .ht-hero-t { text-shadow: 0 1px 1.2rem rgb(4 16 12 / 0.55); }
   }
 
-  /* one card for the whole page: white, a hairline edge, a soft lift on hover */
-  .card { border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-  a.card, button.card { transition: transform 0.35s var(--ease), box-shadow 0.35s ease, border-color 0.35s ease; }
-  a.card:hover { transform: translateY(-4px); border-color: rgb(28 26 22 / 0.2); box-shadow: 0 1.25rem 2rem -1.25rem rgb(28 26 22 / 0.35); }
-  a.card:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
-  /* points: a small brass diamond before each */
-  .points { display: grid; align-content: start; gap: 0.45rem; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
-  .points li { display: flex; gap: 0.55rem; align-items: baseline; }
-  .points li::before { content: ""; flex: none; inline-size: 0.4rem; block-size: 0.4rem; border-radius: 1px; background: var(--brass); transform: translateY(-0.12em) rotate(45deg); }
+  /* 02 Recognition */
+  .ht-rank { position: relative; overflow: clip; padding-block: clamp(2.25rem, 1.8rem + 1.6vw, 3.5rem); background: linear-gradient(#120805, var(--night) 22%, var(--night-2)); color: #fff; text-align: center; }
+  .ht-rank-bg { position: absolute; inset: 6% auto auto -9rem; inline-size: 30rem; opacity: 0.09; pointer-events: none; } .ht-rank-bg-r { inset-inline: auto -9rem; }
+  .ht .ht-rank h2 { display: flex; align-items: center; justify-content: center; gap: 1.2rem; color: var(--gold); font-size: clamp(1.4rem, 1.15rem + 1vw, 2.1rem); } .ht-rank h2::before, .ht-rank h2::after { content: ""; flex: 0 1 11rem; block-size: 0.55rem; background: linear-gradient(90deg, transparent, var(--gold)); clip-path: polygon(0 42%, calc(100% - 0.9rem) 42%, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, calc(100% - 0.9rem) 58%, 0 58%); } .ht-rank h2::after { transform: scaleX(-1); }
+  .ht .ht-honours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; margin-block: 1.6rem 2rem; } .ht-honours li { display: grid; justify-items: center; align-content: start; gap: 0.2rem; }
+  .ht-wreath { position: relative; display: grid; place-items: center; inline-size: min(100%, 11.5rem); margin-block-end: 0.4rem; } .ht-wreath svg { display: block; inline-size: 100%; overflow: visible; } .ht-wreath b { position: absolute; inset: 0; display: grid; place-items: center; color: #f8ebcb; font: 680 clamp(1.9rem, 1.4rem + 1.4vw, 2.75rem) / 1 var(--h); letter-spacing: -0.02em; } .ht-wreath b.is-word { font-size: clamp(1.2rem, 1rem + 0.7vw, 1.6rem); }
+  .ht-honours strong { max-inline-size: 15rem; font: 620 1.12rem / 1.25 var(--h); text-wrap: balance; } .ht-honours li > span:not(.ht-wreath) { color: #cbd8d0; font-size: 0.97rem; } .ht-honours em { color: var(--gold); font-size: 0.92rem; font-style: normal; font-weight: 500; }
+  .sh-js .ht-honours li:nth-child(2) { transition-delay: 0.14s; } .sh-js .ht-honours li:nth-child(3) { transition-delay: 0.28s; } .sh-js .ht-honours li:nth-child(4) { transition-delay: 0.42s; }
+  .ht-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 0; padding-block-start: 1.75rem !important; border-block-start: 1px solid rgb(216 189 134 / 0.35); } .ht-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.35rem; padding-inline: 0.75rem; } .ht-figures > div:nth-child(even) { border-inline-start: 1px solid rgb(216 189 134 / 0.35); } .ht-figures dd { font: 660 clamp(1.55rem, 1.2rem + 1vw, 2.2rem) / 1 var(--h); letter-spacing: -0.02em; white-space: nowrap; } .ht-figures dt { color: #cbd8d0; font-size: 0.96rem; line-height: 1.35; text-wrap: balance; }
+  @media (min-width: 60rem) { .ht .ht-honours { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ht-figures { grid-template-columns: repeat(6, minmax(0, 1fr)); } .ht-figures > div:not(:first-child) { border-inline-start: 1px solid rgb(216 189 134 / 0.35); } }
+  @media (max-width: 47.99rem) { .ht-rank-bg { inline-size: 17rem; inset-inline-start: -8rem; } .ht-rank-bg-r { inset-inline: auto -8rem; } }
 
-  /* ── Buttons: a pill in bottle green, and its outline twin ── */
-  .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin: 0; }
-  .bell { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-block-size: 3.25rem; padding-inline: var(--space-6); border: 1.5px solid var(--green); border-radius: 999px; background: var(--green); color: var(--ivory); font: var(--weight-semibold) 1rem / 1 var(--font-sans); white-space: nowrap; text-decoration: none; transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s var(--ease); }
-  .bell:hover { background: var(--green-2); transform: translateY(-2px); }
-  .bell:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
-  .bell-line { background: transparent; color: var(--green); }
-  .bell-line:hover { background: var(--green); color: var(--ivory); }
-  .link-arrow { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink); font-weight: var(--weight-semibold); text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; text-underline-offset: 5px; }
-  .link-arrow:hover { text-decoration-color: var(--ink); }
+  /* rows that move by themselves */
+  .ht-move { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .ht-move::-webkit-scrollbar { display: none; } .ht .ht-move ul { display: flex; inline-size: max-content; padding-inline: var(--edge); } .ht .ht-move.is-moving ul { padding-inline: 0; } .ht-move li { flex: none; }
 
-  /* ── Hero ── */
-  .hero { position: relative; display: grid; background: var(--cream); }
-  .hero-inner { position: relative; z-index: 1; display: grid; align-content: center; padding-block: clamp(1rem, 3svh, 3rem) clamp(2rem, 5svh, 3.5rem); }
-  .hero-copy { display: grid; justify-items: start; gap: clamp(0.8rem, 2.2svh, 1.4rem); }
-  .hero-kicker { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0; color: var(--brass-ink); font-size: 0.95rem; font-weight: var(--weight-semibold); animation: htm-fade 0.8s ease both; }
-  .hero-kicker span + span::before { content: "·"; margin-inline-end: 1rem; color: var(--muted); }
-  .sh .hero-title { display: grid; color: var(--green); font-size: clamp(2.6rem, min(5.3vw, 10svh), 6.5rem); font-weight: 400; line-height: 0.98; letter-spacing: -0.03em; }
-  .ln { display: block; overflow: hidden; padding-block-end: 0.07em; }
-  .ln > span { display: block; animation: htm-line-up 1s var(--ease) both; }
-  .ln:nth-child(2) > span { animation-delay: 0.08s; }
-  .ln:nth-child(3) > span { animation-delay: 0.16s; }
-  @keyframes htm-line-up { from { transform: translateY(105%); } }
-  @keyframes htm-rise { from { opacity: 0; transform: translateY(1.25rem); } }
-  @keyframes htm-fade { from { opacity: 0; } }
-  .hero-text { max-inline-size: 30rem; margin: 0; color: var(--muted); font-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem); animation: htm-rise 0.9s var(--ease) 0.3s both; }
-  .hero-cta { animation: htm-rise 0.9s var(--ease) 0.4s both; }
-  /* the programmes, as a quiet index under the buttons */
-  .hero-progs { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; margin: var(--space-2) 0 0; padding: 0; list-style: none; animation: htm-fade 1s ease 0.6s both; }
-  .hero-progs a { color: var(--green); font-size: 0.85rem; font-weight: var(--weight-semibold); text-decoration: none; }
-  .hero-progs li + li::before { content: ""; display: inline-block; inline-size: 0.35rem; block-size: 0.35rem; margin-inline-end: 0.8rem; border-radius: 1px; background: var(--brass); transform: translateY(-0.15em) rotate(45deg); }
-  .hero-progs a:hover { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
+  /* 03 Recruiters */
+  .ht-hire { display: grid; gap: 1.1rem; padding-block: 2rem 2.2rem; } .ht .ht-hire h2 { margin-inline: auto; font-size: 1.4rem; }
+  .ht-logos li { display: grid; place-items: center; block-size: 5rem; margin-inline-end: clamp(2.75rem, 4.5vw, 5rem); } .ht-logos img { display: block; inline-size: auto; block-size: auto; max-inline-size: 9.5rem; max-block-size: 4.4rem; object-fit: contain; }
 
-  /* the photo: full height, running off the right edge; it opens from the right on arrival */
-  .hero-photo { position: relative; margin: 0; overflow: hidden; aspect-ratio: 16 / 10; max-block-size: 24svh; inline-size: 100%; animation: htm-unveil 1.3s cubic-bezier(0.7, 0, 0.2, 1) both; }
-  .hero-photo > :global(picture) { position: absolute; inset: 0; }
-  .hero-photo :global(.hero-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 35%; animation: htm-settle-in 2.6s var(--ease) both; }
-  @keyframes htm-unveil { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
-  @keyframes htm-settle-in { from { transform: scale(1.12); } }
-  .hero-tag { position: absolute; inset: auto auto 1rem 1rem; display: grid; gap: 0.2rem; padding: 0.6rem 0.9rem; border-radius: 8px; background: rgb(255 252 246 / 0.94); color: var(--green); font: 500 1rem / 1.15 var(--font-serif); animation: htm-rise 0.8s var(--ease) 1.1s both; }
-  .hero-tag span { color: var(--brass-ink); font: 600 0.72rem / 1 var(--font-sans); }
-  .hero-inset { display: none; }
-  @media (min-width: 64rem) {
-    .hero { min-block-size: calc(100svh - var(--head)); }
-    .hero-photo { position: absolute; inset: 0 0 0 auto; inline-size: 55vw; max-block-size: none; aspect-ratio: auto; }
-    .hero-inner { grid-template-columns: minmax(0, 1fr); }
-    .hero-copy { max-inline-size: calc(45vw - var(--gutter-x, 2.25rem) - 3.5rem); }
-    .hero-tag { inset: auto 1.75rem 1.75rem auto; }
-  }
-  /* wide, tall screens: a second photo, framed in cream, across the seam */
-  @media (min-width: 80rem) and (min-height: 50rem) {
-    .hero-inset { position: absolute; inset: auto auto clamp(2rem, 7svh, 4.5rem) calc(45vw - 7.5rem); z-index: 2; display: block; inline-size: clamp(11rem, 13vw, 15rem); aspect-ratio: 4 / 5; margin: 0; overflow: hidden; border: 0.45rem solid var(--cream); border-radius: 6px; box-shadow: 0 1.75rem 2.5rem -1.25rem rgb(28 26 22 / 0.5); animation: htm-rise 1s var(--ease) 0.9s both; }
-    .hero-inset > :global(picture) { position: absolute; inset: 0; }
-    .hero-inset :global(.hero-inset-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 35% 40%; }
-  }
+  /* 04 About: the photograph runs to the edge of the page and melts into the linen behind the words */
+  .ht-about { position: relative; background: var(--linen); } .ht-about-p { position: relative; aspect-ratio: 3 / 2; -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); } .ht-about-p :global(img) { position: absolute; inset: 0; }
+  .ht .ht-about-p :global(img) { object-position: 80% 20%; }
+  .ht-about-t { display: grid; gap: 1rem; justify-items: start; padding-block: 0.5rem 2.75rem; } .ht-about-t > p { color: var(--ink-2); font-size: 1.1rem; } .ht-about-t > .ht-about-v { color: var(--claret); font: 560 clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem) / 1.32 var(--h); }
+  .ht-about-l { display: grid; gap: 0.45rem; } .ht-about-l li { padding-inline-start: 1.1rem; background: linear-gradient(var(--claret), var(--claret)) 0 0.6em / 0.45rem 0.45rem no-repeat; font-weight: 500; }
+  @media (min-width: 64rem) { .ht-about { display: grid; align-items: center; } .ht-about-p { position: absolute; inset: 0 0 0 auto; inline-size: 58%; aspect-ratio: auto; -webkit-mask: linear-gradient(90deg, transparent, #000 34%); mask: linear-gradient(90deg, transparent, #000 34%); } .ht-about-t { position: relative; inline-size: min(46%, 38rem); padding-block: 4rem; } }
 
-  /* the line that comes up on the photo once it fills the screen */
-  .hero-say { display: none; }
-  /* wide screens: the hero holds while the photo opens out to the full screen, then the page moves on */
-  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-    .hero-stage { block-size: calc(100svh - var(--head) + 75svh); }
-    .hero { --x: 0; position: sticky; inset-block-start: var(--head); block-size: calc(100svh - var(--head)); min-block-size: 0; overflow: hidden; }
-    .hero-photo { inline-size: calc(55vw + 45vw * var(--x)); }
-    .hero-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(8 28 24 / 0.78), rgb(8 28 24 / 0.1) 55%, transparent); opacity: var(--x); }
-    .hero-inner, .hero-inset { opacity: calc(1 - var(--x) * 2.2); translate: calc(var(--x) * -5rem) 0; }
-    .hero.is-open .hero-inner, .hero.is-open .hero-inset { pointer-events: none; }
-    .hero-tag { z-index: 1; opacity: calc(1 - var(--x) * 2); }
-    .hero-say { position: absolute; inset: auto auto clamp(2.5rem, 9svh, 5.5rem) var(--gutter-x, 2.25rem); z-index: 1; display: grid; gap: 1rem; max-inline-size: min(52rem, 80vw); margin: 0; color: #fff; font: 400 clamp(2.4rem, 1.4rem + 2.8vw, 4.4rem) / 1.04 var(--font-serif); font-variation-settings: "opsz" 144; letter-spacing: -0.025em; text-wrap: balance; opacity: clamp(0, (var(--x) - 0.55) * 3, 1); translate: 0 calc((1 - var(--x)) * 3rem); }
-    .hero-say span { color: #f2d690; font: 600 1rem / 1 var(--font-sans); letter-spacing: 0; }
-  }
+  /* 05 Gallery */
+  .ht-gallery li { inline-size: min(580px, 31vw); margin-inline-end: 1.25rem; } @media (max-width: 63.99rem) { .ht-gallery li { inline-size: min(580px, 80vw); } }
+  .ht-gallery button { display: block; inline-size: 100%; padding: 0; border: 0; background: none; text-align: start; } .ht-gallery :global(img) { transition: scale 0.9s var(--ease); } .ht-gallery button:hover :global(img) { scale: 1.04; }
+  .ht-gallery button { position: relative; overflow: hidden; border-radius: 0.3rem; color: #fff !important; } .ht-say { position: absolute; inset: auto 0 0; display: grid; gap: 0.15rem; padding: 4.5rem 1.3rem 1.1rem; background: linear-gradient(transparent, rgb(7 26 21 / 0.62) 48%, rgb(7 26 21 / 0.9)); } .ht-say b { font: 620 1.18rem / 1.25 var(--h); text-wrap: balance; } .ht-say span { color: #e6d3a8; font-size: 0.95rem; }
+  .ht-view { inline-size: min(60rem, 92vw); max-block-size: 90svh; padding: 0 1.5rem 1.5rem; border: 0; border-radius: 0.4rem; background: var(--paper); color: var(--ink); } .ht-view::backdrop { background: rgb(7 26 21 / 0.82); } .ht-view-p { margin-inline: -1.5rem; margin-block-end: 1.1rem; background: var(--night); } .ht-view-p :global(img) { display: block; inline-size: 100%; block-size: auto; max-block-size: 66svh; object-fit: contain; } .ht .ht-view h2 { font-size: 1.5rem; } .ht-view p { margin-block: 0.35rem; color: var(--ink-2); } .ht-view p:empty, .ht-view a[hidden] { display: none; } .ht-view-x { position: absolute; inset: 0.75rem 0.75rem auto auto; z-index: 1; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: 0; border-radius: 0.25rem; background: var(--paper); }
 
-  /* ── Recruiters: one slow row ── */
-  .recruit { padding-block: clamp(2rem, 1.5rem + 2vw, 3rem); background: var(--ivory); border-block-end: 1px solid var(--line); }
-  .recruit-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-6); margin-block-end: var(--space-6); }
-  .sh .recruit-title { color: var(--green); font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
-  .recruit-head p { margin: 0; color: var(--muted); }
-  .logo { display: flex; align-items: center; justify-content: center; inline-size: clamp(8.5rem, 7rem + 4vw, 11rem); block-size: clamp(4.5rem, 4rem + 1.5vw, 5.5rem); padding: 0.85rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-  .logo :global(.logo-img) { display: block; inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
+  /* 06 The pass: four dishes under silver, on one brass rail */
+  .ht-study { background: radial-gradient(ellipse 60% 45% at 50% 22%, #174d3e, transparent), linear-gradient(var(--night-2), var(--night)); } .ht-study > div > h2 { text-align: center; }
+  .ht-pass { position: relative; margin-block: clamp(1.25rem, 1rem + 1vw, 2rem) clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); } .ht-pass ol { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 3rem); }
+  .ht-pass ol::before { content: ""; position: absolute; inset: calc((100% - 5rem)) -100vw auto; block-size: 6px; background: linear-gradient(#f3dfb0, #b89350 60%, #7d6030); }
+  .ht-pass button { display: block; inline-size: 100%; padding: 0; border: 0; background: none; text-align: center; }
+  .ht-dish { position: relative; display: block; aspect-ratio: 840 / 624; } .ht-under { position: absolute; inset: auto 5.36% 2.9%; aspect-ratio: 1.543; background: #fff; clip-path: url(#ht-dome); } .ht-under :global(img) { transition: scale 0.9s var(--ease); } .ht .ht-under-bhm :global(img) { object-position: 50% 0; } .ht .ht-under-mhm :global(img) { object-position: 0 50%; } .ht .ht-under-phd :global(img) { object-position: 0 0; } .ht .ht-under-barista :global(img) { object-position: 100% 0; } .ht-pass [aria-pressed="true"] .ht-under :global(img) { scale: 1.04; }
+  .ht-lid { position: absolute; inset: 0; display: none; inline-size: 100%; block-size: 100%; transform-origin: 50% 90%; transition: transform 0.75s var(--ease), opacity 0.55s ease; } .has-lids .ht-lid { display: block; }
+  .ht-pass button:hover .ht-lid { transform: translateY(-9%) rotate(4deg); } .ht-pass [aria-pressed="true"] .ht-lid, .ht-pass [aria-pressed="true"]:hover .ht-lid { transform: translateY(-62%) rotate(13deg); opacity: 0; }
+  .ht-tray { position: relative; display: block; block-size: 0.7rem; margin-inline: -3%; border-radius: 0.1rem 0.1rem 50% 50% / 0.1rem 0.1rem 100% 100%; background: linear-gradient(90deg, #6f7472, #f7f6f2 22%, #a6aba8 45%, #fff 60%, #858b88 82%, #d9dbd8); }
+  .ht-pass b { display: block; block-size: 2.1rem; margin-block-start: 1rem; font: 660 clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem) / 1.2 var(--h); } .ht-level { display: block; block-size: 1.2rem; color: #b9cbc2; font-size: 0.97rem; line-height: 1.2rem; } .ht-pass [aria-pressed="true"] b { color: var(--act-2); }
+  .ht-stack { display: grid; } .ht-pane { grid-area: 1 / 1; min-inline-size: 0; opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0.18s; } .ht-pane.is-on { opacity: 1; visibility: visible; transition: opacity 0.5s ease 0.15s, visibility 0s 0.15s; } .ht:not(.sh-js) .ht-pane { grid-area: auto; opacity: 1; visibility: visible; margin-block-end: 3rem; }
+  .ht-study .ht-pane { display: grid; gap: 1.5rem clamp(1.5rem, 3vw, 3rem); align-content: start; } .ht-pane-a, .ht-pane-b, .ht-pane-c { display: grid; gap: 0.9rem; align-content: start; justify-items: start; } .ht-pane-b .ht-shot { inline-size: 100%; } .ht-pane-a > p:not(.ht-row) { color: #dbe5de; font-size: 1.06rem; } :is(.ht-pane-b, .ht-pane-c) > p { color: #dbe5de; } :is(.ht-pane-b, .ht-pane-c) h4 { color: var(--gold); }
+  .ht-study dt { color: #a9bfb4; font-size: 0.94rem; } .ht-study dd { font-weight: 600; } .ht-facts { display: grid; gap: 0.7rem; } .ht-pane-c dl { display: grid; gap: 0.6rem; } .ht-pane-c dl > div { display: grid; grid-template-columns: 6.6rem 1fr; gap: 0.9rem; } .ht-pane-c dt { padding-block-start: 0.05rem; color: #fff; font: 620 1.05rem / 1.45 var(--h); } .ht-pane-c dd { color: #dbe5de; font-weight: 400; }
+  @media (min-width: 64rem) { .ht-study .ht-pane { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1.15fr); } }
+  @media (max-width: 47.99rem) { .ht-pass { overflow-x: auto; margin-inline: calc(-1 * var(--space-gutter, 1rem)); padding-inline: var(--space-gutter, 1rem); padding-block-start: 1rem; scrollbar-width: none; } .ht-pass ol { inline-size: 47rem; } .ht-pass ol::before { inset-inline: 0; } }
 
-  /* the moving rows: two copies of a set, side by side, sliding one set's width, slowly */
-  .marquee { overflow: hidden; mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
-  .marquee-run { display: flex; inline-size: max-content; animation: htm-slide var(--dur, 70s) linear infinite; }
-  .marquee:hover .marquee-run { animation-play-state: paused; }
-  .marquee-set { display: flex; flex: none; gap: var(--grid-gap); margin: 0; padding: var(--space-2) var(--grid-gap) var(--space-4) 0; list-style: none; }
-  @keyframes htm-slide { to { transform: translateX(-50%); } }
-  .recruit-row { --dur: 75s; }
-  .recruit-row + .recruit-row { margin-block-start: calc(var(--space-4) * -1 + 0.6rem); }
-  .recruit-row.is-back .marquee-run { animation-direction: reverse; }
+  /* 07 The journey, along the rail */
+  .ht-journey { --gap: clamp(1rem, 2vw, 2rem); --stage: min(84vw, 30rem); --dip: 3.5rem; } @media (min-width: 64rem) { .ht-journey { --stage: calc((min(100vw, var(--container-wide, 86rem)) - 2 * var(--space-gutter, 1rem) - var(--gap)) / 2.12); } }
+  .ht-arrows { display: flex; gap: 0.5rem; } .ht-arrows button { display: grid; place-items: center; inline-size: 3.2rem; block-size: 3.2rem; border: 0; border-radius: 0.25rem; background: var(--green); color: #fff !important; } .ht-arrows button:hover { background: var(--claret); } .ht-arrows button:disabled { opacity: 0.35; cursor: default; } .ht:not(.sh-js) .ht-arrows { display: none; }
+  .ht-track { position: relative; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); scrollbar-width: none; } .ht-track::-webkit-scrollbar { display: none; }
+  .ht .ht-track ol { display: flex; gap: var(--gap); inline-size: max-content; padding-inline: var(--edge); } .ht-track ol > li { position: relative; inline-size: var(--stage); scroll-snap-align: start; }
+  .ht-track .ht-shot { aspect-ratio: 16 / 9; } .ht-track.is-auto { scroll-snap-type: none; }
+  .ht-rail { display: block; inline-size: calc(100% + var(--gap)); block-size: var(--dip); margin-block: 1.6rem 1.1rem; overflow: visible; } .ht-track ol > li:last-child .ht-rail { inline-size: 100%; } .ht-rail path { fill: none; stroke: #ddd3bd; stroke-width: 6; vector-effect: non-scaling-stroke; transition: stroke 0.6s ease; } .is-passed .ht-rail path { stroke: #bb924a; }
+  .ht-rider { position: absolute; inset: 0 auto auto 0; z-index: 2; display: none; inline-size: 6.5rem; aspect-ratio: 840 / 624; pointer-events: none; filter: drop-shadow(0 0.35rem 0.35rem rgb(7 26 21 / 0.35)); } .has-lids .ht-rider { display: block; }
+  .ht-track li ul { display: grid; gap: 0.3rem; margin-block: 0.6rem 0.7rem; } .ht-track li li { padding-inline-start: 1.1rem; color: var(--ink-2); background: linear-gradient(var(--claret), var(--claret)) 0 0.6em / 0.45rem 0.45rem no-repeat; }
 
-  /* ── The sticky bar ── */
-  .hbar { --p: 0; position: sticky; inset-block-start: var(--head); z-index: 20; background: rgb(255 252 246 / 0.97); backdrop-filter: blur(8px); border-block-end: 1px solid var(--line); box-shadow: 0 0.5rem 1.25rem rgb(28 26 22 / 0.06); }
-  .hbar-inner { display: flex; align-items: center; gap: var(--space-4); min-block-size: var(--bar-h); padding-inline-end: var(--menu-clear, 0px); }
-  .hbar-brand { flex: none; padding: 0.35rem 0.65rem; border-radius: 4px; background: var(--green); color: var(--brass); font: 600 1.05rem / 1 var(--font-serif); letter-spacing: 0.08em; }
-  .hbar-list { display: flex; flex: 1; gap: var(--space-1); margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
-  .hbar-list::-webkit-scrollbar { display: none; }
-  .hbar-list a { display: inline-flex; padding: 0.55rem 0.85rem; border-radius: 999px; color: rgb(28 26 22 / 0.72); font-size: 0.92rem; font-weight: var(--weight-semibold); white-space: nowrap; text-decoration: none; transition: color 0.2s ease, background-color 0.2s ease; }
-  .hbar-list a:hover { color: var(--ink); background: rgb(28 26 22 / 0.05); }
-  .hbar-list a.is-current { color: var(--ivory); background: var(--green); }
-  .hbar-list a:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-  .hbar-apply { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); padding: 0.55rem 1rem; border-radius: 999px; background: var(--brass); color: var(--ink); font-size: 0.92rem; font-weight: var(--weight-semibold); text-decoration: none; transition: background-color 0.2s ease; }
-  .hbar-apply:hover { background: #d8b45f; }
-  .hbar-apply:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
-  .hbar-track { position: absolute; inset: auto 0 -1px; block-size: 2px; }
-  .hbar-fill { position: absolute; inset: 0; background: var(--brass); transform: scaleX(var(--p)); transform-origin: left; }
+  /* 08 Partners */
+  .ht-partners { padding-block: 2.75rem; background: var(--linen); } .ht-partners-in { display: grid; gap: 1.5rem 3rem; } .ht .ht-partners h2 { font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem); } .ht .ht-partners h3 { margin-block-end: 1rem; color: var(--ink-2); font-size: 1.05rem; }
+  .ht-partners ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; } .ht-partners li, .ht-partner-1 > img { display: grid; place-items: center; block-size: 5.5rem; box-sizing: border-box; padding: 0.8rem; border-radius: 0.3rem; background: #fff; } .ht-partners li img { display: block; inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: 3.9rem; } .ht .ht-partner-1 > img { inline-size: 100%; block-size: 11.75rem; padding: 1.5rem; object-fit: contain; object-fit: scale-down; }
+  @media (min-width: 64rem) { .ht-partners-in { grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr); } .ht-partners h2 { grid-column: 1 / -1; } .ht-partners ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-  /* ── Programmes: prospectus pages ── */
-  .stack { --top: calc(var(--head) + var(--bar-h) + 1.25rem); display: grid; gap: var(--grid-gap); margin: 0; padding: 0; list-style: none; }
-  .sheet { --sink: 0; --paper: #fff; --on: var(--ink); --soft: var(--muted); --mark: var(--brass-ink); }
-  .sheet:nth-child(2) { --paper: var(--green); --on: var(--ivory); --soft: rgb(255 252 246 / 0.72); --mark: var(--brass); }
-  .sheet:nth-child(3) { --paper: #ece3cf; }
-  .sheet-in { position: relative; display: grid; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--on); transform-origin: 50% 0; }
-  /* the page underneath darkens a little as the next one covers it */
-  .sheet-in::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #0b1512; opacity: calc(var(--sink) * 0.28); pointer-events: none; }
-  .sheet-photo { position: relative; margin: 0; overflow: hidden; aspect-ratio: 16 / 10; }
-  .sheet-photo > :global(picture) { position: absolute; inset: 0; }
-  .sheet-photo :global(.sheet-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transform: scale(calc(1.06 - var(--sink) * 0.06)); }
-  .sheet-photo figcaption { position: absolute; inset: auto auto 1rem 1rem; padding: 0.5rem 0.8rem; border-radius: 8px; background: rgb(255 252 246 / 0.95); color: var(--green); font: 500 0.95rem / 1.2 var(--font-serif); }
-  .sheet-body { display: grid; align-content: center; justify-items: start; gap: var(--space-4); padding: clamp(1.5rem, 1rem + 2.5vw, 3.5rem); }
-  .sheet-level { margin: 0; color: var(--mark); font-size: 0.9rem; font-weight: var(--weight-semibold); }
-  /* the programme's own short name, set as large as a prospectus would */
-  .sheet-code { margin: 0 0 -0.4rem; color: var(--mark); font: 300 clamp(3.75rem, 2.5rem + 5vw, 7.5rem) / 0.85 var(--font-serif); font-variation-settings: "opsz" 144; letter-spacing: -0.04em; }
-  .sh .sheet h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); line-height: 1.12; }
-  .sheet-spec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); inline-size: 100%; margin: var(--space-2) 0 0; padding-block: var(--space-4); border-block: 1px solid color-mix(in srgb, var(--on) 16%, transparent); }
-  .sheet-spec dt { color: var(--soft); font-size: 0.76rem; font-weight: var(--weight-semibold); }
-  .sheet-spec dd { margin: 0.3rem 0 0; font-weight: var(--weight-semibold); line-height: 1.35; }
-  .sheet-spec dd span { display: block; color: var(--soft); font-size: 0.78rem; font-weight: 400; }
-  .sheet .points { color: var(--soft); }
-  .sheet .points li::before { background: var(--mark); }
-  .sheet-cta { margin-block-start: var(--space-2); }
-  .sheet:nth-child(2) .bell { border-color: var(--brass); background: var(--brass); color: var(--ink); }
-  .sheet:nth-child(2) .link-arrow { color: var(--ivory); }
-  @media (max-width: 39.99rem) { .sheet-spec { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sheet-spec > :last-child { grid-column: 1 / -1; } }
-  @media (min-width: 64rem) {
-    .sheet-in { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
-    .sheet:nth-child(even) .sheet-photo { order: 2; }
-    .sheet-photo { aspect-ratio: auto; min-block-size: 32rem; }
-  }
-  /* tall enough screens: each page holds near the top, a little lower than the one before, and the next slides up over it */
-  @media (min-width: 64rem) and (min-height: 46rem) {
-    .stack { gap: 3rem; }
-    .sheet { position: sticky; inset-block-start: var(--top); }
-    .sheet:nth-child(2) { inset-block-start: calc(var(--top) + 0.9rem); }
-    .sheet:nth-child(3) { inset-block-start: calc(var(--top) + 1.8rem); }
-    .sheet:nth-child(4) { inset-block-start: calc(var(--top) + 2.7rem); }
-    .sheet-in { block-size: calc(100svh - var(--top) - 5rem); transform: scale(calc(1 - var(--sink) * 0.05)); box-shadow: 0 -1rem 2.5rem -1.5rem rgb(28 26 22 / 0.3); }
-    .sheet-photo { min-block-size: 0; }
-  }
+  /* 09 Dean */
+  .ht-dean { background: var(--linen); } .ht-dean-in { display: grid; gap: 1.75rem clamp(2rem, 4vw, 4rem); align-items: center; } .ht-dean-t { display: grid; gap: 1.1rem; justify-items: start; } .ht .ht-dean h2 { color: var(--claret); font-size: clamp(1.4rem, 1.25rem + 0.6vw, 1.8rem); } .ht-dean-lead { font: 580 clamp(1.45rem, 1.2rem + 1.1vw, 2.2rem) / 1.26 var(--h); letter-spacing: -0.012em; } .ht-dean-name { color: var(--ink-2); } .ht-dean-name b { display: block; color: var(--ink); font: 660 1.35rem / 1.3 var(--h); }
+  .ht-dean-photo { display: block; overflow: hidden; inline-size: min(100%, 27rem); justify-self: center; box-sizing: border-box; border: 0.45rem solid #cdb076; border-radius: 50% 50% 0 0 / 30% 30% 0 0; aspect-ratio: 1 / 1.12; box-shadow: 0 0 0 0.4rem var(--linen), 0 0 0 0.55rem #cdb076; } .ht .ht-dean-photo :global(img) { object-position: 50% 0; }
+  @media (min-width: 64rem) { .ht-dean-in { grid-template-columns: minmax(0, 1fr) 26rem; } }
 
-  /* ── Labs: the news's pattern, one lab large and the ten in a list beside it (the list's own rules are with the news) ── */
-  .is-labs .lead-slide { margin: 0; }
-  .lead-cap { display: grid; gap: var(--space-2); }
-  .is-labs .entry { grid-template-columns: minmax(0, 1fr) 3.75rem; gap: var(--space-4); padding-block: 0.3rem; }
-  .is-labs .entry-title { font-size: clamp(1rem, 0.95rem + 0.15vw, 1.05rem); line-height: 1.2; }
-  .is-labs .entry-photo { border-radius: 6px; }
-  .is-labs .lead-title { font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem); }
-  @media (min-width: 64rem) {
-    .journal.is-labs { grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 1fr); }
-    .is-labs .lead-slide { grid-template-rows: minmax(0, 1fr) auto; }
-  }
-  /* phones and tablets: the labs as a row to swipe through, just under the photo */
-  @media (max-width: 63.99rem) {
-    .journal.is-labs { gap: var(--space-5); }
-    .is-labs .diary { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(9.5rem, 40%); gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; border: 0; scrollbar-width: none; }
-    .is-labs .diary::-webkit-scrollbar { display: none; }
-    .is-labs .diary > li { border: 0; scroll-snap-align: start; }
-    .is-labs .entry { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-2); padding-block: 0 0.7rem; }
-    .is-labs .entry-photo { order: -1; }
-  }
+  /* 10 Faculty */
+  .ht-people li { inline-size: clamp(11rem, 17.5vw, 17rem); margin-inline-end: 1.4rem; } .ht-people a { display: block; color: inherit; text-decoration: none; } .ht-people a > span { display: block; overflow: hidden; border-radius: 0.3rem; aspect-ratio: 4 / 5; background: #e2dccd; } .ht-people b { display: block; margin-block: 0.8rem 0.2rem; font: 640 1.18rem / 1.25 var(--h); } .ht-people a:hover b { color: var(--claret); } .ht-people p { color: var(--ink-2); font-size: 0.95rem; line-height: 1.4; }
 
-  @keyframes htm-tour-time { to { transform: scaleX(1); } }
+  /* 11 Alumni */
+  .ht-alumni { overflow: clip; background: var(--claret); } .ht-cloth { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; fill: var(--claret-2); opacity: 0.38; -webkit-mask: linear-gradient(90deg, transparent 45%, #000); mask: linear-gradient(90deg, transparent 45%, #000); }
+  .ht-alumni-in { position: relative; display: grid; gap: 1.75rem; } .ht .ht-alumni h2 { color: #f1d9c0; font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.7rem); } .ht-alumni .ht-pane { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem clamp(1.25rem, 3vw, 3rem); align-items: center; } .ht-alumni :global(img) { inline-size: clamp(6.5rem, 16vw, 14rem) !important; block-size: auto !important; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 0.3rem var(--claret), 0 0 0 0.5rem #cdb076; } .ht-alumni blockquote p { max-inline-size: 52rem; font: 560 clamp(1.15rem, 0.95rem + 1vw, 1.9rem) / 1.36 var(--h); } .ht-alumni footer { margin-block-start: 1rem; color: #f1d9c0; } .ht-alumni footer b { display: block; color: #fff; font: 660 1.18rem / 1.3 var(--h); }
+  .ht-alumni .ht-pane { padding: 0.5rem; } .ht-alumni-l { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; } .ht-alumni-l button { padding: 0.45rem 0; border: 0; background: none; color: #e3b9ae; font-size: 0.95rem; line-height: 1.35; text-align: start; } .ht-alumni-l b { display: block; font: 620 1.12rem / 1.3 var(--h); } .ht-alumni-l button:is(:hover, [aria-pressed="true"]) { color: #fff; } .ht-alumni-l [aria-pressed="true"] b { color: #f1d9c0; }
+  @media (max-width: 63.99rem) { .ht-alumni-l button { font-size: 0; } .ht-alumni-l b { font-size: 1rem; } }
+  @media (min-width: 64rem) { .ht-alumni-in { grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.5rem clamp(2rem, 4vw, 4rem); align-items: center; } .ht-alumni h2 { grid-column: 1 / -1; } .ht-alumni-l { display: grid; gap: 0.35rem; } }
 
-  /* ── Why SHTM: a pinned photo, and the promises scrolling past it ── */
-  .tell-frame { display: none; }
-  .tell-list { display: grid; gap: var(--grid-gap); margin: 0; padding: 0; list-style: none; }
-  @media (min-width: 40rem) and (max-width: 63.99rem) { .tell-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .tell-item { display: grid; align-content: start; gap: var(--space-2); overflow: hidden; padding-block-end: var(--space-6); border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-  .tell-photo { display: block; overflow: hidden; aspect-ratio: 3 / 2; margin-block-end: var(--space-3); }
-  .tell-photo > :global(picture) { display: block; block-size: 100%; }
-  .tell :global(.tell-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-  .tell-item h3, .tell-item p { margin-inline: var(--space-5); }
-  .sh .tell-item h3 { color: var(--green); font-size: 1.5rem; line-height: 1.12; }
-  .tell-item p { margin-block: 0; color: var(--muted); line-height: 1.5; }
-  .tell-item .proof, .tell-item .tell-more { margin-inline: var(--space-5); }
-  /* what backs each promise: logos, places, the farm-to-kitchen route, or mentors */
-  .proof { display: grid; gap: var(--space-3); margin-block-start: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
-  .tell-item .proof-label { margin-inline: 0; color: var(--brass-ink); font-size: 0.82rem; font-weight: var(--weight-semibold); }
-  .proof-logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-  .proof-logos li { display: flex; align-items: center; justify-content: center; block-size: 3.75rem; padding: 0.55rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-  .proof-logos :global(.proof-logo) { display: block; inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
-  .proof-places { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-  .proof-places li { padding: 0.45rem 0.95rem; border: 1px solid var(--green); border-radius: 999px; color: var(--green); font-weight: var(--weight-semibold); }
-  .proof-route { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
-  .proof-route li { position: relative; display: grid; gap: var(--space-2); color: var(--green); font: 500 1rem / 1.2 var(--font-serif); }
-  .proof-route li + li::before { content: "→"; position: absolute; inset: 28% auto auto calc(var(--space-6) * -0.5); color: var(--brass-ink); font: 600 1.1rem / 1 var(--font-sans); transform: translateX(-50%); }
-  .proof-route :global(.proof-img) { display: block; inline-size: 100%; aspect-ratio: 4 / 3; border-radius: 8px; object-fit: cover; }
-  .proof-people { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-  .proof-people li { display: flex; align-items: center; gap: var(--space-3); }
-  .proof-people :global(picture) { flex: none; }
-  .proof-people :global(.proof-face) { display: block; inline-size: 3rem; block-size: 3.4rem; border-radius: 6px; object-fit: cover; object-position: top; }
-  .proof-people span { display: grid; gap: 0.1rem; color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
-  .proof-people strong { color: var(--green); font: 500 1.02rem / 1.2 var(--font-serif); }
-  .tell-more { justify-self: start; margin-block-start: var(--space-2); }
-  @media (min-width: 64rem) {
-    .tell { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: var(--space-16); }
-    .tell-frame { position: sticky; inset-block-start: calc(var(--head) + var(--bar-h) + 2rem); display: block; block-size: calc(100svh - var(--head) - var(--bar-h) - 4rem); overflow: hidden; border-radius: 16px; background: var(--green); }
-    .tell-shot { position: absolute; inset: 0; clip-path: inset(100% 0 0); transition: clip-path 1.1s cubic-bezier(0.7, 0, 0.2, 1); }
-    .tell-shot.is-on { clip-path: inset(0); }
-    .tell-shot > :global(picture) { position: absolute; inset: 0; }
-    .tell-shot :global(.tell-img) { transform: scale(1.08); transition: transform 2.4s var(--ease); }
-    .tell-shot.is-on :global(.tell-img) { transform: none; }
-    .tell-tag { position: absolute; inset: auto auto 1.5rem 1.5rem; display: grid; gap: 0.2rem; max-inline-size: calc(100% - 3rem); padding: 0.6rem 0.9rem; border-radius: 8px; background: rgb(255 252 246 / 0.94); color: var(--green); font: 500 1rem / 1.2 var(--font-serif); }
-    /* only the photo on top carries its label, once it has wiped into place */
-    .tell-tag { opacity: 0; transition: opacity 0.2s ease; }
-    .tell-shot.is-top .tell-tag { opacity: 1; transition: opacity 0.5s ease 0.9s; }
-    .tell-tag span { color: var(--brass-ink); font: 600 0.72rem / 1 var(--font-sans); }
-    .tell-list { gap: 0; }
-    .tell-item { min-block-size: 72svh; align-content: center; gap: var(--space-4); padding: 0; border: 0; border-radius: 0; background: none; transition: opacity 0.6s ease, translate 0.6s var(--ease); }
-    .tell-item:last-child { min-block-size: calc(100svh - var(--head) - var(--bar-h) - 4rem); }
-    .tell-photo { display: none; }
-    .tell-item h3, .tell-item p, .tell-item .proof, .tell-item .tell-more { margin-inline: 0; }
-    .tell-item { max-inline-size: 34rem; }
-    .sh .tell-item h3 { font-size: clamp(2.2rem, 1.2rem + 2.2vw, 3.6rem); line-height: 1.02; }
-    .tell-item p { max-inline-size: 28rem; font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem); }
-    .sh-js .tell-item:not(.is-active) { opacity: 0.22; translate: 0 1rem; }
-  }
+  /* 12 Advisory board */
+  .ht-advisors { background: var(--linen); } .ht .ht-board { display: grid; gap: clamp(1rem, 1.5vw, 1.5rem); } .ht-board li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); overflow: hidden; border-radius: 0.3rem; background: #fff; } .ht-board li > div { align-self: center; padding: 0.9rem 1.1rem; } .ht .ht-board :global(img) { min-block-size: 10rem; object-position: 50% 0; } .ht-board b { font: 640 1.18rem / 1.25 var(--h); } .ht-board p { color: var(--ink-2); font-size: 0.95rem; line-height: 1.4; } .ht-board b + p { margin-block-start: 0.25rem; color: var(--claret); font-weight: 600; }
+  @media (min-width: 44rem) { .ht .ht-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (min-width: 72rem) { .ht .ht-board { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-  /* ── Dean and faculty ── */
-  /* the dean: a tall portrait and his message, set large */
-  .dean { display: grid; gap: var(--space-8); align-items: center; }
-  @media (min-width: 64rem) { .dean { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: clamp(3rem, 6vw, 6.5rem); } }
-  .dean-photo { position: relative; margin: 0; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 16px; background: #e9e2d2; }
-  @media (max-width: 63.99rem) { .dean-photo { aspect-ratio: 1; max-inline-size: 34rem; } }
-  .dean-photo > :global(picture) { position: absolute; inset: 0; }
-  .dean-photo :global(.dean-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 25%; transition: transform 1.8s var(--ease); }
-  /* with the script, the portrait opens upwards as it arrives */
-  /* (the clip is on the picture, not the figure, so the figure can still be seen arriving) */
-  .sh-js .dean-photo[data-reveal]:not(.is-in) { opacity: 1; transform: none; }
-  .sh-js .dean-photo > :global(picture) { transition: clip-path 1.2s cubic-bezier(0.7, 0, 0.2, 1); }
-  .sh-js .dean-photo:not(.is-in) > :global(picture) { clip-path: inset(100% 0 0); }
-  .sh-js .dean-photo:not(.is-in) :global(.dean-img) { transform: scale(1.12); }
-  .dean-copy { display: grid; justify-items: start; gap: var(--space-4); }
-  .dean-label { margin: 0; color: var(--brass-ink); font-weight: var(--weight-semibold); }
-  .sh .dean-name { color: var(--green); font-size: clamp(2.6rem, 1.6rem + 3.4vw, 5rem); font-weight: 400; line-height: 0.98; letter-spacing: -0.03em; }
-  .dean-role { margin: 0; color: var(--ink); font-size: 1.05rem; font-weight: var(--weight-semibold); }
-  .dean-msg { max-inline-size: 36rem; margin: var(--space-2) 0 var(--space-3); color: var(--ink); font: 400 clamp(1.15rem, 1rem + 0.5vw, 1.45rem) / 1.6 var(--font-serif); font-variation-settings: "opsz" 24; }
-  /* the school's vision and mission, side by side under the dean */
-  .aims { display: grid; gap: var(--grid-gap); margin-block: var(--space-12) var(--space-16); }
-  @media (min-width: 48rem) { .aims { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .aim { display: grid; align-content: start; gap: var(--space-3); padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem); border-radius: 14px; background: #fff; }
-  .aim:last-child { background: var(--green); color: var(--ivory); }
-  .sh .aim h3 { color: var(--green); font-size: clamp(1.5rem, 1.2rem + 0.8vw, 2rem); }
-  .sh .aim:last-child h3 { color: var(--brass); }
-  .aim p { margin: 0; color: var(--muted); line-height: 1.65; }
-  .aim:last-child p { color: rgb(255 252 246 / 0.82); }
-  /* the faculty: portraits, names and roles; no boxes */
-  .sh .facs-title { margin-block-end: var(--space-8); color: var(--green); font-size: clamp(1.8rem, 1.3rem + 1.4vw, 2.6rem); }
-  .facs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-10) var(--grid-gap); margin: 0; padding: 0; list-style: none; }
-  @media (min-width: 40rem) { .facs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 72rem) { .facs { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-  .fac { display: grid; gap: 0.3rem; color: var(--ink); text-decoration: none; }
-  .fac:focus-visible { outline: 3px solid var(--brass); outline-offset: 4px; border-radius: 12px; }
-  .fac-photo { display: block; overflow: hidden; aspect-ratio: 4 / 5; margin-block-end: 0.55rem; border-radius: 12px; background: #e9e2d2; }
-  .fac-photo > :global(picture) { display: block; block-size: 100%; }
-  .fac-photo :global(.fac-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 15%; transition: transform 0.9s var(--ease); }
-  .fac:hover :global(.fac-img) { transform: scale(1.05); }
-  .fac-name { color: var(--green); font: 500 1.12rem / 1.2 var(--font-serif); font-variation-settings: "opsz" 36; }
-  .fac:hover .fac-name { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-  .fac-role { color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
+  #faq h2 { text-align: center; }
 
-  /* ── Placements: an index of countries beside a register of properties ── */
-  .plc { display: grid; gap: var(--space-6); }
-  @media (min-width: 64rem) { .plc { grid-template-columns: minmax(15rem, 0.7fr) minmax(0, 2fr); gap: clamp(2.5rem, 5vw, 5rem); align-items: start; } }
-  /* the countries: a horizontal row on phones, a list on wide screens */
-  .plc-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .plc-tab { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: 0.55rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease; }
-  .plc-country { font: 500 1.05rem / 1.1 var(--font-serif); font-variation-settings: "opsz" 36; }
-  .plc-count { color: var(--muted); font-size: 0.85rem; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
-  .plc-tab:hover { border-color: rgb(28 26 22 / 0.35); }
-  .plc-tab[aria-selected="true"] { border-color: var(--green); background: var(--green); color: var(--ivory); }
-  .plc-tab[aria-selected="true"] .plc-count { color: var(--brass); }
-  .plc-tab:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
-  @media (min-width: 64rem) {
-    .plc-tabs { position: sticky; inset-block-start: calc(var(--head) + var(--bar-h) + 2rem); flex-direction: column; flex-wrap: nowrap; gap: 0; border-block-start: 1px solid var(--line); }
-    .plc-tab { padding: 1.1rem 0.25rem; border: 0; border-block-end: 1px solid var(--line); border-radius: 0; background: none; }
-    .plc-country { font-size: clamp(1.6rem, 1.1rem + 1vw, 2.2rem); font-weight: 400; letter-spacing: -0.015em; transition: translate 0.45s var(--ease), color 0.3s ease; }
-    .plc-tab:hover { color: var(--green); }
-    .plc-tab[aria-selected="true"] { border-color: var(--line); background: none; color: var(--green); }
-    .plc-tab[aria-selected="true"] .plc-country { translate: 0.5rem 0; }
-    .plc-tab[aria-selected="true"] .plc-count { color: var(--brass-ink); }
-  }
-  /* the register: a property and the students placed there, row by row */
-  .sh-js .plc-panel:not(.is-on) { display: none; }
-  .plc-panel + .plc-panel { margin-block-start: var(--space-10); }
-  .sh-js .plc-panel + .plc-panel { margin-block-start: 0; }
-  .plc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem var(--space-4); margin: 0 0 var(--space-4); color: var(--muted); }
-  .plc-head strong { color: var(--green); font: 400 clamp(2.2rem, 1.6rem + 2vw, 3.4rem) / 1 var(--font-serif); font-variation-settings: "opsz" 144; letter-spacing: -0.025em; }
-  .plc-reg { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--line); }
-  .plc-row { display: grid; gap: 0.25rem var(--space-6); padding-block: 0.95rem; border-block-end: 1px solid var(--line); }
-  @media (min-width: 40rem) { .plc-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: baseline; } }
-  .plc-prop { color: var(--ink); font: 500 1.15rem / 1.3 var(--font-serif); font-variation-settings: "opsz" 36; }
-  .plc-names { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
-  .plc-panel.is-in .plc-head, .plc-panel.is-in .plc-row { animation: htm-rise 0.55s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
-  /* the map: the world drawn as an image, the countries our students went to in brass; over it, an arc from the campus to each, the chosen one in green */
-  /* (--mk, set by the script, is the map's svg units per screen pixel, so labels and pins keep their size at any width) */
-  .plc-map { position: relative; margin: 0 0 var(--space-8); padding: clamp(0.75rem, 0.4rem + 1.5vw, 2rem); border-radius: 18px; background: var(--cream); }
-  .map-img { display: block; inline-size: 100%; block-size: auto; }
-  .map-svg { position: absolute; inset: clamp(0.75rem, 0.4rem + 1.5vw, 2rem); inline-size: calc(100% - 2 * clamp(0.75rem, 0.4rem + 1.5vw, 2rem)); block-size: auto; overflow: visible; }
-  .map-arc { fill: none; stroke: var(--brass-ink); stroke-width: calc(1.2px * var(--mk, 1)); stroke-dasharray: 0.006 0.012; opacity: 0.55; }
-  .map-arc.is-on { stroke: var(--green); stroke-width: calc(2px * var(--mk, 1)); stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 1; animation: htm-map-draw 1.3s cubic-bezier(0.6, 0, 0.2, 1) both; }
-  @keyframes htm-map-draw { from { stroke-dashoffset: 1; } }
-  .map-pin { cursor: pointer; }
-  .map-hit { fill: transparent; r: calc(14px * var(--mk, 1)); }
-  .map-dot { r: calc(4.5px * var(--mk, 1)); fill: var(--brass-ink); stroke: var(--ivory); stroke-width: calc(2px * var(--mk, 1)); transition: fill 0.3s ease; }
-  .map-pin text { fill: var(--ink); font: 600 calc(13px * var(--mk, 1)) var(--font-sans); paint-order: stroke; stroke: var(--cream); stroke-width: calc(3px * var(--mk, 1)); stroke-linejoin: round; transition: fill 0.3s ease; }
-  .map-pin:hover text { fill: var(--green); }
-  .map-pin.is-on .map-dot { r: calc(6px * var(--mk, 1)); fill: var(--green); }
-  .map-pin.is-on text { fill: var(--green); font: 500 calc(18px * var(--mk, 1)) var(--font-serif); }
-  .map-home { fill: var(--brass-ink); font: 600 calc(12px * var(--mk, 1)) var(--font-sans); paint-order: stroke; stroke: var(--cream); stroke-width: calc(3px * var(--mk, 1)); }
-  /* phones: the pins only; the country chips just below name them, so nothing crowds the small map */
-  @media (max-width: 47.99rem) {
-    .map-pin text, .map-home { display: none; }
-  }
-  .plc-source { margin: var(--space-6) 0 0; color: var(--muted); font-size: 0.8rem; }
-  .plc-source a { color: inherit; }
-
-  /* ── News and events: a lead story and a dated list, like a school journal ── */
-  .journal { display: grid; gap: var(--space-8); }
-  @media (min-width: 64rem) { .journal { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); align-items: start; } }
-  /* the lead: every story stacked in one place; the one on show fades in over the last */
-  .journal { --dwell: 5s; }
-  .lead { display: grid; }
-  .lead-slide { grid-area: 1 / 1; display: grid; align-content: start; gap: var(--space-3); color: var(--ink); text-decoration: none; opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
-  .lead-slide.is-on { z-index: 1; opacity: 1; pointer-events: auto; }
-  .lead-slide:focus-visible { outline: 3px solid var(--brass); outline-offset: 6px; border-radius: 16px; }
-  .lead-slide :global(.lead-img) { transform: scale(1.06); }
-  .lead-slide.is-on :global(.lead-img) { transform: none; transition: transform 1.6s var(--ease); }
-  .lead-slide.is-on .lead-meta, .lead-slide.is-on .lead-title { animation: htm-rise 0.7s var(--ease) both; }
-  .lead-slide.is-on .lead-title { animation-delay: 0.08s; }
-  /* wide screens: the lead runs the full height of the list beside it, its photo taking up the slack */
-  @media (min-width: 64rem) {
-    .journal { align-items: stretch; }
-    .lead-slide { grid-template-rows: minmax(0, 1fr) auto auto; }
-    .lead .lead-photo { aspect-ratio: auto; min-block-size: 22rem; }
-  }
-  .lead-photo { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; margin-block-end: var(--space-2); border-radius: 16px; background: #e9e2d2; }
-  .lead-photo > :global(picture) { position: absolute; inset: 0; }
-  .lead :global(.lead-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-  /* with the script, the lead photo opens upwards as it arrives (the clip is on the picture, so the link can still be seen arriving) */
-  .sh-js .lead-photo > :global(picture) { transition: clip-path 1.2s cubic-bezier(0.7, 0, 0.2, 1); }
-  .sh-js .lead:not(.is-in) .lead-photo > :global(picture) { clip-path: inset(100% 0 0); }
-  .lead-meta { display: flex; align-items: center; gap: var(--space-3); color: var(--brass-ink); font-size: 0.9rem; font-weight: var(--weight-semibold); }
-  .lead-tag { padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--green); color: var(--ivory); font-size: 0.75rem; }
-  .lead-title { max-inline-size: 34rem; font: 400 clamp(1.8rem, 1.2rem + 1.8vw, 2.8rem) / 1.08 var(--font-serif); font-variation-settings: "opsz" 144; letter-spacing: -0.02em; text-wrap: balance; }
-  .lead-slide:hover .lead-title { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-  /* the diary: day, month and year; the headline; a small photo */
-  .diary { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--line); }
-  .diary > li { border-block-end: 1px solid var(--line); }
-  .entry { position: relative; display: grid; grid-template-columns: 4.25rem minmax(0, 1fr) 5.5rem; align-items: center; gap: var(--space-4); padding-block: var(--space-4); color: var(--ink); text-decoration: none; }
-  @media (min-width: 40rem) { .entry { grid-template-columns: 5rem minmax(0, 1fr) 7.5rem; gap: var(--space-5); } }
-  .entry:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; border-radius: 8px; }
-  .entry-date { display: grid; color: var(--muted); font-size: 0.78rem; font-weight: var(--weight-semibold); line-height: 1.2; }
-  .entry-date b { color: var(--green); font: 400 clamp(2.2rem, 1.8rem + 1vw, 2.8rem) / 0.95 var(--font-serif); font-variation-settings: "opsz" 144; letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
-  .entry-title { font: 500 clamp(1.05rem, 0.95rem + 0.3vw, 1.2rem) / 1.3 var(--font-serif); font-variation-settings: "opsz" 36; transition: color 0.3s ease; }
-  .entry:hover .entry-title, .entry.is-on .entry-title { color: var(--green); }
-  .entry-photo { display: block; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 8px; background: #e9e2d2; }
-  .entry-photo > :global(picture) { display: block; block-size: 100%; }
-  .entry :global(.entry-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
-  .entry:hover :global(.entry-img) { transform: scale(1.1); }
-  .entry-photo { transition: outline-color 0.3s ease; outline: 2px solid transparent; outline-offset: 3px; }
-  .entry.is-on .entry-photo { outline-color: var(--green); }
-  /* the time left on the story on show: a brass line along the foot of its row */
-  .entry-time { position: absolute; inset: auto 0 -1px; block-size: 2px; background: var(--brass); transform: scaleX(0); transform-origin: left; }
-  .journal.is-playing .entry.is-on .entry-time { animation: htm-tour-time var(--dwell) linear forwards; }
-  .journal:hover .entry-time, .journal:focus-within .entry-time { animation-play-state: paused !important; }
-  .news-more { justify-content: center; margin-block-start: var(--space-10); }
-  /* the same lead and list for the labs and the alumni, where each row is a button that shows its item */
-  button.entry { inline-size: 100%; margin: 0; padding-inline: 0; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
-  .entry-name { display: grid; gap: 0.2rem; min-inline-size: 0; }
-  .entry-name > span { color: var(--brass-ink); font-size: 0.75rem; font-weight: var(--weight-semibold); line-height: 1.25; }
-  /* wide screens: the rows share out the lead's height, so neither side leaves a gap */
-  @media (min-width: 64rem) {
-    .is-labs .diary, .is-voices .diary { display: grid; grid-auto-rows: 1fr; }
-    .is-labs .diary > li, .is-voices .diary > li { display: grid; }
-  }
-
-  /* ── Advisory board: three columns of members, a hairline above each ── */
-  .advs { display: grid; gap: 0 clamp(1.5rem, 3vw, 3.5rem); margin: 0; padding: 0; list-style: none; border-block-end: 1px solid var(--line); }
-  @media (min-width: 48rem) { .advs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 72rem) { .advs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .adv { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: var(--space-5); padding-block: var(--space-6); border-block-start: 1px solid var(--line); }
-  .adv > :global(picture) { display: block; }
-  .adv :global(.adv-img) { display: block; inline-size: 5.5rem; block-size: 5.5rem; border-radius: 10px; object-fit: cover; object-position: top; transition: transform 0.5s var(--ease); }
-  .adv:hover :global(.adv-img) { transform: scale(1.04); }
-  .adv-text { display: grid; gap: 0.3rem; }
-  .adv-name { color: var(--green); font: 500 clamp(1.2rem, 1.05rem + 0.4vw, 1.45rem) / 1.15 var(--font-serif); font-variation-settings: "opsz" 36; }
-  .adv-post { color: var(--ink); font-size: 0.92rem; font-weight: var(--weight-semibold); line-height: 1.35; }
-  .adv-org { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
-
-  /* ── Alumni: the news's pattern, one testimonial large on a white page and the five alumni in a list beside it ── */
-  .is-voices .lead-slide { grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-5); margin: 0; padding: clamp(1.5rem, 1rem + 2vw, 3rem); border: 1px solid var(--line); border-radius: 16px; background: #fff; }
-  .is-voices .lead-meta { margin: 0; }
-  .voice-quote { align-self: center; margin: 0; }
-  .voice-quote p { margin: 0; color: var(--ink); font: 400 clamp(1.45rem, 1.05rem + 1.3vw, 2.3rem) / 1.3 var(--font-serif); font-variation-settings: "opsz" 144; letter-spacing: -0.015em; text-wrap: pretty; }
-  /* who said it: their photo, large enough to see, with name and where they work */
-  .voice-by { display: flex; align-items: center; gap: var(--space-5); }
-  .voice-by > :global(picture) { flex: none; }
-  .voice-by :global(.voice-face) { display: block; inline-size: clamp(6rem, 5rem + 2vw, 7rem); block-size: clamp(6rem, 5rem + 2vw, 7rem); border-radius: 14px; object-fit: cover; background: #e9e2d2; }
-  .voice-by span { display: grid; gap: 0.2rem; color: var(--muted); font-size: 0.95rem; }
-  .voice-by strong { color: var(--green); font: 500 clamp(1.3rem, 1.1rem + 0.5vw, 1.6rem) / 1.15 var(--font-serif); font-variation-settings: "opsz" 36; }
-  .is-voices .lead-slide.is-on .voice-quote, .is-voices .lead-slide.is-on .voice-by { animation: htm-rise 0.7s var(--ease) both; }
-  .is-voices .lead-slide.is-on .voice-by { animation-delay: 0.1s; }
-  /* the list: each alum's photo, name and where they work */
-  .is-voices .entry { grid-template-columns: 4rem minmax(0, 1fr); gap: var(--space-4); }
-  .is-voices .entry-photo { aspect-ratio: 1; border-radius: 10px; }
-  .is-voices .entry-title { font-size: clamp(1.1rem, 1rem + 0.3vw, 1.3rem); }
-  .is-voices .entry-name > span { color: var(--muted); font-size: 0.88rem; font-weight: 400; }
-  @media (min-width: 64rem) { .journal.is-voices { grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 1fr); } }
-
-  /* ── FAQ: the heading and who to ask, pinned beside two groups of questions ── */
-  .qa-grid { display: grid; gap: var(--space-10); }
-  @media (min-width: 64rem) { .qa-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-16); align-items: start; } .qa-side { position: sticky; inset-block-start: calc(var(--head) + var(--bar-h) + 2rem); } }
-  .qa-side { display: grid; gap: var(--space-8); }
-  .qa-head { grid-template-columns: 1fr !important; margin: 0; }
-  .qa-head h2, .qa-head .sh-label, .qa-head .sh-text { grid-column: 1 !important; }
-  .qa-head .sh-text { margin-block-start: var(--space-3); padding: 0; }
-  .qa-ask { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-6); border: 1px solid var(--line); border-radius: 14px; background: #fff; }
-  .qa-ask p { margin: 0; color: var(--muted); }
-  .qa-ask .qa-ask-title { color: var(--green); font: 500 1.35rem / 1.2 var(--font-serif); }
-  .qa-phone { display: inline-flex; align-items: center; gap: var(--space-2); margin-block: var(--space-2); color: var(--ink); font: 500 1.6rem / 1 var(--font-serif); font-variant-numeric: lining-nums; text-decoration: none; }
-  .qa-phone:hover { color: var(--green); }
-  .qa-groups { display: grid; gap: var(--space-12); }
-  .sh .qa-group-title { margin-block-end: var(--space-2); color: var(--brass-ink); font: 600 0.95rem / 1.3 var(--font-sans); letter-spacing: 0; }
-  .qa-list { border-block-start: 1px solid var(--line); }
-  .qa { border-block-end: 1px solid var(--line); }
-  .qa summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) 0; font: 500 clamp(1.1rem, 1rem + 0.35vw, 1.3rem) / 1.3 var(--font-serif); font-variation-settings: "opsz" 36; cursor: pointer; list-style: none; transition: color 0.3s ease; }
-  .qa summary::-webkit-details-marker { display: none; }
-  .qa summary:hover, .qa[open] summary { color: var(--green); }
-  .qa summary:focus-visible { outline: 2px solid var(--brass); outline-offset: 4px; }
-  .qa-x { position: relative; flex: none; inline-size: 1rem; block-size: 1rem; }
-  .qa-x::before, .qa-x::after { content: ""; position: absolute; inset: 50% 0 auto; block-size: 2px; background: var(--green); transition: transform 0.35s var(--ease); }
-  .qa-x::after { transform: rotate(90deg); }
-  .qa[open] .qa-x::after { transform: rotate(0deg); }
-  /* the answer slides open where the browser can animate to auto height */
-  .qa { interpolate-size: allow-keywords; }
-  .qa::details-content { block-size: 0; overflow: hidden; transition: block-size 0.45s var(--ease), content-visibility 0.45s allow-discrete; }
-  .qa[open]::details-content { block-size: auto; }
-  .qa-a { padding-block-end: var(--space-5); }
-  .qa-a p { margin: 0 0 var(--space-3); max-inline-size: 44rem; color: var(--muted); line-height: 1.65; }
-  .qa-a .qa-from { margin: 0; color: var(--brass-ink); font-size: 0.8rem; font-weight: var(--weight-semibold); }
-
-  /* ── Admissions: the way in beside a photo, then the steps along one line ── */
-  .admit-top { display: grid; gap: var(--space-10); align-items: center; margin-block-end: var(--gap); }
-  @media (min-width: 64rem) { .admit-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(3rem, 6vw, 6rem); } }
-  .admit-copy { display: grid; justify-items: start; gap: var(--space-4); }
-  .sh .admit-copy h2 { color: var(--green); font-size: clamp(2.6rem, 1.6rem + 3vw, 4.6rem); line-height: 1; }
-  .admit-text { margin: 0 0 var(--space-3); color: var(--muted); font-size: var(--text-lead); }
-  .admit-photo { position: relative; margin: 0; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 18px; background: #e9e2d2; }
-  .admit-photo > :global(picture) { position: absolute; inset: 0; }
-  .admit-photo :global(.admit-img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-  .admit-photo figcaption { position: absolute; inset: auto auto 1.25rem 1.25rem; padding: 0.55rem 0.9rem; border-radius: 8px; background: rgb(255 252 246 / 0.95); color: var(--green); font: 500 1.05rem / 1.2 var(--font-serif); }
-  /* with the script, the photo opens upwards as it arrives (the clip is on the picture, so the figure can be seen arriving) */
-  .sh-js .admit-photo[data-reveal]:not(.is-in) { opacity: 1; transform: none; }
-  .sh-js .admit-photo > :global(picture) { transition: clip-path 1.2s cubic-bezier(0.7, 0, 0.2, 1); }
-  .sh-js .admit-photo:not(.is-in) > :global(picture) { clip-path: inset(100% 0 0); }
-  /* the path: a line through four brass marks, drawn across as it arrives */
-  .sh .path-title { margin-block-end: var(--space-8); color: var(--green); font-size: clamp(1.8rem, 1.3rem + 1.4vw, 2.6rem); }
-  .path-steps { position: relative; display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
-  .path-step { display: grid; align-content: start; gap: var(--space-2); padding-block-end: var(--space-6); border-block-end: 1px solid var(--line); }
-  .path-mark { display: none; }
-  .path-where { justify-self: start; padding: 0.25rem 0.65rem; white-space: nowrap; border-radius: 999px; background: #fff; color: var(--brass-ink); font-size: 0.78rem; font-weight: var(--weight-semibold); }
-  .path-text { color: var(--ink); font: 500 clamp(1.15rem, 1rem + 0.4vw, 1.35rem) / 1.3 var(--font-serif); font-variation-settings: "opsz" 36; }
-  @media (min-width: 56rem) {
-    .path-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); padding-block-start: 2.25rem; }
-    .path-steps::before { content: ""; position: absolute; inset: 0.55rem 0 auto; block-size: 2px; background: var(--brass); transform-origin: left; transition: transform 1.4s cubic-bezier(0.6, 0, 0.2, 1) 0.2s; }
-    .sh-js .path:not(.is-in) .path-steps::before { transform: scaleX(0); }
-    .path-step { padding: 0; border: 0; }
-    .path-mark { position: absolute; inset-block-start: 0.2rem; display: block; inline-size: 0.8rem; block-size: 0.8rem; border-radius: 2px; background: var(--green); box-shadow: 0 0 0 5px var(--cream); transform: rotate(45deg); }
-    .path-step { position: relative; }
-    .path-step .path-mark { inset-block-start: -1.95rem; }
-    .sh-js .path .path-step { transition: opacity 0.6s ease, translate 0.6s var(--ease); }
-    .sh-js .path:not(.is-in) .path-step { opacity: 0; translate: 0 1rem; }
-    .path-step:nth-child(2) { transition-delay: 0.35s; }
-    .path-step:nth-child(3) { transition-delay: 0.7s; }
-    .path-step:nth-child(4) { transition-delay: 1.05s; }
-  }
-  .admit-note { margin: var(--space-10) 0 0; color: var(--muted); }
-  .admit-note a { color: var(--ink); text-decoration-color: var(--brass); text-underline-offset: 3px; }
-
-  /* ── Reveals: with the script, headings rise into place and cards follow one after another ── */
-  .sh-js [data-reveal] { transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
-  .sh-js [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(2rem); }
-  .sh-js [data-stagger] > * { transition: opacity 0.7s var(--ease), translate 0.7s var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
-  .sh-js [data-stagger]:not(.is-in) > * { opacity: 0; translate: 0 1.75rem; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .sh *, .sh *::before, .sh *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
-    .marquee-run { animation: none !important; inline-size: auto; }
-    .marquee { overflow-x: auto; mask: none; }
-    .marquee-set { padding-inline-start: var(--gutter-x, 1rem); }
-    .marquee-set[aria-hidden="true"], .logo[aria-hidden="true"] { display: none; }
-    .sh-js [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
-    .sh-js [data-stagger]:not(.is-in) > * { opacity: 1; translate: none; }
-  }
+  /* 14 Approvals */
+  .ht-approve { text-align: center; } .ht .ht-approve ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; margin-block: 2rem; } .ht-approve li { display: grid; justify-items: center; align-content: start; gap: 0.7rem; } .ht-approve li > span { display: grid; place-items: center; block-size: 6rem; } .ht-approve img { display: block; inline-size: auto; block-size: auto; max-inline-size: 9rem; max-block-size: 6rem; } .ht-approve li :is(b, a) { max-inline-size: 12rem; font: 600 1.02rem / 1.3 var(--h); } .ht-approve li a { color: var(--green); }
+  @media (min-width: 48rem) { .ht .ht-approve ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (min-width: 72rem) { .ht .ht-approve ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 </style>
-
 <script>
+  import { measure } from "@/htm/measure";
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = (t: number) => t * t * (3 - 2 * t);
+  const all = <T extends Element = HTMLElement>(at: ParentNode, q: string) => [...at.querySelectorAll<T>(q)];
+  const frame = (fn: () => void) => { let id = 0; const go = () => { id ||= requestAnimationFrame(() => { id = 0; fn(); }); }; addEventListener("scroll", go, { passive: true }); addEventListener("resize", go, { passive: true }); fn(); };
+  /** The one switch for everything that moves by itself. */
+  const quiet = { on: false };
 
-  /** One rAF-throttled scroll handler per effect. */
-  function onScroll(fn: () => void) {
-    let raf = 0;
-    const run = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => { raf = 0; fn(); });
-    };
-    addEventListener("scroll", run, { passive: true });
-    addEventListener("resize", run, { passive: true });
-    fn();
-  }
-  const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-
-  /** The sticky bar: progress, the current section, and room for the Menu & Search panel. */
+  /** Real heights for the sticky parts, and the current chapter. */
   function bar(root: HTMLElement) {
-    const nav = root.querySelector<HTMLElement>(".hbar");
-    if (!nav) return;
-    const header = document.querySelector<HTMLElement>("header.masthead, header");
-    const menuBtn = header?.querySelector<HTMLElement>(".menu-btn");
-    const inner = nav.querySelector<HTMLElement>(".hbar-inner");
-    const setHead = () => {
-      root.style.setProperty("--head", `${header?.offsetHeight ?? 0}px`);
-      root.style.setProperty("--bar-h", `${nav.offsetHeight}px`);
-      // the Menu & Search box hangs below the header bar: keep the Apply button clear of it
-      if (!header || !menuBtn || !inner) return;
-      const m = menuBtn.getBoundingClientRect();
-      const hangs = m.bottom > header.getBoundingClientRect().bottom + 1;
-      const clear = hangs ? Math.max(0, inner.getBoundingClientRect().right - m.left + 12) : 0;
-      root.style.setProperty("--menu-clear", `${Math.round(clear)}px`);
+    const nav = root.querySelector<HTMLElement>(".ht-bar")!, list = nav.querySelector<HTMLElement>(".ht-bar-list")!;
+    const links = all<HTMLAnchorElement>(nav, "[data-bar]"), to = links.map((a) => document.getElementById(a.dataset.bar!)!);
+    measure(root);
+    let was = -2;
+    frame(() => {
+      const line = innerHeight / 3;
+      let now = -1;
+      to.forEach((t, i) => { if (t.getBoundingClientRect().top < line) now = i; });
+      if (now === was) return;
+      was = now;
+      links.forEach((a, i) => { a.classList.toggle("is-current", i === now); if (i === now) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      if (links[now] && list.scrollWidth > list.clientWidth) list.scrollTo({ left: links[now].offsetLeft - list.offsetLeft - 16, behavior: still ? "auto" : "smooth" });
+    });
+  }
+
+  /** A set of choices, one shown at a time: pointing, clicking or tabbing picks; while on screen they take turns by themselves. */
+  function pick(box: HTMLElement, show?: (i: number) => void) {
+    const panes = all(box, "[data-pane]"), items = all<HTMLElement>(box, "[data-item]");
+    const n = new Set(items.map((x) => x.dataset.item)).size;
+    let now = 0, held = false, seen = false;
+    const go = (i: number) => {
+      now = i;
+      panes.forEach((p) => p.classList.toggle("is-on", Number(p.dataset.pane) === i));
+      items.forEach((x) => { const on = Number(x.dataset.item) === i; x.classList.toggle("is-at", on); if (x instanceof HTMLButtonElement) x.setAttribute("aria-pressed", String(on)); });
+      show?.(i);
     };
-    setHead();
-    addEventListener("resize", setHead, { passive: true });
-
-    const links = [...nav.querySelectorAll<HTMLAnchorElement>("[data-bar]")];
-    const targets = links.map((a) => document.getElementById(a.dataset.bar!));
-    const list = nav.querySelector<HTMLElement>(".hbar-list");
-    let last: HTMLElement | null = null;
-    onScroll(() => {
-      const start = nav.offsetTop;
-      const end = document.documentElement.scrollHeight - innerHeight;
-      nav.style.setProperty("--p", String(clamp01((scrollY - start) / Math.max(1, end - start))));
-      let current = -1;
-      targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < innerHeight / 3) current = i; });
-      links.forEach((a, i) => {
-        a.classList.toggle("is-current", i === current);
-        if (i === current) a.setAttribute("aria-current", "true");
-        else a.removeAttribute("aria-current");
-      });
-      const cur = links[current];
-      if (cur && cur !== last && list && list.scrollWidth > list.clientWidth) {
-        last = cur;
-        list.scrollTo({ left: cur.offsetLeft - list.offsetLeft - 16, behavior: still ? "auto" : "smooth" });
-      }
+    items.forEach((x) => {
+      const i = Number(x.dataset.item); let t = 0;
+      x.addEventListener("click", () => { held = true; go(i); });
+      x.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") t = window.setTimeout(() => go(i), 90); });
+      x.addEventListener("pointerleave", () => clearTimeout(t));
+      x.addEventListener("focus", () => { if (x.matches(":focus-visible")) go(i); });
     });
+    go(0);
+    if (still) return go;
+    // the sections run edge to edge, so only a pointer on something being read holds it, not one resting anywhere
+    const reading = "[data-item], .ht-pane-a, .ht-pane-b, .ht-pane-c, blockquote";
+    const free = () => setTimeout(() => { held = box.matches(":focus-within") || all(box, reading).some((x) => x.matches(":hover")); }, 60);
+    box.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") held = !!(e.target as Element).closest(reading); }); box.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") held = false; });
+    box.addEventListener("focusin", () => { held = true; }); box.addEventListener("focusout", free);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) held = false; else if (!shown) wait(Number(box.dataset.first ?? box.dataset.pick)); }, { rootMargin: "-35% 0px -35% 0px" }).observe(box);
+    // the first change comes soon after the section is reached, so it is clear that they take turns
+    let shown = false, turn = 0;
+    const wait = (ms: number) => { clearTimeout(turn); turn = window.setTimeout(() => { if (seen && !held && !quiet.on && !document.hidden) { shown = true; go((now + 1) % n); } wait(Number(box.dataset.pick)); }, ms); };
+    return go;
   }
 
-  /** Tabs: a list of buttons; arrows, Home and End move between them. */
-  function tabs(buttons: HTMLButtonElement[], select: (i: number) => void) {
-    buttons.forEach((b, i) => {
-      b.addEventListener("click", () => select(i));
-      b.addEventListener("keydown", (e) => {
-        const n = buttons.length;
-        const to = e.key === "ArrowDown" || e.key === "ArrowRight" ? (i + 1) % n
-          : e.key === "ArrowUp" || e.key === "ArrowLeft" ? (i - 1 + n) % n
-          : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
-        if (to < 0) return;
-        e.preventDefault();
-        select(to);
-        buttons[to].focus();
-      });
+  /** Rows that walk past by themselves; a pointer, a touch or the keyboard stops them, and they scroll by hand. */
+  function movers(root: HTMLElement) {
+    const again = new Map<Element, () => void>();
+    all(root, "[data-move]").forEach((box) => {
+      const list = box.querySelector("ul")!, own = [...list.children] as HTMLElement[], way = box.dataset.move === "right" ? -1 : 1;
+      let copies: HTMLElement[] = [], loop = 0, at = 0, last = 0, held = false, seen = false, raf = 0, width = 0, timer = 0;
+      const lay = () => {
+        copies.forEach((c) => c.remove()); copies = []; loop = 0; box.classList.remove("is-moving"); box.scrollLeft = 0;
+        const shown = own.filter((x) => !x.hidden);
+        if (still || !shown.length || shown.reduce((w, x) => w + x.offsetWidth, 0) < box.clientWidth) return;
+        copies = shown.map((x) => { const c = x.cloneNode(true) as HTMLElement; c.setAttribute("aria-hidden", "true"); c.querySelectorAll<HTMLElement>("a, button").forEach((x) => { x.tabIndex = -1; }); return c; });
+        list.append(...copies); box.classList.add("is-moving");
+        loop = copies[0].offsetLeft - shown[0].offsetLeft; at = way > 0 ? 0 : loop - 1; box.scrollLeft = at;
+      };
+      const step = (now: number) => { raf = 0; const dt = Math.min(60, now - last); last = now; if (loop && !held && !quiet.on) { at = (at + way * dt * 0.04 + loop) % loop; box.scrollLeft = at; } if (seen) raf = requestAnimationFrame(step); };
+      const hold = () => { clearTimeout(timer); held = true; };
+      const free = (ms: number) => { clearTimeout(timer); timer = window.setTimeout(() => { at = loop ? box.scrollLeft % loop : 0; held = false; }, ms); };
+      box.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold(); }); box.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") free(150); });
+      box.addEventListener("touchstart", hold, { passive: true }); box.addEventListener("touchend", () => free(1800), { passive: true }); box.addEventListener("touchcancel", () => free(1800), { passive: true });
+      box.addEventListener("focusin", hold); box.addEventListener("focusout", () => free(400));
+      // the page's own scrolling carries it along a little further
+      if ("scrolls" in box.dataset) { let was = scrollY; addEventListener("scroll", () => { const d = scrollY - was; was = scrollY; if (seen && loop && !held && !quiet.on) { at = (at + d * 0.35 + loop * 2) % loop; box.scrollLeft = at; } }, { passive: true }); }
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(step); } }).observe(box);
+      new ResizeObserver(() => { if (box.clientWidth !== width) { width = box.clientWidth; lay(); } }).observe(box);
+      again.set(box, lay);
     });
+    return again;
   }
-  const mark = (buttons: HTMLButtonElement[], i: number) => buttons.forEach((b, j) => {
-    b.setAttribute("aria-selected", String(i === j));
-    b.tabIndex = i === j ? 0 : -1;
-  });
 
-  /** Programmes: each page sinks back a little as the next one slides over it. */
-  function stack(root: HTMLElement) {
-    const sheets = [...root.querySelectorAll<HTMLElement>(".sheet")];
-    if (sheets.length < 2 || still) return;
-    onScroll(() => {
-      sheets.forEach((s, i) => {
-        const next = sheets[i + 1];
-        if (!next || getComputedStyle(s).position !== "sticky") { s.style.setProperty("--sink", "0"); return; }
-        const top = s.getBoundingClientRect().top;
-        const h = s.offsetHeight;
-        const p = clamp01(1 - (next.getBoundingClientRect().top - top) / Math.max(1, h));
-        s.style.setProperty("--sink", p.toFixed(3));
-      });
+  /** A photograph from the gallery, whole, with what is known about it. */
+  function viewer(root: HTMLElement) {
+    const view = root.querySelector<HTMLDialogElement>(".ht-view")!, more = view.querySelector<HTMLAnchorElement>("a")!;
+    root.querySelector(".ht-gallery")!.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLElement>("[data-open]");
+      if (!b) return;
+      const picture = b.querySelector("picture")!.cloneNode(true) as HTMLElement;
+      picture.querySelectorAll("source, img").forEach((x) => x.setAttribute("sizes", "min(60rem, 92vw)"));
+      picture.querySelector("img")!.removeAttribute("class");
+      view.querySelector(".ht-view-p")!.replaceChildren(picture);
+      view.querySelector("h2")!.textContent = b.dataset.title ?? ""; view.querySelector(".ht-view-d")!.textContent = b.dataset.date ?? ""; view.querySelector(".ht-view-s")!.textContent = b.dataset.text ?? "";
+      more.hidden = !b.dataset.href; if (b.dataset.href) more.href = b.dataset.href;
+      view.showModal();
     });
+    view.addEventListener("click", (e) => { if (e.target === view || (e.target as Element).closest(".ht-view-x")) view.close(); });
   }
 
-  /**
-   * News, labs and alumni: a large lead beside a list. The lead changes by itself while it is in view
-   * (a brass line along the row shows the time left; pointing at or focusing the list pauses it), and
-   * pointing at, focusing or choosing a row shows its item at once.
-   */
-  function journal(el: HTMLElement) {
-    const slides = [...el.querySelectorAll<HTMLElement>(".lead-slide")];
-    const entries = [...el.querySelectorAll<HTMLElement>(".entry")];
-    const list = el.querySelector<HTMLElement>(".diary");
-    let at = 0;
-    const show = (i: number) => {
-      if (i === at) return;
-      at = i;
-      slides.forEach((s, j) => {
-        s.classList.toggle("is-on", i === j);
-        if (i === j) { s.removeAttribute("aria-hidden"); if (s instanceof HTMLAnchorElement) s.removeAttribute("tabindex"); }
-        else { s.setAttribute("aria-hidden", "true"); if (s instanceof HTMLAnchorElement) s.tabIndex = -1; }
-      });
-      entries.forEach((e, j) => {
-        e.classList.toggle("is-on", i === j);
-        if (e instanceof HTMLButtonElement) { if (i === j) e.setAttribute("aria-current", "true"); else e.removeAttribute("aria-current"); }
-      });
-      // phones: where the list is a row to swipe, keep the item on show in sight
-      if (list && list.scrollWidth > list.clientWidth + 1) list.scrollTo({ left: entries[i].offsetLeft - list.offsetLeft, behavior: still ? "auto" : "smooth" });
-    };
-    entries.forEach((e, i) => {
-      e.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") show(i); });
-      e.addEventListener("focus", () => show(i));
-      if (e instanceof HTMLButtonElement) e.addEventListener("click", () => show(i));
-      e.querySelector(".entry-time")?.addEventListener("animationend", () => show((i + 1) % entries.length));
-    });
-    if (still) return;
-    new IntersectionObserver(([e]) => el.classList.toggle("is-playing", e.isIntersecting), { threshold: 0.3 }).observe(el);
-  }
-
-  /** Hero: on wide screens, the photo opens out to the full screen as the page scrolls on. */
-  function hero(root: HTMLElement) {
-    const stage = root.querySelector<HTMLElement>(".hero-stage");
-    const sec = stage?.querySelector<HTMLElement>(".hero");
-    if (!stage || !sec || still) return;
-    const header = document.querySelector<HTMLElement>("header");
-    onScroll(() => {
-      const run = stage.offsetHeight - sec.offsetHeight;
-      const t = run > 0 ? clamp01(((header?.offsetHeight ?? 0) - stage.getBoundingClientRect().top) / run) : 0;
-      const x = t * t * (3 - 2 * t); // eased at both ends
-      sec.style.setProperty("--x", x.toFixed(4));
-      sec.classList.toggle("is-open", x > 0.45);
-    });
-  }
-
-  /** Why SHTM: the promise in the middle of the screen is the one in the photo. */
-  function tell(root: HTMLElement) {
-    const items = [...root.querySelectorAll<HTMLElement>(".tell-item")];
-    const shots = [...root.querySelectorAll<HTMLElement>(".tell-shot")];
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const i = items.indexOf(e.target as HTMLElement);
-      items.forEach((it, j) => it.classList.toggle("is-active", i === j));
-      shots.forEach((s, j) => { s.classList.toggle("is-on", j <= i); s.classList.toggle("is-top", j === i); });
-    }), { rootMargin: "-45% 0px -45% 0px" });
-    items.forEach((it) => io.observe(it));
-  }
-
-  /** Placements: show one country's students at a time. */
-  function placements(root: HTMLElement) {
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>(".plc-tab")];
-    const panels = [...root.querySelectorAll<HTMLElement>(".plc-panel")];
-    panels.forEach((p) => p.querySelectorAll<HTMLElement>(".plc-row").forEach((r, k) => r.style.setProperty("--i", String(k + 1))));
-    const show = (i: number) => {
-      mark(buttons, i);
-      root.querySelectorAll<SVGElement>(".map-pin, .map-arc").forEach((el) => {
-        const on = Number(el.dataset.i) === i;
-        if (el.classList.contains("map-arc") && on) { el.classList.remove("is-on"); void (el as SVGPathElement).getBBox(); }
-        el.classList.toggle("is-on", on);
-      });
-      panels.forEach((p, j) => {
-        p.classList.toggle("is-on", i === j);
-        p.classList.remove("is-in");
-        if (i === j && !still) {
-          void p.offsetWidth;
-          p.classList.add("is-in");
-        }
-      });
-    };
-    tabs(buttons, (i) => show(i));
-    show(0);
-    // the map's svg units per screen pixel, so its pins and labels keep one size at any width
-    const mapSvg = root.querySelector<SVGSVGElement>(".map-svg");
-    const plcMap = root.querySelector<HTMLElement>(".plc-map");
-    if (mapSvg && plcMap) {
-      const units = mapSvg.viewBox.baseVal.width;
-      new ResizeObserver(() => {
-        const w = mapSvg.getBoundingClientRect().width;
-        if (w) plcMap.style.setProperty("--mk", (units / w).toFixed(3));
-      }).observe(plcMap);
-    }
-    // the map's pins choose a country too
-    root.querySelectorAll<SVGGElement>(".map-pin").forEach((g) => g.addEventListener("click", () => show(Number(g.dataset.i))));
-  }
-
-  /** Reveals: headings rise into place as they arrive, and the cards of a list follow one after another. */
   function reveal(root: HTMLElement) {
-    root.querySelectorAll<HTMLElement>("[data-stagger]").forEach((list) => {
-      [...list.children].forEach((c, i) => (c as HTMLElement).style.setProperty("--i", String(i % 5)));
-    });
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
-      e.target.classList.add("is-in");
-      io.unobserve(e.target);
-    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
-    root.querySelectorAll("[data-reveal], [data-stagger]").forEach((el) => io.observe(el));
+      e.target.classList.add("is-in"); io.unobserve(e.target);
+      if (!still) all(e.target, "[data-count]").forEach((b) => { const to = Number(b.textContent), t0 = performance.now(); const step = (t: number) => { const k = clamp((t - t0) / 1300); b.textContent = String(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+    }), { rootMargin: "0px 0px -12% 0px" });
+    all(root, "[data-reveal]").forEach((x) => io.observe(x));
   }
 
-  const root = document.querySelector<HTMLElement>(".sh");
+  /** The cloche is a separate file, fetched after the page; without WebGL the photograph in its place stays. */
+  async function cloche(root: HTMLElement) {
+    const hero = root.querySelector<HTMLElement>(".ht-hero")!, scene = hero.querySelector<HTMLElement>(".ht-scene")!;
+    const { service } = await import("@/scripts/htm-cloche");
+    const open = { lift: 1, turn: -2.3, far: 9.5, pitch: 0.13, yaw: 0, routes: 1 };
+    // it begins half raised, so the first frame already shows what is being served
+    const it = await service(hero.querySelector<HTMLCanvasElement>(".ht-cloche")!, { map: root.dataset.map!, room: root.dataset.room! }, still ? open : { ...open, lift: 0.45, turn: -3.4, far: 10.4, yaw: -0.25, routes: 0 }, still);
+    hero.classList.add("is-3d");
+    // the same silver, for the programmes and the journey
+    all<HTMLCanvasElement>(root, ".ht-lid, .ht-rider").forEach((c) => c.getContext("2d")?.drawImage(it.portrait, 0, 0, c.width, c.height));
+    root.classList.add("has-lids");
+    if (still) return;
+    it.hand.follow = 0.028; Object.assign(it.to, open);
+    setTimeout(() => { it.hand.follow = 0.07; }, 3000);
+    // scrolling on lowers the lid again and walks round the table
+    frame(() => {
+      const p = clamp(-hero.getBoundingClientRect().top / Math.max(1, hero.offsetHeight) + 0.1) - 0.1, k = clamp(p / 0.8);
+      Object.assign(it.to, { lift: 1 - ease(k) * 0.95, yaw: k * 0.5, turn: open.turn + k * 0.9 });
+    });
+    addEventListener("pointermove", (e) => {
+      if (quiet.on || e.pointerType !== "mouse" || scrollY > innerHeight) return;
+      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+      it.hand.sway = x * 0.3; it.hand.nod = y * 0.1;
+      scene.style.setProperty("--mx", x.toFixed(3)); scene.style.setProperty("--my", y.toFixed(3));
+    }, { passive: true });
+    root.addEventListener("ht-quiet", () => { it.hand.idle = quiet.on ? 0 : 1; });
+  }
+
+  /** The journey: the cloche goes along the rail as far as you have scrolled, and the rail behind it turns to brass. */
+  function track(root: HTMLElement) {
+    const box = root.querySelector<HTMLElement>(".ht-track")!, stages = [...box.querySelector("ol")!.children] as HTMLElement[], rider = box.querySelector<HTMLElement>(".ht-rider")!, rail = box.querySelector<SVGElement>(".ht-rail")!, [back, on] = all<HTMLButtonElement>(root, "[data-go]");
+    const show = () => {
+      const most = box.scrollWidth - box.clientWidth, p = most > 0 ? clamp(box.scrollLeft / most) : 0;
+      const first = stages[0].offsetLeft, pitch = stages[1].offsetLeft - first, x = pitch * 0.14 + p * (pitch * (stages.length - 1) + stages[0].offsetWidth * 0.72);
+      const i = Math.min(stages.length - 1, Math.floor(x / pitch)), u = x / pitch - i;
+      // where the curve is at u: its x is 1.5t(1-t) + t³, its y 3t² - 2t³
+      let a = 0, b = 1; for (let n = 0; n < 14; n++) { const t = (a + b) / 2; if (1.5 * t * (1 - t) + t ** 3 < u) a = t; else b = t; }
+      const down = ease(a), y = i % 2 ? 1 - down : down, r = rail.getBoundingClientRect(), top = r.top - box.getBoundingClientRect().top;
+      rider.style.transform = `translate(${(first + x - rider.offsetWidth / 2).toFixed(1)}px, ${(top + y * r.height - rider.offsetHeight * 0.97 - 2).toFixed(1)}px)`;
+      stages.forEach((s, k) => s.classList.toggle("is-passed", k <= i));
+      back.disabled = box.scrollLeft < 4; on.disabled = box.scrollLeft > most - 4;
+    };
+    box.addEventListener("scroll", show, { passive: true }); new ResizeObserver(show).observe(box); root.addEventListener("ht-lids", show); show();
+    const by = (n: number) => box.scrollBy({ left: n * (stages[1].offsetLeft - stages[0].offsetLeft), behavior: still ? "auto" : "smooth" });
+    if (still) { for (const b of [back, on]) b.addEventListener("click", () => by(Number(b.dataset.go))); return; }
+
+    // it goes along by itself, and back to the start after the last stage; a hand on it, or the keyboard, stops it for a while
+    box.classList.add("is-auto");
+    let at = 0, held = false, seen = false, raf = 0, last = 0, timer = 0;
+    const hold = () => { clearTimeout(timer); held = true; };
+    const free = (ms: number) => { clearTimeout(timer); timer = window.setTimeout(() => { at = box.scrollLeft; held = box.contains(document.activeElement) && !!document.activeElement?.matches(":focus-visible"); }, ms); };
+    const step = (now: number) => {
+      const dt = Math.min(60, now - last); last = now; raf = 0;
+      if (!held && !quiet.on) {
+        if (at >= box.scrollWidth - box.clientWidth - 1) { hold(); timer = window.setTimeout(() => { box.scrollTo({ left: 0, behavior: "smooth" }); free(3000); }, 1800); }
+        else { at += dt * 0.085; box.scrollLeft = at; }
+      }
+      if (seen) raf = requestAnimationFrame(step);
+    };
+    for (const b of [back, on]) b.addEventListener("click", () => { hold(); by(Number(b.dataset.go)); free(3000); });
+    box.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { hold(); free(2000); } }, { passive: true });
+    box.addEventListener("touchstart", hold, { passive: true }); for (const t of ["touchend", "touchcancel"]) box.addEventListener(t, () => free(2500), { passive: true });
+    all(box, "a").forEach((a) => { a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold(); }); a.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") free(400); }); });
+    box.addEventListener("focusin", (e) => { if ((e.target as Element).matches(":focus-visible")) hold(); }); box.addEventListener("focusout", () => free(600));
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(step); } }, { threshold: 0.3 }).observe(box);
+  }
+
+  const root = document.querySelector<HTMLElement>(".ht");
   if (root) {
     root.classList.add("sh-js");
-    bar(root);
-    hero(root);
-    stack(root);
-    tell(root);
-    root.querySelectorAll<HTMLElement>(".journal").forEach(journal);
-    placements(root);
-    if (still) root.querySelectorAll("[data-reveal], [data-stagger]").forEach((el) => el.classList.add("is-in"));
-    else reveal(root);
+    const hush = root.querySelector<HTMLButtonElement>(".ht-quiet")!;
+    hush.addEventListener("click", () => { quiet.on = !quiet.on; hush.setAttribute("aria-pressed", String(quiet.on)); root.classList.toggle("is-quiet", quiet.on); root.dispatchEvent(new Event("ht-quiet")); });
+    bar(root); track(root); viewer(root); movers(root); reveal(root);
+    all(root, "[data-pick]").forEach((b) => pick(b));
+    cloche(root).then(() => root.dispatchEvent(new Event("ht-lids"))).catch(() => root.querySelector(".ht-hero")!.classList.add("no-3d"));
   }
 </script>

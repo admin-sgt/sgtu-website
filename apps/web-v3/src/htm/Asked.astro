@@ -1,0 +1,7 @@
+---
+/** Questions in two even columns, as on the school's page. */
+import type { Ask } from "./faqs";
+type Props = { items: Ask[]; name: string };
+const { items, name } = Astro.props, half = Math.ceil(items.length / 2);
+---
+<div class="ht-faq">{[items.slice(0, half), items.slice(half)].map((side) => <div>{side.map(([q, a]) => <details name={name}><summary>{q}</summary><p>{a}</p></details>)}</div>)}</div>

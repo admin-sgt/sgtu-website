@@ -28,6 +28,9 @@ export const redirects: Record<string, string> = {
   ...all("/cm/programmes", ["bba-in-hospital-administration", "executive-mba", "mba-digital-social-media-marketing", "mba-entrepreneurship-family-business", "mba-hr", "mba-in-dual-specialization", "mba-in-hospital-administration", "mba-in-pharmaceutical-management", "mba-international-business", "mba-logistics-supply-chain-management", "mba-marketing"], "/cm/programmes"),
   ...all("/ims/programmes", ["dravya-guna", "kaumarbhritya", "kayachikitsa", "kriya-shareera", "panchakarma", "prasuti-tantra-and-stree-roga", "roganidana", "shalakya-tantra", "shalya-tantra", "sharir-rachna", "swastha-vritta"].map((n) => `phd-in-ayurveda-${n}`), "/ims/programmes"),
 
+  // Opens there, but the school took it off its own list.
+  "/htm/programmes/bsc-in-hospitality-administration": "/htm/programmes",
+
   // The names these pages had here until 30 December 2026.
   "/design": "/fashion", "/business": "/cm", "/ayurveda": "/ims", "/medicine": "/medical", "/naturopathy": "/fnys",
 };

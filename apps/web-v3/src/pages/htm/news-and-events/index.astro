@@ -1,0 +1,15 @@
+---
+/** Every story, newest first, by year. */
+import Icon from "@/components/Icon.astro";
+import { articles, NEWS, PRESS } from "@/htm/articles";
+import Shell from "@/htm/Shell.astro";
+import StoryCard from "@/htm/StoryCard.astro";
+import Top from "@/htm/Top.astro";
+const years = [...new Set(articles.map((a) => a.date.slice(0, 4)))].map((y) => ({ y, items: articles.filter((a) => a.date.startsWith(y)) }));
+---
+<Shell title="News and events" name="News and events" path={NEWS} photo={articles[0].photo} description="Workshops, guest lectures, industrial visits, food festivals and competitions at the School of Hotel & Tourism Management, SGT University, Gurugram, newest first.">
+  <Top title="News and events" text="Workshops, guest lectures, visits to hotels, food festivals and competitions, newest first.">
+    <nav class="hti-jump" aria-label="Years">{years.map((g) => <a href={`#y${g.y}`}>{g.y}</a>)}<a href={PRESS}>In the press <Icon name="arrow-right" size={16} /></a></nav>
+  </Top>
+  {years.map((g, i) => <section class:list={["ht-sec", { "ht-linen": i % 2 }]} id={`y${g.y}`} aria-labelledby={`t${g.y}`}><div class="wrap-wide"><h2 id={`t${g.y}`}>{g.y}</h2><div class="hti-stories" data-n={g.items.length % 3}>{g.items.map((a, k) => <StoryCard item={a} big={k === 0} />)}</div></div></section>)}
+</Shell>

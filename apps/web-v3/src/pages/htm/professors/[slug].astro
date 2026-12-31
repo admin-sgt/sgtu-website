@@ -1,0 +1,6 @@
+---
+import Profile from "@/htm/Profile.astro";
+import { team } from "@/htm/team";
+export const getStaticPaths = () => team.map((m) => ({ params: { slug: m.slug }, props: { m } }));
+---
+<Profile person={Astro.props.m} />

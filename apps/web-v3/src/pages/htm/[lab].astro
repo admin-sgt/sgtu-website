@@ -1,0 +1,23 @@
+---
+/** One training lab. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { labs } from "@/htm/labs";
+import { LABS } from "@/htm/pages";
+import { widths } from "@/htm/photos";
+import Shell from "@/htm/Shell.astro";
+import Top from "@/htm/Top.astro";
+export const getStaticPaths = () => labs.map((l) => ({ params: { lab: l.slug }, props: { l } }));
+const { l } = Astro.props;
+const trail = [{ label: "Labs", href: LABS }], at = labs.indexOf(l), others = [1, 2, 3, 4].map((n) => labs[(at + n) % labs.length]);
+---
+<Shell title={l.title} name={l.title} path={l.href} trail={trail} photo={l.photo} description={`${l.title} at the School of Hotel & Tourism Management, SGT University, Gurugram. ${l.text[0].slice(0, 110).replace(/\s+\S*$/, "")}…`}>
+  <Top title={l.title} text={l.text[0]} trail={trail} photo={{ src: l.photo, alt: l.alt, at: l.at }} />
+  <section class="ht-sec" aria-label="What happens here"><div class="wrap-wide hti-lab" data-n={l.groups.length}>
+    {l.text.length > 1 && <div class="hti-lab-t">{l.text.slice(1).map((t) => <p>{t}</p>)}</div>}
+    {l.groups.map(([title, points]) => <div class="hti-points"><h2>{title}</h2><ul class="hti-ticks">{points.map((x) => <li>{x}</li>)}</ul></div>)}
+  </div></section>
+  <section class="ht-sec ht-linen" aria-labelledby="more"><div class="wrap-wide"><header class="ht-hd"><h2 id="more">More labs</h2><a class="ht-link" href={LABS}>All ten labs <Icon name="arrow-right" size={16} /></a></header>
+    <ul class="hti-labs is-four">{others.map((o) => <li><a class="hti-card" href={o.href}><Picture src={o.photo} alt={o.alt} widths={widths(o.photo, [420, 700])} sizes="(min-width: 64rem) 19rem, 92vw" formats={["avif", "webp"]} loading="lazy" class={`ht-cover ${o.at ?? ""}`} /><span><b>{o.title}</b></span></a></li>)}</ul>
+  </div></section>
+</Shell>
