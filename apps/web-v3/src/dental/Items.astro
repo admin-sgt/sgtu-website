@@ -1,0 +1,22 @@
+---
+/** The parts of a section, in the order of the official page. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Films from "./Films.astro";
+import { shot, type Item } from "./media";
+type Props = { items: Item[]; /** inside a card, photographs stand one under the other */ card?: boolean; /** what a long row shows */ label?: string };
+const { items, card, label } = Astro.props;
+const short = (l: string[]) => l.every((x) => x.length < 70);
+---
+{items.map((i) => {
+  if (i.t === "p") return <p class="di-p">{i.x}</p>;
+  if (i.t === "h") return <h3>{i.x}</h3>;
+  if (i.t === "ul") return <ul class="di-points" data-wide={!card && i.items.length > 5 ? (short(i.items) && i.items.length > 8 ? 3 : 2) : undefined}>{i.items.map((x) => <li>{x}</li>)}</ul>;
+  if (i.t === "docs") return <ul class="di-docs">{i.items.map((d) => <li><a href={d.href}><Icon name="download" size={18} /><span><b>{d.x}</b>{d.d && <small>{d.d}</small>}</span></a></li>)}</ul>;
+  if (i.t === "tally") return <dl class="di-tally">{i.items.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl>;
+  if (i.t === "qa") return <div class="di-qa">{i.items.map((f, n) => <details name="di-qa" open={n === 0}><summary>{f.q}</summary><div>{f.a.map((a) => <p>{a}</p>)}</div></details>)}</div>;
+  if (i.t === "table") return <table class="di-table"><thead><tr>{i.head.map((h) => <th scope="col">{h}</th>)}</tr></thead><tbody>{i.rows.map((r) => <tr>{i.head.map((h, k) => <td data-th={h}>{r[k]}</td>)}</tr>)}</tbody></table>;
+  const shots = i.items.map(shot);
+  if (!card) return <Films items={shots} label={label} />;
+  return <div class="di-stack">{shots.map((s) => <figure><span class="di-film"><Picture src={s.src} alt={s.alt} formats={["avif", "webp"]} widths={[Math.min(480, s.src.width), Math.min(960, s.src.width)].filter((w, k, l) => l.indexOf(w) === k)} sizes={`(min-width: 60rem) min(36vw, ${s.src.width}px), min(84vw, ${s.src.width}px)`} loading="lazy" /></span>{s.cap && <figcaption><b>{s.cap}</b>{s.note && <span>{s.note}</span>}</figcaption>}</figure>)}</div>;
+})}

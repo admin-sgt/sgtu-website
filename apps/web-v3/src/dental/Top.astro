@@ -1,0 +1,26 @@
+---
+/** A page's opening: the home page's X-ray room, with the page's photograph hung in it as a film from an archwire. */
+import { Picture } from "astro:assets";
+import Crumbs from "./Crumbs.astro";
+type Props = { title: string; text?: string; trail?: { label: string; href: string }[]; photo?: { src: ImageMetadata; alt: string } };
+const { title, text, trail, photo } = Astro.props;
+/* a small photograph keeps its own size */
+const size = photo && (photo.src.width < 480 ? "s" : photo.src.width < 760 ? "m" : undefined);
+const tall = photo && photo.src.height > photo.src.width * 1.05;
+---
+<header class="di-top">
+  <div class="di-wrap di-top-in" data-photo={photo ? true : undefined}>
+    <div class="di-top-t">
+      <Crumbs trail={trail} />
+      <h1 data-long={title.length > 34 || undefined}>{title}</h1>
+      {text && <p class="di-lead">{text}</p>}
+      <slot />
+    </div>
+    {photo && (
+      <div class="di-hang" data-size={size} data-tall={tall || undefined}>
+        <svg class="di-hang-wire" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 6Q300 84 600 6" /></svg>
+        <span class="di-film"><i class="di-clip" aria-hidden="true"></i><i class="di-clip" aria-hidden="true"></i><Picture src={photo.src} alt={photo.alt} formats={["avif", "webp"]} widths={[480, 800, 1100].filter((w) => w < photo.src.width).concat(Math.min(photo.src.width, 1600))} sizes={size ? `${photo.src.width}px` : "(min-width: 64rem) 46vw, 92vw"} loading="eager" fetchpriority="high" /></span>
+      </div>
+    )}
+  </div>
+</header>

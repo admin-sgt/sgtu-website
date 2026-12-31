@@ -1,0 +1,13 @@
+---
+/** All stories, newest first. */
+import { articles, day } from "@/dental/articles";
+import { NEWS } from "@/dental/pages";
+import Prints from "@/dental/Prints.astro";
+import Shell from "@/dental/Shell.astro";
+import Top from "@/dental/Top.astro";
+const [first, ...rest] = articles;
+---
+<Shell title="News and events" name="News and events" description="News and events of the Faculty of Dental Sciences, SGT University, Gurugram: workshops, conventions, camps, awards and visits, newest first." path={NEWS} photo={first.photos[0].src}>
+  <Top title="News and events" photo={first.photos[0]}><p class="di-lead"><a href={first.href}>{first.title}</a><br />{day(first.date)}</p></Top>
+  <section class="di-sec di-tint" aria-label="All stories"><div class="di-wrap"><Prints eager items={rest.map((a) => ({ src: a.photos[0].src, alt: a.photos[0].alt, title: a.title, note: day(a.date), href: a.href }))} /></div></section>
+</Shell>

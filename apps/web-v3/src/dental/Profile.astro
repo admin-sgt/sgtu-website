@@ -1,0 +1,47 @@
+---
+/** One teacher, with everything their own page on the official website says. The figures sit on an archwire, each in its bracket. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { depts } from "./content";
+import Crumbs from "./Crumbs.astro";
+import { departments } from "./departments";
+import Faces from "./Faces.astro";
+import { ABOUT, HOME, SCHOOL, TEACHERS } from "./pages";
+import Shell from "./Shell.astro";
+import { team, type profiles } from "./team";
+type Props = { person: (typeof profiles)[number] };
+const { person: p } = Astro.props;
+const d = p.details, path = decodeURI(p.href);
+const trail = [{ label: "About and faculty", href: ABOUT }];
+const dept = departments.find((x) => x.id === p.dept);
+const near = dept ? dept.teachers : team, at = near.findIndex((x) => x.name === p.name);
+const more = Array.from({ length: Math.min(9, near.length - (at < 0 ? 0 : 1)) }, (_, n) => near[(at + 1 + n) % near.length]);
+const abs = (x: string) => new URL(x, Astro.site).href;
+const about = [{ "@type": "ProfilePage", url: abs(p.href), mainEntity: { "@type": "Person", name: p.name, jobTitle: p.role, image: abs(p.photo.src), worksFor: { "@id": `${abs(HOME)}#school` }, ...(d.mail ? { email: d.mail } : {}), ...(d.teach ? { knowsAbout: d.teach } : {}) } }];
+const same = d.teach && d.research && d.teach.join() === d.research.join();
+const lists = ([[same ? "Teaching and research interests" : "Teaching interests", d.teach], ["Research interests", same ? undefined : d.research], ["Awards and recognition", d.award], ...(d.more ?? []).map((m) => [m.h, m.items])] as [string, string[] | undefined][]).filter((x): x is [string, string[]] => Boolean(x[1]?.length));
+const facts = ([["Experience", d.exp], ["Publications", d.pubs], ["Conferences and workshops", d.conf], ["Awards", d.awards]] as [string, string | undefined][]).filter((x): x is [string, string] => Boolean(x[1]));
+---
+<Shell title={p.name} name={p.name} description={`${p.name}, ${p.role}${p.dept ? `, ${depts[p.dept].name}` : ""}, at the ${SCHOOL}, SGT University, Gurugram${d.qual ? `: ${d.qual.join(", ")}` : ""}. Experience, teaching and research interests.`} path={path} trail={trail} photo={p.photo} about={about}>
+  <article>
+    <header class="di-top di-top-who"><div class="di-wrap di-who-in">
+      <span class="di-film di-who-photo"><i class="di-clip" aria-hidden="true"></i><i class="di-clip" aria-hidden="true"></i><Picture src={p.photo} alt={p.name} formats={["avif", "webp"]} widths={[320, 640].filter((w) => w < p.photo.width).concat(Math.min(p.photo.width, 900))} sizes="(min-width: 48rem) 20rem, 60vw" loading="eager" fetchpriority="high" /></span>
+      <div class="di-top-t">
+        <Crumbs trail={trail} />
+        <h1>{p.name}</h1>
+        <p class="di-lead">{p.role}{p.dept && <><br />{depts[p.dept].name}</>}</p>
+        {d.qual && <p class="di-qual">{d.qual.join(", ")}</p>}
+        <p class="di-cta">{d.mail && <a class="di-link" href={`mailto:${d.mail}`}><Icon name="mail" size={18} />{d.mail}</a>}{dept && <a class="di-link" href={dept.href}>Department page <Icon name="arrow-right" size={16} /></a>}</p>
+      </div>
+      {facts.length > 0 && <dl class="di-wire" data-n={facts.length}>{facts.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl>}
+    </div></header>
+    <div class="di-sec"><div class="di-wrap di-person" data-one={(!d.bio.length || !lists.length) || undefined}>
+      {d.bio.length > 0 && <div class="di-full"><h2>Biography</h2>{d.bio.map((b) => <p class="di-p">{b}</p>)}</div>}
+      {lists.length > 0 && <div class="di-person-l">{lists.map(([t, l]) => <section class="di-card"><h2 class="di-card-h">{t}</h2><ul class="di-points">{l.map((x) => <li>{x}</li>)}</ul></section>)}</div>}
+    </div></div>
+  </article>
+  <section class="di-sec di-tint" aria-labelledby="more-title">
+    <div class="di-wrap di-head"><h2 id="more-title">{dept ? "More teachers of the department" : "More teachers"}</h2><a class="di-link" href={TEACHERS}>All faculty <Icon name="arrow-right" size={16} /></a></div>
+    <Faces people={more} row />
+  </section>
+</Shell>

@@ -1,0 +1,43 @@
+---
+/** About the faculty: what it does, its centres, its newsletters and all its teachers by department. */
+import Icon from "@/components/Icon.astro";
+import { centres } from "@/dental/centres";
+import { clinicPhoto, depts, dn, facultyFilters, type DeptId } from "@/dental/content";
+import { departments } from "@/dental/departments";
+import Faces from "@/dental/Faces.astro";
+import Items from "@/dental/Items.astro";
+import { ABOUT } from "@/dental/pages";
+import Prints from "@/dental/Prints.astro";
+import Shell from "@/dental/Shell.astro";
+import { team, teachersOf } from "@/dental/team";
+import Top from "@/dental/Top.astro";
+const photo = { src: clinicPhoto("mobile-dental-van.jpg"), alt: "The Faculty of Dental Sciences building, with the mobile dental van in front" };
+/* the departments in the order of the official page */
+const order = [...new Set(team.map((p) => p.dept!))] as DeptId[];
+const letters = [
+  { x: "July to September 2026", d: "PDF, 72 MB", href: dn("docs/newslatter-july-sep-2026.pdf") },
+  { x: "April to July 2026", d: "PDF, 32 MB", href: dn("docs/news-letter-april-july-2026.pdf") },
+  { x: "October to December 2025", d: "PDF, 3.6 MB", href: dn("docs/newsletter-oct-dec-2025.pdf") },
+  { x: "July to September 2025", d: "PDF, 4.8 MB", href: dn("docs/newsletter-july-sept-2025.pdf") },
+  { x: "April to June 2025", d: "PDF, 3.7 MB", href: dn("docs/newsletter-apr-june-2025.pdf") },
+  // the official page links this same file twice: as "Volume 2 Issue 1 2025" and as "2024"
+  { x: "Volume 2, Issue 1, 2025", d: "PDF, 30 MB", href: dn("docs/newsletter.pdf") },
+];
+---
+<Shell title="About and faculty" name="About and faculty" description={`About the Faculty of Dental Sciences, SGT University, Gurugram: its teaching, clinics, research and Centres of Excellence, and its ${team.length} teachers by department.`} path={ABOUT} photo={photo.src}>
+  <Top title="About the faculty" text="The Faculty of Dental Sciences provides undergraduate and postgraduate education, training, and research in the field of dentistry." photo={photo}><p class="di-cta"><a class="di-btn" href="#teachers">Meet our teachers <Icon name="arrow-down" size={18} /></a></p></Top>
+  <section class="di-sec" aria-label="Teaching, clinics and research"><div class="di-wrap"><div class="di-cards di-cards-3">
+    <article class="di-card"><h2 class="di-card-h">Who teaches</h2><p class="di-p">A diverse range of academic staff, including professors, lecturers, clinical instructors, and researchers, who possess advanced qualifications in dental sciences and related disciplines.</p></article>
+    <article class="di-card"><h2 class="di-card-h">Clinics</h2><p class="di-p">The faculty operates clinical facilities, including dental clinics (Dental Xpertz) and hospitals, where students gain practical experience under the supervision of experienced dental professionals.</p></article>
+    <article class="di-card"><h2 class="di-card-h">Research</h2><p class="di-p">Innovative approaches to the diagnosis, prevention, and treatment of dental diseases and conditions, and the development of new dental technologies and materials.</p></article>
+  </div></div></section>
+  <section class="di-sec di-dark" aria-labelledby="centres-title"><div class="di-wrap"><div class="di-head"><h2 id="centres-title">Centres of Excellence</h2></div><Prints items={centres.map((c) => ({ src: c.photo.src, alt: c.photo.alt, title: c.title, href: c.path }))} /></div></section>
+  <section class="di-sec" id="teachers" aria-labelledby="teachers-title"><div class="di-wrap">
+    <div class="di-head"><h2 id="teachers-title">Our teachers</h2>
+      <form class="di-find" role="search" data-find hidden><Icon name="search" size={20} /><input type="search" aria-label="Search the teachers by name or post" placeholder={`Search ${team.length} names`} autocomplete="off" spellcheck="false" /><select aria-label="Show one department only"><option value="">All departments</option>{facultyFilters.map((x) => <option value={x.id}>{x.label}</option>)}</select></form>
+    </div>
+    <p class="di-found" role="status" data-found></p>
+    {order.map((id) => <section class="di-ward" data-ward aria-labelledby={`ward-${id}`}><h3 id={`ward-${id}`}><a href={departments.find((d) => d.id === id)!.href}>{depts[id].name}</a></h3><Faces people={teachersOf(id)} /></section>)}
+  </div></section>
+  <section class="di-sec di-tint" aria-labelledby="letters-title"><div class="di-wrap di-full"><h2 id="letters-title">Newsletters</h2><Items items={[{ t: "docs", items: letters }]} /></div></section>
+</Shell>

@@ -1,0 +1,20 @@
+---
+/** The end of every inner page: how to reach the faculty, beside its students. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { site } from "@/data/site";
+import { programmePhoto, sessionLabel } from "./content";
+import { HOME, SCHOOL } from "./pages";
+---
+<section class="di-end" aria-labelledby="end-title">
+  <div class="di-wrap di-end-in">
+    <div class="di-end-t">
+      <h2 id="end-title">Talk to the school</h2>
+      <p>{SCHOOL}<br />{site.address.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
+      <p class="di-call"><a href={site.tollFreeHref}>{site.tollFree}</a>Toll free</p>
+      <p class="di-cta"><a class="di-btn" href={site.applyUrl}>Apply for {sessionLabel} <Icon name="arrow-right" size={18} /></a><a class="di-btn di-btn-line" href={`${HOME}#contact`}>Write to the admissions desk</a></p>
+      <p class="di-cta"><a class="di-link" href={site.directionsUrl}>Get directions <Icon name="arrow-up-right" size={16} /></a><a class="di-link" href={site.whatsapp}>WhatsApp <Icon name="arrow-up-right" size={16} /></a></p>
+    </div>
+    <span class="di-film"><Picture src={programmePhoto("mds-opath.jpg")} alt="Two smiling dental students in white coats holding a typodont and a toothbrush" formats={["avif", "webp"]} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 44vw, 92vw" loading="lazy" /></span>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+---
+/** One story, with all its photographs. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { articles, day } from "@/dental/articles";
+import Crumbs from "@/dental/Crumbs.astro";
+import Films from "@/dental/Films.astro";
+import Items from "@/dental/Items.astro";
+import { HOME, NEWS } from "@/dental/pages";
+import Prints from "@/dental/Prints.astro";
+import Shell from "@/dental/Shell.astro";
+export const getStaticPaths = () => articles.map((a, i) => ({ params: { story: a.slug }, props: { a, near: [articles[i - 1], articles[i + 1], articles[i + 2] ?? articles[i - 2]].filter(Boolean) } }));
+const { a, near } = Astro.props;
+const trail = [{ label: "News and events", href: NEWS }];
+const photo = a.photos[0];
+/* a long text has more than one photograph beside it, so that both sides end together */
+const chars = a.items.reduce((n, i) => n + (i.t === "p" ? i.x.length : i.t === "ul" ? i.items.length * 50 : 0), 0);
+const beside = a.photos.slice(0, photo.src.height > photo.src.width ? 1 : Math.max(1, Math.min(3, Math.round(chars / 750)))), extra = a.photos.slice(beside.length);
+const lead = a.items.flatMap((i) => (i.t === "p" ? [i.x] : []))[0];
+const text = lead.length > 155 ? `${lead.slice(0, lead.lastIndexOf(" ", 152))}…` : lead;
+const abs = (x: string) => new URL(x, Astro.site).href;
+const about = [{ "@type": "NewsArticle", headline: a.title, datePublished: a.date, url: abs(a.href), image: a.photos.map((p) => abs(p.src.src)), publisher: { "@id": `${abs(HOME)}#school` } }];
+const more = near.map((o) => ({ note: `${o.date > a.date || articles.indexOf(o) < articles.indexOf(a) ? "Newer story" : "Older story"}, ${day(o.date)}`, title: o.title, href: o.href, src: o.photos[0].src }));
+---
+<Shell title={a.title} name={a.title} description={text} path={a.path} trail={trail} photo={photo.src} about={about}>
+  <article>
+    <header class="di-top di-top-story"><div class="di-wrap di-top-t"><Crumbs trail={trail} /><h1 data-long>{a.title}</h1><p class="di-lead"><time datetime={a.date}>{day(a.date)}</time></p></div></header>
+    <div class="di-sec"><div class="di-wrap di-story" data-tall={photo.src.height > photo.src.width || undefined}>
+      <div class="di-pair-p di-pile">{beside.map((x, n) => <span class="di-film"><Picture src={x.src} alt={x.alt} formats={["avif", "webp"]} widths={[480, 800, 1200].filter((w) => w < x.src.width).concat(Math.min(x.src.width, 1800))} sizes={`(min-width: 64rem) min(50vw, ${x.src.width}px), 92vw`} loading={n ? "lazy" : "eager"} fetchpriority={n ? undefined : "high"} /></span>)}</div>
+      <div class="di-full"><Items items={a.items} card /></div>
+    </div></div>
+    {extra.length > 0 && <section class="di-sec di-tint" aria-labelledby="photos-title"><div class="di-wrap di-full"><h2 id="photos-title">More photographs</h2><Films items={extra} label="Photographs of the event" /></div></section>}
+  </article>
+  <nav class="di-sec di-dark" aria-labelledby="stories-title"><div class="di-wrap"><div class="di-head"><h2 id="stories-title">More stories</h2><a class="di-link" href={NEWS}>All news and events <Icon name="arrow-right" size={16} /></a></div><Prints items={more} /></div></nav>
+</Shell>

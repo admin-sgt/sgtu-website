@@ -1,0 +1,31 @@
+---
+/** The dean: biography, awards, research grants and memberships. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { award, deanAwards, deanAwardsMore, deanPhoto } from "@/dental/content";
+import Crumbs from "@/dental/Crumbs.astro";
+import Items from "@/dental/Items.astro";
+import { DEAN, HOME, TEACHERS } from "@/dental/pages";
+import Shell from "@/dental/Shell.astro";
+import { dean } from "@/dental/team";
+const d = dean.details, [bio, ...rest] = d.bio;
+/* the official page lists these under plain headings, one after the other */
+const under = (from: string, count: number) => { const i = rest.indexOf(from); if (i < 0) throw new Error(`dental: dean, no ${from}`); return rest.slice(i + 1, i + 1 + count); };
+const awards = [...deanAwards, ...deanAwardsMore].map(award).sort((a, b) => Number(b.year) - Number(a.year));
+const facts = [["Teaching experience", d.exp!], ["Publications", "102"], ["Conferences and workshops", d.conf!], ["Awards", "14"]];
+const abs = (x: string) => new URL(x, Astro.site).href;
+const about = [{ "@type": "ProfilePage", url: abs(DEAN), mainEntity: { "@type": "Person", name: dean.name, jobTitle: "Dean and Professor", image: abs(deanPhoto.src), worksFor: { "@id": `${abs(HOME)}#school` }, knowsAbout: d.teach } }];
+---
+<Shell title="Meet the Dean" name="Meet the Dean" description={`${dean.name}, Dean and Professor, Faculty of Dental Sciences, SGT University, Gurugram: biography, awards, research grants and interests.`} path={DEAN} photo={deanPhoto} about={about}>
+  <header class="di-dean"><div class="di-wrap di-dean-in">
+    <span class="di-dean-p"><Picture src={deanPhoto} alt={dean.name} formats={["avif", "webp"]} widths={[480, 800, 1100].filter((w) => w < deanPhoto.width).concat(Math.min(deanPhoto.width, 1400))} sizes="(min-width: 64rem) 36vw, 92vw" loading="eager" fetchpriority="high" /></span>
+    <div class="di-top-t"><Crumbs /><h1>{dean.name}</h1><p class="di-lead">Dean and Professor<br />BDS, MDS (Prosthodontics)</p><p class="di-p">{bio}</p></div>
+  </div></header>
+  <section class="di-facts" aria-label="In figures"><div class="di-wrap"><dl class="di-wire" data-n="4">{facts.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl></div></section>
+  <section class="di-sec di-dark" aria-labelledby="awards-title"><div class="di-wrap di-full"><h2 id="awards-title">Awards and recognitions</h2><ul class="di-awards">{awards.map((a) => <li><i>{a.year}</i><b>{a.title}</b>{a.by && <span>{a.by}</span>}</li>)}</ul></div></section>
+  <section class="di-sec di-tint" aria-label="Research, interests and memberships"><div class="di-wrap"><div class="di-cards di-cards-3">
+    <article class="di-card"><h2 class="di-card-h">Research grants received</h2><Items items={[{ t: "ul", items: under("Research Grants Received", 4) }]} card /></article>
+    <article class="di-card"><h2 class="di-card-h">Teaching and research interests</h2><Items items={[{ t: "ul", items: d.teach! }]} card /></article>
+    <article class="di-card"><h2 class="di-card-h">Professional memberships</h2><Items items={[{ t: "ul", items: under("Professional Memberships", 3) }]} card /></article>
+  </div><p class="di-cta di-gap"><a class="di-link" href={TEACHERS}>All faculty <Icon name="arrow-right" size={16} /></a></p></div></section>
+</Shell>

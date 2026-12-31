@@ -1,0 +1,31 @@
+---
+/** One department: what it is, its clinics and equipment, its teachers, its programmes, and the pages below it. */
+import Icon from "@/components/Icon.astro";
+import { asked, pagesOf, type Department } from "./departments";
+import Faces from "./Faces.astro";
+import Items from "./Items.astro";
+import { inner } from "./media";
+import { DEPARTMENTS } from "./pages";
+import { programmes } from "./programmes";
+import Sections from "./Sections.astro";
+import Shell from "./Shell.astro";
+import Teeth from "./Teeth.astro";
+import Top from "./Top.astro";
+type Props = { d: Department };
+const { d } = Astro.props;
+const trail = [{ label: "Departments", href: DEPARTMENTS }];
+const study = programmes.filter((p) => p.id === d.id), more = pagesOf(d.id), mds = study.find((p) => p.level === "MDS");
+/* the doctorate shows another photograph of the department than the master's */
+const shots = [...(d.id === "omfs" ? [] : [d.photo.src]), ...d.sections.flatMap((s) => s.items.flatMap((i) => (i.t === "figs" ? i.items.map((f) => inner(f.src)) : [])))];
+const phdPhoto = shots.find((x) => x.src !== mds?.photo.src.src && x.width >= 280 && x.width / x.height < 2.2 && d.id !== "omfs") ?? (d.id === "omfs" ? shots[3] : undefined) ?? d.photo.src;
+const qa = more.find((p) => p.sections.some((s) => s.items.some((i) => i.t === "qa")));
+---
+<Shell title={d.name} name={d.name} description={`Department of ${d.name}, Faculty of Dental Sciences, SGT University, Gurugram: ${d.does}`} path={d.path} trail={trail} photo={d.photo.src}>
+  <Top title={d.name} text={d.does} trail={trail} photo={d.photo}><p class="di-headof">{d.head.name}<small>{d.head.role}</small></p></Top>
+  <Sections sections={d.sections} first="About the department" />
+  <section class="di-sec di-tint" aria-labelledby="teach-title"><div class="di-wrap di-head"><h2 id="teach-title">Teachers of the department</h2></div><Faces people={d.teachers} row /></section>
+  <section class="di-sec di-dark" aria-labelledby="study-title"><div class="di-wrap"><div class="di-head"><h2 id="study-title">Study it here</h2></div><Teeth label="Programmes" items={study.map((p) => ({ src: p.level === "PhD" ? phdPhoto : p.photo.src, title: p.title, note: `${p.facts[0][1]}|${p.fee} a year`, href: p.href }))} /></div></section>
+  {more.length > 0 && <section class="di-sec" aria-labelledby="more-title"><div class="di-wrap"><div class="di-head"><h2 id="more-title">More from the department</h2></div><ul class="di-slips">{more.map((p) => <li><a href={p.href}><b>{p.short}</b></a></li>)}</ul></div></section>}
+  {qa && <section class="di-sec di-tint" aria-labelledby="asked-title"><div class="di-wrap di-full"><div class="di-head"><h2 id="asked-title">Questions and answers</h2><a class="di-link" href={qa.href}>All questions <Icon name="arrow-right" size={16} /></a></div><Items items={[{ t: "qa", items: asked(d.id).slice(0, 4) }]} /></div></section>}
+  {d.docs.length > 0 && <section class="di-sec" aria-labelledby="files-title"><div class="di-wrap di-full"><h2 id="files-title">Files of the department</h2><Items items={[{ t: "docs", items: d.docs }]} /></div></section>}
+</Shell>

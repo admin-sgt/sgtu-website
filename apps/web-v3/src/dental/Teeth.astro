@@ -1,0 +1,11 @@
+---
+/** Pages as teeth held by one archwire, as on the home page: each tooth is a photograph of what it opens. */
+import { Picture } from "astro:assets";
+type Props = { items: { src: ImageMetadata; title: string; note?: string; href: string }[]; label: string };
+const { items, label } = Astro.props;
+const all = ["m", "m", "p", "c", "i", "c", "p", "m", "m"], from = Math.max(0, Math.floor((9 - items.length) / 2));
+---
+<div class="di-arch" data-n={items.length > 6 ? "many" : undefined}>
+  <svg class="di-arch-wire" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0Q50 200 100 0" /></svg>
+  <ul aria-label={label}>{items.map((t, i) => <li><a href={t.href}><span class={`di-tooth di-k-${all[(from + i) % 9]}`}><Picture src={t.src} alt="" formats={["avif", "webp"]} widths={[260, 520].filter((w) => w < t.src.width).concat(Math.min(t.src.width, 720))} sizes="(min-width: 64rem) 20rem, 60vw" loading="lazy" /></span><b>{t.title}</b>{t.note && <span>{t.note.split("|").map((n) => <i>{n}</i>)}</span>}</a></li>)}</ul>
+</div>

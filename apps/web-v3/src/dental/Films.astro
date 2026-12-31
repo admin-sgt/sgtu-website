@@ -1,0 +1,21 @@
+---
+/** Photographs on the light box, each in its own shape and never larger than the official website has it. A long row moves past by itself. */
+import { Picture } from "astro:assets";
+import type { Shot } from "./media";
+type Props = { items: Shot[]; label?: string };
+const { items, label } = Astro.props;
+const px = Math.max(...items.map((i) => i.src.height));
+const size = px <= 160 ? "xs" : px <= 260 ? "s" : px <= 360 ? "m" : "l", tall = { xs: 160, s: 240, m: 300, l: 352 }[size];
+const wide = (s: ImageMetadata) => Math.round(Math.min(s.width, (tall / s.height) * s.width));
+const row = items.length > 2;
+---
+<div class={row ? "di-move di-films" : "di-films di-films-few"} data-move={row || undefined} data-size={size}>
+  <ul aria-label={label}>
+    {items.map((i) => (
+      <li><figure>
+        <span class="di-film"><Picture src={i.src} alt={i.alt} formats={["avif", "webp"]} widths={[...new Set([wide(i.src), Math.min(wide(i.src) * 2, i.src.width)])]} sizes={`${wide(i.src)}px`} loading="lazy" /></span>
+        {(i.cap || i.note) && <figcaption>{i.cap && <b>{i.cap}</b>}{i.note && <span>{i.note}</span>}</figcaption>}
+      </figure></li>
+    ))}
+  </ul>
+</div>

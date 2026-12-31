@@ -1,0 +1,9 @@
+---
+/** A department, or one of the pages below it (its cases, events, awards, questions), at the official address. */
+import { departmentPages, departments } from "@/dental/departments";
+import DepartmentHome from "@/dental/DepartmentHome.astro";
+import DepartmentPart from "@/dental/DepartmentPart.astro";
+export const getStaticPaths = () => [...departments.map((d) => ({ params: { department: d.slug }, props: { d, s: undefined } })), ...departmentPages.map((s) => ({ params: { department: s.slug }, props: { d: undefined, s } }))];
+const { d, s } = Astro.props;
+---
+{d ? <DepartmentHome d={d} /> : <DepartmentPart s={s!} />}

@@ -1,0 +1,22 @@
+---
+/** All programmes, by level. */
+import { clinicPhoto } from "@/dental/content";
+import { PROGRAMMES } from "@/dental/pages";
+import { levels, programmes } from "@/dental/programmes";
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Shell from "@/dental/Shell.astro";
+import Teeth from "@/dental/Teeth.astro";
+import Top from "@/dental/Top.astro";
+const photo = { src: clinicPhoto("preclinical-lab.jpg"), alt: "Rows of students in caps and masks at pre-clinical lab benches" };
+const [bds, mds, phd] = levels.map((l) => ({ ...l, list: programmes.filter((p) => p.level === l.level) }));
+const one = bds.list[0], bench = clinicPhoto("preclinical-bds.jpg");
+---
+<Shell title="Programmes" name="Programmes" description="BDS, MDS in nine specialities and PhD in nine specialities at the Faculty of Dental Sciences, SGT University, Gurugram: duration, fee, seats and eligibility." path={PROGRAMMES} photo={photo.src}>
+  <Top title="Programmes in dental sciences" text="One bachelor’s degree, nine specialities for the master’s and nine for the doctorate, all taught in the faculty’s own clinics and laboratories." photo={photo} />
+  <section class="di-sec" id="bds" aria-labelledby="bds-title"><div class="di-wrap di-pair"><div class="di-full"><h2 id="bds-title">{bds.title}</h2><p class="di-p">{bds.text}</p><dl class="di-wire">{one.facts.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl><p class="di-cta"><a class="di-btn" href={one.href}>See the BDS programme <Icon name="arrow-right" size={18} /></a></p></div>
+    <div class="di-pair-p"><span class="di-film"><Picture src={bench} alt="A BDS student in cap, mask and gloves working on a typodont at a pre-clinical lab bench" formats={["avif", "webp"]} widths={[480, 800, 1200].filter((w) => w < bench.width).concat(Math.min(bench.width, 1500))} sizes="(min-width: 64rem) 44vw, 92vw" loading="lazy" /></span></div></div></section>
+  <section class="di-sec di-dark" id="mds" aria-labelledby="mds-title"><div class="di-wrap"><div class="di-head di-head-s"><h2 id="mds-title">{mds.title}</h2><p class="di-p">{mds.text}</p></div><Teeth label="MDS programmes" items={mds.list.map((p) => ({ src: p.photo.src, title: p.name, note: `${p.fee} a year${p.seats ? `|${p.seats} seats` : ""}`, href: p.href }))} /></div></section>
+  <section class="di-sec di-tint" id="phd" aria-labelledby="phd-title"><div class="di-wrap"><div class="di-head di-head-s"><h2 id="phd-title">{phd.title}</h2><p class="di-p">{phd.text} The fee is {phd.list[0].fee} a year.</p></div>
+    <ul class="di-slips">{phd.list.map((p) => <li><a href={p.href}><b>PhD in {p.name}</b><span>{p.lead}</span></a></li>)}</ul></div></section>
+</Shell>

@@ -1,0 +1,28 @@
+---
+/** Record cards in two columns of about the same height; the last card of each column fills what is left, so both end together. */
+import Items from "./Items.astro";
+import { weigh, type Section } from "./media";
+type Props = { list: Section[]; level?: "h2" | "h3" };
+const { list, level: H = "h2" } = Astro.props;
+const w = list.map(weigh);
+const numbered = list.some((x) => /^case\b/i.test(x.h) || x.items.some((i) => i.t === "docs"));
+/* every way to share the cards between two columns is tried numbered cases and cards with links keep their order, and the most even one is taken */
+function share(v: number[]) {
+  const all = v.reduce((a, b) => a + b, 0), n = v.length;
+  let best = Infinity, left = 1;
+  if (numbered || n > 13) { for (let c = 1, sum = 0; c < n; c++) { sum += v[c - 1]; const off = Math.abs(all - 2 * sum); if (off < best) { best = off; left = 2 ** c - 1; } } }
+  else for (let m = 1; m < 2 ** n - 1; m += 2) { const sum = v.reduce((t, x, i) => t + (m & (1 << i) ? x : 0), 0), off = Math.abs(all - 2 * sum); if (off < best) { best = off; left = m; } }
+  return { best, left };
+}
+const across = (x: Section) => x.items.every((i) => i.t === "p" || i.t === "ul" || (i.t === "figs" && i.items.length > 1));
+const without = (k: number) => list.filter((_, i) => i !== k);
+const whole = list.length > 1 ? share(w) : { best: 0, left: 1 };
+/* when the columns still come out uneven, one card of text, or one whose photographs can stand side by side, goes across the whole width below them: the last one if it will do */
+let below = -1, plan = whole;
+if (whole.best > 90 && list.length > 2 && !numbered) for (let k = list.length - 1; k >= 0; k--) if (across(list[k])) { const t = share(w.filter((_, i) => i !== k)); if (t.best < plan.best - 40) { plan = t; below = k; } }
+const top = below < 0 ? list : without(below);
+const one = list.length < 2 || (list.length === 2 && Math.max(...w) > 1.3 * Math.min(...w));
+const three = list.length === 3 && Math.max(...w) < 1.3 * Math.min(...w);
+const halves = one ? [list] : three ? list.map((s) => [s]) : [top.filter((_, i) => plan.left & (1 << i)), top.filter((_, i) => !(plan.left & (1 << i))), ...(below < 0 ? [] : [[list[below]]])];
+---
+<div class="di-halves" data-one={one || undefined} data-three={three || undefined}>{halves.map((half, n) => <div class={n === 2 && !three ? "di-across" : undefined}>{half.map((s) => <article class="di-card" data-k={list.indexOf(s) + 1}>{s.h && <H class="di-card-h">{s.h}</H>}<Items items={s.items} card={(!one && (three || n < 2)) || s.items.some((i) => i.t === "figs")} /></article>)}</div>)}</div>

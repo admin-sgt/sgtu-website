@@ -1,0 +1,18 @@
+---
+/** Teachers, each a portrait with name and post, as on the home page. The three without a page of their own are not links. */
+import { Picture } from "astro:assets";
+import { depts } from "./content";
+import type { Person } from "./team";
+type Props = { people: Person[]; row?: boolean; department?: boolean };
+const { people, row, department } = Astro.props;
+/* full rows, whatever the number */
+const cols = [7, 6, 5, 8].find((c) => people.length % c === 0) ?? 6;
+---
+<div class={row ? "di-move di-faces di-faces-row" : "di-faces"} data-move={row || undefined} data-cols={row ? undefined : cols}>
+  <ul>
+    {people.map((p) => {
+      const Tag = p.href ? "a" : "div";
+      return <li data-group={p.dept} data-who={`${p.name} ${p.role}`}><Tag class="di-who" href={p.href}><span class="di-face"><Picture src={p.photo} alt="" formats={["avif", "webp"]} widths={[260, 420]} sizes="(min-width: 64rem) 14rem, 44vw" loading="lazy" /></span><b>{p.name}</b><span>{p.role}{department && p.dept && <><br />{depts[p.dept].name}</>}</span></Tag></li>;
+    })}
+  </ul>
+</div>
