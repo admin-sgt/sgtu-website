@@ -1,6 +1,6 @@
 /* Everything is scoped to .ahs so the university header, footer and other pages are untouched. */
 html{scroll-behavior:smooth}
-.ahs{--p:#0d3d47;--r:#d23a24;--aq:#d8ece7;--sd:#f7f1e6;--ink:#16292e;--mu:#47595d;--ln:#c9d6d5;--g:max(16px,2.4vw,calc((100vw - 1536px)/2));background:#fff;color:var(--ink);font:17px/1.6 "Funnel Sans",system-ui,sans-serif;overflow-x:clip}
+.ahs{--p:#124d59;--r:#d23a24;--aq:#d8ece7;--sd:#f7f1e6;--ink:#16292e;--mu:#47595d;--ln:#c9d6d5;--g:max(16px,2.4vw,calc((100vw - 1536px)/2));background:#fff;color:var(--ink);font:17px/1.6 "Funnel Sans",system-ui,sans-serif;overflow-x:clip}
 .ahs *,.ahs *::before{box-sizing:border-box;min-width:0}
 .ahs img,.ahs svg{display:block;max-width:100%}
 .ahs h1,.ahs h2,.ahs h3{font-family:"Funnel Display",system-ui,sans-serif;margin:0;line-height:1.06;letter-spacing:-.02em;text-wrap:balance;font-weight:600}
@@ -21,7 +21,7 @@ html{scroll-behavior:smooth}
 .ahs a:hover .ar{transform:translateX(5px)}
 .ahs .cta{display:flex;flex-wrap:wrap;gap:12px}
 .ahs .bt{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:54px;padding:0 26px;background:var(--p);color:#fff;border:1.5px solid var(--p);border-radius:4px;font-weight:600;text-decoration:none;transition:background .2s,color .2s}
-.ahs .bt:hover{background:#0a2f38}
+.ahs .bt:hover{background:#0f4653}
 .ahs .alt{background:none;color:var(--p)}.ahs .alt:hover{background:var(--p);color:#fff}
 .ahs .tl{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:600;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 7px)/100% 1.5px no-repeat;transition:background-size .3s}
 .ahs .tl:hover{background-size:30% 1.5px}
@@ -199,7 +199,7 @@ html{scroll-behavior:smooth}
 
 /* ---- Hero: exactly one screen below the site header (--hd is set in ahs.js).
    Words left, brain right, heartbeat line, then a moving strip of department photos. Nothing overlaps. ---- */
-.ahs .hero{--strip:clamp(112px,21svh,230px);background:radial-gradient(52% 70% at 74% 36%,#1d6470,transparent 72%),#0a2f38;color:#fff;height:calc(100svh - var(--hd,92px));min-height:500px;max-height:1200px;padding-block:0;display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr);grid-template-rows:minmax(0,1fr) auto auto;overflow:hidden}
+.ahs .hero{--strip:clamp(112px,21svh,230px);background:radial-gradient(52% 70% at 74% 36%,#26788a,transparent 72%),#0f4653;color:#fff;height:calc(100svh - var(--hd,92px));min-height:500px;max-height:1200px;padding-block:0;display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr);grid-template-rows:minmax(0,1fr) auto auto;overflow:hidden}
 .ahs .hl{grid-area:1/1;align-self:center;position:relative;z-index:1}
 .ahs .hero h1{font-size:min(6.9vw,15svh,136px);font-weight:700;line-height:.92;letter-spacing:-.04em;color:#fff}
 .ahs .hero h1 span{display:block;white-space:nowrap}
@@ -224,7 +224,7 @@ html{scroll-behavior:smooth}
 .ahs .reel:hover>div,.ahs .reel:focus-within>div{animation-play-state:paused}
 .ahs .reel a{position:relative;flex:none;height:100%;aspect-ratio:3/2;margin-right:6px;overflow:hidden;color:#fff;text-decoration:none}
 .ahs .reel img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.ahs .reel a:hover img{transform:scale(1.06)}
-.ahs .reel span{position:absolute;inset:auto 0 0;padding:30px 14px 10px;font-weight:600;font-size:15px;line-height:1.2;background:linear-gradient(transparent,rgba(6,34,41,.85))}
+.ahs .reel span{position:absolute;inset:auto 0 0;padding:30px 14px 10px;font-weight:600;font-size:15px;line-height:1.2;background:linear-gradient(transparent,rgba(13,66,78,.85))}
 @keyframes reelup{to{transform:translateY(-50%)}}
 
 /* ---- Blood: a slim band ---- */
@@ -236,7 +236,7 @@ html{scroll-behavior:smooth}
 .ahs .fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.2vw,18px)}
 .ahs .fc{position:relative;display:block;height:clamp(300px,25vw,420px);overflow:hidden;background:var(--p);color:#fff;text-decoration:none}
 .ahs .fc::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--r);transform:scaleX(0);transform-origin:0 50%;transition:transform .45s}.ahs .fc:hover::after{transform:none}
-.ahs .fn{position:absolute;z-index:2;inset:auto 0 0;padding:90px 20px 18px;background:linear-gradient(transparent,rgba(6,34,41,.9) 72%);font-weight:600;font-size:17px;line-height:1.3}
+.ahs .fn{position:absolute;z-index:2;inset:auto 0 0;padding:90px 20px 18px;background:linear-gradient(transparent,rgba(13,66,78,.9) 72%);font-weight:600;font-size:17px;line-height:1.3}
 .ahs .fn b{display:block;font:700 clamp(64px,7vw,112px)/.86 "Funnel Display",sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-bottom:8px}
 .ahs .fade img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:fade 13.5s linear infinite}
 .ahs .fade img:first-child{opacity:1}.ahs .fade img:nth-child(2){animation-delay:4.5s}.ahs .fade img:nth-child(3){animation-delay:9s}
@@ -337,11 +337,11 @@ html{scroll-behavior:smooth}
 .ahs .win:hover .track{animation-play-state:paused}
 .ahs .cos li{flex:none;width:clamp(128px,11vw,176px);height:clamp(64px,5.4vw,84px);margin-right:clamp(24px,3vw,48px);display:grid;place-items:center}
 .ahs .cos li img{width:100%;height:100%;object-fit:contain;transition:transform .35s}.ahs .cos li:hover img{transform:scale(1.07)}
-.ahs .cos .dk{padding:10px 14px}.ahs .dk{background:#14213d}
+.ahs .cos .dk{padding:10px 14px}.ahs .dk{background:#23417f}
 .ahs .co{display:grid;place-items:center;background:#fff}.ahs .co img{width:100%;height:100%;object-fit:contain}
 .ahs .spot .co{align-self:flex-start;width:min(100%,250px);height:clamp(96px,9vw,136px);padding:16px 20px;margin:12px 0 auto}
 .ahs .grads .co{width:100%;height:64px;padding:8px 14px 12px;margin-top:auto;position:relative}
-.ahs .grads .dk,.ahs .spot .dk{background:#14213d}
+.ahs .grads .dk,.ahs .spot .dk{background:#23417f}
 .ahs .grads b{padding-bottom:10px}
 /* A definite row, so a tall logo scales down instead of spilling out of its box */
 .ahs .cos li,.ahs .co,.ahs .rec dt{grid-template:minmax(0,1fr)/minmax(0,1fr)}.ahs .cos li img,.ahs .co img,.ahs .rec dt img{min-height:0}
