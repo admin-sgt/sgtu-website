@@ -1,0 +1,93 @@
+---
+/** One programme: what it is, its storyboard of outcomes, its facts on a clapperboard, and the careers as closing credits. */
+import Icon from "@/components/Icon.astro";
+import { scholarshipPolicyUrl } from "@/data/admissions";
+import { live, site } from "@/data/site";
+import Asked from "@/masscomm/Asked.astro";
+import Head from "@/masscomm/Head.astro";
+import { schedule } from "@/masscomm/content";
+import { HOME, PROGRAMMES } from "@/masscomm/pages";
+import { programmePages } from "@/masscomm/programmes";
+import Shell from "@/masscomm/Shell.astro";
+import Strip from "@/masscomm/Strip.astro";
+import Top from "@/masscomm/Top.astro";
+
+export const getStaticPaths = () => programmePages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const trail = [{ label: "Programmes", href: PROGRAMMES }];
+const at = programmePages.indexOf(p);
+const related = [1, 2, 3].map((n) => programmePages[(at + n) % programmePages.length]).map((o) => ({ title: o.title, note: `${o.award}, ${o.duration}`, href: o.path, photo: o.photo }));
+const [first, ...rest] = p.overview;
+const accent = p.title.match(/(Mass Communication|Production Techniques|Production|Animation|Theatre Arts|Generative AI)$/)![0];
+const school = { "@id": `${new URL(HOME, Astro.site).href}#school` };
+const about = [
+  { "@type": "Course", name: p.name, description: first, url: new URL(p.path, Astro.site).href, provider: school, educationalCredentialAwarded: p.award, coursePrerequisites: p.eligibility },
+  { "@type": "FAQPage", mainEntity: p.asks.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+];
+const fee = p.fee.map((f) => `${f.amount} ${f.per}`).join(", ");
+---
+<Shell title={p.level === "short" ? `Certificate in ${p.title}` : p.title} name={p.title} description={`${p.name} at SGT University, Gurugram. Duration: ${p.duration}. Fee: ${fee}. Eligibility, outcomes, careers and how to apply.`} path={p.path} trail={trail} photo={p.photo} about={about}>
+  <Top title={p.title} accent={accent} text={first} trail={trail} photo={{ src: p.photo, alt: p.alt }}>
+    <p class="mi-cta">
+      <a class="mi-cue" href={site.applyUrl}>Apply for this programme <Icon name="arrow-right" size={18} /></a>
+      <a class="mi-link" href="#entry">Fee and eligibility <span aria-hidden="true">→</span></a>
+    </p>
+  </Top>
+
+  <section class="mi-sec mi-white" aria-labelledby="overview-title">
+    <div class="wrap-wide">
+      <Head id="overview-title" title="What it covers." accent="covers." />
+      <div class="mi-cover" data-lists={(p.specialisations ? 1 : 0) + (p.subjects ? 1 : 0)}>
+        <div class="mi-prose">{rest.map((t) => <p>{t}</p>)}</div>
+        {p.specialisations && <div><h3>Specialisations</h3><ul class="mi-reels">{p.specialisations.map((s) => <li>{s}</li>)}</ul></div>}
+        {p.subjects && <div><h3>Subjects</h3><ul class="mi-script">{p.subjects.map((s) => <li>{s}</li>)}</ul></div>}
+      </div>
+    </div>
+  </section>
+
+  <section class="mi-sec mi-paper" aria-labelledby="outcomes-title">
+    <div class="wrap-wide">
+      <Head id="outcomes-title" title="What you will learn." accent="learn." text={p.outcomes[0].text && "Graduates of this program will be able to:"} />
+      <ol class="mi-board" data-count={p.outcomes.length} data-plain={!p.outcomes[0].text || undefined}>{p.outcomes.map((o) => <li><h3>{o.title}</h3>{o.text && <p>{o.text}</p>}</li>)}</ol>
+    </div>
+  </section>
+
+  <section class="mi-sec mi-white" id="entry" aria-labelledby="entry-title">
+    <div class="wrap-wide">
+      <Head id="entry-title" title="Fee, eligibility and how to apply." accent="how to apply." />
+      <div class="mi-entry">
+        <div class="mi-slate">
+          <span class="mi-stick" aria-hidden="true"></span>
+          <dl>
+            <div class="mi-wide"><dt>Programme</dt><dd>{p.name}</dd></div>
+            <div><dt>Duration</dt><dd>{p.duration}{p.terms && <small>{p.terms}</small>}</dd></div>
+            <div><dt>Mode</dt><dd>Full time<small>In person</small></dd></div>
+            {p.fee.map((f) => <div class={p.fee.length === 1 ? "mi-wide" : undefined}><dt>Fee {f.per}</dt><dd class="mi-big">{f.amount}</dd></div>)}
+            <div class="mi-wide"><dt>Eligibility</dt><dd class="mi-text">{p.eligibility}</dd></div>
+            {p.scholarship && <div class="mi-wide"><dt>Scholarship</dt><dd class="mi-text">{p.scholarship}</dd></div>}
+          </dl>
+        </div>
+        <div class="mi-how">
+          <h3>How to apply</h3>
+          <ol>{schedule.map((s) => <li><span>{s.scene}</span><small>{s.where}</small></li>)}</ol>
+          <p>Prefer to come in person? Enquire at the Admission Cell, SGT University.</p>
+          <ul class="mi-papers">
+            <li><a class="mi-link" href="/admissions">Admissions and scholarships <span aria-hidden="true">→</span></a></li>
+            <li><a class="mi-link" href={live("/assets/docs/fees/mass-communication.pdf")}>Fees (PDF) <Icon name="download" size={18} /></a></li>
+            {p.scholarship && <li><a class="mi-link" href={scholarshipPolicyUrl}>Scholarship policy (PDF) <Icon name="download" size={18} /></a></li>}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mi-sec mi-ink mi-credits" aria-labelledby="careers-title">
+    <div class="wrap-wide">
+      <h2 id="careers-title">You, in the <em>role of</em></h2>
+      <ul data-many={p.careers.length > 12 || undefined}>{p.careers.map((c) => <li>{c}</li>)}</ul>
+    </div>
+  </section>
+
+  <Asked items={p.asks} />
+  <Strip title="More programmes." accent="programmes." items={related} all={{ label: "All programmes", href: PROGRAMMES }} />
+</Shell>

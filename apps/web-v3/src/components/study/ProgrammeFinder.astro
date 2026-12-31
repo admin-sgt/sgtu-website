@@ -10,7 +10,7 @@
  * the filters instead of reloading the page.
  */
 import Icon from "@/components/Icon.astro";
-import { clusters, faculties, live, site } from "@/data/site";
+import { clusters, faculties, live, programmeUrl, site } from "@/data/site";
 import { levels, programmes, type LevelId } from "@/data/programmes";
 import { searchText } from "@/scripts/programme-search";
 
@@ -123,7 +123,7 @@ const plural = (n: number) => `${n} programme${n === 1 ? "" : "s"}`;
                 const extra = [facultyBySlug[p.school].name, level.label, ...(p.specialisations ?? []), ...(p.tags ?? [])];
                 return (
                   <li class="pf-row" data-level={p.level} data-area={g.cluster} data-school={p.school} data-search={searchText({ degree: p.degree, subject: p.subject, name: p.name, extra })}>
-                    <a href={live(p.href)} title={p.name}>
+                    <a href={programmeUrl(p.href)} title={p.name}>
                       <span class="pf-degree" data-hue={level.hue}>{p.degree}</span>
                       <span class="pf-main">
                         <span class="pf-subject">{p.subject}</span>

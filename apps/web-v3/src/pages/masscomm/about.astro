@@ -1,0 +1,71 @@
+---
+/** About the school: what it is, its vision and mission, its studios, and all its teachers. */
+import { Picture } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import { aboutAi, labs } from "@/masscomm/content";
+import Faces from "@/masscomm/Faces.astro";
+import Head from "@/masscomm/Head.astro";
+import { ABOUT, DEAN, HOME, PROGRAMMES } from "@/masscomm/pages";
+import Shell from "@/masscomm/Shell.astro";
+import { team } from "@/masscomm/team";
+import Top from "@/masscomm/Top.astro";
+import anchor from "@/media/masscomm/anchor-green-screen.jpg";
+import audio from "@/media/masscomm/audio-console.jpg";
+import deanPhoto from "@/media/masscomm/dean.png";
+import drone from "@/media/masscomm/inner/drone-controls.webp";
+import bay from "@/media/masscomm/inner/editing-bay.jpg";
+import museum from "@/media/masscomm/inner/media-museum.jpg";
+import mentors from "@/media/masscomm/inner/mentors.webp";
+import photoLab from "@/media/masscomm/inner/photo-editing.jpg";
+import reading from "@/media/masscomm/inner/students-reading.webp";
+/** In the order of `labs`. */
+const rooms = [
+  { src: drone, alt: "Hands on the remote control of a drone, its camera picture on the screen" },
+  { src: anchor, alt: "A student presenting in front of the green screen" },
+  { src: museum, alt: "Historic cameras and photographs of film legends in the Media Museum" },
+  { src: bay, alt: "A student editing at a computer" },
+  { src: photoLab, alt: "A camera beside a computer in the photo editing lab" },
+  { src: audio, alt: "Two students at the console of the control room" },
+].map((r, i) => ({ ...r, name: labs[i] }));
+const people = [{ name: "Dr. Shammi Nagpal", role: "Dean", photo: deanPhoto, href: DEAN }, ...team];
+---
+<Shell title="About and teachers" name="About and teachers" description="About the School of Emerging Media, Communication & Film Studies at SGT University, Gurugram: its vision and mission, its studios and labs, and all its teachers." path={ABOUT} photo={reading}>
+  <Top title="About the school" accent="school" text="Welcome to the School of Emerging Media, Communication and Film Studies (SMCF), located in Gurugram." photo={{ src: reading, alt: "Students of the school reading newspapers on the campus steps" }}>
+    <p class="mi-cta"><a class="mi-cue" href="#teachers">Meet the teachers <Icon name="arrow-down" size={18} /></a><a class="mi-link" href={PROGRAMMES}>All programmes <span aria-hidden="true">→</span></a></p>
+  </Top>
+  <section class="mi-sec mi-white" aria-labelledby="doing-title">
+    <div class="wrap-wide">
+      <Head id="doing-title" title="Learning by doing." accent="doing." />
+      <div class="mi-prose mi-two">
+        <p>At SMCF, we take pride in offering an excellent curriculum that combines learning by doing through Project Based Learning (PBL), creativity, technology and industry engagement to prepare our students for the dynamic and ever-evolving media industry.</p>
+        <p>One of the key strengths of SMCF is its strong industry connect. We have established collaborations with leading media organizations, which provide students with exposure to the latest industry trends, insights, and networking opportunities.</p>
+        <p>Our students have the chance to interact with content creators, media professionals, and experts through guest lectures, workshops, seminars and industry visits giving them valuable insights into the real-world media landscape.</p>
+        <p>{aboutAi}</p>
+      </div>
+      <p class="mi-cta"><a class="mi-link" href={`${HOME}#industry`}>Industry Advisory Board and visits <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+  <section class="mi-sec mi-ink" aria-label="Vision and mission">
+    <div class="wrap-wide mi-aim">
+      <div class="mi-frame"><Picture src={mentors} alt="Teachers and students looking at footage together" formats={["avif", "webp"]} widths={[480, 800, 1200, 1500]} sizes="(min-width: 64rem) 45vw, 92vw" loading="lazy" /></div>
+      <div>
+        <h2>Vision</h2>
+        <p>To become a center of excellence in media and communication education by nurturing creative, ethical, and future-ready media professionals. We aspire to lead in the fields of journalism, digital media, advertising, and public relations through innovative pedagogy, cutting-edge technology, and global exposure. Our vision is to shape influential storytellers and communication leaders who drive meaningful change in society and the media landscape.</p>
+        <h2>Mission</h2>
+        <p>To provide industry-relevant education by blending academic curriculum with hands-on media training. We aim to enhance critical thinking, creativity, and ethical responsibility while encouraging interdisciplinary learning, research, and innovation. By building strong industry collaborations, offering real-world exposure, and promoting media literacy, our mission is to equip students with the skills, confidence, and cultural sensitivity required to excel in dynamic global communication environments.</p>
+      </div>
+    </div>
+  </section>
+  <section class="mi-sec mi-paper" id="labs" aria-labelledby="labs-title">
+    <div class="wrap-wide">
+      <Head id="labs-title" title="Our labs and studios." accent="studios." />
+      <ul class="mi-rooms">{rooms.map((r) => <li><Picture src={r.src} alt={r.alt} formats={["avif", "webp"]} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 31vw, (min-width: 40rem) 46vw, 92vw" loading="lazy" /><h3>{r.name}</h3></li>)}</ul>
+    </div>
+  </section>
+  <section class="mi-sec mi-white" id="teachers" aria-labelledby="teachers-title">
+    <div class="wrap-wide">
+      <Head id="teachers-title" title="Meet your teachers." accent="teachers." text="Open a name for what each of them teaches and researches." />
+      <Faces people={people} />
+    </div>
+  </section>
+</Shell>
