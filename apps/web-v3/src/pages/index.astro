@@ -14,7 +14,7 @@ import VideoHero from "@/components/VideoHero.astro";
 import Guests from "@/components/Guests.astro";
 import Voices from "@/components/Voices.astro";
 import Icon from "@/components/Icon.astro";
-import Search from "@/components/home-final/Search.astro";
+import Find from "@/components/home-final/Find.astro";
 import { recruiters } from "@/data/recruiters";
 import { impact, live, site } from "@/data/site";
 import { storySections } from "@/data/menu";
@@ -22,11 +22,9 @@ import {
   approvals, blogs, blogsUrl, centres, included, internationalUrl, partnerCount, partnerCountries, placementsUrl, press, pressUrl,
   prospectusUrl, recognitionUrl, researchStories,
 } from "@/data/home";
-import { families, levelRows } from "@/components/home-final/content";
 import partnersMap from "@/components/home-final/partners-map.svg";
 import s from "@/components/home-final/home.module.css";
 
-import studyPhoto from "@/media/students-walking.jpg";
 import aerial from "@/media/campus-aerial.jpg";
 import gate from "@/media/campus-aerial-gate.jpg";
 import quad from "@/media/campus-quad.jpg";
@@ -137,7 +135,6 @@ const [newsLead, ...latest] = [...news.cards.slice(0, 3), ...events.cards.slice(
 /** The page's sections, for the sticky nav. */
 const sections = [
   { label: "Study", href: "#study" },
-  { label: "Faculties", href: "#faculties" },
   { label: "Research", href: "#research" },
   { label: "Careers", href: "#careers" },
   { label: "Campus life", href: "#life" },
@@ -149,7 +146,6 @@ const widths = (src: ImageMetadata, max = 1600) => {
   const top = Math.min(src.width, max);
   return [...[480, 800, 1200].filter((w) => w < top), top];
 };
-const allFaculties = families.flatMap((f) => f.list);
 ---
 
 <Base>
@@ -209,7 +205,7 @@ const allFaculties = families.flatMap((f) => f.list);
     </ul>
   </section>
 
-  <!-- ── 4. Section nav ──────────────────────────────────────────── -->
+  <!-- ── 4. Section nav: fixed, slides in after the hero ──────────────────────────────────────────── -->
   <nav class={s.nav} aria-label="On this page">
     <div class:list={["wrap-wide", s.navInner]}>
       <a class={s.navHome} href="#hero-title">SGT University</a>
@@ -221,73 +217,7 @@ const allFaculties = families.flatMap((f) => f.list);
   </nav>
 
   <!-- ── 5. Search and study ─────────────────────────────────────── -->
-  <Search />
-
-  <section id="study" class:list={[s.band, s.study]} aria-labelledby="study-title">
-    <div class:list={["wrap-wide", s.studyGrid]}>
-      <div>
-        <h2 id="study-title" class={s.h2}>What you can <strong>study</strong></h2>
-        <table class={s.levels}>
-          <thead>
-            <tr><th scope="col">Level</th><th scope="col">When you start</th><th scope="col">Awards include</th><th scope="col">Programmes</th></tr>
-          </thead>
-          <tbody>
-            {levelRows.map((l) => (
-              <tr>
-                <th scope="row"><a href={l.href}>{l.label}<span aria-hidden="true"> →</span></a></th>
-                <td>{l.entry}</td>
-                <td>{l.awards.join(", ")}</td>
-                <td>{l.count}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p class={s.actions}>
-          <a class={s.btn} href="/study">All programmes<span aria-hidden="true"> →</span></a>
-          <a class={s.more} href={prospectusUrl}>Prospectus<span aria-hidden="true"> →</span></a>
-        </p>
-      </div>
-      <Image class={s.studyPhoto} src={studyPhoto} alt="Students walking across the campus" widths={widths(studyPhoto)} sizes="(min-width: 64rem) 38vw, 100vw" />
-    </div>
-  </section>
-
-  <!-- ── 6. Faculties ────────────────────────────────────────────── -->
-  <section id="faculties" class={s.band} aria-labelledby="faculties-title">
-    <div class="wrap-wide">
-      <div class={s.head}>
-        <h2 id="faculties-title" class={s.h2}>Multiple disciplines, <strong>infinite</strong> possibilities.</h2>
-        <p>Four families of study, from the hospital wards to the film studio. Pick the one that fits you.</p>
-      </div>
-      <div class={s.fac} data-fac>
-        <figure class={s.facPhoto} style={`--accent: ${allFaculties[0].accent}`}>
-          {allFaculties.map((f, i) => (
-            <Image src={f.photo.src} alt="" widths={widths(f.photo.src)} sizes="(min-width: 64rem) 56vw, 1px" data-slug={f.slug} data-on={i === 0 ? "" : undefined} loading={i === 0 ? "eager" : "lazy"} />
-          ))}
-          <figcaption aria-live="polite">
-            <span data-fac-family>{allFaculties[0].family}</span>
-            <strong data-fac-name>{allFaculties[0].name}</strong>
-          </figcaption>
-        </figure>
-        <div class={s.facGroups}>
-          {families.map((fam) => (
-            <section class={s.facGroup} data-family={fam.id} style={`--accent: ${fam.accent}`} aria-labelledby={`fam-${fam.id}`}>
-              <Image class={s.facGroupPhoto} src={fam.photo.src} alt={fam.photo.alt} widths={widths(fam.photo.src, 800)} sizes="(min-width: 64rem) 1px, (min-width: 40rem) 50vw, 100vw" />
-              <h3 id={`fam-${fam.id}`}>{fam.label}</h3>
-              <ul>
-                {fam.list.map((f) => (
-                  <li>
-                    <a href={f.href} data-slug={f.slug} data-name={f.name} data-fam={f.family} data-accent={f.accent} data-on={f.slug === allFaculties[0].slug ? "" : undefined}>
-                      {f.name} <span aria-hidden="true">→</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
+  <Find />
 
   <!-- ── 7. Research ─────────────────────────────────────────────── -->
   <section id="research" class:list={[s.band, s.research]} aria-labelledby="research-title">
