@@ -1,0 +1,114 @@
+---
+/** One news story: its headline beside the photograph, shown whole, then the text, any further photographs, and four other stories. */
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import SchoolSeo from "@/components/SchoolSeo.astro";
+import { short, type Dated } from "@/data/stories";
+import campus from "@/media/engineering/robotics-lab.jpg";
+import { departments, type DeptKey } from "./content";
+import { deptUrl, home, newsUrl } from "./links";
+import More from "./parts/More.astro";
+import Shell from "./Shell.astro";
+import { news } from "./stories";
+
+type Props = { story: Dated };
+const { story: s } = Astro.props;
+const crumbs = [{ label: "Engineering & Technology", href: home }, { label: "News and events", href: newsUrl }];
+
+/** The department the story names first gives the page its colours and a link. The open house was the whole school's. */
+const words = [s.title, s.summary, ...s.text.map((b) => (typeof b === "string" ? b : ""))].join(" ");
+const named = s.slug.startsWith("open-house") ? undefined : words.match(/\b(Civil|civil|Mechanical|Computer Science|CSE|VLSI)\b/)?.[1]?.toLowerCase();
+const key = named && ({ civil: "civil", mechanical: "mech", "computer science": "cse", cse: "cse", vlsi: "ece" } as Record<string, DeptKey>)[named];
+const dept = departments.find((d) => d.key === key);
+
+const ratio = (p: ImageMetadata) => p.width / p.height;
+const main = s.photo, gallery = s.gallery ?? [];
+/** One more photograph stands beside the text; several make a row of equal height below it, none cropped or much enlarged. */
+const beside = gallery.length === 1 ? gallery[0] : undefined, row = gallery.length > 1 ? gallery : [];
+const rowHeight = Math.round(Math.min(560, ...row.map((g) => g.src.height * 1.2)));
+const rowWidth = Math.round(row.reduce((w, g) => w + rowHeight * ratio(g.src), 0)) + 12 * (row.length - 1);
+
+/** The nearest in time on the same topic, starting with one that has a photograph. */
+const away = (x: Dated) => Math.abs(Date.parse(x.date) - Date.parse(s.date));
+const same = news.filter((n) => n.topic === s.topic), near = same.filter((n) => n.slug !== s.slug).sort((a, b) => away(a) - away(b)).slice(0, 5);
+const first = near.find((n) => n.photo && !n.photo.poster && n.photo.src.width >= 900) ?? near[0]!;
+const others = near.filter((n) => n !== first).slice(0, 3);
+
+const about = [{ "@type": "NewsArticle", url: new URL(s.href, Astro.site).href, headline: s.title, datePublished: s.date, description: short(s.summary), articleSection: s.topic, inLanguage: "en-IN" }];
+const F = ["avif", "webp"] as ("avif" | "webp")[];
+---
+<Shell title={`${s.title}, School of Engineering & Technology`} description={short(s.summary)} path={s.href} within="news" article>
+  <SchoolSeo slot="head" school={{ name: "School of Engineering & Technology", path: home }} path={s.href} name={s.title} crumbs={crumbs} photo={main?.src ?? campus} alt={main?.alt ?? "Students programming an industrial robot arm in the Robotics Lab"} nodes={about} />
+  <article class={`g-${key || "school"}`}>
+    <header class:list={["st-head", { plain: !main, wide: main && ratio(main.src) > 1.9 }]} data-aia-avoid>
+      <div class="st-words">
+        <nav aria-label="Breadcrumb"><ol>{crumbs.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ol></nav>
+        <h1>{s.title}</h1>
+        <p class="st-lede">{s.summary}</p>
+        <p class="st-when"><time datetime={s.date}>{s.when}</time><span>{s.topic}</span></p>
+      </div>
+      {main && (
+        <figure style={`--w:${main.src.width}px;--ratio:${ratio(main.src)}`}>
+          <Picture src={main.src} alt={main.alt} formats={F} widths={[640, 1000, 1500, main.src.width].filter((w, i, a) => w <= main.src.width && a.indexOf(w) === i)} sizes="(min-width: 861px) 60vw, 100vw" quality={80} loading="eager" fetchpriority="high" />
+          {main.poster && <figcaption><a href={main.src.src}>Open the poster full size</a></figcaption>}
+        </figure>
+      )}
+    </header>
+
+    <div class="band st-body">
+      <div class="prose">{s.text.map((b) => (typeof b === "string" ? <p>{b}</p> : "h" in b ? <h2>{b.h}</h2> : <ul class:list={{ short: b.ul.length > 3 && b.ul.every((t) => t.length < 40) }}>{b.ul.map((t) => <li>{t}</li>)}</ul>))}</div>
+      <aside aria-label="Related pages">
+        {beside && <figure style={`max-width:${Math.round(beside.src.width * 1.2)}px`}><Picture src={beside.src} alt={beside.alt} formats={F} widths={[480, 900]} sizes="(min-width: 861px) 40vw, 100vw" quality={80} /></figure>}
+        <ul>
+          {dept && <li><a href={deptUrl(dept.key)}><span>Department</span><b>{dept.name}</b></a></li>}
+          <li><a href={`${newsUrl}?topic=${s.topic.toLowerCase().replaceAll(" ", "-")}`}><span>All {same.length} stories in</span><b>{s.topic}</b></a></li>
+        </ul>
+      </aside>
+      {row.length > 0 && <div class="st-row" style={`max-width:${rowWidth}px`}>{row.map((g) => <figure style={`--ratio:${ratio(g.src)}`}><Picture src={g.src} alt={g.alt} formats={F} widths={[480, 900]} sizes="(min-width: 861px) 45vw, 100vw" quality={80} /></figure>)}</div>}
+    </div>
+
+    <nav class="band on-tint" aria-labelledby="next-h">
+      <header><h2 id="next-h">More news</h2><a href={newsUrl}>All news and events</a></header>
+      <div class="st-next">
+        <a class="st-first" href={first.href}>
+          {first.photo && <Picture src={first.photo.src} alt="" formats={F} widths={[480, 900]} sizes="(min-width: 861px) 32vw, 100vw" class:list={{ poster: first.photo.poster }} />}
+          <span class="st-in"><time datetime={first.date}>{first.when}</time><b>{first.title}</b><span class="st-sum">{first.summary}</span></span>
+        </a>
+        <ul>{others.map((o) => <li><a href={o.href}>{o.photo && <Picture src={o.photo.src} alt="" formats={F} widths={[200, 400]} sizes="180px" class:list={{ poster: o.photo.poster }} />}<span class="st-in"><time datetime={o.date}>{o.when}</time><b>{o.title}</b></span></a></li>)}</ul>
+      </div>
+    </nav>
+  </article>
+  <More />
+</Shell>
+
+<style>
+  .st-head { display: grid; grid-template-columns: 5fr 7fr; align-items: center; background: var(--ground); color: #fff; } .wide { grid-template-columns: 4fr 8fr; }
+  .st-words { padding: clamp(28px, 3vw, 52px) clamp(24px, 3vw, 56px) clamp(30px, 3.2vw, 56px) var(--g); }
+  ol { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 16px; font-weight: 600; } ol li { display: flex; align-items: center; gap: 12px; } ol li + li::before { content: ""; width: 7px; height: 7px; border: solid; border-width: 2px 2px 0 0; transform: rotate(45deg); opacity: .7; }
+  ol a { padding: 6px 0; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  h1 { margin: 14px 0 0; font-size: clamp(38px, 4vw, 70px); font-weight: 750; font-stretch: 70%; line-height: .96; letter-spacing: -.01em; text-wrap: balance; }
+  .st-lede { max-width: 44ch; margin-top: 18px; font-size: clamp(18px, 1.35vw, 22px); line-height: 1.42; }
+  .st-when { display: flex; flex-wrap: wrap; gap: 2px 28px; margin-top: 22px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / .35); font-size: 17px; font-weight: 650; }
+  .st-head figure { justify-self: end; width: min(100%, var(--w) * 1.2, max(420px, var(--room)) * var(--ratio)); }
+  .st-head figure :global(img) { width: 100%; height: auto; } .st-head figcaption { padding: 10px 0 12px; } figcaption a { text-underline-offset: 5px; }
+  .plain { grid-template-columns: 1fr; } .plain h1 { font-size: clamp(42px, 5.2vw, 92px); }
+
+  .st-body { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 3vw, 52px) clamp(32px, 6vw, 110px); align-items: start; }
+  .prose { font-size: 19px; line-height: 1.58; max-width: 64ch; } .prose > p:first-child { font-size: clamp(20px, 1.5vw, 24px); font-weight: 500; line-height: 1.45; } .prose h2 { margin-top: 12px; font-size: 32px; color: var(--head); }
+  .prose li { position: relative; padding: 7px 0 7px 26px; } .prose li::before { content: ""; position: absolute; left: 0; top: 20px; width: 14px; height: 3px; background: var(--head); }
+  .prose .short { columns: 2 240px; column-gap: 32px; } .prose .short li { break-inside: avoid; }
+  aside { display: grid; gap: 22px; } aside figure :global(img) { width: 100%; height: auto; }
+  aside a { display: grid; padding: 14px 18px 15px; background: var(--tint); border-left: 5px solid var(--head); text-decoration: none; transition: background-color .2s, color .2s; } aside li + li { margin-top: 8px; } aside span { font-size: 16px; } aside b { font-size: 21px; font-weight: 700; font-stretch: 88%; line-height: 1.2; } aside a:hover { background: var(--head); color: #fff; }
+  .st-row { grid-column: 1 / -1; display: flex; gap: 12px; width: 100%; } .st-row figure { flex: var(--ratio) 1 0; } .st-row :global(img) { width: 100%; height: auto; aspect-ratio: var(--ratio); }
+
+  .st-next { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(28px, 4vw, 72px); } .st-next a { text-decoration: none; } .st-in, .st-in b, .st-in time, .st-sum { display: block; } .st-in time { font-size: 16px; color: var(--soft); } .st-next a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .st-first { display: grid; grid-template-columns: 1.25fr 1fr; background: #fff; } .st-first :global(img) { width: 100%; height: 100%; min-height: 290px; object-fit: cover; } .st-first .st-in { align-self: center; padding: 22px 24px; } .st-first b { margin-top: 4px; font-size: 27px; font-weight: 750; font-stretch: 78%; line-height: 1.08; } .st-sum { margin-top: 10px; font-size: 17px; line-height: 1.42; }
+  .st-next ul { display: grid; align-content: space-between; gap: 12px; } .st-next li a { display: grid; grid-template-columns: 136px 1fr; gap: 18px; align-items: center; } .st-next li :global(img) { width: 136px; height: 90px; object-fit: cover; } .st-next li b { margin-top: 2px; font-size: 20px; font-weight: 700; font-stretch: 86%; line-height: 1.16; } .st-next li .st-in:only-child { grid-column: 1 / -1; }
+  .st-next :global(img.poster), .st-next li :global(img.poster) { object-fit: contain; background: #fff; }
+  @media (max-width: 1100px) { .st-next { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) {
+    .st-head, .st-body { grid-template-columns: minmax(0, 1fr); } .st-words { padding: 22px var(--g) 26px; } h1, .plain h1 { font-size: clamp(38px, 10.6vw, 64px); } .st-head figure { justify-self: stretch; width: 100%; } .st-head figcaption { padding-inline: var(--g); }
+    .prose { font-size: 18px; } .st-row { order: 1; flex-direction: column; } aside:has(~ .st-row) { order: 2; } .st-row figure { flex: none; }
+  }
+  @media (max-width: 560px) { .st-first { grid-template-columns: 1fr; } .st-first :global(img) { height: auto; min-height: 0; aspect-ratio: 16 / 10; } .st-next li a { grid-template-columns: 112px 1fr; gap: 14px; } .st-next li :global(img) { width: 112px; height: 80px; } }
+</style>

@@ -1,0 +1,40 @@
+---
+/** Study and work abroad: what the Office of International Relations does, and the partner universities. Facts in engineering/international.ts. */
+import { Picture } from "astro:assets";
+import Page from "@/engineering/Page.astro";
+import World from "@/engineering/World.astro";
+import { exchange, forEngineers, office, partners } from "@/engineering/international";
+import { pages } from "@/engineering/links";
+const [head, ...rest] = office.photos;
+const F = ["avif", "webp"] as ("avif" | "webp")[];
+const known = partners.filter((p) => p.stated);
+---
+<Page path={pages.international} name="International" lede={office.intro} description="Student and faculty exchange, immersion programmes and the eight partner universities of SGT University, Gurugram, for students of Engineering & Technology." photo={head!.src} alt={head!.alt}>
+  <section class="band go" aria-labelledby="go-h">
+    <div><h2 id="go-h">Studying abroad while you are at SGT</h2><div class="prose"><p>{exchange.students.text}</p><p>{exchange.students.cost}</p><p>{exchange.faculty}</p></div></div>
+    <div><h2>What the office does</h2><ul class="does">{office.does.map((d) => <li>{d}</li>)}</ul><p class="who">{office.leaders.map((l) => <span><b>{l.name}</b>{l.role}</span>)}</p></div>
+  </section>
+
+  <section class="band on-coal" aria-labelledby="eng-h">
+    <h2 id="eng-h">For engineering students</h2>
+    <div class="items">
+      {forEngineers.map((e) => <article>{e.photo && <Picture src={e.photo.src} alt={e.photo.alt} formats={F} widths={[480, 900]} sizes="(min-width: 861px) 40vw, 100vw" loading="lazy" />}<div><time>{e.when}</time><h3>{e.title}</h3><p class="place">{e.place}</p><p>{e.text}</p></div></article>)}
+    </div>
+  </section>
+
+  <World here />
+
+  <section class="band on-paper" aria-labelledby="ex-h">
+    <h2 id="ex-h">Lately, with partners</h2>
+    <div class="lately"><ul>{known.map((p) => <li><b>{p.name}</b><span>{p.stated}</span></li>)}</ul>{rest.slice(0, 1).map((p) => <Picture src={p.src} alt={p.alt} formats={F} widths={[480, 900]} sizes="(min-width: 861px) 40vw, 100vw" loading="lazy" />)}</div>
+  </section>
+</Page>
+
+<style>
+  .go { display: grid; grid-template-columns: 1fr 1fr; gap: 36px clamp(32px, 5vw, 96px); } .go h2 { margin-bottom: 20px; }
+  .does li { padding: 12px 0; border-top: 1px solid var(--rule); font-size: 18px; line-height: 1.4; } .who { display: flex; flex-wrap: wrap; gap: 10px 36px; margin-top: 20px; } .who b { display: block; font-size: 19px; }
+  .items { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px clamp(24px, 3.4vw, 60px); } article { border-top: 1px solid rgb(255 255 255 / .28); padding-top: 18px; } article:has(:global(img)) { grid-column: 1; grid-row: 1 / 3; } article :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 14px; }
+  article h3 { margin: 4px 0; font-size: 26px; } article p { color: #d4d8de; } article .place { color: #fff; font-weight: 600; margin-bottom: 6px; } time { color: #c3c9d1; font-size: 16px; }
+  .lately { display: grid; grid-template-columns: 1fr 1fr; gap: 28px clamp(32px, 5vw, 96px); align-items: start; } .lately li { padding: 14px 0; border-top: 1px solid var(--rule); font-size: 17.5px; line-height: 1.45; } .lately b { display: block; font-size: 21px; font-weight: 700; font-stretch: 88%; } .lately :global(img) { width: 100%; height: auto; }
+  @media (max-width: 860px) { .go, .items, .lately { grid-template-columns: 1fr; } article:has(:global(img)) { grid-row: auto; } }
+</style>

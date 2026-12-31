@@ -1,0 +1,42 @@
+---
+/** The alumni the placement office names, with a search over name, course, year and employer. Without script the whole list shows. */
+import { alumni } from "../placements";
+---
+<div class="alumni" data-alumni>
+  <div class="find" hidden>
+    <label for="alumni-q">Search by name, course or employer</label>
+    <input id="alumni-q" type="search" autocomplete="off" placeholder="For example: Mechanical" />
+    <p role="status">{alumni.length} alumni</p>
+  </div>
+  <ul>{alumni.map(([name, course, batch, employer]) => <li><b>{name}</b><span>{[course, batch].filter(Boolean).join(", ")}</span><strong>{employer.replace("- ", "-")}</strong></li>)}</ul>
+  <button type="button" class="ebtn is-inkline" hidden>Show all {alumni.length}</button>
+</div>
+
+<script>
+  const box = document.querySelector<HTMLElement>("[data-alumni]");
+  if (box) {
+    const find = box.querySelector<HTMLElement>(".find")!, input = box.querySelector("input")!, count = box.querySelector("[role=status]")!, more = box.querySelector("button")!;
+    const rows = [...box.querySelectorAll("li")], text = rows.map((r) => (r.textContent ?? "").toLowerCase().replace(/\./g, ""));
+    find.hidden = more.hidden = false;
+    box.classList.add("short");
+    more.addEventListener("click", () => box.classList.remove("short"));
+    input.addEventListener("input", () => {
+      const words = input.value.toLowerCase().replace(/\./g, "").split(/\s+/).filter(Boolean);
+      let n = 0;
+      rows.forEach((r, i) => { const hit = words.every((w) => text[i]!.includes(w)); r.hidden = !hit; if (hit) n++; });
+      box.classList.toggle("searching", words.length > 0);
+      count.textContent = n ? `${n} alumni` : "Nobody in this list matches. Try a shorter word.";
+    });
+  }
+</script>
+
+<style>
+  .find { display: grid; grid-template-columns: auto minmax(0, 420px) auto; gap: 8px 18px; align-items: center; justify-content: start; margin-bottom: 22px; } .find[hidden], button[hidden] { display: none !important; }
+  label { font-weight: 650; font-size: 18px; } input { height: 52px; width: 100%; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 0; background: #fff; font-size: 18px; } input::placeholder { color: #5c6470; }
+  ul { columns: 3; column-gap: clamp(24px, 3vw, 56px); }
+  li { break-inside: avoid; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: center; padding: 8px 0 9px; border-top: 1px solid var(--rule); line-height: 1.28; } li[hidden] { display: none; }
+  li b { font-size: 18px; font-weight: 700; font-stretch: 92%; } li span { grid-row: 2; font-size: 16px; color: var(--soft); } li strong { grid-area: 1 / 2 / span 2; font-size: 17px; font-weight: 600; color: var(--head); }
+  .alumni button.ebtn { display: none; margin-top: 18px; }
+  @media (max-width: 1250px) { ul { columns: 2; } }
+  @media (max-width: 760px) { .find { grid-template-columns: 1fr; } ul { columns: 1; } .short:not(.searching) li:nth-child(n + 11) { display: none; } .alumni.short:not(.searching) button.ebtn { display: flex; width: 100%; } }
+</style>
