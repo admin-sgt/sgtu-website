@@ -32,6 +32,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.resolve(HERE, '../../apps/web-v3');
 const SCHOOLS_DIR = path.join(WEB, 'src/data/schools');
 const ENV_FILE = path.join(WEB, '.env');
+const MEDIA = path.join(WEB, 'src/media/schools');
+/** Between a picture's source and its size in KB, in the file's caption. src/lib/cms.ts in web-v3 reads both. */
+const SIZE = ' | ';
 const TOKEN_NAME = 'website-v3-build';
 const LIVE = 'https://sgtuniversity.ac.in';
 const MIME = {
@@ -40,8 +43,165 @@ const MIME = {
 };
 const NOT_SCHOOLS = new Set(['index', 'types', 'format']);
 
-const only = process.argv.slice(2);
+/** The words and pictures of every page and programme, noted by a build of web-v3 (see seedPageTexts). */
+const PAGE_TEXT = path.join(HERE, 'page-text.json');
+
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+/** --reset: page texts go back to what the site's files say. Without it, what editors changed there stays. */
+const reset = process.argv.includes('--reset');
 const stats = { uploaded: 0, reused: 0, missing: 0, created: 0, updated: 0, failed: 0 };
+
+/** A school's teachers: how its list leads to the profile in team.json. */
+const nameOf = (href) => href?.split('/').pop().replace(/\.html$/, '');
+const TEAMS = {
+  design: (p, all) => all.find((d) => d.name === p.name),
+  business: (p, all) => all.find((d) => d.slug === nameOf(p.href)),
+  pharmacy: (p, all) => all.find((d) => d.slug === nameOf(p.href)),
+  ayurveda: (p, all) => all.find((d) => d.slug === (nameOf(p.href) === 'dr.swati' ? 'dr-swati-chauhan' : nameOf(p.href).toLowerCase())),
+  medicine: (p, all) => all.find((d) => d.id === p.id),
+  naturopathy: (p, all) => all.find((d) => d.slug === p.slug),
+};
+const facultyOf = (s) => s.sections.find((b) => b.kind === 'people' && ['people', 'faculty'].includes(b.id));
+
+async function seedPeople(app, school, documentId) {
+  const details = school.slug === 'naturopathy' ? (await source('naturopathy/team.ts')).saved : json(`${school.slug}/team.json`);
+  const text = (v) => (Array.isArray(v) ? v.join('\n') : v) || null;
+  let order = 0;
+  for (const p of facultyOf(school).people) {
+    const d = TEAMS[school.slug](p, details), slug = (d?.slug ?? d?.id ?? nameOf(p.href) ?? p.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '')).toLowerCase();
+    const own = path.join(MEDIA, `medicine/faculty/${p.id}.webp`);
+    const photo = p.photo ?? (school.slug === 'medicine' && fs.existsSync(own) ? { src: { src: own, file: true }, alt: '' } : null);
+    await upsert(app, 'api::person.person', { slug, school: { documentId } }, {
+      slug, name: p.name, designation: p.role, department: p.area ?? null, order: ++order, school: documentId, legacyUrl: p.href ?? '',
+      photo: photo && (await upload(app, photo.src, photo.alt)),
+      qualification: text(d?.qualification), experience: text(d?.experience), email: text(d?.email), publications: text(d?.publications), conferences: text(d?.conferences),
+      registration: text(d?.registration), awardCount: text(d?.awardCount), awards: text(d?.awards), teaching: text(d?.teaching), research: text(d?.research),
+      bio: d?.bio?.join('\n\n') || null,
+    });
+  }
+  console.log(`  ${school.slug}: ${order} people`);
+}
+
+/* ---------- news and events ---------- */
+
+const json = (file) => JSON.parse(fs.readFileSync(path.join(WEB, 'src', file), 'utf8'));
+const source = (file) => import(pathToFileURL(path.join(WEB, 'src', file)).href);
+const kept = (file) => ({ src: path.join(MEDIA, file), file: true });
+const lastPart = (href) => decodeURIComponent(href.split('/').pop()).replace(/\.html$/, '');
+const newsBlock = (s) => s.sections.find((b) => b.kind === 'news');
+/** A line that starts with # is a heading, a list is a list, anything else a paragraph. */
+const parts = (text) => text.map((t) => (Array.isArray(t) ? { li: t } : t.startsWith('# ') ? { h: t.slice(2) } : { p: t }));
+
+/** Every story of a school: { href, title, date, tag?, body: Part[], photos: { src, alt }[] }, the main photo first. */
+const STORIES = {
+  design: (s) => {
+    const texts = json('design/articles.json');
+    return newsBlock(s).items.map((e) => {
+      const t = texts[lastPart(e.href).replace(/-[^\x00-\x7F]+$/, '')];
+      return { ...e, body: t.body, photos: [e.photo, ...t.photos.map((p) => ({ src: kept(`design/events/more/${p}.webp`), alt: '' }))] };
+    });
+  },
+  business: () => json('business/articles.json').map((t) => ({ ...t, href: `${LIVE}/cm/news-and-events/${t.was}.html`, photos: t.photos.map((p) => ({ src: kept(`business/events/${p}.webp`), alt: '' })) })),
+  pharmacy: async (s) => {
+    const texts = json('pharmacy/articles.json'), { morePhotos } = await source('data/schools/pharmacy-details.ts');
+    return newsBlock(s).items.map((n) => {
+      const page = n.href.split('/').pop();
+      return { ...n, body: texts.find((t) => t.page === page).body, photos: [n.photo, ...(morePhotos[page] ?? []).map((f) => ({ src: kept(`pharmacy/stories/${f.replaceAll(',', '').replace(/[\s-]+/g, '-')}`), alt: '' }))] };
+    });
+  },
+  ayurveda: async () => {
+    const { stories } = await source('data/schools/ayurveda-stories.ts'), { moreEvents } = await source('ayurveda/more-events.ts');
+    return [...stories, ...moreEvents].map((s) => ({ ...s, href: s.page, body: parts(s.text), photos: s.photos.map((p) => ({ src: kept(`ayurveda/${s.folder ?? 'stories'}/${p.file}`), alt: p.alt })) }));
+  },
+  medicine: async () => (await source('data/schools/medicine-stories.ts')).stories.map((s) => ({
+    ...s, href: `${LIVE}/medical/news-and-events/${encodeURIComponent(s.slug)}.html`, body: parts(s.text), photos: s.photos.map((p) => ({ src: kept(`medicine/stories/${p.file}.webp`), alt: p.alt })),
+  })),
+  naturopathy: () => json('data/schools/naturopathy-stories.json').map((s) => ({
+    ...s, photos: s.photos.map((p) => ({ src: kept(`naturopathy/${p}`), alt: '' })),
+    // Lines that start with a dot, one after another, are one list
+    body: s.text.reduce((all, t) => { const last = all.at(-1); if (!t.startsWith('• ')) all.push({ p: t }); else if (last?.li) last.li.push(t.slice(2)); else all.push({ li: [t.slice(2)] }); return all; }, []),
+  })),
+};
+
+/** /fnys keeps its content in a form of its own, which data/schools/naturopathy.ts also reads back: here it is as a School, like the others. */
+async function naturopathy() {
+  const d = await source('data/schools/naturopathy.ts');
+  const pic = (file, alt = '') => ({ src: kept(`naturopathy/${file}`), alt });
+  const { about, nature, learning, partners, dean, accreditations } = d;
+  return {
+    slug: 'naturopathy', name: 'School of Naturopathy & Yogic Sciences', shortName: 'Naturopathy', hue: 'mint', legacyPath: '/fnys/index.html', updated: '29 Dec 2026',
+    hero: { title: d.hero.title, text: d.hero.text, photo: pic('hero/sculpture-1500.webp', 'The sculpture of ribbons in the hero'), badges: d.hero.recognised.map((r) => r.name.join(' ')) },
+    sections: [
+      { kind: 'partners', id: 'employers', title: d.employers.title, groups: [{ title: 'Employers', items: d.employers.list.map((e) => ({ name: e.name, logo: kept(`medicine/companies/${e.file}`) })) }] },
+      { kind: 'intro', id: 'about', title: about.title, text: about.lead, paragraphs: about.more, stats: about.facts, photo: pic(about.photo.file, about.photo.alt) },
+      { kind: 'cards', id: 'strengths', title: 'Strengths (this heading is not shown)', items: about.highlights.map((h) => ({ title: h.title, text: h.text, photo: pic(h.photo.file, h.photo.alt) })) },
+      { kind: 'cards', id: 'firsts', title: 'What no other college can say (this heading is not shown)', items: about.firsts.map((f, i) => ({ title: f.claim, text: f.text, photo: i ? undefined : pic(about.factsPhoto.file, about.factsPhoto.alt) })) },
+      { kind: 'cards', id: 'life', title: d.life.title, items: d.row.map((r) => ({ title: r.title, href: r.href, photo: pic(r.file, r.alt) })) },
+      { kind: 'programmes', id: 'programme', title: d.programmes.title, schools: ['fnys'] },
+      { kind: 'cards', id: 'treatments', title: nature.title, text: nature.lead, items: nature.items.map((n) => ({ title: n.name, meta: n.treatment, text: n.text, photo: pic(n.file, n.alt) })) },
+      { kind: 'chapters', id: 'learning', title: learning.title, items: learning.stages.map((s) => ({ title: s.title, text: s.text, photo: pic(s.photo, s.alt), link: s.href && { label: s.link, href: s.href } })) },
+      {
+        kind: 'cards', id: 'partners', title: partners.title, links: [partners.certificate],
+        items: [partners.wnf, partners.ccryn, partners.utah].map((p) => ({ title: p.name, text: p.text, href: p.href, photo: p.photo && pic(p.photo.file, p.photo.alt) })),
+      },
+      { kind: 'leader', id: 'dean', title: dean.title, name: dean.name, role: dean.role, quote: dean.excerpt, text: dean.message, paragraphs: dean.biography, photo: pic(dean.file) },
+      { kind: 'people', id: 'faculty', title: d.faculty.title, people: d.faculty.people.map((p) => ({ ...p, href: `${LIVE}/fnys/professors/${p.slug}.html`, photo: pic(p.file) })) },
+      { kind: 'cards', id: 'alumni', title: d.alumni.title, items: d.alumni.voices.map((v) => ({ title: v.name, text: v.text, photo: pic(v.file) })) },
+      { kind: 'faq', id: 'faq', title: d.faq.title, items: d.faq.items },
+      {
+        kind: 'partners', id: 'accreditations', title: accreditations.title, links: [{ label: 'All accreditations and rankings', href: accreditations.href }],
+        groups: [{ title: 'Accreditations', items: accreditations.list.map((a) => ({ name: a.name, logo: kept(`naturopathy/${a.file}`) })) }],
+      },
+    ],
+    contact: d.contact, seo: d.seo,
+    /** Shown on the School's other pages too, so Page text has them as well. */
+    shared: [...d.places, ...d.albums].flatMap((p) => p.photos.map((f) => `web-v3:src/media/schools/naturopathy/${f}`)),
+  };
+}
+
+/**
+ * The words and pictures of the single pages, the programmes, the departments and the templates, one entry each. page-text.json is their list;
+ * make it anew after words in web-v3's files have changed: in apps/web-v3, `pnpm cms:words`. A picture that a school, a teacher or a story has
+ * already is left to that entry.
+ */
+async function seedPageTexts(app, school, documentId) {
+  const list = JSON.parse(fs.readFileSync(PAGE_TEXT, 'utf8')).filter((e) => e.key.startsWith(`${school.slug}/`)), taken = new Set([...used].filter((s) => !school.shared?.includes(s)));
+  let lines = 0;
+  for (const e of list) {
+    const before = reset ? null : await app.documents('api::page-text.page-text').findFirst({ filters: { key: e.key }, status: 'draft', populate: { words: true, pictures: { populate: ['image'] } } });
+    const words = e.words.map(({ where, text }) => ({ where, original: text, text: before?.words.find((w) => w.original === text)?.text ?? text }));
+    const pictures = [];
+    for (const { where, source } of e.pictures) {
+      if (taken.has(source)) continue;
+      const now = before?.pictures.find((p) => p.source === source)?.image?.id;
+      pictures.push({ where, source, image: now ?? (await upload(app, { src: path.join(WEB, source.replace('web-v3:', '')), file: true }, '')) });
+    }
+    lines += words.length;
+    if (!words.length && !pictures.length) continue;
+    await upsert(app, 'api::page-text.page-text', { key: e.key }, { key: e.key, title: `${school.shortName}: ${e.title}`, school: documentId, words, pictures });
+  }
+  // An entry whose page or programme is no longer there
+  for (const old of await app.documents('api::page-text.page-text').findMany({ filters: { key: { $startsWith: `${school.slug}/` } }, fields: ['key'] })) {
+    if (!list.some((e) => e.key === old.key)) await app.documents('api::page-text.page-text').delete({ documentId: old.documentId });
+  }
+  console.log(`  ${school.slug}: ${list.length} page texts, ${lines} lines`);
+}
+
+async function seedStories(app, school, documentId) {
+  const list = await STORIES[school.slug](school), slugs = new Set();
+  for (const s of list) {
+    const slug = lastPart(s.href).normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (slugs.has(slug)) throw new Error(`${school.slug}: two stories called ${slug}`);
+    slugs.add(slug);
+    const photos = [];
+    for (const p of s.photos) photos.push({ image: await upload(app, p.src, p.alt), alt: p.alt || null });
+    await upsert(app, 'api::article.article', { slug, school: { documentId } }, {
+      slug, title: s.title, shortTitle: s.short ?? null, date: s.date, tag: s.tag ?? null, kind: s.tag === 'News' ? 'news' : 'event', school: documentId, legacyUrl: s.href, photos,
+      body: s.body.map((b) => (b.h ? `## ${b.h}` : b.li ? b.li.map((l) => `- ${l}`).join('\n') : b.p)).join('\n\n'),
+    });
+  }
+  console.log(`  ${school.slug}: ${list.length} stories`);
+}
 
 async function main() {
   const schools = await loadSchools();
@@ -52,7 +212,11 @@ async function main() {
   app.log.level = 'error';
   try {
     for (const school of schools) {
-      await upsert(app, 'api::school.school', { slug: school.slug }, await toCms(app, school));
+      used.clear();
+      const { documentId } = await upsert(app, 'api::school.school', { slug: school.slug }, await toCms(app, school));
+      if (documentId && TEAMS[school.slug]) await seedPeople(app, school, documentId);
+      if (documentId && STORIES[school.slug]) await seedStories(app, school, documentId);
+      if (documentId) await seedPageTexts(app, school, documentId);
       console.log(`  ${school.slug}: ${school.sections.length} sections`);
     }
     await ensureToken(app);
@@ -73,6 +237,7 @@ async function loadSchools() {
     const mod = await import(pathToFileURL(path.join(SCHOOLS_DIR, f)).href);
     out.push(...Object.values(mod).filter((v) => v && typeof v === 'object' && 'slug' in v && Array.isArray(v.sections)));
   }
+  if (!only.length || only.includes('naturopathy')) out.push(await naturopathy());
   return out;
 }
 
@@ -82,6 +247,12 @@ const texts = (list) => (list ?? []).map((text) => ({ text }));
 const links = (list) => (list ?? []).map(({ label, href }) => ({ label, href }));
 const stat = (list) => (list ?? []).map(({ value, label, note }) => ({ value, label, note: note ?? null }));
 const link = (l) => (l ? { label: l.label, href: l.href } : null);
+
+/** Where a page shows its sections in another order than its file lists them: editors see them as the page has them. */
+const PAGE_ORDER = {
+  design: ['about', 'news', 'study', 'learning', 'studios', 'dean', 'people', 'careers', 'alumni', 'industry', 'partners', 'organisations', 'faq', 'accreditations'],
+  business: ['careers', 'about', 'study', 'learning', 'partners', 'dean', 'people', 'life', 'news', 'faq', 'accreditations'],
+};
 
 async function toCms(app, s) {
   const photo = async (p) => (p ? { image: await upload(app, p.src, p.alt), alt: p.alt || null } : null);
@@ -109,7 +280,8 @@ async function toCms(app, s) {
         return {
           ...base, links: links(b.links), layout: b.layout ?? null,
           items: await Promise.all(b.items.map(async (c) => ({
-            icon: c.icon ?? null, title: c.title, text: c.text, meta: c.meta ?? null, href: c.href ?? null, hue: c.hue ?? null, photo: await photo(c.photo),
+            icon: c.icon ?? null, title: c.title, text: c.text ?? null, meta: c.meta ?? null, href: c.href ?? null, hue: c.hue ?? null, photo: await photo(c.photo),
+            more: await Promise.all((c.more ?? []).map(photo)),
           }))),
         };
       case 'leader':
@@ -117,7 +289,8 @@ async function toCms(app, s) {
       case 'people':
         return {
           ...base, stats: stat(b.stats), links: links(b.links),
-          people: await Promise.all(b.people.map(async (p) => ({ name: p.name, role: p.role, area: p.area ?? null, href: p.href ?? null, photo: await photo(p.photo) }))),
+          // The faculty are entries of their own (seedPeople)
+          people: TEAMS[s.slug] && b === facultyOf(s) ? [] : await Promise.all(b.people.map(async (p) => ({ name: p.name, role: p.role, area: p.area ?? null, href: p.href ?? null, photo: await photo(p.photo) }))),
         };
       case 'careers':
         return {
@@ -135,7 +308,8 @@ async function toCms(app, s) {
       case 'news':
         return {
           ...base, links: links(b.links),
-          items: await Promise.all(b.items.map(async (n) => ({ title: n.title, date: n.date, tag: n.tag, href: n.href, photo: await photo(n.photo) }))),
+          // Where the page lists every story, they are entries of their own (seedStories)
+          items: ['design', 'pharmacy'].includes(s.slug) ? [] : await Promise.all(b.items.map(async (n) => ({ title: n.title, date: n.date, tag: n.tag, href: n.href, photo: await photo(n.photo) }))),
         };
       case 'faq':
         return { ...base, items: b.items.map((f) => ({ question: f.q, answer: f.a })) };
@@ -143,8 +317,8 @@ async function toCms(app, s) {
         throw new Error(`${s.slug}: unknown block kind "${b.kind}"`);
     }
   };
-  const sections = [];
-  for (const b of s.sections) sections.push(await block(b));
+  const sections = [], order = PAGE_ORDER[s.slug] ?? [], at = (b) => (order.includes(b.id) ? order.indexOf(b.id) : Infinity);
+  for (const b of [...s.sections].sort((a, b) => (at(a) === at(b) ? 0 : at(a) - at(b)))) sections.push(await block(b));
   return {
     slug: s.slug,
     name: s.name,
@@ -175,6 +349,17 @@ function isoDate(text) {
 
 /* ---------- Strapi ---------- */
 
+/** The pictures that the current school's entries have asked for, by source. */
+const used = new Set();
+let copies;
+/** The copy of a live-site picture kept in src/media/schools, by its file name (spaces may be hyphens there). Null when there is none, or more than one. */
+function keptCopy(url) {
+  const tidy = (name) => name.replace(/[\s,_-]+/g, '-').toLowerCase();
+  copies ??= Map.groupBy(fs.globSync('**/*.{webp,jpg,jpeg,png}', { cwd: MEDIA }), (f) => tidy(path.basename(f)));
+  const found = copies.get(tidy(decodeURIComponent(path.basename(new URL(url).pathname)))) ?? [];
+  return found.length === 1 ? path.join(MEDIA, found[0]) : null;
+}
+
 /**
  * An image as an uploaded file id. `src` is a bundled image ({src: path, file: true}
  * from web-v3-loader.mjs) or a URL, downloaded first. Missing files count in stats.
@@ -182,13 +367,17 @@ function isoDate(text) {
 async function upload(app, src, alt) {
   const local = typeof src === 'object' && src?.file;
   const key = local ? `web-v3:${path.relative(WEB, src.src)}` : src;
-  const existing = await app.db.query('plugin::upload.file').findOne({ where: { caption: key } });
+  used.add(key);
+  const files = app.db.query('plugin::upload.file');
+  const existing = await files.findOne({ where: { caption: { $startsWith: `${key}${SIZE}` } } });
   if (existing) {
     stats.reused++;
     return existing.id;
   }
-  let file = local ? src.src : null;
-  if (!local) {
+  // A live-site picture is taken from the copy kept in src/media where there is one: faster, and some are gone from the live site
+  const kept = local ? src.src : keptCopy(src);
+  let file = kept;
+  if (!kept) {
     try {
       const res = await fetch(src);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -210,7 +399,9 @@ async function upload(app, src, alt) {
     data: { fileInfo: { name, alternativeText: alt || null, caption: key } },
     files: { filepath: file, originalFilename: name, mimetype: MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', size: fs.statSync(file).size },
   });
-  if (!local) fs.rmSync(file, { force: true });
+  if (!kept) fs.rmSync(file, { force: true });
+  // The size tells the site whether the picture is still the imported one or an editor has replaced it
+  await files.update({ where: { id: uploaded.id }, data: { caption: `${key}${SIZE}${uploaded.size}` } });
   stats.uploaded++;
   return uploaded.id;
 }

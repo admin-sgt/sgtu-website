@@ -8,6 +8,7 @@
  * MD Anatomy; dental, police and psychology posts under MD Forensic Medicine; audiologist under MS Otorhinolaryngology; neonatologist under
  * MS Obstetrics; respiratory therapist under MD Respiratory Medicine; pharmacologist under MD Physiology), and words that name none ("Expert").
  */
+import { wordsOfEach } from "@/lib/cms";
 export type Subject = [name: string, what?: string];
 export type ProgrammeText = {
   text: string[]; subjects: Subject[]; also?: string; outcomes?: string[]; careers: string[];
@@ -19,7 +20,7 @@ export type ProgrammeText = {
   department?: string;
 };
 
-export const texts: Record<string, ProgrammeText> = {
+export const texts: Record<string, ProgrammeText> = wordsOfEach("medicine/programmes", {
   "mbbs": {
     text: ["The MBBS course gives the students the necessary academic and psychomotor skills to practice medicine in the twenty-first century.", "Its major modules include theoretical knowledge and practical clinical training. The syllabus differs from year to year, carefully structured to strike a balance between academic medical science and actual clinical skills."],
     subjects: [["Anatomy"], ["Physiology"], ["Biochemistry"], ["Community Medicine"], ["Forensic Medicine"], ["Surgery"], ["Paediatrics"]],
@@ -234,4 +235,4 @@ export const texts: Record<string, ProgrammeText> = {
     text: ["An advanced research programme for individuals passionate about understanding the complex functions of living organisms. It provides a comprehensive understanding of physiological processes and equips students with the skills to conduct innovative research in various areas of medical physiology.", "Under the guidance of the faculty, students engage in research that bridges basic physiological sciences with clinical applications, preparing them for leadership roles in academia, research institutions, and the healthcare industry."],
     subjects: [], careers: [], department: "physiology",
   },
-};
+}, (_, id) => id, (_, id) => id, ["department"]);

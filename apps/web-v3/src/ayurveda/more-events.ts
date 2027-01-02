@@ -3,7 +3,8 @@
  * the NCISM page links to, nine from the page of the outreach campus. Read 29 Dec 2026. Words are the faculty's; spacing, stray marks and
  * hashtags were put right, and the longest headings shortened. The date is the one each page carries.
  */
-import type { Shot } from "@/data/schools/ayurveda-stories";
+import { shots, type Shot } from "@/data/schools/ayurveda-stories";
+import { stories, words } from "@/lib/cms";
 import { live } from "@/data/site";
 
 export type Body = string | string[];
@@ -11,7 +12,7 @@ export type Event = { title: string; date: string; page: string; camp?: boolean;
 
 const news = (p: string) => live(`/ims/news-and-events/${p}.html`), field = (p: string) => live(`/ims/outreach-campus/${p}.html`);
 
-export const moreEvents: Event[] = [
+const listed: Event[] = [
   {
     title: "Empowering Students, Eradicating Ragging: Anti-Ragging Week at FIMS", date: "2025-08-30",
     page: news("empowering-students-eradicating-ragging-anti-ragging-week-at-fims-sgt-university"),
@@ -185,12 +186,14 @@ export const moreEvents: Event[] = [
     text: ["An informative session on the concept of Garbhasanskar and its clinical relevance."],
   },
 ];
+/** With the words and photos of the CMS, where it has them. */
+export const moreEvents: Event[] = stories("ayurveda", listed, (s) => s.page, (s, own) => ({ ...own, title: s.title, date: s.date, page: s.href, photos: shots(s, own?.photos), text: s.parts.map((p) => p.li ?? p.h ?? p.p!) }), true);
 
 /** Older entries on the NCISM page. They have a title, a date and at most a picture there, and no report: so no page here. */
-export const earlier: { title: string; date: string; photo?: Shot; poster?: boolean }[] = [
+export const earlier: { title: string; date: string; photo?: Shot; poster?: boolean }[] = words("ayurveda/ncism_credentials", "NCISM credentials", [
   { title: "Transitional Curriculum", date: "2022-04-27", photo: { file: "2022-transitional-curriculum.webp", alt: "New students listening to a teacher in a consulting room" , at: "30% 20%" } },
   { title: "Transitional Curriculum, day 12", date: "2022-04-25", photo: { file: "2022-transitional-curriculum-day12.webp", alt: "Students in a lecture during the Transitional Curriculum", at: "50% 35%" } },
   { title: "Quiz competition Prashna Manch 2022", date: "2022-03-10", photo: { file: "2022-prashna-manch-2022.webp", alt: "Lighting the lamp at the quiz competition Prashna Manch" } },
   { title: "Need of Philosophy in Ayurveda Clinical Practice", date: "2022-02-21" },
   { title: "Ayurveda Management of Pregnancy Induced Hypertension and its Complications", date: "2022-02-18", poster: true, photo: { file: "2022-ayurveda-management-of-pregnancy-induced-hypertension-its-complications.webp", alt: "Poster of the webinar on pregnancy induced hypertension, 18th February 2022" } },
-];
+]);

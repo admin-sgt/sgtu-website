@@ -13,21 +13,22 @@
  *   it shows, and by no room's name.
  * - D.Pharm.: its page asks for 60% marks, the fee sheet of 2024-25 for 55%. The page is used.
  */
+import { morePhotosOf, words, wordsOfEach } from "@/lib/cms";
 import { live } from "@/data/site";
 import { asset } from "./format";
 
-export const vision = "To be recognized as a dynamic hub of research excellence that inspires and empowers pharmacy graduates to become innovative problem-solvers, visionary leaders, and ethical professionals.";
-export const mission = [
+export const vision = words("pharmacy/home", "Home page: headings and labels", "To be recognized as a dynamic hub of research excellence that inspires and empowers pharmacy graduates to become innovative problem-solvers, visionary leaders, and ethical professionals.");
+export const mission = words("pharmacy/home", "Home page: headings and labels", [
   "Integrate advanced pharmaceutical education with research-led practical training.",
   "Promote ethical values and research integrity among students.",
   "Encourage innovation, critical thinking, and research excellence.",
   "Strengthen industry-academia research partnerships.",
   "Develop leadership, communication, and entrepreneurial skills through a student-centered, research-driven environment.",
-];
+]);
 
 export const brochure = live("/assets/brochures-2026/pharmacy.pdf");
 /** The address printed at the foot of every page of the faculty's site. */
-export const officeEmail = "info@sgtuniversity.org";
+export const officeEmail = words("pharmacy/home", "Home page: headings and labels", "info@sgtuniversity.org");
 export const pciLetter = live("/pharmacy/docs/PCI-approval-2024-25.pdf");
 export const qciStory = live("/pharmacy/news-and-events/haryanas-only-qci-a-grade-accredited-pharmacy-institution.html");
 
@@ -68,7 +69,7 @@ export type Facts = {
   starred?: true;
 };
 /** By the id in data/programmes.ts, which has the names, the levels, the durations and the links. */
-export const facts: Record<string, Facts> = {
+export const facts: Record<string, Facts> = wordsOfEach("pharmacy/programmes", {
   "pharmacy-b-pharm": { short: "B.Pharm.", about: "The Bachelor of Pharmacy (B Pharm) program offers a comprehensive 4-year course, divided into 8 semesters, aimed at equipping students with in-depth knowledge and practical skills in pharmacy.", terms: "8 semesters", eligibility: `${fromSchool} Minimum 60% aggregate in Class 12.`, admission: "Merit-based and personal interview", intake: 100, fee: "₹2,40,000", scheme: soe("B PHARM- 2026.pdf"), syllabus: live("/assets/docs/faculty/pharmacy/syllabus/B.Pharm_Syllabus_2026-_NEP2020.pdf"), jobs: "Pharmacist, Drug Inspector, Clinical Research Associate, Pharmaceutical Sales Representative, Pharmaceutical Marketing Manager, Regulatory Affairs Manager, Medical Science Liaison, Pathological Lab Scientist, Quality Control Analyst, Research and Development Executive, Pharmacovigilance Scientist, etc.", portrait: "b-pharm-inner" },
   "pharmacy-b-pharm-practice": { short: "B.Pharm. (Practice)", about: "The B Pharm Practice course is a comprehensive 2-year program, spread over 4 semesters, designed for those with a Diploma in Pharmacy and at least 4 years of experience as a Registered Pharmacist.", terms: "4 semesters", eligibility: "Diploma in Pharmacy with 60% marks, and minimum 4 years' experience as a Registered Pharmacist.", intake: 40, fee: "₹1,00,000", scheme: soe("B PHARM (PRACTICE) - 2026.pdf"), syllabus: at("Syllabus_B Pharm Practice_new.pdf"), jobs: "Clinical Research Associate, Regulatory Affairs Officer, Pharmacovigilance Specialist, Medical Science Liaison, Pharmaceutical Sales Representative, Drug Inspector, Quality Control Analyst, Pathological Lab Scientist, Production Manager, Medical Writer, etc.", portrait: "b-pharm-practice-inner" },
   "pharmacy-phd-in-pharm-d": { short: "Pharm.D.", about: "The Pharm D program is a comprehensive six-year professional doctorate program that includes five years of academic study followed by one year of residency training at SGT Hospital.", terms: "5 years + 1 year of residency at SGT Hospital", eligibility: "Age of 17 years or more on 31 December of the year of admission. 10+2 with Physics and Chemistry as compulsory subjects along with Mathematics or Biology with 60% marks, or Diploma in Pharmacy with 60% marks.", fee: "₹3,50,000", scheme: soe("Pharm D - 2026.pdf"), syllabus: at("SYLLABUS-Doctorate-pharma-regu-2024.pdf"), jobs: "Clinical Pharmacist, Medical Writer, Senior Clinical Research Associate, Drug Safety Associate, Chemical/Drug Technician, Research & Development Executive, Community Pharmacist, Drug Inspector, Pharmacoeconomics Researcher, Analytical Chemist, Teacher/Professor, etc.", portrait: "doctor-of-pharmacy-inner" },
@@ -82,11 +83,11 @@ export const facts: Record<string, Facts> = {
   "pharmacy-phd-in-pharm-d-post-baccalaureate": { short: "Pharm.D. (Post Baccalaureate)", about: "The PharmD (Post Baccalaureate) program is a specialized course designed for students who have completed a Bachelor of Pharmacy (B.Pharm) and wish to advance their knowledge and clinical skills in pharmacy practice.", terms: "2 years + 1 year of residency at SGT Hospital", eligibility: fromBPharm, fee: "₹3,50,000", scheme: soe("PHARM D (PB) - 2026.pdf"), syllabus: at("PharmD_regu_2008.pdf"), jobs: "Clinical Pharmacist, Hospital Pharmacy Director, Hospital Staff Pharmacist, Retail Pharmacist, Drug Expert, Research Officer, Lecturer/Assistant Professor, Drug Inspector, Medical Writer, Regulatory Affairs Associate, Pharmaceutical Sales Executive, etc.", portrait: "phd-pharmcy-Post-Baccalaureate" },
   "pharmacy-phd-in-pharmacy": { short: "Ph.D.", about: "The PhD in Pharmacy is a prestigious program aimed at advanced research and academic excellence in the field of pharmacy.", eligibility: "Master of Pharmacy with 55% marks.", fee: "₹1,50,000", jobs: "Professor, Researcher, Biomedical Scientist, Analytical Chemist, Pharmacy Manager, Clinical Pharmacist, Pharmaceutical Engineer, Pharmaceutical Organic Chemist, Project Manager, Medical Writer, etc.", portrait: "doctor-of-philosopy-inner" },
   "pharmacy-diploma-in-pharmacy": { short: "D.Pharm.", about: "The Diploma in Pharmacy (D Pharma) is a 2-year program designed to equip students with foundational knowledge and practical skills in the field of pharmacy.", eligibility: `${fromSchool} Minimum 60% marks in Physics, Chemistry, Mathematics, or Biology.`, admission: "Merit-based", intake: 60, fee: "₹1,20,000", scheme: soe("D PHARM - 2026.pdf"), syllabus: at("Syllabus_D. Pharm_new.pdf"), jobs: "Pharmacist, Medical Transcriptionist, Analytical Chemist, Production Executive, Research & Development Executive, Pathological Lab Scientist, Medical Representative, Drug Inspector, Quality Control Analyst, Pharmaceutical Sales Representative, etc.", portrait: "diploma-pharmacy-inner" },
-};
+}, (_, id) => id, (_, id) => id);
 
 /* ── Laboratories ──────────────────────────────────────────────────── */
 /** Photographs by department, files in media/schools/pharmacy/photos, all 2000 wide or more. */
-export const labPhotos: Record<string, { file: string; caption: string; alt: string }[]> = {
+export const labPhotos: Record<string, { file: string; caption: string; alt: string }[]> = words("pharmacy/labs", "Labs", {
   "Pharmacognosy": [{ file: "lab-pharmacognosy.webp", caption: "At the microscope", alt: "A student at a microscope, with others at work behind" }],
   "Pharmaceutics": [
     { file: "lab-pharmaceutics-2.webp", caption: "Looking at a powder in a beaker", alt: "A student holding a beaker of powder up to the light" },
@@ -98,25 +99,25 @@ export const labPhotos: Record<string, { file: string; caption: string; alt: str
   ],
   "Pharmacy Practice": [{ file: "blood-pressure.jpg", caption: "Learning to take blood pressure", alt: "Students round a table taking a blood pressure reading" }],
   "Pharmaceutical Chemistry and Quality Assurance": [{ file: "lab-pharmaceutical-chemistry-lab.webp", caption: "Stirring a solution", alt: "A student stirring a solution in a measuring cylinder" }],
-};
+});
 /** On the faculty's page each department has two photographs or more, which take turns: these join its own there. `folder` is in media/schools/pharmacy. */
-export const moreLabPhotos: Record<string, { folder: string; file: string; caption: string; alt: string }[]> = {
+export const moreLabPhotos: Record<string, { folder: string; file: string; caption: string; alt: string }[]> = words("pharmacy/labs", "Labs", {
   "Pharmacognosy": [{ folder: "photos", file: "microscope-row.webp", caption: "A class at the microscopes", alt: "Students in white coats at a row of microscopes" }],
   "Pharmacy Practice": [
     { folder: "stories", file: "workshop-cps-4.webp", caption: "At the workshop on Clinical Pharmacy Services", alt: "Students in white coats at their desks during a workshop" },
     { folder: "stories", file: "workshop-cps-3.webp", caption: "After the workshop on Clinical Pharmacy Services", alt: "Speakers, teachers and students after the workshop, several in white coats" },
   ],
   "Pharmaceutical Chemistry and Quality Assurance": [{ folder: "photos", file: "step-laboratory.webp", caption: "Working with a pipette", alt: "A student using a pipette beside shelves of reagents" }],
-};
+});
 /** What the hero shows is not shown again among the laboratories on that page. */
 export const inHero = ["blood-pressure.jpg"];
 /** A step of "How students learn" that has one photograph takes turns with this one, by the step's title. */
-export const stepTurns: Record<string, { folder: string; file: string; alt: string }> = {
+export const stepTurns: Record<string, { folder: string; file: string; alt: string }> = words("pharmacy/home", "Home page: headings and labels", {
   "Foundations": { folder: "stories", file: "deeksharambh2.webp", alt: "New students in a classroom, listening to a speaker" },
   "Laboratory learning": { folder: "photos", file: "lab-pharmaceutics-1.webp", alt: "A student reading a measuring cylinder" },
   "Research": { folder: "photos", file: "lab-pharmacognosy.webp", alt: "A student at a microscope, with others at work behind" },
   "Professional development": { folder: "stories", file: "pharmapick3-3.webp", alt: "A student speaking at an interview across a table" },
-};
+});
 /** The master's programmes with a department's name, by their ids in data/programmes.ts. */
 export const specialisations: Record<string, string[]> = {
   "Pharmacognosy": ["pharmacy-m-pharm-in-pharmacognosy"],
@@ -126,22 +127,22 @@ export const specialisations: Record<string, string[]> = {
   "Pharmaceutical Chemistry and Quality Assurance": ["pharmacy-m-pharm-in-pharmaceutical-chemistry", "pharmacy-m-pharm-in-pharmacy-quality-assurance"],
 };
 /** What the B.Pharm. page and the FAQ document list without saying which department it belongs to. */
-export const shared = [
+export const shared = words("pharmacy/labs", "Labs", [
   "Molecular Modelling cum Bioinformatics Laboratory, with advanced software",
   "SGT Medicines Information Center, with advanced software",
   "National Reference Simulation Centre (NRSC), for skill-building",
   "Well-maintained medicinal herbal garden and museum",
-];
+]);
 
 /* ── Teachers ──────────────────────────────────────────────────────── */
 /** A post that a teacher's own profile gives and the directory leaves out: what is shown in place of the directory's title. */
-export const posts: Record<string, string> = {
+export const posts: Record<string, string> = words("pharmacy/home", "Home page: headings and labels", {
   "Prof. (Dr.) Sonal Setya": "Associate Dean and Head of Department",
   "Prof. (Dr.) Vijay Bhalla": "Professor; Dean, ICIA, SGT University",
-};
+});
 
 /* ── More photographs of each story, by the name of its page ───────── */
-export const morePhotos: Record<string, string[]> = {
+const listed: Record<string, string[]> = {
   "pharmapick-3-job-fest.html": ["pharmapick3-1.webp", "pharmapick3-2.webp", "pharmapick3-4.webp"],
   "national-technology-day-2026.html": ["ntd3.webp", "ntd1.webp", "ntd2.webp"],
   "navigating-excellence-in-clinical-research.html": ["conference1.webp", "conference2.webp", "conference4.webp"],
@@ -167,15 +168,17 @@ export const morePhotos: Record<string, string[]> = {
   "awareness-and-health-check-up-camp.html": ["Awareness and Health Check-up Camp-a.webp", "Awareness and Health Check-up Camp-b.webp", "Awareness and Health Check-up Camp-c.webp"],
   "tuberculosis-the-walking-time-bomb.html": ["Tuberculosis The Walking Time Bomb.webp"],
 };
+/** With the photos of the CMS, where it has them. The first photo of a story is the main one and not in here. */
+export const morePhotos = morePhotosOf("pharmacy", listed);
 /**
  * Two events of 2024 that the faculty's news has a second time, in March 2026, with the same words: the second page, by the
  * name of the first. Its photographs are with the event, but for four that the event has already
  * (workshop-1 and -3 are pharmacy-syllabus1 and 3, fdp6 and 7 are human-values and human-values3).
  */
-export const again: Record<string, { label: string; href: string }> = {
+export const again: Record<string, { label: string; href: string }> = words("pharmacy/home", "Home page: headings and labels", {
   "two-days-workshop-on-revised-pharmacy-syllabus.html": { label: "Reposted in March 2026", href: live("/pharmacy/news-and-events/two-day-workshop-focused-on-revising-the-pharmacy-syllabus.html") },
   "fdp-on-universal-human-values.html": { label: "Reposted in March 2026", href: live("/pharmacy/news-and-events/universal-human-values.html") },
-};
+});
 /**
  * Student life goes by in these photographs, newest first: students at what they do, and never a poster. Each opens the story it
  * belongs to, by the name of its page; every other story is in the list under them. `cut` is a part of one of the story's own
@@ -183,7 +186,7 @@ export const again: Record<string, { label: string; href: string }> = {
  * `file` is then the whole one, which it opens on. Without it, the story opens on its own first photograph.
  * `at` is the side that stays in view where a photograph is wider than its frame.
  */
-export const moments: { page: string; short: string; file?: string; cut?: string; alt: string; at?: "start" | "left" | "right" | "end" }[] = [
+export const moments: { page: string; short: string; file?: string; cut?: string; alt: string; at?: "start" | "left" | "right" | "end" }[] = words("pharmacy/home", "Home page: headings and labels", [
   { page: "pharmapick-3-job-fest.html", short: "PharmaPICK 3.0", cut: "row-pharmapick-3-job-fest.webp", file: "pharmapick3-3.webp", alt: "A student speaking at an interview across a table" },
   { page: "navigating-excellence-in-clinical-research.html", short: "Navigating Excellence in Clinical Research", cut: "row-navigating-excellence-in-clinical-research.webp", alt: "Students listening in rows of blue auditorium seats" },
   { page: "pharma-anveshan-2026.html", short: "Pharma Anveshan 2026", cut: "row-pharma-anveshan-2026.webp", alt: "Students with rosettes in the front rows of a full auditorium" },
@@ -195,8 +198,8 @@ export const moments: { page: string; short: string; file?: string; cut?: string
   { page: "poster-presentation-competition-at-aiims-delhi-on-20-th-21-st-july-2023.html", short: "Poster competition at AIIMS, Delhi", file: "Poster Presentation Competition at AIIMS, DELHI-b.webp", alt: "Participants round a long table at the competition" },
   { page: "workshop-on-clinical-pharmacy-services.html", short: "Workshop on Clinical Pharmacy Services", file: "workshop-cps-4.webp", alt: "Students in white coats at their desks, one taking notes", at: "end" },
   { page: "awareness-and-health-check-up-camp.html", short: "Awareness and Health Check-up Camp", file: "Awareness and Health Check-up Camp.webp", alt: "Students and teachers setting out for the camp, with a banner and the university bus" },
-];
+]);
 /** A second photograph for a step of "How students learn", by the step's title. */
-export const stepPhotos: Record<string, { file: string; alt: string }> = {
+export const stepPhotos: Record<string, { file: string; alt: string }> = words("pharmacy/home", "Home page: headings and labels", {
   "Practical exposure": { file: "step-pharmacopoeia-commission.webp", alt: "Students in white coats listening at the Indian Pharmacopoeia Commission" },
-};
+});

@@ -6,11 +6,13 @@
  * beside it. Three reports have another event's photograph or heading on the official site: "From Hypothesis to Healing" shows World Mental
  * Health Day, and its own photograph stands with "From Slide to Diagnosis". Here each photograph is with its event, and the latter has none.
  */
+import { stories as cmsStories } from "@/lib/cms";
+
 export type Shot = { file: string; alt: string; poster?: boolean };
 /** A line of `text` that starts with # is a heading. */
 export type Story = { slug: string; title: string; date: string; row?: number; photos: Shot[]; text: string[] };
 
-export const stories: Story[] = [
+const listed: Story[] = [
   {
     slug: "mental-health-workshop-2026", title: "From Hypothesis to Healing: Translating Mental Health Data into Clinical Practice", date: "2026-12-08",
     photos: [{ file: "from-hypothesis-to-healing", alt: "A speaker at the lectern beside the panel, with the workshop’s title on the screen" }],
@@ -395,3 +397,8 @@ export const stories: Story[] = [
     ],
   },
 ];
+/** With the words and photos of the CMS, where it has them. */
+export const stories: Story[] = cmsStories("medicine", listed, (s) => s.slug, (s, own) => ({
+  ...own, slug: own?.slug ?? s.name, title: s.title, date: s.date, text: s.parts.flatMap((p) => p.li ?? [p.h ? `# ${p.h}` : p.p!]),
+  photos: s.files((own?.photos ?? []).map((p) => p.file)).map((file, i) => ({ ...own?.photos.find((p) => p.file === file), file, alt: s.photos[i]!.alt })),
+}));

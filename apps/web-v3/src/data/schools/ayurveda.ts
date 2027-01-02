@@ -17,6 +17,7 @@
  * - There is no advisory board on the official pages, and no partner's logo of the faculty's own: the partners below are the
  *   university's. The faculty's agreement with UMA IVF and Fertility Solutions is in the news.
  */
+import { live as fromCms } from "@/lib/cms";
 import type { School } from "./types";
 import { asset } from "./format";
 import { live } from "@/data/site";
@@ -42,7 +43,7 @@ const page = (p: string) => live(`/ims/${p}`);
 /** A teacher as the directory lists them: name, designation, photograph, profile. The photograph is found by its file name in media/schools/ayurveda/faculty. */
 const t = (area: string, name: string, role: string, file: string, profile: string) => ({ name, role, area, photo: { src: asset(`/assets/images/faculty/ims/about/professors/${file}`), alt: "" }, href: page(`professors/${profile}.html`) });
 
-export const ayurvedaSchool: School = {
+export const ayurvedaSchool: School = fromCms({
   slug: "ayurveda",
   name: "Faculty of Indian Medical System (Ayurveda)",
   shortName: "Ayurveda",
@@ -251,4 +252,4 @@ export const ayurvedaSchool: School = {
     title: "Best Ayurveda College in Gurgaon, Haryana & Delhi NCR",
     description: "Study BAMS at the Faculty of Indian Medical System (Ayurveda), SGT University, Gurugram: 14 departments and a teaching hospital with 18 outpatient specialties and 22 therapies.",
   },
-};
+});

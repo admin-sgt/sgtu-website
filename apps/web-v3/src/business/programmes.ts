@@ -15,9 +15,10 @@
  * - Ph.D.: ₹1,50,000 is "per annum" in one place and "per semester" in another. We say a year, as the fee structure does.
  * - B.Com. (International Accounting): what the extra ₹40,000 in the first year is for.
  */
+import { words, wordsOfEach } from "@/lib/cms";
 import type { ImageMetadata } from "astro";
 import type { FaqBlock } from "@/data/schools/types";
-import { programmes } from "@/data/programmes";
+import { programmes } from "@/data/programmes-live";
 import { article } from "./articles";
 import accounting from "@/media/schools/business/programmes/accounting.webp";
 import analytics from "@/media/schools/business/programmes/analytics.webp";
@@ -83,7 +84,7 @@ const mbaFaq = [
   { q: "Is there an entrance test?", a: "Admission is merit-based and includes a personal interview. CAT, MAT, XAT and CMAT scores are accepted." },
 ];
 
-const pages: Record<string, Page> = {
+const pages: Record<string, Page> = wordsOfEach("business/programmes", {
   "cm-b-com-honours": {
     ...bachelor(75000),
     name: "Bachelor of Commerce",
@@ -516,14 +517,14 @@ const pages: Record<string, Page> = {
       { q: "What career opportunities are available after completing the Ph.D.?", a: "Graduates can pursue careers as university faculty, research analysts, policy advisors, consultants, or senior corporate strategists, both in India and abroad." },
     ],
   },
-};
+}, (_, id) => id, (p) => p.name);
 
-const steps: Named[] = [
+const steps: Named[] = words("business/programmes/all", "All programmes: how to apply, scholarships", [
   { term: "Register", text: "Fill in the form on the admission portal, or at the admission cell on campus, and pay the ₹1,500 registration fee." },
   { term: "Interview", text: "A personal interview, over Zoom if you applied online or at the university if you applied in person." },
   { term: "Provisional admission", text: "If you are eligible, you get an offer. Pay the acceptance fee by the date in the offer letter." },
   { term: "Documents", text: "Bring original marksheets, degrees and certificates for verification." },
-];
+]);
 
 export type Scale = { by: string; slabs: { marks: string; waiver: number }[]; note: string; others?: Named[] };
 const once: Named[] = [
@@ -535,7 +536,7 @@ const once: Named[] = [
   { term: "5%", text: "Every year, for students from north-eastern, southern and specified hill states" },
 ];
 const limits = "It applies to tuition only, and it is reviewed every semester.";
-const scales: Record<Page["scale"], Scale> = {
+const scales: Record<Page["scale"], Scale> = words("business/programmes/all", "All programmes: how to apply, scholarships", {
   bachelor: {
     by: "Your Class 12 or CUET marks",
     slabs: [{ marks: "90% and above", waiver: 100 }, { marks: "80 to 89.99%", waiver: 50 }, { marks: "70 to 79.99%", waiver: 25 }],
@@ -553,7 +554,7 @@ const scales: Record<Page["scale"], Scale> = {
     slabs: [{ marks: "Staff of SGT University", waiver: 50 }, { marks: "Bachelor’s and master’s degrees both from SGT", waiver: 25 }, { marks: "Master’s degree from SGT", waiver: 20 }],
     note: "The scholarship policy sets no merit waivers for the Ph.D. Ask admissions what is open this year.",
   },
-};
+});
 
 export const programmePages = programmes.filter((p) => pages[p.id]).map((p) => {
   const page = pages[p.id], slug = p.href.split("/").pop()!.replace(/\.html$/, "");

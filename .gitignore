@@ -37,3 +37,6 @@ __pycache__/
 # Next.js (apps/web-v4)
 .next/
 next-env.d.ts
+
+# Pictures fetched from the CMS before a build (apps/web-v3/integrations/cms-media.mjs)
+apps/web-v3/src/media/cms/

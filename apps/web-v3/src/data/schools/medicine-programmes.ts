@@ -4,6 +4,7 @@
  *
  * What the pages leave open is listed at the top of medicine.ts. A document that a page names without a file behind it is left out.
  */
+import { words, wordsOfEach } from "@/lib/cms";
 export type Group = "MBBS" | "MD" | "MS" | "MSc" | "MPH" | "PhD";
 export type Programme = {
   id: string; group: Group; subject: string; name: string; duration: string; eligibility: string; admission?: string; fee: string;
@@ -15,16 +16,16 @@ export type Programme = {
   photo: string; page: string; docs: { label: string; file: string }[];
 };
 /** In the order of the prospectus. */
-export const groups: { id: Group; label: string; title: string; note: string; apply?: { label: string; href: string } }[] = [
+export const groups: { id: Group; label: string; title: string; note: string; apply?: { label: string; href: string } }[] = words("medicine/programmes", "Programmes", [
   { id: "MBBS", label: "MBBS", title: "Bachelor of Medicine and Bachelor of Surgery", note: "Undergraduate", apply: { label: "MBBS counselling", href: "/admissions/admit-for-mbbs-bams-bds.html" } },
   { id: "MD", label: "MD", title: "Doctor of Medicine", note: "Postgraduate, 16 specialities", apply: { label: "MD and MS counselling", href: "/admissions/admit-for-md-ms-mds.html" } },
   { id: "MS", label: "MS", title: "Master of Surgery", note: "Postgraduate, 5 specialities", apply: { label: "MD and MS counselling", href: "/admissions/admit-for-md-ms-mds.html" } },
   { id: "MSc", label: "Medical M.Sc.", title: "Master of Science, Medical", note: "Postgraduate, 5 subjects", apply: { label: "How to apply", href: "/admissions/admission-procedure.html" } },
   { id: "MPH", label: "MPH", title: "Master of Public Health", note: "Postgraduate", apply: { label: "How to apply", href: "/admissions/admission-procedure.html" } },
   { id: "PhD", label: "Ph.D.", title: "Doctor of Philosophy", note: "Research, 6 subjects", apply: { label: "Ph.D. admissions", href: "/research/phd.html" } },
-];
+], ["group"]);
 
-export const programmes: Programme[] = [
+export const programmes: Programme[] = wordsOfEach("medicine/programmes", [
   { id: "mbbs", group: "MBBS", subject: "Bachelor of Medicine and Bachelor of Surgery", name: "Bachelor of Medicine and Bachelor of Surgery", duration: "4½ years and a compulsory internship of 1 year", eligibility: "Qualified in NEET (UG)", admission: "On merit in NEET, the only entrance examination for MBBS here", fee: "₹22,50,000 per annum", subjects: ["Anatomy", "Physiology", "Biochemistry", "Community Medicine", "Forensic Medicine", "Surgery", "Paediatrics"], photo: "student-doctors", page: "mbbs/index.html", docs: [{ label: "Examination scheme", file: "SOE_MBBS.pdf" }] },
   { id: "md-anaesthesiology", group: "MD", subject: "Anaesthesiology", name: "MD Anaesthesiology", duration: "3 years", eligibility: "Qualified in NEET PG", admission: "Centralised counselling, on NEET PG", fee: "₹20,00,000 per annum", subjects: ["Anatomy and Physiology", "Pharmacology", "Anaesthesia Equipment and Monitoring", "Preoperative Assessment and Preparation", "Intraoperative Anaesthesia Management"], photo: "anaesthesia", page: "md-in-anesthesiology.html", docs: [{ label: "Examination scheme", file: "SOE-MD-Anesthesiology-2024.pdf" }, { label: "Syllabus", file: "SYLLABUS-MD-Anesthesiology-2024.pdf" }] },
   { id: "md-anatomy", group: "MD", subject: "Anatomy", name: "MD Anatomy", duration: "3 years", eligibility: "Qualified in NEET PG", admission: "Centralised counselling, on NEET PG", fee: "₹10,00,000 per annum", subjects: ["Gross Anatomy", "Histology", "Embryology", "Neuroanatomy", "Radiological Anatomy"], photo: "anatomy-museum", page: "md-in-anatomy.html", docs: [{ label: "Examination scheme", file: "SOE-MD-Anatomy-2024.pdf" }, { label: "Syllabus", file: "SYLLABUS-MD-Anatomy-2024.pdf" }] },
@@ -59,4 +60,4 @@ export const programmes: Programme[] = [
   { id: "phd-microbiology", group: "PhD", subject: "Microbiology", name: "Ph.D. Medical Microbiology", duration: "As per UGC norms", eligibility: "Master of Science in the speciality concerned, with 55% marks", fee: "₹1,50,000 per annum", photo: "specimen-bench", page: "phd-in-medical-microbiology.html", docs: [] },
   { id: "phd-pharmacology", group: "PhD", subject: "Pharmacology", name: "Ph.D. Medical Pharmacology", duration: "As per UGC norms", eligibility: "Master of Science in the speciality concerned, with 55% marks", fee: "₹1,50,000 per annum", photo: "specimen-bench", page: "phd-in-medical-pharmacology.html", docs: [] },
   { id: "phd-physiology", group: "PhD", subject: "Physiology", name: "Ph.D. Medical Physiology", duration: "As per UGC norms", eligibility: "Master of Science in the speciality concerned, with 55% marks", fee: "₹1,50,000 per annum", photo: "microscopy-lab", page: "phd-in-medical-physiology.html", docs: [] },
-];
+], (p) => p.id, (p) => p.name, ["group"]);

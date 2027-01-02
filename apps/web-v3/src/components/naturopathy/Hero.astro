@@ -15,6 +15,8 @@ const file = (name: string) => made[`../../media/schools/naturopathy/hero/${name
 const set = (type: string) => [800, 1500].map((w) => `${file(`sculpture-${w}.${type}`).src} ${w}w`).join(", ");
 const large = file("sculpture-1500.webp"), sizes = "(min-width: 64rem) 62vw, 108vw";
 const plates = Object.fromEntries(Object.keys(PHOTOS).map((name) => [name, file(`${name}.webp`).src]));
+/** The name in the three sizes that it is set in; one of another form stands in one. */
+const name = hero.title.match(/^(School of) (\S+) (.+)$/)?.slice(1);
 const marks = hero.recognised.map((r) => { const src = media(r.file); return { name: r.name, src, ...sized(src, r.area, r.tallest) }; });
 ---
 <section class="hero" aria-labelledby="hero-title" data-hero data-aia-avoid data-plates={JSON.stringify(plates)}>
@@ -22,7 +24,7 @@ const marks = hero.recognised.map((r) => { const src = media(r.file); return { n
   <div class="hero-scene" data-hero-scene></div>
   <div class="hero-in">
     <div class="hero-copy">
-      <h1 id="hero-title"><small>School of</small> <span>Naturopathy</span> <span class="hero-second">&amp; Yogic Sciences</span></h1>
+      <h1 id="hero-title">{name ? <><small>{name[0]}</small> <span>{name[1]}</span> <span class="hero-second">{name[2]}</span></> : <span>{hero.title}</span>}</h1>
       <p>{hero.text}</p>
       <div class="acts">
         <a class="apply" href={hero.apply}>Apply for 2027-28<Icon name="arrow-right" size={22} /></a>

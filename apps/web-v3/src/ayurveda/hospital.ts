@@ -3,32 +3,33 @@
  * the NCISM page, read 29 Dec 2026. Spelling put right. For the faculty to settle: the hospital page says outpatients are seen six days a week,
  * its OPD document says weekdays from 9 am to 4 pm. The page here gives neither the six days nor a booking line, which is "coming soon" there.
  */
+import { words } from "@/lib/cms";
 import type { Link } from "@/data/schools/types";
 import { live } from "@/data/site";
 const doc = (name: string) => live(`/ims/docs/${encodeURIComponent(name)}`), page = (p: string) => live(`/ims/${p}`);
 
-export const intro = "Ayurveda deals elaborately with measures for healthy living during the entire span of life and its various phases. Besides dealing in areas for maintenance of health, it has a wide range of therapeutic measures to combat illness, which makes Ayurveda one of the oldest systems of health care, dealing with both the preventive and curative aspects of life in a most comprehensive way. It presents a close similarity to the WHO's concept of health propounded in the modern era.";
+export const intro = words("ayurveda/hospital", "Hospital", "Ayurveda deals elaborately with measures for healthy living during the entire span of life and its various phases. Besides dealing in areas for maintenance of health, it has a wide range of therapeutic measures to combat illness, which makes Ayurveda one of the oldest systems of health care, dealing with both the preventive and curative aspects of life in a most comprehensive way. It presents a close similarity to the WHO's concept of health propounded in the modern era.");
 
-export const tests = [
+export const tests = words("ayurveda/hospital", "Hospital", [
   "ESR", "Haemoglobin", "Bleeding time and clotting time", "Urine routine", "Urine microscopic", "Blood group", "Malaria card test", "Typhoid card test", "HIV card test", "HCV card test", "HBsAg card test",
   "Random blood sugar", "Fasting blood sugar", "Post-prandial blood sugar", "Stool examination, routine", "Semen analysis", "VDRL rapid card test",
-];
-export const therapies = [
+]);
+export const therapies = words("ayurveda/hospital", "Hospital", [
   "Abhyanga", "Raktamokshana", "Ayurvedic facial therapy", "Lepana", "Bashpa Swedana", "Shirodhara", "Leech therapy", "Avagahana", "Vamana", "Specialised head massage", "Pizhinchil", "Upanaha therapy", "Virechana",
   "Shiropichu", "Shastika Shalipinda Sweda", "Cupping therapy", "Basti", "Shirobasti", "Patrapinda Sweda", "Nasya", "Talapothichil", "Udvartana",
-];
-export const surgery = [
+]);
+export const surgery = words("ayurveda/hospital", "Hospital", [
   { name: "Agni Karma", of: ["Corn", "Plantar fasciitis", "Mole and skin tag", "Wart", "Frozen shoulder"] },
   { name: "Kshara Karma", of: ["Internal haemorrhoids", "Rectal prolapse", "Chronic ulcer", "Pilonidal sinus"] },
   { name: "Anorectal surgery", of: ["Kshara sutra in fistula in ano", "Fistulectomy", "Fistulotomy", "Haemorrhoidectomy", "Plication of haemorrhoid", "Fissure in ano: lateral internal sphincterotomy, anal dilatation, sentinel tag excision"] },
   { name: "Excision and other procedures", of: ["Pilonidal sinus", "Sebaceous cyst", "Dermoid cyst", "Lipoma", "Breast abscess", "Breast fibroadenoma", "Hydrocele", "Post-fracture pain management"] },
-];
-export const outreach: Link[] = [
+]);
+export const outreach: Link[] = words("ayurveda/hospital", "Hospital", [
   ...["2014-15", "2015-16", "2016-17", "2017-18", "2018-19", "2019-20"].map((y) => ({ label: `Outreach activities ${y}`, href: doc(`medical-health-care-out-reach-activities-${y}.pdf`) })),
   { label: "Other activities 2019-20", href: doc("other-activities-2019-20.pdf") }, { label: "Plantation", href: doc("plantation.pdf") }, { label: "Yoga", href: doc("yoga.pdf") },
-];
+]);
 
-export const credentials: { title: string; items: Link[] }[] = [
+export const credentials: { title: string; items: Link[] }[] = words("ayurveda/ncism_credentials", "NCISM credentials", [
   { title: "Recognition and affiliation", items: [
     { label: "Recognition 2025-26", href: doc("reco-2025-26.pdf") }, { label: "Recognition 2024-25", href: doc("reco-2024-25.pdf") }, { label: "Recognition 2023-24", href: doc("reco-2023-24.pdf") },
     { label: "Status of recognition", href: doc("Status-of-Recognition.pdf") }, { label: "Affiliation", href: doc("Affiliation.pdf") },
@@ -46,4 +47,4 @@ export const credentials: { title: string; items: Link[] }[] = [
   { title: "Hospital and committees", items: [
     { label: "Clinical material in the hospital", href: doc("Details-of-clinical-material-in-the-hospital-1.pdf") }, { label: "College council", href: doc("College Council Committee.pdf") }, { label: "Committees of the faculty", href: doc("Reconstituted Committees FIMS_July 2025.pdf") },
   ] },
-];
+]);

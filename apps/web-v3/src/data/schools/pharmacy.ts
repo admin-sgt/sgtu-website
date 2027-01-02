@@ -20,6 +20,7 @@
  *   twice. "Practical laboratory exposure?", "What types of Pharmacy laboratories?" and "Phytopharmaceutical Laboratory?"
  *   repeat each other in part. All are shown until the faculty says which to keep.
  */
+import { live as fromCms } from "@/lib/cms";
 import type { School } from "./types";
 import { asset } from "./format";
 import { live } from "@/data/site";
@@ -35,7 +36,7 @@ const img = (p: string) => asset(`/assets/images/faculty/pharmacy/${p}`);
 const face = (file: string) => ({ src: img(`professors/${file}`), alt: "" });
 const shot = (file: string, alt: string) => ({ src: img(`news-and-events/${file}`), alt });
 
-export const pharmacySchool: School = {
+export const pharmacySchool: School = fromCms({
   slug: "pharmacy",
   name: "Faculty of Pharmacy",
   shortName: "Pharmacy",
@@ -306,4 +307,4 @@ export const pharmacySchool: School = {
     title: "Top Pharmacy Colleges in Haryana & Delhi NCR",
     description: "Pharmacists are the experts and health professionals who have done their studies in medicines. Check the Best Pharmacy Colleges in Haryana.",
   },
-};
+});

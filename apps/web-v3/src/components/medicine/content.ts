@@ -1,13 +1,15 @@
 /** What the page's parts share: finding a photograph or a logo. The words stay in data/schools/medicine*.ts (or the CMS). */
+import { added, swapOf } from "@/lib/cms";
 import type { ImageMetadata } from "astro";
 
 type Folder = "photos" | "stories" | "faculty";
 const files = import.meta.glob<{ default: ImageMetadata }>("../../media/schools/medicine/{photos,stories,faculty}/*.webp", { eager: true });
 const kept = new Map(Object.entries(files).map(([path, f]) => [path.split("/").slice(-2).join("/"), f.default]));
 
+const swap = swapOf("medicine/pictures");
 /** A picture kept with the page, by folder and name. One that is missing stops the build: a story never loses its photograph unnoticed. */
 export function media(folder: Folder, name: string): ImageMetadata {
-  const found = kept.get(`${folder}/${name}.webp`);
+  const own = kept.get(`${folder}/${name}.webp`), found = added(name) ?? (folder === "photos" ? swap(own, name) : own);
   if (!found) throw new Error(`No picture ${folder}/${name}.webp in media/schools/medicine`);
   return found;
 }

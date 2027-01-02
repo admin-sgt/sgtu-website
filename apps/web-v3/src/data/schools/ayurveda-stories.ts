@@ -10,10 +10,12 @@
  *
  * The official list illustrates the SPSS workshop with a photograph of the guest lecture of March 2025; here it has its own poster.
  */
+import { stories as cmsStories, type Told } from "@/lib/cms";
+
 export type Shot = { file: string; alt: string; at?: string; zoom?: number };
 export type Story = { title: string; date: string; page: string; poster?: boolean; photos: Shot[]; text: string[] };
 
-export const stories: Story[] = [
+const listed: Story[] = [
   {
     title: "Educational Visit to Central Ayurveda Research Institute (CARI), CCRAS – Abhyudaya Darshan 2026", date: "2026-12-01",
     page: "https://sgtuniversity.ac.in/ims/news-and-events/educational-visit-cari-abhyudaya-darshan-2026.html",
@@ -420,3 +422,7 @@ export const stories: Story[] = [
     ],
   },
 ];
+/** A story's photos, each with its place in the frame where the file has one. */
+export const shots = (s: Told, own: Shot[] = []): Shot[] => s.files(own.map((p) => p.file)).map((file, i) => ({ ...own.find((p) => p.file === file), file, alt: s.photos[i]!.alt }));
+/** With the words and photos of the CMS, where it has them. New stories come into this list. */
+export const stories: Story[] = cmsStories("ayurveda", listed, (s) => s.page, (s, own) => ({ ...own, title: s.title, date: s.date, page: s.href, photos: shots(s, own?.photos), text: s.parts.flatMap((p) => p.li ?? [p.h ?? p.p!]) }));

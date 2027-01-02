@@ -4,13 +4,13 @@
  * goes by itself, without end, and can be swiped. Each opens its story with all photographs and posters.
  */
 import Icon from "@/components/Icon.astro";
-import { albums, news, pages, row } from "@/data/schools/naturopathy";
+import { albums, life, news, pages, row } from "@/data/schools/naturopathy";
 import { media, written } from "./content";
 import Shot from "./Shot.astro";
-const all = [...news, ...albums], story = (id: string) => { const s = all.find((x) => x.id === id); if (!s) throw new Error(`No story ${id}`); return s; };
+const all = [...news, ...albums];
 ---
 <div class="in life-head">
-  <h2 id="life-title">News, events and student life</h2>
+  <h2 id="life-title">{life.title}</h2>
   <div class="life-go">
     <button type="button" data-life-go="-1" aria-label="Previous photograph" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7" /></svg></button>
     <button type="button" data-life-go="1" aria-label="Next photograph" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7" /></svg></button>
@@ -20,12 +20,12 @@ const all = [...news, ...albums], story = (id: string) => { const s = all.find((
   <div class="flow-run">
     <ul role="list">
       {row.map((r) => {
-        const s = story(r.story);
+        const s = r.story;
         return (
-          <li><a href={s.href} data-open={s.id}>
+          <li><a href={r.href} data-open={s?.id}>
             <Shot src={media(r.file)} alt={r.alt} at={r.at} widths={[440, 580, 880, 1160]} sizes="(min-width: 64rem) 31vw, (min-width: 40rem) 46vw, 80vw" />
-            {s.date ? <time datetime={s.date}>{written(s.date)}</time> : <time>{s.when ?? "Yoga Center"}</time>}
-            <strong>{s.short}</strong>
+            {s?.date ? <time datetime={s.date}>{written(s.date)}</time> : s && <time>{s.when ?? "Yoga Center"}</time>}
+            <strong>{r.title}</strong>
           </a></li>
         );
       })}

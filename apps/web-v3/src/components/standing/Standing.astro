@@ -3,11 +3,12 @@
  * The band attached to the hero, as on the School of Law's page: awards in emblems, a hairline, and the school in figures. It has the
  * colours and the letters of the page it stands on; what it says is in data/schools/standing.ts.
  */
+import { words } from "@/lib/cms";
 import { standing, type Standing } from "@/data/schools/standing";
 import { emblems, gem } from "./emblems";
 type Props = { school: keyof typeof standing };
 const { school } = Astro.props;
-const { title, awards, figures }: Standing = standing[school];
+const { title, awards, figures }: Standing = words(`${school}/standing`, "Home page: awards and figures", standing[school] as Standing);
 ---
 <section class="standing" data-school={school} aria-labelledby="standing-title">
   <div class="awards">

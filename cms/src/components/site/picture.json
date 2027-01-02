@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_site_pictures",
+  "info": {
+    "displayName": "Picture",
+    "description": "One picture of a page. Replace `image`; `source` is how the page finds its place."
+  },
+  "options": {},
+  "attributes": {
+    "where": {
+      "type": "string"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

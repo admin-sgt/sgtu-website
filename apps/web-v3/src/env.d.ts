@@ -3,6 +3,8 @@ interface ImportMetaEnv {
   readonly STRAPI_URL?: string;
   /** Read-only Strapi API token for the build. */
   readonly STRAPI_TOKEN?: string;
+  /** True while a build notes the pages' words for the import (integrations/cms-words.mjs). */
+  readonly CMS_RECORD?: boolean;
   /** The AI search service URL. Unset: plain search without AI. */
   readonly PUBLIC_AI_SEARCH_URL?: string;
 }

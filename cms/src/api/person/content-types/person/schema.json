@@ -51,6 +51,34 @@
       "type": "text",
       "required": false
     },
+    "publications": {
+      "type": "string",
+      "required": false
+    },
+    "conferences": {
+      "type": "string",
+      "required": false
+    },
+    "registration": {
+      "type": "string",
+      "required": false
+    },
+    "awardCount": {
+      "type": "string",
+      "required": false
+    },
+    "awards": {
+      "type": "text",
+      "required": false
+    },
+    "teaching": {
+      "type": "text",
+      "required": false
+    },
+    "research": {
+      "type": "text",
+      "required": false
+    },
     "email": {
       "type": "string",
       "required": false

@@ -509,11 +509,14 @@ export interface ApiArticleArticle extends Struct.CollectionTypeSchema {
       'api::article.article'
     > &
       Schema.Attribute.Private;
+    photos: Schema.Attribute.Component<'site.photo', true>;
     publishedAt: Schema.Attribute.DateTime;
     school: Schema.Attribute.Relation<'manyToOne', 'api::school.school'>;
     seo: Schema.Attribute.Component<'shared.seo', false>;
+    shortTitle: Schema.Attribute.String;
     slug: Schema.Attribute.String & Schema.Attribute.Required;
     summary: Schema.Attribute.Text;
+    tag: Schema.Attribute.String;
     title: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -568,6 +571,41 @@ export interface ApiEditorScopeEditorScope extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiPageTextPageText extends Struct.CollectionTypeSchema {
+  collectionName: 'page_texts';
+  info: {
+    description: "The words and pictures of one page or one programme, line by line. Change a line's text; its place on the page stays.";
+    displayName: 'Page text';
+    pluralName: 'page-texts';
+    singularName: 'page-text';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    key: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::page-text.page-text'
+    > &
+      Schema.Attribute.Private;
+    pictures: Schema.Attribute.Component<'site.picture', true>;
+    publishedAt: Schema.Attribute.DateTime;
+    school: Schema.Attribute.Relation<'manyToOne', 'api::school.school'>;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    words: Schema.Attribute.Component<'site.line', true>;
+  };
+}
+
 export interface ApiPersonPerson extends Struct.CollectionTypeSchema {
   collectionName: 'people';
   info: {
@@ -580,7 +618,10 @@ export interface ApiPersonPerson extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    awardCount: Schema.Attribute.String;
+    awards: Schema.Attribute.Text;
     bio: Schema.Attribute.RichText;
+    conferences: Schema.Attribute.String;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -599,12 +640,16 @@ export interface ApiPersonPerson extends Struct.CollectionTypeSchema {
     name: Schema.Attribute.String & Schema.Attribute.Required;
     order: Schema.Attribute.Integer;
     photo: Schema.Attribute.Media<'images'>;
+    publications: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     qualification: Schema.Attribute.Text;
+    registration: Schema.Attribute.String;
+    research: Schema.Attribute.Text;
     school: Schema.Attribute.Relation<'manyToOne', 'api::school.school'>;
     sections: Schema.Attribute.Component<'shared.list-section', true>;
     seo: Schema.Attribute.Component<'shared.seo', false>;
     slug: Schema.Attribute.String & Schema.Attribute.Required;
+    teaching: Schema.Attribute.Text;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -621,6 +666,11 @@ export interface ApiProgrammeProgramme extends Struct.CollectionTypeSchema {
   };
   options: {
     draftAndPublish: true;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: false;
+    };
   };
   attributes: {
     admission: Schema.Attribute.String;
@@ -1295,6 +1345,7 @@ declare module '@strapi/strapi' {
       'admin::user': AdminUser;
       'api::article.article': ApiArticleArticle;
       'api::editor-scope.editor-scope': ApiEditorScopeEditorScope;
+      'api::page-text.page-text': ApiPageTextPageText;
       'api::person.person': ApiPersonPerson;
       'api::programme.programme': ApiProgrammeProgramme;
       'api::school.school': ApiSchoolSchool;

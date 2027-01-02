@@ -1,4 +1,5 @@
 /** The 34 programmes with a page each: facts from data/schools/medicine-programmes.ts, words from programme-texts.ts. */
+import { words } from "@/lib/cms";
 import type { ImageMetadata } from "astro";
 import { media } from "@/components/medicine/content";
 import { looks } from "@/components/medicine/looks";
@@ -28,11 +29,11 @@ export const programmePages: ProgrammePage[] = programmes.map(({ docs, ...p }) =
 if (new Set(programmePages.map((p) => p.slug)).size !== programmePages.length) throw new Error("Two programmes share an address");
 export const programmesOf = (d: Department) => programmePages.filter((p) => p.department?.id === d.id);
 /** The four starting points of the finder on /medical. */
-export const routes: { id: string; from: string; to: Group[] }[] = [
+export const routes: { id: string; from: string; to: Group[] }[] = words("medicine/programmes", "Programmes", [
   { id: "after-class-12", from: "After Class 12", to: ["MBBS"] },
   { id: "after-mbbs", from: "After MBBS", to: ["MD", "MS"] },
   { id: "after-a-health-science-degree", from: "After a health or life science degree", to: ["MSc", "MPH"] },
   { id: "after-a-masters-degree", from: "After a master’s degree", to: ["PhD"] },
-];
+], ["to"]);
 /** "₹22,50,000 per annum" as "₹22,50,000 a year". */
 export const yearly = (fee: string) => fee.replace(/ per (annum|\w+)/, (_, per: string) => ` a ${per === "annum" ? "year" : per}`);

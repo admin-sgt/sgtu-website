@@ -3,7 +3,7 @@
  * anything else (the Apply portal, documents, counselling, the blog) is left alone.
  */
 import { departments, type Department } from "@/data/schools/ayurveda-details";
-import { programmes } from "@/data/programmes";
+import { programmes } from "@/data/programmes-live";
 import { live } from "@/data/site";
 import { articles, NEWS } from "./articles";
 import { DEAN, TEAM, team } from "./team";

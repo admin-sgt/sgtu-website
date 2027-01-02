@@ -1,5 +1,6 @@
 /** What each photograph of a programme shows, and where to look in it. Used by the finder on /medical and by the programmes' own pages. */
-export const looks: Record<string, { alt: string; at?: string }> = {
+import { words } from "@/lib/cms";
+export const looks: Record<string, { alt: string; at?: string }> = words("medicine/home", "Home page: headings and labels", {
   "reading-scans": { alt: "Two doctors at a computer, with scans of the brain on the screen behind them" },
   "student-doctors": { alt: "Three students of the faculty in white coats", at: "50% 22%" },
   "vaccination": { alt: "Doctors attend to a child at an outreach camp" },
@@ -25,4 +26,4 @@ export const looks: Record<string, { alt: string; at?: string }> = {
   "anaesthesia": { alt: "Anaesthetists care for a patient during an operation", at: "50% 0%" },
   "mri": { alt: "A patient is prepared for a scan" },
   "critical-care": { alt: "Monitored beds of a critical care unit" },
-};
+});

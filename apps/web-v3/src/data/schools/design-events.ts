@@ -9,6 +9,7 @@
  * are trimmed of a camera app's stamp.
  */
 import type { NewsItem } from "./types";
+import { stories } from "@/lib/cms";
 import { live } from "@/data/site";
 import naturalDyeing from "@/media/schools/design/news-natural-dyeing.jpg";
 import paridhanam from "@/media/schools/design/news-paridhanam-2026.jpg";
@@ -60,7 +61,7 @@ import needlePunch from "@/media/schools/design/events/workshop-on-needle-punch-
 
 const page = (p: string) => live(`/fashion/news-and-events/${p}`);
 
-export const events: NewsItem[] = [
+const listed: NewsItem[] = [
   { title: "Colors of Nature: natural dyeing project wins Special Recommendation Award at Synergy 2026", date: "2026-11-20", tag: "Achievement", href: page("colors-of-nature-natural-dyeing-project-synergy-2026.html"), photo: { src: naturalDyeing, alt: "" } },
   { title: "Paridhanam 2026, annual fashion show: fashion beyond boundaries", date: "2026-09-28", tag: "Event", href: page("paridhanam-2026-annual-fashion-show.html"), photo: { src: paridhanam, alt: "" } },
   { title: "Threads of Innovation: reimagining India's handloom heritage", date: "2026-08-12", tag: "Event", href: page("threads-of-innovation-reimagining-indias-handloom-heritage.html"), photo: { src: handloom, alt: "" } },
@@ -109,3 +110,5 @@ export const events: NewsItem[] = [
   { title: "Expert talk by Ms. Leena Singh: insights from a fashion design luminary", date: "2023-09-29", tag: "Event", href: page("expert-talk-by-ms-leena-singh.html"), photo: { src: leenaSingh, alt: "" } },
   { title: "Workshop on needle punch embroidery: crafting creativity with threads", date: "2023-08-22", tag: "Event", href: page("workshop-on-needle-punch-embroidery.html"), photo: { src: needlePunch, alt: "" } },
 ];
+/** With the words and photos of the CMS, where it has them. */
+export const events = stories("design", listed, (e) => e.href, (s, own) => ({ ...own, title: s.title, date: s.date, tag: s.tag ?? "Event", href: s.href, photo: s.photos[0] }));

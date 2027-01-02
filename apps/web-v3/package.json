@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "cms:words": "STRAPI_URL= STRAPI_TOKEN= CMS_RECORD=../../cms/scripts/page-text.json astro build --outDir node_modules/.cms-words",
     "dev": "astro dev --port 4330",
     "build": "astro build",
     "preview": "astro preview --port 4330",
