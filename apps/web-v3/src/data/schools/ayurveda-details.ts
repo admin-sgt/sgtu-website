@@ -3,6 +3,7 @@
  * documents and the albums. From sgtuniversity.ac.in/ims, 29 Dec 2026; slips of typing put right ("Evan", "Pathalogy",
  * "Opthalmology"). Photographs are files in media/schools/ayurveda.
  */
+import { words, wordsOfEach } from "@/lib/cms";
 import type { Link } from "./types";
 import type { Shot } from "./ayurveda-stories";
 import { live } from "@/data/site";
@@ -10,13 +11,13 @@ import { live } from "@/data/site";
 const page = (p: string) => live(`/ims/${p}`);
 const dept = (p: string) => page(`departments/${p}.html`);
 
-export const officeEmail = "info@sgtuniversity.org";
-export const deanEmail = "dean.fims@sgtuniversity.org";
+export const officeEmail = words("ayurveda/home", "Home page: headings and labels", "info@sgtuniversity.org");
+export const deanEmail = words("ayurveda/home", "Home page: headings and labels", "dean.fims@sgtuniversity.org");
 
 /** `area` is the department's name in the teachers' directory, which spells some of them in another way. */
 export type Department = { id: string; name: string; english?: string; area: string; photo: Shot; vision: string[]; mission: string[]; href: string };
 /** In the official order: the first seven are on the left of the plant, the others on the right. */
-export const departments: Department[] = [
+export const departments: Department[] = wordsOfEach("ayurveda/departments", [
   {
     id: "sharir-rachna", name: "Sharir Rachna", english: "Anatomy", area: "Rachana Sharir", href: dept("sharir-rachna-anatomy"),
     // The photograph was taken at a dissection. Only its upper part is shown: the students and their teachers.
@@ -102,11 +103,11 @@ export const departments: Department[] = [
     vision: ["To establish it as the best Shalakya department through proving that Ayurveda can provide best management for all Shalakya diseases (diseases of ear, eye, oral cavity, nose, scalp and others above the supraclavicular region), in both its preventive and its curative aspect."],
     mission: ["Create confidence among scholars that we can deal with every case of Shalakya Tantra by Ayurveda only, through a logical, well explanatory and comparative method of teaching.", "Make awareness among society that through Ayurveda also they can get a quick and effective solution for their problems related to Shalakya.", "Make awareness among society that their sense organs can be prevented from damage through advice of Ayurveda."],
   },
-];
+], (d) => d.id, (d) => `Department: ${d.name}`, ["area"]);
 
 /* ── BAMS ──────────────────────────────────────────────────────────── */
 /** The summary, in the order it is read. From the BAMS page; the seats and who holds the counselling are from the About page. */
-export const bams = {
+export const bams = words("ayurveda/programmes/ims-bams-bachelor-of-ayurvedic-medicine-and-surgery", "BAMS", {
   facts: [
     { label: "Duration", value: "4½ years + 1 year", note: "The last year is a compulsory internship" },
     { label: "Seats", value: "100", note: "Full time, in person" },
@@ -146,29 +147,29 @@ export const bams = {
       { label: "Nov-Dec 2021", href: page("docs/END-TERM-THEORY-EXAMINATION-NOV-DEC2021-2.pdf") },
     ] },
   ] as { year: string; items: Link[] }[],
-};
+});
 
 /* ── The faculty at a glance ───────────────────────────────────────── */
-export const strengths = [
+export const strengths = words("ayurveda/home", "Home page: headings and labels", [
   { title: "Highly qualified teachers", text: "Highly qualified, competent and experienced faculty." },
   { title: "Job oriented curriculum", text: "Innovative, job oriented and benchmarked course curriculum." },
   { title: "Well equipped laboratories", text: "Research, Panchakarma therapy, Kshar Sutra, Agnikarm and Jalokavacharan." },
   { title: "Smart classes", text: "Well-equipped classrooms imparting knowledge through smart classes." },
   { title: "Advanced treatment skills", text: "Workshops in the departments, to learn advanced treatment skills." },
-];
-export const committees: Link = { label: "Committees of the faculty (PDF)", href: page("docs/Reconstituted%20Committees%20FIMS_July%202025.pdf") };
+]);
+export const committees: Link = words("ayurveda/home", "Home page: headings and labels", { label: "Committees of the faculty (PDF)", href: page("docs/Reconstituted%20Committees%20FIMS_July%202025.pdf") });
 
 /** The hospital's own documents, shown with the hospital in the learning journey. */
-export const hospitalDocuments: Link[] = [
+export const hospitalDocuments: Link[] = words("ayurveda/hospital", "Hospital", [
   { label: "Outpatient services", href: page("docs/IMS-opd.pdf") },
   { label: "Inpatient services", href: page("docs/IMS-IPD.pdf") },
   { label: "Laboratory and investigations", href: page("docs/Laboratory-Investigations.pdf") },
   { label: "Procedures", href: page("docs/Procedures.pdf") },
-];
+]);
 
 /* ── Albums ────────────────────────────────────────────────────────── */
 /** The official photographs that belong to no news entry. Each album opens below the row of news. Files are in media/schools/ayurveda/photos. */
-export const albums: { title: string; text?: string; link?: Link; photos: Shot[] }[] = [
+export const albums: { title: string; text?: string; link?: Link; photos: Shot[] }[] = words("ayurveda/home", "Home page: headings and labels", [
   {
     title: "In class and in the laboratory",
     photos: [
@@ -199,4 +200,4 @@ export const albums: { title: string; text?: string; link?: Link; photos: Shot[]
       { file: "ims-outreach-1.jpg", alt: "Patients being registered at the medical camp in Iqbalpur" }, { file: "ims-outreach-3.jpg", alt: "Doctors seeing patients at the medical camp in Kapashera" },
     ],
   },
-];
+]);

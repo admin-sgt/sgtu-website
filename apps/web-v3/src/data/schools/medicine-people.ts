@@ -5,6 +5,7 @@
  * profile's name in media/schools/medicine/faculty; Dr. Rachana's file is missing on the official site.
  */
 import type { Person } from "./types";
+import { directory as teachers } from "@/lib/cms";
 import { live } from "@/data/site";
 
 const directory: Record<string, [profile: string, name: string, role: string][]> = {
@@ -357,4 +358,7 @@ const directory: Record<string, [profile: string, name: string, role: string][]>
     ["dr-anil-sharma", "Dr. Anil Sharma", "Senior Resident"],
   ],
 };
-export const faculty: (Person & { id: string; area: string })[] = Object.entries(directory).flatMap(([area, rows]) => rows.map(([id, name, role]) => ({ id, name, role, area, href: live(`/medical/professors/${id}.html`) })));
+const listed: (Person & { id: string; area: string })[] = Object.entries(directory).flatMap(([area, rows]) => rows.map(([id, name, role]) => ({ id, name, role, area, href: live(`/medical/professors/${id}.html`) })));
+const edited = teachers("medicine");
+/** The CMS's list where it has one. */
+export const faculty = edited.length ? edited : listed;

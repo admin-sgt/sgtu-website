@@ -8,6 +8,7 @@
  */
 import type { ImageMetadata } from "astro";
 import { events } from "@/data/schools/design-events";
+import { story } from "@/lib/cms";
 import texts from "./articles.json";
 
 export type Part = { h?: string; p?: string; li?: string[] };
@@ -21,16 +22,16 @@ export const slugOf = (href: string) => decodeURIComponent(href).split("/").pop(
 export const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export const articles: Article[] = [...events].sort((a, b) => b.date.localeCompare(a.date)).flatMap((e) => {
-  const slug = slugOf(e.href), t = text[slug];
+  const slug = slugOf(e.href), cms = story("design", decodeURIComponent(e.href).split("/").pop()!.replace(/\.html$/, "")), t = cms ? { body: cms.parts, photos: [] } : text[slug];
   if (!t) return [];
   return [{
     slug, href: `/fashion/news-and-events/${encodeURI(decodeURI(e.href)).split("/").pop()!.replace(/\.html$/, "")}`, title: e.title, date: e.date, tag: e.tag, photo: e.photo?.src as ImageMetadata | undefined,
-    more: t.photos.map((p) => files[`../media/schools/design/events/more/${p}.webp`]?.default).filter(Boolean),
+    more: cms ? cms.photos.slice(1).map((p) => p.src as ImageMetadata) : t.photos.map((p) => files[`../media/schools/design/events/more/${p}.webp`]?.default).filter(Boolean),
     body: t.body, poster: slug === "fashion-styling-personal-grooming-webinar", first: t.body.find((b) => b.p)?.p ?? "",
   }];
 });
 export const article = (slug: string) => {
   const a = articles.find((x) => x.slug === slug);
-  if (!a) throw new Error(`No event called ${slug}`);
+  if (!a) throw new Error(`The story "${slug}" is used on a programme page of /src/design, but it is not published in the CMS. Publish it again.`);
   return a;
 };

@@ -9,9 +9,11 @@
  * - Two recruiters no longer have the name the pages give them (Ranbaxy, Quintiles), and the D.Pharm. page lists Hindustan Aeronautics.
  *   The lists are shown as they are.
  */
+import { words, wordsOfEach } from "@/lib/cms";
 import type { ImageMetadata } from "astro";
 import { media, taught, typeset, type Course } from "@/components/pharmacy/content";
 import { labPhotos, specialisations } from "@/data/schools/pharmacy-details";
+import { programmes } from "@/data/programmes-live";
 import { pharmacySchool } from "@/data/schools/pharmacy";
 import { article } from "./articles";
 import { heads } from "./team";
@@ -45,7 +47,7 @@ const events = {
   nature: "mou-with-dr-nature-wellness-pvt-ltd-jaipur", proposal: "research-proposal-and-book-writing", taipei: "scholarship-and-fellowship-programs-for-research-scholars-in-taiwan", startup: "pharma-anveshan-2025", day: "world-pharmasists-day-on-september-25", amr: "national-conference-on-the-theme-pandemic-of-anti-microbial-resistance-role-ofpharmacist-in-preparedness", fest2: "pharmapick-2-job-fest",
 };
 
-const more: Record<string, More> = {
+const more: Record<string, More> = wordsOfEach("pharmacy/programmes", {
   "pharmacy-b-pharm": {
     from: "school", marks: "60% in Class 12",
     overview: "A four-year undergraduate course that covers the pharmaceutical sciences from the laboratory bench to the patient. The curriculum and syllabus are prescribed by the Pharmacy Council of India, New Delhi.",
@@ -175,7 +177,7 @@ const more: Record<string, More> = {
     events: [[events.day, "Poster making, a quiz and the relabelling of over-the-counter drugs."], [events.camp, "Blood pressure, blood sugar and counselling for a village."], [events.fest2, "Over 30 companies and hospitals, and more than 450 participants."]],
     asks: ["What is the difference between D.Pharm., B.Pharm. and Pharm.D.?", "Is Pharmacy only about working in a medical shop?", "What documents are required for admission to Pharmacy?"],
   },
-};
+}, (_, id) => id, (_, id) => programmes.find((p) => p.id === id)?.name ?? id, ["asks", "photo"]);
 
 const list = (t: string) => t.split(/,\s*(?![^()]*\))/).map((x) => x.replace(/^etc\.?$/, "").trim()).filter(Boolean);
 const faq = pharmacySchool.sections.flatMap((s) => (s.kind === "faq" ? s.items : []));
@@ -205,7 +207,8 @@ export const programmePages: Programme[] = taught(["pharmacy"]).flatMap((g) => g
   const own = d ? (labPhotos[d].find((p) => p.file === labOf[d]) ?? labPhotos[d].at(-1)!) : undefined, [file, alt] = general[c.id] ?? [own!.file, own!.alt];
   return {
     ...c, ...m, slug, href: `${PROGRAMMES}/${slug}`, group: g.title, eligibility: typeset(c.eligibility ?? ""), jobs: list(c.jobs ?? ""), recruiters: list(m.recruiters),
-    asks: (m.asks ?? []).map((q) => { const f = faq.find((x) => x.q === q); if (!f) throw new Error(`No question: ${q}`); return f; }),
+    // A question that an editor words anew or removes in the CMS is left out here
+    asks: (m.asks ?? []).flatMap((q) => faq.find((x) => x.q === q) ?? (console.warn(`No question: ${q}`), [])),
     events: m.events.map(([s, why]) => ({ a: article(s), why })),
     photo: m.photo ? media("photos", m.photo)! : media("programmes", `${c.portrait}.webp`)!, lab: { src: media("photos", file)!, alt },
     department: d, head: heads.find((h) => h.area === d),
@@ -213,10 +216,10 @@ export const programmePages: Programme[] = taught(["pharmacy"]).flatMap((g) => g
 }));
 export const programme = (id: string) => programmePages.find((p) => p.id === id)!;
 /** By what one has already. */
-const before: { from: More["from"][]; ids?: string[]; id: string; title: string; text: string }[] = [
+const before: { from: More["from"][]; ids?: string[]; id: string; title: string; text: string }[] = words("pharmacy/programmes", "Programmes", [
   { id: "after-class-12", from: ["school"], title: "After Class 12", text: "With Physics and Chemistry, and Mathematics or Biology." },
   { id: "after-a-diploma", from: ["diploma"], title: "After a Diploma in Pharmacy", text: "For registered pharmacists at work. A diploma with 60% marks also opens the Pharm.D." },
   { id: "after-b-pharm", from: ["bachelor"], title: "After a B.Pharm.", text: "Eight programmes, all with 55% marks, or 50% for SC/ST candidates." },
   { id: "after-m-pharm", from: ["master"], title: "After an M.Pharm.", text: "Research, for as long as UGC norms set." },
-];
+]);
 export const routes = before.map((b) => ({ ...b, items: programmePages.filter((p) => b.from.includes(p.from)) }));

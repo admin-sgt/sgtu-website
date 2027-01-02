@@ -1,12 +1,12 @@
 ---
 /** The School's programmes as a list. There is one; another becomes a second row. `page`: on the programmes page, which has the heading already. */
 import Icon from "@/components/Icon.astro";
-import { courses } from "@/data/schools/naturopathy";
+import { courses, programmes } from "@/data/schools/naturopathy";
 type Props = { page?: boolean };
 const { page = false } = Astro.props;
 ---
 <div class="in courses">
-  {!page && <h2 id="programmes-title">Programmes</h2>}
+  {!page && <h2 id="programmes-title">{programmes.title}</h2>}
   <table>
     <thead><tr><th scope="col">Programme</th><th scope="col">Level</th><th scope="col">Duration</th><th scope="col">How you study</th><td></td></tr></thead>
     <tbody>

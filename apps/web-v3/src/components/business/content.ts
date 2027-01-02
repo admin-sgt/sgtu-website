@@ -3,7 +3,7 @@
  * data/programmes.ts (or the CMS); nothing here adds to them.
  */
 import type { ImageMetadata } from "astro";
-import { levels, programmes, type Programme } from "@/data/programmes";
+import { levels, programmes, type Programme } from "@/data/programmes-live";
 import { titleHtml } from "@/data/schools/format";
 import type { Photo } from "@/data/schools/types";
 import { live } from "@/data/site";

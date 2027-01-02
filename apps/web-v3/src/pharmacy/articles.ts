@@ -10,6 +10,7 @@ import type { ImageMetadata } from "astro";
 import { local, media, typeset } from "@/components/pharmacy/content";
 import { morePhotos } from "@/data/schools/pharmacy-details";
 import { pharmacySchool } from "@/data/schools/pharmacy";
+import { story } from "@/lib/cms";
 import texts from "./articles.json";
 
 export type Part = { h?: string; p?: string; li?: string[] };
@@ -23,7 +24,8 @@ export const day = (d: string) => written.format(new Date(d));
 
 /** Newest first. */
 export const articles: Article[] = items.map((n) => {
-  const page = n.href.split("/").pop()!, t = (texts as { slug: string; page: string; body: Part[] }[]).find((x) => x.page === page);
+  const page = n.href.split("/").pop()!, saved = (texts as { slug: string; page: string; body: Part[] }[]).find((x) => x.page === page), cms = story("pharmacy", page.replace(/\.html$/, ""));
+  const t = cms ? { slug: saved?.slug ?? cms.slug, body: cms.parts } : saved;
   if (!t) throw new Error(`No text for ${page}`);
   const body = t.body.map(set), photo = local(n.photo!);
   return {
@@ -33,7 +35,7 @@ export const articles: Article[] = items.map((n) => {
 });
 export const article = (slug: string) => {
   const a = articles.find((x) => x.slug === slug);
-  if (!a) throw new Error(`No event called ${slug}`);
+  if (!a) throw new Error(`The story "${slug}" is used on a programme page of /src/pharmacy, but it is not published in the CMS. Publish it again.`);
   return a;
 };
 /** Announcements that are words on a card: shown whole, never cut to a frame. */

@@ -1,7 +1,8 @@
 /** Everyone from outside the school named as leading a session in its events (articles.ts), latest first. */
+import { words } from "@/lib/cms";
 import { article } from "./articles";
 type Expert = { name: string; who: string; gave: string; slug: string; abroad?: boolean };
-const list: Expert[] = [
+const list: Expert[] = words("design/visiting-experts", "Visiting experts", [
   { name: "Mr. Praveen Tiwari", who: "Handloom expert", gave: "Handloom weaving", slug: "threads-of-innovation-reimagining-indias-handloom-heritage" },
   { name: "Mr. Subrata De", who: "Artist", gave: "Sketching for beginners", slug: "lines-to-life-beginners-sketching-journey" },
   { name: "Ms. Val Palmer", who: "Central Saint Martins, University of the Arts London", gave: "Design portfolio management", slug: "design-portfolio-management-val-palmer-ual", abroad: true },
@@ -21,5 +22,5 @@ const list: Expert[] = [
   { name: "Ms. Ildiko and Ms. Fruzsina Nagy", who: "Costume designers, Hungary", gave: "Costume design for stage and film", slug: "expert-session-on-costume-designing", abroad: true },
   { name: "Mr. Amit Gautam", who: "USHA International Ltd, Gurugram", gave: "Digital embroidery", slug: "workshop-on-recent-trends-in-digital-embroidery" },
   { name: "Ms. Leena Singh", who: "Founder of the label Ashima-Leena", gave: "A life in Indian fashion", slug: "expert-talk-by-ms-leena-singh" },
-];
+]);
 export const experts = list.map((e) => ({ ...e, article: article(e.slug) }));

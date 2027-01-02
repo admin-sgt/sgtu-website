@@ -14,7 +14,7 @@ import { programmePages } from "@/pharmacy/programmes";
 const careers = pharmacySchool.sections.flatMap((s) => (s.kind === "careers" ? [s] : []))[0];
 const companies = await Promise.all(careers.recruiters!.map(async (name) => ({ name, mark: await logo("companies", name, { area: 7000, widest: 176, tallest: 72 }) })));
 const questions = pharmacySchool.sections.flatMap((s) => (s.kind === "faq" ? s.items : []));
-const asked = ["What package can I expect after completing B.Pharm.?", "What are the career options after B.Pharm.?", "Does SGT provide internship opportunities?", "Can I apply for government jobs after B.Pharm.?", "Can I go abroad after B.Pharm?", "Is Pharmacy only about working in a medical shop?"].map((q) => questions.find((f) => f.q === q)!);
+const asked = ["What package can I expect after completing B.Pharm.?", "What are the career options after B.Pharm.?", "Does SGT provide internship opportunities?", "Can I apply for government jobs after B.Pharm.?", "Can I go abroad after B.Pharm?", "Is Pharmacy only about working in a medical shop?"].flatMap((q) => questions.find((f) => f.q === q) ?? []);
 const third = article("pharmapick-3-job-fest"), second = article("pharmapick-2-job-fest"), interview = media("stories", "pharmapick3-4.webp")!;
 /** The organisations the faculty names on the page of the third fest. */
 const came = ["Sun Pharma", "Medanta", "Tata 1mg", "AIMIL Pharmaceuticals", "Systopic Laboratories", "Auriga Research", "Macleods Pharmaceuticals", "Akums", "Medicamen Life Sciences", "Marengo Asia Hospitals", "Fermentis Life Sciences", "Adven Biotech", "Drug Farm", "Glyco Remedies", "PFC Pharma Focus India"];

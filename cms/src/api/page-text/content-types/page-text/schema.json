@@ -1,0 +1,40 @@
+{
+  "kind": "collectionType",
+  "collectionName": "page_texts",
+  "info": {
+    "singularName": "page-text",
+    "pluralName": "page-texts",
+    "displayName": "Page text",
+    "description": "The words and pictures of one page or one programme, line by line. Change a line's text; its place on the page stays."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "key": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "school": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::school.school"
+    },
+    "words": {
+      "type": "component",
+      "repeatable": true,
+      "component": "site.line"
+    },
+    "pictures": {
+      "type": "component",
+      "repeatable": true,
+      "component": "site.picture"
+    }
+  }
+}

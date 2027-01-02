@@ -5,7 +5,7 @@ import Shell from "@/business/Shell.astro";
 import Crumbs from "@/business/Crumbs.astro";
 import { articles, day } from "@/business/articles";
 /** The lead is the latest story with a photograph large enough to lead with. */
-const lead = articles.find((a) => a.photo.width >= 1200)!;
+const lead = articles.find((a) => a.photo.width >= 1200) ?? articles[0];
 const cut = (t: string, n: number) => (t.length > n ? `${t.slice(0, t.lastIndexOf(" ", n))}…` : t);
 const years = [...new Set(articles.map((a) => a.date.slice(0, 4)))].map((y) => ({ y, items: articles.filter((a) => a !== lead && a.date.startsWith(y)) }));
 ---

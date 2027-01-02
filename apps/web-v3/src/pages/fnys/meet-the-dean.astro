@@ -8,10 +8,10 @@ import Cards from "@/naturopathy/Cards.astro";
 import Crumbs from "@/naturopathy/Crumbs.astro";
 import Shell from "@/naturopathy/Shell.astro";
 import { story, team } from "@/naturopathy/team";
-const src = media("photos/dean.webp"), own = team.find((t) => t.name === d.name)!;
+const src = media(d.file), own = team.find((t) => t.name === d.name) ?? team.find((t) => t.role.endsWith("Dean")) ?? team[0];
 const points = d.biography.filter((p) => p.startsWith("• ")).map((p) => p.slice(2)), from = d.biography.findIndex((p) => p.startsWith("• "));
 /** The paragraphs before the memberships, without the line that announces them, and those after. */
-const before = d.biography.slice(0, from - 1), after = d.biography.slice(from + points.length);
+const before = from < 0 ? d.biography : d.biography.slice(0, from - 1), after = from < 0 ? [] : d.biography.slice(from + points.length);
 const about = [{ "@type": "ProfilePage", url: new URL(pages.dean, Astro.site).href, mainEntity: { "@type": "Person", name: d.name, jobTitle: d.role, image: new URL(src.src, Astro.site).href, worksFor: { "@id": `${new URL(pages.home, Astro.site).href}#school` } } }];
 ---
 <Shell title="Meet the Dean" name="Dean" description={`${d.name}, Dean of the School of Naturopathy & Yogic Sciences at SGT University, Gurugram: message, biography and memberships.`} path={pages.dean} photo={src} about={about}>

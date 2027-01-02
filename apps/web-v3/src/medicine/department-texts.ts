@@ -3,9 +3,10 @@
  * Left out: heads whom the directory no longer lists as such (Pathology, Pharmacology, Pediatrics, Radio Diagnosis, Psychiatry, Ophthalmology,
  * Pulmonary Medicine, General Surgery), praise of the hospital's own equipment as the city's or the world's best, and ages counted "in its 10th year".
  */
+import { wordsOfEach } from "@/lib/cms";
 export type DepartmentText = { text: string[]; lists?: { title: string; items: string[] }[] };
 
-export const departmentTexts: Record<string, DepartmentText> = {
+export const departmentTexts: Record<string, DepartmentText> = wordsOfEach("medicine/departments", {
   "psychiatry": {
     text: ["The department is actively involved in imparting theoretical as well as clinical knowledge to both undergraduate and postgraduate students.", "It runs a General Psychiatry OPD six days a week and special clinics on designated days, with a 30-bed indoor facility for admission. It also renders emergency care round the clock, along with consultation liaison with other departments, and collaborates with the Department of Clinical Psychology."],
   },
@@ -86,4 +87,4 @@ export const departmentTexts: Record<string, DepartmentText> = {
     text: ["The Department of Radio-diagnosis and Imaging, established in 2010, is a multimodality department providing round-the-clock diagnostic imaging and intervention services.", "It has an annual intake capacity of six MD Radio-diagnosis students, and also runs courses under its allied wing."],
     lists: [{ title: "Courses of the allied wing", items: ["Ph.D.", "Master in Radio-imaging Technology (MRIT)", "Bachelor in Radio-imaging Technology (BRIT)", "Diploma in Radio-imaging Technology (DRIT)"] }],
   },
-};
+}, (_, id) => id, (_, id) => `Department: ${id}`);

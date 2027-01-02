@@ -7,7 +7,7 @@ import { articles, cut, day, NEWS } from "@/ayurveda/articles";
 import { earlier } from "@/ayurveda/more-events";
 import { media } from "@/components/ayurveda/content";
 import Shot from "@/components/ayurveda/Shot.astro";
-const lead = articles.find((a) => a.photo && !a.poster && a.photo.src.width >= 1200)!;
+const lead = articles.find((a) => a.photo && !a.poster && a.photo.src.width >= 1200) ?? articles.find((a) => a.photo)!;
 const cards = [...articles.filter((a) => a !== lead), ...earlier.map((e) => ({ ...e, href: undefined, photo: e.photo && { ...e.photo, src: media("stories", e.photo.file) } }))];
 const years = [...new Set(cards.map((a) => a.date.slice(0, 4)))].map((y) => ({ y, items: cards.filter((a) => a.date.startsWith(y)) }));
 ---

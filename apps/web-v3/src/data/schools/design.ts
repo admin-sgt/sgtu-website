@@ -17,6 +17,7 @@
  * - The three organisations are off the page for now. The live site doesn't say what they are to the school (fdci.org lists it as a
  *   member): confirm before they come back. Sharper copies of their logos come from fdci.org, nha.bg and silkmarkindia.com.
  */
+import { live as fromCms } from "@/lib/cms";
 import type { School } from "./types";
 import { events } from "./design-events";
 import { live } from "@/data/site";
@@ -102,7 +103,7 @@ import silkMark from "@/media/schools/design/organisations/silk-mark.png";
 
 const design = (p: string) => live(`/fashion/${p}`);
 
-export const designSchool: School = {
+export const designSchool: School = fromCms({
   slug: "design",
   name: "School of Design",
   shortName: "Design",
@@ -416,4 +417,4 @@ export const designSchool: School = {
     title: "School of Design",
     description: "B.Des. (Hons.), M.Des., MBA Fashion Management and Ph.D. at SGT University's School of Design, Gurugram: fashion, interiors, products, communication and animation.",
   },
-};
+});

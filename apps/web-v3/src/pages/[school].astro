@@ -23,8 +23,8 @@ import { schools } from "@/data/schools";
 import type { Block, School } from "@/data/schools/types";
 
 export function getStaticPaths() {
-  // These schools have their own layouts, in law.astro, fashion.astro, cm.astro, pharmacy.astro and ims.astro.
-  return schools.filter((s) => !["law", "design", "business", "pharmacy", "ayurveda"].includes(s.slug)).map((school) => ({ params: { school: school.slug }, props: { school } }));
+  // These schools have their own layouts, in law.astro, fashion.astro, cm.astro, pharmacy.astro, ims.astro and medical.astro.
+  return schools.filter((s) => !["law", "design", "business", "pharmacy", "ayurveda", "medicine", "naturopathy"].includes(s.slug)).map((school) => ({ params: { school: school.slug }, props: { school } }));
 }
 
 const { school } = Astro.props as { school: School };

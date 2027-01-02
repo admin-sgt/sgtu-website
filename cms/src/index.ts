@@ -1,5 +1,6 @@
 import type { Core } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
+import { editorViews } from './admin-views';
 
 /**
  * School-scoped access (Strapi Community has no per-entry RBAC, so it is built here).
@@ -40,6 +41,7 @@ const SECTIONS = {
   'api::programme.programme': 'programmes',
   'api::person.person': 'people',
   'api::article.article': 'articles',
+  'api::page-text.page-text': 'schoolPage',
 } as const;
 const NOTHING = { id: { $eq: -1 } };
 const CM = 'plugin::content-manager.explorer.';
@@ -109,6 +111,8 @@ function rolePermissions(strapi: Core.Strapi, kind: keyof typeof ROLES) {
     } else if (p.subject in SECTIONS) {
       const section = SECTIONS[p.subject as keyof typeof SECTIONS];
       if (!['read', 'create', 'update', 'delete', 'publish'].includes(verb)) continue;
+      // the entries of page texts belong to pages of the site: editors change them, they neither add nor delete any
+      if (p.subject === 'api::page-text.page-text' && ['create', 'delete'].includes(verb)) continue;
       out.push({ ...p, conditions: [`api::${verb === 'publish' ? `${section}-publish` : section}`] });
     }
   }
@@ -147,17 +151,18 @@ async function syncRole(strapi: Core.Strapi, userId: number | undefined) {
  * Admin views, applied at every start so a fresh database gets them too:
  * - each shared component's main field, which titles its collapsed rows in repeatable
  *   lists (Strapi defaults to the id, so rows like "highlights" showed blank);
+ * - what an editor sees of a school, a teacher, a story and a page text (admin-views.ts);
  * - the School access screen: entry title, labels, help text, list columns, field order.
  */
 const COMPONENT_TITLES: Record<string, string> = {
-  'shared.list-item': 'text', 'shared.key-value': 'label', 'shared.fee': 'label', 'shared.faq': 'question',
+  'shared.key-value': 'label', 'shared.fee': 'label',
   'shared.card': 'title', 'shared.logo': 'name', 'shared.leader': 'name', 'shared.profile': 'name',
-  'shared.list-section': 'title', 'shared.seo': 'metaTitle',
+  'shared.list-section': 'title',
 };
 const SCOPE_FIELDS: Record<string, [label: string, description: string]> = {
   user: ['User', 'The admin user this entry is for. Create users in Settings → Users.'],
   schools: ['Schools', 'Schools this user may work on.'],
-  schoolPage: ['School page', 'Edit the school home page entry.'],
+  schoolPage: ['School page', 'Edit the main page and all Page texts.'],
   programmes: ['Programmes', ''],
   people: ['People', 'Faculty profiles.'],
   articles: ['Articles', 'News, events and blogs.'],
@@ -177,6 +182,7 @@ async function configureAdminViews(strapi: Core.Strapi) {
       await components.updateConfiguration(component, { ...conf, settings: { ...conf.settings, mainField } });
     }
   }
+  await editorViews(strapi);
 
   const types = cm.service('content-types');
   const scope = strapi.contentTypes[SCOPE];
@@ -194,11 +200,11 @@ async function configureAdminViews(strapi: Core.Strapi) {
     metadatas,
     layouts: {
       ...conf.layouts,
-      list: ['email', 'schools', 'programmes', 'people', 'articles', 'canPublish'],
+      list: ['email', 'schools', 'people', 'articles', 'canPublish'],
       edit: [
         [{ name: 'user', size: 6 }, { name: 'schools', size: 6 }],
-        [{ name: 'schoolPage', size: 4 }, { name: 'programmes', size: 4 }, { name: 'people', size: 4 }],
-        [{ name: 'articles', size: 4 }, { name: 'canPublish', size: 4 }],
+        [{ name: 'schoolPage', size: 6 }, { name: 'people', size: 6 }],
+        [{ name: 'articles', size: 6 }, { name: 'canPublish', size: 6 }],
         [{ name: 'note', size: 6 }, { name: 'email', size: 6 }],
       ],
     },

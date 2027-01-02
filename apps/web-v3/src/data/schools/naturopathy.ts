@@ -13,8 +13,10 @@
  * - Recruiters' logos, and lines that call the four alumni "campus recruiters" of Google, Myntra, Apple and Jio, are switched off in the
  *   official page's code. Neither is shown.
  */
+import { cmsSchools, directory, keptName, portraits, stories as cmsStories, words } from "@/lib/cms";
 import { live, site } from "@/data/site";
-import stories from "./naturopathy-stories.json";
+import type { Block, Logo, Photo } from "./types";
+import saved from "./naturopathy-stories.json";
 
 /** The School's own pages (pages/fnys/…). */
 const page = (p: string) => `/fnys/${p}`;
@@ -25,15 +27,14 @@ export const pages = {
 /** Copies of the School's PDFs, kept with the site. */
 const pdf = (name: string) => `/media/naturopathy/${name}.pdf`;
 
-export const seo = {
+const ownSeo = {
   title: "School of Naturopathy & Yogic Sciences, BNYS College in Gurugram",
   description: "Study BNYS at SGT University, Gurugram: 4.5 years and a one-year internship, clinical training at the SGT Naturopathy and Yoga Hospital, and Asia's first college to be an educational member of the World Naturopathic Federation.",
 };
 
-export const hero = {
+const ownHero = {
+  title: "School of Naturopathy & Yogic Sciences",
   text: "Naturopathy and yoga, studied together with the medical sciences and practised with patients at the SGT Naturopathy & Yoga Hospital.",
-  apply: site.applyUrl,
-  syllabus: pdf("bnys-syllabus-2026"),
   recognised: [
     { name: ["World Naturopathic", "Federation"], file: "partners/world-naturopathic-federation.png", area: 3600, tallest: 60 },
     { name: ["University Grants", "Commission"], file: "accreditations/gyan-vigyan-vimuktey.webp", area: 1900, tallest: 50 },
@@ -41,7 +42,7 @@ export const hero = {
 };
 
 /** The university's healthcare recruiters, as on /medical, largest company first. When the School has a list of its own, it takes this one's place. */
-export const employers = {
+const ownEmployers = {
   title: "Healthcare employers who recruit at SGT University",
   list: [
     { name: "Cipla", file: "cipla.webp" },
@@ -54,7 +55,7 @@ export const employers = {
   ],
 };
 
-export const about = {
+const ownAbout = {
   title: "About the School",
   lead: "Naturopathy & Yoga is a medical system that nurtures the body to prevent and cure diseases by taking the body, mind & soul as a whole.",
   more: [
@@ -84,11 +85,15 @@ export const about = {
 export type Story = { id: string; short: string; title: string; date?: string; when?: string; href: string; photos: string[]; text: string[]; note?: string };
 /** A story's address is that of its official page, letter for letter. */
 const slug = (href: string) => href.split("/").pop()!.replace(/\.html$/, "");
-export const news = (stories as Story[]).map((s) => ({ ...s, href: `${pages.news}/${slug(s.href)}` }));
+/** A line of a list starts with "• ". */
+const stories: Story[] = cmsStories("naturopathy", saved as (Story & { date: string })[], (s) => s.href, (s, own) => ({
+  ...own, id: own?.id ?? s.slug, short: s.short ?? s.title, title: s.title, date: s.date, href: s.href, photos: s.files(own?.photos ?? []), text: s.parts.flatMap((p) => p.li?.map((l) => `• ${l}`) ?? [p.h ?? p.p!]),
+}));
+export const news = stories.map((s) => ({ ...s, href: `${pages.news}/${slug(s.href)}` }));
 
 const yoga = (...n: number[]) => n.map((i) => `yoga/${i}.webp`);
 /** The Yoga Center's photographs, under the headings they have there. */
-export const albums: Story[] = [
+export const albums: Story[] = words("naturopathy/albums", "Albums", [
   { id: "yoga-2022-23", short: "International Day of Yoga", title: "International Day of Yoga 2022-23 at Cultural Ground, C-Block, SGTU", when: "2022-23", href: `${pages.yoga}#yoga-2022-23`, photos: yoga(18, 19, 20), text: [] },
   { id: "yoga-2021-22", short: "International Day of Yoga", title: "International Day of Yoga 2021-22 at Cultural ground, C-Block, SGT university", when: "2021-22", href: `${pages.yoga}#yoga-2021-22`, photos: [...yoga(4, 5, 6), "photos/yogacenter.webp"], text: [] },
   { id: "suryanamaskara", short: "75 Lakhs Suryanamaskara", title: "75 Lakhs Suryanamaskara under the aegis of Haryana Yog Ayog", href: `${pages.yoga}#suryanamaskara`, photos: yoga(17), text: [] },
@@ -96,10 +101,10 @@ export const albums: Story[] = [
   { id: "community-ground", short: "Community yoga classes", title: "Community yoga classes: 06:30 am- 07:15 am, Cultural ground, C-Block, SGTU", href: `${pages.yoga}#community-ground`, photos: yoga(7, 8, 9, 10, 11, 12), text: [] },
   { id: "community-hospital", short: "Community yoga classes", title: "Community yoga classes: 06:30 am- 07:15 am, SGT Naturopathy & Yoga Hospital", href: `${pages.yoga}#community-hospital`, photos: yoga(13, 14, 15, 16), text: [] },
   { id: "at-the-school", short: "Events at the School", title: "Events", href: `${pages.news}#at-the-school`, photos: ["photos/nys1.webp", "photos/nys2.webp", "photos/nys3.webp", "photos/nys8.webp"], text: ["The Faculty offers holistic workshops and immersive training in traditional healing practices—empowering students with skills rooted in naturopathy and yogic science."] },
-];
+]);
 
 /** The two places the School teaches in. Each has a page of its own. */
-export const places: (Story & { services?: string[]; pdf?: { label: string; href: string } })[] = [
+export const places: (Story & { services?: string[]; pdf?: { label: string; href: string } })[] = words("naturopathy/places", "Hospital and Yoga Center", [
   {
     id: "yoga-center", short: "Yoga Center", title: "Yoga Center", href: pages.yoga,
     photos: ["yoga/yogacenterbanner.webp", ...yoga(5, 20, 4, 18, 19, 17, 16, 15, 13, 14, 12, 8, 7, 9, 10, 11, 2, 3)],
@@ -122,10 +127,10 @@ export const places: (Story & { services?: string[]; pdf?: { label: string; href
     services: ["Hydrotherapy (Jala Chikitsa)", "Massage Therapy", "Packs and Fomentation", "Chromotherapy", "Magnetotherapy", "Naturopathic Diet Treatments", "Acupuncture and Acupressure", "Yoga Therapy"],
     pdf: { label: "Wellness Center brochure", href: pdf("wellness-center-brochure") },
   },
-];
+]);
 
 /** The row of photographs: which picture of which story, what is to be seen, and where to look. Posters, stamped pictures and further yoga classes are under “All news and events”. */
-export const row: { story: string; file: string; alt: string; at?: string }[] = [
+const ownRow: { story: string; file: string; alt: string; at?: string }[] = [
   { story: "camp-heartsong", file: "stories/heartsong.webp", alt: "Students in white coats with doctors and residents at a health camp", at: "50% 45%" },
   { story: "nutrition-week-2025", file: "stories/event-0109.jpg", alt: "Speakers and teachers with a plant at the opening of Nutrition Week", at: "50% 40%" },
   { story: "day-of-yoga-2025", file: "stories/event-yoga.jpg", alt: "Students and a teacher on stage with their arms raised overhead, on the International Day of Yoga", at: "50% 60%" },
@@ -140,7 +145,7 @@ export const row: { story: string; file: string; alt: string; at?: string }[] = 
   { story: "workshop-science-of-yoga", file: "stories/picture6.jpg", alt: "Students with certificates and their teachers after the workshop" },
 ];
 
-export const programme = {
+export const programme = words("naturopathy/programmes/fnys-bnys-bachelor-in-naturopathy-and-yogic-sciences", "BNYS", {
   title: "Bachelor of Naturopathy & Yogic Sciences",
   short: "BNYS",
   lead: "Naturopathy and the yogic sciences, studied together with biomedical subjects, for those who want to treat health disorders naturally and without surgery.",
@@ -179,18 +184,18 @@ export const programme = {
     scholarships: live("/about/docs/scholarship-policy-2026-27-I.pdf"),
     procedure: live("/admissions/admission-procedure.html"),
   },
-};
+});
 
 /** Everything the School's programmes page lists. Its Ph.D. tab is there but empty, so no doctoral programme is named here. */
-export const courses = [
+export const courses = words("naturopathy/programmes/fnys-bnys-bachelor-in-naturopathy-and-yogic-sciences", "BNYS", [
   { short: programme.short, title: programme.title, level: "Bachelor’s degree", duration: "4.5 years", then: "and a one-year internship", mode: "Full time", where: "In person", href: pages.bnys },
-];
+]);
 
 /**
  * What naturopathy works with. The subjects and their years are the syllabus's (`course` above), the baths and the "elements of nature" are the
  * Wellness Center brochure's. The home page shows them as things on a ledge (components/naturopathy/remedies.mjs). `file` is for the programme's own page: water, earth, light and leaf are made for it (nature.mjs), the last two are photographs.
  */
-export const nature = {
+const ownNature = {
   title: "What naturopathy works with",
   lead: "Naturopathy treats through the elements of nature, without man-made drugs. BNYS students study them all.",
   items: [
@@ -203,7 +208,7 @@ export const nature = {
   ] as { name: string; treatment: string; text: string; file: string; alt?: string; at?: string }[],
 };
 
-export const learning = {
+const ownLearning = {
   title: "From the classroom to the clinic",
   stages: [
     { title: "The classroom", text: "Medical subjects such as anatomy and physiology stand beside the philosophy of naturopathy and the principles of yoga from the first year. Experts from outside come in to lecture.", photo: "stories/event-2808.jpg", alt: "Students of the School listen to an expert talk in the lecture theatre", at: "40% 50%" },
@@ -215,16 +220,17 @@ export const learning = {
   ] as { title: string; text: string; photo: string; alt: string; at: string; href?: string; link?: string }[],
 };
 
-export const partners = {
+const ownPartners = {
   title: "Partners and memberships",
-  certificate: pdf("wnf-membership-certificate"),
+  certificate: { label: "Certificate (PDF)", href: pdf("wnf-membership-certificate") },
   wnf: { name: "World Naturopathic Federation", text: "The School is an educational member in good standing since 2023, and Asia’s first college to become one." },
   ccryn: { name: "Central Council for Research in Yoga & Naturopathy", text: "CCRYN is a council of the Ministry of Ayush, Government of India. The School’s tie-up with it is the first in India." },
-  utah: { name: "Utah Tech University, USA", text: "International exchange programme, opened on 5 May 2025. Students from Utah joined daily yoga sessions for 15 days and visited the hospital.", href: news.find((s) => s.id === "utah-tech-exchange")!.href },
+  utah: { name: "Utah Tech University, USA", text: "International exchange programme, opened on 5 May 2025. Students from Utah joined daily yoga sessions for 15 days and visited the hospital.", photo: { file: "photos/nys5.webp", alt: "Students from Utah Tech University, welcomed with garlands on the stage", at: "50% 55%" as string | undefined }, href: news.find((s) => s.id === "utah-tech-exchange")!.href },
 };
 
-export const dean = {
+const ownDean = {
   title: "The Dean",
+  file: "photos/dean.webp",
   name: "Dr. Sangeeth Somanadhapai",
   role: "Dean, School of Naturopathy & Yogic Sciences",
   excerpt: "Yoga and Naturopathy educate the public about the benefits of yoga and natural remedies for various ailments, as well as the role that lifestyle changes can play in both prevention and treatment.",
@@ -245,22 +251,25 @@ export const dean = {
 
 /** The twelve people on the official About page, in its order. The slug is both the profile's address and the portrait's file. */
 const teacher = (name: string, role: string, slug: string, ext = "jpg", at?: string) => ({ name, role, file: `faculty/${slug}.${ext}`, slug, href: page(`professors/${slug}`), at });
-export const faculty = {
+const listed = [
+  teacher("Dr. Sangeeth Somanadhapai", "Professor & Dean", "dr-sangeeth-somanadhapai", "webp"),
+  teacher("Dr. Alok", "Assistant Professor", "dr-alok"),
+  teacher("Dr. Moirangthem Joychand Singh", "Assistant Professor", "dr-moirangthem-joychand-singh", "png"),
+  teacher("Dr. Sachin Ahlawat", "Assistant Professor", "dr-sachin-ahlawat", "webp"),
+  teacher("Dr. Ritesh C", "Assistant Professor", "dr-ritesh-c"),
+  teacher("Dr. Yumnam Thajamanbi Chanu", "Assistant Professor", "dr-yumnam-thajamanbi-chanu"),
+  teacher("Dr. Shweta Malik", "Assistant Professor", "dr-shweta-malik"),
+  teacher("Dr. Rita Thapa", "Lecturer", "dr-rita-thapa"),
+  teacher("Dr. Palak Khargonkar", "Lecturer", "dr-palak-khargonkar", "jpg", "50% 30%"),
+  teacher("Dr. Himanshu Sahu", "Lecturer", "dr-himanshu-sahu", "webp"),
+  teacher("Dr. Avnika Arren", "Lecturer", "dr-avnika-arren"),
+  teacher("Miss Arti", "Yoga Therapist", "miss-arti", "webp"),
+];
+const faces = portraits("naturopathy", listed.map((p) => p.file)), edited = directory("naturopathy");
+const ownFaculty = {
   title: "Faculty",
-  people: [
-    teacher("Dr. Sangeeth Somanadhapai", "Professor & Dean", "dr-sangeeth-somanadhapai", "webp"),
-    teacher("Dr. Alok", "Assistant Professor", "dr-alok"),
-    teacher("Dr. Moirangthem Joychand Singh", "Assistant Professor", "dr-moirangthem-joychand-singh", "png"),
-    teacher("Dr. Sachin Ahlawat", "Assistant Professor", "dr-sachin-ahlawat", "webp"),
-    teacher("Dr. Ritesh C", "Assistant Professor", "dr-ritesh-c"),
-    teacher("Dr. Yumnam Thajamanbi Chanu", "Assistant Professor", "dr-yumnam-thajamanbi-chanu"),
-    teacher("Dr. Shweta Malik", "Assistant Professor", "dr-shweta-malik"),
-    teacher("Dr. Rita Thapa", "Lecturer", "dr-rita-thapa"),
-    teacher("Dr. Palak Khargonkar", "Lecturer", "dr-palak-khargonkar", "jpg", "50% 30%"),
-    teacher("Dr. Himanshu Sahu", "Lecturer", "dr-himanshu-sahu", "webp"),
-    teacher("Dr. Avnika Arren", "Lecturer", "dr-avnika-arren"),
-    teacher("Miss Arti", "Yoga Therapist", "miss-arti", "webp"),
-  ],
+  /** With the teachers of the CMS, where it has them. */
+  people: edited.length ? edited.map((p) => ({ name: p.name, role: p.role, file: faces.get(p.id)!, slug: p.id, href: page(`professors/${p.id}`), at: listed.find((l) => l.slug === p.id)?.at })) : listed,
   href: pages.team,
 };
 
@@ -269,7 +278,7 @@ export const faculty = {
  * Neti is only the journal's, so that one has no link.
  */
 export type Paper = { year: string; date: string; title: string; authors: string[]; journal: string; href?: string };
-export const research: { href: string; page: string; papers: Paper[]; chapters: Paper[]; book: { title: string; author: string; year: string; publisher: string; isbn: string } } = {
+export const research: { href: string; page: string; papers: Paper[]; chapters: Paper[]; book: { title: string; author: string; year: string; publisher: string; isbn: string } } = words("naturopathy/research", "Research: publications", {
   href: pdf("research"),
   page: pages.research,
   papers: [
@@ -290,9 +299,9 @@ export const research: { href: string; page: string; papers: Paper[]; chapters: 
     { year: "2022", date: "July to September 2022", title: "Health Care Education in India needs a complete makeover", authors: ["Dr. Rajiv Rastogi"], journal: "Annals of Ayurvedic Medicine, Vol. 11, Issue 1", href: "https://dx.doi.org/10.5455/AAM.70615" },
   ],
   book: { title: "Prakratik Chikitsha evam Yog", author: "Dr. Rajiv Rastogi", year: "2022", publisher: "Selective & Scientific Books, New Delhi", isbn: "9789392787157" },
-};
+});
 
-export const alumni = {
+const ownAlumni = {
   title: "Hear from our alumni",
   voices: [
     { name: "Bindu", file: "alumni/bindu.jpg", at: "50% 60%", text: "My SGTU experience so far has been excellent and satisfying. The faculty is very supportive and helpful regarding studies. The highly qualified teachers enable us to learn many things beyond just academics. The college encourages extracurriculars and societies, giving students ample opportunities to showcase talents and interests." },
@@ -302,7 +311,7 @@ export const alumni = {
   ],
 };
 
-export const faq = {
+const ownFaq = {
   title: "Questions about BNYS",
   items: [
     { q: "What is the BNYS program at SGT University all about?", a: "The BNYS program is a 4.5-year program with a 1 Year internship that trains students in naturopathy and yogic sciences, integrating traditional healing methods with modern biomedical practices." },
@@ -313,7 +322,7 @@ export const faq = {
   ],
 };
 
-export const accreditations = {
+const ownAccreditations = {
   title: "Accreditations",
   list: [
     { name: "World Naturopathic Federation, educational member", file: "accreditations/world-naturopathic-federation.webp", href: pdf("wnf-membership-certificate") },
@@ -327,4 +336,99 @@ export const accreditations = {
   href: live("/about/accreditations-ranking.html"),
 };
 
-export const contact = { title: "Talk to the School", text: "We’re here to help you shape the future.", email: "admissions@sgtuniversity.org", place: "SGT University, Budhera, Gurugram" };
+const ownContact = { title: "Talk to the School", text: "We’re here to help you shape the future.", email: "admissions@sgtuniversity.org", place: "SGT University, Budhera, Gurugram" };
+
+const ownLife = { title: "News, events and student life" }, ownProgrammes = { title: "Programmes" };
+
+/* ---------- the home page as the CMS has it: the School "naturopathy", as for the other schools ---------- */
+
+const school = cmsSchools.find((s) => s.slug === "naturopathy");
+const block = <K extends Block["kind"]>(kind: K, id: string) => school?.sections.find((s): s is Extract<Block, { kind: K }> => s.kind === kind && s.id === id);
+/** Whether the home page has this section: an editor may hide or delete one. */
+export const shown = (id: string) => !school || school.sections.some((s) => s.id === id && !s.hidden);
+
+type Shown = { file: string; alt: string; at?: string };
+const everyOwn: { file: string; at?: string }[] = [ownAbout.photo, ownAbout.factsPhoto, ownPartners.utah.photo];
+/** A picture by its file name, looked at where the file says, as long as it is the same one. */
+const pic = (p: Photo, own: { file: string; at?: string }[]): Shown => { const file = keptName(p.src, "naturopathy"); return { file, alt: p.alt, at: own.find((o) => o.file === file)?.at }; };
+/** The things of a list that have a picture; the page has no place for one without. */
+const withPhoto = <T extends { title: string; photo?: Photo }>(list: T[]) => list.filter((x): x is T & { photo: Photo } => { if (!x.photo) console.warn(`[cms] "${x.title}" (naturopathy) is left out: no photo`); return Boolean(x.photo); });
+const logoFile = (l: Logo | undefined) => (l ? keptName(l as Photo["src"], "naturopathy") : undefined);
+
+export const seo = school?.seo ?? ownSeo;
+export const contact = { ...ownContact, ...(school && { title: school.contact.title, text: school.contact.text, email: school.contact.email ?? ownContact.email, place: school.contact.place }) };
+
+/** The two marks have their place; a name that an editor changed is broken in the middle. */
+const inTwo = (name: string) => { const w = name.split(" "), half = Math.ceil(w.length / 2); return [w.slice(0, half).join(" "), w.slice(half).join(" ")]; };
+export const hero = {
+  ...ownHero, apply: site.applyUrl, syllabus: programme.links.syllabus,
+  ...(school && {
+    title: school.hero.title, text: school.hero.text,
+    recognised: (school.hero.badges ?? []).slice(0, 2).map((name, i) => ownHero.recognised.find((r) => r.name.join(" ") === name) ?? { ...ownHero.recognised[i], name: inTwo(name) }),
+  }),
+};
+
+const who = block("partners", "employers");
+/** `file`: as in media/schools/medicine/companies, or an editor's own. */
+export const employers = who ? {
+  title: who.title, list: who.groups.flatMap((g) => g.items).flatMap((e) => (e.logo ? [{ name: e.name, file: keptName(e.logo as Photo["src"], "medicine/companies") }] : [])),
+} : ownEmployers;
+
+const intro = block("intro", "about"), strengths = block("cards", "strengths"), firsts = block("cards", "firsts");
+export const about = {
+  ...ownAbout,
+  ...(intro && { title: intro.title, lead: intro.text ?? "", more: intro.paragraphs, facts: intro.stats.map(({ value, label }) => ({ value, label })), photo: intro.photo ? pic(intro.photo, everyOwn) : ownAbout.photo }),
+  ...(strengths && { highlights: shown("strengths") ? withPhoto(strengths.items).map((h) => { const photo = pic(h.photo, ownAbout.highlights.map((o) => o.photo)); return { title: h.title, text: h.text, photo: { ...photo, x: ownAbout.highlights.find((o) => o.photo.file === photo.file)?.photo.x ?? 0.5 } }; }) : [] }),
+  ...(firsts && { firsts: shown("firsts") ? firsts.items.map((f) => ({ claim: f.title, text: f.text })) : [], factsPhoto: firsts.items[0]?.photo ? pic(firsts.items[0].photo, everyOwn) : ownAbout.factsPhoto }),
+};
+
+const pictures = block("cards", "life"), tales = [...news, ...albums];
+export const life = pictures ? { title: pictures.title } : ownLife;
+export type Scene = Shown & { title: string; href: string; /** What opens, unless the link leads elsewhere. */ story?: Story };
+export const row: Scene[] = pictures
+  ? withPhoto(pictures.items).flatMap((c) => {
+    const story = tales.find((s) => s.href === c.href);
+    if (!c.href || (!story && c.href.startsWith(`${pages.news}/`))) { console.warn(`[cms] "${c.title}" (naturopathy, life) is left out: its story is not there`); return []; }
+    return [{ ...pic(c.photo, ownRow), title: c.title, href: c.href, story }];
+  })
+  : ownRow.map(({ story: id, ...r }) => { const story = tales.find((s) => s.id === id); if (!story) throw new Error(`No story ${id}`); return { ...r, title: story.short, href: story.href, story }; });
+
+export const programmes = { title: block("programmes", "programme")?.title ?? ownProgrammes.title };
+
+const ledge = block("cards", "treatments");
+export const nature = ledge ? { title: ledge.title, lead: ledge.text ?? "", items: withPhoto(ledge.items).map((n) => ({ name: n.title, treatment: n.meta ?? "", text: n.text, ...pic(n.photo, ownNature.items) })) } : ownNature;
+
+const way = block("chapters", "learning");
+export const learning = way ? {
+  title: way.title,
+  stages: withPhoto(way.items).map((s) => { const { file: photo, ...p } = pic(s.photo, ownLearning.stages.map((o) => ({ file: o.photo, at: o.at }))); return { title: s.title, text: s.text, photo, ...p, href: s.link?.href, link: s.link?.label }; }),
+} : ownLearning;
+
+/** Three relations, each with a form of its own, in this order. */
+const ties = block("cards", "partners");
+export const partners = ties ? {
+  title: ties.title, certificate: ties.links?.[0] ?? ownPartners.certificate,
+  wnf: { name: ties.items[0]?.title ?? "", text: ties.items[0]?.text ?? "" },
+  ccryn: { name: ties.items[1]?.title ?? "", text: ties.items[1]?.text ?? "" },
+  utah: { name: ties.items[2]?.title ?? "", text: ties.items[2]?.text ?? "", href: ties.items[2]?.href ?? ownPartners.utah.href, photo: ties.items[2]?.photo ? pic(ties.items[2].photo, everyOwn) : ownPartners.utah.photo },
+} : ownPartners;
+
+const lead = block("leader", "dean");
+export const dean = lead ? {
+  ...ownDean, title: lead.title, name: lead.name, role: lead.role, excerpt: lead.quote, message: lead.text ?? "", biography: lead.paragraphs ?? [], file: lead.photo ? pic(lead.photo, []).file : ownDean.file,
+} : ownDean;
+
+const teachers = block("people", "faculty");
+export const faculty = { ...ownFaculty, title: teachers?.title ?? ownFaculty.title };
+
+const voices = block("cards", "alumni");
+export const alumni = voices ? { title: voices.title, voices: withPhoto(voices.items).map((v) => ({ name: v.title, text: v.text, ...pic(v.photo, ownAlumni.voices) })) } : ownAlumni;
+
+const asked = block("faq", "faq");
+export const faq = asked ? { title: asked.title, items: asked.items } : ownFaq;
+
+const marks = block("partners", "accreditations");
+export const accreditations: { title: string; list: { name: string; file: string; href?: string }[]; href: string } = marks ? {
+  title: marks.title, href: marks.links?.[0]?.href ?? ownAccreditations.href,
+  list: marks.groups.flatMap((g) => g.items).flatMap((m) => { const file = logoFile(m.logo); return file ? [{ name: m.name, file, href: ownAccreditations.list.some((o) => o.file === file && "href" in o) ? partners.certificate.href : undefined }] : []; }),
+} : ownAccreditations;

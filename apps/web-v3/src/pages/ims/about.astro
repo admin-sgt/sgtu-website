@@ -13,7 +13,7 @@ const groups = [...new Set(team.map((m) => m.area))].map((area) => ({ area, depa
 const rows = [["Samhita Siddhanta"], ["Kriya Sharir", "Rachana Sharir"], ["Dravya Guna", "Rasashastra & Bhaisajya Kalpana"], ["Roga Nidan", "Kaumarbhritya"], ["Agada Tantra", "Kayachikitsa"], ["Prasuti Tantra & Stree Roga", "Swastha Vritta"], ["Panchakarma", "Shalya Tantra"], ["Shalakya Tantra"]]
   .map((row) => row.map((area) => groups.find((g) => g.area === area)!));
 if (rows.flat().length !== groups.length || rows.flat().includes(undefined!)) throw new Error("A department of the directory is missing from the rows");
-const pdf = directory.links!.find((l) => /PDF/.test(l.label))!;
+const pdf = directory.links!.find((l) => /PDF/.test(l.label)) ?? directory.links![0];
 ---
 <Shell title="Teachers" name="Teachers" description="The teachers of the Faculty of Indian Medical System (Ayurveda) at SGT University, Gurugram, in its fourteen departments, each with qualifications, experience, teaching and research." path={TEAM} photo={media("photos", "ims-events4.webp")}>
   <Top title="Our teachers" text="Everyone who teaches BAMS here, in the fourteen departments of the faculty." />

@@ -17,7 +17,7 @@
     },
     "text": {
       "type": "text",
-      "required": true
+      "required": false
     },
     "meta": {
       "type": "string",
@@ -44,6 +44,11 @@
     "photo": {
       "type": "component",
       "repeatable": false,
+      "component": "site.photo"
+    },
+    "more": {
+      "type": "component",
+      "repeatable": true,
       "component": "site.photo"
     }
   }

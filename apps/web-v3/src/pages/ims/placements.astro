@@ -14,7 +14,7 @@ import { ayurvedaSchool } from "@/data/schools/ayurveda";
 import { bams } from "@/data/schools/ayurveda-details";
 import type { CardsBlock, CareersBlock, FaqBlock } from "@/data/schools/types";
 const careers = ayurvedaSchool.sections.find((s): s is CareersBlock => s.kind === "careers")!, alumni = ayurvedaSchool.sections.find((s): s is CardsBlock => s.kind === "cards")!, faq = ayurvedaSchool.sections.find((s): s is FaqBlock => s.kind === "faq")!;
-const says = faq.items.find((f) => /placements/.test(f.q))!.a.replace(/^Yes\. /, "");
+const says = (faq.items.find((f) => /placements/.test(f.q))?.a ?? "").replace(/^Yes\. /, "");
 const ready = ["mou-signing-sgt-university-uma-ivf-guest-lecture", "empowering-innovation-in-wellness-and-entrepreneurship", "workshop-on-ayurpreneurship"].map((slug) => { const a = articles.find((x) => x.slug === slug); if (!a) throw new Error(`No report ${slug}`); return a; });
 const photo = media("photos", "Bachelor-of-Ayurvedic-Medicine-and-Surgery.webp");
 ---

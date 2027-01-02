@@ -37,10 +37,11 @@ const abroad: Figure = { figure: "23", text: "Partner countries" };
 const merit: Figure = { figure: "100%", text: "Maximum merit scholarship" };
 
 /** A figure the page gives already, under "About": the two cannot come to differ. */
-const from = (school: School, label: string, text = label): Figure => {
+const from = (school: School, label: string, text = label): Figure[] => {
   const found = school.sections.flatMap((s) => (s.kind === "intro" ? s.stats ?? [] : [])).find((s) => s.label.toLowerCase() === label.toLowerCase());
-  if (!found) throw new Error(`No figure "${label}" for ${school.name}`);
-  return { figure: found.value, text };
+  // An editor may rename or remove the figure in the CMS: then it goes from here too, and the build does not stop
+  if (!found) { console.warn(`No figure "${label}" for ${school.name}`); return []; }
+  return [{ figure: found.value, text }];
 };
 const recruiters = (school: School) => school.sections.flatMap((s) => (s.kind === "careers" ? s.recruiters ?? [] : [])).length;
 
@@ -48,12 +49,12 @@ export const standing = {
   design: {
     title: "Rated and accredited",
     awards: [naac, qs],
-    figures: [{ figure: "10", text: "Studios and labs" }, { figure: "27", text: "Design registrations awarded in a year" }, from(designSchool, "Programmes"), merit, abroad],
+    figures: [{ figure: "10", text: "Studios and labs" }, { figure: "27", text: "Design registrations awarded in a year" }, ...from(designSchool, "Programmes"), merit, abroad],
   },
   business: {
     title: "Ranked and accredited",
     awards: [{ mark: "Top", text: "Emerging B-schools", by: "Times of India, 2016 and 2020" }, naac, qs],
-    figures: [from(businessSchool, "Programmes"), { figure: "₹8.3 lakh", text: "Highest package (MBA Healthcare)" }, { figure: `${Math.floor(recruiters(businessSchool) / 10) * 10}+`, text: "Companies where students were placed or trained" }, { figure: "10", text: "Agreements with industry and institutions" }, abroad],
+    figures: [...from(businessSchool, "Programmes"), { figure: "₹8.3 lakh", text: "Highest package (MBA Healthcare)" }, { figure: `${Math.floor(recruiters(businessSchool) / 10) * 10}+`, text: "Companies where students were placed or trained" }, { figure: "10", text: "Agreements with industry and institutions" }, abroad],
   },
   pharmacy: {
     title: "Ranked and accredited",
@@ -62,17 +63,17 @@ export const standing = {
       { mark: "100th", text: "among pharmacy institutions in India", by: "NIRF 2025" },
       health,
     ],
-    figures: [{ figure: "100%", text: "of the latest B.Pharm. batch placed or in higher studies" }, { figure: "₹7.5 lakh", text: "Highest package" }, { figure: "80+", text: "Research papers in a year" }, { figure: "15", text: "Patents published in a year" }, from(pharmacySchool, "Pharmacy laboratories")],
+    figures: [{ figure: "100%", text: "of the latest B.Pharm. batch placed or in higher studies" }, { figure: "₹7.5 lakh", text: "Highest package" }, { figure: "80+", text: "Research papers in a year" }, { figure: "15", text: "Patents published in a year" }, ...from(pharmacySchool, "Pharmacy laboratories")],
   },
   ayurveda: {
     title: "Ranked and accredited",
     awards: [health, naac, qs],
-    figures: [from(ayurvedaSchool, "therapies", "Therapies at our hospital"), from(ayurvedaSchool, "outpatient specialties", "Outpatient specialties"), from(ayurvedaSchool, "departments", "Departments"), { figure: "8", text: "Cities whose civil hospitals trained our interns" }, { figure: "5", text: "Patents published in a year" }, { figure: "1:10", text: "Mentors to students" }],
+    figures: [...from(ayurvedaSchool, "therapies", "Therapies at our hospital"), ...from(ayurvedaSchool, "outpatient specialties", "Outpatient specialties"), ...from(ayurvedaSchool, "departments", "Departments"), { figure: "8", text: "Cities whose civil hospitals trained our interns" }, { figure: "5", text: "Patents published in a year" }, { figure: "1:10", text: "Mentors to students" }],
   },
   medicine: {
     title: "Ranked and accredited",
     awards: [health, naac, qs],
-    figures: [{ figure: "₹11 lakh", text: "Median salary of placed MBBS graduates" }, from(medicineSchool, "Hospital beds"), from(medicineSchool, "Teachers"), from(medicineSchool, "Programmes"), from(medicineSchool, "Departments"), { figure: "7", text: "Intensive care units" }],
+    figures: [{ figure: "₹11 lakh", text: "Median salary of placed MBBS graduates" }, ...from(medicineSchool, "Hospital beds"), ...from(medicineSchool, "Teachers"), ...from(medicineSchool, "Programmes"), ...from(medicineSchool, "Departments"), { figure: "7", text: "Intensive care units" }],
   },
   naturopathy: {
     title: "First and recognised",

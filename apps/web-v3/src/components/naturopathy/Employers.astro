@@ -6,10 +6,11 @@
  */
 import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
+import { added } from "@/lib/cms";
 import { employers } from "@/data/schools/naturopathy";
 const files = import.meta.glob<{ default: ImageMetadata }>("../../media/schools/medicine/companies/*.{webp,svg}", { eager: true });
 const logos = await Promise.all(employers.list.map(async ({ name, file }) => {
-  const src = files[`../../media/schools/medicine/companies/${file}`]?.default;
+  const src = files[`../../media/schools/medicine/companies/${file}`]?.default ?? added(file);
   if (!src) throw new Error(`No logo ${file}`);
   // All cover about the same area. A drawing can have any size; a picture is never shown larger than its file.
   const ratio = src.width / src.height, drawn = src.format === "svg", width = Math.round(Math.min(drawn ? Infinity : src.width, 236, 100 * ratio, Math.sqrt(16500 * ratio)));

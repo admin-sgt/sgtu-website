@@ -13,12 +13,12 @@ const wnf = media("partners/world-naturopathic-federation.png"), utah = media("p
 <div class="in ties">
   <h2 id="partners-title">{p.title}</h2>
   <div class="tie-wnf">
-    <a class="paper" href={p.certificate}><Image src={paper} alt="Membership certificate of the World Naturopathic Federation for SGT University, Faculty of Naturopathy & Yogic Sciences, educational member since 2023" widths={[480, 720, 1100]} sizes="(min-width: 64rem) 40rem, 86vw" loading="lazy" /></a>
+    <a class="paper" href={p.certificate.href}><Image src={paper} alt="Membership certificate of the World Naturopathic Federation for SGT University, Faculty of Naturopathy & Yogic Sciences, educational member since 2023" widths={[480, 720, 1100]} sizes="(min-width: 64rem) 40rem, 86vw" loading="lazy" /></a>
     <span class="tie-seal"><Image src={wnf} alt="" width={a.width} height={a.height} densities={[1, 2, 3]} loading="lazy" /></span>
     <div>
       <h3>{p.wnf.name}</h3>
       <p>{p.wnf.text}</p>
-      <a class="way" href={p.certificate}>Certificate (PDF)<Icon name="arrow-right" size={18} /></a>
+      <a class="way" href={p.certificate.href}>{p.certificate.label}<Icon name="arrow-right" size={18} /></a>
     </div>
   </div>
   <div class="tie-two">
@@ -27,7 +27,7 @@ const wnf = media("partners/world-naturopathic-federation.png"), utah = media("p
       <h3>{p.ccryn.name}</h3><p>{p.ccryn.text}</p>
     </div>
     <div class="tie-utah">
-      <figure class="lens"><Shot src={media("photos/nys5.webp")} alt="Students from Utah Tech University, welcomed with garlands on the stage" at="50% 55%" widths={[420, 640, 960]} sizes="(min-width: 64rem) 26rem, 92vw" /></figure>
+      <figure class="lens"><Shot src={media(p.utah.photo.file)} alt={p.utah.photo.alt} at={p.utah.photo.at} widths={[420, 640, 960]} sizes="(min-width: 64rem) 26rem, 92vw" /></figure>
       <div>
         <Image src={utah} alt="" width={b.width} height={b.height} densities={[1, 2, 3]} loading="lazy" />
         <h3>{p.utah.name}</h3><p>{p.utah.text}</p><a class="way" href={p.utah.href}>About the exchange<Icon name="arrow-right" size={18} /></a>

@@ -5,10 +5,11 @@
  * For the School to settle: the Dean has 25 years of experience here and over 27 in the biography; Dr. Sachin Ahlawat and Dr. Avnika Arren
  * have no years, Dr. Yumnam Thajamanbi Chanu no years and no publications; Dr. Shweta Malik has "04 Months".
  */
+import { profiles } from "@/lib/cms";
 import { faculty, news, pages, research, type Paper } from "@/data/schools/naturopathy";
 
 type Profile = { degrees: string[]; years?: string; papers?: string; meetings?: string; books?: string; mail?: string; text?: string; teaches: string[]; studies: string[]; events?: string[] };
-const profiles: Record<string, Profile> = {
+const listed: Record<string, Profile> = {
   "dr-sangeeth-somanadhapai": {
     degrees: ["BNYS", "MD", "M.Sc. (Applied Yoga)", "PGDCR"], years: "25 years", papers: "10", meetings: "28", mail: "sangeeth_fnys",
     teaches: ["Manipulative Therapeutics", "Yoga Therapy", "Acupuncture and Oriental Medicine", "Energy Medicine", "Naturopathic Rehabilitation"],
@@ -80,12 +81,22 @@ const profiles: Record<string, Profile> = {
   },
 };
 
-export const story = (id: string) => { const s = news.find((n) => n.id === id); if (!s) throw new Error(`No story ${id}`); return s; };
+/** The same under the names the CMS has for them; cms/scripts/seed-v3.mjs imports this. */
+export type Details = { slug: string; qualification: string[]; experience?: string; publications?: string; conferences?: string; email?: string; bio: string[]; teaching: string[]; research: string[]; books?: string; events?: string[] };
+export const saved: Details[] = Object.entries(listed).map(([slug, p]) => ({
+  slug, qualification: p.degrees, experience: p.years, publications: p.papers, conferences: p.meetings, email: p.mail && `${p.mail}@sgtuniversity.org`, bio: p.text ? [p.text] : [], teaching: p.teaches, research: p.studies, books: p.books, events: p.events,
+}));
+const details = new Map(profiles("naturopathy", saved).map((d) => [d.slug, d]));
+
+export const story = (id: string) => { const s = news.find((n) => n.id === id); if (!s) throw new Error(`The story "${id}" is used on a page of /fnys, but it is not published in the CMS. Publish it again.`); return s; };
 export const team = faculty.people.map((p) => {
-  const of = profiles[p.slug];
+  const of = details.get(p.slug);
   if (!of) throw new Error(`No profile for ${p.slug}`);
   const wrote = (a: Paper) => a.authors.includes(p.name);
-  return { ...p, ...of, mail: of.mail && `${of.mail}@sgtuniversity.org`, events: (of.events ?? []).map(story), listed: [...research.papers.filter(wrote), ...research.chapters.filter(wrote)] };
+  return {
+    ...p, degrees: of.qualification, years: of.experience, papers: of.publications, meetings: of.conferences, books: of.books, mail: of.email, text: of.bio.join("\n\n") || undefined, teaches: of.teaching, studies: of.research,
+    events: (of.events ?? []).map(story), listed: [...research.papers.filter(wrote), ...research.chapters.filter(wrote)],
+  };
 });
 export type Person = (typeof team)[number];
 /** The page of whoever has one, for the authors of the publications. */

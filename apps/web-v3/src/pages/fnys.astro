@@ -28,7 +28,7 @@ import Nature from "@/components/naturopathy/Nature.astro";
 import Partners from "@/components/naturopathy/Partners.astro";
 import Programme from "@/components/naturopathy/Programme.astro";
 import Stories from "@/components/naturopathy/Stories.astro";
-import { seo } from "@/data/schools/naturopathy";
+import { seo, shown } from "@/data/schools/naturopathy";
 import { live, site } from "@/data/site";
 import display from "@/media/schools/naturopathy/fonts/bricolage-latin.woff2?url";
 import text from "@/media/schools/naturopathy/fonts/source-sans-latin.woff2?url";
@@ -47,18 +47,18 @@ const organisation = {
   <div class="nat" id="top">
     <Hero />
     <Standing school="naturopathy" />
-    <section id="employers" class="employers" aria-labelledby="employers-title"><Employers /></section>
-    <section id="about" class="part who shady" aria-labelledby="about-title"><About /></section>
-    <section id="life" class="part mist life-part" aria-labelledby="life-title"><Life /></section>
-    <section id="programme" class="part shady" aria-labelledby="programmes-title"><Programme /></section>
-    <section id="treatments" class="nature" aria-labelledby="treatments-title" data-nature><Nature /></section>
-    <section id="learning" class="dark learning" aria-labelledby="learning-title" data-learning><Learning /></section>
-    <section id="partners" class="part mist" aria-labelledby="partners-title"><Partners /></section>
-    <section id="dean" class="part" aria-labelledby="dean-title"><Dean /></section>
-    <section id="faculty" class="part dark hall" aria-labelledby="faculty-title"><Faculty /></section>
-    <section id="alumni" class="part" aria-labelledby="alumni-title"><Alumni /></section>
-    <section id="faq" class="part mist" aria-labelledby="faq-title"><Faq /></section>
-    <section id="accreditations" class="part" aria-labelledby="accreditations-title"><Accreditations /></section>
+    {shown("employers") && <section id="employers" class="employers" aria-labelledby="employers-title"><Employers /></section>}
+    {shown("about") && <section id="about" class="part who shady" aria-labelledby="about-title"><About /></section>}
+    {shown("life") && <section id="life" class="part mist life-part" aria-labelledby="life-title"><Life /></section>}
+    {shown("programme") && <section id="programme" class="part shady" aria-labelledby="programmes-title"><Programme /></section>}
+    {shown("treatments") && <section id="treatments" class="nature" aria-labelledby="treatments-title" data-nature><Nature /></section>}
+    {shown("learning") && <section id="learning" class="dark learning" aria-labelledby="learning-title" data-learning><Learning /></section>}
+    {shown("partners") && <section id="partners" class="part mist" aria-labelledby="partners-title"><Partners /></section>}
+    {shown("dean") && <section id="dean" class="part" aria-labelledby="dean-title"><Dean /></section>}
+    {shown("faculty") && <section id="faculty" class="part dark hall" aria-labelledby="faculty-title"><Faculty /></section>}
+    {shown("alumni") && <section id="alumni" class="part" aria-labelledby="alumni-title"><Alumni /></section>}
+    {shown("faq") && <section id="faq" class="part mist" aria-labelledby="faq-title"><Faq /></section>}
+    {shown("accreditations") && <section id="accreditations" class="part" aria-labelledby="accreditations-title"><Accreditations /></section>}
     <section id="contact" class="part dark closing" aria-labelledby="contact-title"><Closing /></section>
     <Stories />
   </div>

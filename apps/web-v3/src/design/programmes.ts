@@ -12,10 +12,11 @@
  *   areas their own overview, outcomes and questions name.
  * - The master's degrees ask for 55% as on their own official pages.
  */
+import { words, wordsOfEach } from "@/lib/cms";
 import type { ImageMetadata } from "astro";
 import type { FaqBlock, Photo } from "@/data/schools/types";
 import { formFor, type FormId } from "@/components/design/forms";
-import { programmes } from "@/data/programmes";
+import { programmes } from "@/data/programmes-live";
 import { article } from "./articles";
 import { room } from "./rooms";
 import hero from "@/media/schools/design/hero-fitting.jpg";
@@ -45,7 +46,7 @@ const lab = (name: string, text: string): Work => ({ title: name, text, photo: r
 
 const bachelor = { length: "4 years, 8 semesters", fee: "₹90,000", feePer: "a semester", year: "₹1,80,000", total: "₹7,20,000", scale: "bachelor" as const, lateral: true, entry: "10+2, any stream, 50%", apply: ["10+2 completed, in any stream", "50% in aggregate", "English as one of the main subjects"] };
 
-const pages: Record<string, Page> = {
+const pages: Record<string, Page> = wordsOfEach<Page>("design/programmes", {
   "fashion-b-des-bachelor-in-design": {
     ...bachelor,
     name: "Bachelor of Design (Hons.) in Fashion Design",
@@ -281,14 +282,14 @@ const pages: Record<string, Page> = {
       { q: "Is there any financial support or scholarship?", a: "Yes, meritorious students may be eligible for scholarships, research grants, or teaching assistantships depending on availability and academic merit." },
     ],
   },
-};
+}, (_, id) => id, (p) => p.name);
 
-const steps: Named[] = [
+const steps: Named[] = words("design/programmes/all", "All programmes: how to apply, scholarships", [
   { term: "Register", text: "Fill in the form on the admission portal, or at the admission cell on campus, and pay the ₹1,500 registration fee." },
   { term: "Interview", text: "A personal interview, over Zoom if you applied online or at the university if you applied in person." },
   { term: "Provisional admission", text: "If you are eligible, you get an offer. Pay the acceptance fee by the date in the offer letter." },
   { term: "Documents", text: "Bring original marksheets, degrees and certificates for verification." },
-];
+]);
 
 export type Scale = { by: string; slabs: { marks: string; waiver: number }[]; note: string; others?: Named[] };
 const once = [
@@ -300,7 +301,7 @@ const once = [
   { term: "5%", text: "Every year, for students from north-eastern, southern and specified hill states" },
 ];
 const limits = "It applies to tuition only, and it is reviewed every semester.";
-export const scales: Record<Page["scale"], Scale> = {
+export const scales: Record<Page["scale"], Scale> = words("design/programmes/all", "All programmes: how to apply, scholarships", {
   bachelor: {
     by: "Your Class 12 or CUET marks",
     slabs: [{ marks: "90% and above", waiver: 100 }, { marks: "75 to 89.99%", waiver: 50 }, { marks: "60 to 74.99%", waiver: 25 }],
@@ -318,7 +319,7 @@ export const scales: Record<Page["scale"], Scale> = {
     slabs: [{ marks: "Staff of SGT University", waiver: 50 }, { marks: "Bachelor’s and master’s degrees both from SGT", waiver: 25 }, { marks: "Master’s degree from SGT", waiver: 20 }],
     note: "The scholarship policy sets no merit waivers for the Ph.D. Ask admissions what is open this year.",
   },
-};
+});
 
 export const programmePages = programmes.filter((p) => pages[p.id]).map((p) => {
   const page = pages[p.id], slug = p.href.split("/").pop()!.replace(/\.html$/, "");

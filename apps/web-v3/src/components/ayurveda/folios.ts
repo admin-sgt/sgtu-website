@@ -3,6 +3,7 @@
  * them. Folio.astro sets the pages in HTML and manuscript.ts paints the same pages on the leaves of the book, so a change here
  * changes both. The sentences are the faculty's own, from data/schools/ayurveda.ts.
  */
+import { words } from "@/lib/cms";
 import jars from "@/media/schools/ayurveda/departments/Dept-Samhita-Siddhanta.webp";
 import heart from "@/media/schools/ayurveda/photos/ims-events2.webp";
 import decoction from "@/media/schools/ayurveda/photos/PHD-Ayurveda-Shalya-Tantra.webp";
@@ -20,7 +21,7 @@ import type { Page } from "./leaf-page";
 
 export type Spread = { name: string; pages: [Page, Page] };
 
-export const spreads: Spread[] = [
+export const spreads: Spread[] = words<Spread[]>("ayurveda/home", "Home page: headings and labels", [
   { name: "Medicinal plants and foundations", pages: [
     { photo: { src: jars, alt: "Two students comparing jars of medicinal plant material", box: [22, 22, 706, 530], at: [0.35, 0.4] }, art: { src: ashwagandha, box: [440, 530, 270, 470], from: [0.77, 0.17] },
       title: { text: "Medicinal plants", box: [74, 592, 350, 110] }, text: { text: "The Department of Dravya Guna Vigyan teaches Ayurvedic pharmacology and materia medica.", box: [74, 712, 360, 200] }, name: { text: "Withania somnifera", at: [74, 920] } },
@@ -39,4 +40,4 @@ export const spreads: Spread[] = [
     { corner: "tl", photo: { src: pressure, alt: "Students measuring blood pressure at a health camp of the faculty", box: [22, 498, 706, 530], at: [0.55, 0.95] }, art: { src: neem, box: [400, 60, 300, 300], from: [0.55, 0.67] },
       title: { text: "SGT Ayurveda Hospital", box: [74, 124, 330, 110] }, text: { text: "Outpatient services in 18 specialties and inpatient care round the clock.", box: [74, 386, 600, 100] }, name: { text: "Azadirachta indica", at: [74, 340] } },
   ] },
-];
+]);

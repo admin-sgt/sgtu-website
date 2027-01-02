@@ -417,8 +417,9 @@ export interface SiteCard extends Struct.ComponentSchema {
     >;
     icon: Schema.Attribute.String;
     meta: Schema.Attribute.String;
+    more: Schema.Attribute.Component<'site.photo', true>;
     photo: Schema.Attribute.Component<'site.photo', false>;
-    text: Schema.Attribute.Text & Schema.Attribute.Required;
+    text: Schema.Attribute.Text;
     title: Schema.Attribute.String & Schema.Attribute.Required;
   };
 }
@@ -459,6 +460,19 @@ export interface SiteContact extends Struct.ComponentSchema {
     place: Schema.Attribute.String & Schema.Attribute.Required;
     text: Schema.Attribute.Text & Schema.Attribute.Required;
     title: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
+export interface SiteLine extends Struct.ComponentSchema {
+  collectionName: 'components_site_lines';
+  info: {
+    description: 'One text of a page. Only `text` is for editing; `original` is how the page finds its place.';
+    displayName: 'Line';
+  };
+  attributes: {
+    original: Schema.Attribute.Text & Schema.Attribute.Required;
+    text: Schema.Attribute.Text;
+    where: Schema.Attribute.String;
   };
 }
 
@@ -551,6 +565,19 @@ export interface SitePhoto extends Struct.ComponentSchema {
   };
 }
 
+export interface SitePicture extends Struct.ComponentSchema {
+  collectionName: 'components_site_pictures';
+  info: {
+    description: 'One picture of a page. Replace `image`; `source` is how the page finds its place.';
+    displayName: 'Picture';
+  };
+  attributes: {
+    image: Schema.Attribute.Media<'images'>;
+    source: Schema.Attribute.String & Schema.Attribute.Required;
+    where: Schema.Attribute.String;
+  };
+}
+
 export interface SiteStat extends Struct.ComponentSchema {
   collectionName: 'components_site_stats';
   info: {
@@ -592,12 +619,14 @@ declare module '@strapi/strapi' {
       'site.card': SiteCard;
       'site.chapter': SiteChapter;
       'site.contact': SiteContact;
+      'site.line': SiteLine;
       'site.link': SiteLink;
       'site.news-item': SiteNewsItem;
       'site.partner': SitePartner;
       'site.partner-group': SitePartnerGroup;
       'site.person': SitePerson;
       'site.photo': SitePhoto;
+      'site.picture': SitePicture;
       'site.stat': SiteStat;
     }
   }

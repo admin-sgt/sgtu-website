@@ -18,7 +18,7 @@ import headphonesMade from "@/media/schools/design/pieces/headphones-made.webp";
 import filmDrawn from "@/media/schools/design/pieces/film-drawn.webp";
 import filmModel from "@/media/schools/design/pieces/film-model.webp";
 import filmMade from "@/media/schools/design/pieces/film-made.webp";
-import { programmes } from "@/data/programmes";
+import { programmes } from "@/data/programmes-live";
 import type { Block, School } from "@/data/schools/types";
 import { formFor, type FormId } from "./forms";
 

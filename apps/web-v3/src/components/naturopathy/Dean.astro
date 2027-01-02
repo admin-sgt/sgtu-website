@@ -7,7 +7,7 @@ import Shot from "./Shot.astro";
 ---
 <div class="in dean">
   <div class="dean-portrait">
-    <figure class="lens"><Shot src={media("photos/dean.webp")} alt={d.name} widths={[320, 492]} sizes="320px" /></figure>
+    <figure class="lens"><Shot src={media(d.file)} alt={d.name} widths={[320, 492]} sizes="320px" /></figure>
   </div>
   <div class="dean-words">
     <h2 id="dean-title">{d.title}</h2>

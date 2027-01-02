@@ -2,9 +2,10 @@
  * What the page's parts share. The words stay in data/schools/pharmacy.ts,
  * data/schools/pharmacy-details.ts and data/programmes.ts (or the CMS); nothing here adds to them.
  */
+import { added, swapOf } from "@/lib/cms";
 import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
-import { levels, programmes, type Programme } from "@/data/programmes";
+import { levels, programmes, type Programme } from "@/data/programmes-live";
 import { facts, type Facts } from "@/data/schools/pharmacy-details";
 import type { Photo } from "@/data/schools/types";
 import { live } from "@/data/site";
@@ -22,7 +23,8 @@ export const typeset = (t: string) => t.replace(/(^|[\s(“])'(?=\S)/g, "$1‘")
 const files = import.meta.glob<{ default: ImageMetadata }>("../../media/schools/pharmacy/{stories,portraits,photos,programmes,companies,partners,accreditations}/*.{webp,jpg,svg}", { eager: true });
 const kept = new Map(Object.entries(files).map(([path, f]) => [path.split("/").slice(-2).join("/"), f.default]));
 const tidy = (name: string) => decodeURIComponent(name).replaceAll(",", "").replace(/[\s-]+/g, "-");
-export const media = (folder: string, name: string) => kept.get(`${folder}/${tidy(name)}`);
+const swap = swapOf("pharmacy/pictures");
+export const media = (folder: string, name: string) => { const own = kept.get(`${folder}/${tidy(name)}`); return added(name) ?? (/photos|programmes/.test(folder) ? swap(own, name) : own); };
 
 /** The copy kept with the page of a photograph given by its address. */
 export function local(photo: Photo): Photo {

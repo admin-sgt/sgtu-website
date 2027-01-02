@@ -31,8 +31,15 @@
       "type": "string",
       "required": true
     },
+    "shortTitle": {
+      "type": "string"
+    },
     "date": {
       "type": "date"
+    },
+    "tag": {
+      "type": "string",
+      "required": false
     },
     "school": {
       "type": "relation",
@@ -61,6 +68,11 @@
       "allowedTypes": [
         "images"
       ]
+    },
+    "photos": {
+      "type": "component",
+      "repeatable": true,
+      "component": "site.photo"
     },
     "legacyUrl": {
       "type": "string",

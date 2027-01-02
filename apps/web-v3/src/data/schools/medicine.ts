@@ -19,6 +19,7 @@
  * - There is no advisory board on the official pages, so that section is left out, and no partner of the faculty's own: the partners below
  *   are the university's. The recruiters are the healthcare names on the university's own graphic of its recruiters.
  */
+import { live as fromCms } from "@/lib/cms";
 import type { School } from "./types";
 import { faculty } from "./medicine-people";
 import { live } from "@/data/site";
@@ -42,14 +43,14 @@ import nabl from "@/media/schools/medicine/accreditations/nabl.webp";
 
 const page = (p: string) => live(`/medical/${p}`);
 
-export const medicineSchool: School = {
+export const medicineSchool: School = fromCms({
   slug: "medicine",
   name: "Faculty of Medicine & Health Sciences",
   shortName: "Medicine",
   legacyPath: "/medical/index.html",
   hue: "blue",
   hero: {
-    title: "Medicine & Health Sciences",
+    title: "Faculty of Medicine & Health Sciences",
     text: "Study for the MBBS, MD, MS, M.Sc., MPH or Ph.D. beside the wards of our own 810-bed teaching hospital.",
     photo: { src: hero, alt: "A teacher shows students how to care for a newborn, on a manikin" },
   },
@@ -181,4 +182,4 @@ export const medicineSchool: School = {
     title: "MBBS, MD, MS and Medical Research in Gurugram",
     description: "Faculty of Medicine & Health Sciences, SGT University, Gurugram: MBBS, MD, MS, Medical M.Sc., MPH and Ph.D. in 21 departments with an 810-bed teaching hospital.",
   },
-};
+});

@@ -26,6 +26,7 @@
  *   agreement in force with those universities. The four without a logo here (France, Canada, Ghana, Benin) and the
  *   companies in Singapore, Mauritius and Thailand are in the register.
  */
+import { live as fromCms } from "@/lib/cms";
 import hero from "@/media/schools/business/mba-students.jpg";
 import type { School } from "./types";
 import { asset } from "./format";
@@ -43,7 +44,7 @@ const cm = (p: string) => live(`/cm/${p}`);
 const img = (p: string) => asset(`/assets/images/faculty/commerce-&-management/${p}`);
 const face = (file: string, alt: string) => ({ src: img(`about-us/professors/${file}`), alt });
 
-export const businessSchool: School = {
+export const businessSchool: School = fromCms({
   slug: "business",
   name: "School of Commerce and Management",
   shortName: "Commerce & Management",
@@ -374,4 +375,4 @@ export const businessSchool: School = {
     title: "School of Commerce and Management",
     description: "BBA, B.Com., MBA and Ph.D. at the School of Commerce and Management, SGT University, Gurugram: MBAs with Deloitte, KPMG in India and SGT Hospital, and partner universities in the UK, US and Malaysia.",
   },
-};
+});
