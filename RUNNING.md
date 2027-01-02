@@ -1,7 +1,7 @@
 # Running the project locally
 
 How to run **every app in this monorepo at once**, what each one is, which port it
-uses, and the credentials you need. This is the practical "how do I start it" guide;
+uses, and how to get a login. This is the practical "how do I start it" guide;
 `README.md` explains the design system and architecture.
 
 > Snapshot date: 2026-12-28 · macOS (Apple Silicon) · Node 24 · pnpm 12
@@ -119,29 +119,21 @@ npm run dev                                      # starts on :1337, builds the a
 > npm rebuild better-sqlite3 --foreground-scripts
 > ```
 
-### Login — admin credentials
+### Login — your own admin account
 
-Strapi has **no default login**. A local admin account was created for this repo:
-
-| Field | Value |
-|-------|-------|
-| URL | http://localhost:1337/admin |
-| Email (username) | `admin@sgtu.local` |
-| Password | `SgtuAdmin@2026` |
-
-> ⚠️ **Local development only.** These credentials live in the local SQLite DB
-> (`cms/.tmp/data.db`, git-ignored). Do **not** reuse this password anywhere real, and
-> create proper accounts before any deployment.
-
-Create another admin from the CLI if needed:
+Strapi has **no default login**, and this repo is public, so no password is written here.
+Create your local account (it asks for name, email and password):
 
 ```bash
 cd cms
-npm run strapi -- admin:create-user \
-  --firstname=Your --lastname=Name \
-  --email=you@example.com --password='ChangeMe@2026'
+npm run strapi -- admin:create-user
 # password needs: 8+ chars, upper + lower + a number
 ```
+
+Forgot it? `npm run strapi -- admin:reset-user-password`
+
+The account lives in the local SQLite DB (`cms/.tmp/data.db`, git-ignored). Never reuse a
+local password on the server. Running the CMS on the server: `cms/deploy/README.md`.
 
 ---
 
