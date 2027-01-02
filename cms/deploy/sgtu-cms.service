@@ -1,0 +1,19 @@
+# /etc/systemd/system/sgtu-cms.service
+[Unit]
+Description=SGT University CMS (Strapi)
+Wants=network-online.target
+After=network-online.target postgresql.service
+StartLimitIntervalSec=0
+
+[Service]
+User=sgtu
+WorkingDirectory=/home/sgtu/dev/sgtu-website/cms
+Environment=NODE_ENV=production
+ExecStart=/home/sgtu/.local/share/sgtu-website-node/node/bin/node node_modules/@strapi/strapi/bin/strapi.js start
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
